@@ -16,8 +16,27 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
   @override
   void initState() {
     super.initState();
-    _drafts = [mockTasks.first, mockTasks[1]];
+    _drafts = [
+      Task(
+        id: 'd1',
+        title: 'Submit Physics Lab Report',
+        courseName: 'Physics',
+        dueAt: DateTime.now().add(const Duration(hours: 6)),
+        isImportant: true,
+        sourceText:
+            'Physics Lab: All students must submit the experiment report by Friday night. No late submissions.',
+      ),
+      Task(
+        id: 'd2',
+        title: 'Pre-calc Quiz 4',
+        courseName: 'Math',
+        dueAt: DateTime.now().add(const Duration(days: 1)),
+        isImportant: false,
+        sourceText: 'Pre-calc reminder from QQ group.',
+      ),
+    ];
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +177,11 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () => debugPrint('Add to My Todo'),
+                  onPressed: _drafts.isEmpty ? null : () {
+                    final task = _drafts.removeAt(0);
+                    mockTasks.insert(0, task);
+                    setState(() {});
+                  },
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -177,7 +200,11 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
               const SizedBox(width: 16),
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () => debugPrint('Post to Space'),
+                  onPressed: _drafts.isEmpty ? null : () {
+                    setState(() {
+                      _drafts.removeAt(0);
+                    });
+                  },
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -200,7 +227,14 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
             width: double.infinity,
             height: 56,
             child: ElevatedButton(
-              onPressed: () => debugPrint('Confirm & Save All'),
+              onPressed: _drafts.isEmpty ? null : () {
+                for (final draft in _drafts) {
+                  mockTasks.insert(0, draft);
+                }
+                setState(() {
+                  _drafts.clear();
+                });
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.colorScheme.primary,
                 foregroundColor: Colors.white,

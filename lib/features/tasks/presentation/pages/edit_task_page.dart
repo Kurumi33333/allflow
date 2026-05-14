@@ -14,17 +14,20 @@ class EditTaskPage extends StatefulWidget {
 class _EditTaskPageState extends State<EditTaskPage> {
   late final Task _task;
   late final TextEditingController _titleController;
+  late final TextEditingController _courseController;
 
   @override
   void initState() {
     super.initState();
     _task = widget.task ?? mockTasks.first;
     _titleController = TextEditingController(text: _task.title);
+    _courseController = TextEditingController(text: _task.courseName);
   }
 
   @override
   void dispose() {
     _titleController.dispose();
+    _courseController.dispose();
     super.dispose();
   }
 
@@ -39,7 +42,13 @@ class _EditTaskPageState extends State<EditTaskPage> {
         centerTitle: true,
         actions: [
           TextButton(
-            onPressed: () => debugPrint('Save task: ${_titleController.text}'),
+            onPressed: () {
+              setState(() {
+                _task.title = _titleController.text.trim();
+                _task.courseName = _courseController.text.trim();
+              });
+              Navigator.of(context).pop();
+            },
             child: Text('Save', style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold)),
           ),
           const SizedBox(width: 8),
@@ -66,11 +75,32 @@ class _EditTaskPageState extends State<EditTaskPage> {
             const SizedBox(height: 24),
             Row(
               children: [
-                GestureDetector(onTap: () => setState(() => _task.isImportant = !_task.isImportant), child: _buildChip(theme, Icons.star, 'Important', _task.isImportant)),
+                Icon(Icons.school_outlined, size: 20, color: theme.colorScheme.onSurfaceVariant),
                 const SizedBox(width: 12),
-                _buildChip(theme, null, _task.isCompleted ? 'Completed' : 'Pending', false),
+                Expanded(
+                  child: TextField(
+                    controller: _courseController,
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: theme.colorScheme.onSurface),
+                    decoration: InputDecoration(border: InputBorder.none, hintText: 'Course', hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+                  ),
+                ),
               ],
             ),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                GestureDetector(
+                  onTap: () => setState(() => _task.isImportant = !_task.isImportant),
+                  child: _buildChip(theme, Icons.star, 'Important', _task.isImportant),
+                ),
+                const SizedBox(width: 12),
+                GestureDetector(
+                  onTap: () => setState(() => _task.isCompleted = !_task.isCompleted),
+                  child: _buildChip(theme, null, _task.isCompleted ? 'Completed' : 'Pending', _task.isCompleted),
+                ),
+              ],
+            ),
+
             const SizedBox(height: 32),
             _buildEditRow(theme, icon: Icons.calendar_today_outlined, label: 'Deadline', value: formatTaskSubtitle(_task.dueAt), onTap: () => debugPrint('Edit deadline')),
             const SizedBox(height: 16),

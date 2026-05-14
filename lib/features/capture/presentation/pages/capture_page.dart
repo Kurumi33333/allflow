@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 
-class CapturePage extends StatelessWidget {
+class CapturePage extends StatefulWidget {
   const CapturePage({super.key});
 
+  @override
+  State<CapturePage> createState() => _CapturePageState();
+}
+
+class _CapturePageState extends State<CapturePage> {
   static const _options = [
     _CaptureOption(
       icon: Icons.assignment_outlined,
@@ -30,6 +35,15 @@ class CapturePage extends StatelessWidget {
   ];
 
   static const _quickTags = ['Exam', 'Assignment', 'Meeting'];
+
+  final TextEditingController _quickAddController = TextEditingController();
+  String? _selectedTag;
+
+  @override
+  void dispose() {
+    _quickAddController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +86,7 @@ class CapturePage extends StatelessWidget {
                           iconColor: const Color(0xFFFF5D5D),
                           bgColor: const Color(0xFFFFE8E8),
                           title: 'Photo',
-                          onTap: () => debugPrint('TODO: mock Photo OCR flow'),
+                          onTap: () => _startMockCapture('Mock OCR flow started', 'Photo OCR generated drafts'),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -82,7 +96,7 @@ class CapturePage extends StatelessWidget {
                           iconColor: const Color(0xFF5D5FEF),
                           bgColor: const Color(0xFFF0EFFF),
                           title: 'Gallery',
-                          onTap: () => debugPrint('TODO: mock Gallery OCR flow'),
+                          onTap: () => _startMockCapture('Mock OCR flow started', 'Gallery OCR generated drafts'),
                         ),
                       ),
                     ],
@@ -113,6 +127,16 @@ class CapturePage extends StatelessWidget {
     );
   }
 
+  void _startMockCapture(String snackBarText, String logLabel) {
+    debugPrint(logLabel);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(snackBarText)),
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const ReviewDraftsPage()),
+    );
+  }
+
   void _handleOptionTap(BuildContext context, String title) {
     switch (title) {
       case 'Paste Text':
@@ -120,13 +144,14 @@ class CapturePage extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const ReviewDraftsPage()),
         );
         break;
+      case 'Voice Input':
+        _startMockCapture('Mock voice flow started', 'Mock voice input generated draft');
+        break;
       case 'Manual Entry':
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const EditTaskPage()),
         );
         break;
-      default:
-        debugPrint('TODO: mock $title flow');
     }
   }
 
@@ -180,6 +205,7 @@ class CapturePage extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: TextField(
+                  controller: _quickAddController,
                   decoration: InputDecoration(
                     hintText: 'Quick add: \'Math homework due to...',
                     hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
@@ -195,6 +221,14 @@ class CapturePage extends StatelessWidget {
                 child: IconButton(
                   icon: Icon(Icons.arrow_upward, color: theme.colorScheme.onPrimary),
                   onPressed: () {
+                    final text = _quickAddController.text.trim();
+                    if (text.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Please enter a task first.')),
+                      );
+                      return;
+                    }
+                    debugPrint('Quick add tag: ${_selectedTag ?? 'none'}');
                     Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const EditTaskPage()),
                     );
@@ -208,11 +242,13 @@ class CapturePage extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: _quickTags.map((tag) {
+                final isSelected = _selectedTag == tag;
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: _TagChip(
                     label: tag,
-                    onTap: () => debugPrint('Tag: $tag'),
+                    isSelected: isSelected,
+                    onTap: () => setState(() => _selectedTag = isSelected ? null : tag),
                   ),
                 );
               }).toList(),
@@ -355,9 +391,14 @@ class _SquareOption extends StatelessWidget {
 }
 
 class _TagChip extends StatelessWidget {
-  const _TagChip({required this.label, required this.onTap});
+  const _TagChip({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
 
   final String label;
+  final bool isSelected;
   final VoidCallback onTap;
 
   @override
@@ -366,28 +407,19 @@ class _TagChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-          borderRadius: BorderRadius.circular(20),
+          color: isSelected ? theme.colorScheme.primary : theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
         ),
-        child: Row(
-          children: [
-            Icon(
-              label == 'Exam'
-                  ? Icons.school_outlined
-                  : label == 'Assignment'
-                      ? Icons.description_outlined
-                      : Icons.groups_outlined,
-              size: 16,
-              color: theme.colorScheme.onSurface,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: theme.colorScheme.onSurface),
-            ),
-          ],
+        child: Text(
+          label,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 12,
+            color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+          ),
         ),
       ),
     );

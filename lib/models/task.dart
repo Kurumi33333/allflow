@@ -11,11 +11,11 @@ class Task {
   });
 
   final String id;
-  final String title;
-  final String courseName;
-  final DateTime dueAt;
+  String title;
+  String courseName;
+  DateTime dueAt;
   bool isImportant;
   bool isCompleted;
-  final String? sourceText;
-  final String? note;
+  String? sourceText;
+  String? note;
 }

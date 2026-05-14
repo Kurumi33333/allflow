@@ -3,17 +3,36 @@ import 'package:allflow/data/mock_data.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 
-class SpaceDetailPage extends StatelessWidget {
+class SpaceDetailPage extends StatefulWidget {
   const SpaceDetailPage({super.key, required this.space});
 
   final Space space;
 
-  List<SharedTask> get _tasks => mockSharedTasks.where((task) => task.spaceName == space.name).toList();
+  @override
+  State<SpaceDetailPage> createState() => _SpaceDetailPageState();
+}
+
+class _SpaceDetailPageState extends State<SpaceDetailPage> {
+  List<SharedTask> get _tasks => mockSharedTasks.where((task) => task.spaceName == widget.space.name).toList();
+
+  void _ignoreTask(SharedTask task) {
+    setState(() {
+      mockSharedTasks.removeWhere((item) => item.id == task.id);
+    });
+  }
+
+  void _pullTask(SharedTask task) {
+    setState(() {
+      task.pulledCount += 1;
+      mockSharedTasks.removeWhere((item) => item.id == task.id);
+    });
+    debugPrint('Add to My Todo: ${task.title}');
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final accent = space.type == 'class' ? theme.colorScheme.primary : theme.colorScheme.error;
+    final accent = widget.space.type == 'class' ? theme.colorScheme.primary : theme.colorScheme.error;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -22,7 +41,7 @@ class SpaceDetailPage extends StatelessWidget {
           icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(space.name, style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold)),
+        title: Text(widget.space.name, style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold)),
         centerTitle: false,
         backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
@@ -42,16 +61,16 @@ class SpaceDetailPage extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(14)),
-                  child: Icon(space.type == 'class' ? Icons.school_outlined : Icons.groups_outlined, color: theme.colorScheme.onPrimary),
+                  child: Icon(widget.space.type == 'class' ? Icons.school_outlined : Icons.groups_outlined, color: theme.colorScheme.onPrimary),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(space.name, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: theme.colorScheme.onSurface)),
+                      Text(widget.space.name, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: theme.colorScheme.onSurface)),
                       const SizedBox(height: 4),
-                      Text('${space.memberCount} members · ${space.type == 'class' ? 'Class' : 'Group'}', style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12)),
+                      Text('${widget.space.memberCount} members · ${widget.space.type == 'class' ? 'Class' : 'Group'}', style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12)),
                     ],
                   ),
                 ),
@@ -61,11 +80,18 @@ class SpaceDetailPage extends StatelessWidget {
           const SizedBox(height: 32),
           Text('Shared Tasks', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
           const SizedBox(height: 16),
-          ..._tasks.map((task) => _SharedTaskCard(task: task)),
           if (_tasks.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 20),
               child: Center(child: Text('No shared tasks yet', style: TextStyle(color: theme.colorScheme.onSurfaceVariant))),
+            )
+          else
+            ..._tasks.map(
+              (task) => _SharedTaskCard(
+                task: task,
+                onIgnore: () => _ignoreTask(task),
+                onAdd: () => _pullTask(task),
+              ),
             ),
         ],
       ),
@@ -74,8 +100,15 @@ class SpaceDetailPage extends StatelessWidget {
 }
 
 class _SharedTaskCard extends StatelessWidget {
-  const _SharedTaskCard({required this.task});
+  const _SharedTaskCard({
+    required this.task,
+    required this.onIgnore,
+    required this.onAdd,
+  });
+
   final SharedTask task;
+  final VoidCallback onIgnore;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -120,12 +153,12 @@ class _SharedTaskCard extends StatelessWidget {
               Text('Posted by ${task.postedBy}', style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12)),
               const Spacer(),
               TextButton(
-                onPressed: () => debugPrint('Ignore ${task.title}'),
+                onPressed: onIgnore,
                 child: Text('Ignore', style: TextStyle(color: theme.colorScheme.primary)),
               ),
               const SizedBox(width: 8),
               ElevatedButton(
-                onPressed: () => debugPrint('Add to My Todo: ${task.title}'),
+                onPressed: onAdd,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.colorScheme.surface,
                   foregroundColor: theme.colorScheme.onSurface,

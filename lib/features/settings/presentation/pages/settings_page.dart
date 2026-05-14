@@ -11,6 +11,19 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _dailySummary = true;
   bool _saveSourceText = true;
 
+  void _showMockDialog(String title, String message) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -33,13 +46,13 @@ class _SettingsPageState extends State<SettingsPage> {
           _buildProfileCard(theme),
           const SizedBox(height: 32),
           _buildSectionHeader(theme, 'Preferences'),
-          _buildSettingTile(theme, icon: Icons.palette_outlined, title: 'App Theme', subtitle: 'Follow system', trailing: TextButton(onPressed: () => debugPrint('Change theme'), child: Text('Change', style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold)))),
-          _buildSettingTile(theme, icon: Icons.notifications_none_outlined, title: 'Default Reminders', subtitle: '1 day before, 2 hours before', hasChevron: true, onTap: () => debugPrint('Default Reminders')),
+          _buildSettingTile(theme, icon: Icons.palette_outlined, title: 'App Theme', subtitle: 'Follow system', trailing: TextButton(onPressed: () => _showMockDialog('App Theme', 'Mock setting: theme changes are not persisted yet.'), child: Text('Change', style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold)))),
+          _buildSettingTile(theme, icon: Icons.notifications_none_outlined, title: 'Default Reminders', subtitle: '1 day before, 2 hours before', hasChevron: true, onTap: () => _showMockDialog('Default Reminders', 'Mock setting: reminder presets can be configured here later.')),
           _buildSettingTile(theme, icon: Icons.access_time_outlined, title: 'Daily Summary', subtitle: '8:00 AM', trailing: Switch(value: _dailySummary, onChanged: (v) => setState(() => _dailySummary = v), activeThumbColor: theme.colorScheme.primary)),
           const SizedBox(height: 32),
           _buildSectionHeader(theme, 'AI & Privacy'),
           _buildSettingTile(theme, icon: Icons.history_outlined, title: 'Save Source Text', subtitle: 'Keep original text from captures', trailing: Switch(value: _saveSourceText, onChanged: (v) => setState(() => _saveSourceText = v), activeThumbColor: theme.colorScheme.primary)),
-          _buildSettingTile(theme, icon: Icons.psychology_outlined, title: 'AI Parsing Privacy', subtitle: 'Data sent to DeepSeek for analysis', trailing: Icon(Icons.info_outline, color: theme.colorScheme.primary, size: 20), onTap: () => debugPrint('AI Parsing Privacy')),
+          _buildSettingTile(theme, icon: Icons.psychology_outlined, title: 'AI Parsing Privacy', subtitle: 'Data sent to DeepSeek for analysis', trailing: Icon(Icons.info_outline, color: theme.colorScheme.primary, size: 20), onTap: () => _showMockDialog('AI Parsing Privacy', 'Mock setting: privacy details are shown here without persistence.')),
           const SizedBox(height: 32),
           _buildSectionHeader(theme, 'Spaces'),
           const SizedBox(height: 40),
@@ -71,7 +84,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           GestureDetector(
-            onTap: () => debugPrint('Edit profile'),
+            onTap: () => _showMockDialog('Edit Profile', 'Mock setting: profile editing is not persisted yet.'),
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(color: theme.colorScheme.surface, shape: BoxShape.circle),
