@@ -47,3 +47,5 @@ app.*.map.json
 # Nowa related
 .nowa/temp
 .nowa/thumbnail.png
+campus_todo_development_manual_v2.md
+.claude
