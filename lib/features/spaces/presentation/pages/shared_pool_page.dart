@@ -2,8 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:allflow/data/mock_data.dart';
 import 'package:allflow/models/shared_task.dart';
 
-class SharedPoolPage extends StatelessWidget {
+class SharedPoolPage extends StatefulWidget {
   const SharedPoolPage({super.key});
+
+  @override
+  State<SharedPoolPage> createState() => _SharedPoolPageState();
+}
+
+class _SharedPoolPageState extends State<SharedPoolPage> {
+  List<SharedTask> get _tasks => mockSharedTasks;
+
+  void _ignoreTask(SharedTask task) {
+    setState(() {
+      mockSharedTasks.removeWhere((item) => item.id == task.id);
+    });
+  }
+
+  void _pullTask(SharedTask task) {
+    setState(() {
+      task.pulledCount += 1;
+      mockSharedTasks.removeWhere((item) => item.id == task.id);
+    });
+    debugPrint('Add to My Todo: ${task.title}');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,17 +41,36 @@ class SharedPoolPage extends StatelessWidget {
         backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: mockSharedTasks.map((task) => _SharedTaskCard(task: task)).toList(),
-      ),
+      body: _tasks.isEmpty
+          ? Center(
+              child: Text('No shared tasks yet', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+            )
+          : ListView(
+              padding: const EdgeInsets.all(24),
+              children: _tasks
+                  .map(
+                    (task) => _SharedTaskCard(
+                      task: task,
+                      onIgnore: () => _ignoreTask(task),
+                      onAdd: () => _pullTask(task),
+                    ),
+                  )
+                  .toList(),
+            ),
     );
   }
 }
 
 class _SharedTaskCard extends StatelessWidget {
-  const _SharedTaskCard({required this.task});
+  const _SharedTaskCard({
+    required this.task,
+    required this.onIgnore,
+    required this.onAdd,
+  });
+
   final SharedTask task;
+  final VoidCallback onIgnore;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -75,12 +115,12 @@ class _SharedTaskCard extends StatelessWidget {
               Text('Posted by ${task.postedBy}', style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12)),
               const Spacer(),
               TextButton(
-                onPressed: () => debugPrint('Ignore ${task.title}'),
+                onPressed: onIgnore,
                 child: Text('Ignore', style: TextStyle(color: theme.colorScheme.primary)),
               ),
               const SizedBox(width: 8),
               ElevatedButton(
-                onPressed: () => debugPrint('Add to My Todo: ${task.title}'),
+                onPressed: onAdd,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.colorScheme.surface,
                   foregroundColor: theme.colorScheme.onSurface,

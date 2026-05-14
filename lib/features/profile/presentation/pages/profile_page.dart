@@ -3,7 +3,6 @@ import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart'
 import 'package:allflow/features/courses/presentation/pages/courses_page.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -62,8 +61,17 @@ class ProfilePage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: OutlinedButton(
-              onPressed: () async {
-                await Supabase.instance.client.auth.signOut();
+              onPressed: () {
+                showDialog<void>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('退出登录'),
+                    content: const Text('Mock logout only. No real auth action is performed.'),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
+                    ],
+                  ),
+                );
               },
               style: OutlinedButton.styleFrom(
                 foregroundColor: Colors.red,
@@ -148,8 +156,41 @@ class _MenuItem extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const CoursesPage()),
         );
         break;
+      case '帮助与反馈':
+        showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('帮助与反馈'),
+            content: const Text('Mock help center. FAQ and feedback entry can be connected later.'),
+            actions: [
+              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
+            ],
+          ),
+        );
+        break;
+      case '关于 CampusTodo':
+        showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('关于 CampusTodo'),
+            content: const Text('Mock about dialog. Version v2.0.'),
+            actions: [
+              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
+            ],
+          ),
+        );
+        break;
       default:
-        debugPrint(item.title);
+        showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(item.title),
+            content: const Text('Mock menu action.'),
+            actions: [
+              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
+            ],
+          ),
+        );
     }
   }
 

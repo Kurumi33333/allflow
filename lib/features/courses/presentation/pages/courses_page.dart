@@ -2,8 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:allflow/data/mock_data.dart';
 import 'package:allflow/models/course.dart';
 
-class CoursesPage extends StatelessWidget {
+class CoursesPage extends StatefulWidget {
   const CoursesPage({super.key});
+
+  @override
+  State<CoursesPage> createState() => _CoursesPageState();
+}
+
+class _CoursesPageState extends State<CoursesPage> {
+  late final List<Course> _courses;
+
+  @override
+  void initState() {
+    super.initState();
+    _courses = List<Course>.from(mockCourses);
+  }
 
   void _openCourseSheet(BuildContext context, {Course? course}) {
     final theme = Theme.of(context);
@@ -43,7 +56,31 @@ class CoursesPage extends StatelessWidget {
                 height: 50,
                 child: ElevatedButton(
                   onPressed: () {
-                    debugPrint('${course == null ? 'Create' : 'Save'} course: ${controller.text}');
+                    final name = controller.text.trim();
+                    if (name.isEmpty) return;
+                    setState(() {
+                      if (course == null) {
+                        _courses.insert(
+                          0,
+                          Course(
+                            id: 'c${DateTime.now().millisecondsSinceEpoch}',
+                            name: name,
+                            color: theme.colorScheme.primary,
+                            activeTaskCount: 0,
+                          ),
+                        );
+                      } else {
+                        final index = _courses.indexWhere((item) => item.id == course.id);
+                        if (index != -1) {
+                          _courses[index] = Course(
+                            id: course.id,
+                            name: name,
+                            color: course.color,
+                            activeTaskCount: course.activeTaskCount,
+                          );
+                        }
+                      }
+                    });
                     Navigator.of(context).pop();
                   },
                   style: ElevatedButton.styleFrom(backgroundColor: theme.colorScheme.primary, foregroundColor: theme.colorScheme.onPrimary, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), elevation: 0),
@@ -67,7 +104,9 @@ class CoursesPage extends StatelessWidget {
           TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
           TextButton(
             onPressed: () {
-              debugPrint('Delete ${course.name}');
+              setState(() {
+                _courses.removeWhere((item) => item.id == course.id);
+              });
               Navigator.of(context).pop();
             },
             child: const Text('Delete'),
@@ -126,7 +165,10 @@ class CoursesPage extends StatelessWidget {
           const SizedBox(height: 32),
           Text('Your Courses', style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontWeight: FontWeight.bold, fontSize: 13)),
           const SizedBox(height: 16),
-          ...mockCourses.map((course) => _CourseCard(course: course, onEdit: () => _openCourseSheet(context, course: course), onDelete: () => _confirmDelete(context, course))),
+          if (_courses.isEmpty)
+            Center(child: Text('No courses yet', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)))
+          else
+            ..._courses.map((course) => _CourseCard(course: course, onEdit: () => _openCourseSheet(context, course: course), onDelete: () => _confirmDelete(context, course))),
           const SizedBox(height: 32),
           SizedBox(
             width: double.infinity,

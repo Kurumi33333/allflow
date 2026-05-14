@@ -47,6 +47,12 @@ class _TodayPageState extends State<TodayPage> {
     setState(() => task.isImportant = !task.isImportant);
   }
 
+  void _removeTask(Task task) {
+    setState(() {
+      _tasks.removeWhere((item) => item.id == task.id);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -128,6 +134,7 @@ class _TodayPageState extends State<TodayPage> {
       subtitleColor: Colors.red,
       onToggleComplete: () => _toggleComplete(task),
       onToggleImportant: () => _toggleImportant(task),
+      onDelete: () => _removeTask(task),
       onOpen: () {
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
@@ -330,6 +337,7 @@ class _TaskCard extends StatelessWidget {
     required this.subtitleColor,
     required this.onToggleComplete,
     required this.onToggleImportant,
+    required this.onDelete,
     required this.onOpen,
   });
 
@@ -337,6 +345,7 @@ class _TaskCard extends StatelessWidget {
   final Color subtitleColor;
   final VoidCallback onToggleComplete;
   final VoidCallback onToggleImportant;
+  final VoidCallback onDelete;
   final VoidCallback onOpen;
 
   @override
