@@ -30,25 +30,17 @@ class _EditTaskPageState extends State<EditTaskPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text('Edit Task', style: TextStyle(color: Colors.black)),
+        leading: IconButton(icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface), onPressed: () => Navigator.of(context).pop()),
+        title: Text('Edit Task', style: TextStyle(color: theme.colorScheme.onSurface)),
         centerTitle: true,
         actions: [
           TextButton(
             onPressed: () => debugPrint('Save task: ${_titleController.text}'),
-            child: const Text(
-              'Save',
-              style: TextStyle(
-                color: Color(0xFF5D5FEF),
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            child: Text('Save', style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold)),
           ),
           const SizedBox(width: 8),
         ],
@@ -60,23 +52,13 @@ class _EditTaskPageState extends State<EditTaskPage> {
           children: [
             Row(
               children: [
-                const Icon(Icons.email, size: 24, color: Colors.black87),
+                Icon(Icons.email, size: 24, color: theme.colorScheme.onSurface),
                 const SizedBox(width: 12),
                 Expanded(
                   child: TextField(
                     controller: _titleController,
-                    decoration: const InputDecoration(
-                      border: InputBorder.none,
-                      hintStyle: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black,
-                      ),
-                    ),
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: theme.colorScheme.onSurface),
+                    decoration: InputDecoration(border: InputBorder.none, hintStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: theme.colorScheme.onSurfaceVariant)),
                   ),
                 ),
               ],
@@ -84,95 +66,44 @@ class _EditTaskPageState extends State<EditTaskPage> {
             const SizedBox(height: 24),
             Row(
               children: [
-                GestureDetector(
-                  onTap: () => setState(() => _task.isImportant = !_task.isImportant),
-                  child: _buildChip(Icons.star, 'Important', _task.isImportant),
-                ),
+                GestureDetector(onTap: () => setState(() => _task.isImportant = !_task.isImportant), child: _buildChip(theme, Icons.star, 'Important', _task.isImportant)),
                 const SizedBox(width: 12),
-                _buildChip(null, _task.isCompleted ? 'Completed' : 'Pending', false),
+                _buildChip(theme, null, _task.isCompleted ? 'Completed' : 'Pending', false),
               ],
             ),
             const SizedBox(height: 32),
-            _buildEditRow(
-              icon: Icons.calendar_today_outlined,
-              label: 'Deadline',
-              value: formatTaskSubtitle(_task.dueAt),
-              onTap: () => debugPrint('Edit deadline'),
-            ),
+            _buildEditRow(theme, icon: Icons.calendar_today_outlined, label: 'Deadline', value: formatTaskSubtitle(_task.dueAt), onTap: () => debugPrint('Edit deadline')),
             const SizedBox(height: 16),
-            _buildEditRow(
-              icon: Icons.school_outlined,
-              label: 'Course',
-              value: _task.courseName,
-              onTap: () => debugPrint('Edit course'),
-            ),
+            _buildEditRow(theme, icon: Icons.school_outlined, label: 'Course', value: _task.courseName, onTap: () => debugPrint('Edit course')),
             const SizedBox(height: 16),
-            _buildEditRow(
-              icon: Icons.notifications_none_outlined,
-              label: 'Reminders',
-              value: '1 day before, 2 hours before',
-              onTap: () => debugPrint('Edit reminders'),
-            ),
+            _buildEditRow(theme, icon: Icons.notifications_none_outlined, label: 'Reminders', value: '1 day before, 2 hours before', onTap: () => debugPrint('Edit reminders')),
             const SizedBox(height: 40),
-            const Row(
+            Row(
               children: [
-                Icon(Icons.notes, size: 20, color: Colors.grey),
-                SizedBox(width: 12),
-                Text(
-                  'Notes',
-                  style: TextStyle(
-                    color: Colors.grey,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                Icon(Icons.notes, size: 20, color: theme.colorScheme.onSurfaceVariant),
+                const SizedBox(width: 12),
+                Text('Notes', style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontWeight: FontWeight.bold)),
               ],
             ),
             const SizedBox(height: 16),
             Row(
               children: [
-                const Icon(Icons.email, size: 20, color: Colors.black87),
+                Icon(Icons.email, size: 20, color: theme.colorScheme.onSurface),
                 const SizedBox(width: 12),
-                Expanded(
-                  child: Text(_task.note ?? 'No notes', style: const TextStyle(fontSize: 15)),
-                ),
+                Expanded(child: Text(_task.note ?? 'No notes', style: TextStyle(fontSize: 15, color: theme.colorScheme.onSurface))),
               ],
             ),
             const SizedBox(height: 48),
-            const Center(
-              child: Text(
-                'Source Context',
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
-                ),
-              ),
-            ),
+            Center(child: Text('Source Context', style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontWeight: FontWeight.bold, fontSize: 13))),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFAFAFA),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
-              ),
+              decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(16), border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6))),
               child: Column(
                 children: [
-                  Text(
-                    'Extracted from QQ Group notification',
-                    style: TextStyle(color: Colors.grey[500], fontSize: 12),
-                  ),
+                  Text('Extracted from QQ Group notification', style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12)),
                   const SizedBox(height: 12),
-                  Text(
-                    _task.sourceText ?? 'No source text available.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.5,
-                      fontStyle: FontStyle.italic,
-                      color: Colors.grey[800],
-                    ),
-                  ),
+                  Text(_task.sourceText ?? 'No source text available.', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.5, fontStyle: FontStyle.italic, color: theme.colorScheme.onSurface)),
                 ],
               ),
             ),
@@ -182,36 +113,23 @@ class _EditTaskPageState extends State<EditTaskPage> {
     );
   }
 
-  Widget _buildChip(IconData? icon, String label, bool isSelected) {
+  Widget _buildChip(ThemeData theme, IconData? icon, String label, bool isSelected) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
-      ),
+      decoration: BoxDecoration(color: Colors.transparent, borderRadius: BorderRadius.circular(12), border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6))),
       child: Row(
         children: [
           if (icon != null) ...[
-            Icon(
-              icon,
-              size: 16,
-              color: isSelected ? Colors.orange : Colors.black,
-            ),
+            Icon(icon, size: 16, color: isSelected ? Colors.orange : theme.colorScheme.onSurface),
             const SizedBox(width: 8),
           ],
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
+          Text(label, style: TextStyle(fontWeight: FontWeight.w500, color: theme.colorScheme.onSurface)),
         ],
       ),
     );
   }
 
-  Widget _buildEditRow({
-    required IconData icon,
-    required String label,
-    required String value,
-    required VoidCallback onTap,
-  }) {
+  Widget _buildEditRow(ThemeData theme, {required IconData icon, required String label, required String value, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -220,37 +138,21 @@ class _EditTaskPageState extends State<EditTaskPage> {
           children: [
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF0EFFF),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, color: const Color(0xFF5D5FEF), size: 20),
+              decoration: BoxDecoration(color: theme.colorScheme.primaryContainer.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(10)),
+              child: Icon(icon, color: theme.colorScheme.primary, size: 20),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: Colors.grey[500],
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  Text(label, style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 2),
-                  Text(
-                    value,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                  Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: theme.colorScheme.onSurface)),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Colors.grey, size: 20),
+            Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant, size: 20),
           ],
         ),
       ),

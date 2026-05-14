@@ -23,14 +23,14 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(
           'Review Drafts',
           style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
-        backgroundColor: Colors.white,
+        backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
         leading: const SizedBox(),
         actions: [
@@ -47,7 +47,7 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Text(
               'AI identified ${_drafts.length} tasks from your text',
-              style: const TextStyle(color: Colors.grey, fontSize: 13),
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 13),
             ),
           ),
           const SizedBox(height: 16),
@@ -69,7 +69,7 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                           ? 'Needs Confirmation'
                           : 'High Confidence',
                       confidenceColor:
-                          needsConfirm ? Colors.red : const Color(0xFF5D5FEF),
+                          needsConfirm ? Colors.red : theme.colorScheme.primary,
                       borderColor:
                           needsConfirm ? Colors.red.withValues(alpha: 0.3) : null,
                       onDelete: () {
@@ -97,25 +97,26 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
   }
 
   Widget _buildSourceSummary() {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF5D5FEF),
+        color: theme.colorScheme.primary,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.description_outlined, color: Colors.white, size: 20),
+          Icon(Icons.description_outlined, color: theme.colorScheme.onPrimary, size: 20),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Original Source Summary',
                   style: TextStyle(
-                    color: Colors.white70,
+                    color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
                   ),
@@ -123,8 +124,8 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                 const SizedBox(height: 4),
                 Text(
                   mockTasks.first.sourceText ?? 'No source text available.',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: theme.colorScheme.onPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -141,7 +142,7 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.colorScheme.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -164,10 +165,10 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Add to My Todo',
                     style: TextStyle(
-                      color: Colors.black,
+                      color: theme.colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -183,10 +184,10 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Post to Space',
                     style: TextStyle(
-                      color: Colors.black,
+                      color: theme.colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -208,9 +209,9 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                 ),
                 elevation: 0,
               ),
-              child: const Text(
+              child: Text(
                 'Confirm & Save All',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: theme.colorScheme.onPrimary),
               ),
             ),
           ),
@@ -241,6 +242,7 @@ class _DraftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final dueDate =
         '${task.dueAt.year.toString().padLeft(4, '0')}-${task.dueAt.month.toString().padLeft(2, '0')}-${task.dueAt.day.toString().padLeft(2, '0')}';
     final time =
@@ -251,11 +253,9 @@ class _DraftCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: borderColor ?? Colors.grey.withValues(alpha: 0.1),
-          ),
+          border: Border.all(color: borderColor ?? theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -275,19 +275,19 @@ class _DraftCard extends StatelessWidget {
                 const Spacer(),
                 GestureDetector(
                   onTap: onDelete,
-                  child: const Icon(
+                  child: Icon(
                     Icons.delete_outline,
-                    color: Colors.grey,
+                    color: theme.colorScheme.onSurfaceVariant,
                     size: 20,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Task Title',
               style: TextStyle(
-                color: Colors.grey,
+                color: theme.colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.bold,
                 fontSize: 11,
               ),
@@ -301,10 +301,10 @@ class _DraftCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Due Date',
                         style: TextStyle(
-                          color: Colors.grey,
+                          color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.bold,
                           fontSize: 11,
                         ),
@@ -319,10 +319,10 @@ class _DraftCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Time',
                         style: TextStyle(
-                          color: Colors.grey,
+                          color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.bold,
                           fontSize: 11,
                         ),
@@ -337,24 +337,23 @@ class _DraftCard extends StatelessWidget {
             const SizedBox(height: 20),
             Row(
               children: [
-                const Icon(Icons.school_outlined, size: 18, color: Colors.grey),
+                Icon(Icons.school_outlined, size: 18, color: theme.colorScheme.onSurfaceVariant),
                 const SizedBox(width: 8),
                 Text(
                   task.courseName,
-                  style: TextStyle(color: Colors.grey[700], fontSize: 13),
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 13),
                 ),
                 const Spacer(),
                 Switch(
                   value: task.isImportant,
                   onChanged: onToggleImportant,
-                  activeTrackColor:
-                      const Color(0xFF5D5FEF).withValues(alpha: 0.3),
-                  activeThumbColor: const Color(0xFF5D5FEF),
+                    activeTrackColor: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    activeThumbColor: theme.colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
                 Text(
                   'Important',
-                  style: TextStyle(color: Colors.grey[700], fontSize: 13),
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 13),
                 ),
               ],
             ),
@@ -373,20 +372,21 @@ class _InputBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAFAFA),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18),
+          Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontWeight: FontWeight.w500),
+              style: TextStyle(fontWeight: FontWeight.w500, color: theme.colorScheme.onSurface),
             ),
           ),
         ],

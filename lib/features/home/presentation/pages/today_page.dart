@@ -51,6 +51,7 @@ class _TodayPageState extends State<TodayPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           children: [
@@ -175,7 +176,7 @@ class _TodayPageState extends State<TodayPage> {
                 Text(
                   dateStr,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
+                    color: theme.colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -227,7 +228,7 @@ class _TodayPageState extends State<TodayPage> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFFF0F0FF),
+          color: theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -235,7 +236,7 @@ class _TodayPageState extends State<TodayPage> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.6),
+                color: theme.colorScheme.surface.withValues(alpha: 0.6),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -251,7 +252,8 @@ class _TodayPageState extends State<TodayPage> {
                 children: [
                   Text(
                     '$count Shared Tasks Pending',
-                    style: const TextStyle(
+                    style: TextStyle(
+                      color: theme.colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
                     ),
@@ -259,7 +261,7 @@ class _TodayPageState extends State<TodayPage> {
                   Text(
                     'New items in CS101 & Design Group',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: Colors.grey[700],
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -273,22 +275,23 @@ class _TodayPageState extends State<TodayPage> {
   }
 
   Widget _buildSectionHeader(String title, String count) {
+    final theme = Theme.of(context);
     return Row(
       children: [
-        Text(
-          title,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
+          Text(
+            title,
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: theme.colorScheme.onSurface),
+          ),
         const SizedBox(width: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
-            color: Colors.grey[200],
+            color: theme.colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
             count,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
           ),
         ),
         const Spacer(),
@@ -301,16 +304,17 @@ class _TodayPageState extends State<TodayPage> {
   }
 
   Widget _buildCompletedSection() {
+    final theme = Theme.of(context);
     return GestureDetector(
       onTap: () => setState(() => _showCompleted = !_showCompleted),
       child: Row(
         children: [
-          const Icon(Icons.keyboard_arrow_down, color: Colors.grey, size: 20),
+          Icon(Icons.keyboard_arrow_down, color: theme.colorScheme.onSurfaceVariant, size: 20),
           const SizedBox(width: 8),
           Text(
             'Completed (${_completed.length})',
             style: TextStyle(
-              color: Colors.grey[600],
+              color: theme.colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -337,15 +341,16 @@ class _TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return GestureDetector(
       onTap: onOpen,
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
+          border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.02),
@@ -372,8 +377,8 @@ class _TaskCard extends StatelessWidget {
                   color: task.isCompleted ? Colors.green : null,
                 ),
                 child: task.isCompleted
-                    ? const Icon(Icons.check, size: 16, color: Colors.white)
-                    : null,
+                     ? Icon(Icons.check, size: 16, color: theme.colorScheme.onPrimary)
+                     : null,
               ),
             ),
             const SizedBox(width: 16),
@@ -388,7 +393,7 @@ class _TaskCard extends StatelessWidget {
                       fontSize: 16,
                       decoration:
                           task.isCompleted ? TextDecoration.lineThrough : null,
-                      color: task.isCompleted ? Colors.grey : Colors.black,
+                      color: task.isCompleted ? theme.colorScheme.onSurfaceVariant : theme.colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -407,7 +412,7 @@ class _TaskCard extends StatelessWidget {
               onTap: onToggleImportant,
               child: Icon(
                 task.isImportant ? Icons.star : Icons.star_border,
-                color: task.isImportant ? Colors.orange : Colors.grey,
+                color: task.isImportant ? theme.colorScheme.tertiary : theme.colorScheme.onSurfaceVariant,
                 size: 20,
               ),
             ),
@@ -431,19 +436,20 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAFAFA),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
-          Icon(icon, color: Colors.grey, size: 24),
+          Icon(icon, color: theme.colorScheme.onSurfaceVariant, size: 24),
           const SizedBox(height: 8),
           Text(
             message,
-            style: const TextStyle(color: Colors.grey, fontSize: 12),
+            style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12),
           ),
           TextButton(
             onPressed: () => debugPrint(buttonLabel),

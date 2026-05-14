@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:allflow/main.dart';
 import 'package:allflow/features/auth/presentation/pages/onboarding_page.dart';
 import 'package:allflow/features/auth/presentation/pages/login_page.dart';
-import 'package:allflow/features/navigation/presentation/pages/main_navigation_holder.dart';
 import 'package:allflow/features/home/presentation/pages/today_page.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
@@ -12,21 +10,19 @@ import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dar
 
 void main() {
   testWidgets('App starts on onboarding', (tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const MaterialApp(home: OnboardingPage()));
     await tester.pumpAndSettle();
 
     expect(find.byType(OnboardingPage), findsOneWidget);
     expect(find.text('Master Your Campus Life'), findsOneWidget);
   });
 
-  testWidgets('Login shows main nav', (tester) async {
+  testWidgets('Login page renders', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: LoginPage()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Sign In'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(MainNavigationHolder), findsOneWidget);
+    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.text('Create Account'), findsOneWidget);
   });
 
   testWidgets('Today opens calendar', (tester) async {

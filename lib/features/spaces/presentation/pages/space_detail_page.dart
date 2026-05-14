@@ -8,24 +8,23 @@ class SpaceDetailPage extends StatelessWidget {
 
   final Space space;
 
-  List<SharedTask> get _tasks =>
-      mockSharedTasks.where((task) => task.spaceName == space.name).toList();
+  List<SharedTask> get _tasks => mockSharedTasks.where((task) => task.spaceName == space.name).toList();
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final accent = space.type == 'class' ? theme.colorScheme.primary : theme.colorScheme.error;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(
-          space.name,
-          style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-        ),
+        title: Text(space.name, style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold)),
         centerTitle: false,
-        backgroundColor: Colors.white,
+        backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
       ),
       body: ListView(
@@ -34,39 +33,25 @@ class SpaceDetailPage extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: theme.colorScheme.surface,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
+              border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
             ),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: space.type == 'class'
-                        ? const Color(0xFF5D5FEF)
-                        : const Color(0xFFFF5D5D),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(
-                    space.type == 'class' ? Icons.school_outlined : Icons.groups_outlined,
-                    color: Colors.white,
-                  ),
+                  decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(14)),
+                  child: Icon(space.type == 'class' ? Icons.school_outlined : Icons.groups_outlined, color: theme.colorScheme.onPrimary),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        space.name,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-                      ),
+                      Text(space.name, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: theme.colorScheme.onSurface)),
                       const SizedBox(height: 4),
-                      Text(
-                        '${space.memberCount} members · ${space.type == 'class' ? 'Class' : 'Group'}',
-                        style: TextStyle(color: Colors.grey[600], fontSize: 12),
-                      ),
+                      Text('${space.memberCount} members · ${space.type == 'class' ? 'Class' : 'Group'}', style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12)),
                     ],
                   ),
                 ),
@@ -74,21 +59,13 @@ class SpaceDetailPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 32),
-          const Text(
-            'Shared Tasks',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
+          Text('Shared Tasks', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
           const SizedBox(height: 16),
           ..._tasks.map((task) => _SharedTaskCard(task: task)),
           if (_tasks.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(top: 20),
-              child: Center(
-                child: Text(
-                  'No shared tasks yet',
-                  style: TextStyle(color: Colors.grey),
-                ),
-              ),
+            Padding(
+              padding: const EdgeInsets.only(top: 20),
+              child: Center(child: Text('No shared tasks yet', style: TextStyle(color: theme.colorScheme.onSurfaceVariant))),
             ),
         ],
       ),
@@ -98,18 +75,18 @@ class SpaceDetailPage extends StatelessWidget {
 
 class _SharedTaskCard extends StatelessWidget {
   const _SharedTaskCard({required this.task});
-
   final SharedTask task;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,32 +95,17 @@ class _SharedTaskCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
-                  task.title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 17,
-                    height: 1.3,
-                  ),
-                ),
+                child: Text(task.title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17, height: 1.3, color: theme.colorScheme.onSurface)),
               ),
-              if (task.isImportant)
-                const Icon(Icons.star, color: Colors.orange, size: 20),
+              if (task.isImportant) Icon(Icons.star, color: theme.colorScheme.tertiary, size: 20),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.calendar_today, size: 14, color: Colors.red),
+              Icon(Icons.calendar_today, size: 14, color: theme.colorScheme.error),
               const SizedBox(width: 6),
-              Text(
-                formatSharedDue(task.dueAt),
-                style: const TextStyle(
-                  color: Colors.red,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+              Text(formatSharedDue(task.dueAt), style: TextStyle(color: theme.colorScheme.error, fontSize: 13, fontWeight: FontWeight.w500)),
             ],
           ),
           const SizedBox(height: 24),
@@ -151,42 +113,28 @@ class _SharedTaskCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 12,
-                backgroundColor: Colors.grey[200],
-                child: Text(
-                  task.postedBy.substring(0, 1),
-                  style: const TextStyle(fontSize: 10, color: Colors.black),
-                ),
+                backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                child: Text(task.postedBy.substring(0, 1), style: TextStyle(fontSize: 10, color: theme.colorScheme.onSurface)),
               ),
               const SizedBox(width: 8),
-              Text(
-                'Posted by ${task.postedBy}',
-                style: TextStyle(color: Colors.grey[600], fontSize: 12),
-              ),
+              Text('Posted by ${task.postedBy}', style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12)),
               const Spacer(),
               TextButton(
                 onPressed: () => debugPrint('Ignore ${task.title}'),
-                child: const Text(
-                  'Ignore',
-                  style: TextStyle(color: Color(0xFF5D5FEF)),
-                ),
+                child: Text('Ignore', style: TextStyle(color: theme.colorScheme.primary)),
               ),
               const SizedBox(width: 8),
               ElevatedButton(
                 onPressed: () => debugPrint('Add to My Todo: ${task.title}'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.black,
+                  backgroundColor: theme.colorScheme.surface,
+                  foregroundColor: theme.colorScheme.onSurface,
                   elevation: 0,
-                  side: BorderSide(color: Colors.grey[100]!),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  side: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 ),
-                child: const Text(
-                  'Add to My Todo',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                ),
+                child: const Text('Add to My Todo', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
               ),
             ],
           ),

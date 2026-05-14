@@ -48,11 +48,11 @@ abstract final class AppTheme {
         bodyMedium: AppTypography.bodyMedium.copyWith(
           color: isDark ? Colors.white70 : AppColors.textPrimary,
         ),
-        bodySmall: AppTypography.bodySmall.copyWith(
-          color: AppColors.textSecondary,
-        ),
         labelSmall: AppTypography.caption.copyWith(
           color: AppColors.textTertiary,
+        ),
+        bodySmall: AppTypography.bodySmall.copyWith(
+          color: isDark ? Colors.white70 : Colors.black87,
         ),
       ),
       cardTheme: CardThemeData(
