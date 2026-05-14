@@ -369,4 +369,249 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get editTaskNoSourceText => '暂无原始文本。';
+
+  @override
+  String get coursesTitle => '课程';
+
+  @override
+  String get coursesAddNew => '新增课程';
+
+  @override
+  String get coursesEdit => '编辑课程';
+
+  @override
+  String get coursesNameLabel => '课程名称';
+
+  @override
+  String get coursesNameHint => '输入课程名称';
+
+  @override
+  String get coursesCreate => '创建课程';
+
+  @override
+  String get coursesSaveChanges => '保存修改';
+
+  @override
+  String get coursesDeleteTitle => '删除课程';
+
+  @override
+  String coursesDeleteConfirm(Object courseName) {
+    return '确认删除 $courseName？';
+  }
+
+  @override
+  String get coursesIntro => '课程可以帮助你整理任务分类，AI 也会根据输入内容自动推荐对应课程。';
+
+  @override
+  String get coursesYourCourses => '我的课程';
+
+  @override
+  String get coursesEmpty => '还没有课程';
+
+  @override
+  String get coursesCreateCategory => '创建新分类';
+
+  @override
+  String coursesActiveTasks(Object count) {
+    return '$count 个进行中任务';
+  }
+
+  @override
+  String get spacesTitle => '空间';
+
+  @override
+  String get spacesSubtitle => '与同学协作同步任务与截止日期';
+
+  @override
+  String get spacesYourSpaces => '我的空间';
+
+  @override
+  String get spacesJoinCode => '加入邀请码';
+
+  @override
+  String get spacesSharedPool => '共享池';
+
+  @override
+  String get spacesNewBadge => '新任务';
+
+  @override
+  String get spacesViewAll => '查看全部';
+
+  @override
+  String get spacesEmpty => '暂时没有共享任务';
+
+  @override
+  String spacesMembers(Object count) {
+    return '$count 位成员';
+  }
+
+  @override
+  String get spacesTypeClass => '班级';
+
+  @override
+  String get spacesTypeGroup => '小组';
+
+  @override
+  String spacesPostedBy(Object name) {
+    return '发布者：$name';
+  }
+
+  @override
+  String get spacesIgnore => '忽略';
+
+  @override
+  String get spacesAddToMyTodo => '加入我的待办';
+
+  @override
+  String get spacesDetailSharedTasks => '共享任务';
+
+  @override
+  String get settingsTitle => '设置';
+
+  @override
+  String get settingsPreferences => '偏好设置';
+
+  @override
+  String get settingsAppTheme => '应用主题';
+
+  @override
+  String get settingsFollowSystem => '跟随系统';
+
+  @override
+  String get settingsChange => '修改';
+
+  @override
+  String get settingsDefaultReminders => '默认提醒';
+
+  @override
+  String get settingsDefaultReminderValue => '提前 1 天、提前 2 小时';
+
+  @override
+  String get settingsDailySummary => '每日摘要';
+
+  @override
+  String get settingsDailySummaryTime => '08:00';
+
+  @override
+  String get settingsAiPrivacy => 'AI 与隐私';
+
+  @override
+  String get settingsSaveSourceText => '保存原始文本';
+
+  @override
+  String get settingsSaveSourceTextHint => '保留捕获时的原始内容';
+
+  @override
+  String get settingsAiParsingPrivacy => 'AI 解析隐私';
+
+  @override
+  String get settingsAiParsingPrivacyHint => '数据会发送给 DeepSeek 进行分析';
+
+  @override
+  String get settingsSpaces => '空间';
+
+  @override
+  String get settingsEditProfile => '编辑资料';
+
+  @override
+  String get settingsProfileName => '校园先行者';
+
+  @override
+  String get settingsProfileEmail => 'campus.todo@university.edu';
+
+  @override
+  String get profileTitle => '我的';
+
+  @override
+  String get profileMajor => '2024级 计算机科学与技术';
+
+  @override
+  String get settingsDialogThemeTitle => '应用主题';
+
+  @override
+  String get settingsDialogThemeMessage => '当前为演示设置，主题切换结果暂不会持久化。';
+
+  @override
+  String get settingsDialogReminderTitle => '默认提醒';
+
+  @override
+  String get settingsDialogReminderMessage => '当前为演示设置，后续会在这里配置提醒预设。';
+
+  @override
+  String get settingsDialogPrivacyTitle => 'AI 解析隐私';
+
+  @override
+  String get settingsDialogPrivacyMessage => '当前为演示说明，后续会在这里展示隐私详情与开关。';
+
+  @override
+  String get settingsDialogEditProfileTitle => '编辑资料';
+
+  @override
+  String get settingsDialogEditProfileMessage => '当前为演示设置，资料修改结果暂不会持久化。';
+
+  @override
+  String get profileSectionSpaces => '空间与协作';
+
+  @override
+  String get profileSectionTools => '工具';
+
+  @override
+  String get profileSectionOther => '其他';
+
+  @override
+  String get profileMenuMySpaces => '我的班级/小组';
+
+  @override
+  String get profileMenuMySpacesSubtitle => '查看已加入的协同空间';
+
+  @override
+  String get profileMenuJoinSpace => '创建或加入空间';
+
+  @override
+  String get profileMenuJoinSpaceSubtitle => '使用邀请码加入班级';
+
+  @override
+  String get profileMenuCalendar => '日历视图';
+
+  @override
+  String get profileMenuCalendarSubtitle => '按月/周查看任务分布';
+
+  @override
+  String get profileMenuCourses => '课程与分类管理';
+
+  @override
+  String get profileMenuCoursesSubtitle => '自定义你的任务分类';
+
+  @override
+  String get profileMenuHelp => '帮助与反馈';
+
+  @override
+  String get profileMenuHelpSubtitle => '常见问题及建议';
+
+  @override
+  String get profileMenuAbout => '关于 CampusTodo';
+
+  @override
+  String get profileMenuAboutSubtitle => '版本 v2.0';
+
+  @override
+  String get profileLogout => '退出登录';
+
+  @override
+  String get profileLogoutMessage => '当前仅为演示退出，不会执行真实登录态操作。';
+
+  @override
+  String get profileHelpTitle => '帮助与反馈';
+
+  @override
+  String get profileHelpMessage => '当前为演示帮助中心，后续会接入常见问题与反馈入口。';
+
+  @override
+  String get profileAboutTitle => '关于 CampusTodo';
+
+  @override
+  String get profileAboutMessage => '当前为演示关于页，版本 v2.0。';
+
+  @override
+  String get profileMockAction => '当前为演示操作。';
 }

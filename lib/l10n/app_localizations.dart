@@ -802,6 +802,480 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No source text available.'**
   String get editTaskNoSourceText;
+
+  /// No description provided for @coursesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get coursesTitle;
+
+  /// No description provided for @coursesAddNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Course'**
+  String get coursesAddNew;
+
+  /// No description provided for @coursesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Course'**
+  String get coursesEdit;
+
+  /// No description provided for @coursesNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Course Name'**
+  String get coursesNameLabel;
+
+  /// No description provided for @coursesNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter course name'**
+  String get coursesNameHint;
+
+  /// No description provided for @coursesCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Course'**
+  String get coursesCreate;
+
+  /// No description provided for @coursesSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get coursesSaveChanges;
+
+  /// No description provided for @coursesDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Course'**
+  String get coursesDeleteTitle;
+
+  /// No description provided for @coursesDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {courseName}?'**
+  String coursesDeleteConfirm(Object courseName);
+
+  /// No description provided for @coursesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses help you categorize tasks, and AI can suggest them from your input.'**
+  String get coursesIntro;
+
+  /// No description provided for @coursesYourCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Courses'**
+  String get coursesYourCourses;
+
+  /// No description provided for @coursesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses yet'**
+  String get coursesEmpty;
+
+  /// No description provided for @coursesCreateCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Category'**
+  String get coursesCreateCategory;
+
+  /// No description provided for @coursesActiveTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active tasks'**
+  String coursesActiveTasks(Object count);
+
+  /// No description provided for @spacesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaces'**
+  String get spacesTitle;
+
+  /// No description provided for @spacesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Collaborate with classmates to stay aligned on deadlines'**
+  String get spacesSubtitle;
+
+  /// No description provided for @spacesYourSpaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Spaces'**
+  String get spacesYourSpaces;
+
+  /// No description provided for @spacesJoinCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Code'**
+  String get spacesJoinCode;
+
+  /// No description provided for @spacesSharedPool.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared Pool'**
+  String get spacesSharedPool;
+
+  /// No description provided for @spacesNewBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get spacesNewBadge;
+
+  /// No description provided for @spacesViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get spacesViewAll;
+
+  /// No description provided for @spacesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No shared tasks yet'**
+  String get spacesEmpty;
+
+  /// No description provided for @spacesMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members'**
+  String spacesMembers(Object count);
+
+  /// No description provided for @spacesTypeClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get spacesTypeClass;
+
+  /// No description provided for @spacesTypeGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get spacesTypeGroup;
+
+  /// No description provided for @spacesPostedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted by {name}'**
+  String spacesPostedBy(Object name);
+
+  /// No description provided for @spacesIgnore.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore'**
+  String get spacesIgnore;
+
+  /// No description provided for @spacesAddToMyTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to My Todo'**
+  String get spacesAddToMyTodo;
+
+  /// No description provided for @spacesDetailSharedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared Tasks'**
+  String get spacesDetailSharedTasks;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get settingsPreferences;
+
+  /// No description provided for @settingsAppTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'App Theme'**
+  String get settingsAppTheme;
+
+  /// No description provided for @settingsFollowSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system'**
+  String get settingsFollowSystem;
+
+  /// No description provided for @settingsChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get settingsChange;
+
+  /// No description provided for @settingsDefaultReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Reminders'**
+  String get settingsDefaultReminders;
+
+  /// No description provided for @settingsDefaultReminderValue.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day before, 2 hours before'**
+  String get settingsDefaultReminderValue;
+
+  /// No description provided for @settingsDailySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Summary'**
+  String get settingsDailySummary;
+
+  /// No description provided for @settingsDailySummaryTime.
+  ///
+  /// In en, this message translates to:
+  /// **'8:00 AM'**
+  String get settingsDailySummaryTime;
+
+  /// No description provided for @settingsAiPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'AI & Privacy'**
+  String get settingsAiPrivacy;
+
+  /// No description provided for @settingsSaveSourceText.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Source Text'**
+  String get settingsSaveSourceText;
+
+  /// No description provided for @settingsSaveSourceTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep original text from captures'**
+  String get settingsSaveSourceTextHint;
+
+  /// No description provided for @settingsAiParsingPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Parsing Privacy'**
+  String get settingsAiParsingPrivacy;
+
+  /// No description provided for @settingsAiParsingPrivacyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Data sent to DeepSeek for analysis'**
+  String get settingsAiParsingPrivacyHint;
+
+  /// No description provided for @settingsSpaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaces'**
+  String get settingsSpaces;
+
+  /// No description provided for @settingsEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get settingsEditProfile;
+
+  /// No description provided for @settingsProfileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Campus Pioneer'**
+  String get settingsProfileName;
+
+  /// No description provided for @settingsProfileEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'campus.todo@university.edu'**
+  String get settingsProfileEmail;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// No description provided for @profileMajor.
+  ///
+  /// In en, this message translates to:
+  /// **'Class of 2024, Computer Science'**
+  String get profileMajor;
+
+  /// No description provided for @settingsDialogThemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Theme'**
+  String get settingsDialogThemeTitle;
+
+  /// No description provided for @settingsDialogThemeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo setting only. Theme changes are not persisted yet.'**
+  String get settingsDialogThemeMessage;
+
+  /// No description provided for @settingsDialogReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Reminders'**
+  String get settingsDialogReminderTitle;
+
+  /// No description provided for @settingsDialogReminderMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo setting only. Reminder presets will be configured here later.'**
+  String get settingsDialogReminderMessage;
+
+  /// No description provided for @settingsDialogPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Parsing Privacy'**
+  String get settingsDialogPrivacyTitle;
+
+  /// No description provided for @settingsDialogPrivacyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo content only. Privacy details and switches will be shown here later.'**
+  String get settingsDialogPrivacyMessage;
+
+  /// No description provided for @settingsDialogEditProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get settingsDialogEditProfileTitle;
+
+  /// No description provided for @settingsDialogEditProfileMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo setting only. Profile edits are not persisted yet.'**
+  String get settingsDialogEditProfileMessage;
+
+  /// No description provided for @profileSectionSpaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaces & Collaboration'**
+  String get profileSectionSpaces;
+
+  /// No description provided for @profileSectionTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get profileSectionTools;
+
+  /// No description provided for @profileSectionOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get profileSectionOther;
+
+  /// No description provided for @profileMenuMySpaces.
+  ///
+  /// In en, this message translates to:
+  /// **'My Classes / Groups'**
+  String get profileMenuMySpaces;
+
+  /// No description provided for @profileMenuMySpacesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View joined collaboration spaces'**
+  String get profileMenuMySpacesSubtitle;
+
+  /// No description provided for @profileMenuJoinSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Create or Join Space'**
+  String get profileMenuJoinSpace;
+
+  /// No description provided for @profileMenuJoinSpaceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a class with an invite code'**
+  String get profileMenuJoinSpaceSubtitle;
+
+  /// No description provided for @profileMenuCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar View'**
+  String get profileMenuCalendar;
+
+  /// No description provided for @profileMenuCalendarSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse tasks by week or month'**
+  String get profileMenuCalendarSubtitle;
+
+  /// No description provided for @profileMenuCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Course & Category Management'**
+  String get profileMenuCourses;
+
+  /// No description provided for @profileMenuCoursesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize your task categories'**
+  String get profileMenuCoursesSubtitle;
+
+  /// No description provided for @profileMenuHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Feedback'**
+  String get profileMenuHelp;
+
+  /// No description provided for @profileMenuHelpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FAQ and suggestions'**
+  String get profileMenuHelpSubtitle;
+
+  /// No description provided for @profileMenuAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About CampusTodo'**
+  String get profileMenuAbout;
+
+  /// No description provided for @profileMenuAboutSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version v2.0'**
+  String get profileMenuAboutSubtitle;
+
+  /// No description provided for @profileLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out'**
+  String get profileLogout;
+
+  /// No description provided for @profileLogoutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo logout only. No real auth action is performed.'**
+  String get profileLogoutMessage;
+
+  /// No description provided for @profileHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Feedback'**
+  String get profileHelpTitle;
+
+  /// No description provided for @profileHelpMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo help center. FAQ and feedback entry can be connected later.'**
+  String get profileHelpMessage;
+
+  /// No description provided for @profileAboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About CampusTodo'**
+  String get profileAboutTitle;
+
+  /// No description provided for @profileAboutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo about dialog. Version v2.0.'**
+  String get profileAboutMessage;
+
+  /// No description provided for @profileMockAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo action only.'**
+  String get profileMockAction;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

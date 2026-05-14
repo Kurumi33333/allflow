@@ -369,4 +369,249 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editTaskNoSourceText => 'No source text available.';
+
+  @override
+  String get coursesTitle => 'Courses';
+
+  @override
+  String get coursesAddNew => 'Add New Course';
+
+  @override
+  String get coursesEdit => 'Edit Course';
+
+  @override
+  String get coursesNameLabel => 'Course Name';
+
+  @override
+  String get coursesNameHint => 'Enter course name';
+
+  @override
+  String get coursesCreate => 'Create Course';
+
+  @override
+  String get coursesSaveChanges => 'Save Changes';
+
+  @override
+  String get coursesDeleteTitle => 'Delete Course';
+
+  @override
+  String coursesDeleteConfirm(Object courseName) {
+    return 'Delete $courseName?';
+  }
+
+  @override
+  String get coursesIntro => 'Courses help you categorize tasks, and AI can suggest them from your input.';
+
+  @override
+  String get coursesYourCourses => 'Your Courses';
+
+  @override
+  String get coursesEmpty => 'No courses yet';
+
+  @override
+  String get coursesCreateCategory => 'Create New Category';
+
+  @override
+  String coursesActiveTasks(Object count) {
+    return '$count active tasks';
+  }
+
+  @override
+  String get spacesTitle => 'Spaces';
+
+  @override
+  String get spacesSubtitle => 'Collaborate with classmates to stay aligned on deadlines';
+
+  @override
+  String get spacesYourSpaces => 'Your Spaces';
+
+  @override
+  String get spacesJoinCode => 'Join Code';
+
+  @override
+  String get spacesSharedPool => 'Shared Pool';
+
+  @override
+  String get spacesNewBadge => 'NEW';
+
+  @override
+  String get spacesViewAll => 'View All';
+
+  @override
+  String get spacesEmpty => 'No shared tasks yet';
+
+  @override
+  String spacesMembers(Object count) {
+    return '$count members';
+  }
+
+  @override
+  String get spacesTypeClass => 'Class';
+
+  @override
+  String get spacesTypeGroup => 'Group';
+
+  @override
+  String spacesPostedBy(Object name) {
+    return 'Posted by $name';
+  }
+
+  @override
+  String get spacesIgnore => 'Ignore';
+
+  @override
+  String get spacesAddToMyTodo => 'Add to My Todo';
+
+  @override
+  String get spacesDetailSharedTasks => 'Shared Tasks';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsPreferences => 'Preferences';
+
+  @override
+  String get settingsAppTheme => 'App Theme';
+
+  @override
+  String get settingsFollowSystem => 'Follow system';
+
+  @override
+  String get settingsChange => 'Change';
+
+  @override
+  String get settingsDefaultReminders => 'Default Reminders';
+
+  @override
+  String get settingsDefaultReminderValue => '1 day before, 2 hours before';
+
+  @override
+  String get settingsDailySummary => 'Daily Summary';
+
+  @override
+  String get settingsDailySummaryTime => '8:00 AM';
+
+  @override
+  String get settingsAiPrivacy => 'AI & Privacy';
+
+  @override
+  String get settingsSaveSourceText => 'Save Source Text';
+
+  @override
+  String get settingsSaveSourceTextHint => 'Keep original text from captures';
+
+  @override
+  String get settingsAiParsingPrivacy => 'AI Parsing Privacy';
+
+  @override
+  String get settingsAiParsingPrivacyHint => 'Data sent to DeepSeek for analysis';
+
+  @override
+  String get settingsSpaces => 'Spaces';
+
+  @override
+  String get settingsEditProfile => 'Edit Profile';
+
+  @override
+  String get settingsProfileName => 'Campus Pioneer';
+
+  @override
+  String get settingsProfileEmail => 'campus.todo@university.edu';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileMajor => 'Class of 2024, Computer Science';
+
+  @override
+  String get settingsDialogThemeTitle => 'App Theme';
+
+  @override
+  String get settingsDialogThemeMessage => 'Demo setting only. Theme changes are not persisted yet.';
+
+  @override
+  String get settingsDialogReminderTitle => 'Default Reminders';
+
+  @override
+  String get settingsDialogReminderMessage => 'Demo setting only. Reminder presets will be configured here later.';
+
+  @override
+  String get settingsDialogPrivacyTitle => 'AI Parsing Privacy';
+
+  @override
+  String get settingsDialogPrivacyMessage => 'Demo content only. Privacy details and switches will be shown here later.';
+
+  @override
+  String get settingsDialogEditProfileTitle => 'Edit Profile';
+
+  @override
+  String get settingsDialogEditProfileMessage => 'Demo setting only. Profile edits are not persisted yet.';
+
+  @override
+  String get profileSectionSpaces => 'Spaces & Collaboration';
+
+  @override
+  String get profileSectionTools => 'Tools';
+
+  @override
+  String get profileSectionOther => 'Other';
+
+  @override
+  String get profileMenuMySpaces => 'My Classes / Groups';
+
+  @override
+  String get profileMenuMySpacesSubtitle => 'View joined collaboration spaces';
+
+  @override
+  String get profileMenuJoinSpace => 'Create or Join Space';
+
+  @override
+  String get profileMenuJoinSpaceSubtitle => 'Join a class with an invite code';
+
+  @override
+  String get profileMenuCalendar => 'Calendar View';
+
+  @override
+  String get profileMenuCalendarSubtitle => 'Browse tasks by week or month';
+
+  @override
+  String get profileMenuCourses => 'Course & Category Management';
+
+  @override
+  String get profileMenuCoursesSubtitle => 'Customize your task categories';
+
+  @override
+  String get profileMenuHelp => 'Help & Feedback';
+
+  @override
+  String get profileMenuHelpSubtitle => 'FAQ and suggestions';
+
+  @override
+  String get profileMenuAbout => 'About CampusTodo';
+
+  @override
+  String get profileMenuAboutSubtitle => 'Version v2.0';
+
+  @override
+  String get profileLogout => 'Sign Out';
+
+  @override
+  String get profileLogoutMessage => 'Demo logout only. No real auth action is performed.';
+
+  @override
+  String get profileHelpTitle => 'Help & Feedback';
+
+  @override
+  String get profileHelpMessage => 'Demo help center. FAQ and feedback entry can be connected later.';
+
+  @override
+  String get profileAboutTitle => 'About CampusTodo';
+
+  @override
+  String get profileAboutMessage => 'Demo about dialog. Version v2.0.';
+
+  @override
+  String get profileMockAction => 'Demo action only.';
 }
