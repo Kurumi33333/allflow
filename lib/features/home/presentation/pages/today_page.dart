@@ -15,6 +15,7 @@ class TodayPage extends StatefulWidget {
 
 class _TodayPageState extends State<TodayPage> {
   final List<Task> _tasks = mockTasks;
+  bool _showCompleted = false;
 
   List<Task> get _overdue => _tasks.where((t) {
         final today = DateTime(
@@ -64,40 +65,37 @@ class _TodayPageState extends State<TodayPage> {
                   if (_overdue.isNotEmpty) ...[
                     _buildSectionHeader('Overdue', '${_overdue.length}'),
                     const SizedBox(height: 12),
-                    ..._overdue.map(
-                      (task) => _TaskCard(
-                        task: task,
-                        subtitleColor: Colors.red,
-                        onToggleComplete: () => _toggleComplete(task),
-                        onToggleImportant: () => _toggleImportant(task),
-                        onOpen: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
-                          );
-                        },
-                      ),
+                    ..._overdue.map((task) => _buildTaskCard(context, task)),
+                  ] else
+                    const _EmptyState(
+                      icon: Icons.schedule,
+                      message: 'No overdue tasks',
+                      buttonLabel: 'Add task',
                     ),
-                  ],
                   if (_today.isNotEmpty) ...[
                     const SizedBox(height: 32),
                     _buildSectionHeader('Today', '${_today.length}'),
                     const SizedBox(height: 12),
-                    ..._today.map(
-                      (task) => _TaskCard(
-                        task: task,
-                        subtitleColor: Colors.red,
-                        onToggleComplete: () => _toggleComplete(task),
-                        onToggleImportant: () => _toggleImportant(task),
-                        onOpen: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
-                          );
-                        },
-                      ),
+                    ..._today.map((task) => _buildTaskCard(context, task)),
+                  ] else
+                    const _EmptyState(
+                      icon: Icons.today_outlined,
+                      message: 'No tasks today',
+                      buttonLabel: 'Capture',
                     ),
-                  ],
                   const SizedBox(height: 24),
-                  _buildCompletedSection(context),
+                  _buildCompletedSection(),
+                  if (_showCompleted) ...[
+                    const SizedBox(height: 12),
+                    if (_completed.isEmpty)
+                      const _EmptyState(
+                        icon: Icons.check_circle_outline,
+                        message: 'No completed tasks yet',
+                        buttonLabel: 'Hide',
+                      )
+                    else
+                      ..._completed.map((task) => _buildTaskCard(context, task)),
+                  ],
                   const SizedBox(height: 100),
                 ],
               ),
@@ -123,10 +121,24 @@ class _TodayPageState extends State<TodayPage> {
     );
   }
 
+  Widget _buildTaskCard(BuildContext context, Task task) {
+    return _TaskCard(
+      task: task,
+      subtitleColor: Colors.red,
+      onToggleComplete: () => _toggleComplete(task),
+      onToggleImportant: () => _toggleImportant(task),
+      onOpen: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
+        );
+      },
+    );
+  }
+
   Widget _buildHeader(BuildContext context) {
     final theme = Theme.of(context);
     final now = DateTime.now();
-    final weekdays = [
+    const weekdays = [
       'Monday',
       'Tuesday',
       'Wednesday',
@@ -135,7 +147,7 @@ class _TodayPageState extends State<TodayPage> {
       'Saturday',
       'Sunday',
     ];
-    final months = [
+    const months = [
       'January',
       'February',
       'March',
@@ -279,23 +291,31 @@ class _TodayPageState extends State<TodayPage> {
             style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
           ),
         ),
+        const Spacer(),
+        TextButton(
+          onPressed: () => setState(() => _showCompleted = !_showCompleted),
+          child: Text(_showCompleted ? 'Hide' : 'Show'),
+        ),
       ],
     );
   }
 
-  Widget _buildCompletedSection(BuildContext context) {
-    return Row(
-      children: [
-        const Icon(Icons.keyboard_arrow_down, color: Colors.grey, size: 20),
-        const SizedBox(width: 8),
-        Text(
-          'Completed (${_completed.length})',
-          style: TextStyle(
-            color: Colors.grey[600],
-            fontWeight: FontWeight.w500,
+  Widget _buildCompletedSection() {
+    return GestureDetector(
+      onTap: () => setState(() => _showCompleted = !_showCompleted),
+      child: Row(
+        children: [
+          const Icon(Icons.keyboard_arrow_down, color: Colors.grey, size: 20),
+          const SizedBox(width: 8),
+          Text(
+            'Completed (${_completed.length})',
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontWeight: FontWeight.w500,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -323,61 +343,66 @@ class _TaskCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
         child: Row(
           children: [
             GestureDetector(
               onTap: onToggleComplete,
               child: Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: task.isCompleted ? Colors.green : Colors.grey.withValues(alpha: 0.3),
-                  width: 2,
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: task.isCompleted
+                        ? Colors.green
+                        : Colors.grey.withValues(alpha: 0.3),
+                    width: 2,
+                  ),
+                  borderRadius: BorderRadius.circular(6),
+                  color: task.isCompleted ? Colors.green : null,
                 ),
-                borderRadius: BorderRadius.circular(6),
-                color: task.isCompleted ? Colors.green : null,
+                child: task.isCompleted
+                    ? const Icon(Icons.check, size: 16, color: Colors.white)
+                    : null,
               ),
-              child: task.isCompleted ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  task.title,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16,
-                    decoration: task.isCompleted ? TextDecoration.lineThrough : null,
-                    color: task.isCompleted ? Colors.grey : Colors.black,
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    task.title,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 16,
+                      decoration:
+                          task.isCompleted ? TextDecoration.lineThrough : null,
+                      color: task.isCompleted ? Colors.grey : Colors.black,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  formatTaskSubtitle(task.dueAt),
-                  style: TextStyle(
-                    color: subtitleColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                  const SizedBox(height: 2),
+                  Text(
+                    formatTaskSubtitle(task.dueAt),
+                    style: TextStyle(
+                      color: subtitleColor,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
             GestureDetector(
               onTap: onToggleImportant,
               child: Icon(
@@ -388,6 +413,43 @@ class _TaskCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    required this.icon,
+    required this.message,
+    required this.buttonLabel,
+  });
+
+  final IconData icon;
+  final String message;
+  final String buttonLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFAFAFA),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: Colors.grey, size: 24),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            style: const TextStyle(color: Colors.grey, fontSize: 12),
+          ),
+          TextButton(
+            onPressed: () => debugPrint(buttonLabel),
+            child: Text(buttonLabel),
+          ),
+        ],
       ),
     );
   }

@@ -19,11 +19,7 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   List<Task> get _filteredTasks {
-    final selectedDay = DateTime(
-      _selectedDate.year,
-      _selectedDate.month,
-      _selectedDate.day,
-    );
+    final selectedDay = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
     return mockTasks.where((t) {
       final dueDay = DateTime(t.dueAt.year, t.dueAt.month, t.dueAt.day);
       return dueDay.isAtSameMomentAs(selectedDay);
@@ -134,17 +130,14 @@ class _CalendarPageState extends State<CalendarPage> {
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               children: [
-                ..._filteredTasks.map((task) => _CalendarTaskItem(task: task)),
                 if (_filteredTasks.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 40),
-                    child: Center(
-                      child: Text(
-                        'No tasks for this day',
-                        style: TextStyle(color: Colors.grey, fontSize: 14),
-                      ),
-                    ),
-                  ),
+                  const _EmptyState(
+                    icon: Icons.event_busy,
+                    message: 'No tasks for this day',
+                    buttonLabel: 'Pick another day',
+                  )
+                else
+                  ..._filteredTasks.map((task) => _CalendarTaskItem(task: task)),
                 const SizedBox(height: 32),
                 _buildRescheduleInfo(context),
                 const SizedBox(height: 100),
@@ -340,6 +333,40 @@ class _CalendarTaskItem extends StatelessWidget {
           ),
           if (task.isImportant)
             const Icon(Icons.star, color: Colors.orange, size: 18),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    required this.icon,
+    required this.message,
+    required this.buttonLabel,
+  });
+
+  final IconData icon;
+  final String message;
+  final String buttonLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFAFAFA),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: Colors.grey, size: 24),
+          const SizedBox(height: 8),
+          Text(message, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+          TextButton(
+            onPressed: () => debugPrint(buttonLabel),
+            child: Text(buttonLabel),
+          ),
         ],
       ),
     );
