@@ -1,39 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:go_router/go_router.dart';
 
 class OnboardingPage extends StatelessWidget {
   const OnboardingPage({super.key});
 
-  static const _features = [
-    _FeatureData(
-      icon: Icons.auto_awesome_outlined,
-      bgColor: Color(0xFFE8E7FF),
-      iconColor: Color(0xFF5D5FEF),
-      title: 'AI Task Capture',
-      subtitle:
-          'Turn group chats, screenshots, and syllabi into Todo items instantly.',
-    ),
-    _FeatureData(
-      icon: Icons.groups_outlined,
-      bgColor: Color(0xFFFFE8E8),
-      iconColor: Color(0xFFFF5D5D),
-      title: 'Shared Spaces',
-      subtitle:
-          'Join your class or study group to sync deadlines with classmates.',
-    ),
-    _FeatureData(
-      icon: Icons.notifications_active_outlined,
-      bgColor: Color(0xFFE8F9F1),
-      iconColor: Color(0xFF4CAF50),
-      title: 'Never Miss a Deadline',
-      subtitle:
-          'Smart reminders and overdue alerts keep you on track for every exam.',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final features = [
+      _FeatureData(
+        icon: Icons.auto_awesome_outlined,
+        bgColor: const Color(0xFFE8E7FF),
+        iconColor: const Color(0xFF5D5FEF),
+        title: l10n.onboardingFeatureCaptureTitle,
+        subtitle: l10n.onboardingFeatureCaptureSubtitle,
+      ),
+      _FeatureData(
+        icon: Icons.groups_outlined,
+        bgColor: const Color(0xFFFFE8E8),
+        iconColor: const Color(0xFFFF5D5D),
+        title: l10n.onboardingFeatureSpacesTitle,
+        subtitle: l10n.onboardingFeatureSpacesSubtitle,
+      ),
+      _FeatureData(
+        icon: Icons.notifications_active_outlined,
+        bgColor: const Color(0xFFE8F9F1),
+        iconColor: const Color(0xFF4CAF50),
+        title: l10n.onboardingFeatureReminderTitle,
+        subtitle: l10n.onboardingFeatureReminderSubtitle,
+      ),
+    ];
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
@@ -97,10 +95,10 @@ class OnboardingPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                'Master Your Campus Life',
+              Text(
+                l10n.onboardingTitle,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
                   letterSpacing: -1,
@@ -108,16 +106,16 @@ class OnboardingPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'The smartest way to capture, organize, and sync your university tasks.',
+                l10n.onboardingSubtitle,
                 textAlign: TextAlign.center,
-                  style: TextStyle(
+                style: TextStyle(
                   color: theme.colorScheme.onSurfaceVariant,
                   fontSize: 15,
                   height: 1.5,
                 ),
               ),
               const SizedBox(height: 32),
-              ..._features.map(
+              ...features.map(
                 (f) => _FeatureItem(
                   icon: f.icon,
                   bgColor: f.bgColor,
@@ -140,9 +138,9 @@ class OnboardingPage extends StatelessWidget {
                     ),
                     elevation: 0,
                   ),
-                  child: const Text(
-                    'Get Started',
-                    style: TextStyle(
+                  child: Text(
+                    l10n.onboardingGetStarted,
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
@@ -153,7 +151,7 @@ class OnboardingPage extends StatelessWidget {
               TextButton(
                 onPressed: () => context.go('/login'),
                 child: Text(
-                  'Sign In',
+                  l10n.onboardingSignIn,
                   style: TextStyle(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.bold,
@@ -163,8 +161,9 @@ class OnboardingPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'By continuing, you agree to our Terms of Service',
-                style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 11),
+                l10n.onboardingTermsNotice,
+                style: TextStyle(
+                    color: theme.colorScheme.onSurfaceVariant, fontSize: 11),
               ),
             ],
           ),

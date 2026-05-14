@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:allflow/data/mock_data.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/models/task.dart';
 
 class CalendarPage extends StatefulWidget {
@@ -19,7 +21,8 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   List<Task> get _filteredTasks {
-    final selectedDay = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+    final selectedDay =
+        DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
     return mockTasks.where((t) {
       final dueDay = DateTime(t.dueAt.year, t.dueAt.month, t.dueAt.day);
       return dueDay.isAtSameMomentAs(selectedDay);
@@ -37,23 +40,11 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   String get _monthYearTitle {
-    const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
-    ];
-    return '${months[_selectedDate.month - 1]} ${_selectedDate.year}';
+    return DateFormat('yyyy年M月', 'zh_CN').format(_selectedDate);
   }
 
   String get _dayHeader {
-    const weekdays = [
-      'Monday', 'Tuesday', 'Wednesday', 'Thursday',
-      'Friday', 'Saturday', 'Sunday',
-    ];
-    const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
-    ];
-    return '${weekdays[_selectedDate.weekday - 1]}, ${months[_selectedDate.month - 1]} ${_selectedDate.day}';
+    return DateFormat('M月d日 EEEE', 'zh_CN').format(_selectedDate);
   }
 
   bool _isSameDay(DateTime a, DateTime b) {
@@ -63,6 +54,7 @@ class _CalendarPageState extends State<CalendarPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -116,7 +108,7 @@ class _CalendarPageState extends State<CalendarPage> {
                   ),
                 ),
                 Text(
-                  '${_filteredTasks.length} Tasks',
+                  l10n.calendarTaskCount(_filteredTasks.length),
                   style: TextStyle(
                     color: theme.colorScheme.onSurfaceVariant,
                     fontSize: 13,
@@ -132,13 +124,14 @@ class _CalendarPageState extends State<CalendarPage> {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               children: [
                 if (_filteredTasks.isEmpty)
-                  const _EmptyState(
+                  _EmptyState(
                     icon: Icons.event_busy,
-                    message: 'No tasks for this day',
-                    buttonLabel: 'Pick another day',
+                    message: l10n.calendarNoTasks,
+                    buttonLabel: l10n.calendarPickAnotherDay,
                   )
                 else
-                  ..._filteredTasks.map((task) => _CalendarTaskItem(task: task)),
+                  ..._filteredTasks
+                      .map((task) => _CalendarTaskItem(task: task)),
                 const SizedBox(height: 32),
                 _buildRescheduleInfo(context),
                 const SizedBox(height: 100),
@@ -153,7 +146,7 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   Widget _buildWeekRow(BuildContext context) {
-    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final days = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -174,10 +167,12 @@ class _CalendarPageState extends State<CalendarPage> {
 
   Widget _buildRescheduleInfo(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        color:
+            theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -186,7 +181,7 @@ class _CalendarPageState extends State<CalendarPage> {
           const SizedBox(width: 16),
           Expanded(
             child: Text(
-              'Long press a task to reschedule it to another date',
+              l10n.calendarRescheduleHint,
               style: TextStyle(
                 color: theme.colorScheme.onSurfaceVariant,
                 fontSize: 12,
@@ -201,6 +196,7 @@ class _CalendarPageState extends State<CalendarPage> {
 
   Widget _buildMonthViewButton(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Container(
       height: 50,
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -211,10 +207,11 @@ class _CalendarPageState extends State<CalendarPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.calendar_view_month, color: theme.colorScheme.onPrimary, size: 20),
+          Icon(Icons.calendar_view_month,
+              color: theme.colorScheme.onPrimary, size: 20),
           SizedBox(width: 12),
           Text(
-            'Month View',
+            l10n.calendarMonthView,
             style: TextStyle(
               color: theme.colorScheme.onPrimary,
               fontWeight: FontWeight.bold,
@@ -249,7 +246,10 @@ class _DateChip extends StatelessWidget {
         width: 60,
         height: 70,
         decoration: BoxDecoration(
-          color: isSelected ? theme.colorScheme.primary : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+          color: isSelected
+              ? theme.colorScheme.primary
+              : theme.colorScheme.surfaceContainerHighest
+                  .withValues(alpha: 0.35),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -258,7 +258,9 @@ class _DateChip extends StatelessWidget {
             Text(
               day,
               style: TextStyle(
-                color: isSelected ? theme.colorScheme.onPrimary.withValues(alpha: 0.7) : theme.colorScheme.onSurfaceVariant,
+                color: isSelected
+                    ? theme.colorScheme.onPrimary.withValues(alpha: 0.7)
+                    : theme.colorScheme.onSurfaceVariant,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
               ),
@@ -267,7 +269,9 @@ class _DateChip extends StatelessWidget {
             Text(
               date,
               style: TextStyle(
-                color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+                color: isSelected
+                    ? theme.colorScheme.onPrimary
+                    : theme.colorScheme.onSurface,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -293,7 +297,8 @@ class _CalendarTaskItem extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
+        border: Border.all(
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
       ),
       child: Row(
         children: [
@@ -302,7 +307,8 @@ class _CalendarTaskItem extends StatelessWidget {
             height: 20,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-                  border: Border.all(color: theme.colorScheme.outlineVariant, width: 2),
+              border:
+                  Border.all(color: theme.colorScheme.outlineVariant, width: 2),
             ),
           ),
           const SizedBox(width: 16),
@@ -320,7 +326,8 @@ class _CalendarTaskItem extends StatelessWidget {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Icon(Icons.book, size: 14, color: theme.colorScheme.onSurfaceVariant),
+                    Icon(Icons.book,
+                        size: 14, color: theme.colorScheme.onSurfaceVariant),
                     const SizedBox(width: 4),
                     Text(
                       '${task.courseName} · ${formatTimeOnly(task.dueAt)}',
@@ -359,14 +366,17 @@ class _EmptyState extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        color:
+            theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
           Icon(icon, color: theme.colorScheme.onSurfaceVariant, size: 24),
           const SizedBox(height: 8),
-          Text(message, style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12)),
+          Text(message,
+              style: TextStyle(
+                  color: theme.colorScheme.onSurfaceVariant, fontSize: 12)),
           TextButton(
             onPressed: () => debugPrint(buttonLabel),
             child: Text(buttonLabel),
