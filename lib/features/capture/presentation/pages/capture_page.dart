@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
+
+enum _CaptureOptionType { pasteText, voiceInput, manualEntry }
 
 class CapturePage extends StatefulWidget {
   const CapturePage({super.key});
@@ -10,34 +13,29 @@ class CapturePage extends StatefulWidget {
 }
 
 class _CapturePageState extends State<CapturePage> {
-  static const _options = [
+  static const _optionConfigs = [
     _CaptureOption(
+      type: _CaptureOptionType.pasteText,
       icon: Icons.assignment_outlined,
       iconColor: Color(0xFF6750A4),
       bgColor: Color(0xFFF0EFFF),
-      title: 'Paste Text',
-      subtitle: 'AI extracts tasks from QQ, WeChat, or Web',
     ),
     _CaptureOption(
+      type: _CaptureOptionType.voiceInput,
       icon: Icons.mic_none_outlined,
       iconColor: Color(0xFF5D5FEF),
       bgColor: Color(0xFFF1FBFF),
-      title: 'Voice Input',
-      subtitle: 'Quickly dictate a task',
     ),
     _CaptureOption(
+      type: _CaptureOptionType.manualEntry,
       icon: Icons.edit_outlined,
       iconColor: Colors.black87,
       bgColor: Color(0xFFFAFAFA),
-      title: 'Manual Entry',
-      subtitle: 'Fill in the details yourself',
     ),
   ];
 
-  static const _quickTags = ['Exam', 'Assignment', 'Meeting'];
-
   final TextEditingController _quickAddController = TextEditingController();
-  String? _selectedTag;
+  _QuickTag? _selectedTag;
 
   @override
   void dispose() {
@@ -48,6 +46,24 @@ class _CapturePageState extends State<CapturePage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final options = [
+      _CaptureOptionUi(
+        config: _optionConfigs[0],
+        title: l10n.capturePasteText,
+        subtitle: l10n.capturePasteTextSubtitle,
+      ),
+      _CaptureOptionUi(
+        config: _optionConfigs[1],
+        title: l10n.captureVoiceInput,
+        subtitle: l10n.captureVoiceInputSubtitle,
+      ),
+      _CaptureOptionUi(
+        config: _optionConfigs[2],
+        title: l10n.captureManualEntry,
+        subtitle: l10n.captureManualEntrySubtitle,
+      ),
+    ];
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -69,13 +85,18 @@ class _CapturePageState extends State<CapturePage> {
               child: Column(
                 children: [
                   Text(
-                    'Capture Task',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
+                    l10n.captureTitle,
+                    style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.onSurface),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'How would you like to add it?',
-                    style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 16),
+                    l10n.captureSubtitle,
+                    style: TextStyle(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontSize: 16),
                   ),
                   const SizedBox(height: 32),
                   Row(
@@ -85,8 +106,10 @@ class _CapturePageState extends State<CapturePage> {
                           icon: Icons.camera_alt_outlined,
                           iconColor: const Color(0xFFFF5D5D),
                           bgColor: const Color(0xFFFFE8E8),
-                          title: 'Photo',
-                          onTap: () => _startMockCapture('Mock OCR flow started', 'Photo OCR generated drafts'),
+                          title: l10n.capturePhoto,
+                          onTap: () => _startMockCapture(
+                              l10n.captureMockOcrStarted,
+                              'Photo OCR generated drafts'),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -95,23 +118,25 @@ class _CapturePageState extends State<CapturePage> {
                           icon: Icons.image_outlined,
                           iconColor: const Color(0xFF5D5FEF),
                           bgColor: const Color(0xFFF0EFFF),
-                          title: 'Gallery',
-                          onTap: () => _startMockCapture('Mock OCR flow started', 'Gallery OCR generated drafts'),
+                          title: l10n.captureGallery,
+                          onTap: () => _startMockCapture(
+                              l10n.captureMockOcrStarted,
+                              'Gallery OCR generated drafts'),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  ..._options.map(
+                  ...options.map(
                     (opt) => Padding(
                       padding: const EdgeInsets.only(bottom: 16),
                       child: _FullWidthOption(
-                        icon: opt.icon,
-                        iconColor: opt.iconColor,
-                        bgColor: opt.bgColor,
+                        icon: opt.config.icon,
+                        iconColor: opt.config.iconColor,
+                        bgColor: opt.config.bgColor,
                         title: opt.title,
                         subtitle: opt.subtitle,
-                        onTap: () => _handleOptionTap(context, opt.title),
+                        onTap: () => _handleOptionTap(context, opt.config.type),
                       ),
                     ),
                   ),
@@ -137,17 +162,18 @@ class _CapturePageState extends State<CapturePage> {
     );
   }
 
-  void _handleOptionTap(BuildContext context, String title) {
-    switch (title) {
-      case 'Paste Text':
+  void _handleOptionTap(BuildContext context, _CaptureOptionType type) {
+    switch (type) {
+      case _CaptureOptionType.pasteText:
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const ReviewDraftsPage()),
         );
         break;
-      case 'Voice Input':
-        _startMockCapture('Mock voice flow started', 'Mock voice input generated draft');
+      case _CaptureOptionType.voiceInput:
+        _startMockCapture(context.l10n.captureMockVoiceStarted,
+            'Mock voice input generated draft');
         break;
-      case 'Manual Entry':
+      case _CaptureOptionType.manualEntry:
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const EditTaskPage()),
         );
@@ -157,20 +183,23 @@ class _CapturePageState extends State<CapturePage> {
 
   Widget _buildPrivacyBanner(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        color:
+            theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, size: 20, color: theme.colorScheme.onSurfaceVariant),
+          Icon(Icons.info_outline,
+              size: 20, color: theme.colorScheme.onSurfaceVariant),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Your input is processed by AI to identify deadlines and titles. No personal data is stored without your confirmation.',
+              l10n.capturePrivacyNotice,
               style: TextStyle(
                 color: theme.colorScheme.onSurfaceVariant,
                 fontSize: 12,
@@ -185,6 +214,12 @@ class _CapturePageState extends State<CapturePage> {
 
   Widget _buildQuickAddSection(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final quickTags = [
+      (tag: _QuickTag.exam, label: l10n.captureTagExam),
+      (tag: _QuickTag.assignment, label: l10n.captureTagAssignment),
+      (tag: _QuickTag.meeting, label: l10n.captureTagMeeting),
+    ];
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
       decoration: BoxDecoration(
@@ -207,8 +242,10 @@ class _CapturePageState extends State<CapturePage> {
                 child: TextField(
                   controller: _quickAddController,
                   decoration: InputDecoration(
-                    hintText: 'Quick add: \'Math homework due to...',
-                    hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
+                    hintText: l10n.captureQuickAddHint,
+                    hintStyle: TextStyle(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontSize: 14),
                     border: InputBorder.none,
                   ),
                 ),
@@ -219,12 +256,13 @@ class _CapturePageState extends State<CapturePage> {
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  icon: Icon(Icons.arrow_upward, color: theme.colorScheme.onPrimary),
+                  icon: Icon(Icons.arrow_upward,
+                      color: theme.colorScheme.onPrimary),
                   onPressed: () {
                     final text = _quickAddController.text.trim();
                     if (text.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Please enter a task first.')),
+                        SnackBar(content: Text(l10n.captureEmptyQuickAdd)),
                       );
                       return;
                     }
@@ -241,14 +279,15 @@ class _CapturePageState extends State<CapturePage> {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
-              children: _quickTags.map((tag) {
-                final isSelected = _selectedTag == tag;
+              children: quickTags.map((entry) {
+                final isSelected = _selectedTag == entry.tag;
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: _TagChip(
-                    label: tag,
+                    label: entry.label,
                     isSelected: isSelected,
-                    onTap: () => setState(() => _selectedTag = isSelected ? null : tag),
+                    onTap: () => setState(
+                        () => _selectedTag = isSelected ? null : entry.tag),
                   ),
                 );
               }).toList(),
@@ -262,19 +301,28 @@ class _CapturePageState extends State<CapturePage> {
 
 class _CaptureOption {
   const _CaptureOption({
+    required this.type,
     required this.icon,
     required this.iconColor,
     required this.bgColor,
-    required this.title,
-    required this.subtitle,
   });
 
+  final _CaptureOptionType type;
   final IconData icon;
   final Color iconColor;
   final Color bgColor;
+}
+
+class _CaptureOptionUi {
+  const _CaptureOptionUi(
+      {required this.config, required this.title, required this.subtitle});
+
+  final _CaptureOption config;
   final String title;
   final String subtitle;
 }
+
+enum _QuickTag { exam, assignment, meeting }
 
 class _FullWidthOption extends StatelessWidget {
   const _FullWidthOption({
@@ -303,7 +351,8 @@ class _FullWidthOption extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
+          border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
         ),
         child: Row(
           children: [
@@ -331,12 +380,15 @@ class _FullWidthOption extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12),
+                    style: TextStyle(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontSize: 12),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
+            Icon(Icons.chevron_right,
+                color: theme.colorScheme.onSurfaceVariant),
           ],
         ),
       ),
@@ -369,7 +421,8 @@ class _SquareOption extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
+          border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
         ),
         child: Column(
           children: [
@@ -381,7 +434,10 @@ class _SquareOption extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               title,
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: theme.colorScheme.onSurface),
+              style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  color: theme.colorScheme.onSurface),
             ),
           ],
         ),
@@ -409,16 +465,21 @@ class _TagChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? theme.colorScheme.primary : theme.colorScheme.surface,
+          color: isSelected
+              ? theme.colorScheme.primary
+              : theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
+          border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 12,
-            color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+            color: isSelected
+                ? theme.colorScheme.onPrimary
+                : theme.colorScheme.onSurface,
           ),
         ),
       ),

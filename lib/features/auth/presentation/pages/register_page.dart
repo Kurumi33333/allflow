@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/features/auth/presentation/auth_error_mapper.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+enum _FeedbackType { error, success }
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -16,6 +20,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final _passwordCtrl = TextEditingController();
   bool _isLoading = false;
   String? _errorText;
+  _FeedbackType? _feedbackType;
 
   @override
   void dispose() {
@@ -33,6 +38,7 @@ class _RegisterPageState extends State<RegisterPage> {
     setState(() {
       _isLoading = true;
       _errorText = null;
+      _feedbackType = null;
     });
 
     try {
@@ -49,15 +55,22 @@ class _RegisterPageState extends State<RegisterPage> {
       } else {
         if (!mounted) return;
         setState(() {
-          _errorText = 'Registration succeeded but no session was returned. Disable email confirmations in Supabase Auth to enable direct sign-up.';
+          _errorText = context.l10n.registerSuccessPendingConfirmation;
+          _feedbackType = _FeedbackType.success;
         });
       }
     } on AuthException catch (error) {
       if (!mounted) return;
-      setState(() => _errorText = error.message);
-    } catch (error) {
+      setState(() {
+        _errorText = mapAuthError(error, context.l10n);
+        _feedbackType = _FeedbackType.error;
+      });
+    } catch (_) {
       if (!mounted) return;
-      setState(() => _errorText = error.toString());
+      setState(() {
+        _errorText = context.l10n.authUnknownError;
+        _feedbackType = _FeedbackType.error;
+      });
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -68,6 +81,7 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
@@ -85,9 +99,9 @@ class _RegisterPageState extends State<RegisterPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const SizedBox(height: 48),
-                      const Text(
-                        'Create Account',
-                        style: TextStyle(
+                      Text(
+                        l10n.registerTitle,
+                        style: const TextStyle(
                           color: Colors.black87,
                           fontSize: 30,
                           fontWeight: FontWeight.bold,
@@ -96,54 +110,56 @@ class _RegisterPageState extends State<RegisterPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Set up your CampusTodo profile',
-                        style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 16),
+                        l10n.registerSubtitle,
+                        style: TextStyle(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            fontSize: 16),
                       ),
                       const SizedBox(height: 40),
-                        _buildTextField(
+                      _buildTextField(
                         context: context,
                         controller: _nameCtrl,
-                        label: 'Name',
-                        hint: 'Your display name',
+                        label: l10n.registerNameLabel,
+                        hint: l10n.registerNameHint,
                         icon: Icons.person_outline,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Name is required';
+                            return l10n.registerNameRequired;
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: 20),
-                        _buildTextField(
+                      _buildTextField(
                         context: context,
                         controller: _emailCtrl,
-                        label: 'Email',
-                        hint: 'your.name@university.edu',
+                        label: l10n.registerEmailLabel,
+                        hint: l10n.registerEmailHint,
                         icon: Icons.email_outlined,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Email is required';
+                            return l10n.registerEmailRequired;
                           }
                           if (!value.contains('@')) {
-                            return 'Enter a valid email';
+                            return l10n.registerEmailInvalid;
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: 20),
-                        _buildTextField(
+                      _buildTextField(
                         context: context,
                         controller: _passwordCtrl,
-                        label: 'Password',
-                        hint: 'At least 6 characters',
+                        label: l10n.registerPasswordLabel,
+                        hint: l10n.registerPasswordHint,
                         icon: Icons.lock_outline,
                         isPassword: true,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Password is required';
+                            return l10n.registerPasswordRequired;
                           }
                           if (value.length < 6) {
-                            return 'Password must be at least 6 characters';
+                            return l10n.registerPasswordTooShort;
                           }
                           return null;
                         },
@@ -160,7 +176,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           child: Text(
                             _errorText!,
                             style: TextStyle(
-                              color: _errorText!.contains('Registration completed')
+                              color: _feedbackType == _FeedbackType.success
                                   ? theme.colorScheme.primary
                                   : Colors.red,
                             ),
@@ -188,11 +204,12 @@ class _RegisterPageState extends State<RegisterPage> {
                                   height: 22,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.onPrimary),
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                        theme.colorScheme.onPrimary),
                                   ),
                                 )
-                               : Text(
-                                  'Create Account',
+                              : Text(
+                                  l10n.registerSubmit,
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -205,7 +222,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       TextButton(
                         onPressed: () => context.go('/login'),
                         child: Text(
-                          'Already have an account? Sign In',
+                          l10n.registerHasAccount,
                           style: TextStyle(
                             color: theme.colorScheme.primary,
                             fontWeight: FontWeight.bold,
@@ -251,14 +268,17 @@ class _RegisterPageState extends State<RegisterPage> {
           validator: validator,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
-            prefixIcon: Icon(icon, color: theme.colorScheme.onSurfaceVariant, size: 20),
+            hintStyle: TextStyle(
+                color: theme.colorScheme.onSurfaceVariant, fontSize: 14),
+            prefixIcon:
+                Icon(icon, color: theme.colorScheme.onSurfaceVariant, size: 20),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: theme.colorScheme.primary),
             ),
             filled: true,
-            fillColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+            fillColor: theme.colorScheme.surfaceContainerHighest
+                .withValues(alpha: 0.35),
           ),
           style: TextStyle(color: theme.colorScheme.onSurface),
         ),

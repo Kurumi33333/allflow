@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/data/mock_data.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
@@ -19,34 +21,34 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
     _drafts = [
       Task(
         id: 'd1',
-        title: 'Submit Physics Lab Report',
-        courseName: 'Physics',
+        title: '提交物理实验报告',
+        courseName: '物理',
         dueAt: DateTime.now().add(const Duration(hours: 6)),
         isImportant: true,
-        sourceText:
-            'Physics Lab: All students must submit the experiment report by Friday night. No late submissions.',
+        sourceText: '物理实验通知：所有同学需在周五晚前提交实验报告，逾期不收。',
       ),
       Task(
         id: 'd2',
-        title: 'Pre-calc Quiz 4',
-        courseName: 'Math',
+        title: '高数测验 4',
+        courseName: '数学',
         dueAt: DateTime.now().add(const Duration(days: 1)),
         isImportant: false,
-        sourceText: 'Pre-calc reminder from QQ group.',
+        sourceText: 'QQ群提醒：明天进行高数测验 4。',
       ),
     ];
   }
 
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text(
-          'Review Drafts',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        title: Text(
+          l10n.draftsTitle,
+          style:
+              const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
         backgroundColor: theme.scaffoldBackgroundColor,
@@ -65,8 +67,9 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Text(
-              'AI identified ${_drafts.length} tasks from your text',
-              style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 13),
+              l10n.draftsDetectedCount(_drafts.length),
+              style: TextStyle(
+                  color: theme.colorScheme.onSurfaceVariant, fontSize: 13),
             ),
           ),
           const SizedBox(height: 16),
@@ -85,12 +88,13 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                     child: _DraftCard(
                       task: task,
                       confidence: needsConfirm
-                          ? 'Needs Confirmation'
-                          : 'High Confidence',
+                          ? l10n.draftsNeedsConfirmation
+                          : l10n.draftsHighConfidence,
                       confidenceColor:
                           needsConfirm ? Colors.red : theme.colorScheme.primary,
-                      borderColor:
-                          needsConfirm ? Colors.red.withValues(alpha: 0.3) : null,
+                      borderColor: needsConfirm
+                          ? Colors.red.withValues(alpha: 0.3)
+                          : null,
                       onDelete: () {
                         setState(() => _drafts.removeAt(index));
                       },
@@ -99,7 +103,8 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                       },
                       onOpen: () {
                         Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
+                          MaterialPageRoute(
+                              builder: (_) => EditTaskPage(task: task)),
                         );
                       },
                     ),
@@ -117,6 +122,7 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
 
   Widget _buildSourceSummary() {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -126,14 +132,15 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.description_outlined, color: theme.colorScheme.onPrimary, size: 20),
+          Icon(Icons.description_outlined,
+              color: theme.colorScheme.onPrimary, size: 20),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Original Source Summary',
+                  l10n.draftsSourceSummary,
                   style: TextStyle(
                     color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
                     fontWeight: FontWeight.bold,
@@ -142,7 +149,7 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  mockTasks.first.sourceText ?? 'No source text available.',
+                  mockTasks.first.sourceText ?? l10n.draftsNoSourceText,
                   style: TextStyle(
                     color: theme.colorScheme.onPrimary,
                     fontSize: 14,
@@ -158,6 +165,7 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
   }
 
   Widget _buildBottomActions(ThemeData theme) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
       decoration: BoxDecoration(
@@ -177,11 +185,13 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: _drafts.isEmpty ? null : () {
-                    final task = _drafts.removeAt(0);
-                    mockTasks.insert(0, task);
-                    setState(() {});
-                  },
+                  onPressed: _drafts.isEmpty
+                      ? null
+                      : () {
+                          final task = _drafts.removeAt(0);
+                          mockTasks.insert(0, task);
+                          setState(() {});
+                        },
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -189,7 +199,7 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                     ),
                   ),
                   child: Text(
-                    'Add to My Todo',
+                    l10n.draftsAddToMyTodo,
                     style: TextStyle(
                       color: theme.colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
@@ -200,11 +210,13 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
               const SizedBox(width: 16),
               Expanded(
                 child: OutlinedButton(
-                  onPressed: _drafts.isEmpty ? null : () {
-                    setState(() {
-                      _drafts.removeAt(0);
-                    });
-                  },
+                  onPressed: _drafts.isEmpty
+                      ? null
+                      : () {
+                          setState(() {
+                            _drafts.removeAt(0);
+                          });
+                        },
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -212,7 +224,7 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                     ),
                   ),
                   child: Text(
-                    'Post to Space',
+                    l10n.draftsPostToSpace,
                     style: TextStyle(
                       color: theme.colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
@@ -227,14 +239,16 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
             width: double.infinity,
             height: 56,
             child: ElevatedButton(
-              onPressed: _drafts.isEmpty ? null : () {
-                for (final draft in _drafts) {
-                  mockTasks.insert(0, draft);
-                }
-                setState(() {
-                  _drafts.clear();
-                });
-              },
+              onPressed: _drafts.isEmpty
+                  ? null
+                  : () {
+                      for (final draft in _drafts) {
+                        mockTasks.insert(0, draft);
+                      }
+                      setState(() {
+                        _drafts.clear();
+                      });
+                    },
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.colorScheme.primary,
                 foregroundColor: Colors.white,
@@ -244,8 +258,11 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                 elevation: 0,
               ),
               child: Text(
-                'Confirm & Save All',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: theme.colorScheme.onPrimary),
+                l10n.draftsConfirmAll,
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onPrimary),
               ),
             ),
           ),
@@ -277,10 +294,9 @@ class _DraftCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final dueDate =
-        '${task.dueAt.year.toString().padLeft(4, '0')}-${task.dueAt.month.toString().padLeft(2, '0')}-${task.dueAt.day.toString().padLeft(2, '0')}';
-    final time =
-        '${task.dueAt.hour.toString().padLeft(2, '0')}:${task.dueAt.minute.toString().padLeft(2, '0')}';
+    final l10n = context.l10n;
+    final dueDate = DateFormat('yyyy-MM-dd', 'zh_CN').format(task.dueAt);
+    final time = DateFormat('HH:mm', 'zh_CN').format(task.dueAt);
 
     return GestureDetector(
       onTap: onOpen,
@@ -289,7 +305,9 @@ class _DraftCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: borderColor ?? theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
+          border: Border.all(
+              color: borderColor ??
+                  theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -319,7 +337,7 @@ class _DraftCard extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              'Task Title',
+              l10n.draftsTaskTitle,
               style: TextStyle(
                 color: theme.colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.bold,
@@ -336,7 +354,7 @@ class _DraftCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Due Date',
+                        l10n.draftsDueDate,
                         style: TextStyle(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.bold,
@@ -354,7 +372,7 @@ class _DraftCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Time',
+                        l10n.draftsTime,
                         style: TextStyle(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.bold,
@@ -371,23 +389,27 @@ class _DraftCard extends StatelessWidget {
             const SizedBox(height: 20),
             Row(
               children: [
-                Icon(Icons.school_outlined, size: 18, color: theme.colorScheme.onSurfaceVariant),
+                Icon(Icons.school_outlined,
+                    size: 18, color: theme.colorScheme.onSurfaceVariant),
                 const SizedBox(width: 8),
                 Text(
                   task.courseName,
-                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 13),
+                  style: TextStyle(
+                      color: theme.colorScheme.onSurfaceVariant, fontSize: 13),
                 ),
                 const Spacer(),
                 Switch(
                   value: task.isImportant,
                   onChanged: onToggleImportant,
-                    activeTrackColor: theme.colorScheme.primary.withValues(alpha: 0.3),
-                    activeThumbColor: theme.colorScheme.primary,
+                  activeTrackColor:
+                      theme.colorScheme.primary.withValues(alpha: 0.3),
+                  activeThumbColor: theme.colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Important',
-                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 13),
+                  l10n.draftsImportant,
+                  style: TextStyle(
+                      color: theme.colorScheme.onSurfaceVariant, fontSize: 13),
                 ),
               ],
             ),
@@ -410,7 +432,8 @@ class _InputBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        color:
+            theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -420,7 +443,9 @@ class _InputBox extends StatelessWidget {
           Expanded(
             child: Text(
               value,
-              style: TextStyle(fontWeight: FontWeight.w500, color: theme.colorScheme.onSurface),
+              style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  color: theme.colorScheme.onSurface),
             ),
           ),
         ],

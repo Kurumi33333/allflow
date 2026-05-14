@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:allflow/data/mock_data.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
@@ -56,6 +58,7 @@ class _TodayPageState extends State<TodayPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
@@ -70,38 +73,41 @@ class _TodayPageState extends State<TodayPage> {
                   _buildPendingBanner(context),
                   const SizedBox(height: 32),
                   if (_overdue.isNotEmpty) ...[
-                    _buildSectionHeader('Overdue', '${_overdue.length}'),
+                    _buildSectionHeader(
+                        context, l10n.todayOverdue, '${_overdue.length}'),
                     const SizedBox(height: 12),
                     ..._overdue.map((task) => _buildTaskCard(context, task)),
                   ] else
-                    const _EmptyState(
+                    _EmptyState(
                       icon: Icons.schedule,
-                      message: 'No overdue tasks',
-                      buttonLabel: 'Add task',
+                      message: l10n.todayNoOverdueTasks,
+                      buttonLabel: l10n.todayAddTask,
                     ),
                   if (_today.isNotEmpty) ...[
                     const SizedBox(height: 32),
-                    _buildSectionHeader('Today', '${_today.length}'),
+                    _buildSectionHeader(
+                        context, l10n.commonToday, '${_today.length}'),
                     const SizedBox(height: 12),
                     ..._today.map((task) => _buildTaskCard(context, task)),
                   ] else
-                    const _EmptyState(
+                    _EmptyState(
                       icon: Icons.today_outlined,
-                      message: 'No tasks today',
-                      buttonLabel: 'Capture',
+                      message: l10n.todayNoTasksToday,
+                      buttonLabel: l10n.todayCapture,
                     ),
                   const SizedBox(height: 24),
                   _buildCompletedSection(),
                   if (_showCompleted) ...[
                     const SizedBox(height: 12),
                     if (_completed.isEmpty)
-                      const _EmptyState(
+                      _EmptyState(
                         icon: Icons.check_circle_outline,
-                        message: 'No completed tasks yet',
-                        buttonLabel: 'Hide',
+                        message: l10n.todayNoCompletedTasks,
+                        buttonLabel: l10n.commonHide,
                       )
                     else
-                      ..._completed.map((task) => _buildTaskCard(context, task)),
+                      ..._completed
+                          .map((task) => _buildTaskCard(context, task)),
                   ],
                   const SizedBox(height: 100),
                 ],
@@ -119,8 +125,8 @@ class _TodayPageState extends State<TodayPage> {
         backgroundColor: theme.colorScheme.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
-        label: const Text(
-          'Capture',
+        label: Text(
+          l10n.todayCapture,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -146,30 +152,8 @@ class _TodayPageState extends State<TodayPage> {
   Widget _buildHeader(BuildContext context) {
     final theme = Theme.of(context);
     final now = DateTime.now();
-    const weekdays = [
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-      'Sunday',
-    ];
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
-    final dateStr = '${weekdays[now.weekday - 1]}, ${months[now.month - 1]} ${now.day}';
+    final l10n = context.l10n;
+    final dateStr = DateFormat('M月d日 EEEE', 'zh_CN').format(now);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
@@ -188,7 +172,7 @@ class _TodayPageState extends State<TodayPage> {
                   ),
                 ),
                 Text(
-                  'Today',
+                  l10n.commonToday,
                   style: theme.textTheme.headlineLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: theme.colorScheme.onSurface,
@@ -225,6 +209,7 @@ class _TodayPageState extends State<TodayPage> {
 
   Widget _buildPendingBanner(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final count = mockSharedTasks.length;
     return GestureDetector(
       onTap: () {
@@ -258,7 +243,7 @@ class _TodayPageState extends State<TodayPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$count Shared Tasks Pending',
+                    l10n.todaySharedPending(count),
                     style: TextStyle(
                       color: theme.colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
@@ -266,7 +251,7 @@ class _TodayPageState extends State<TodayPage> {
                     ),
                   ),
                   Text(
-                    'New items in CS101 & Design Group',
+                    l10n.todaySharedPendingSubtitle,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -281,14 +266,18 @@ class _TodayPageState extends State<TodayPage> {
     );
   }
 
-  Widget _buildSectionHeader(String title, String count) {
+  Widget _buildSectionHeader(BuildContext context, String title, String count) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Row(
       children: [
-          Text(
-            title,
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: theme.colorScheme.onSurface),
-          ),
+        Text(
+          title,
+          style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+              color: theme.colorScheme.onSurface),
+        ),
         const SizedBox(width: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -298,13 +287,16 @@ class _TodayPageState extends State<TodayPage> {
           ),
           child: Text(
             count,
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
+            style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.onSurface),
           ),
         ),
         const Spacer(),
         TextButton(
           onPressed: () => setState(() => _showCompleted = !_showCompleted),
-          child: Text(_showCompleted ? 'Hide' : 'Show'),
+          child: Text(_showCompleted ? l10n.commonHide : l10n.commonShow),
         ),
       ],
     );
@@ -316,10 +308,11 @@ class _TodayPageState extends State<TodayPage> {
       onTap: () => setState(() => _showCompleted = !_showCompleted),
       child: Row(
         children: [
-          Icon(Icons.keyboard_arrow_down, color: theme.colorScheme.onSurfaceVariant, size: 20),
+          Icon(Icons.keyboard_arrow_down,
+              color: theme.colorScheme.onSurfaceVariant, size: 20),
           const SizedBox(width: 8),
           Text(
-            'Completed (${_completed.length})',
+            context.l10n.todayCompletedCount(_completed.length),
             style: TextStyle(
               color: theme.colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w500,
@@ -359,7 +352,8 @@ class _TaskCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
+          border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.02),
@@ -386,8 +380,9 @@ class _TaskCard extends StatelessWidget {
                   color: task.isCompleted ? Colors.green : null,
                 ),
                 child: task.isCompleted
-                     ? Icon(Icons.check, size: 16, color: theme.colorScheme.onPrimary)
-                     : null,
+                    ? Icon(Icons.check,
+                        size: 16, color: theme.colorScheme.onPrimary)
+                    : null,
               ),
             ),
             const SizedBox(width: 16),
@@ -402,7 +397,9 @@ class _TaskCard extends StatelessWidget {
                       fontSize: 16,
                       decoration:
                           task.isCompleted ? TextDecoration.lineThrough : null,
-                      color: task.isCompleted ? theme.colorScheme.onSurfaceVariant : theme.colorScheme.onSurface,
+                      color: task.isCompleted
+                          ? theme.colorScheme.onSurfaceVariant
+                          : theme.colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -421,7 +418,9 @@ class _TaskCard extends StatelessWidget {
               onTap: onToggleImportant,
               child: Icon(
                 task.isImportant ? Icons.star : Icons.star_border,
-                color: task.isImportant ? theme.colorScheme.tertiary : theme.colorScheme.onSurfaceVariant,
+                color: task.isImportant
+                    ? theme.colorScheme.tertiary
+                    : theme.colorScheme.onSurfaceVariant,
                 size: 20,
               ),
             ),
@@ -449,7 +448,8 @@ class _EmptyState extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        color:
+            theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -458,7 +458,8 @@ class _EmptyState extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             message,
-            style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12),
+            style: TextStyle(
+                color: theme.colorScheme.onSurfaceVariant, fontSize: 12),
           ),
           TextButton(
             onPressed: () => debugPrint(buttonLabel),
