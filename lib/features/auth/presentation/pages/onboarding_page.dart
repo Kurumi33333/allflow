@@ -35,7 +35,7 @@ class OnboardingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -72,7 +72,7 @@ class OnboardingPage extends StatelessWidget {
                       width: 54,
                       height: 54,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: theme.colorScheme.surface,
                         borderRadius: BorderRadius.circular(18),
                       ),
                     ),
@@ -110,8 +110,8 @@ class OnboardingPage extends StatelessWidget {
               Text(
                 'The smartest way to capture, organize, and sync your university tasks.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.grey[600],
+                  style: TextStyle(
+                  color: theme.colorScheme.onSurfaceVariant,
                   fontSize: 15,
                   height: 1.5,
                 ),
@@ -131,7 +131,7 @@ class OnboardingPage extends StatelessWidget {
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
-                  onPressed: () => context.go('/login'),
+                  onPressed: () => context.go('/register'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.colorScheme.primary,
                     foregroundColor: Colors.white,
@@ -164,7 +164,7 @@ class OnboardingPage extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 'By continuing, you agree to our Terms of Service',
-                style: TextStyle(color: Colors.grey[400], fontSize: 11),
+                style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 11),
               ),
             ],
           ),

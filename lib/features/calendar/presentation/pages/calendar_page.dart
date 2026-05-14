@@ -62,36 +62,37 @@ class _CalendarPageState extends State<CalendarPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Row(
           children: [
             Text(
               _monthYearTitle,
-              style: const TextStyle(
-                color: Colors.black,
+              style: TextStyle(
+                color: theme.colorScheme.onSurface,
                 fontWeight: FontWeight.bold,
                 fontSize: 22,
               ),
             ),
-            const Icon(
+            Icon(
               Icons.keyboard_arrow_down,
-              color: Colors.black,
+              color: theme.colorScheme.onSurface,
               size: 24,
             ),
           ],
         ),
         centerTitle: false,
-        backgroundColor: Colors.white,
+        backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.search, color: Colors.black),
+            icon: Icon(Icons.search, color: theme.colorScheme.onSurface),
             onPressed: () => debugPrint('Search tapped'),
           ),
           IconButton(
-            icon: const Icon(Icons.calendar_month, color: Color(0xFF5D5FEF)),
+            icon: Icon(Icons.calendar_month, color: theme.colorScheme.primary),
             onPressed: () => debugPrint('Month view tapped'),
           ),
           const SizedBox(width: 8),
@@ -109,7 +110,7 @@ class _CalendarPageState extends State<CalendarPage> {
               children: [
                 Text(
                   _dayHeader,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -117,7 +118,7 @@ class _CalendarPageState extends State<CalendarPage> {
                 Text(
                   '${_filteredTasks.length} Tasks',
                   style: TextStyle(
-                    color: Colors.grey[400],
+                    color: theme.colorScheme.onSurfaceVariant,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                   ),
@@ -172,21 +173,22 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   Widget _buildRescheduleInfo(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAFAFA),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
-          Icon(Icons.drag_indicator, color: Colors.grey[300]),
+          Icon(Icons.drag_indicator, color: theme.colorScheme.onSurfaceVariant),
           const SizedBox(width: 16),
-          const Expanded(
+          Expanded(
             child: Text(
               'Long press a task to reschedule it to another date',
               style: TextStyle(
-                color: Colors.grey,
+                color: theme.colorScheme.onSurfaceVariant,
                 fontSize: 12,
                 height: 1.4,
               ),
@@ -198,22 +200,23 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   Widget _buildMonthViewButton(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       height: 50,
       padding: const EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
-        color: const Color(0xFF5D5FEF),
+        color: theme.colorScheme.primary,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.calendar_view_month, color: Colors.white, size: 20),
+          Icon(Icons.calendar_view_month, color: theme.colorScheme.onPrimary, size: 20),
           SizedBox(width: 12),
           Text(
             'Month View',
             style: TextStyle(
-              color: Colors.white,
+              color: theme.colorScheme.onPrimary,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -238,6 +241,7 @@ class _DateChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -245,9 +249,7 @@ class _DateChip extends StatelessWidget {
         width: 60,
         height: 70,
         decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFF5D5FEF)
-              : const Color(0xFFF5F5F5),
+          color: isSelected ? theme.colorScheme.primary : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -256,7 +258,7 @@ class _DateChip extends StatelessWidget {
             Text(
               day,
               style: TextStyle(
-                color: isSelected ? Colors.white70 : Colors.grey,
+                color: isSelected ? theme.colorScheme.onPrimary.withValues(alpha: 0.7) : theme.colorScheme.onSurfaceVariant,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
               ),
@@ -265,7 +267,7 @@ class _DateChip extends StatelessWidget {
             Text(
               date,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.black,
+                color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -284,13 +286,14 @@ class _CalendarTaskItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
       ),
       child: Row(
         children: [
@@ -299,7 +302,7 @@ class _CalendarTaskItem extends StatelessWidget {
             height: 20,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.grey[300]!, width: 2),
+                  border: Border.all(color: theme.colorScheme.outlineVariant, width: 2),
             ),
           ),
           const SizedBox(width: 16),
@@ -317,12 +320,12 @@ class _CalendarTaskItem extends StatelessWidget {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Icon(Icons.book, size: 14, color: Colors.grey),
+                    Icon(Icons.book, size: 14, color: theme.colorScheme.onSurfaceVariant),
                     const SizedBox(width: 4),
                     Text(
                       '${task.courseName} · ${formatTimeOnly(task.dueAt)}',
                       style: TextStyle(
-                        color: Colors.grey[500],
+                        color: theme.colorScheme.onSurfaceVariant,
                         fontSize: 12,
                       ),
                     ),
@@ -332,7 +335,7 @@ class _CalendarTaskItem extends StatelessWidget {
             ),
           ),
           if (task.isImportant)
-            const Icon(Icons.star, color: Colors.orange, size: 18),
+            Icon(Icons.star, color: theme.colorScheme.tertiary, size: 18),
         ],
       ),
     );
@@ -352,17 +355,18 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAFAFA),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
-          Icon(icon, color: Colors.grey, size: 24),
+          Icon(icon, color: theme.colorScheme.onSurfaceVariant, size: 24),
           const SizedBox(height: 8),
-          Text(message, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+          Text(message, style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12)),
           TextButton(
             onPressed: () => debugPrint(buttonLabel),
             child: Text(buttonLabel),

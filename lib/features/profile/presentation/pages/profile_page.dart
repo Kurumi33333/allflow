@@ -3,6 +3,7 @@ import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart'
 import 'package:allflow/features/courses/presentation/pages/courses_page.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -61,7 +62,9 @@ class ProfilePage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: OutlinedButton(
-              onPressed: () => debugPrint('退出登录'),
+              onPressed: () async {
+                await Supabase.instance.client.auth.signOut();
+              },
               style: OutlinedButton.styleFrom(
                 foregroundColor: Colors.red,
                 side: const BorderSide(color: Colors.red),
