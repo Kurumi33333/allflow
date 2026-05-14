@@ -1,0 +1,394 @@
+import 'package:flutter/material.dart';
+import 'package:allflow/data/mock_data.dart';
+import 'package:allflow/models/task.dart';
+import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
+import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
+import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
+import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
+
+class TodayPage extends StatefulWidget {
+  const TodayPage({super.key});
+
+  @override
+  State<TodayPage> createState() => _TodayPageState();
+}
+
+class _TodayPageState extends State<TodayPage> {
+  final List<Task> _tasks = mockTasks;
+
+  List<Task> get _overdue => _tasks.where((t) {
+        final today = DateTime(
+          DateTime.now().year,
+          DateTime.now().month,
+          DateTime.now().day,
+        );
+        final dueDay = DateTime(t.dueAt.year, t.dueAt.month, t.dueAt.day);
+        return !t.isCompleted && dueDay.isBefore(today);
+      }).toList();
+
+  List<Task> get _today => _tasks.where((t) {
+        final today = DateTime(
+          DateTime.now().year,
+          DateTime.now().month,
+          DateTime.now().day,
+        );
+        final dueDay = DateTime(t.dueAt.year, t.dueAt.month, t.dueAt.day);
+        return !t.isCompleted && dueDay.isAtSameMomentAs(today);
+      }).toList();
+
+  List<Task> get _completed => _tasks.where((t) => t.isCompleted).toList();
+
+  void _toggleComplete(Task task) {
+    setState(() => task.isCompleted = !task.isCompleted);
+  }
+
+  void _toggleImportant(Task task) {
+    setState(() => task.isImportant = !task.isImportant);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildHeader(context),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                children: [
+                  const SizedBox(height: 12),
+                  _buildPendingBanner(context),
+                  const SizedBox(height: 32),
+                  if (_overdue.isNotEmpty) ...[
+                    _buildSectionHeader('Overdue', '${_overdue.length}'),
+                    const SizedBox(height: 12),
+                    ..._overdue.map(
+                      (task) => _TaskCard(
+                        task: task,
+                        subtitleColor: Colors.red,
+                        onToggleComplete: () => _toggleComplete(task),
+                        onToggleImportant: () => _toggleImportant(task),
+                        onOpen: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                  if (_today.isNotEmpty) ...[
+                    const SizedBox(height: 32),
+                    _buildSectionHeader('Today', '${_today.length}'),
+                    const SizedBox(height: 12),
+                    ..._today.map(
+                      (task) => _TaskCard(
+                        task: task,
+                        subtitleColor: Colors.red,
+                        onToggleComplete: () => _toggleComplete(task),
+                        onToggleImportant: () => _toggleImportant(task),
+                        onOpen: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  _buildCompletedSection(context),
+                  const SizedBox(height: 100),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const CapturePage()),
+          );
+        },
+        backgroundColor: theme.colorScheme.primary,
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add),
+        label: const Text(
+          'Capture',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    final theme = Theme.of(context);
+    final now = DateTime.now();
+    final weekdays = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
+    final months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    final dateStr = '${weekdays[now.weekday - 1]}, ${months[now.month - 1]} ${now.day}';
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  dateStr,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: Colors.grey[600],
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  'Today',
+                  style: theme.textTheme.headlineLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.calendar_today_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const CalendarPage()),
+              );
+            },
+          ),
+          const SizedBox(width: 8),
+          CircleAvatar(
+            backgroundColor: theme.colorScheme.primary,
+            radius: 18,
+            child: const Text(
+              'AR',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPendingBanner(BuildContext context) {
+    final theme = Theme.of(context);
+    final count = mockSharedTasks.length;
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const SpacesPage()),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF0F0FF),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.6),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.groups,
+                color: theme.colorScheme.primary,
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$count Shared Tasks Pending',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                  Text(
+                    'New items in CS101 & Design Group',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: Colors.grey),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(String title, String count) {
+    return Row(
+      children: [
+        Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
+        const SizedBox(width: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: Colors.grey[200],
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            count,
+            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCompletedSection(BuildContext context) {
+    return Row(
+      children: [
+        const Icon(Icons.keyboard_arrow_down, color: Colors.grey, size: 20),
+        const SizedBox(width: 8),
+        Text(
+          'Completed (${_completed.length})',
+          style: TextStyle(
+            color: Colors.grey[600],
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TaskCard extends StatelessWidget {
+  const _TaskCard({
+    required this.task,
+    required this.subtitleColor,
+    required this.onToggleComplete,
+    required this.onToggleImportant,
+    required this.onOpen,
+  });
+
+  final Task task;
+  final Color subtitleColor;
+  final VoidCallback onToggleComplete;
+  final VoidCallback onToggleImportant;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onOpen,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+        child: Row(
+          children: [
+            GestureDetector(
+              onTap: onToggleComplete,
+              child: Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: task.isCompleted ? Colors.green : Colors.grey.withValues(alpha: 0.3),
+                  width: 2,
+                ),
+                borderRadius: BorderRadius.circular(6),
+                color: task.isCompleted ? Colors.green : null,
+              ),
+              child: task.isCompleted ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  task.title,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 16,
+                    decoration: task.isCompleted ? TextDecoration.lineThrough : null,
+                    color: task.isCompleted ? Colors.grey : Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  formatTaskSubtitle(task.dueAt),
+                  style: TextStyle(
+                    color: subtitleColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+            GestureDetector(
+              onTap: onToggleImportant,
+              child: Icon(
+                task.isImportant ? Icons.star : Icons.star_border,
+                color: task.isImportant ? Colors.orange : Colors.grey,
+                size: 20,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
