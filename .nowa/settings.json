@@ -1,0 +1,11 @@
+{
+    "version": "3.7.3",
+    "app": {
+        "name": "allflow",
+        "bundleId": "com.example.allflow"
+    },
+    "main": {},
+    "experimental": {
+        "load_packages": true
+    }
+}
