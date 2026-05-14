@@ -130,6 +130,7 @@ final List<SharedTask> mockSharedTasks = [
   SharedTask(
     id: 'st1',
     title: '提交第 4 次物理实验报告',
+    spaceId: 's1',
     spaceName: '2024 级计算机 A 班',
     dueAt: _at(0, 23, 59),
     pulledCount: 12,
@@ -139,6 +140,7 @@ final List<SharedTask> mockSharedTasks = [
   SharedTask(
     id: 'st2',
     title: '小组项目：用户调研总结',
+    spaceId: 's2',
     spaceName: 'UI/UX 设计小组',
     dueAt: _at(1, 18, 0),
     pulledCount: 3,
@@ -148,6 +150,7 @@ final List<SharedTask> mockSharedTasks = [
   SharedTask(
     id: 'st3',
     title: '数据结构与算法测验 2',
+    spaceId: 's1',
     spaceName: '2024 级计算机 A 班',
     dueAt: DateTime(_today.year, 10, 24, 10, 0),
     pulledCount: 8,

@@ -1,16 +1,22 @@
 # allflow
 
-A new Flutter project.
+CampusTodo 的 Flutter 客户端项目。
 
-## Getting Started
+## 常用检查命令
 
-This project is a starting point for a Flutter application.
+```bash
+flutter analyze
+dart run tool/l10n_audit.dart
+flutter test
+```
 
-A few resources to get you started if this is your first Flutter project:
+## 本地化要求
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- 用户可见文案统一来自 `lib/l10n/*.arb`
+- 禁止在页面层新增硬编码英文 UI 文案
+- 禁止直接展示 `AuthException.message`、`error.toString()` 等原始异常
+- 日期时间统一通过 `intl` 按 `zh_CN` 输出
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## 参考文档
+
+- `docs/development_manual_v2.md`

@@ -1,33 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
 import 'package:allflow/features/courses/presentation/pages/courses_page.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
 
+enum _ProfileMenuAction { mySpaces, joinSpace, calendar, courses, help, about }
+
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
-
-  static const _menuSections = [
-    _MenuSectionData('空间与协作', [
-      _MenuItemData(Icons.groups_outlined, '我的班级/小组', '查看已加入的协同空间'),
-      _MenuItemData(Icons.add_home_work_outlined, '创建或加入空间', '使用邀请码加入班级'),
-    ]),
-    _MenuSectionData('工具', [
-      _MenuItemData(Icons.calendar_today_outlined, '日历视图', '按月/周查看任务分布'),
-      _MenuItemData(Icons.book_outlined, '课程与分类管理', '自定义你的任务分类'),
-    ]),
-    _MenuSectionData('其他', [
-      _MenuItemData(Icons.help_outline, '帮助与反馈', '常见问题及建议'),
-      _MenuItemData(Icons.info_outline, '关于 CampusTodo', '版本 v2.0'),
-    ]),
-  ];
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final menuSections = [
+      _MenuSectionData(l10n.profileSectionSpaces, [
+        _MenuItemData(Icons.groups_outlined, l10n.profileMenuMySpaces,
+            l10n.profileMenuMySpacesSubtitle, _ProfileMenuAction.mySpaces),
+        _MenuItemData(Icons.add_home_work_outlined, l10n.profileMenuJoinSpace,
+            l10n.profileMenuJoinSpaceSubtitle, _ProfileMenuAction.joinSpace),
+      ]),
+      _MenuSectionData(l10n.profileSectionTools, [
+        _MenuItemData(Icons.calendar_today_outlined, l10n.profileMenuCalendar,
+            l10n.profileMenuCalendarSubtitle, _ProfileMenuAction.calendar),
+        _MenuItemData(Icons.book_outlined, l10n.profileMenuCourses,
+            l10n.profileMenuCoursesSubtitle, _ProfileMenuAction.courses),
+      ]),
+      _MenuSectionData(l10n.profileSectionOther, [
+        _MenuItemData(Icons.help_outline, l10n.profileMenuHelp,
+            l10n.profileMenuHelpSubtitle, _ProfileMenuAction.help),
+        _MenuItemData(Icons.info_outline, l10n.profileMenuAbout,
+            l10n.profileMenuAboutSubtitle, _ProfileMenuAction.about),
+      ]),
+    ];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('我的'),
+        title: Text(l10n.profileTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_outlined),
@@ -50,13 +59,15 @@ class ProfilePage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Center(child: Text('校园先行者', style: theme.textTheme.titleLarge)),
+          Center(
+              child: Text(l10n.settingsProfileName,
+                  style: theme.textTheme.titleLarge)),
           const SizedBox(height: 4),
           Center(
-            child: Text('2024级 计算机科学与技术', style: theme.textTheme.bodySmall),
+            child: Text(l10n.profileMajor, style: theme.textTheme.bodySmall),
           ),
           const SizedBox(height: 32),
-          ..._menuSections.map((section) => _MenuSection(section: section)),
+          ...menuSections.map((section) => _MenuSection(section: section)),
           const SizedBox(height: 24),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -65,10 +76,12 @@ class ProfilePage extends StatelessWidget {
                 showDialog<void>(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: const Text('退出登录'),
-                    content: const Text('Mock logout only. No real auth action is performed.'),
+                    title: Text(l10n.profileLogout),
+                    content: Text(l10n.profileLogoutMessage),
                     actions: [
-                      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
+                      TextButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: Text(l10n.commonClose)),
                     ],
                   ),
                 );
@@ -80,7 +93,7 @@ class ProfilePage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text('退出登录'),
+              child: Text(l10n.profileLogout),
             ),
           ),
           const SizedBox(height: 40),
@@ -98,11 +111,12 @@ class _MenuSectionData {
 }
 
 class _MenuItemData {
-  const _MenuItemData(this.icon, this.title, this.subtitle);
+  const _MenuItemData(this.icon, this.title, this.subtitle, this.action);
 
   final IconData icon;
   final String title;
   final String subtitle;
+  final _ProfileMenuAction action;
 }
 
 class _MenuSection extends StatelessWidget {
@@ -139,58 +153,52 @@ class _MenuItem extends StatelessWidget {
   final _MenuItemData item;
 
   void _handleTap(BuildContext context) {
-    switch (item.title) {
-      case '我的班级/小组':
-      case '创建或加入空间':
+    final l10n = context.l10n;
+    switch (item.action) {
+      case _ProfileMenuAction.mySpaces:
+      case _ProfileMenuAction.joinSpace:
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const SpacesPage()),
         );
         break;
-      case '日历视图':
+      case _ProfileMenuAction.calendar:
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const CalendarPage()),
         );
         break;
-      case '课程与分类管理':
+      case _ProfileMenuAction.courses:
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const CoursesPage()),
         );
         break;
-      case '帮助与反馈':
+      case _ProfileMenuAction.help:
         showDialog<void>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('帮助与反馈'),
-            content: const Text('Mock help center. FAQ and feedback entry can be connected later.'),
+            title: Text(l10n.profileHelpTitle),
+            content: Text(l10n.profileHelpMessage),
             actions: [
-              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
+              TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l10n.commonClose)),
             ],
           ),
         );
         break;
-      case '关于 CampusTodo':
+      case _ProfileMenuAction.about:
         showDialog<void>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('关于 CampusTodo'),
-            content: const Text('Mock about dialog. Version v2.0.'),
+            title: Text(l10n.profileAboutTitle),
+            content: Text(l10n.profileAboutMessage),
             actions: [
-              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
+              TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l10n.commonClose)),
             ],
           ),
         );
         break;
-      default:
-        showDialog<void>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(item.title),
-            content: const Text('Mock menu action.'),
-            actions: [
-              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
-            ],
-          ),
-        );
     }
   }
 
@@ -198,8 +206,10 @@ class _MenuItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return ListTile(
-      leading: Icon(item.icon, size: 24, color: theme.colorScheme.onSurfaceVariant),
-      title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w500)),
+      leading:
+          Icon(item.icon, size: 24, color: theme.colorScheme.onSurfaceVariant),
+      title:
+          Text(item.title, style: const TextStyle(fontWeight: FontWeight.w500)),
       subtitle: Text(item.subtitle, style: theme.textTheme.bodySmall),
       trailing: const Icon(Icons.chevron_right, size: 20, color: Colors.grey),
       onTap: () => _handleTap(context),
