@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/features/navigation/presentation/pages/main_navigation_holder.dart';
 import 'package:go_router/go_router.dart';
 
 class LoginPage extends StatefulWidget {
@@ -84,7 +85,17 @@ class _LoginPageState extends State<LoginPage> {
                       width: double.infinity,
                       height: 56,
                       child: ElevatedButton(
-                        onPressed: () => context.go('/'),
+                        onPressed: () {
+                          try {
+                            context.go('/');
+                          } catch (_) {
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                builder: (_) => const MainNavigationHolder(),
+                              ),
+                            );
+                          }
+                        },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: theme.colorScheme.primary,
                           foregroundColor: Colors.white,
