@@ -7,5 +7,10 @@
     "main": {},
     "experimental": {
         "load_packages": true
-    }
+    },
+    "permissions": [
+        {
+            "key": "android.permission.RECEIVE_BOOT_COMPLETED"
+        }
+    ]
 }
