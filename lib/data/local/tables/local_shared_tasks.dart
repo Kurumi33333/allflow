@@ -1,0 +1,23 @@
+import 'package:drift/drift.dart';
+
+class LocalSharedTasks extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  TextColumn get spaceId => text()();
+  DateTimeColumn get dueAt => dateTime()();
+  BoolColumn get isImportant => boolean().withDefault(const Constant(false))();
+  TextColumn get note => text().nullable()();
+  TextColumn get sourceText => text().nullable()();
+  BoolColumn get sourceVisible => boolean().withDefault(const Constant(true))();
+  TextColumn get createdBy => text()();
+  TextColumn get updatedBy => text().nullable()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  String get tableName => 'local_shared_tasks';
+}

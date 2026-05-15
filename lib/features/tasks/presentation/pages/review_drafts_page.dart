@@ -21,6 +21,7 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
     _drafts = [
       Task(
         id: 'd1',
+        userId: 'mock_user',
         title: '提交物理实验报告',
         courseName: '物理',
         dueAt: DateTime.now().add(const Duration(hours: 6)),
@@ -29,6 +30,7 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
       ),
       Task(
         id: 'd2',
+        userId: 'mock_user',
         title: '高数测验 4',
         courseName: '数学',
         dueAt: DateTime.now().add(const Duration(days: 1)),

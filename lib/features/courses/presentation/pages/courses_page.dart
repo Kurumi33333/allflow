@@ -3,6 +3,13 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/data/mock_data.dart';
 import 'package:allflow/models/course.dart';
 
+Color _colorFromHex(String hex) {
+  final buffer = StringBuffer();
+  if (hex.length == 6 || hex.length == 7) buffer.write('ff');
+  buffer.write(hex.replaceFirst('#', ''));
+  return Color(int.parse(buffer.toString(), radix: 16));
+}
+
 class CoursesPage extends StatefulWidget {
   const CoursesPage({super.key});
 
@@ -83,8 +90,9 @@ class _CoursesPageState extends State<CoursesPage> {
                           0,
                           Course(
                             id: 'c${DateTime.now().millisecondsSinceEpoch}',
+                            userId: 'mock_user',
                             name: name,
-                            color: theme.colorScheme.primary,
+                            colorHex: '#5D5FEF',
                             activeTaskCount: 0,
                           ),
                         );
@@ -94,8 +102,9 @@ class _CoursesPageState extends State<CoursesPage> {
                         if (index != -1) {
                           _courses[index] = Course(
                             id: course.id,
+                            userId: course.userId,
                             name: name,
-                            color: course.color,
+                            colorHex: course.colorHex,
                             activeTaskCount: course.activeTaskCount,
                           );
                         }
@@ -279,7 +288,7 @@ class _CourseCard extends StatelessWidget {
               width: 8,
               height: 36,
               decoration: BoxDecoration(
-                  color: course.color, borderRadius: BorderRadius.circular(4))),
+                  color: _colorFromHex(course.colorHex), borderRadius: BorderRadius.circular(4))),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
