@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/data/mock_data.dart';
+import 'package:allflow/features/courses/presentation/providers/courses_provider.dart';
 import 'package:allflow/models/course.dart';
 
 Color _colorFromHex(String hex) {
@@ -10,21 +12,16 @@ Color _colorFromHex(String hex) {
   return Color(int.parse(buffer.toString(), radix: 16));
 }
 
-class CoursesPage extends StatefulWidget {
+class CoursesPage extends ConsumerStatefulWidget {
   const CoursesPage({super.key});
 
   @override
-  State<CoursesPage> createState() => _CoursesPageState();
+  @override
+  ConsumerState<CoursesPage> createState() => _CoursesPageState();
 }
 
-class _CoursesPageState extends State<CoursesPage> {
-  late final List<Course> _courses;
-
-  @override
-  void initState() {
-    super.initState();
-    _courses = List<Course>.from(mockCourses);
-  }
+class _CoursesPageState extends ConsumerState<CoursesPage> {
+  List<Course> get _courses => ref.watch(coursesProvider).value ?? mockCourses;
 
   void _openCourseSheet(BuildContext context, {Course? course}) {
     final theme = Theme.of(context);
@@ -83,33 +80,23 @@ class _CoursesPageState extends State<CoursesPage> {
                 child: ElevatedButton(
                   onPressed: () {
                     final name = controller.text.trim();
-                    if (name.isEmpty) return;
-                    setState(() {
-                      if (course == null) {
-                        _courses.insert(
-                          0,
-                          Course(
-                            id: 'c${DateTime.now().millisecondsSinceEpoch}',
-                            userId: 'mock_user',
-                            name: name,
-                            colorHex: '#5D5FEF',
-                            activeTaskCount: 0,
-                          ),
-                        );
-                      } else {
-                        final index =
-                            _courses.indexWhere((item) => item.id == course.id);
-                        if (index != -1) {
-                          _courses[index] = Course(
-                            id: course.id,
-                            userId: course.userId,
-                            name: name,
-                            colorHex: course.colorHex,
-                            activeTaskCount: course.activeTaskCount,
-                          );
-                        }
-                      }
-                    });
+                    if (course == null) {
+                      ref.read(coursesProvider.notifier).addCourse(Course(
+                        id: 'c${DateTime.now().millisecondsSinceEpoch}',
+                        userId: 'mock_user',
+                        name: name,
+                        colorHex: '#5D5FEF',
+                        activeTaskCount: 0,
+                      ));
+                    } else {
+                      ref.read(coursesProvider.notifier).updateCourse(Course(
+                        id: course.id,
+                        userId: course.userId,
+                        name: name,
+                        colorHex: course.colorHex,
+                        activeTaskCount: course.activeTaskCount,
+                      ));
+                    }
                     Navigator.of(context).pop();
                   },
                   style: ElevatedButton.styleFrom(
@@ -145,9 +132,7 @@ class _CoursesPageState extends State<CoursesPage> {
               child: Text(l10n.commonCancel)),
           TextButton(
             onPressed: () {
-              setState(() {
-                _courses.removeWhere((item) => item.id == course.id);
-              });
+              ref.read(coursesProvider.notifier).removeCourse(course.id);
               Navigator.of(context).pop();
             },
             child: Text(l10n.commonDelete),

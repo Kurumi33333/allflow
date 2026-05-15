@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/data/mock_data.dart';
+import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
+import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
@@ -8,16 +12,18 @@ import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 
-class TodayPage extends StatefulWidget {
+class TodayPage extends ConsumerStatefulWidget {
   const TodayPage({super.key});
 
   @override
-  State<TodayPage> createState() => _TodayPageState();
+  @override
+  ConsumerState<TodayPage> createState() => _TodayPageState();
 }
 
-class _TodayPageState extends State<TodayPage> {
-  final List<Task> _tasks = mockTasks;
+class _TodayPageState extends ConsumerState<TodayPage> {
   bool _showCompleted = false;
+
+  List<Task> get _tasks => ref.watch(todayTasksProvider).value ?? mockTasks;
 
   List<Task> get _overdue => _tasks.where((t) {
         final today = DateTime(
@@ -42,7 +48,7 @@ class _TodayPageState extends State<TodayPage> {
   List<Task> get _completed => _tasks.where((t) => t.isCompleted).toList();
 
   void _toggleComplete(Task task) {
-    setState(() => task.isCompleted = !task.isCompleted);
+    ref.read(taskActionsProvider.notifier).toggleComplete(task);
   }
 
   void _toggleImportant(Task task) {
@@ -50,9 +56,7 @@ class _TodayPageState extends State<TodayPage> {
   }
 
   void _removeTask(Task task) {
-    setState(() {
-      _tasks.removeWhere((item) => item.id == task.id);
-    });
+    ref.read(taskActionsProvider.notifier).deleteTask(task.id);
   }
 
   @override
@@ -210,7 +214,8 @@ class _TodayPageState extends State<TodayPage> {
   Widget _buildPendingBanner(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final count = mockSharedTasks.length;
+    final sharedTasks = ref.watch(sharedTasksProvider).value ?? [];
+    final count = sharedTasks.length;
     return GestureDetector(
       onTap: () {
         Navigator.of(context).push(

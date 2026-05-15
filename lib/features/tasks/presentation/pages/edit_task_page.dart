@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/data/mock_data.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/models/task.dart';
 
-class EditTaskPage extends StatefulWidget {
+class EditTaskPage extends ConsumerStatefulWidget {
   const EditTaskPage({super.key, this.task});
 
   final Task? task;
 
   @override
-  State<EditTaskPage> createState() => _EditTaskPageState();
+  @override
+  ConsumerState<EditTaskPage> createState() => _EditTaskPageState();
 }
 
-class _EditTaskPageState extends State<EditTaskPage> {
+class _EditTaskPageState extends ConsumerState<EditTaskPage> {
   late final Task _task;
   late final TextEditingController _titleController;
   late final TextEditingController _courseController;
@@ -20,7 +23,12 @@ class _EditTaskPageState extends State<EditTaskPage> {
   @override
   void initState() {
     super.initState();
-    _task = widget.task ?? mockTasks.first;
+    _task = widget.task ?? Task(
+        id: 'new_${DateTime.now().millisecondsSinceEpoch}',
+        userId: 'mock_user',
+        title: '',
+        dueAt: DateTime.now().add(const Duration(days: 1)),
+      );
     _titleController = TextEditingController(text: _task.title);
     _courseController = TextEditingController(text: _task.courseName);
   }
@@ -48,10 +56,24 @@ class _EditTaskPageState extends State<EditTaskPage> {
         actions: [
           TextButton(
             onPressed: () {
-              setState(() {
-                _task.title = _titleController.text.trim();
-                _task.courseName = _courseController.text.trim();
-              });
+              final updated = Task(
+                id: _task.id,
+                userId: _task.userId,
+                title: _titleController.text.trim(),
+                dueAt: _task.dueAt,
+                courseId: _task.courseId,
+                courseName: _courseController.text.trim(),
+                isImportant: _task.isImportant,
+                isCompleted: _task.isCompleted,
+                status: _task.status,
+                completedAt: _task.completedAt,
+                note: _task.note,
+                sourceId: _task.sourceId,
+                sourceText: _task.sourceText,
+                createdAt: _task.createdAt,
+                updatedAt: DateTime.now(),
+              );
+              ref.read(taskActionsProvider.notifier).updateTask(updated);
               Navigator.of(context).pop();
             },
             child: Text(l10n.commonSave,
