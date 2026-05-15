@@ -1,0 +1,46 @@
+import 'package:drift/drift.dart';
+import 'package:allflow/data/local/app_database.dart';
+import 'package:allflow/data/local/tables/local_tasks.dart';
+
+part 'task_dao.g.dart';
+
+@DriftAccessor(tables: [LocalTasks])
+class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
+  TaskDao(super.db);
+
+  Future<List<LocalTask>> getAll() =>
+      (select(localTasks)..where((t) => t.deletedAt.isNull())).get();
+
+  Stream<List<LocalTask>> watchAll() =>
+      (select(localTasks)..where((t) => t.deletedAt.isNull())).watch();
+
+  Future<LocalTask?> getById(String id) =>
+      (select(localTasks)..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Future<List<LocalTask>> getByDate(DateTime date) {
+    final start = DateTime(date.year, date.month, date.day);
+    final end = start.add(const Duration(days: 1));
+    return (select(localTasks)
+          ..where((t) => t.deletedAt.isNull())
+          ..where((t) => t.dueAt.isBiggerOrEqualValue(start) & t.dueAt.isSmallerThanValue(end)))
+        .get();
+  }
+
+  Future<List<LocalTask>> getOverdue() {
+    final now = DateTime.now();
+    return (select(localTasks)
+          ..where((t) => t.deletedAt.isNull())
+          ..where((t) => t.isCompleted.equals(false) & t.dueAt.isSmallerThanValue(now)))
+        .get();
+  }
+
+  Future<int> insert(LocalTasksCompanion entry) =>
+      into(localTasks).insert(entry);
+
+  Future<bool> updateRow(LocalTasksCompanion entry) =>
+      update(localTasks).replace(entry);
+
+  Future<int> softDelete(String id) =>
+      (update(localTasks)..where((t) => t.id.equals(id)))
+          .write(LocalTasksCompanion(deletedAt: Value(DateTime.now())));
+}

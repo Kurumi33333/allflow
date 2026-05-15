@@ -1,15 +1,22 @@
-import 'package:flutter/material.dart';
-
 class Course {
   Course({
     required this.id,
+    required this.userId,
     required this.name,
-    required this.color,
-    required this.activeTaskCount,
-  });
+    required this.colorHex,
+    this.activeTaskCount = 0,
+    this.deletedAt,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  })  : createdAt = createdAt ?? DateTime.now(),
+        updatedAt = updatedAt ?? DateTime.now();
 
   final String id;
+  final String userId;
   final String name;
-  final Color color;
+  final String colorHex;
   final int activeTaskCount;
+  DateTime? deletedAt;
+  DateTime createdAt;
+  DateTime updatedAt;
 }

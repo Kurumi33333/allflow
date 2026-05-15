@@ -52,5 +52,5 @@ app.*.map.json
 .claude
 .kilo
 docs
-
+CLAUDE.md
  
