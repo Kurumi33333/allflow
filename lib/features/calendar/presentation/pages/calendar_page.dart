@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/data/mock_data.dart';
+import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/models/task.dart';
 
-class CalendarPage extends StatefulWidget {
+class CalendarPage extends ConsumerStatefulWidget {
   const CalendarPage({super.key});
 
   @override
-  State<CalendarPage> createState() => _CalendarPageState();
+  @override
+  ConsumerState<CalendarPage> createState() => _CalendarPageState();
 }
 
-class _CalendarPageState extends State<CalendarPage> {
+class _CalendarPageState extends ConsumerState<CalendarPage> {
   late DateTime _selectedDate;
 
   @override
@@ -23,7 +26,8 @@ class _CalendarPageState extends State<CalendarPage> {
   List<Task> get _filteredTasks {
     final selectedDay =
         DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
-    return mockTasks.where((t) {
+    final tasks = ref.watch(todayTasksProvider).value ?? mockTasks;
+    return tasks.where((t) {
       final dueDay = DateTime(t.dueAt.year, t.dueAt.month, t.dueAt.day);
       return dueDay.isAtSameMomentAs(selectedDay);
     }).toList();

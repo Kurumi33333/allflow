@@ -3,6 +3,8 @@ import 'package:allflow/features/auth/presentation/pages/login_page.dart';
 import 'package:allflow/features/auth/presentation/pages/onboarding_page.dart';
 import 'package:allflow/features/auth/presentation/pages/register_page.dart';
 import 'package:allflow/features/navigation/presentation/pages/main_navigation_holder.dart';
+import 'package:allflow/features/onboarding/presentation/pages/permission_guide_page.dart';
+import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -41,6 +43,14 @@ GoRouter createAppRouter(AuthStateNotifier authNotifier) {
       GoRoute(
         path: '/',
         builder: (context, state) => const MainNavigationHolder(),
+      ),
+      GoRoute(
+        path: '/permission-guide',
+        builder: (context, state) => const PermissionGuidePage(),
+      ),
+      GoRoute(
+        path: '/review-drafts',
+        builder: (context, state) => const ReviewDraftsPage(),
       ),
     ],
   );

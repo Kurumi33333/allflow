@@ -1,32 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/data/mock_data.dart';
+import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/features/spaces/presentation/pages/shared_pool_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/space_detail_page.dart';
 
-class SpacesPage extends StatefulWidget {
+class SpacesPage extends ConsumerStatefulWidget {
   const SpacesPage({super.key});
 
   @override
-  State<SpacesPage> createState() => _SpacesPageState();
+  @override
+  ConsumerState<SpacesPage> createState() => _SpacesPageState();
 }
 
-class _SpacesPageState extends State<SpacesPage> {
-  List<SharedTask> get _tasks => mockSharedTasks;
+class _SpacesPageState extends ConsumerState<SpacesPage> {
+  List<SharedTask> get _tasks => ref.watch(sharedTasksProvider).value ?? mockSharedTasks;
 
   void _ignoreTask(SharedTask task) {
-    setState(() {
-      mockSharedTasks.removeWhere((item) => item.id == task.id);
-    });
+    ref.read(sharedTasksProvider.notifier).ignoreTask(task.id);
   }
 
   void _pullTask(SharedTask task) {
-    setState(() {
-      task.pulledCount += 1;
-      mockSharedTasks.removeWhere((item) => item.id == task.id);
-    });
+    ref.read(sharedTasksProvider.notifier).pullTask(task);
     debugPrint('Add to My Todo: ${task.title}');
   }
 
