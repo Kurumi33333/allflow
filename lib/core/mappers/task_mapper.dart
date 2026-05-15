@@ -1,0 +1,75 @@
+import 'package:allflow/models/task.dart';
+import 'package:allflow/data/local/app_database.dart';
+import 'package:drift/drift.dart';
+
+TaskStatus _statusFromString(String s) {
+  return TaskStatus.values.firstWhere(
+    (e) => e.name == s,
+    orElse: () => TaskStatus.pending,
+  );
+}
+
+Task localTaskToModel(LocalTask row) {
+  return Task(
+    id: row.id,
+    userId: row.userId,
+    title: row.title,
+    dueAt: row.dueAt,
+    courseId: row.courseId,
+    courseName: row.courseName,
+    isImportant: row.isImportant,
+    isCompleted: row.isCompleted,
+    status: _statusFromString(row.status),
+    completedAt: row.completedAt,
+    note: row.note,
+    sourceId: row.sourceId,
+    sourceText: row.sourceText,
+    sharedTaskId: row.sharedTaskId,
+    spaceId: row.spaceId,
+    deletedAt: row.deletedAt,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
+}
+
+LocalTasksCompanion taskToCompanion(Task t) {
+  return LocalTasksCompanion(
+    id: Value(t.id),
+    userId: Value(t.userId),
+    title: Value(t.title),
+    dueAt: Value(t.dueAt),
+    courseId: Value(t.courseId),
+    courseName: Value(t.courseName),
+    isImportant: Value(t.isImportant),
+    isCompleted: Value(t.isCompleted),
+    status: Value(t.status.name),
+    completedAt: Value(t.completedAt),
+    note: Value(t.note),
+    sourceId: Value(t.sourceId),
+    sourceText: Value(t.sourceText),
+    sharedTaskId: Value(t.sharedTaskId),
+    spaceId: Value(t.spaceId),
+    deletedAt: Value(t.deletedAt),
+    createdAt: Value(t.createdAt),
+    updatedAt: Value(t.updatedAt),
+  );
+}
+
+Map<String, dynamic> taskToJson(Task t) {
+  return {
+    'id': t.id,
+    'user_id': t.userId,
+    'title': t.title,
+    'due_at': t.dueAt.toIso8601String(),
+    'course_id': t.courseId,
+    'is_important': t.isImportant,
+    'status': t.status.name,
+    'completed_at': t.completedAt?.toIso8601String(),
+    'note': t.note,
+    'source_id': t.sourceId,
+    'shared_task_id': t.sharedTaskId,
+    'space_id': t.spaceId,
+    'created_at': t.createdAt.toIso8601String(),
+    'updated_at': t.updatedAt.toIso8601String(),
+  };
+}
