@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:allflow/data/mock_data.dart';
 import 'package:allflow/features/courses/presentation/providers/courses_provider.dart';
 import 'package:allflow/models/course.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 Color _colorFromHex(String hex) {
   final buffer = StringBuffer();
@@ -21,7 +21,7 @@ class CoursesPage extends ConsumerStatefulWidget {
 }
 
 class _CoursesPageState extends ConsumerState<CoursesPage> {
-  List<Course> get _courses => ref.watch(coursesProvider).value ?? mockCourses;
+  List<Course> get _courses => ref.watch(coursesProvider).value ?? const [];
 
   void _openCourseSheet(BuildContext context, {Course? course}) {
     final theme = Theme.of(context);
@@ -78,18 +78,18 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async {
                     final name = controller.text.trim();
                     if (course == null) {
-                      ref.read(coursesProvider.notifier).addCourse(Course(
+                      await ref.read(coursesProvider.notifier).addCourse(Course(
                         id: 'c${DateTime.now().millisecondsSinceEpoch}',
-                        userId: 'mock_user',
+                        userId: Supabase.instance.client.auth.currentUser?.id ?? 'local_user',
                         name: name,
                         colorHex: '#5D5FEF',
                         activeTaskCount: 0,
                       ));
                     } else {
-                      ref.read(coursesProvider.notifier).updateCourse(Course(
+                      await ref.read(coursesProvider.notifier).updateCourse(Course(
                         id: course.id,
                         userId: course.userId,
                         name: name,
@@ -97,6 +97,7 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
                         activeTaskCount: course.activeTaskCount,
                       ));
                     }
+                    if (!context.mounted) return;
                     Navigator.of(context).pop();
                   },
                   style: ElevatedButton.styleFrom(
@@ -131,8 +132,9 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
               onPressed: () => Navigator.of(context).pop(),
               child: Text(l10n.commonCancel)),
           TextButton(
-            onPressed: () {
-              ref.read(coursesProvider.notifier).removeCourse(course.id);
+            onPressed: () async {
+              await ref.read(coursesProvider.notifier).removeCourse(course.id);
+              if (!context.mounted) return;
               Navigator.of(context).pop();
             },
             child: Text(l10n.commonDelete),

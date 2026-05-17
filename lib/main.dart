@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,8 +7,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:allflow/core/auth/auth_state_notifier.dart';
 import 'package:allflow/core/config/supabase_config.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/router/app_router.dart';
 import 'package:allflow/core/theme/app_theme.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -22,7 +24,13 @@ void main() async {
       url: SupabaseConfig.url, anonKey: SupabaseConfig.anonKey);
   final authNotifier = AuthStateNotifier();
   runApp(
-      ProviderScope(child: MyApp(routerConfig: createAppRouter(authNotifier))));
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(sharedPrefs),
+      ],
+      child: MyApp(routerConfig: createAppRouter(authNotifier)),
+    ),
+  );
 }
 
 class MyApp extends ConsumerWidget {
@@ -32,11 +40,12 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(settingsProvider.select((value) => value.themeMode));
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
       locale: const Locale('zh', 'CN'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

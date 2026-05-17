@@ -1,44 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/data/mock_data.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
+import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
+import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/models/space.dart';
+import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-class ReviewDraftsPage extends StatefulWidget {
+class ReviewDraftsPage extends ConsumerStatefulWidget {
   const ReviewDraftsPage({super.key});
 
   @override
-  State<ReviewDraftsPage> createState() => _ReviewDraftsPageState();
+  ConsumerState<ReviewDraftsPage> createState() => _ReviewDraftsPageState();
 }
 
-class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
-  late final List<Task> _drafts;
-
-  @override
-  void initState() {
-    super.initState();
-    _drafts = [
-      Task(
-        id: 'd1',
-        userId: 'mock_user',
-        title: '提交物理实验报告',
-        courseName: '物理',
-        dueAt: DateTime.now().add(const Duration(hours: 6)),
-        isImportant: true,
-        sourceText: '物理实验通知：所有同学需在周五晚前提交实验报告，逾期不收。',
-      ),
-      Task(
-        id: 'd2',
-        userId: 'mock_user',
-        title: '高数测验 4',
-        courseName: '数学',
-        dueAt: DateTime.now().add(const Duration(days: 1)),
-        isImportant: false,
-        sourceText: 'QQ群提醒：明天进行高数测验 4。',
-      ),
-    ];
-  }
+class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
+  List<Task> get _drafts => ref.watch(captureDraftsProvider).drafts;
 
   @override
   Widget build(BuildContext context) {
@@ -98,10 +80,11 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                           ? Colors.red.withValues(alpha: 0.3)
                           : null,
                       onDelete: () {
-                        setState(() => _drafts.removeAt(index));
+                        ref.read(captureDraftsProvider.notifier).removeDraft(index);
                       },
                       onToggleImportant: (value) {
-                        setState(() => task.isImportant = value);
+                        task.isImportant = value;
+                        ref.read(captureDraftsProvider.notifier).updateDraft(index, task);
                       },
                       onOpen: () {
                         Navigator.of(context).push(
@@ -151,7 +134,9 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  mockTasks.first.sourceText ?? l10n.draftsNoSourceText,
+                  ref.watch(captureDraftsProvider).sourceText ??
+                      (_drafts.isNotEmpty ? _drafts.first.sourceText : null) ??
+                      l10n.draftsNoSourceText,
                   style: TextStyle(
                     color: theme.colorScheme.onPrimary,
                     fontSize: 14,
@@ -164,6 +149,69 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
         ],
       ),
     );
+  }
+
+  Future<void> _selectSpaceAndPost(Task draft) async {
+    final spaces = ref.read(spacesProvider).value ?? [];
+    if (spaces.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('请先创建或加入一个空间')),
+      );
+      return;
+    }
+    final selected = await showModalBottomSheet<Space>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 16),
+              Text(
+                '选择要发布的空间',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(ctx).colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 8),
+              ...spaces.map((space) => ListTile(
+                    title: Text(space.name),
+                    subtitle: Text(space.type),
+                    onTap: () => Navigator.of(ctx).pop(space),
+                  )),
+              const SizedBox(height: 16),
+            ],
+          ),
+        );
+      },
+    );
+    if (selected == null) return;
+    final userId =
+        Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
+    final sharedTask = SharedTask(
+      id: '',
+      title: draft.title,
+      spaceId: selected.id,
+      spaceName: selected.name,
+      dueAt: draft.dueAt,
+      isImportant: draft.isImportant,
+      note: draft.note,
+      sourceText: draft.sourceText,
+      createdBy: userId,
+      postedBy: userId,
+    );
+    await ref.read(sharedTasksProvider.notifier).addSharedTask(sharedTask);
+    if (mounted) {
+      ref.read(captureDraftsProvider.notifier).removeDraft(0);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('已发布到 ${selected.name}')),
+      );
+    }
   }
 
   Widget _buildBottomActions(ThemeData theme) {
@@ -189,10 +237,10 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                 child: OutlinedButton(
                   onPressed: _drafts.isEmpty
                       ? null
-                      : () {
-                          final task = _drafts.removeAt(0);
-                          mockTasks.insert(0, task);
-                          setState(() {});
+                      : () async {
+                          final task = _drafts.first;
+                          await ref.read(taskActionsProvider.notifier).createTask(task);
+                          ref.read(captureDraftsProvider.notifier).removeDraft(0);
                         },
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
@@ -214,11 +262,7 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
                 child: OutlinedButton(
                   onPressed: _drafts.isEmpty
                       ? null
-                      : () {
-                          setState(() {
-                            _drafts.removeAt(0);
-                          });
-                        },
+                      : () => _selectSpaceAndPost(_drafts.first),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -243,13 +287,11 @@ class _ReviewDraftsPageState extends State<ReviewDraftsPage> {
             child: ElevatedButton(
               onPressed: _drafts.isEmpty
                   ? null
-                  : () {
+                  : () async {
                       for (final draft in _drafts) {
-                        mockTasks.insert(0, draft);
+                        await ref.read(taskActionsProvider.notifier).createTask(draft);
                       }
-                      setState(() {
-                        _drafts.clear();
-                      });
+                      ref.read(captureDraftsProvider.notifier).clearDrafts();
                     },
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.colorScheme.primary,

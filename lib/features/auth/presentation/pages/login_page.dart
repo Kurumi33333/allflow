@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/features/auth/presentation/auth_error_mapper.dart';
-import 'package:go_router/go_router.dart';
+import 'package:allflow/data/remote/supabase_space_client.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:go_router/go_router.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -54,6 +55,59 @@ class _LoginPageState extends State<LoginPage> {
         setState(() => _isLoading = false);
       }
     }
+  }
+
+  Future<void> _sendPasswordReset() async {
+    final email = _emailCtrl.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      setState(() => _errorText = context.l10n.loginEmailInvalid);
+      return;
+    }
+    try {
+      await Supabase.instance.client.auth.resetPasswordForEmail(email);
+      if (!mounted) return;
+      setState(() => _errorText = '重置邮件已发送，请检查邮箱。');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _errorText = context.l10n.authUnknownError);
+    }
+  }
+
+  Future<void> _joinByInviteCode() async {
+    final codeCtrl = TextEditingController();
+    final submitted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(context.l10n.loginJoinClass),
+        content: TextField(
+          controller: codeCtrl,
+          decoration: const InputDecoration(labelText: '邀请码'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(context.l10n.commonCancel)),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(context.l10n.commonSave)),
+        ],
+      ),
+    );
+    if (submitted != true) return;
+    final currentUser = Supabase.instance.client.auth.currentUser;
+    if (currentUser == null) {
+      if (!mounted) return;
+      setState(() => _errorText = '请先登录后再加入空间。');
+      return;
+    }
+    final inviteCode = codeCtrl.text.trim();
+    if (inviteCode.isEmpty) return;
+    final client = SupabaseSpaceClient(Supabase.instance.client);
+    final spaceId = await client.resolveInviteCode(inviteCode);
+    if (spaceId == null) {
+      if (!mounted) return;
+      setState(() => _errorText = '邀请码无效。');
+      return;
+    }
+    await client.joinSpace(spaceId, currentUser.id, 'member');
+    if (!mounted) return;
+    setState(() => _errorText = '已加入空间，请返回空间页查看。');
   }
 
   @override
@@ -147,8 +201,7 @@ class _LoginPageState extends State<LoginPage> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
-                          onPressed: () =>
-                              debugPrint('TODO: Forgot Password flow'),
+                          onPressed: _isLoading ? null : _sendPasswordReset,
                           child: Text(
                             l10n.loginForgotPassword,
                             style: TextStyle(
@@ -219,8 +272,7 @@ class _LoginPageState extends State<LoginPage> {
                         width: double.infinity,
                         height: 56,
                         child: OutlinedButton(
-                          onPressed: () =>
-                              debugPrint('TODO: Join your Class flow'),
+                          onPressed: _isLoading ? null : _joinByInviteCode,
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(
                                 color: theme.colorScheme.outlineVariant),

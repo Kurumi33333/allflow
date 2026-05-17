@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:allflow/data/mock_data.dart';
+import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
@@ -23,7 +23,7 @@ class TodayPage extends ConsumerStatefulWidget {
 class _TodayPageState extends ConsumerState<TodayPage> {
   bool _showCompleted = false;
 
-  List<Task> get _tasks => ref.watch(todayTasksProvider).value ?? mockTasks;
+  List<Task> get _tasks => ref.watch(todayTasksProvider).value ?? const [];
 
   List<Task> get _overdue => _tasks.where((t) {
         final today = DateTime(
@@ -52,7 +52,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   }
 
   void _toggleImportant(Task task) {
-    setState(() => task.isImportant = !task.isImportant);
+    ref.read(taskActionsProvider.notifier).toggleImportant(task);
   }
 
   void _removeTask(Task task) {
@@ -82,10 +82,15 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                     const SizedBox(height: 12),
                     ..._overdue.map((task) => _buildTaskCard(context, task)),
                   ] else
-                    _EmptyState(
+                  _EmptyState(
                       icon: Icons.schedule,
                       message: l10n.todayNoOverdueTasks,
                       buttonLabel: l10n.todayAddTask,
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const CapturePage()),
+                        );
+                      },
                     ),
                   if (_today.isNotEmpty) ...[
                     const SizedBox(height: 32),
@@ -98,6 +103,11 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                       icon: Icons.today_outlined,
                       message: l10n.todayNoTasksToday,
                       buttonLabel: l10n.todayCapture,
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const CapturePage()),
+                        );
+                      },
                     ),
                   const SizedBox(height: 24),
                   _buildCompletedSection(),
@@ -108,6 +118,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                         icon: Icons.check_circle_outline,
                         message: l10n.todayNoCompletedTasks,
                         buttonLabel: l10n.commonHide,
+                        onPressed: () => setState(() => _showCompleted = false),
                       )
                     else
                       ..._completed
@@ -441,11 +452,13 @@ class _EmptyState extends StatelessWidget {
     required this.icon,
     required this.message,
     required this.buttonLabel,
+    required this.onPressed,
   });
 
   final IconData icon;
   final String message;
   final String buttonLabel;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -467,7 +480,7 @@ class _EmptyState extends StatelessWidget {
                 color: theme.colorScheme.onSurfaceVariant, fontSize: 12),
           ),
           TextButton(
-            onPressed: () => debugPrint(buttonLabel),
+            onPressed: onPressed,
             child: Text(buttonLabel),
           ),
         ],

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:allflow/data/mock_data.dart';
+import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/models/task.dart';
@@ -26,7 +26,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   List<Task> get _filteredTasks {
     final selectedDay =
         DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
-    final tasks = ref.watch(todayTasksProvider).value ?? mockTasks;
+    final tasks = ref.watch(todayTasksProvider).value ?? const [];
     return tasks.where((t) {
       final dueDay = DateTime(t.dueAt.year, t.dueAt.month, t.dueAt.day);
       return dueDay.isAtSameMomentAs(selectedDay);
@@ -85,11 +85,21 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         actions: [
           IconButton(
             icon: Icon(Icons.search, color: theme.colorScheme.onSurface),
-            onPressed: () => debugPrint('Search tapped'),
+            onPressed: () => _showInfo(context, l10n.calendarMonthView),
           ),
           IconButton(
             icon: Icon(Icons.calendar_month, color: theme.colorScheme.primary),
-            onPressed: () => debugPrint('Month view tapped'),
+            onPressed: () async {
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: _selectedDate,
+                firstDate: DateTime.now().subtract(const Duration(days: 365)),
+                lastDate: DateTime.now().add(const Duration(days: 365)),
+              );
+              if (picked != null) {
+                _selectDate(picked);
+              }
+            },
           ),
           const SizedBox(width: 8),
         ],
@@ -128,11 +138,22 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               children: [
                 if (_filteredTasks.isEmpty)
-                  _EmptyState(
-                    icon: Icons.event_busy,
-                    message: l10n.calendarNoTasks,
-                    buttonLabel: l10n.calendarPickAnotherDay,
-                  )
+                    _EmptyState(
+                      icon: Icons.event_busy,
+                      message: l10n.calendarNoTasks,
+                      buttonLabel: l10n.calendarPickAnotherDay,
+                      onPressed: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: _selectedDate,
+                          firstDate: DateTime.now().subtract(const Duration(days: 365)),
+                          lastDate: DateTime.now().add(const Duration(days: 365)),
+                        );
+                        if (picked != null) {
+                          _selectDate(picked);
+                        }
+                      },
+                    )
                 else
                   ..._filteredTasks
                       .map((task) => _CalendarTaskItem(task: task)),
@@ -220,6 +241,21 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               color: theme.colorScheme.onPrimary,
               fontWeight: FontWeight.bold,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showInfo(BuildContext context, String message) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
           ),
         ],
       ),
@@ -358,11 +394,13 @@ class _EmptyState extends StatelessWidget {
     required this.icon,
     required this.message,
     required this.buttonLabel,
+    required this.onPressed,
   });
 
   final IconData icon;
   final String message;
   final String buttonLabel;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -382,7 +420,7 @@ class _EmptyState extends StatelessWidget {
               style: TextStyle(
                   color: theme.colorScheme.onSurfaceVariant, fontSize: 12)),
           TextButton(
-            onPressed: () => debugPrint(buttonLabel),
+            onPressed: onPressed,
             child: Text(buttonLabel),
           ),
         ],

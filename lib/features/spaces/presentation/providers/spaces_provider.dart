@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/models/space.dart';
-import 'package:allflow/data/mock_data.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/features/spaces/data/space_repository.dart';
 
@@ -16,7 +15,21 @@ final spacesProvider =
 class SpacesNotifier extends AsyncNotifier<List<Space>> {
   @override
   Future<List<Space>> build() async {
-    // Phase 2: mock fallback. Phase 6: swap to repository.
-    return List<Space>.from(mockSpaces);
+    final repo = ref.watch(spaceRepositoryProvider);
+    return repo.getAll();
+  }
+
+  Future<void> addSpace(Space space) async {
+    final repo = ref.read(spaceRepositoryProvider);
+    final created = await repo.create(space);
+    final current = state.value ?? [];
+    state = AsyncValue.data([created, ...current]);
+  }
+
+  Future<void> removeSpace(String id) async {
+    final repo = ref.read(spaceRepositoryProvider);
+    await repo.softDelete(id);
+    final current = state.value ?? [];
+    state = AsyncValue.data(current.where((space) => space.id != id).toList());
   }
 }

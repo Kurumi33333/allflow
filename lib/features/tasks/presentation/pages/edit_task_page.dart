@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:allflow/data/mock_data.dart';
+import 'package:allflow/core/formatters/date_formatters.dart';
+import 'package:allflow/features/courses/presentation/providers/courses_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/models/task.dart';
 
@@ -19,16 +20,18 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
   late final Task _task;
   late final TextEditingController _titleController;
   late final TextEditingController _courseController;
+  DateTime _dueAt = DateTime.now().add(const Duration(days: 1));
 
   @override
   void initState() {
     super.initState();
     _task = widget.task ?? Task(
         id: 'new_${DateTime.now().millisecondsSinceEpoch}',
-        userId: 'mock_user',
+        userId: 'local_user',
         title: '',
-        dueAt: DateTime.now().add(const Duration(days: 1)),
+        dueAt: _dueAt,
       );
+    _dueAt = _task.dueAt;
     _titleController = TextEditingController(text: _task.title);
     _courseController = TextEditingController(text: _task.courseName);
   }
@@ -60,7 +63,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
                 id: _task.id,
                 userId: _task.userId,
                 title: _titleController.text.trim(),
-                dueAt: _task.dueAt,
+                dueAt: _dueAt,
                 courseId: _task.courseId,
                 courseName: _courseController.text.trim(),
                 isImportant: _task.isImportant,
@@ -159,20 +162,20 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
             _buildEditRow(theme,
                 icon: Icons.calendar_today_outlined,
                 label: l10n.editTaskDeadline,
-                value: formatTaskSubtitle(_task.dueAt),
-                onTap: () => debugPrint('Edit deadline')),
+                value: formatTaskSubtitle(_dueAt),
+                onTap: _pickDeadline),
             const SizedBox(height: 16),
             _buildEditRow(theme,
                 icon: Icons.school_outlined,
                 label: l10n.editTaskCourse,
                 value: _task.courseName,
-                onTap: () => debugPrint('Edit course')),
+                onTap: _pickCourse),
             const SizedBox(height: 16),
             _buildEditRow(theme,
                 icon: Icons.notifications_none_outlined,
                 label: l10n.editTaskReminders,
                 value: l10n.editTaskReminderValue,
-                onTap: () => debugPrint('Edit reminders')),
+                onTap: () => _showInfo(context, l10n.editTaskReminders)),
             const SizedBox(height: 40),
             Row(
               children: [
@@ -232,6 +235,54 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<void> _pickDeadline() async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _dueAt,
+      firstDate: DateTime.now().subtract(const Duration(days: 365)),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (date == null) return;
+    setState(() => _dueAt = DateTime(date.year, date.month, date.day, _dueAt.hour, _dueAt.minute));
+  }
+
+  Future<void> _pickCourse() async {
+    final courses = ref.read(coursesProvider).value ?? const [];
+    if (courses.isEmpty) {
+      _showInfo(context, '暂无可选课程');
+      return;
+    }
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheetContext) => ListView(
+        shrinkWrap: true,
+        children: courses
+            .map(
+              (course) => ListTile(
+                title: Text(course.name),
+                onTap: () => Navigator.of(sheetContext).pop(course.name),
+              ),
+            )
+            .toList(),
+      ),
+    );
+    if (picked != null) {
+      setState(() => _courseController.text = picked);
+    }
+  }
+
+  void _showInfo(BuildContext context, String message) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(message),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK')),
+        ],
       ),
     );
   }

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:allflow/data/mock_data.dart';
+import 'package:allflow/core/formatters/date_formatters.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
+import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
+import 'package:allflow/data/remote/supabase_space_client.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/features/spaces/presentation/pages/shared_pool_page.dart';
@@ -17,15 +20,104 @@ class SpacesPage extends ConsumerStatefulWidget {
 }
 
 class _SpacesPageState extends ConsumerState<SpacesPage> {
-  List<SharedTask> get _tasks => ref.watch(sharedTasksProvider).value ?? mockSharedTasks;
+  List<SharedTask> get _tasks => ref.watch(sharedTasksProvider).value ?? const [];
+  List<Space> get _spaces => ref.watch(spacesProvider).value ?? const [];
 
   void _ignoreTask(SharedTask task) {
     ref.read(sharedTasksProvider.notifier).ignoreTask(task.id);
   }
 
-  void _pullTask(SharedTask task) {
-    ref.read(sharedTasksProvider.notifier).pullTask(task);
-    debugPrint('Add to My Todo: ${task.title}');
+  Future<void> _pullTask(SharedTask task) async {
+    await ref.read(sharedTasksProvider.notifier).pullTask(task);
+  }
+
+  Future<void> _createSpace() async {
+    final l10n = context.l10n;
+    final nameCtrl = TextEditingController();
+    final typeCtrl = TextEditingController(text: 'class');
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('创建空间'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: '空间名称')),
+            const SizedBox(height: 12),
+            TextField(controller: typeCtrl, decoration: const InputDecoration(labelText: '类型(class/group)')),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.commonCancel)),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.commonSave)),
+        ],
+      ),
+    );
+    if (result != true) return;
+    final name = nameCtrl.text.trim();
+    if (name.isEmpty) return;
+    await ref.read(spacesProvider.notifier).addSpace(
+      Space(
+        id: 'space_${DateTime.now().millisecondsSinceEpoch}',
+        name: name,
+        type: typeCtrl.text.trim().isEmpty ? 'class' : typeCtrl.text.trim(),
+        ownerId: Supabase.instance.client.auth.currentUser?.id,
+        memberCount: 1,
+      ),
+    );
+  }
+
+  Future<void> _joinSpaceByCode() async {
+    final l10n = context.l10n;
+    final codeCtrl = TextEditingController();
+    final joined = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.spacesJoinCode),
+        content: TextField(
+          controller: codeCtrl,
+          decoration: const InputDecoration(labelText: '邀请码'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.commonCancel)),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.commonSave)),
+        ],
+      ),
+    );
+    if (joined != true) return;
+    final inviteCode = codeCtrl.text.trim();
+    if (inviteCode.isEmpty) return;
+
+    final client = SupabaseSpaceClient(Supabase.instance.client);
+    final spaceId = await client.resolveInviteCode(inviteCode);
+    if (spaceId == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('邀请码无效')));
+      return;
+    }
+
+    final remoteSpaces = await client.fetchAll();
+    final row = remoteSpaces.cast<Map<String, dynamic>>().firstWhere(
+          (entry) => entry['id'] == spaceId,
+          orElse: () => <String, dynamic>{'id': spaceId, 'name': inviteCode, 'type': 'class'},
+        );
+    final currentUser = Supabase.instance.client.auth.currentUser;
+    if (currentUser == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请先登录后再加入空间')));
+      return;
+    }
+    await client.joinSpace(spaceId, currentUser.id, 'member');
+    await ref.read(spacesProvider.notifier).addSpace(
+      Space(
+        id: row['id'] as String,
+        name: row['name'] as String? ?? inviteCode,
+        type: row['type'] as String? ?? 'class',
+        ownerId: row['owner_id'] as String?,
+        inviteCode: row['invite_code'] as String?,
+        memberCount: (row['space_members'] as List?)?.length ?? 0,
+      ),
+    );
   }
 
   @override
@@ -49,7 +141,7 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
           IconButton(
             icon: Icon(Icons.add_circle_outline,
                 color: theme.colorScheme.primary),
-            onPressed: () => debugPrint('Add space tapped'),
+            onPressed: _createSpace,
           ),
         ],
       ),
@@ -69,7 +161,7 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
                       fontWeight: FontWeight.bold,
                       color: theme.colorScheme.onSurface)),
               TextButton(
-                onPressed: () => debugPrint('Join Code tapped'),
+                onPressed: _joinSpaceByCode,
                 child: Text(l10n.spacesJoinCode,
                     style: TextStyle(
                         color: theme.colorScheme.primary,
@@ -78,7 +170,15 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
             ],
           ),
           const SizedBox(height: 16),
-          ...mockSpaces.map((space) => _SpaceCard(space: space)),
+          if (_spaces.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(l10n.spacesEmpty,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+            )
+          else
+            ..._spaces.map((space) => _SpaceCard(space: space)),
           const SizedBox(height: 32),
           Row(
             children: [
