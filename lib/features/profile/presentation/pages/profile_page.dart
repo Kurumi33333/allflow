@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:allflow/core/l10n/context_l10n.dart';
+﻿import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
 import 'package:allflow/features/courses/presentation/pages/courses_page.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 enum _ProfileMenuAction { mySpaces, joinSpace, calendar, courses, help, about }
 
@@ -34,6 +36,9 @@ class ProfilePage extends StatelessWidget {
             l10n.profileMenuAboutSubtitle, _ProfileMenuAction.about),
       ]),
     ];
+    final user = Supabase.instance.client.auth.currentUser;
+    final displayName = user?.userMetadata?['display_name'] as String? ?? l10n.settingsProfileName;
+    final email = user?.email ?? l10n.settingsProfileEmail;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.profileTitle),
@@ -60,11 +65,11 @@ class ProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Center(
-              child: Text(l10n.settingsProfileName,
+              child: Text(displayName,
                   style: theme.textTheme.titleLarge)),
           const SizedBox(height: 4),
           Center(
-            child: Text(l10n.profileMajor, style: theme.textTheme.bodySmall),
+            child: Text(email, style: theme.textTheme.bodySmall),
           ),
           const SizedBox(height: 32),
           ...menuSections.map((section) => _MenuSection(section: section)),
@@ -72,19 +77,10 @@ class ProfilePage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: OutlinedButton(
-              onPressed: () {
-                showDialog<void>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: Text(l10n.profileLogout),
-                    content: Text(l10n.profileLogoutMessage),
-                    actions: [
-                      TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: Text(l10n.commonClose)),
-                    ],
-                  ),
-                );
+              onPressed: () async {
+                await Supabase.instance.client.auth.signOut();
+                if (!context.mounted) return;
+                context.go('/login');
               },
               style: OutlinedButton.styleFrom(
                 foregroundColor: Colors.red,

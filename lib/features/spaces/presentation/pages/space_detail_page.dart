@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:allflow/data/mock_data.dart';
+import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
@@ -18,7 +18,7 @@ class SpaceDetailPage extends ConsumerStatefulWidget {
 
 class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
   List<SharedTask> get _tasks {
-    final all = ref.watch(sharedTasksProvider).value ?? mockSharedTasks;
+    final all = ref.watch(sharedTasksProvider).value ?? const [];
     return all.where((task) => task.spaceId == widget.space.id).toList();
   }
 
@@ -28,7 +28,6 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
 
   void _pullTask(SharedTask task) {
     ref.read(sharedTasksProvider.notifier).pullTask(task);
-    debugPrint('Add to My Todo: ${task.title}');
   }
 
   @override

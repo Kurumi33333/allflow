@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:allflow/data/mock_data.dart';
+import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/models/shared_task.dart';
 
@@ -14,7 +14,7 @@ class SharedPoolPage extends ConsumerStatefulWidget {
 }
 
 class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
-  List<SharedTask> get _tasks => ref.watch(sharedTasksProvider).value ?? mockSharedTasks;
+  List<SharedTask> get _tasks => ref.watch(sharedTasksProvider).value ?? const [];
 
   void _ignoreTask(SharedTask task) {
     ref.read(sharedTasksProvider.notifier).ignoreTask(task.id);
@@ -22,7 +22,6 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
 
   void _pullTask(SharedTask task) {
     ref.read(sharedTasksProvider.notifier).pullTask(task);
-    debugPrint('Add to My Todo: ${task.title}');
   }
 
   @override

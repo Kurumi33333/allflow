@@ -30,6 +30,9 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase> with _$SharedTaskDaoMi
             ..where((r) => r.status.equals('pending')))
           .get();
 
+  Future<List<LocalSharedTaskReceipt>> getReceiptsByUser(String userId) =>
+      (select(localSharedTaskReceipts)..where((r) => r.userId.equals(userId))).get();
+
   Future<int> insertReceipt(LocalSharedTaskReceiptsCompanion entry) =>
       into(localSharedTaskReceipts).insert(entry);
 }

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/models/task.dart';
-import 'package:allflow/data/mock_data.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/features/tasks/data/task_repository.dart';
 
@@ -16,47 +15,81 @@ final todayTasksProvider =
 class TodayTasksNotifier extends AsyncNotifier<List<Task>> {
   @override
   Future<List<Task>> build() async {
-    // Phase 2: mock fallback. Phase 6: swap to repository.
-    // final repo = ref.watch(taskRepositoryProvider);
-    // return repo.getAll();
-    return List<Task>.from(mockTasks);
+    final repo = ref.watch(taskRepositoryProvider);
+    return repo.getAll();
   }
 
   Future<void> addTask(Task task) async {
+    final repo = ref.read(taskRepositoryProvider);
+    final created = await repo.create(task);
+    final current = state.value ?? [];
+    state = AsyncValue.data([...current, created]);
+  }
+
+  Future<void> addLoadedTask(Task task) async {
     final current = state.value ?? [];
     state = AsyncValue.data([...current, task]);
   }
 
   Future<void> toggleComplete(Task task) async {
+    final updated = Task(
+      id: task.id,
+      userId: task.userId,
+      title: task.title,
+      dueAt: task.dueAt,
+      courseId: task.courseId,
+      courseName: task.courseName,
+      isImportant: task.isImportant,
+      isCompleted: !task.isCompleted,
+      status: task.isCompleted ? TaskStatus.pending : TaskStatus.completed,
+      completedAt: task.isCompleted ? null : DateTime.now(),
+      note: task.note,
+      sourceId: task.sourceId,
+      sourceText: task.sourceText,
+      sharedTaskId: task.sharedTaskId,
+      spaceId: task.spaceId,
+      createdAt: task.createdAt,
+      updatedAt: DateTime.now(),
+    );
+    await updateTask(updated);
+  }
+
+  Future<void> updateTask(Task task) async {
+    final repo = ref.read(taskRepositoryProvider);
+    await repo.update(task);
     final current = state.value ?? [];
     state = AsyncValue.data([
       for (final t in current)
-        if (t.id == task.id)
-          Task(
-            id: t.id,
-            userId: t.userId,
-            title: t.title,
-            dueAt: t.dueAt,
-            courseId: t.courseId,
-            courseName: t.courseName,
-            isImportant: t.isImportant,
-            isCompleted: !t.isCompleted,
-            status: t.isCompleted ? TaskStatus.pending : TaskStatus.completed,
-            completedAt: t.isCompleted ? null : DateTime.now(),
-            note: t.note,
-            sourceId: t.sourceId,
-            sourceText: t.sourceText,
-            sharedTaskId: t.sharedTaskId,
-            spaceId: t.spaceId,
-            createdAt: t.createdAt,
-            updatedAt: DateTime.now(),
-          )
-        else
-          t,
+        if (t.id == task.id) task else t,
     ]);
   }
 
+  Future<void> toggleImportant(Task task) async {
+    final updated = Task(
+      id: task.id,
+      userId: task.userId,
+      title: task.title,
+      dueAt: task.dueAt,
+      courseId: task.courseId,
+      courseName: task.courseName,
+      isImportant: !task.isImportant,
+      isCompleted: task.isCompleted,
+      status: task.status,
+      completedAt: task.completedAt,
+      note: task.note,
+      sourceId: task.sourceId,
+      sourceText: task.sourceText,
+      sharedTaskId: task.sharedTaskId,
+      spaceId: task.spaceId,
+      createdAt: task.createdAt,
+      updatedAt: DateTime.now(),
+    );
+    await updateTask(updated);
+  }
+
   Future<void> removeTask(String id) async {
+    final repo = ref.read(taskRepositoryProvider);
+    await repo.softDelete(id);
     final current = state.value ?? [];
     state = AsyncValue.data(current.where((t) => t.id != id).toList());
   }

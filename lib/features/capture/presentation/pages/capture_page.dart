@@ -1,18 +1,25 @@
-import 'package:flutter/material.dart';
-import 'package:allflow/core/l10n/context_l10n.dart';
+﻿import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
+import 'package:allflow/models/task.dart';
+import 'package:allflow/services/speech/speech_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 enum _CaptureOptionType { pasteText, voiceInput, manualEntry }
 
-class CapturePage extends StatefulWidget {
+class CapturePage extends ConsumerStatefulWidget {
   const CapturePage({super.key});
 
   @override
-  State<CapturePage> createState() => _CapturePageState();
+  ConsumerState<CapturePage> createState() => _CapturePageState();
 }
 
-class _CapturePageState extends State<CapturePage> {
+class _CapturePageState extends ConsumerState<CapturePage> {
   static const _optionConfigs = [
     _CaptureOption(
       type: _CaptureOptionType.pasteText,
@@ -47,11 +54,12 @@ class _CapturePageState extends State<CapturePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
+    final saveSourceText = ref.watch(settingsProvider.select((value) => value.saveSourceText));
     final options = [
       _CaptureOptionUi(
         config: _optionConfigs[0],
         title: l10n.capturePasteText,
-        subtitle: l10n.capturePasteTextSubtitle,
+        subtitle: saveSourceText ? l10n.capturePasteTextSubtitle : '已关闭原始文本保存',
       ),
       _CaptureOptionUi(
         config: _optionConfigs[1],
@@ -107,9 +115,11 @@ class _CapturePageState extends State<CapturePage> {
                           iconColor: const Color(0xFFFF5D5D),
                           bgColor: const Color(0xFFFFE8E8),
                           title: l10n.capturePhoto,
-                          onTap: () => _startMockCapture(
-                              l10n.captureMockOcrStarted,
-                              'Photo OCR generated drafts'),
+                          onTap: () => _openComposer(
+                            context,
+                            title: l10n.capturePhoto,
+                            hint: l10n.captureQuickAddHint,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -119,9 +129,11 @@ class _CapturePageState extends State<CapturePage> {
                           iconColor: const Color(0xFF5D5FEF),
                           bgColor: const Color(0xFFF0EFFF),
                           title: l10n.captureGallery,
-                          onTap: () => _startMockCapture(
-                              l10n.captureMockOcrStarted,
-                              'Gallery OCR generated drafts'),
+                          onTap: () => _openComposer(
+                            context,
+                            title: l10n.captureGallery,
+                            hint: l10n.captureQuickAddHint,
+                          ),
                         ),
                       ),
                     ],
@@ -141,7 +153,7 @@ class _CapturePageState extends State<CapturePage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _buildPrivacyBanner(context),
+                  _buildPrivacyBanner(context, saveSourceText),
                 ],
               ),
             ),
@@ -152,26 +164,17 @@ class _CapturePageState extends State<CapturePage> {
     );
   }
 
-  void _startMockCapture(String snackBarText, String logLabel) {
-    debugPrint(logLabel);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(snackBarText)),
-    );
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const ReviewDraftsPage()),
-    );
-  }
-
   void _handleOptionTap(BuildContext context, _CaptureOptionType type) {
     switch (type) {
       case _CaptureOptionType.pasteText:
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const ReviewDraftsPage()),
+        _openComposer(
+          context,
+          title: context.l10n.capturePasteText,
+          hint: context.l10n.captureQuickAddHint,
         );
         break;
       case _CaptureOptionType.voiceInput:
-        _startMockCapture(context.l10n.captureMockVoiceStarted,
-            'Mock voice input generated draft');
+        _startVoiceCapture(context);
         break;
       case _CaptureOptionType.manualEntry:
         Navigator.of(context).push(
@@ -181,14 +184,140 @@ class _CapturePageState extends State<CapturePage> {
     }
   }
 
-  Widget _buildPrivacyBanner(BuildContext context) {
+  Future<void> _startVoiceCapture(BuildContext context) async {
+    final service = SpeechService.instance;
+    final ok = await service.initialize();
+    if (!ok) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('无法初始化语音识别')),
+        );
+      }
+      return;
+    }
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('正在聆听，请说话...')),
+      );
+    }
+    await service.startListening(
+      onResult: (text) {
+        if (text.trim().isNotEmpty && context.mounted) {
+          _captureText(context, text);
+        }
+      },
+    );
+  }
+
+  Future<void> _openComposer(
+    BuildContext context, {
+    required String title,
+    required String hint,
+  }) async {
+    final controller = TextEditingController();
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: theme.scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(ctx).viewInsets.bottom,
+            left: 24,
+            right: 24,
+            top: 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(title,
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 16),
+              TextField(
+                controller: controller,
+                autofocus: true,
+                maxLines: 6,
+                minLines: 3,
+                decoration: InputDecoration(
+                  hintText: hint,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: () {
+                    final text = controller.text.trim();
+                    Navigator.of(ctx).pop();
+                    if (text.isNotEmpty) {
+                      _captureText(context, text);
+                    }
+                  },
+                  child: Text(l10n.draftsConfirmAll),
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
+        );
+      },
+    );
+    controller.dispose();
+  }
+
+  Future<void> _captureText(BuildContext context, String text) async {
+    final notifier = ref.read(captureDraftsProvider.notifier);
+    notifier.setProcessing(true);
+    final drafts = _buildDraftsFromText(text);
+    notifier.setDrafts(drafts, sourceText: text);
+    if (context.mounted) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const ReviewDraftsPage()),
+      );
+    }
+  }
+
+  List<Task> _buildDraftsFromText(String text) {
+    final userId =
+        Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
+    final lines = text
+        .split(RegExp(r'\r?\n'))
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
+    if (lines.isEmpty) return const [];
+    return lines.map((line) {
+      final now = DateTime.now();
+      return Task(
+        id: const Uuid().v4(),
+        userId: userId,
+        title: line,
+        dueAt: DateTime(now.year, now.month, now.day + 1),
+        courseName: '',
+        isImportant: false,
+        status: TaskStatus.pending,
+        sourceText: text,
+      );
+    }).toList();
+  }
+
+  Widget _buildPrivacyBanner(BuildContext context, bool saveSourceText) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color:
-            theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -199,7 +328,7 @@ class _CapturePageState extends State<CapturePage> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              l10n.capturePrivacyNotice,
+              saveSourceText ? l10n.capturePrivacyNotice : '已关闭原始文本保存，系统只保留结构化结果。',
               style: TextStyle(
                 color: theme.colorScheme.onSurfaceVariant,
                 fontSize: 12,
@@ -266,10 +395,7 @@ class _CapturePageState extends State<CapturePage> {
                       );
                       return;
                     }
-                    debugPrint('Quick add tag: ${_selectedTag ?? 'none'}');
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const EditTaskPage()),
-                    );
+                    _captureText(context, text);
                   },
                 ),
               ),
