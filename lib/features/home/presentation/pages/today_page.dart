@@ -19,7 +19,6 @@ import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
-import 'package:allflow/shared/widgets/app_task_card.dart';
 
 class TodayPage extends ConsumerStatefulWidget {
   const TodayPage({super.key});
@@ -168,46 +167,115 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   Widget _buildTaskCard(BuildContext context, Task task,
       {required bool isOverdue}) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return AppTaskCard(
+    final subtitle = formatTaskSubtitle(task.dueAt);
+    final deadlineColor = isOverdue
+        ? (isDark ? AppColors.darkError : AppColors.error)
+        : (isDark ? AppColors.darkPrimary : AppColors.primary);
+
+    return AppCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
       ),
-      title: task.title,
-      subtitle: formatTaskSubtitle(task.dueAt),
-      leading: GestureDetector(
-        onTap: () => _toggleComplete(task),
-        child: Container(
-          width: 24,
-          height: 24,
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: task.isCompleted
-                  ? (isDark ? AppColors.darkSuccess : AppColors.success)
-                  : (isDark ? AppColors.darkBorder : AppColors.border),
-              width: 2,
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: () => _toggleComplete(task),
+            child: Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: task.isCompleted
+                      ? (isDark ? AppColors.darkSuccess : AppColors.success)
+                      : (isDark ? AppColors.darkBorder : AppColors.border),
+                  width: 2,
+                ),
+                borderRadius: BorderRadius.circular(AppRadius.xs),
+                color: task.isCompleted
+                    ? (isDark ? AppColors.darkSuccess : AppColors.success)
+                    : null,
+              ),
+              child: task.isCompleted
+                  ? const Icon(Icons.check, size: 16, color: Colors.white)
+                  : null,
             ),
-            borderRadius: BorderRadius.circular(AppRadius.xs),
-            color: task.isCompleted
-                ? (isDark ? AppColors.darkSuccess : AppColors.success)
-                : null,
           ),
-          child: task.isCompleted
-              ? const Icon(Icons.check, size: 16, color: Colors.white)
-              : null,
-        ),
-      ),
-      trailing: GestureDetector(
-        onTap: () => _toggleImportant(task),
-        child: Icon(
-          task.isImportant ? Icons.star : Icons.star_border,
-          color: task.isImportant
-              ? (isDark ? AppColors.darkWarning : AppColors.warning)
-              : (isDark
-                  ? AppColors.darkTextTertiary
-                  : AppColors.textTertiary),
-          size: 20,
-        ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  task.title,
+                  style: AppTypography.cardTitle.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
+                    decoration: task.isCompleted
+                        ? TextDecoration.lineThrough
+                        : null,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(
+                      isOverdue
+                          ? Icons.warning_amber_rounded
+                          : Icons.schedule_outlined,
+                      size: 13,
+                      color: deadlineColor,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      subtitle,
+                      style: AppTypography.meta.copyWith(
+                        color: deadlineColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    if (task.courseName.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.darkPrimaryLight
+                              : AppColors.primaryLight,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          task.courseName,
+                          style: AppTypography.caption.copyWith(
+                            color: isDark
+                                ? AppColors.darkPrimary
+                                : AppColors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          GestureDetector(
+            onTap: () => _toggleImportant(task),
+            child: Icon(
+              task.isImportant ? Icons.star : Icons.star_border,
+              color: task.isImportant
+                  ? (isDark ? AppColors.darkWarning : AppColors.warning)
+                  : (isDark
+                      ? AppColors.darkTextTertiary
+                      : AppColors.textTertiary),
+              size: 20,
+            ),
+          ),
+        ],
       ),
     );
   }

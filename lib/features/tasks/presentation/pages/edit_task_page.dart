@@ -137,8 +137,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
             : [
                 BoxShadow(
                   color: const Color(0xFF1F1F26).withValues(alpha: 0.06),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
                 ),
               ],
       ),
@@ -310,8 +310,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
             : [
                 BoxShadow(
                   color: const Color(0xFF1F1F26).withValues(alpha: 0.06),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
                 ),
               ],
       ),
@@ -361,8 +361,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
             : [
                 BoxShadow(
                   color: const Color(0xFF1F1F26).withValues(alpha: 0.06),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
                 ),
               ],
       ),
@@ -579,18 +579,92 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppRadius.sheet)),
       ),
-      builder: (sheetContext) => ListView(
-        shrinkWrap: true,
-        children: courses
-            .map(
-              (course) => ListTile(
-                title: Text(course.name),
-                onTap: () =>
-                    Navigator.of(sheetContext).pop(course.name),
+      builder: (sheetContext) {
+        final isSheetDark =
+            Theme.of(sheetContext).brightness == Brightness.dark;
+        final l10n = sheetContext.l10n;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: AppSpacing.md),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: isSheetDark
+                      ? AppColors.darkBorder
+                      : AppColors.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            )
-            .toList(),
-      ),
+              const SizedBox(height: AppSpacing.md),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.pageHorizontal),
+                child: Text(
+                  l10n.editTaskCourse,
+                  style: AppTypography.sectionTitle.copyWith(
+                    color: isSheetDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              ...courses.map(
+                (course) => InkWell(
+                  onTap: () =>
+                      Navigator.of(sheetContext).pop(course.name),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.pageHorizontal,
+                      vertical: 14,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: isSheetDark
+                                ? AppColors.darkPrimaryLight
+                                : AppColors.primaryLight,
+                            borderRadius:
+                                BorderRadius.circular(AppRadius.sm),
+                          ),
+                          child: Icon(Icons.school_outlined,
+                              size: 18,
+                              color: isSheetDark
+                                  ? AppColors.darkPrimary
+                                  : AppColors.primary),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Text(
+                            course.name,
+                            style: AppTypography.bodyMedium.copyWith(
+                              color: isSheetDark
+                                  ? AppColors.darkTextPrimary
+                                  : AppColors.textPrimary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        Icon(Icons.chevron_right,
+                            size: 20,
+                            color: isSheetDark
+                                ? AppColors.darkTextTertiary
+                                : AppColors.textTertiary),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+          ),
+        );
+      },
     );
     if (picked != null) {
       setState(() => _courseController.text = picked);

@@ -25,7 +25,7 @@ class AppEmptyState extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.cardPadding,
-        vertical: 32,
+        vertical: 24,
       ),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
@@ -40,8 +40,8 @@ class AppEmptyState extends StatelessWidget {
             : [
                 BoxShadow(
                   color: const Color(0xFF1F1F26).withValues(alpha: 0.06),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
                 ),
               ],
       ),
@@ -49,7 +49,7 @@ class AppEmptyState extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: isDark
                   ? AppColors.darkPrimaryLight

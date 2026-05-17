@@ -15,7 +15,6 @@ import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
-import 'package:allflow/shared/widgets/app_primary_button.dart';
 import 'package:allflow/shared/widgets/app_secondary_button.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
@@ -455,14 +454,43 @@ class _SharedTaskCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: isDark
+                    ? AppColors.darkPrimaryLight
+                    : AppColors.primaryLight,
                 child: Text(
-                  task.title,
-                  style: AppTypography.sectionTitle.copyWith(
+                  postedByInitial,
+                  style: AppTypography.captionBold.copyWith(
                     color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
+                        ? AppColors.darkPrimary
+                        : AppColors.primary,
                   ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      postedByLabel,
+                      style: AppTypography.meta.copyWith(
+                        color: isDark
+                            ? AppColors.darkTextTertiary
+                            : AppColors.textTertiary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      task.title,
+                      style: AppTypography.sectionTitle.copyWith(
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               if (task.isImportant)
@@ -477,10 +505,10 @@ class _SharedTaskCard extends StatelessWidget {
             children: [
               Icon(
                 Icons.calendar_today_outlined,
-                size: 14,
+                size: 13,
                 color: isDark ? AppColors.darkError : AppColors.error,
               ),
-              const SizedBox(width: AppSpacing.xs + 2),
+              const SizedBox(width: 4),
               Text(
                 formatSharedDue(task.dueAt),
                 style: AppTypography.meta.copyWith(
@@ -490,46 +518,64 @@ class _SharedTaskCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
-              CircleAvatar(
-                radius: 14,
-                backgroundColor: isDark
-                    ? AppColors.darkSurfaceMuted
-                    : AppColors.surfaceMuted,
-                child: Text(
-                  postedByInitial,
-                  style: AppTypography.captionBold.copyWith(
+              GestureDetector(
+                onTap: onIgnore,
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
                     color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
+                        ? AppColors.darkSurfaceSecondary
+                        : AppColors.surfaceSecondary,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
+                  child: Icon(Icons.close,
+                      size: 18,
+                      color: isDark
+                          ? AppColors.darkTextTertiary
+                          : AppColors.textTertiary),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(
-                  postedByLabel,
-                  style: AppTypography.meta.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextTertiary
-                        : AppColors.textTertiary,
+                child: GestureDetector(
+                  onTap: onAdd,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppColors.darkPrimary
+                          : AppColors.primary,
+                      borderRadius:
+                          BorderRadius.circular(AppRadius.pill),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      l10n.spacesAddToMyTodo,
+                      style: AppTypography.button.copyWith(
+                        color: Colors.white,
+                        fontSize: 14,
+                      ),
+                    ),
                   ),
                 ),
               ),
-              TextButton(
-                onPressed: onIgnore,
-                child: Text(l10n.spacesIgnore),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              AppPrimaryButton(
-                label: l10n.spacesAddToMyTodo,
-                expand: false,
-                onPressed: onAdd,
-              ),
             ],
           ),
+          if (task.pulledCount > 0) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              '${task.pulledCount} 位同学已添加',
+              style: AppTypography.caption.copyWith(
+                color: isDark
+                    ? AppColors.darkTextTertiary
+                    : AppColors.textTertiary,
+              ),
+            ),
+          ],
         ],
       ),
     );

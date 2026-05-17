@@ -137,8 +137,8 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
                         BoxShadow(
                           color: const Color(0xFF1F1F26)
                               .withValues(alpha: 0.06),
-                          blurRadius: 24,
-                          offset: const Offset(0, 8),
+                          blurRadius: 20,
+                          offset: const Offset(0, 6),
                         ),
                       ],
               ),

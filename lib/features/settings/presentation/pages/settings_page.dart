@@ -276,16 +276,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ),
         ),
         IconButton(
-          icon: Icon(Icons.refresh_outlined,
-              color: isDark
-                  ? AppColors.darkTextSecondary
-                  : AppColors.textSecondary),
-          onPressed: _isSaving
-              ? null
-              : () => _runSaving(
-                  () => ref.read(settingsProvider.notifier).resetAll()),
-        ),
-        IconButton(
           icon: Icon(Icons.close,
               color: isDark
                   ? AppColors.darkTextPrimary
@@ -871,10 +861,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 key: _profileSheetFormKey,
                 child: Column(
                   children: [
-                    TextFormField(
+                    _buildStyledTextField(
+                      isDark,
                       controller: _displayNameController,
-                      decoration: InputDecoration(
-                          labelText: l10n.registerNameLabel),
+                      label: l10n.registerNameLabel,
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return l10n.registerNameRequired;
@@ -883,11 +873,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       },
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    TextFormField(
+                    _buildStyledTextField(
+                      isDark,
                       controller: _emailController,
+                      label: l10n.registerEmailLabel,
                       keyboardType: TextInputType.emailAddress,
-                      decoration: InputDecoration(
-                          labelText: l10n.registerEmailLabel),
                       validator: (value) {
                         final text = value?.trim() ?? '';
                         if (text.isEmpty) {
@@ -936,6 +926,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                               .trim(),
                                         ));
                                   },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: isDark
+                                  ? AppColors.darkPrimary
+                                  : AppColors.primary,
+                              foregroundColor: Colors.white,
+                            ),
                             child: Text(l10n.commonSave),
                           ),
                         ),
@@ -1008,6 +1004,50 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildStyledTextField(
+    bool isDark, {
+    required TextEditingController controller,
+    required String label,
+    TextInputType? keyboardType,
+    String? Function(String?)? validator,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark
+            ? AppColors.darkSurfaceSecondary
+            : AppColors.surfaceSecondary,
+        borderRadius: BorderRadius.circular(AppRadius.input),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : AppColors.border,
+        ),
+      ),
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboardType,
+        validator: validator,
+        style: AppTypography.bodyLarge.copyWith(
+          color: isDark
+              ? AppColors.darkTextPrimary
+              : AppColors.textPrimary,
+        ),
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: AppTypography.captionBold.copyWith(
+            color: isDark
+                ? AppColors.darkTextTertiary
+                : AppColors.textTertiary,
+          ),
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          filled: false,
+          contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16, vertical: 14),
+        ),
       ),
     );
   }
