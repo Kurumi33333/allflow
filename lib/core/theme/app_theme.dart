@@ -11,18 +11,38 @@ abstract final class AppTheme {
 
   static ThemeData _buildTheme(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
+
+    final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
+    final primaryLight =
+        isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight;
+    final surface = isDark ? AppColors.darkSurface : AppColors.surface;
+    final surfaceRaised =
+        isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
+    final surfaceSecondary =
+        isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary;
+    final surfaceMuted =
+        isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted;
+    final border = isDark ? AppColors.darkBorder : AppColors.border;
+    final textPrimary =
+        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    final textSecondary =
+        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
+    final textTertiary =
+        isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
+    final errorColor = isDark ? AppColors.darkError : AppColors.error;
+
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       brightness: brightness,
-      primary: AppColors.primary,
-      onPrimary: Colors.white,
-      primaryContainer: AppColors.primaryLight,
-      onPrimaryContainer: AppColors.primary,
-      secondary: const Color(0xFFCCC2DC),
-      onSecondary: Colors.white,
-      surface: isDark ? AppColors.darkSurface : AppColors.surface,
-      onSurface: isDark ? Colors.white : AppColors.textPrimary,
-      error: AppColors.error,
+      primary: primary,
+      onPrimary: isDark ? AppColors.darkSurface : Colors.white,
+      primaryContainer: primaryLight,
+      onPrimaryContainer: primary,
+      secondary: textSecondary,
+      onSecondary: isDark ? AppColors.darkSurface : Colors.white,
+      surface: surface,
+      onSurface: textPrimary,
+      error: errorColor,
     );
 
     return ThemeData(
@@ -31,64 +51,50 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       textTheme: TextTheme(
         headlineLarge: AppTypography.headlineLarge.copyWith(
-          color: colorScheme.onSurface,
+          color: textPrimary,
         ),
         headlineMedium: AppTypography.headlineMedium.copyWith(
-          color: colorScheme.onSurface,
+          color: textPrimary,
         ),
-        titleLarge: AppTypography.titleLarge.copyWith(
-          color: colorScheme.onSurface,
-        ),
-        titleMedium: AppTypography.titleMedium.copyWith(
-          color: colorScheme.onSurface,
-        ),
-        bodyLarge: AppTypography.bodyLarge.copyWith(
-          color: colorScheme.onSurface,
-        ),
+        titleLarge: AppTypography.titleLarge.copyWith(color: textPrimary),
+        titleMedium: AppTypography.titleMedium.copyWith(color: textPrimary),
+        bodyLarge: AppTypography.bodyLarge.copyWith(color: textPrimary),
         bodyMedium: AppTypography.bodyMedium.copyWith(
-          color: isDark ? Colors.white70 : AppColors.textPrimary,
+          color: textSecondary,
         ),
-        labelSmall: AppTypography.caption.copyWith(
-          color: AppColors.textTertiary,
-        ),
-        bodySmall: AppTypography.bodySmall.copyWith(
-          color: isDark ? Colors.white70 : Colors.black87,
-        ),
+        labelSmall: AppTypography.caption.copyWith(color: textTertiary),
+        bodySmall: AppTypography.bodySmall.copyWith(color: textSecondary),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: isDark ? AppColors.darkSurfaceSecondary : AppColors.surface,
+        color: surfaceRaised,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          side: BorderSide(
-            color: isDark ? AppColors.darkBorder : AppColors.border,
-          ),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          side: BorderSide(color: border),
         ),
       ),
       appBarTheme: AppBarTheme(
         centerTitle: false,
         scrolledUnderElevation: 0,
-        backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
+        backgroundColor: surface,
         elevation: 0,
-        titleTextStyle: TextStyle(
-          color: colorScheme.onSurface,
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-        ),
+        titleTextStyle: AppTypography.pageTitle.copyWith(color: textPrimary),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
-        indicatorColor: AppColors.primaryLight,
+        backgroundColor: surface,
+        indicatorColor: primaryLight,
         labelTextStyle: WidgetStateProperty.all(
-          const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+          AppTypography.caption.copyWith(
+            color: textSecondary,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
-      scaffoldBackgroundColor:
-          isDark ? AppColors.darkSurface : AppColors.surface,
+      scaffoldBackgroundColor: surface,
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: BorderRadius.circular(AppRadius.button),
           ),
           elevation: 0,
         ),
@@ -96,32 +102,43 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: BorderRadius.circular(AppRadius.button),
           ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          textStyle: const TextStyle(fontWeight: FontWeight.bold),
+          textStyle: AppTypography.button,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor:
-            isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
+        fillColor: surfaceSecondary,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(AppRadius.input),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: BorderSide(
-            color: isDark ? AppColors.darkBorder : AppColors.border,
-          ),
+          borderRadius: BorderRadius.circular(AppRadius.input),
+          borderSide: BorderSide(color: border),
         ),
         focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.input),
+          borderSide: BorderSide(color: AppColors.borderFocus),
+        ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: border,
+        thickness: 1,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: isDark ? AppColors.darkSurfaceMuted : surfaceMuted,
+        contentTextStyle: AppTypography.bodyMedium.copyWith(
+          color: textPrimary,
+        ),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: const BorderSide(color: AppColors.primary),
         ),
       ),
     );

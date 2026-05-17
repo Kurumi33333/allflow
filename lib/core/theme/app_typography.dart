@@ -46,4 +46,15 @@ abstract final class AppTypography {
     fontSize: 16,
     fontWeight: FontWeight.bold,
   );
+
+  // Component semantic
+  static const TextStyle pageTitle = headlineMedium;
+  static const TextStyle sectionTitle = titleLarge;
+  static const TextStyle cardTitle = titleMedium;
+  static const TextStyle meta = bodySmall;
+  static const TextStyle chipText = TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.bold,
+  );
+  static const TextStyle helperText = caption;
 }

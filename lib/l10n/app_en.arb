@@ -79,6 +79,13 @@
     }
   },
   "todaySharedPendingSubtitle": "New items from class and design group",
+  "todayPending": "pending",
+  "todayPendingCount": "{count} pending",
+  "@todayPendingCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "captureTitle": "Capture Task",
   "captureSubtitle": "How would you like to add it?",
   "capturePhoto": "Photo",
@@ -97,6 +104,8 @@
   "captureTagExam": "Exam",
   "captureTagAssignment": "Assignment",
   "captureTagMeeting": "Meeting",
+  "captureSourceTextDisabled": "Raw source text saving is off. Only structured results will be kept.",
+  "captureQuickAddSubmit": "Create Task",
   "calendarTaskCount": "{count} tasks",
   "@calendarTaskCount": {
     "placeholders": {

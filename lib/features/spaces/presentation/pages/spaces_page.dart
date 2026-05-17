@@ -1,28 +1,34 @@
-import 'package:flutter/material.dart';
-import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/formatters/date_formatters.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
-import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/data/remote/supabase_space_client.dart';
-import 'package:allflow/models/space.dart';
-import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/features/spaces/presentation/pages/shared_pool_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/space_detail_page.dart';
+import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
+import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
+import 'package:allflow/models/shared_task.dart';
+import 'package:allflow/models/space.dart';
+import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_primary_button.dart';
+import 'package:allflow/shared/widgets/app_secondary_button.dart';
+import 'package:allflow/shared/widgets/app_section_header.dart';
+import 'package:allflow/shared/widgets/app_task_card.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SpacesPage extends ConsumerStatefulWidget {
   const SpacesPage({super.key});
 
   @override
-  @override
   ConsumerState<SpacesPage> createState() => _SpacesPageState();
 }
 
 class _SpacesPageState extends ConsumerState<SpacesPage> {
-  List<SharedTask> get _tasks => ref.watch(sharedTasksProvider).value ?? const [];
-  List<Space> get _spaces => ref.watch(spacesProvider).value ?? const [];
-
   void _ignoreTask(SharedTask task) {
     ref.read(sharedTasksProvider.notifier).ignoreTask(task.id);
   }
@@ -38,18 +44,30 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('创建空间'),
+        title: Text(l10n.spacesTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: '空间名称')),
-            const SizedBox(height: 12),
-            TextField(controller: typeCtrl, decoration: const InputDecoration(labelText: '类型(class/group)')),
+            TextField(
+              controller: nameCtrl,
+              decoration: const InputDecoration(labelText: '空间名称'),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: typeCtrl,
+              decoration: const InputDecoration(labelText: '类型(class/group)'),
+            ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.commonCancel)),
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.commonSave)),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.commonSave),
+          ),
         ],
       ),
     );
@@ -57,14 +75,14 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
     final name = nameCtrl.text.trim();
     if (name.isEmpty) return;
     await ref.read(spacesProvider.notifier).addSpace(
-      Space(
-        id: 'space_${DateTime.now().millisecondsSinceEpoch}',
-        name: name,
-        type: typeCtrl.text.trim().isEmpty ? 'class' : typeCtrl.text.trim(),
-        ownerId: Supabase.instance.client.auth.currentUser?.id,
-        memberCount: 1,
-      ),
-    );
+          Space(
+            id: '',
+            name: name,
+            type: typeCtrl.text.trim().isEmpty ? 'class' : typeCtrl.text.trim(),
+            ownerId: Supabase.instance.client.auth.currentUser?.id,
+            memberCount: 1,
+          ),
+        );
   }
 
   Future<void> _joinSpaceByCode() async {
@@ -79,8 +97,14 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
           decoration: const InputDecoration(labelText: '邀请码'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.commonCancel)),
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.commonSave)),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.commonSave),
+          ),
         ],
       ),
     );
@@ -92,31 +116,67 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
     final spaceId = await client.resolveInviteCode(inviteCode);
     if (spaceId == null) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('邀请码无效')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('邀请码无效')),
+      );
       return;
     }
 
     final remoteSpaces = await client.fetchAll();
     final row = remoteSpaces.cast<Map<String, dynamic>>().firstWhere(
           (entry) => entry['id'] == spaceId,
-          orElse: () => <String, dynamic>{'id': spaceId, 'name': inviteCode, 'type': 'class'},
+          orElse: () => <String, dynamic>{
+            'id': spaceId,
+            'name': inviteCode,
+            'type': 'class',
+          },
         );
     final currentUser = Supabase.instance.client.auth.currentUser;
     if (currentUser == null) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请先登录后再加入空间')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('请先登录后再加入空间')),
+      );
       return;
     }
     await client.joinSpace(spaceId, currentUser.id, 'member');
     await ref.read(spacesProvider.notifier).addSpace(
-      Space(
-        id: row['id'] as String,
-        name: row['name'] as String? ?? inviteCode,
-        type: row['type'] as String? ?? 'class',
-        ownerId: row['owner_id'] as String?,
-        inviteCode: row['invite_code'] as String?,
-        memberCount: (row['space_members'] as List?)?.length ?? 0,
-      ),
+          Space(
+            id: row['id'] as String,
+            name: row['name'] as String? ?? inviteCode,
+            type: row['type'] as String? ?? 'class',
+            ownerId: row['owner_id'] as String?,
+            inviteCode: row['invite_code'] as String?,
+            memberCount: (row['space_members'] as List?)?.length ?? 0,
+          ),
+        );
+  }
+
+  String _postedByInitial(String postedBy) {
+    final trimmed = postedBy.trim();
+    if (trimmed.isEmpty) return '?';
+    return trimmed.substring(0, 1).toUpperCase();
+  }
+
+  String _postedByLabel(BuildContext context, String postedBy) {
+    final trimmed = postedBy.trim();
+    if (trimmed.isEmpty) return context.l10n.spacesPostedBy('Unknown');
+    return context.l10n.spacesPostedBy(trimmed);
+  }
+
+  Widget _buildLoadingState() {
+    return const Padding(
+      padding: EdgeInsets.only(top: AppSpacing.xl),
+      child: Center(child: CircularProgressIndicator()),
+    );
+  }
+
+  Widget _buildErrorState(BuildContext context, VoidCallback onRetry) {
+    return AppEmptyState(
+      icon: Icons.error_outline,
+      message: context.l10n.authUnknownError,
+      actionLabel: context.l10n.commonSave,
+      onAction: onRetry,
     );
   }
 
@@ -124,173 +184,158 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final newCount = _tasks.length;
+    final spacesAsync = ref.watch(spacesProvider);
+    final tasksAsync = ref.watch(sharedTasksProvider);
+    final newCount = tasksAsync.value?.length ?? 0;
 
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: Text(l10n.spacesTitle,
-            style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface)),
-        centerTitle: true,
-        backgroundColor: theme.scaffoldBackgroundColor,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: Icon(Icons.add_circle_outline,
-                color: theme.colorScheme.primary),
-            onPressed: _createSpace,
+    return AppPageScaffold(
+      title: l10n.spacesTitle,
+      actions: [
+        IconButton(
+          icon: Icon(Icons.add_circle_outline, color: theme.colorScheme.primary),
+          onPressed: _createSpace,
+        ),
+        const SizedBox(width: AppSpacing.sm),
+      ],
+      children: [
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          l10n.spacesSubtitle,
+          style: AppTypography.meta.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Text(l10n.spacesSubtitle,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
-          const SizedBox(height: 32),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(l10n.spacesYourSpaces,
-                  style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.onSurface)),
-              TextButton(
-                onPressed: _joinSpaceByCode,
-                child: Text(l10n.spacesJoinCode,
-                    style: TextStyle(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.bold)),
-              ),
-            ],
+        ),
+        const SizedBox(height: AppSpacing.sectionGap),
+        AppSectionHeader(
+          title: l10n.spacesYourSpaces,
+          trailing: AppSecondaryButton(
+            label: l10n.spacesJoinCode,
+            expand: false,
+            onPressed: _joinSpaceByCode,
           ),
-          const SizedBox(height: 16),
-          if (_spaces.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(l10n.spacesEmpty,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
-            )
-          else
-            ..._spaces.map((space) => _SpaceCard(space: space)),
-          const SizedBox(height: 32),
-          Row(
+        ),
+        const SizedBox(height: AppSpacing.blockGap),
+        ...spacesAsync.when(
+          data: (spaces) {
+            if (spaces.isEmpty) {
+              return [
+                AppEmptyState(
+                  icon: Icons.groups_outlined,
+                  message: l10n.spacesEmpty,
+                  actionLabel: l10n.spacesJoinCode,
+                  onAction: _joinSpaceByCode,
+                ),
+              ];
+            }
+            return spaces.map((space) => _SpaceCard(space: space)).toList();
+          },
+          loading: () => [_buildLoadingState()],
+          error: (_, __) => [
+            _buildErrorState(context, () => ref.invalidate(spacesProvider)),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sectionGap),
+        AppSectionHeader(
+          title: l10n.spacesSharedPool,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(l10n.spacesSharedPool,
-                  style: TextStyle(
-                      fontSize: 18,
+              if (newCount > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  child: Text(
+                    '$newCount ${l10n.spacesNewBadge}',
+                    style: AppTypography.caption.copyWith(
+                      color: theme.colorScheme.primary,
                       fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.onSurface)),
-              const SizedBox(width: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                    color: theme.colorScheme.error,
-                    borderRadius: BorderRadius.circular(8)),
-                child: Text('$newCount ${l10n.spacesNewBadge}',
-                    style: TextStyle(
-                        color: theme.colorScheme.onError,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold)),
-              ),
-              const Spacer(),
+                    ),
+                  ),
+                ),
+              const SizedBox(width: AppSpacing.sm),
               TextButton(
                 onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SharedPoolPage())),
-                child: Text(l10n.spacesViewAll,
-                    style:
-                        TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+                  MaterialPageRoute(builder: (_) => const SharedPoolPage()),
+                ),
+                child: Text(l10n.spacesViewAll),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          if (_tasks.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Center(
-                  child: Text(l10n.spacesEmpty,
-                      style: TextStyle(
-                          color: theme.colorScheme.onSurfaceVariant))),
-            )
-          else
-            ..._tasks.map(
-              (task) => _SharedTaskCard(
-                task: task,
-                onIgnore: () => _ignoreTask(task),
-                onAdd: () => _pullTask(task),
-              ),
-            ),
-        ],
-      ),
+        ),
+        const SizedBox(height: AppSpacing.blockGap),
+        ...tasksAsync.when(
+          data: (tasks) {
+            if (tasks.isEmpty) {
+              return [
+                AppEmptyState(
+                  icon: Icons.inbox_outlined,
+                  message: l10n.spacesEmpty,
+                ),
+              ];
+            }
+            return tasks
+                .map(
+                  (task) => _SharedTaskCard(
+                    task: task,
+                    postedByLabel: _postedByLabel(context, task.postedBy),
+                    postedByInitial: _postedByInitial(task.postedBy),
+                    onIgnore: () => _ignoreTask(task),
+                    onAdd: () => _pullTask(task),
+                  ),
+                )
+                .toList();
+          },
+          loading: () => [_buildLoadingState()],
+          error: (_, __) => [
+            _buildErrorState(context, () => ref.invalidate(sharedTasksProvider)),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xl),
+      ],
     );
   }
 }
 
 class _SpaceCard extends StatelessWidget {
   const _SpaceCard({required this.space});
+
   final Space space;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final accent = space.type == 'class'
-        ? theme.colorScheme.primary
-        : theme.colorScheme.error;
+    final accent =
+        space.type == 'class' ? theme.colorScheme.primary : theme.colorScheme.tertiary;
 
-    return GestureDetector(
+    return AppTaskCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => SpaceDetailPage(space: space))),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
+        MaterialPageRoute(builder: (_) => SpaceDetailPage(space: space)),
+      ),
+      title: space.name,
+      subtitle:
+          '${l10n.spacesMembers(space.memberCount)} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
+      leading: Container(
+        padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
+          color: accent,
+          borderRadius: BorderRadius.circular(AppRadius.md),
         ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                  color: accent, borderRadius: BorderRadius.circular(14)),
-              child: Icon(
-                  space.type == 'class'
-                      ? Icons.school_outlined
-                      : Icons.groups_outlined,
-                  color: theme.colorScheme.onPrimary),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(space.name,
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          color: theme.colorScheme.onSurface)),
-                  const SizedBox(height: 4),
-                  Text(
-                      '${l10n.spacesMembers(space.memberCount)} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
-                      style: TextStyle(
-                          color: theme.colorScheme.onSurfaceVariant,
-                          fontSize: 12)),
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right,
-                color: theme.colorScheme.onSurfaceVariant),
-          ],
+        child: Icon(
+          space.type == 'class' ? Icons.school_outlined : Icons.groups_outlined,
+          color: theme.colorScheme.onPrimary,
         ),
+      ),
+      trailing: Icon(
+        Icons.chevron_right,
+        color: theme.colorScheme.onSurfaceVariant,
       ),
     );
   }
@@ -299,11 +344,15 @@ class _SpaceCard extends StatelessWidget {
 class _SharedTaskCard extends StatelessWidget {
   const _SharedTaskCard({
     required this.task,
+    required this.postedByLabel,
+    required this.postedByInitial,
     required this.onIgnore,
     required this.onAdd,
   });
 
   final SharedTask task;
+  final String postedByLabel;
+  final String postedByInitial;
   final VoidCallback onIgnore;
   final VoidCallback onAdd;
 
@@ -311,15 +360,9 @@ class _SharedTaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
-      ),
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -327,68 +370,67 @@ class _SharedTaskCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(task.title,
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 17,
-                        height: 1.3,
-                        color: theme.colorScheme.onSurface)),
+                child: Text(
+                  task.title,
+                  style: AppTypography.sectionTitle.copyWith(
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
               ),
               if (task.isImportant)
                 Icon(Icons.star, color: theme.colorScheme.tertiary, size: 20),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
-              Icon(Icons.calendar_today,
-                  size: 14, color: theme.colorScheme.error),
-              const SizedBox(width: 6),
-              Text(formatSharedDue(task.dueAt),
-                  style: TextStyle(
-                      color: theme.colorScheme.error,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500)),
+              Icon(
+                Icons.calendar_today,
+                size: 14,
+                color: theme.colorScheme.error,
+              ),
+              const SizedBox(width: AppSpacing.xs + 2),
+              Text(
+                formatSharedDue(task.dueAt),
+                style: AppTypography.meta.copyWith(
+                  color: theme.colorScheme.error,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.lg),
           Row(
             children: [
               CircleAvatar(
                 radius: 12,
                 backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                child: Text(task.postedBy.substring(0, 1),
-                    style: TextStyle(
-                        fontSize: 10, color: theme.colorScheme.onSurface)),
+                child: Text(
+                  postedByInitial,
+                  style: AppTypography.caption.copyWith(
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
               ),
-              const SizedBox(width: 8),
-              Text(l10n.spacesPostedBy(task.postedBy),
-                  style: TextStyle(
-                      color: theme.colorScheme.onSurfaceVariant, fontSize: 12)),
-              const Spacer(),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  postedByLabel,
+                  style: AppTypography.meta.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
               TextButton(
                 onPressed: onIgnore,
-                child: Text(l10n.spacesIgnore,
-                    style: TextStyle(color: theme.colorScheme.primary)),
+                child: Text(l10n.spacesIgnore),
               ),
-              const SizedBox(width: 8),
-              ElevatedButton(
+              const SizedBox(width: AppSpacing.sm),
+              AppPrimaryButton(
+                label: l10n.spacesAddToMyTodo,
+                expand: false,
                 onPressed: onAdd,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.colorScheme.surface,
-                  foregroundColor: theme.colorScheme.onSurface,
-                  elevation: 0,
-                  side: BorderSide(
-                      color: theme.colorScheme.outlineVariant
-                          .withValues(alpha: 0.6)),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                ),
-                child: Text(l10n.spacesAddToMyTodo,
-                    style: const TextStyle(
-                        fontSize: 12, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
