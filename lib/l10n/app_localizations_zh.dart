@@ -220,6 +220,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get todaySharedPendingSubtitle => '来自班级与设计小组的新任务';
 
   @override
+  String get todayPending => '待完成';
+
+  @override
+  String todayPendingCount(Object count) {
+    return '$count 待完成';
+  }
+
+  @override
   String get captureTitle => '捕获任务';
 
   @override
@@ -272,6 +280,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get captureTagMeeting => '会议';
+
+  @override
+  String get captureSourceTextDisabled => '已关闭原始文本保存，系统只保留结构化结果。';
+
+  @override
+  String get captureQuickAddSubmit => '创建任务';
 
   @override
   String calendarTaskCount(Object count) {

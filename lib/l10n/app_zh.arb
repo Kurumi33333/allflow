@@ -79,6 +79,13 @@
     }
   },
   "todaySharedPendingSubtitle": "来自班级与设计小组的新任务",
+  "todayPending": "待完成",
+  "todayPendingCount": "{count} 待完成",
+  "@todayPendingCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "captureTitle": "捕获任务",
   "captureSubtitle": "选择你希望的录入方式",
   "capturePhoto": "拍照",
@@ -97,6 +104,8 @@
   "captureTagExam": "考试",
   "captureTagAssignment": "作业",
   "captureTagMeeting": "会议",
+  "captureSourceTextDisabled": "已关闭原始文本保存，系统只保留结构化结果。",
+  "captureQuickAddSubmit": "创建任务",
   "calendarTaskCount": "{count} 项任务",
   "@calendarTaskCount": {
     "placeholders": {

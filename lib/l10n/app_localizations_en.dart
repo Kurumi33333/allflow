@@ -220,6 +220,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todaySharedPendingSubtitle => 'New items from class and design group';
 
   @override
+  String get todayPending => 'pending';
+
+  @override
+  String todayPendingCount(Object count) {
+    return '$count pending';
+  }
+
+  @override
   String get captureTitle => 'Capture Task';
 
   @override
@@ -272,6 +280,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get captureTagMeeting => 'Meeting';
+
+  @override
+  String get captureSourceTextDisabled => 'Raw source text saving is off. Only structured results will be kept.';
+
+  @override
+  String get captureQuickAddSubmit => 'Create Task';
 
   @override
   String calendarTaskCount(Object count) {

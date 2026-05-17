@@ -509,6 +509,18 @@ abstract class AppLocalizations {
   /// **'New items from class and design group'**
   String get todaySharedPendingSubtitle;
 
+  /// No description provided for @todayPending.
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get todayPending;
+
+  /// No description provided for @todayPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String todayPendingCount(Object count);
+
   /// No description provided for @captureTitle.
   ///
   /// In en, this message translates to:
@@ -616,6 +628,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Meeting'**
   String get captureTagMeeting;
+
+  /// No description provided for @captureSourceTextDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw source text saving is off. Only structured results will be kept.'**
+  String get captureSourceTextDisabled;
+
+  /// No description provided for @captureQuickAddSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Task'**
+  String get captureQuickAddSubmit;
 
   /// No description provided for @calendarTaskCount.
   ///
