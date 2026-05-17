@@ -31,8 +31,7 @@ abstract final class AppTheme {
         isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
     final errorColor = isDark ? AppColors.darkError : AppColors.error;
 
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
+    final colorScheme = ColorScheme(
       brightness: brightness,
       primary: primary,
       onPrimary: isDark ? AppColors.darkSurface : Colors.white,
@@ -40,9 +39,29 @@ abstract final class AppTheme {
       onPrimaryContainer: primary,
       secondary: textSecondary,
       onSecondary: isDark ? AppColors.darkSurface : Colors.white,
+      secondaryContainer: isDark
+          ? AppColors.darkSurfaceSecondary
+          : AppColors.surfaceSecondary,
       surface: surface,
+      surfaceContainerHighest:
+          isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
       onSurface: textPrimary,
+      onSurfaceVariant: textSecondary,
       error: errorColor,
+      onError: isDark ? AppColors.darkSurface : Colors.white,
+      errorContainer: isDark ? AppColors.darkErrorSoft : AppColors.errorSoft,
+      onErrorContainer: errorColor,
+      outline: border,
+      outlineVariant: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+      tertiary: isDark ? AppColors.darkSuccess : AppColors.success,
+      tertiaryContainer:
+          isDark ? AppColors.darkSuccessSoft : AppColors.successSoft,
+      onTertiary: isDark ? AppColors.darkSurface : Colors.white,
+      onTertiaryContainer:
+          isDark ? AppColors.darkSuccess : AppColors.success,
+      inverseSurface: isDark ? AppColors.textPrimary : AppColors.darkSurface,
+      onInverseSurface:
+          isDark ? AppColors.darkSurface : AppColors.textPrimary,
     );
 
     return ThemeData(
@@ -124,7 +143,7 @@ abstract final class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.input),
-          borderSide: BorderSide(color: AppColors.borderFocus),
+          borderSide: BorderSide(color: primary),
         ),
       ),
       dividerTheme: DividerThemeData(

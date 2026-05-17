@@ -33,6 +33,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonToday => '今天';
 
   @override
+  String get navToday => '今日';
+
+  @override
+  String get navCalendar => '日历';
+
+  @override
+  String get navCapture => '捕获';
+
+  @override
+  String get navSpaces => '空间';
+
+  @override
+  String get navProfile => '我的';
+
+  @override
   String get commonTomorrow => '明天';
 
   @override
