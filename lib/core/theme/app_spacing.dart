@@ -20,4 +20,5 @@ abstract final class AppSpacing {
   // Component
   static const double cardPadding = 20;
   static const double cardPaddingLarge = 20;
+  static const double cardGap = 16;
 }

@@ -43,14 +43,14 @@ class AppCard extends StatelessWidget {
           ? [
               BoxShadow(
                 color: const Color(0xFF1F1F26).withValues(alpha: 0.06),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
+                blurRadius: 20,
+                offset: const Offset(0, 6),
               ),
             ]
           : null,
     );
 
-    final content = Ink(
+    final content = Container(
       decoration: decoration,
       child: Padding(
         padding: padding ?? const EdgeInsets.all(AppSpacing.cardPadding),

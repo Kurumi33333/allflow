@@ -185,10 +185,20 @@ abstract final class AppTheme {
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return primary;
+            return const Color(0xFF007AFF);
           }
           return null;
         }),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: surfaceSecondary,
+        selectedColor: primaryLight,
+        labelStyle: AppTypography.chipText.copyWith(color: textSecondary),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.chip),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        side: BorderSide.none,
       ),
     );
   }

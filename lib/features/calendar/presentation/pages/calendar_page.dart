@@ -250,7 +250,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           color: isDark ? AppColors.darkBorder : AppColors.border,
         ),
       ),
-      elevation: 4,
+      elevation: 2,
     );
   }
 
@@ -302,15 +302,60 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                           itemCount: results.length,
                           itemBuilder: (_, i) {
                             final task = results[i];
-                            return ListTile(
-                              dense: true,
-                              title: Text(task.title),
-                              subtitle: Text(_taskSubtitle(task)),
+                            return InkWell(
                               onTap: () {
                                 Navigator.of(ctx).pop();
                                 _selectDate(
                                     _clampPickerDate(task.dueAt));
                               },
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.sm),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                  vertical: AppSpacing.sm + 2,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 20,
+                                      height: 20,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: AppColors.border,
+                                          width: 2,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                        width: AppSpacing.md),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            task.title,
+                                            style: AppTypography
+                                                .cardTitle
+                                                .copyWith(
+                                              color: AppColors
+                                                  .textPrimary,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            _taskSubtitle(task),
+                                            style:
+                                                AppTypography.meta,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             );
                           },
                         ),
@@ -356,17 +401,17 @@ class _DateChip extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(14),
           child: Ink(
-            width: 56,
-            height: 68,
+            width: 54,
+            height: 60,
             decoration: BoxDecoration(
               color: isSelected
                   ? (isDark ? AppColors.darkPrimary : AppColors.primary)
                   : (isDark
                       ? AppColors.darkSurfaceSecondary
                       : AppColors.surfaceSecondary),
-              borderRadius: BorderRadius.circular(AppRadius.md),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

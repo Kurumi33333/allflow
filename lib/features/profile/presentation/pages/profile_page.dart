@@ -63,7 +63,7 @@ class ProfilePage extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           child: SizedBox(
             width: double.infinity,
-            height: 48,
+            height: 52,
             child: OutlinedButton(
               onPressed: () async {
                 await Supabase.instance.client.auth.signOut();
@@ -287,7 +287,7 @@ class _MenuItem extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.cardPadding,
-          vertical: AppSpacing.md,
+          vertical: 18,
         ),
         child: Row(
           children: [

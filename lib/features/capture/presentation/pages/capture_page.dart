@@ -429,10 +429,8 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              AppPrimaryButton(
-                label: l10n.captureQuickAddSubmit,
-                expand: false,
-                onPressed: () {
+              GestureDetector(
+                onTap: () {
                   final text = _quickAddController.text.trim();
                   if (text.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -442,6 +440,23 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                   }
                   _captureText(context, text);
                 },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.darkPrimary
+                        : AppColors.primary,
+                    borderRadius:
+                        BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Text(
+                    l10n.captureQuickAddSubmit,
+                    style: AppTypography.captionBold.copyWith(
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -580,15 +595,15 @@ class _SquareOption extends StatelessWidget {
                 : [
                     BoxShadow(
                       color: const Color(0xFF1F1F26).withValues(alpha: 0.06),
-                      blurRadius: 24,
-                      offset: const Offset(0, 8),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
                     ),
                   ],
           ),
           child: Column(
             children: [
               Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
+                padding: const EdgeInsets.all(AppSpacing.md3),
                 decoration: BoxDecoration(
                     color: bgColor, shape: BoxShape.circle),
                 child: Icon(icon, color: iconColor, size: 22),
