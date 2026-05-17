@@ -10,7 +10,6 @@ import 'package:allflow/features/tasks/presentation/providers/task_actions_provi
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/models/task.dart';
-import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
@@ -67,16 +66,6 @@ class _TodayPageState extends ConsumerState<TodayPage> {
 
     return AppPageScaffold(
       title: l10n.commonToday,
-      actions: [
-        IconButton(
-          icon: Icon(Icons.calendar_today_outlined,
-              color: theme.colorScheme.onSurface),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const CalendarPage()),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-      ],
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const CapturePage()),

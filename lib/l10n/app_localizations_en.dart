@@ -33,6 +33,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonToday => 'Today';
 
   @override
+  String get navToday => 'Today';
+
+  @override
+  String get navCalendar => 'Calendar';
+
+  @override
+  String get navCapture => 'Capture';
+
+  @override
+  String get navSpaces => 'Spaces';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
   String get commonTomorrow => 'Tomorrow';
 
   @override

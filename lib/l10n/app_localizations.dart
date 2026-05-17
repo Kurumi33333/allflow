@@ -143,6 +143,36 @@ abstract class AppLocalizations {
   /// **'Today'**
   String get commonToday;
 
+  /// No description provided for @navToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get navToday;
+
+  /// No description provided for @navCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get navCalendar;
+
+  /// No description provided for @navCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture'**
+  String get navCapture;
+
+  /// No description provided for @navSpaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaces'**
+  String get navSpaces;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
+
   /// No description provided for @commonTomorrow.
   ///
   /// In en, this message translates to:
