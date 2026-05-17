@@ -1,5 +1,6 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -7,6 +8,7 @@ import 'package:allflow/features/tasks/presentation/providers/today_tasks_provid
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
@@ -74,7 +76,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   }
 
   String _dayHeader(BuildContext context) {
-    return DateFormat.MMMMd(_localeTag(context)).add_EEEE().format(_selectedDate);
+    return DateFormat.MMMMd(_localeTag(context))
+        .add_EEEE()
+        .format(_selectedDate);
   }
 
   String _weekdayLabel(BuildContext context, DateTime date) {
@@ -108,22 +112,25 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final tasksAsync = ref.watch(todayTasksProvider);
 
     return AppPageScaffold(
       title: _monthYearTitle(context),
-      actions: [
-        IconButton(
-          icon: Icon(Icons.search, color: theme.colorScheme.onSurface),
-          onPressed: () => _showSearch(context),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-      ],
       floatingActionButton: _buildMonthViewButton(context),
       children: [
-        const SizedBox(height: AppSpacing.sm),
+        AppPageHeader(
+          title: _monthYearTitle(context),
+          trailing: IconButton(
+            icon: Icon(Icons.search_outlined,
+                color: isDark
+                    ? AppColors.darkTextPrimary
+                    : AppColors.textPrimary),
+            onPressed: () => _showSearch(context),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sectionGap),
         _buildWeekRow(context),
         const SizedBox(height: AppSpacing.sectionGap),
         ...tasksAsync.when(
@@ -134,16 +141,17 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                 title: _dayHeader(context),
                 trailing: Text(
                   l10n.calendarTaskCount(filteredTasks.length),
-                  style: AppTypography.meta.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.bold,
+                  style: AppTypography.captionBold.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary,
                   ),
                 ),
               ),
               const SizedBox(height: AppSpacing.blockGap),
               if (filteredTasks.isEmpty)
                 AppEmptyState(
-                  icon: Icons.event_busy,
+                  icon: Icons.event_busy_outlined,
                   message: l10n.calendarNoTasks,
                   actionLabel: l10n.calendarPickAnotherDay,
                   onAction: () => _pickDate(context),
@@ -152,7 +160,6 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                 ...filteredTasks.map((task) => _CalendarTaskItem(task: task)),
               const SizedBox(height: AppSpacing.xl),
               _buildRescheduleInfo(context),
-              const SizedBox(height: 100),
             ];
           },
           loading: () => const [
@@ -173,6 +180,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   }
 
   Widget _buildWeekRow(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(
@@ -186,6 +194,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
             day: _weekdayLabel(context, date),
             date: _dayNumberLabel(date),
             isSelected: isSelected,
+            isDark: isDark,
             onTap: () => _selectDate(date),
           );
         }).toList(),
@@ -194,20 +203,27 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   }
 
   Widget _buildRescheduleInfo(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     return AppCard(
       backgroundColor:
-          theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+          isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
+      showShadow: false,
       child: Row(
         children: [
-          Icon(Icons.drag_indicator, color: theme.colorScheme.onSurfaceVariant),
+          Icon(Icons.drag_indicator_outlined,
+              color: isDark
+                  ? AppColors.darkTextTertiary
+                  : AppColors.textTertiary,
+              size: 20),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
               l10n.calendarRescheduleHint,
               style: AppTypography.meta.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: isDark
+                    ? AppColors.darkTextTertiary
+                    : AppColors.textTertiary,
               ),
             ),
           ),
@@ -217,11 +233,24 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   }
 
   Widget _buildMonthViewButton(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     return FloatingActionButton.extended(
       onPressed: () => _pickDate(context),
-      icon: const Icon(Icons.calendar_view_month),
-      label: Text(l10n.calendarMonthView),
+      backgroundColor: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+      foregroundColor: isDark ? AppColors.darkPrimary : AppColors.primary,
+      icon: const Icon(Icons.calendar_view_month_outlined, size: 20),
+      label: Text(
+        l10n.calendarMonthView,
+        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        side: BorderSide(
+          color: isDark ? AppColors.darkBorder : AppColors.border,
+        ),
+      ),
+      elevation: 4,
     );
   }
 
@@ -233,16 +262,21 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         String query = '';
         return StatefulBuilder(
           builder: (ctx, setDialogState) {
-            final allTasks = ref.read(todayTasksProvider).value ?? const [];
+            final allTasks =
+                ref.read(todayTasksProvider).value ?? const [];
             final results = query.isEmpty
                 ? const <Task>[]
                 : allTasks
                     .where(
-                      (task) =>
-                          task.title.toLowerCase().contains(query.toLowerCase()),
+                      (task) => task.title
+                          .toLowerCase()
+                          .contains(query.toLowerCase()),
                     )
                     .toList();
             return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+              ),
               title: Text(_monthYearTitle(context)),
               content: SizedBox(
                 width: double.maxFinite,
@@ -253,7 +287,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                       autofocus: true,
                       decoration: InputDecoration(
                         hintText: l10n.calendarNoTasks,
-                        prefixIcon: const Icon(Icons.search),
+                        prefixIcon:
+                            const Icon(Icons.search_outlined, size: 20),
                       ),
                       onChanged: (value) =>
                           setDialogState(() => query = value),
@@ -273,7 +308,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                               subtitle: Text(_taskSubtitle(task)),
                               onTap: () {
                                 Navigator.of(ctx).pop();
-                                _selectDate(_clampPickerDate(task.dueAt));
+                                _selectDate(
+                                    _clampPickerDate(task.dueAt));
                               },
                             );
                           },
@@ -302,17 +338,18 @@ class _DateChip extends StatelessWidget {
     required this.day,
     required this.date,
     required this.isSelected,
+    required this.isDark,
     required this.onTap,
   });
 
   final String day;
   final String date;
   final bool isSelected;
+  final bool isDark;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       child: Material(
@@ -321,13 +358,14 @@ class _DateChip extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.md),
           child: Ink(
-            width: 60,
-            height: 70,
+            width: 56,
+            height: 68,
             decoration: BoxDecoration(
               color: isSelected
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.surfaceContainerHighest
-                      .withValues(alpha: 0.35),
+                  ? (isDark ? AppColors.darkPrimary : AppColors.primary)
+                  : (isDark
+                      ? AppColors.darkSurfaceSecondary
+                      : AppColors.surfaceSecondary),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Column(
@@ -337,9 +375,11 @@ class _DateChip extends StatelessWidget {
                   day,
                   style: AppTypography.caption.copyWith(
                     color: isSelected
-                        ? theme.colorScheme.onPrimary.withValues(alpha: 0.7)
-                        : theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.bold,
+                        ? Colors.white.withValues(alpha: 0.7)
+                        : (isDark
+                            ? AppColors.darkTextTertiary
+                            : AppColors.textTertiary),
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -347,8 +387,10 @@ class _DateChip extends StatelessWidget {
                   date,
                   style: AppTypography.titleLarge.copyWith(
                     color: isSelected
-                        ? theme.colorScheme.onPrimary
-                        : theme.colorScheme.onSurface,
+                        ? Colors.white
+                        : (isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.textPrimary),
                   ),
                 ),
               ],
@@ -367,7 +409,7 @@ class _CalendarTaskItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final subtitle = task.courseName.isEmpty
         ? formatTimeOnly(task.dueAt)
         : '${task.courseName} · ${formatTimeOnly(task.dueAt)}';
@@ -381,13 +423,15 @@ class _CalendarTaskItem extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: theme.colorScheme.outlineVariant,
+            color: isDark ? AppColors.darkBorder : AppColors.border,
             width: 2,
           ),
         ),
       ),
       trailing: task.isImportant
-          ? Icon(Icons.star, color: theme.colorScheme.tertiary, size: 18)
+          ? Icon(Icons.star,
+              color: isDark ? AppColors.darkWarning : AppColors.warning,
+              size: 18)
           : null,
     );
   }

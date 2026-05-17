@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/formatters/date_formatters.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -15,6 +16,7 @@ import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
@@ -58,7 +60,6 @@ class _TodayPageState extends ConsumerState<TodayPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
     final now = DateTime.now();
     final dateStr = DateFormat('M月d日 EEEE', 'zh_CN').format(now);
@@ -66,26 +67,11 @@ class _TodayPageState extends ConsumerState<TodayPage> {
 
     return AppPageScaffold(
       title: l10n.commonToday,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const CapturePage()),
-        ),
-        backgroundColor: theme.colorScheme.primary,
-        foregroundColor: theme.colorScheme.onPrimary,
-        icon: const Icon(Icons.add),
-        label: Text(l10n.todayCapture,
-            style: const TextStyle(fontWeight: FontWeight.bold)),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-        ),
-      ),
+      floatingActionButton: _buildCaptureFab(context),
       children: [
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          '$dateStr · ${l10n.todayPendingCount(pendingCount)}',
-          style: AppTypography.meta.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+        AppPageHeader(
+          title: l10n.commonToday,
+          subtitle: '$dateStr · ${l10n.todayPendingCount(pendingCount)}',
         ),
         const SizedBox(height: AppSpacing.sectionGap),
         _buildPendingBanner(context),
@@ -99,8 +85,8 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           ..._overdue.map(
             (task) => _buildTaskCard(context, task, isOverdue: true),
           ),
+          const SizedBox(height: AppSpacing.sectionGap),
         ],
-        const SizedBox(height: AppSpacing.sectionGap),
         AppSectionHeader(
           title: l10n.commonToday,
           trailing: _buildCountBadge(context, _today.length),
@@ -135,27 +121,45 @@ class _TodayPageState extends ConsumerState<TodayPage> {
               (task) => _buildTaskCard(context, task, isOverdue: false),
             ),
         ],
-        const SizedBox(height: 100),
+        const SizedBox(height: 32),
       ],
     );
   }
 
+  Widget _buildCaptureFab(BuildContext context) {
+    return FloatingActionButton.extended(
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const CapturePage()),
+      ),
+      backgroundColor: AppColors.primary,
+      foregroundColor: Colors.white,
+      icon: const Icon(Icons.add, size: 20),
+      label: Text(
+        context.l10n.todayCapture,
+        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      elevation: 4,
+    );
+  }
+
   Widget _buildCountBadge(BuildContext context, int count) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
+        color: isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Text(
         '$count',
-        style: AppTypography.caption.copyWith(
-          color: theme.colorScheme.onSurface,
-          fontWeight: FontWeight.bold,
+        style: AppTypography.captionBold.copyWith(
+          color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
         ),
       ),
     );
@@ -163,7 +167,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
 
   Widget _buildTaskCard(BuildContext context, Task task,
       {required bool isOverdue}) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AppTaskCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       onTap: () => Navigator.of(context).push(
@@ -179,15 +183,17 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           decoration: BoxDecoration(
             border: Border.all(
               color: task.isCompleted
-                  ? theme.colorScheme.tertiary
-                  : theme.colorScheme.outlineVariant,
+                  ? (isDark ? AppColors.darkSuccess : AppColors.success)
+                  : (isDark ? AppColors.darkBorder : AppColors.border),
               width: 2,
             ),
             borderRadius: BorderRadius.circular(AppRadius.xs),
-            color: task.isCompleted ? theme.colorScheme.tertiary : null,
+            color: task.isCompleted
+                ? (isDark ? AppColors.darkSuccess : AppColors.success)
+                : null,
           ),
           child: task.isCompleted
-              ? Icon(Icons.check, size: 16, color: theme.colorScheme.onPrimary)
+              ? const Icon(Icons.check, size: 16, color: Colors.white)
               : null,
         ),
       ),
@@ -196,8 +202,10 @@ class _TodayPageState extends ConsumerState<TodayPage> {
         child: Icon(
           task.isImportant ? Icons.star : Icons.star_border,
           color: task.isImportant
-              ? theme.colorScheme.tertiary
-              : theme.colorScheme.onSurfaceVariant,
+              ? (isDark ? AppColors.darkWarning : AppColors.warning)
+              : (isDark
+                  ? AppColors.darkTextTertiary
+                  : AppColors.textTertiary),
           size: 20,
         ),
       ),
@@ -205,14 +213,16 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   }
 
   Widget _buildPendingBanner(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final sharedTasks = ref.watch(sharedTasksProvider).value ?? [];
     final count = sharedTasks.length;
     return AppCard(
       backgroundColor:
-          theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
-      borderColor: theme.colorScheme.primaryContainer,
+          isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+      borderColor: isDark
+          ? AppColors.darkPrimary.withValues(alpha: 0.3)
+          : AppColors.primary.withValues(alpha: 0.15),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const SpacesPage()),
       ),
@@ -221,11 +231,14 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           Container(
             padding: const EdgeInsets.all(AppSpacing.sm + 2),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surface.withValues(alpha: 0.6),
+              color: (isDark ? AppColors.darkPrimary : AppColors.primary)
+                  .withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.groups,
-                color: theme.colorScheme.primary, size: 24),
+            child: Icon(Icons.groups_outlined,
+                color:
+                    isDark ? AppColors.darkPrimary : AppColors.primary,
+                size: 22),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -235,27 +248,33 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                 Text(
                   l10n.todaySharedPending(count),
                   style: AppTypography.cardTitle.copyWith(
-                    color: theme.colorScheme.onSurface,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
                   ),
                 ),
                 Text(
                   l10n.todaySharedPendingSubtitle,
                   style: AppTypography.meta.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary,
                   ),
                 ),
               ],
             ),
           ),
           Icon(Icons.chevron_right,
-              color: theme.colorScheme.onSurfaceVariant),
+              color: isDark
+                  ? AppColors.darkTextTertiary
+                  : AppColors.textTertiary),
         ],
       ),
     );
   }
 
   Widget _buildCompletedToggle(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     return GestureDetector(
       onTap: () => setState(() => _showCompleted = !_showCompleted),
@@ -265,14 +284,18 @@ class _TodayPageState extends ConsumerState<TodayPage> {
             _showCompleted
                 ? Icons.keyboard_arrow_up
                 : Icons.keyboard_arrow_down,
-            color: theme.colorScheme.onSurfaceVariant,
+            color: isDark
+                ? AppColors.darkTextTertiary
+                : AppColors.textTertiary,
             size: 20,
           ),
           const SizedBox(width: AppSpacing.sm),
           Text(
             l10n.todayCompletedCount(_completed.length),
             style: AppTypography.meta.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+              color: isDark
+                  ? AppColors.darkTextTertiary
+                  : AppColors.textTertiary,
               fontWeight: FontWeight.w500,
             ),
           ),

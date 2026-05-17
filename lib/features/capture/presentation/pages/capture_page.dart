@@ -1,4 +1,5 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -40,7 +41,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final saveSourceText =
         ref.watch(settingsProvider.select((value) => value.saveSourceText));
@@ -48,21 +49,21 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       _CaptureOption(
         type: _CaptureOptionType.pasteText,
         icon: Icons.assignment_outlined,
-        iconColor: theme.colorScheme.primary,
-        bgColor: theme.colorScheme.primaryContainer,
+        iconColor: isDark ? AppColors.darkPrimary : AppColors.primary,
+        bgColor: isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
       ),
       _CaptureOption(
         type: _CaptureOptionType.voiceInput,
         icon: Icons.mic_none_outlined,
-        iconColor: theme.colorScheme.tertiary,
-        bgColor: theme.colorScheme.tertiaryContainer,
+        iconColor: isDark ? AppColors.darkSuccess : AppColors.success,
+        bgColor: isDark ? AppColors.darkSuccessSoft : AppColors.successSoft,
       ),
       _CaptureOption(
         type: _CaptureOptionType.manualEntry,
         icon: Icons.edit_outlined,
-        iconColor: theme.colorScheme.onSurface,
-        bgColor: theme.colorScheme.surfaceContainerHighest
-            .withValues(alpha: 0.35),
+        iconColor:
+            isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+        bgColor: isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
       ),
     ];
     final options = [
@@ -88,11 +89,12 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     return AppPageScaffold(
       title: l10n.captureTitle,
       children: [
-        const SizedBox(height: AppSpacing.sm),
         AppPageHeader(
           title: l10n.captureTitle,
           subtitle: l10n.captureSubtitle,
         ),
+        const SizedBox(height: AppSpacing.md),
+        _buildAiPoweredBadge(context),
         const SizedBox(height: AppSpacing.sectionGap),
         _buildQuickAddSection(context),
         const SizedBox(height: AppSpacing.sectionGap),
@@ -101,8 +103,9 @@ class _CapturePageState extends ConsumerState<CapturePage> {
             Expanded(
               child: _SquareOption(
                 icon: Icons.camera_alt_outlined,
-                iconColor: theme.colorScheme.error,
-                bgColor: theme.colorScheme.errorContainer,
+                iconColor: isDark ? AppColors.darkError : AppColors.error,
+                bgColor:
+                    isDark ? AppColors.darkErrorSoft : AppColors.errorSoft,
                 title: l10n.capturePhoto,
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -115,8 +118,9 @@ class _CapturePageState extends ConsumerState<CapturePage> {
             Expanded(
               child: _SquareOption(
                 icon: Icons.image_outlined,
-                iconColor: theme.colorScheme.primary,
-                bgColor: theme.colorScheme.primaryContainer,
+                iconColor: isDark ? AppColors.darkPrimary : AppColors.primary,
+                bgColor:
+                    isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
                 title: l10n.captureGallery,
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -143,7 +147,39 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         ),
         const SizedBox(height: AppSpacing.md),
         _buildPrivacyBanner(context, saveSourceText),
-        const SizedBox(height: AppSpacing.xl),
+      ],
+    );
+  }
+
+  Widget _buildAiPoweredBadge(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.auto_awesome,
+                  size: 14,
+                  color:
+                      isDark ? AppColors.darkPrimary : AppColors.primary),
+              const SizedBox(width: 4),
+              Text(
+                'AI POWERED',
+                style: AppTypography.captionBold.copyWith(
+                  color:
+                      isDark ? AppColors.darkPrimary : AppColors.primary,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -199,13 +235,14 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     required String hint,
   }) async {
     final controller = TextEditingController();
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: theme.colorScheme.surface,
-      shape: RoundedRectangleBorder(
+      backgroundColor:
+          isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppRadius.sheet),
         ),
@@ -221,10 +258,23 @@ class _CapturePageState extends ConsumerState<CapturePage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? AppColors.darkBorder
+                      : AppColors.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 title,
                 style: AppTypography.sectionTitle.copyWith(
-                  color: theme.colorScheme.onSurface,
+                  color: isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -302,18 +352,22 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   }
 
   Widget _buildPrivacyBanner(BuildContext context, bool saveSourceText) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     return AppCard(
       backgroundColor:
-          theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+          isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+      borderColor: isDark
+          ? AppColors.darkPrimary.withValues(alpha: 0.2)
+          : AppColors.primary.withValues(alpha: 0.12),
+      showShadow: false,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            Icons.info_outline,
+            Icons.shield_outlined,
             size: 20,
-            color: theme.colorScheme.onSurfaceVariant,
+            color: isDark ? AppColors.darkPrimary : AppColors.primary,
           ),
           const SizedBox(width: AppSpacing.sm + 4),
           Expanded(
@@ -322,7 +376,9 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                   ? l10n.capturePrivacyNotice
                   : l10n.captureSourceTextDisabled,
               style: AppTypography.meta.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: isDark
+                    ? AppColors.darkTextSecondary
+                    : AppColors.textSecondary,
               ),
             ),
           ),
@@ -332,7 +388,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   }
 
   Widget _buildQuickAddSection(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final quickTags = [
       (tag: _QuickTag.exam, label: l10n.captureTagExam),
@@ -346,9 +402,11 @@ class _CapturePageState extends ConsumerState<CapturePage> {
           Row(
             children: [
               Icon(
-                Icons.bolt,
-                color: theme.colorScheme.onSurfaceVariant,
-                size: 18,
+                Icons.bolt_outlined,
+                color: isDark
+                    ? AppColors.darkTextTertiary
+                    : AppColors.textTertiary,
+                size: 20,
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
@@ -357,6 +415,16 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                   decoration: InputDecoration(
                     hintText: l10n.captureQuickAddHint,
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
+                    contentPadding: EdgeInsets.zero,
+                    isDense: true,
+                  ),
+                  style: AppTypography.bodyLarge.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -388,6 +456,11 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                   child: AppTagChip(
                     label: entry.label,
                     selected: isSelected,
+                    variant: entry.tag == _QuickTag.exam
+                        ? AppTagChipVariant.important
+                        : entry.tag == _QuickTag.assignment
+                            ? AppTagChipVariant.course
+                            : AppTagChipVariant.neutral,
                     onTap: () => setState(
                       () => _selectedTag = isSelected ? null : entry.tag,
                     ),
@@ -449,22 +522,23 @@ class _FullWidthOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AppTaskCard(
       onTap: onTap,
       title: title,
       subtitle: subtitle,
       leading: Container(
-        padding: const EdgeInsets.all(AppSpacing.sm),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
-        child: Icon(icon, color: iconColor),
+        child: Icon(icon, color: iconColor, size: 20),
       ),
       trailing: Icon(
         Icons.chevron_right,
-        color: theme.colorScheme.onSurfaceVariant,
+        color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+        size: 20,
       ),
     );
   }
@@ -487,7 +561,7 @@ class _SquareOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -496,22 +570,36 @@ class _SquareOption extends StatelessWidget {
         child: Ink(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
+            color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
             borderRadius: BorderRadius.circular(AppRadius.xl),
-            border: Border.all(color: theme.colorScheme.outlineVariant),
+            border: Border.all(
+              color: isDark ? AppColors.darkBorder : AppColors.border,
+            ),
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: const Color(0xFF1F1F26).withValues(alpha: 0.06),
+                      blurRadius: 24,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
           ),
           child: Column(
             children: [
               Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
-                child: Icon(icon, color: iconColor),
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                    color: bgColor, shape: BoxShape.circle),
+                child: Icon(icon, color: iconColor, size: 22),
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 title,
                 style: AppTypography.cardTitle.copyWith(
-                  color: theme.colorScheme.onSurface,
+                  color: isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.textPrimary,
                 ),
               ),
             ],

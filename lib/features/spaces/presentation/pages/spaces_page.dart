@@ -1,5 +1,6 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -12,6 +13,7 @@ import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_primary_button.dart';
 import 'package:allflow/shared/widgets/app_secondary_button.dart';
@@ -44,6 +46,9 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+        ),
         title: Text(l10n.spacesTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -78,7 +83,9 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
           Space(
             id: '',
             name: name,
-            type: typeCtrl.text.trim().isEmpty ? 'class' : typeCtrl.text.trim(),
+            type: typeCtrl.text.trim().isEmpty
+                ? 'class'
+                : typeCtrl.text.trim(),
             ownerId: Supabase.instance.client.auth.currentUser?.id,
             memberCount: 1,
           ),
@@ -91,6 +98,9 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
     final joined = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+        ),
         title: Text(l10n.spacesJoinCode),
         content: TextField(
           controller: codeCtrl,
@@ -182,7 +192,7 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final spacesAsync = ref.watch(spacesProvider);
     final tasksAsync = ref.watch(sharedTasksProvider);
@@ -190,19 +200,22 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
 
     return AppPageScaffold(
       title: l10n.spacesTitle,
-      actions: [
-        IconButton(
-          icon: Icon(Icons.add_circle_outline, color: theme.colorScheme.primary),
-          onPressed: _createSpace,
-        ),
-        const SizedBox(width: AppSpacing.sm),
-      ],
       children: [
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          l10n.spacesSubtitle,
-          style: AppTypography.meta.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        AppPageHeader(
+          title: l10n.spacesTitle,
+          subtitle: l10n.spacesSubtitle,
+          trailing: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.darkPrimary : AppColors.primary,
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.add, color: Colors.white, size: 20),
+              onPressed: _createSpace,
+              padding: EdgeInsets.zero,
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.sectionGap),
@@ -211,6 +224,7 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
           trailing: AppSecondaryButton(
             label: l10n.spacesJoinCode,
             expand: false,
+            softBlue: true,
             onPressed: _joinSpaceByCode,
           ),
         ),
@@ -219,6 +233,8 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
           data: (spaces) {
             if (spaces.isEmpty) {
               return [
+                _buildJoinSpaceCard(context),
+                const SizedBox(height: AppSpacing.md),
                 AppEmptyState(
                   icon: Icons.groups_outlined,
                   message: l10n.spacesEmpty,
@@ -227,11 +243,16 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
                 ),
               ];
             }
-            return spaces.map((space) => _SpaceCard(space: space)).toList();
+            return [
+              _buildJoinSpaceCard(context),
+              const SizedBox(height: AppSpacing.md),
+              ...spaces.map((space) => _SpaceCard(space: space)),
+            ];
           },
           loading: () => [_buildLoadingState()],
           error: (_, __) => [
-            _buildErrorState(context, () => ref.invalidate(spacesProvider)),
+            _buildErrorState(
+                context, () => ref.invalidate(spacesProvider)),
           ],
         ),
         const SizedBox(height: AppSpacing.sectionGap),
@@ -247,21 +268,25 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
                     vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    color: isDark
+                        ? AppColors.darkPrimaryLight
+                        : AppColors.primaryLight,
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
                   ),
                   child: Text(
                     '$newCount ${l10n.spacesNewBadge}',
-                    style: AppTypography.caption.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.bold,
+                    style: AppTypography.captionBold.copyWith(
+                      color: isDark
+                          ? AppColors.darkPrimary
+                          : AppColors.primary,
                     ),
                   ),
                 ),
               const SizedBox(width: AppSpacing.sm),
               TextButton(
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const SharedPoolPage()),
+                  MaterialPageRoute(
+                      builder: (_) => const SharedPoolPage()),
                 ),
                 child: Text(l10n.spacesViewAll),
               ),
@@ -293,11 +318,67 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
           },
           loading: () => [_buildLoadingState()],
           error: (_, __) => [
-            _buildErrorState(context, () => ref.invalidate(sharedTasksProvider)),
+            _buildErrorState(
+                context, () => ref.invalidate(sharedTasksProvider)),
           ],
         ),
-        const SizedBox(height: AppSpacing.xl),
       ],
+    );
+  }
+
+  Widget _buildJoinSpaceCard(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return AppCard(
+      backgroundColor:
+          isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+      borderColor: isDark
+          ? AppColors.darkPrimary.withValues(alpha: 0.2)
+          : AppColors.primary.withValues(alpha: 0.12),
+      showShadow: false,
+      onTap: _joinSpaceByCode,
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: (isDark ? AppColors.darkPrimary : AppColors.primary)
+                  .withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Icon(Icons.vpn_key_outlined,
+                color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                size: 20),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '加入新空间',
+                  style: AppTypography.cardTitle.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  '输入邀请码加入班级或小组',
+                  style: AppTypography.meta.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right,
+              color: isDark
+                  ? AppColors.darkTextTertiary
+                  : AppColors.textTertiary),
+        ],
+      ),
     );
   }
 }
@@ -309,10 +390,11 @@ class _SpaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
-    final accent =
-        space.type == 'class' ? theme.colorScheme.primary : theme.colorScheme.tertiary;
+    final accent = space.type == 'class'
+        ? (isDark ? AppColors.darkPrimary : AppColors.primary)
+        : (isDark ? AppColors.darkSuccess : AppColors.success);
 
     return AppTaskCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -323,19 +405,23 @@ class _SpaceCard extends StatelessWidget {
       subtitle:
           '${l10n.spacesMembers(space.memberCount)} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
       leading: Container(
-        padding: const EdgeInsets.all(AppSpacing.sm),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: accent,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Icon(
-          space.type == 'class' ? Icons.school_outlined : Icons.groups_outlined,
-          color: theme.colorScheme.onPrimary,
+          space.type == 'class'
+              ? Icons.school_outlined
+              : Icons.groups_outlined,
+          color: Colors.white,
+          size: 20,
         ),
       ),
       trailing: Icon(
         Icons.chevron_right,
-        color: theme.colorScheme.onSurfaceVariant,
+        color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+        size: 20,
       ),
     );
   }
@@ -358,7 +444,7 @@ class _SharedTaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     return AppCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -373,27 +459,32 @@ class _SharedTaskCard extends StatelessWidget {
                 child: Text(
                   task.title,
                   style: AppTypography.sectionTitle.copyWith(
-                    color: theme.colorScheme.onSurface,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
                   ),
                 ),
               ),
               if (task.isImportant)
-                Icon(Icons.star, color: theme.colorScheme.tertiary, size: 20),
+                Icon(Icons.star,
+                    color:
+                        isDark ? AppColors.darkWarning : AppColors.warning,
+                    size: 20),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
               Icon(
-                Icons.calendar_today,
+                Icons.calendar_today_outlined,
                 size: 14,
-                color: theme.colorScheme.error,
+                color: isDark ? AppColors.darkError : AppColors.error,
               ),
               const SizedBox(width: AppSpacing.xs + 2),
               Text(
                 formatSharedDue(task.dueAt),
                 style: AppTypography.meta.copyWith(
-                  color: theme.colorScheme.error,
+                  color: isDark ? AppColors.darkError : AppColors.error,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -403,12 +494,16 @@ class _SharedTaskCard extends StatelessWidget {
           Row(
             children: [
               CircleAvatar(
-                radius: 12,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                radius: 14,
+                backgroundColor: isDark
+                    ? AppColors.darkSurfaceMuted
+                    : AppColors.surfaceMuted,
                 child: Text(
                   postedByInitial,
-                  style: AppTypography.caption.copyWith(
-                    color: theme.colorScheme.onSurface,
+                  style: AppTypography.captionBold.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -417,11 +512,12 @@ class _SharedTaskCard extends StatelessWidget {
                 child: Text(
                   postedByLabel,
                   style: AppTypography.meta.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary,
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
               TextButton(
                 onPressed: onIgnore,
                 child: Text(l10n.spacesIgnore),

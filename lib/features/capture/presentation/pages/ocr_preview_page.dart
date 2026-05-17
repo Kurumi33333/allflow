@@ -1,8 +1,13 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 
 class OcrPreviewPage extends StatefulWidget {
-  const OcrPreviewPage({super.key, required this.imagePath, required this.ocrText});
+  const OcrPreviewPage(
+      {super.key, required this.imagePath, required this.ocrText});
 
   final String imagePath;
   final String ocrText;
@@ -28,39 +33,54 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text('OCR 文本预览',
-            style: TextStyle(color: theme.colorScheme.onSurface)),
-        centerTitle: true,
-        backgroundColor: theme.scaffoldBackgroundColor,
-        elevation: 0,
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop(_textController.text);
-            },
-            child: Text('使用文本',
-                style: TextStyle(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.bold)),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor:
+          isDark ? AppColors.darkSurface : AppColors.surface,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pageHorizontal),
           children: [
+            const SizedBox(height: AppSpacing.pageTop),
+            Row(
+              children: [
+                IconButton(
+                  icon: Icon(Icons.arrow_back_ios_new,
+                      size: 20,
+                      color: isDark
+                          ? AppColors.darkTextPrimary
+                          : AppColors.textPrimary),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+                const Spacer(),
+                Text('OCR 文本预览',
+                    style: AppTypography.navTitle.copyWith(
+                      color: isDark
+                          ? AppColors.darkTextPrimary
+                          : AppColors.textPrimary,
+                    )),
+                const Spacer(),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context)
+                        .pop(_textController.text);
+                  },
+                  child: Text(
+                    '使用文本',
+                    style: TextStyle(
+                      color: isDark
+                          ? AppColors.darkPrimary
+                          : AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sectionGap),
             ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadius.card),
               child: Image.file(
                 File(widget.imagePath),
                 height: 200,
@@ -69,71 +89,108 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
                 errorBuilder: (_, __, ___) => Container(
                   height: 200,
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(16),
+                    color: isDark
+                        ? AppColors.darkSurfaceSecondary
+                        : AppColors.surfaceSecondary,
+                    borderRadius:
+                        BorderRadius.circular(AppRadius.card),
                   ),
                   child: Center(
-                    child: Icon(Icons.image_not_supported,
-                        size: 48, color: theme.colorScheme.onSurfaceVariant),
+                    child: Icon(Icons.image_not_supported_outlined,
+                        size: 48,
+                        color: isDark
+                            ? AppColors.darkTextTertiary
+                            : AppColors.textTertiary),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.sectionGap),
             Text('识别结果',
-                style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    color: theme.colorScheme.onSurface)),
-            const SizedBox(height: 12),
+                style: AppTypography.sectionTitle.copyWith(
+                  color: isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.textPrimary,
+                )),
+            const SizedBox(height: AppSpacing.sm),
             Text('你可以编辑以下文本，然后发送给 AI 解析。',
-                style: TextStyle(
-                    fontSize: 13,
-                    color: theme.colorScheme.onSurfaceVariant)),
-            const SizedBox(height: 16),
+                style: AppTypography.meta.copyWith(
+                  color: isDark
+                      ? AppColors.darkTextTertiary
+                      : AppColors.textTertiary,
+                )),
+            const SizedBox(height: AppSpacing.md),
             Container(
               decoration: BoxDecoration(
-                color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(16),
+                color: isDark
+                    ? AppColors.darkSurfaceRaised
+                    : Colors.white,
+                borderRadius: BorderRadius.circular(AppRadius.card),
                 border: Border.all(
-                    color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
+                  color: isDark
+                      ? AppColors.darkBorder
+                      : AppColors.border.withValues(alpha: 0.7),
+                ),
+                boxShadow: isDark
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: const Color(0xFF1F1F26)
+                              .withValues(alpha: 0.06),
+                          blurRadius: 24,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
               ),
               child: TextField(
                 controller: _textController,
                 maxLines: 12,
-                style: TextStyle(
-                    fontSize: 14,
-                    height: 1.6,
-                    color: theme.colorScheme.onSurface),
+                style: AppTypography.bodyLarge.copyWith(
+                  height: 1.6,
+                  color: isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.textPrimary,
+                ),
                 decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.all(16),
+                  contentPadding: const EdgeInsets.all(AppSpacing.md),
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
                   hintText: 'OCR 识别的文本将显示在这里...',
-                  hintStyle: TextStyle(
-                      color: theme.colorScheme.onSurfaceVariant),
+                  hintStyle: AppTypography.bodyLarge.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary,
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.sectionGap),
             SizedBox(
               width: double.infinity,
-              height: 56,
+              height: 52,
               child: ElevatedButton.icon(
                 onPressed: () {
-                  Navigator.of(context).pop(_textController.text);
+                  Navigator.of(context)
+                      .pop(_textController.text);
                 },
-                icon: const Icon(Icons.auto_awesome),
-                label: const Text('发送给 AI 解析',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                icon: const Icon(Icons.auto_awesome, size: 20),
+                label: Text('发送给 AI 解析',
+                    style: AppTypography.button
+                        .copyWith(color: Colors.white)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.colorScheme.primary,
+                  backgroundColor:
+                      isDark ? AppColors.darkPrimary : AppColors.primary,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
+                      borderRadius:
+                          BorderRadius.circular(AppRadius.pill)),
                   elevation: 0,
                 ),
               ),
             ),
+            const SizedBox(height: 40),
           ],
         ),
       ),

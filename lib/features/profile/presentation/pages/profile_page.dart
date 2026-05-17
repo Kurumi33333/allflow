@@ -1,10 +1,12 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/courses/presentation/pages/courses_page.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +19,7 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final menuSections = [
       _MenuSectionData(l10n.profileSectionTools, [
@@ -33,71 +35,128 @@ class ProfilePage extends StatelessWidget {
     ];
     final user = Supabase.instance.client.auth.currentUser;
     final displayName =
-        user?.userMetadata?['display_name'] as String? ?? l10n.settingsProfileName;
+        user?.userMetadata?['display_name'] as String? ??
+            l10n.settingsProfileName;
     final email = user?.email ?? l10n.settingsProfileEmail;
     return AppPageScaffold(
       title: l10n.profileTitle,
-      actions: [
-        IconButton(
-          icon: Icon(Icons.settings_outlined,
-              color: theme.colorScheme.onSurface),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const SettingsPage()),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-      ],
       children: [
-        const SizedBox(height: AppSpacing.lg),
-        Center(
-          child: CircleAvatar(
-            radius: 40,
-            backgroundColor: theme.colorScheme.surfaceContainerHighest,
-            child: Icon(Icons.person,
-                size: 40, color: theme.colorScheme.onSurfaceVariant),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Center(
-          child: Text(
-            displayName,
-            style: AppTypography.pageTitle.copyWith(
-              color: theme.colorScheme.onSurface,
+        AppPageHeader(
+          title: l10n.profileTitle,
+          trailing: IconButton(
+            icon: Icon(Icons.settings_outlined,
+                color: isDark
+                    ? AppColors.darkTextPrimary
+                    : AppColors.textPrimary),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingsPage()),
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Center(
-          child: Text(
-            email,
-            style: AppTypography.meta.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        ...menuSections.map((section) => _MenuSection(section: section)),
+        const SizedBox(height: AppSpacing.sectionGap),
+        _buildProfileCard(context, displayName, email),
+        const SizedBox(height: AppSpacing.sectionGap),
+        ...menuSections
+            .map((section) => _MenuSection(section: section)),
         const SizedBox(height: AppSpacing.sectionGap),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-          child: OutlinedButton(
-            onPressed: () async {
-              await Supabase.instance.client.auth.signOut();
-              if (!context.mounted) return;
-              context.go('/login');
-            },
-            style: OutlinedButton.styleFrom(
-              foregroundColor: theme.colorScheme.error,
-              side: BorderSide(color: theme.colorScheme.error),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.md),
+          child: SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: OutlinedButton(
+              onPressed: () async {
+                await Supabase.instance.client.auth.signOut();
+                if (!context.mounted) return;
+                context.go('/login');
+              },
+              style: OutlinedButton.styleFrom(
+                foregroundColor:
+                    isDark ? AppColors.darkError : AppColors.error,
+                side: BorderSide(
+                  color:
+                      isDark ? AppColors.darkError : AppColors.error,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
               ),
+              child: Text(l10n.profileLogout),
             ),
-            child: Text(l10n.profileLogout),
           ),
         ),
-        const SizedBox(height: 100),
       ],
+    );
+  }
+
+  Widget _buildProfileCard(
+      BuildContext context, String displayName, String email) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 32,
+            backgroundColor:
+                isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+            child: Text(
+              displayName.isNotEmpty
+                  ? displayName.substring(0, 1).toUpperCase()
+                  : 'U',
+              style: TextStyle(
+                color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  displayName,
+                  style: AppTypography.titleLarge.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  email,
+                  style: AppTypography.meta.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          GestureDetector(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingsPage()),
+            ),
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? AppColors.darkSurfaceSecondary
+                    : AppColors.surfaceSecondary,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.edit_outlined,
+                  size: 18,
+                  color: isDark
+                      ? AppColors.darkPrimary
+                      : AppColors.primary),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -125,7 +184,7 @@ class _MenuSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -137,9 +196,8 @@ class _MenuSection extends StatelessWidget {
           ),
           child: Text(
             section.title,
-            style: AppTypography.caption.copyWith(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.bold,
+            style: AppTypography.captionBold.copyWith(
+              color: isDark ? AppColors.darkPrimary : AppColors.primary,
               letterSpacing: 1.2,
             ),
           ),
@@ -155,8 +213,11 @@ class _MenuSection extends StatelessWidget {
                   if (!isLast)
                     Divider(
                       height: 1,
-                      indent: AppSpacing.xl + AppSpacing.lg,
-                      color: theme.colorScheme.outlineVariant,
+                      indent:
+                          AppSpacing.xl + AppSpacing.lg,
+                      color: isDark
+                          ? AppColors.darkBorder
+                          : AppColors.borderSubtle,
                     ),
                 ],
               );
@@ -185,6 +246,9 @@ class _MenuItem extends StatelessWidget {
         showDialog<void>(
           context: context,
           builder: (context) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+            ),
             title: Text(l10n.profileHelpTitle),
             content: Text(l10n.profileHelpMessage),
             actions: [
@@ -199,6 +263,9 @@ class _MenuItem extends StatelessWidget {
         showDialog<void>(
           context: context,
           builder: (context) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+            ),
             title: Text(l10n.profileAboutTitle),
             content: Text(l10n.profileAboutMessage),
             actions: [
@@ -214,25 +281,63 @@ class _MenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ListTile(
-      leading: Icon(item.icon,
-          size: 24, color: theme.colorScheme.onSurfaceVariant),
-      title: Text(
-        item.title,
-        style: AppTypography.cardTitle.copyWith(
-          color: theme.colorScheme.onSurface,
-        ),
-      ),
-      subtitle: Text(
-        item.subtitle,
-        style: AppTypography.meta.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-      trailing: Icon(Icons.chevron_right,
-          size: 20, color: theme.colorScheme.onSurfaceVariant),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return InkWell(
       onTap: () => _handleTap(context),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.cardPadding,
+          vertical: AppSpacing.md,
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? AppColors.darkSurfaceSecondary
+                    : AppColors.surfaceSecondary,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: Icon(item.icon,
+                  size: 20,
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.textSecondary),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.title,
+                    style: AppTypography.cardTitle.copyWith(
+                      color: isDark
+                          ? AppColors.darkTextPrimary
+                          : AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    item.subtitle,
+                    style: AppTypography.meta.copyWith(
+                      color: isDark
+                          ? AppColors.darkTextTertiary
+                          : AppColors.textTertiary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right,
+                size: 20,
+                color: isDark
+                    ? AppColors.darkTextTertiary
+                    : AppColors.textTertiary),
+          ],
+        ),
+      ),
     );
   }
 }
