@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 
@@ -16,7 +17,7 @@ class AppSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: padding ??
           const EdgeInsetsDirectional.only(
@@ -29,7 +30,9 @@ class AppSectionHeader extends StatelessWidget {
             child: Text(
               title,
               style: AppTypography.sectionTitle.copyWith(
-                color: theme.colorScheme.onSurface,
+                color: isDark
+                    ? AppColors.darkTextPrimary
+                    : AppColors.textPrimary,
               ),
             ),
           ),

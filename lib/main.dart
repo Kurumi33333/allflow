@@ -43,6 +43,7 @@ class MyApp extends ConsumerWidget {
     final themeMode = ref.watch(settingsProvider.select((value) => value.themeMode));
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,

@@ -4,80 +4,86 @@ abstract final class AppColors {
   const AppColors._();
 
   // Brand
-  static const Color primary = Color(0xFF5B5BD6);
-  static const Color primaryLight = Color(0xFFEEEAFE);
-  static const Color primaryHover = Color(0xFF4F4FC4);
-  static const Color primaryStrong = Color(0xFF4343B5);
+  static const Color primary = Color(0xFF007AFF);
+  static const Color primaryLight = Color(0xFFE8F2FF);
+  static const Color primaryHover = Color(0xFF0A84FF);
+  static const Color primaryStrong = Color(0xFF0066D6);
+  static const Color primarySoft2 = Color(0xFFD7EAFF);
 
   // Semantic chips
-  static const Color aiBg = Color(0xFFE8E7FF);
-  static const Color aiFg = Color(0xFF5D5FEF);
+  static const Color aiBg = Color(0xFFE8F2FF);
+  static const Color aiFg = Color(0xFF007AFF);
   static const Color sharedBg = Color(0xFFF7EBFA);
   static const Color sharedFg = Color(0xFF8E3E9D);
-  static const Color deadlineBg = Color(0xFFFFF4E2);
-  static const Color deadlineFg = Color(0xFFB26A00);
+  static const Color deadlineBg = Color(0xFFFFF3E0);
+  static const Color deadlineFg = Color(0xFFFF9500);
 
   // Text
-  static const Color textPrimary = Color(0xFF181A20);
-  static const Color textSecondary = Color(0xFF5F6675);
-  static const Color textTertiary = Color(0xFF8D95A5);
+  static const Color textPrimary = Color(0xFF1F1F26);
+  static const Color textSecondary = Color(0xFF6E6E73);
+  static const Color textTertiary = Color(0xFF9B9BA1);
 
   // Surface (light)
-  static const Color surface = Color(0xFFFCFCFE);
+  static const Color surface = Color(0xFFF4F4F8);
   static const Color surfaceRaised = Colors.white;
-  static const Color surfaceSecondary = Color(0xFFF5F6FA);
-  static const Color surfaceMuted = Color(0xFFEEF1F5);
+  static const Color surfaceSecondary = Color(0xFFF8F8FB);
+  static const Color surfaceMuted = Color(0xFFF1F1F4);
   static const Color surfaceOverlay = Colors.white;
 
   // Border (light)
-  static const Color border = Color(0xFFE7EAF0);
-  static const Color borderSubtle = Color(0xFFEEF1F5);
-  static const Color borderStrong = Color(0xFFD5DAE4);
-  static const Color borderFocus = Color(0xFF5B5BD6);
+  static const Color border = Color(0xFFE5E5EA);
+  static const Color borderSubtle = Color(0xFFECECF0);
+  static const Color borderStrong = Color(0xFFD1D1D6);
+  static const Color borderFocus = Color(0xFF007AFF);
 
   // Status (light)
-  static const Color success = Color(0xFF1F8F5F);
-  static const Color successSoft = Color(0xFFE9F8F0);
-  static const Color warning = Color(0xFFB26A00);
-  static const Color warningSoft = Color(0xFFFFF4E2);
-  static const Color error = Color(0xFFC43C3C);
-  static const Color errorSoft = Color(0xFFFDECEC);
-  static const Color info = Color(0xFF3566D6);
-  static const Color infoSoft = Color(0xFFEAF1FF);
+  static const Color success = Color(0xFF34C759);
+  static const Color successSoft = Color(0xFFEAF8EF);
+  static const Color warning = Color(0xFFFF9500);
+  static const Color warningSoft = Color(0xFFFFF3E0);
+  static const Color error = Color(0xFFFF3B30);
+  static const Color errorSoft = Color(0xFFFFECEC);
+  static const Color info = Color(0xFF007AFF);
+  static const Color infoSoft = Color(0xFFE8F2FF);
 
   // Interactive
-  static const Color disabled = Color(0xFFD5DAE4);
-  static const Color disabledText = Color(0xFF8D95A5);
+  static const Color disabled = Color(0xFFD1D1D6);
+  static const Color disabledText = Color(0xFF9B9BA1);
 
   // Product semantic
-  static const Color taskOverdueFg = Color(0xFFC43C3C);
-  static const Color taskOverdueBg = Color(0xFFFDECEC);
-  static const Color taskCompletedFg = Color(0xFF8D95A5);
-  static const Color taskCompletedBg = Color(0xFFF5F6FA);
-  static const Color aiAssistFg = Color(0xFF4D5BD1);
-  static const Color aiAssistBg = Color(0xFFEEF1FF);
+  static const Color taskOverdueFg = Color(0xFFFF3B30);
+  static const Color taskOverdueBg = Color(0xFFFFECEC);
+  static const Color taskCompletedFg = Color(0xFF9B9BA1);
+  static const Color taskCompletedBg = Color(0xFFF1F1F4);
+  static const Color aiAssistFg = Color(0xFF007AFF);
+  static const Color aiAssistBg = Color(0xFFE8F2FF);
+
+  // Navigation
+  static const Color navBg = Color(0xFF1C1C1E);
+  static const Color navIcon = Color(0xFFA1A1AA);
+  static const Color navIconActive = Color(0xFFFFFFFF);
 
   // Dark surface
   static const Color darkSurface = Color(0xFF101218);
-  static const Color darkSurfaceRaised = Color(0xFF171A22);
-  static const Color darkSurfaceSecondary = Color(0xFF1E222C);
-  static const Color darkSurfaceMuted = Color(0xFF252A35);
-  static const Color darkBorder = Color(0xFF2A3040);
-  static const Color darkBorderStrong = Color(0xFF394154);
+  static const Color darkSurfaceRaised = Color(0xFF1C1C1E);
+  static const Color darkSurfaceSecondary = Color(0xFF252A35);
+  static const Color darkSurfaceMuted = Color(0xFF2A3040);
+  static const Color darkBorder = Color(0xFF394154);
+  static const Color darkBorderStrong = Color(0xFF4A5568);
 
   // Dark status
-  static const Color darkSuccess = Color(0xFF68D39B);
+  static const Color darkSuccess = Color(0xFF34C759);
   static const Color darkSuccessSoft = Color(0xFF173726);
-  static const Color darkWarning = Color(0xFFF1B65B);
+  static const Color darkWarning = Color(0xFFFF9F0A);
   static const Color darkWarningSoft = Color(0xFF3B2B14);
-  static const Color darkError = Color(0xFFFF8F8F);
+  static const Color darkError = Color(0xFFFF6961);
   static const Color darkErrorSoft = Color(0xFF402121);
-  static const Color darkInfo = Color(0xFF8FB5FF);
+  static const Color darkInfo = Color(0xFF64B5F6);
   static const Color darkInfoSoft = Color(0xFF1D2D4A);
 
   // Dark brand
-  static const Color darkPrimary = Color(0xFF8C8CFF);
-  static const Color darkPrimaryLight = Color(0xFF2B2D4F);
+  static const Color darkPrimary = Color(0xFF64B5F6);
+  static const Color darkPrimaryLight = Color(0xFF1D2D4A);
   static const Color darkTextPrimary = Color(0xFFF4F6FA);
   static const Color darkTextSecondary = Color(0xFFBDC4D1);
   static const Color darkTextTertiary = Color(0xFF8E96A8);

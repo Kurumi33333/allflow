@@ -1,4 +1,5 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -6,6 +7,7 @@ import 'package:allflow/features/courses/presentation/providers/courses_provider
 import 'package:allflow/models/course.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_primary_button.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
@@ -29,23 +31,27 @@ class CoursesPage extends ConsumerStatefulWidget {
 }
 
 class _CoursesPageState extends ConsumerState<CoursesPage> {
-  List<Course> get _courses => ref.watch(coursesProvider).value ?? const [];
+  List<Course> get _courses =>
+      ref.watch(coursesProvider).value ?? const [];
 
   void _openCourseSheet(BuildContext context, {Course? course}) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
-    final controller = TextEditingController(text: course?.name ?? '');
+    final controller =
+        TextEditingController(text: course?.name ?? '');
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: theme.colorScheme.surface,
-      shape: RoundedRectangleBorder(
+      backgroundColor:
+          isDark ? AppColors.darkSurfaceRaised : Colors.white,
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppRadius.sheet),
         ),
       ),
       builder: (context) {
-        final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+        final bottomInset =
+            MediaQuery.viewInsetsOf(context).bottom;
         return Padding(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.lg,
@@ -57,27 +63,51 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.darkBorder
+                        : AppColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
               Text(
-                course == null ? l10n.coursesAddNew : l10n.coursesEdit,
+                course == null
+                    ? l10n.coursesAddNew
+                    : l10n.coursesEdit,
                 style: AppTypography.pageTitle.copyWith(
-                  color: theme.colorScheme.onSurface,
+                  color: isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
                 l10n.coursesNameLabel,
                 style: AppTypography.cardTitle.copyWith(
-                  color: theme.colorScheme.onSurface,
+                  color: isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
               TextField(
                 controller: controller,
-                style: TextStyle(color: theme.colorScheme.onSurface),
+                style: TextStyle(
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary),
                 decoration: InputDecoration(
                   hintText: l10n.coursesNameHint,
                   hintStyle: AppTypography.bodyMedium.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary,
                   ),
                 ),
               ),
@@ -89,25 +119,34 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
                 onPressed: () async {
                   final name = controller.text.trim();
                   if (course == null) {
-                    await ref.read(coursesProvider.notifier).addCourse(
+                    await ref
+                        .read(coursesProvider.notifier)
+                        .addCourse(
                           Course(
                             id: '',
-                            userId:
-                                Supabase.instance.client.auth.currentUser?.id ??
-                                    'local_user',
+                            userId: Supabase
+                                    .instance
+                                    .client
+                                    .auth
+                                    .currentUser
+                                    ?.id ??
+                                'local_user',
                             name: name,
-                            colorHex: '#5B5BD6',
+                            colorHex: '#007AFF',
                             activeTaskCount: 0,
                           ),
                         );
                   } else {
-                    await ref.read(coursesProvider.notifier).updateCourse(
+                    await ref
+                        .read(coursesProvider.notifier)
+                        .updateCourse(
                           Course(
                             id: course.id,
                             userId: course.userId,
                             name: name,
                             colorHex: course.colorHex,
-                            activeTaskCount: course.activeTaskCount,
+                            activeTaskCount:
+                                course.activeTaskCount,
                           ),
                         );
                   }
@@ -127,6 +166,9 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+        ),
         title: Text(l10n.coursesDeleteTitle),
         content: Text(l10n.coursesDeleteConfirm(course.name)),
         actions: [
@@ -136,7 +178,9 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
           ),
           TextButton(
             onPressed: () async {
-              await ref.read(coursesProvider.notifier).removeCourse(course.id);
+              await ref
+                  .read(coursesProvider.notifier)
+                  .removeCourse(course.id);
               if (!context.mounted) return;
               Navigator.of(context).pop();
             },
@@ -149,54 +193,43 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     return AppPageScaffold(
       title: l10n.coursesTitle,
-      leading: IconButton(
-        icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
-        onPressed: () => Navigator.of(context).pop(),
-      ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: AppSpacing.sm),
-          child: Center(
-            child: AppPrimaryButton(
-              label: l10n.coursesAddNew,
-              expand: false,
-              onPressed: () => _openCourseSheet(context),
-            ),
+      children: [
+        AppPageHeader(
+          title: l10n.coursesTitle,
+          trailing: AppPrimaryButton(
+            label: l10n.coursesAddNew,
+            expand: false,
+            onPressed: () => _openCourseSheet(context),
           ),
         ),
-      ],
-      children: [
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.sectionGap),
         AppCard(
-          backgroundColor: theme.colorScheme.primary,
-          borderColor: theme.colorScheme.primary,
-          padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
+          backgroundColor:
+              isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+          borderColor: isDark
+              ? AppColors.darkPrimary.withValues(alpha: 0.2)
+              : AppColors.primary.withValues(alpha: 0.12),
+          showShadow: false,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.xs),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.onPrimary,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.info_outline,
-                  color: theme.colorScheme.primary,
-                  size: 16,
-                ),
-              ),
+              Icon(Icons.lightbulb_outline,
+                  color: isDark
+                      ? AppColors.darkPrimary
+                      : AppColors.primary,
+                  size: 20),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
                   l10n.coursesIntro,
                   style: AppTypography.meta.copyWith(
-                    color: theme.colorScheme.onPrimary,
-                    fontWeight: FontWeight.w500,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -217,11 +250,12 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
           ..._courses.map(
             (course) => _CourseCard(
               course: course,
-              onEdit: () => _openCourseSheet(context, course: course),
+              isDark: isDark,
+              onEdit: () =>
+                  _openCourseSheet(context, course: course),
               onDelete: () => _confirmDelete(context, course),
             ),
           ),
-        const SizedBox(height: AppSpacing.xl),
       ],
     );
   }
@@ -230,21 +264,23 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
 class _CourseCard extends StatelessWidget {
   const _CourseCard({
     required this.course,
+    required this.isDark,
     required this.onEdit,
     required this.onDelete,
   });
 
   final Course course;
+  final bool isDark;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return AppTaskCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       title: course.name,
-      subtitle: context.l10n.coursesActiveTasks(course.activeTaskCount),
+      subtitle: context.l10n
+          .coursesActiveTasks(course.activeTaskCount),
       leading: Container(
         width: 8,
         height: 36,
@@ -256,21 +292,25 @@ class _CourseCard extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
-            icon: Icon(
+          GestureDetector(
+            onTap: onEdit,
+            child: Icon(
               Icons.edit_outlined,
-              color: theme.colorScheme.onSurfaceVariant,
+              color: isDark
+                  ? AppColors.darkTextTertiary
+                  : AppColors.textTertiary,
               size: 20,
             ),
-            onPressed: onEdit,
           ),
-          IconButton(
-            icon: Icon(
+          const SizedBox(width: AppSpacing.sm),
+          GestureDetector(
+            onTap: onDelete,
+            child: Icon(
               Icons.delete_outline,
-              color: theme.colorScheme.error,
+              color:
+                  isDark ? AppColors.darkError : AppColors.error,
               size: 20,
             ),
-            onPressed: onDelete,
           ),
         ],
       ),

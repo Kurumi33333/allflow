@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
@@ -23,7 +24,7 @@ class AppTaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AppCard(
       margin: margin,
       onTap: onTap,
@@ -40,7 +41,9 @@ class AppTaskCard extends StatelessWidget {
                 Text(
                   title,
                   style: AppTypography.cardTitle.copyWith(
-                    color: theme.colorScheme.onSurface,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
                   ),
                 ),
                 if (subtitle != null) ...[
@@ -48,7 +51,9 @@ class AppTaskCard extends StatelessWidget {
                   Text(
                     subtitle!,
                     style: AppTypography.meta.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.textSecondary,
                     ),
                   ),
                 ],

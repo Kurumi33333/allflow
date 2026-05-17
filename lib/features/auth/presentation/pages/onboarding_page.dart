@@ -12,8 +12,8 @@ class OnboardingPage extends StatelessWidget {
     final features = [
       _FeatureData(
         icon: Icons.auto_awesome_outlined,
-        bgColor: const Color(0xFFE8E7FF),
-        iconColor: const Color(0xFF5D5FEF),
+        bgColor: const Color(0xFFE8F2FF),
+        iconColor: const Color(0xFF007AFF),
         title: l10n.onboardingFeatureCaptureTitle,
         subtitle: l10n.onboardingFeatureCaptureSubtitle,
       ),

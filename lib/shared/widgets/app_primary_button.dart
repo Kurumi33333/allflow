@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 
@@ -18,13 +19,18 @@ class AppPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? AppColors.darkPrimary : AppColors.primary;
+
     final button = icon == null
         ? ElevatedButton(
             onPressed: onPressed,
             style: ElevatedButton.styleFrom(
-              minimumSize: const Size(0, 48),
+              minimumSize: const Size(0, 52),
+              backgroundColor: bgColor,
+              foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
+                horizontal: AppSpacing.lg,
                 vertical: AppSpacing.sm,
               ),
             ),
@@ -35,9 +41,11 @@ class AppPrimaryButton extends StatelessWidget {
             icon: icon!,
             label: Text(label, style: AppTypography.button),
             style: ElevatedButton.styleFrom(
-              minimumSize: const Size(0, 48),
+              minimumSize: const Size(0, 52),
+              backgroundColor: bgColor,
+              foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
+                horizontal: AppSpacing.lg,
                 vertical: AppSpacing.sm,
               ),
             ),

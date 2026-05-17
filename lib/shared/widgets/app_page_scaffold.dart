@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 
 class AppPageScaffold extends StatelessWidget {
@@ -21,26 +22,26 @@ class AppPageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? AppColors.darkSurface : AppColors.surface;
+
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        leading: leading,
-        title: Text(title),
-        centerTitle: false,
-        backgroundColor: theme.scaffoldBackgroundColor,
-        elevation: 0,
-        actions: actions,
-      ),
+      backgroundColor: bgColor,
       floatingActionButton: floatingActionButton,
       bottomNavigationBar: bottomNavigationBar,
       body: SafeArea(
-        top: false,
-        child: ListView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.pageHorizontal,
-          ),
-          children: children,
+        child: Stack(
+          children: [
+            ListView(
+              padding: const EdgeInsets.only(
+                left: AppSpacing.pageHorizontal,
+                right: AppSpacing.pageHorizontal,
+                top: AppSpacing.pageTop,
+                bottom: 100,
+              ),
+              children: children,
+            ),
+          ],
         ),
       ),
     );
