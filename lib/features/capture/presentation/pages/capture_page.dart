@@ -35,9 +35,15 @@ class CapturePage extends ConsumerStatefulWidget {
 class _CapturePageState extends ConsumerState<CapturePage> {
   final TextEditingController _quickAddController = TextEditingController();
   _QuickTag? _selectedTag;
+  bool _isDisposing = false;
+  bool _isStartingVoiceCapture = false;
+  bool _acceptSpeechResults = true;
+  Future<void>? _stopListeningFuture;
 
   @override
   void dispose() {
+    _isDisposing = true;
+    _acceptSpeechResults = false;
     _quickAddController.dispose();
     super.dispose();
   }
@@ -164,7 +170,22 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     );
   }
 
-  void _handleBack() {
+  Future<void> _stopListening() {
+    final existing = _stopListeningFuture;
+    if (existing != null) return existing;
+    final future = SpeechService.instance.stopListening();
+    _stopListeningFuture = future.whenComplete(() {
+      if (identical(_stopListeningFuture, future)) {
+        _stopListeningFuture = null;
+      }
+    });
+    return _stopListeningFuture!;
+  }
+
+  Future<void> _handleBack() async {
+    _acceptSpeechResults = false;
+    await _stopListening();
+    if (!mounted) return;
     final navigator = Navigator.of(context);
     if (navigator.canPop()) {
       navigator.maybePop();
@@ -210,13 +231,12 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     switch (type) {
       case _CaptureOptionType.pasteText:
         _openComposer(
-          context,
           title: context.l10n.capturePasteText,
           hint: context.l10n.captureQuickAddHint,
         );
         break;
       case _CaptureOptionType.voiceInput:
-        _startVoiceCapture(context);
+        _startVoiceCapture();
         break;
       case _CaptureOptionType.manualEntry:
         Navigator.of(context).push(
@@ -229,40 +249,48 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     }
   }
 
-  Future<void> _startVoiceCapture(BuildContext context) async {
-    final service = SpeechService.instance;
-    final ok = await service.initialize();
-    if (!ok) {
-      if (context.mounted) {
+  Future<void> _startVoiceCapture() async {
+    if (_isStartingVoiceCapture) return;
+    _isStartingVoiceCapture = true;
+    _acceptSpeechResults = false;
+    try {
+      await _stopListening();
+      if (!mounted || _isDisposing) return;
+
+      final service = SpeechService.instance;
+      final ok = await service.initialize();
+      if (!mounted || _isDisposing) return;
+      if (!ok) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('无法初始化语音识别')),
         );
+        return;
       }
-      return;
-    }
-    if (context.mounted) {
+      _acceptSpeechResults = true;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('正在聆听，请说话...')),
       );
+      await service.startListening(
+        onResult: (text) {
+          if (!mounted || _isDisposing || !_acceptSpeechResults) return;
+          if (text.trim().isNotEmpty) {
+            _acceptSpeechResults = false;
+            unawaited(_captureText(text));
+          }
+        },
+      );
+    } finally {
+      _isStartingVoiceCapture = false;
     }
-    await service.startListening(
-      onResult: (text) {
-        if (text.trim().isNotEmpty && context.mounted) {
-          _captureText(context, text);
-        }
-      },
-    );
   }
 
-  Future<void> _openComposer(
-    BuildContext context, {
+  Future<void> _openComposer({
     required String title,
     required String hint,
   }) async {
-    final controller = TextEditingController();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
-    await showModalBottomSheet<void>(
+    final text = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor:
@@ -272,65 +300,24 @@ class _CapturePageState extends ConsumerState<CapturePage> {
           top: Radius.circular(AppRadius.sheet),
         ),
       ),
-      builder: (ctx) {
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(ctx).viewInsets.bottom,
-            left: AppSpacing.lg,
-            right: AppSpacing.lg,
-            top: AppSpacing.lg,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.darkBorder
-                      : AppColors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                title,
-                style: AppTypography.sectionTitle.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextPrimary
-                      : AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextField(
-                controller: controller,
-                autofocus: true,
-                maxLines: 6,
-                minLines: 3,
-                decoration: InputDecoration(hintText: hint),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppPrimaryButton(
-                label: l10n.draftsConfirmAll,
-              onPressed: () {
-                final text = controller.text.trim();
-                    Navigator.of(ctx).maybePop();
-                if (text.isNotEmpty) {
-                  unawaited(_captureText(context, text));
-                }
-              },
-              ),
-              const SizedBox(height: AppSpacing.lg),
-            ],
-          ),
-        );
-      },
+      builder: (ctx) => _CaptureComposerSheet(
+        title: title,
+        hint: hint,
+        isDark: isDark,
+        confirmLabel: l10n.draftsConfirmAll,
+      ),
     );
-    controller.dispose();
+    if (!mounted || _isDisposing) return;
+    if (text != null && text.trim().isNotEmpty) {
+      await _captureText(text.trim());
+    }
   }
 
-  Future<void> _captureText(BuildContext context, String text) async {
+  Future<void> _captureText(String text) async {
+    _acceptSpeechResults = false;
+    await _stopListening();
+    if (!mounted || _isDisposing) return;
+
     final notifier = ref.read(captureDraftsProvider.notifier);
     final saveSourceText = ref.read(settingsProvider).saveSourceText;
     notifier.setProcessing(true);
@@ -339,11 +326,11 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       drafts,
       sourceText: saveSourceText ? text : null,
     );
-    if (context.mounted) {
-      await Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const ReviewDraftsPage()),
-      );
-    }
+    if (!mounted || _isDisposing) return;
+    final navigator = Navigator.of(context);
+    await navigator.push(
+      MaterialPageRoute(builder: (_) => const ReviewDraftsPage()),
+    );
   }
 
   List<Task> _buildDraftsFromText(String text, {_QuickTag? tag}) {
@@ -463,8 +450,8 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                     );
                     return;
                   }
-                  _captureText(context, text);
-                },
+                   unawaited(_captureText(text));
+                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                       horizontal: 14, vertical: 8),
@@ -542,6 +529,89 @@ class _CaptureOptionUi {
 }
 
 enum _QuickTag { exam, assignment, meeting }
+
+class _CaptureComposerSheet extends StatefulWidget {
+  const _CaptureComposerSheet({
+    required this.title,
+    required this.hint,
+    required this.isDark,
+    required this.confirmLabel,
+  });
+
+  final String title;
+  final String hint;
+  final bool isDark;
+  final String confirmLabel;
+
+  @override
+  State<_CaptureComposerSheet> createState() => _CaptureComposerSheetState();
+}
+
+class _CaptureComposerSheetState extends State<_CaptureComposerSheet> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+        left: AppSpacing.lg,
+        right: AppSpacing.lg,
+        top: AppSpacing.lg,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: widget.isDark ? AppColors.darkBorder : AppColors.border,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            widget.title,
+            style: AppTypography.sectionTitle.copyWith(
+              color: widget.isDark
+                  ? AppColors.darkTextPrimary
+                  : AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            maxLines: 6,
+            minLines: 3,
+            decoration: InputDecoration(hintText: widget.hint),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppPrimaryButton(
+            label: widget.confirmLabel,
+            onPressed: () {
+              Navigator.of(context).maybePop(_controller.text.trim());
+            },
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+      ),
+    );
+  }
+}
 
 class _FullWidthOption extends StatelessWidget {
   const _FullWidthOption({

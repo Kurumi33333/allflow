@@ -77,17 +77,20 @@ class _LoginPageState extends State<LoginPage> {
     final codeCtrl = TextEditingController();
     final submitted = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(context.l10n.loginJoinClass),
+      builder: (dialogContext) {
+        final l10n = dialogContext.l10n;
+        return AlertDialog(
+        title: Text(l10n.loginJoinClass),
         content: TextField(
           controller: codeCtrl,
           decoration: const InputDecoration(labelText: '邀请码'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(context.l10n.commonCancel)),
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(context.l10n.commonSave)),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.commonCancel)),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.commonSave)),
         ],
-      ),
+      );
+      },
     );
     if (submitted != true) return;
     final currentUser = Supabase.instance.client.auth.currentUser;

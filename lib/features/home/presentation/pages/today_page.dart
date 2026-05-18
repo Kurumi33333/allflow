@@ -173,6 +173,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
         : (isDark ? AppColors.darkPrimary : AppColors.primary);
 
     return AppCard(
+      key: ValueKey(task.id),
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
