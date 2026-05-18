@@ -17,8 +17,19 @@ class MainNavigationHolder extends StatefulWidget {
 
 class _MainNavigationHolderState extends State<MainNavigationHolder> {
   int _selectedIndex = 0;
+  late final List<Widget> _pages;
 
-  static const _tabSwitchDuration = Duration(milliseconds: 220);
+  @override
+  void initState() {
+    super.initState();
+    _pages = [
+      const TodayPage(),
+      const CalendarPage(),
+      CapturePage(onBackToHome: _goHome),
+      const SpacesPage(),
+      const ProfilePage(),
+    ];
+  }
 
   void _goToTab(int index) {
     if (index == _selectedIndex) return;
@@ -34,13 +45,6 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final pages = <Widget>[
-      const TodayPage(),
-      const CalendarPage(),
-      CapturePage(onBackToHome: _goHome),
-      const SpacesPage(),
-      const ProfilePage(),
-    ];
     return PopScope(
       canPop: _selectedIndex == 0,
       onPopInvokedWithResult: (didPop, result) {
@@ -50,21 +54,12 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
       },
       child: Scaffold(
         backgroundColor: AppColors.surface,
-        body: Stack(
-          fit: StackFit.expand,
-          children: List.generate(pages.length, (index) {
-            final isActive = index == _selectedIndex;
-            return AnimatedOpacity(
-              opacity: isActive ? 1 : 0,
-              duration: _tabSwitchDuration,
-              curve: Curves.easeInOut,
-              child: IgnorePointer(
-                ignoring: !isActive,
-                child: TickerMode(
-                  enabled: isActive,
-                  child: pages[index],
-                ),
-              ),
+        body: IndexedStack(
+          index: _selectedIndex,
+          children: List.generate(_pages.length, (index) {
+            return TickerMode(
+              enabled: index == _selectedIndex,
+              child: _pages[index],
             );
           }),
         ),

@@ -67,6 +67,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                     final task = entry.value;
                     final needsConfirm = index == 1;
                     return Padding(
+                      key: ValueKey(task.id),
                       padding:
                           const EdgeInsets.only(bottom: AppSpacing.sectionGap),
                       child: _DraftCard(

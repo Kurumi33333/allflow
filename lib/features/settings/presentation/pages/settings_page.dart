@@ -77,10 +77,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   void _showMessage(String title, String message) {
-    final l10n = context.l10n;
     showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) {
+        final l10n = dialogContext.l10n;
+        return AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
@@ -88,11 +89,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         content: Text(message),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: () => Navigator.of(dialogContext).maybePop(),
             child: Text(l10n.commonClose),
           ),
         ],
-      ),
+      );
+      },
     );
   }
 

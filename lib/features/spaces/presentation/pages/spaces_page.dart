@@ -39,12 +39,13 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
   }
 
   Future<void> _createSpace() async {
-    final l10n = context.l10n;
     final nameCtrl = TextEditingController();
     final typeCtrl = TextEditingController(text: 'class');
     final result = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) {
+        final l10n = dialogContext.l10n;
+        return AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
@@ -73,7 +74,8 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
             child: Text(l10n.commonSave),
           ),
         ],
-      ),
+      );
+      },
     );
     if (result != true) return;
     final name = nameCtrl.text.trim();
@@ -92,11 +94,12 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
   }
 
   Future<void> _joinSpaceByCode() async {
-    final l10n = context.l10n;
     final codeCtrl = TextEditingController();
     final joined = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) {
+        final l10n = dialogContext.l10n;
+        return AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
@@ -115,7 +118,8 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
             child: Text(l10n.commonSave),
           ),
         ],
-      ),
+      );
+      },
     );
     if (joined != true) return;
     final inviteCode = codeCtrl.text.trim();

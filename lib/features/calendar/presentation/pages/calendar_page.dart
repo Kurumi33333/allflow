@@ -255,10 +255,10 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   }
 
   void _showSearch(BuildContext context) {
-    final l10n = context.l10n;
     showDialog<void>(
       context: context,
       builder: (ctx) {
+        final l10n = ctx.l10n;
         String query = '';
         return StatefulBuilder(
           builder: (ctx, setDialogState) {
@@ -277,7 +277,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadius.xl),
               ),
-              title: Text(_monthYearTitle(context)),
+              title: Text(_monthYearTitle(ctx)),
               content: SizedBox(
                 width: double.maxFinite,
                 child: Column(

@@ -242,10 +242,10 @@ class _MenuItem extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const CoursesPage()),
         );
         break;
-              case _ProfileMenuAction.help:
-                showDialog<void>(
+      case _ProfileMenuAction.help:
+        showDialog<void>(
           context: context,
-          builder: (context) => AlertDialog(
+          builder: (dialogContext) => AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.xl),
             ),
@@ -253,7 +253,7 @@ class _MenuItem extends StatelessWidget {
             content: Text(l10n.profileHelpMessage),
             actions: [
               TextButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
+                  onPressed: () => Navigator.of(dialogContext).maybePop(),
                   child: Text(l10n.commonClose)),
             ],
           ),
@@ -262,7 +262,7 @@ class _MenuItem extends StatelessWidget {
       case _ProfileMenuAction.about:
         showDialog<void>(
           context: context,
-          builder: (context) => AlertDialog(
+          builder: (dialogContext) => AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.xl),
             ),
@@ -270,7 +270,7 @@ class _MenuItem extends StatelessWidget {
             content: Text(l10n.profileAboutMessage),
             actions: [
               TextButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
+                  onPressed: () => Navigator.of(dialogContext).maybePop(),
                   child: Text(l10n.commonClose)),
             ],
           ),

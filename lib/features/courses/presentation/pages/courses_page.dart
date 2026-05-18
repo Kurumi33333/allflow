@@ -49,9 +49,9 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
           top: Radius.circular(AppRadius.sheet),
         ),
       ),
-      builder: (context) {
+      builder: (sheetContext) {
         final bottomInset =
-            MediaQuery.viewInsetsOf(context).bottom;
+            MediaQuery.viewInsetsOf(sheetContext).bottom;
         return Padding(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.lg,
@@ -137,7 +137,7 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
                           ),
                         );
                   } else {
-                    await ref
+                   await ref
                         .read(coursesProvider.notifier)
                         .updateCourse(
                           Course(
@@ -150,8 +150,8 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
                           ),
                         );
                   }
-                  if (!context.mounted) return;
-                  Navigator.of(context).maybePop();
+                  if (!sheetContext.mounted) return;
+                  Navigator.of(sheetContext).maybePop();
                 },
               ),
             ],
@@ -165,7 +165,7 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
     final l10n = context.l10n;
     showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
@@ -173,7 +173,7 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
         content: Text(l10n.coursesDeleteConfirm(course.name)),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: () => Navigator.of(dialogContext).maybePop(),
             child: Text(l10n.commonCancel),
           ),
           TextButton(
@@ -181,8 +181,8 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
               await ref
                   .read(coursesProvider.notifier)
                   .removeCourse(course.id);
-              if (!context.mounted) return;
-              Navigator.of(context).maybePop();
+              if (!dialogContext.mounted) return;
+              Navigator.of(dialogContext).maybePop();
             },
             child: Text(l10n.commonDelete),
           ),
