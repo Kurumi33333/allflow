@@ -24,7 +24,9 @@ import 'dart:async';
 enum _CaptureOptionType { pasteText, voiceInput, manualEntry }
 
 class CapturePage extends ConsumerStatefulWidget {
-  const CapturePage({super.key});
+  const CapturePage({super.key, this.onBackToHome});
+
+  final VoidCallback? onBackToHome;
 
   @override
   ConsumerState<CapturePage> createState() => _CapturePageState();
@@ -91,6 +93,16 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       title: l10n.captureTitle,
       children: [
         AppPageHeader(
+          leading: IconButton(
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              size: 20,
+              color: isDark
+                  ? AppColors.darkTextPrimary
+                  : AppColors.textPrimary,
+            ),
+            onPressed: _handleBack,
+          ),
           title: l10n.captureTitle,
           subtitle: l10n.captureSubtitle,
         ),
@@ -150,6 +162,15 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         _buildPrivacyBanner(context, saveSourceText),
       ],
     );
+  }
+
+  void _handleBack() {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.maybePop();
+      return;
+    }
+    widget.onBackToHome?.call();
   }
 
   Widget _buildAiPoweredBadge(BuildContext context) {
