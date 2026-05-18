@@ -18,6 +18,8 @@ class MainNavigationHolder extends StatefulWidget {
 class _MainNavigationHolderState extends State<MainNavigationHolder> {
   int _selectedIndex = 0;
 
+  static const _tabSwitchDuration = Duration(milliseconds: 220);
+
   static const List<Widget> _pages = [
     TodayPage(),
     CalendarPage(),
@@ -38,9 +40,23 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
       },
       child: Scaffold(
         backgroundColor: AppColors.surface,
-        body: IndexedStack(
-          index: _selectedIndex,
-          children: _pages,
+        body: Stack(
+          fit: StackFit.expand,
+          children: List.generate(_pages.length, (index) {
+            final isActive = index == _selectedIndex;
+            return AnimatedOpacity(
+              opacity: isActive ? 1 : 0,
+              duration: _tabSwitchDuration,
+              curve: Curves.easeInOut,
+              child: IgnorePointer(
+                ignoring: !isActive,
+                child: TickerMode(
+                  enabled: isActive,
+                  child: _pages[index],
+                ),
+              ),
+            );
+          }),
         ),
         bottomNavigationBar: AppBottomNav(
           currentIndex: _selectedIndex,
