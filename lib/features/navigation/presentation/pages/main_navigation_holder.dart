@@ -20,29 +20,39 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
 
   static const _tabSwitchDuration = Duration(milliseconds: 220);
 
-  static const List<Widget> _pages = [
-    TodayPage(),
-    CalendarPage(),
-    CapturePage(),
-    SpacesPage(),
-    ProfilePage(),
-  ];
+  void _goToTab(int index) {
+    if (index == _selectedIndex) return;
+    setState(() => _selectedIndex = index);
+  }
+
+  void _goHome() {
+    if (_selectedIndex != 0) {
+      setState(() => _selectedIndex = 0);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final pages = <Widget>[
+      const TodayPage(),
+      const CalendarPage(),
+      CapturePage(onBackToHome: _goHome),
+      const SpacesPage(),
+      const ProfilePage(),
+    ];
     return PopScope(
       canPop: _selectedIndex == 0,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && _selectedIndex != 0) {
-          setState(() => _selectedIndex = 0);
+          _goHome();
         }
       },
       child: Scaffold(
         backgroundColor: AppColors.surface,
         body: Stack(
           fit: StackFit.expand,
-          children: List.generate(_pages.length, (index) {
+          children: List.generate(pages.length, (index) {
             final isActive = index == _selectedIndex;
             return AnimatedOpacity(
               opacity: isActive ? 1 : 0,
@@ -52,7 +62,7 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
                 ignoring: !isActive,
                 child: TickerMode(
                   enabled: isActive,
-                  child: _pages[index],
+                  child: pages[index],
                 ),
               ),
             );
@@ -60,7 +70,7 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
         ),
         bottomNavigationBar: AppBottomNav(
           currentIndex: _selectedIndex,
-          onTap: (index) => setState(() => _selectedIndex = index),
+          onTap: _goToTab,
           items: [
             AppBottomNavItem(
               icon: Icons.today_outlined,
