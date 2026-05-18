@@ -201,6 +201,16 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
       title: l10n.spacesTitle,
       children: [
         AppPageHeader(
+          leading: Navigator.of(context).canPop()
+              ? IconButton(
+                  icon: Icon(Icons.arrow_back_ios_new,
+                      size: 20,
+                      color: isDark
+                          ? AppColors.darkTextPrimary
+                          : AppColors.textPrimary),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                )
+              : null,
           title: l10n.spacesTitle,
           subtitle: l10n.spacesSubtitle,
           trailing: Container(

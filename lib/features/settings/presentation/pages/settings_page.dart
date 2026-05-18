@@ -88,7 +88,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         content: Text(message),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(context).maybePop(),
             child: Text(l10n.commonClose),
           ),
         ],
@@ -256,14 +256,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final l10n = context.l10n;
     return Row(
       children: [
-        IconButton(
-          icon: Icon(Icons.arrow_back_ios_new,
-              size: 20,
-              color: isDark
-                  ? AppColors.darkTextPrimary
-                  : AppColors.textPrimary),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+          IconButton(
+            icon: Icon(Icons.arrow_back_ios_new,
+                size: 20,
+                color: isDark
+                    ? AppColors.darkTextPrimary
+                    : AppColors.textPrimary),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
@@ -275,13 +275,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ),
           ),
         ),
-        IconButton(
-          icon: Icon(Icons.close,
-              color: isDark
-                  ? AppColors.darkTextPrimary
-                  : AppColors.textPrimary),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+          IconButton(
+            icon: Icon(Icons.close,
+                color: isDark
+                    ? AppColors.darkTextPrimary
+                    : AppColors.textPrimary),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
       ],
     );
   }

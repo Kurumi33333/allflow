@@ -51,7 +51,7 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
                       color: isDark
                           ? AppColors.darkTextPrimary
                           : AppColors.textPrimary),
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: () => Navigator.of(context).maybePop(),
                 ),
                 const Spacer(),
                 Text('OCR 文本预览',
@@ -172,8 +172,7 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
               height: 52,
               child: ElevatedButton.icon(
                 onPressed: () {
-                  Navigator.of(context)
-                      .pop(_textController.text);
+                  Navigator.of(context).maybePop(_textController.text);
                 },
                 icon: const Icon(Icons.auto_awesome, size: 20),
                 label: Text('发送给 AI 解析',

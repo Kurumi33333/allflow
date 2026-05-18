@@ -304,7 +304,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                             final task = results[i];
                             return InkWell(
                               onTap: () {
-                                Navigator.of(ctx).pop();
+                                Navigator.of(ctx).maybePop();
                                 _selectDate(
                                     _clampPickerDate(task.dueAt));
                               },
@@ -366,7 +366,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               ),
               actions: [
                 TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(),
+                  onPressed: () => Navigator.of(ctx).maybePop(),
                   child: Text(l10n.commonClose),
                 ),
               ],
