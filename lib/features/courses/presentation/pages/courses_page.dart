@@ -151,7 +151,7 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
                         );
                   }
                   if (!context.mounted) return;
-                  Navigator.of(context).pop();
+                  Navigator.of(context).maybePop();
                 },
               ),
             ],
@@ -173,7 +173,7 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
         content: Text(l10n.coursesDeleteConfirm(course.name)),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(context).maybePop(),
             child: Text(l10n.commonCancel),
           ),
           TextButton(
@@ -182,7 +182,7 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
                   .read(coursesProvider.notifier)
                   .removeCourse(course.id);
               if (!context.mounted) return;
-              Navigator.of(context).pop();
+              Navigator.of(context).maybePop();
             },
             child: Text(l10n.commonDelete),
           ),
@@ -199,6 +199,16 @@ class _CoursesPageState extends ConsumerState<CoursesPage> {
       title: l10n.coursesTitle,
       children: [
         AppPageHeader(
+          leading: Navigator.of(context).canPop()
+              ? IconButton(
+                  icon: Icon(Icons.arrow_back_ios_new,
+                      size: 20,
+                      color: isDark
+                          ? AppColors.darkTextPrimary
+                          : AppColors.textPrimary),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                )
+              : null,
           title: l10n.coursesTitle,
           trailing: AppPrimaryButton(
             label: l10n.coursesAddNew,

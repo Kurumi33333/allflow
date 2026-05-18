@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
+import 'dart:async';
 
 enum _CaptureOptionType { pasteText, voiceInput, manualEntry }
 
@@ -198,7 +199,10 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         break;
       case _CaptureOptionType.manualEntry:
         Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const EditTaskPage()),
+          MaterialPageRoute(
+            builder: (_) => const EditTaskPage(),
+            settings: const RouteSettings(name: 'edit_task'),
+          ),
         );
         break;
     }
@@ -288,13 +292,13 @@ class _CapturePageState extends ConsumerState<CapturePage> {
               const SizedBox(height: AppSpacing.md),
               AppPrimaryButton(
                 label: l10n.draftsConfirmAll,
-                onPressed: () {
-                  final text = controller.text.trim();
-                  Navigator.of(ctx).pop();
-                  if (text.isNotEmpty) {
-                    _captureText(context, text);
-                  }
-                },
+              onPressed: () {
+                final text = controller.text.trim();
+                    Navigator.of(ctx).maybePop();
+                if (text.isNotEmpty) {
+                  unawaited(_captureText(context, text));
+                }
+              },
               ),
               const SizedBox(height: AppSpacing.lg),
             ],

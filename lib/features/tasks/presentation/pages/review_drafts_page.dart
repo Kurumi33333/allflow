@@ -27,6 +27,10 @@ class ReviewDraftsPage extends ConsumerStatefulWidget {
 class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
   List<Task> get _drafts => ref.watch(captureDraftsProvider).drafts;
 
+  void _closeAndReturn() {
+    Navigator.of(context).maybePop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -133,12 +137,12 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
             ),
           ),
           const Spacer(),
-          IconButton(
-            icon: Icon(Icons.close,
-                color: isDark
-                    ? AppColors.darkTextPrimary
-                    : AppColors.textPrimary),
-            onPressed: () => Navigator.of(context).pop(),
+            IconButton(
+                icon: Icon(Icons.close,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary),
+            onPressed: _closeAndReturn,
           ),
         ],
       ),
@@ -226,7 +230,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
               ...spaces.map((space) => ListTile(
                     title: Text(space.name),
                     subtitle: Text(space.type),
-                    onTap: () => Navigator.of(ctx).pop(space),
+                    onTap: () => Navigator.of(ctx).maybePop(space),
                   )),
               const SizedBox(height: AppSpacing.md),
             ],
@@ -353,7 +357,9 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                       ref
                           .read(captureDraftsProvider.notifier)
                           .clearDrafts();
-                    },
+                      if (!mounted) return;
+                      Navigator.of(context).maybePop();
+                  },
               style: ElevatedButton.styleFrom(
                 backgroundColor:
                     isDark ? AppColors.darkPrimary : AppColors.primary,

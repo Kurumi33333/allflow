@@ -29,43 +29,51 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      backgroundColor: AppColors.surface,
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: _pages,
-      ),
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: _selectedIndex,
-        onTap: (index) => setState(() => _selectedIndex = index),
-        items: [
-          AppBottomNavItem(
-            icon: Icons.today_outlined,
-            activeIcon: Icons.today,
-            label: l10n.navToday,
-          ),
-          AppBottomNavItem(
-            icon: Icons.calendar_month_outlined,
-            activeIcon: Icons.calendar_month,
-            label: l10n.navCalendar,
-          ),
-          AppBottomNavItem(
-            icon: Icons.add,
-            activeIcon: Icons.add,
-            label: l10n.navCapture,
-            isCapture: true,
-          ),
-          AppBottomNavItem(
-            icon: Icons.groups_outlined,
-            activeIcon: Icons.groups,
-            label: l10n.navSpaces,
-          ),
-          AppBottomNavItem(
-            icon: Icons.person_outline,
-            activeIcon: Icons.person,
-            label: l10n.navProfile,
-          ),
-        ],
+    return PopScope(
+      canPop: _selectedIndex == 0,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && _selectedIndex != 0) {
+          setState(() => _selectedIndex = 0);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.surface,
+        body: IndexedStack(
+          index: _selectedIndex,
+          children: _pages,
+        ),
+        bottomNavigationBar: AppBottomNav(
+          currentIndex: _selectedIndex,
+          onTap: (index) => setState(() => _selectedIndex = index),
+          items: [
+            AppBottomNavItem(
+              icon: Icons.today_outlined,
+              activeIcon: Icons.today,
+              label: l10n.navToday,
+            ),
+            AppBottomNavItem(
+              icon: Icons.calendar_month_outlined,
+              activeIcon: Icons.calendar_month,
+              label: l10n.navCalendar,
+            ),
+            AppBottomNavItem(
+              icon: Icons.add,
+              activeIcon: Icons.add,
+              label: l10n.navCapture,
+              isCapture: true,
+            ),
+            AppBottomNavItem(
+              icon: Icons.groups_outlined,
+              activeIcon: Icons.groups,
+              label: l10n.navSpaces,
+            ),
+            AppBottomNavItem(
+              icon: Icons.person_outline,
+              activeIcon: Icons.person,
+              label: l10n.navProfile,
+            ),
+          ],
+        ),
       ),
     );
   }

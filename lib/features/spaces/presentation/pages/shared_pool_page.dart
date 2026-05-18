@@ -52,7 +52,7 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
                         color: isDark
                             ? AppColors.darkTextPrimary
                             : AppColors.textPrimary),
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () => Navigator.of(context).maybePop(),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(

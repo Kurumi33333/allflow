@@ -95,7 +95,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
                 color: isDark
                     ? AppColors.darkTextPrimary
                     : AppColors.textPrimary),
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -552,7 +552,9 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
       updatedAt: DateTime.now(),
     );
     ref.read(taskActionsProvider.notifier).updateTask(updated);
-    Navigator.of(context).pop();
+    if (mounted) {
+      Navigator.of(context).maybePop();
+    }
   }
 
   Future<void> _pickDeadline() async {
@@ -681,7 +683,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         content: Text(message),
         actions: [
           TextButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () => Navigator.of(context).maybePop(),
               child: const Text('OK')),
         ],
       ),
