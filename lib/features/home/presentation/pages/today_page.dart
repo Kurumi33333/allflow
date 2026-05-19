@@ -30,6 +30,8 @@ class TodayPage extends ConsumerStatefulWidget {
 class _TodayPageState extends ConsumerState<TodayPage> {
   bool _showCompleted = true;
   final Set<String> _completingIds = {};
+  final Set<String> _exitingIds = {};
+  final Set<String> _enteringIds = {};
 
   List<Task> get _tasks => ref.watch(todayTasksProvider).value ?? const [];
 
@@ -56,11 +58,23 @@ class _TodayPageState extends ConsumerState<TodayPage> {
 
   void _handleCompleteTap(Task task) {
     if (_completingIds.contains(task.id)) return;
-    setState(() => _completingIds.add(task.id));
+    setState(() {
+      _completingIds.add(task.id);
+      _exitingIds.add(task.id);
+    });
     Future.delayed(const Duration(milliseconds: 500), () {
       _toggleComplete(task);
       if (mounted) {
-        setState(() => _completingIds.remove(task.id));
+        setState(() {
+          _completingIds.remove(task.id);
+          _exitingIds.remove(task.id);
+          _enteringIds.add(task.id);
+        });
+        Future.delayed(const Duration(milliseconds: 400), () {
+          if (mounted) {
+            setState(() => _enteringIds.remove(task.id));
+          }
+        });
       }
     });
   }
@@ -99,17 +113,18 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           const SizedBox(height: AppSpacing.sectionGap),
         ],
         const SizedBox(height: AppSpacing.sectionGap),
-        if (_upcoming.isNotEmpty) ...[
-          AppSectionHeader(
-            title: l10n.todayUpcoming,
-            trailing: _buildCountBadge(context, _upcoming.length),
-          ),
-          const SizedBox(height: AppSpacing.blockGap),
+        AppSectionHeader(
+          title: l10n.todayUpcoming,
+          trailing: _buildCountBadge(context, _upcoming.length),
+        ),
+        const SizedBox(height: AppSpacing.blockGap),
+        if (_upcoming.isEmpty)
+          _buildUpcomingEmpty(context)
+        else
           ..._upcoming.map(
             (task) => _buildTaskCard(context, task, isOverdue: false),
           ),
-          const SizedBox(height: AppSpacing.sectionGap),
-        ],
+        const SizedBox(height: AppSpacing.sectionGap),
         _buildCompletedToggle(context),
         if (_showCompleted) ...[
           const SizedBox(height: AppSpacing.blockGap),
@@ -169,6 +184,21 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     );
   }
 
+  Widget _buildUpcomingEmpty(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+      child: Center(
+        child: Text(
+          '好好休息',
+          style: AppTypography.bodyMedium.copyWith(
+            color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildCheckbox(BuildContext context, Task task,
       {required bool isDark}) {
     final isCompleting = _completingIds.contains(task.id);
@@ -188,7 +218,9 @@ class _TodayPageState extends ConsumerState<TodayPage> {
         color: showFilled ? successColor : null,
       ),
       child: showFilled
-          ? const Icon(Icons.check, size: 16, color: Colors.white)
+          ? CustomPaint(
+              painter: _CheckmarkPainter(progress: 1.0),
+            )
           : null,
     );
 
@@ -229,7 +261,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
         ? (isDark ? AppColors.darkError : AppColors.error)
         : (isDark ? AppColors.darkPrimary : AppColors.primary);
 
-    return AppCard(
+    Widget card = AppCard(
       key: ValueKey(task.id),
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       onTap: () => Navigator.of(context).push(
@@ -318,6 +350,42 @@ class _TodayPageState extends ConsumerState<TodayPage> {
         ],
       ),
     );
+
+    if (_exitingIds.contains(task.id)) {
+      card = TweenAnimationBuilder<double>(
+        key: ValueKey('exit_${task.id}'),
+        tween: Tween(begin: 1.0, end: 0.0),
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeOutBack,
+        builder: (context, value, child) {
+          final clamped = value.clamp(0.0, 1.0);
+          return Transform.scale(
+            scale: value,
+            child: Opacity(opacity: clamped, child: child),
+          );
+        },
+        child: card,
+      );
+    }
+
+    if (_enteringIds.contains(task.id)) {
+      card = TweenAnimationBuilder<double>(
+        key: ValueKey('enter_${task.id}'),
+        tween: Tween(begin: 0.0, end: 1.0),
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeOutCubic,
+        builder: (context, value, child) {
+          final clamped = value.clamp(0.0, 1.0);
+          return Transform.scale(
+            scale: value,
+            child: Opacity(opacity: clamped, child: child),
+          );
+        },
+        child: card,
+      );
+    }
+
+    return card;
   }
 
   Widget _buildPendingBanner(BuildContext context) {
@@ -437,10 +505,10 @@ class _CheckmarkPainter extends CustomPainter {
       ..lineTo(w * 0.78, h * 0.28);
 
     final metric = path.computeMetrics().first;
-    final extractedPath = metric.extractPath(0, metric.length * progress);
-    if (extractedPath != null) {
-      canvas.drawPath(extractedPath, paint);
-    }
+    canvas.drawPath(
+      metric.extractPath(0, metric.length * progress),
+      paint,
+    );
   }
 
   @override
