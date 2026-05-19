@@ -54,14 +54,16 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
       },
       child: Scaffold(
         backgroundColor: AppColors.surface,
-        body: IndexedStack(
-          index: _selectedIndex,
-          children: List.generate(_pages.length, (index) {
-            return TickerMode(
-              enabled: index == _selectedIndex,
-              child: _pages[index],
-            );
-          }),
+        body: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: child,
+          ),
+          child: KeyedSubtree(
+            key: ValueKey<int>(_selectedIndex),
+            child: _pages[_selectedIndex],
+          ),
         ),
         bottomNavigationBar: AppBottomNav(
           currentIndex: _selectedIndex,
