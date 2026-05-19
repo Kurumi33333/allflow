@@ -66,6 +66,7 @@
   "onboardingFeatureReminderTitle": "Never Miss a Deadline",
   "onboardingFeatureReminderSubtitle": "Smart reminders and overdue alerts keep you on track for every exam.",
   "todayOverdue": "Overdue",
+  "todayUpcoming": "Upcoming",
   "todayNoOverdueTasks": "No overdue tasks",
   "todayAddTask": "Add task",
   "todayNoTasksToday": "No tasks today",

@@ -207,6 +207,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get todayOverdue => '逾期';
 
   @override
+  String get todayUpcoming => '即将到来';
+
+  @override
   String get todayNoOverdueTasks => '当前没有逾期任务';
 
   @override

@@ -66,6 +66,7 @@
   "onboardingFeatureReminderTitle": "不错过任何截止日期",
   "onboardingFeatureReminderSubtitle": "智能提醒和逾期预警帮你盯住每场考试与作业。",
   "todayOverdue": "逾期",
+  "todayUpcoming": "即将到来",
   "todayNoOverdueTasks": "当前没有逾期任务",
   "todayAddTask": "添加任务",
   "todayNoTasksToday": "今天暂无任务",
