@@ -207,6 +207,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayOverdue => 'Overdue';
 
   @override
+  String get todayUpcoming => 'Upcoming';
+
+  @override
   String get todayNoOverdueTasks => 'No overdue tasks';
 
   @override

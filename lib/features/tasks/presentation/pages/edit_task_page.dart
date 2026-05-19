@@ -53,8 +53,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     return Scaffold(
-      backgroundColor:
-          isDark ? AppColors.darkSurface : AppColors.surface,
+      backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -83,7 +82,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     );
   }
 
-  Widget _buildTopBar(BuildContext context, bool isDark, AppLocalizations l10n) {
+  Widget _buildTopBar(
+      BuildContext context, bool isDark, AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
@@ -92,9 +92,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
           IconButton(
             icon: Icon(Icons.arrow_back_ios_new,
                 size: 20,
-                color: isDark
-                    ? AppColors.darkTextPrimary
-                    : AppColors.textPrimary),
+                color:
+                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -102,9 +101,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
             child: Text(
               l10n.editTaskTitle,
               style: AppTypography.navTitle.copyWith(
-                color: isDark
-                    ? AppColors.darkTextPrimary
-                    : AppColors.textPrimary,
+                color:
+                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
               ),
             ),
           ),
@@ -130,7 +128,9 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.border.withValues(alpha: 0.7),
+          color: isDark
+              ? AppColors.darkBorder
+              : AppColors.border.withValues(alpha: 0.7),
         ),
         boxShadow: isDark
             ? null
@@ -236,8 +236,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
           Wrap(
             spacing: 8,
             children: [
-              _buildTag(isDark, Icons.star_outline,
-                  l10n.editTaskImportant, _task.isImportant, () {
+              _buildTag(isDark, Icons.star_outline, l10n.editTaskImportant,
+                  _task.isImportant, () {
                 setState(() => _task.isImportant = !_task.isImportant);
               }),
               _buildTag(
@@ -256,8 +256,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     );
   }
 
-  Widget _buildTag(bool isDark, IconData? icon, String label,
-      bool isSelected, VoidCallback onTap) {
+  Widget _buildTag(bool isDark, IconData? icon, String label, bool isSelected,
+      VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -303,7 +303,9 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.border.withValues(alpha: 0.7),
+          color: isDark
+              ? AppColors.darkBorder
+              : AppColors.border.withValues(alpha: 0.7),
         ),
         boxShadow: isDark
             ? null
@@ -354,7 +356,9 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.border.withValues(alpha: 0.7),
+          color: isDark
+              ? AppColors.darkBorder
+              : AppColors.border.withValues(alpha: 0.7),
         ),
         boxShadow: isDark
             ? null
@@ -399,8 +403,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     );
   }
 
-  Widget _buildSourceContextSection(
-      bool isDark, AppLocalizations l10n) {
+  Widget _buildSourceContextSection(bool isDark, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
       decoration: BoxDecoration(
@@ -418,15 +421,11 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
             children: [
               Icon(Icons.source_outlined,
                   size: 18,
-                  color: isDark
-                      ? AppColors.darkPrimary
-                      : AppColors.primary),
+                  color: isDark ? AppColors.darkPrimary : AppColors.primary),
               const SizedBox(width: AppSpacing.sm),
               Text(l10n.editTaskSourceContext,
                   style: AppTypography.captionBold.copyWith(
-                    color: isDark
-                        ? AppColors.darkPrimary
-                        : AppColors.primary,
+                    color: isDark ? AppColors.darkPrimary : AppColors.primary,
                   )),
             ],
           ),
@@ -454,8 +453,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
       child: ElevatedButton(
         onPressed: _saveTask,
         style: ElevatedButton.styleFrom(
-          backgroundColor:
-              isDark ? AppColors.darkPrimary : AppColors.primary,
+          backgroundColor: isDark ? AppColors.darkPrimary : AppColors.primary,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -495,9 +493,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Icon(icon,
-                  color: isDark
-                      ? AppColors.darkPrimary
-                      : AppColors.primary,
+                  color: isDark ? AppColors.darkPrimary : AppColors.primary,
                   size: 20),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -533,7 +529,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     );
   }
 
-  void _saveTask() {
+  Future<void> _saveTask() async {
     final updated = Task(
       id: _task.id,
       userId: _task.userId,
@@ -551,7 +547,12 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
       createdAt: _task.createdAt,
       updatedAt: DateTime.now(),
     );
-    ref.read(taskActionsProvider.notifier).updateTask(updated);
+    final actions = ref.read(taskActionsProvider.notifier);
+    if (widget.task == null) {
+      await actions.createTask(updated);
+    } else {
+      await actions.updateTask(updated);
+    }
     if (mounted) {
       Navigator.of(context).maybePop();
     }
@@ -565,8 +566,14 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
     if (date == null) return;
-    setState(() => _dueAt = DateTime(
-        date.year, date.month, date.day, _dueAt.hour, _dueAt.minute));
+    if (!mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_dueAt),
+    );
+    if (time == null) return;
+    setState(() => _dueAt =
+        DateTime(date.year, date.month, date.day, time.hour, time.minute));
   }
 
   Future<void> _pickCourse() async {
@@ -578,8 +585,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     final picked = await showModalBottomSheet<String>(
       context: context,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppRadius.sheet)),
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
       ),
       builder: (sheetContext) {
         final isSheetDark =
@@ -594,9 +601,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: isSheetDark
-                      ? AppColors.darkBorder
-                      : AppColors.border,
+                  color: isSheetDark ? AppColors.darkBorder : AppColors.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -616,8 +621,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
               const SizedBox(height: AppSpacing.md),
               ...courses.map(
                 (course) => InkWell(
-                  onTap: () =>
-                      Navigator.of(sheetContext).pop(course.name),
+                  onTap: () => Navigator.of(sheetContext).pop(course.name),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.pageHorizontal,
@@ -631,8 +635,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
                             color: isSheetDark
                                 ? AppColors.darkPrimaryLight
                                 : AppColors.primaryLight,
-                            borderRadius:
-                                BorderRadius.circular(AppRadius.sm),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           child: Icon(Icons.school_outlined,
                               size: 18,

@@ -491,6 +491,12 @@ abstract class AppLocalizations {
   /// **'Overdue'**
   String get todayOverdue;
 
+  /// No description provided for @todayUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get todayUpcoming;
+
   /// No description provided for @todayNoOverdueTasks.
   ///
   /// In en, this message translates to:

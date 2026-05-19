@@ -28,7 +28,8 @@ class TodayPage extends ConsumerStatefulWidget {
 }
 
 class _TodayPageState extends ConsumerState<TodayPage> {
-  bool _showCompleted = false;
+  bool _showCompleted = true;
+  final Set<String> _completingIds = {};
 
   List<Task> get _tasks => ref.watch(todayTasksProvider).value ?? const [];
 
@@ -38,10 +39,10 @@ class _TodayPageState extends ConsumerState<TodayPage> {
         return !t.isCompleted && dueDay.isBefore(today);
       }).toList();
 
-  List<Task> get _today => _tasks.where((t) {
+  List<Task> get _upcoming => _tasks.where((t) {
         final today = _normalizeDate(DateTime.now());
         final dueDay = _normalizeDate(t.dueAt);
-        return !t.isCompleted && dueDay.isAtSameMomentAs(today);
+        return !t.isCompleted && !dueDay.isBefore(today);
       }).toList();
 
   List<Task> get _completed => _tasks.where((t) => t.isCompleted).toList();
@@ -51,6 +52,17 @@ class _TodayPageState extends ConsumerState<TodayPage> {
 
   void _toggleComplete(Task task) {
     ref.read(taskActionsProvider.notifier).toggleComplete(task);
+  }
+
+  void _handleCompleteTap(Task task) {
+    if (_completingIds.contains(task.id)) return;
+    setState(() => _completingIds.add(task.id));
+    Future.delayed(const Duration(milliseconds: 400), () {
+      _toggleComplete(task);
+      if (mounted) {
+        setState(() => _completingIds.remove(task.id));
+      }
+    });
   }
 
   void _toggleImportant(Task task) {
@@ -86,25 +98,18 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           ),
           const SizedBox(height: AppSpacing.sectionGap),
         ],
-        AppSectionHeader(
-          title: l10n.commonToday,
-          trailing: _buildCountBadge(context, _today.length),
-        ),
-        const SizedBox(height: AppSpacing.blockGap),
-        if (_today.isEmpty)
-          AppEmptyState(
-            icon: Icons.today_outlined,
-            message: l10n.todayNoTasksToday,
-            actionLabel: l10n.todayCapture,
-            onAction: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const CapturePage()),
-            ),
-          )
-        else
-          ..._today.map(
+        const SizedBox(height: AppSpacing.sectionGap),
+        if (_upcoming.isNotEmpty) ...[
+          AppSectionHeader(
+            title: l10n.todayUpcoming,
+            trailing: _buildCountBadge(context, _upcoming.length),
+          ),
+          const SizedBox(height: AppSpacing.blockGap),
+          ..._upcoming.map(
             (task) => _buildTaskCard(context, task, isOverdue: false),
           ),
-        const SizedBox(height: AppSpacing.sectionGap),
+          const SizedBox(height: AppSpacing.sectionGap),
+        ],
         _buildCompletedToggle(context),
         if (_showCompleted) ...[
           const SizedBox(height: AppSpacing.blockGap),
@@ -164,6 +169,46 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     );
   }
 
+  Widget _buildCheckbox(BuildContext context, Task task,
+      {required bool isDark}) {
+    final isCompleting = _completingIds.contains(task.id);
+    final showFilled = task.isCompleted || isCompleting;
+    final successColor = isDark ? AppColors.darkSuccess : AppColors.success;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.border;
+
+    Widget checkbox = Container(
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: showFilled ? successColor : borderColor,
+          width: 2,
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.xs),
+        color: showFilled ? successColor : null,
+      ),
+      child: showFilled
+          ? const Icon(Icons.check, size: 16, color: Colors.white)
+          : null,
+    );
+
+    if (isCompleting) {
+      return TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0.0, end: 1.0),
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeOutBack,
+        builder: (context, value, child) {
+          final overshoot = (1.0 - value) * value * 4;
+          final scale = 1.0 + overshoot * 0.3;
+          return Transform.scale(scale: scale, child: child);
+        },
+        child: checkbox,
+      );
+    }
+
+    return checkbox;
+  }
+
   Widget _buildTaskCard(BuildContext context, Task task,
       {required bool isOverdue}) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -181,26 +226,8 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       child: Row(
         children: [
           GestureDetector(
-            onTap: () => _toggleComplete(task),
-            child: Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: task.isCompleted
-                      ? (isDark ? AppColors.darkSuccess : AppColors.success)
-                      : (isDark ? AppColors.darkBorder : AppColors.border),
-                  width: 2,
-                ),
-                borderRadius: BorderRadius.circular(AppRadius.xs),
-                color: task.isCompleted
-                    ? (isDark ? AppColors.darkSuccess : AppColors.success)
-                    : null,
-              ),
-              child: task.isCompleted
-                  ? const Icon(Icons.check, size: 16, color: Colors.white)
-                  : null,
-            ),
+            onTap: () => _handleCompleteTap(task),
+            child: _buildCheckbox(context, task, isDark: isDark),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
