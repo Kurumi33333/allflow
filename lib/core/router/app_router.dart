@@ -5,6 +5,7 @@ import 'package:allflow/features/auth/presentation/pages/register_page.dart';
 import 'package:allflow/features/navigation/presentation/pages/main_navigation_holder.dart';
 import 'package:allflow/features/onboarding/presentation/pages/permission_guide_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -30,27 +31,45 @@ GoRouter createAppRouter(AuthStateNotifier authNotifier) {
     routes: [
       GoRoute(
         path: '/onboarding',
-        builder: (context, state) => const OnboardingPage(),
+        pageBuilder: (context, state) => CupertinoPage(
+          key: state.pageKey,
+          child: const OnboardingPage(),
+        ),
       ),
       GoRoute(
         path: '/login',
-        builder: (context, state) => const LoginPage(),
+        pageBuilder: (context, state) => CupertinoPage(
+          key: state.pageKey,
+          child: const LoginPage(),
+        ),
       ),
       GoRoute(
         path: '/register',
-        builder: (context, state) => const RegisterPage(),
+        pageBuilder: (context, state) => CupertinoPage(
+          key: state.pageKey,
+          child: const RegisterPage(),
+        ),
       ),
       GoRoute(
         path: '/',
-        builder: (context, state) => const MainNavigationHolder(),
+        pageBuilder: (context, state) => CupertinoPage(
+          key: state.pageKey,
+          child: const MainNavigationHolder(),
+        ),
       ),
       GoRoute(
         path: '/permission-guide',
-        builder: (context, state) => const PermissionGuidePage(),
+        pageBuilder: (context, state) => CupertinoPage(
+          key: state.pageKey,
+          child: const PermissionGuidePage(),
+        ),
       ),
       GoRoute(
         path: '/review-drafts',
-        builder: (context, state) => const ReviewDraftsPage(),
+        pageBuilder: (context, state) => CupertinoPage(
+          key: state.pageKey,
+          child: const ReviewDraftsPage(),
+        ),
       ),
     ],
   );
