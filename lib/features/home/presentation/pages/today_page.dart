@@ -57,7 +57,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   void _handleCompleteTap(Task task) {
     if (_completingIds.contains(task.id)) return;
     setState(() => _completingIds.add(task.id));
-    Future.delayed(const Duration(milliseconds: 400), () {
+    Future.delayed(const Duration(milliseconds: 500), () {
       _toggleComplete(task);
       if (mounted) {
         setState(() => _completingIds.remove(task.id));
@@ -195,14 +195,26 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     if (isCompleting) {
       return TweenAnimationBuilder<double>(
         tween: Tween(begin: 0.0, end: 1.0),
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeOutBack,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeOutCubic,
         builder: (context, value, child) {
-          final overshoot = (1.0 - value) * value * 4;
-          final scale = 1.0 + overshoot * 0.3;
-          return Transform.scale(scale: scale, child: child);
+          final checkProgress = ((value - 0.2) / 0.8).clamp(0.0, 1.0);
+          return Transform.scale(
+            scale: value,
+            child: Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                border: Border.all(color: successColor, width: 2),
+                borderRadius: BorderRadius.circular(AppRadius.xs),
+                color: successColor,
+              ),
+              child: CustomPaint(
+                painter: _CheckmarkPainter(progress: checkProgress),
+              ),
+            ),
+          );
         },
-        child: checkbox,
       );
     }
 
@@ -399,4 +411,39 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       ),
     );
   }
+}
+
+class _CheckmarkPainter extends CustomPainter {
+  final double progress;
+
+  _CheckmarkPainter({required this.progress});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (progress <= 0) return;
+
+    final paint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final w = size.width;
+    final h = size.height;
+    final path = Path()
+      ..moveTo(w * 0.22, h * 0.52)
+      ..lineTo(w * 0.42, h * 0.72)
+      ..lineTo(w * 0.78, h * 0.28);
+
+    final metric = path.computeMetrics().first;
+    final extractedPath = metric.extractPath(0, metric.length * progress);
+    if (extractedPath != null) {
+      canvas.drawPath(extractedPath, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CheckmarkPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
