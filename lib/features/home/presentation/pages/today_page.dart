@@ -357,7 +357,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
         duration: const Duration(milliseconds: 400),
         curve: Curves.easeOutBack,
         builder: (context, value, child) {
-          final scale = 0.1 + value * 0.75;
+          final scale = 0.85 + value * 0.15; //控制缩放幅度 后面是幅度 两个加起来等于1就行
           return Transform.scale(
             scale: scale,
             child: Opacity(opacity: value.clamp(0.0, 1.0), child: child),
