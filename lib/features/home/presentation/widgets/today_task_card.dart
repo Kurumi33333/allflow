@@ -181,22 +181,27 @@ class TodayTaskCard extends StatelessWidget {
   Widget _buildCheckbox(bool isDark) {
     final successColor = isDark ? AppColors.darkSuccess : AppColors.success;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.border;
+    final completedColor = isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
     final showFilled = task.isCompleted || isCompleting;
+    final boxColor = task.isCompleted ? completedColor : successColor;
 
     Widget checkbox = Container(
       width: 24,
       height: 24,
       decoration: BoxDecoration(
         border: Border.all(
-          color: showFilled ? successColor : borderColor,
+          color: showFilled ? boxColor : borderColor,
           width: 2,
         ),
         borderRadius: BorderRadius.circular(AppRadius.xs),
-        color: showFilled ? successColor : null,
+        color: showFilled ? boxColor : null,
       ),
       child: showFilled
           ? CustomPaint(
-              painter: _CheckmarkPainter(progress: 1.0),
+              painter: _CheckmarkPainter(
+                progress: 1.0,
+                color: task.isCompleted ? Colors.white70 : Colors.white,
+              ),
             )
           : null,
     );
@@ -219,7 +224,7 @@ class TodayTaskCard extends StatelessWidget {
                 color: successColor,
               ),
               child: CustomPaint(
-                painter: _CheckmarkPainter(progress: checkProgress),
+                painter: _CheckmarkPainter(progress: checkProgress, color: Colors.white),
               ),
             ),
           );
@@ -233,15 +238,16 @@ class TodayTaskCard extends StatelessWidget {
 
 class _CheckmarkPainter extends CustomPainter {
   final double progress;
+  final Color color;
 
-  _CheckmarkPainter({required this.progress});
+  _CheckmarkPainter({required this.progress, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
     if (progress <= 0) return;
 
     final paint = Paint()
-      ..color = Colors.white
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round
@@ -263,5 +269,5 @@ class _CheckmarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CheckmarkPainter oldDelegate) =>
-      oldDelegate.progress != progress;
+      oldDelegate.progress != progress || oldDelegate.color != color;
 }
