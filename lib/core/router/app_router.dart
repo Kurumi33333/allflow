@@ -1,4 +1,5 @@
 import 'package:allflow/core/auth/auth_state_notifier.dart';
+import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/features/auth/presentation/pages/login_page.dart';
 import 'package:allflow/features/auth/presentation/pages/onboarding_page.dart';
 import 'package:allflow/features/auth/presentation/pages/register_page.dart';
@@ -11,61 +12,60 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 GoRouter createAppRouter(AuthStateNotifier authNotifier) {
   return GoRouter(
-    initialLocation: '/onboarding',
+    initialLocation: AppRoutes.onboarding,
     refreshListenable: authNotifier,
     redirect: (context, state) {
       final signedIn = Supabase.instance.client.auth.currentSession != null;
       final location = state.matchedLocation;
-      const publicPaths = {'/onboarding', '/login', '/register'};
 
-      if (signedIn && publicPaths.contains(location)) {
-        return '/';
+      if (signedIn && AppRoutes.publicAuthPaths.contains(location)) {
+        return AppRoutes.home;
       }
 
-      if (!signedIn && location == '/') {
-        return '/onboarding';
+      if (!signedIn && location == AppRoutes.home) {
+        return AppRoutes.onboarding;
       }
 
       return null;
     },
     routes: [
       GoRoute(
-        path: '/onboarding',
+        path: AppRoutes.onboarding,
         pageBuilder: (context, state) => CupertinoPage(
           key: state.pageKey,
           child: const OnboardingPage(),
         ),
       ),
       GoRoute(
-        path: '/login',
+        path: AppRoutes.login,
         pageBuilder: (context, state) => CupertinoPage(
           key: state.pageKey,
           child: const LoginPage(),
         ),
       ),
       GoRoute(
-        path: '/register',
+        path: AppRoutes.register,
         pageBuilder: (context, state) => CupertinoPage(
           key: state.pageKey,
           child: const RegisterPage(),
         ),
       ),
       GoRoute(
-        path: '/',
+        path: AppRoutes.home,
         pageBuilder: (context, state) => CupertinoPage(
           key: state.pageKey,
           child: const MainNavigationHolder(),
         ),
       ),
       GoRoute(
-        path: '/permission-guide',
+        path: AppRoutes.permissionGuide,
         pageBuilder: (context, state) => CupertinoPage(
           key: state.pageKey,
           child: const PermissionGuidePage(),
         ),
       ),
       GoRoute(
-        path: '/review-drafts',
+        path: AppRoutes.reviewDrafts,
         pageBuilder: (context, state) => CupertinoPage(
           key: state.pageKey,
           child: const ReviewDraftsPage(),
