@@ -1,13 +1,13 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/capture/presentation/widgets/ocr_preview_header.dart';
+import 'package:flutter/material.dart';
 
 class OcrPreviewPage extends StatefulWidget {
-  const OcrPreviewPage(
-      {super.key, required this.imagePath, required this.ocrText});
+  const OcrPreviewPage({super.key, required this.imagePath, required this.ocrText});
 
   final String imagePath;
   final String ocrText;
@@ -43,40 +43,11 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
               horizontal: AppSpacing.pageHorizontal),
           children: [
             const SizedBox(height: AppSpacing.pageTop),
-            Row(
-              children: [
-                IconButton(
-                  icon: Icon(Icons.arrow_back_ios_new,
-                      size: 20,
-                      color: isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.textPrimary),
-                  onPressed: () => Navigator.of(context).maybePop(),
-                ),
-                const Spacer(),
-                Text('OCR 文本预览',
-                    style: AppTypography.navTitle.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.textPrimary,
-                    )),
-                const Spacer(),
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context)
-                        .pop(_textController.text);
-                  },
-                  child: Text(
-                    '使用文本',
-                    style: TextStyle(
-                      color: isDark
-                          ? AppColors.darkPrimary
-                          : AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
+            OcrPreviewHeader(
+              isDark: isDark,
+              title: 'OCR 文本预览',
+              onBack: () => Navigator.of(context).maybePop(),
+              onUseText: () => Navigator.of(context).pop(_textController.text),
             ),
             const SizedBox(height: AppSpacing.sectionGap),
             ClipRRect(

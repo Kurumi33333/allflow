@@ -13,6 +13,7 @@ class AppTaskCard extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.margin,
+    this.isCompleted = false,
   });
 
   final String title;
@@ -21,10 +22,17 @@ class AppTaskCard extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry? margin;
+  final bool isCompleted;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final titleColor = isCompleted
+        ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
+        : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary);
+    final subtitleColor = isCompleted
+        ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
+        : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary);
     return AppCard(
       margin: margin,
       onTap: onTap,
@@ -41,9 +49,8 @@ class AppTaskCard extends StatelessWidget {
                 Text(
                   title,
                   style: AppTypography.cardTitle.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
+                    color: titleColor,
+                    decoration: isCompleted ? TextDecoration.lineThrough : null,
                   ),
                 ),
                 if (subtitle != null) ...[
@@ -51,9 +58,7 @@ class AppTaskCard extends StatelessWidget {
                   Text(
                     subtitle!,
                     style: AppTypography.meta.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.textSecondary,
+                      color: subtitleColor,
                     ),
                   ),
                 ],

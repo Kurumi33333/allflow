@@ -1,0 +1,109 @@
+import 'package:allflow/core/formatters/date_formatters.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/models/shared_task.dart';
+import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/shared/widgets/app_primary_button.dart';
+import 'package:flutter/material.dart';
+
+class SpaceDetailTaskCard extends StatelessWidget {
+  const SpaceDetailTaskCard({
+    super.key,
+    required this.task,
+    required this.isDark,
+    required this.onIgnore,
+    required this.onAdd,
+  });
+
+  final SharedTask task;
+  final bool isDark;
+  final VoidCallback onIgnore;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  task.title,
+                  style: AppTypography.sectionTitle.copyWith(
+                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              if (task.isImportant)
+                Icon(
+                  Icons.star,
+                  color: isDark ? AppColors.darkWarning : AppColors.warning,
+                  size: 20,
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Icon(
+                Icons.calendar_today_outlined,
+                size: 14,
+                color: isDark ? AppColors.darkError : AppColors.error,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                formatSharedDue(task.dueAt),
+                style: AppTypography.meta.copyWith(
+                  color: isDark ? AppColors.darkError : AppColors.error,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 14,
+                backgroundColor:
+                    isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
+                child: Text(
+                  task.postedBy.isNotEmpty ? task.postedBy.substring(0, 1) : '?',
+                  style: AppTypography.captionBold.copyWith(
+                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                l10n.spacesPostedBy(task.postedBy),
+                style: AppTypography.meta.copyWith(
+                  color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                ),
+              ),
+              const Spacer(),
+              TextButton(
+                onPressed: onIgnore,
+                child: Text(l10n.spacesIgnore),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              AppPrimaryButton(
+                label: l10n.spacesAddToMyTodo,
+                expand: false,
+                onPressed: onAdd,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

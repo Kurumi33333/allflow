@@ -37,6 +37,19 @@ class TodayTaskCard extends StatelessWidget {
     final deadlineColor = isOverdue
         ? (isDark ? AppColors.darkError : AppColors.error)
         : (isDark ? AppColors.darkPrimary : AppColors.primary);
+    final isDimmed = task.isCompleted;
+    final titleColor = isDimmed
+        ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
+        : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary);
+    final subtitleTextColor = isDimmed
+        ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
+        : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary);
+    final deadlineTextColor = isDimmed
+        ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
+        : deadlineColor;
+    final starColor = task.isImportant
+        ? (isDark ? AppColors.darkWarning : AppColors.warning)
+        : (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary);
 
     Widget card = AppCard(
       key: ValueKey(task.id),
@@ -56,8 +69,7 @@ class TodayTaskCard extends StatelessWidget {
                 Text(
                   task.title,
                   style: AppTypography.cardTitle.copyWith(
-                    color:
-                        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: titleColor,
                     decoration:
                         task.isCompleted ? TextDecoration.lineThrough : null,
                   ),
@@ -70,13 +82,13 @@ class TodayTaskCard extends StatelessWidget {
                           ? Icons.warning_amber_rounded
                           : Icons.schedule_outlined,
                       size: 13,
-                      color: deadlineColor,
+                      color: deadlineTextColor,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       subtitle,
                       style: AppTypography.meta.copyWith(
-                        color: deadlineColor,
+                        color: deadlineTextColor,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -88,15 +100,23 @@ class TodayTaskCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: isDark
-                              ? AppColors.darkPrimaryLight
-                              : AppColors.primaryLight,
+                          color: isDimmed
+                              ? (isDark
+                                  ? AppColors.darkSurfaceMuted
+                                  : AppColors.surfaceMuted)
+                              : (isDark
+                                  ? AppColors.darkPrimaryLight
+                                  : AppColors.primaryLight),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           task.courseName,
                           style: AppTypography.caption.copyWith(
-                            color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                            color: isDimmed
+                                ? subtitleTextColor
+                                : (isDark
+                                    ? AppColors.darkPrimary
+                                    : AppColors.primary),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -112,9 +132,7 @@ class TodayTaskCard extends StatelessWidget {
             onTap: onImportantTap,
             child: Icon(
               task.isImportant ? Icons.star : Icons.star_border,
-              color: task.isImportant
-                  ? (isDark ? AppColors.darkWarning : AppColors.warning)
-                  : (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary),
+              color: starColor,
               size: 20,
             ),
           ),

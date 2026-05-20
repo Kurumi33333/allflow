@@ -20,13 +20,16 @@ class CalendarTaskItem extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       title: task.title,
       subtitle: subtitle,
+      isCompleted: task.isCompleted,
       leading: Container(
         width: 20,
         height: 20,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: isDark ? AppColors.darkBorder : AppColors.border,
+            color: task.isCompleted
+                ? (isDark ? AppColors.darkBorder : AppColors.border)
+                : (isDark ? AppColors.darkBorder : AppColors.border),
             width: 2,
           ),
         ),
