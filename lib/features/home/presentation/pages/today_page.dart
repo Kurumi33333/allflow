@@ -70,7 +70,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           _exitingIds.remove(task.id);
           _enteringIds.add(task.id);
         });
-        Future.delayed(const Duration(milliseconds: 400), () {
+        Future.delayed(const Duration(milliseconds: 450), () {
           if (mounted) {
             setState(() => _enteringIds.remove(task.id));
           }
@@ -284,9 +284,8 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                     color: isDark
                         ? AppColors.darkTextPrimary
                         : AppColors.textPrimary,
-                    decoration: task.isCompleted
-                        ? TextDecoration.lineThrough
-                        : null,
+                    decoration:
+                        task.isCompleted ? TextDecoration.lineThrough : null,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -358,10 +357,10 @@ class _TodayPageState extends ConsumerState<TodayPage> {
         duration: const Duration(milliseconds: 400),
         curve: Curves.easeOutBack,
         builder: (context, value, child) {
-          final clamped = value.clamp(0.0, 1.0);
+          final scale = 0.1 + value * 0.75;
           return Transform.scale(
-            scale: value,
-            child: Opacity(opacity: clamped, child: child),
+            scale: scale,
+            child: Opacity(opacity: value.clamp(0.0, 1.0), child: child),
           );
         },
         child: card,
@@ -372,13 +371,14 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       card = TweenAnimationBuilder<double>(
         key: ValueKey('enter_${task.id}'),
         tween: Tween(begin: 0.0, end: 1.0),
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeOutCubic,
+        duration: const Duration(milliseconds: 450),
+        curve: Curves.easeOutBack,
         builder: (context, value, child) {
-          final clamped = value.clamp(0.0, 1.0);
-          return Transform.scale(
-            scale: value,
-            child: Opacity(opacity: clamped, child: child),
+          final opacity = value.clamp(0.0, 1.0);
+          final scale = 0.96 + value * 0.04;
+          return Opacity(
+            opacity: opacity,
+            child: Transform.scale(scale: scale, child: child),
           );
         },
         child: card,
@@ -412,8 +412,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
               shape: BoxShape.circle,
             ),
             child: Icon(Icons.groups_outlined,
-                color:
-                    isDark ? AppColors.darkPrimary : AppColors.primary,
+                color: isDark ? AppColors.darkPrimary : AppColors.primary,
                 size: 22),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -441,9 +440,8 @@ class _TodayPageState extends ConsumerState<TodayPage> {
             ),
           ),
           Icon(Icons.chevron_right,
-              color: isDark
-                  ? AppColors.darkTextTertiary
-                  : AppColors.textTertiary),
+              color:
+                  isDark ? AppColors.darkTextTertiary : AppColors.textTertiary),
         ],
       ),
     );
@@ -460,18 +458,15 @@ class _TodayPageState extends ConsumerState<TodayPage> {
             _showCompleted
                 ? Icons.keyboard_arrow_up
                 : Icons.keyboard_arrow_down,
-            color: isDark
-                ? AppColors.darkTextTertiary
-                : AppColors.textTertiary,
+            color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
             size: 20,
           ),
           const SizedBox(width: AppSpacing.sm),
           Text(
             l10n.todayCompletedCount(_completed.length),
             style: AppTypography.meta.copyWith(
-              color: isDark
-                  ? AppColors.darkTextTertiary
-                  : AppColors.textTertiary,
+              color:
+                  isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
               fontWeight: FontWeight.w500,
             ),
           ),
