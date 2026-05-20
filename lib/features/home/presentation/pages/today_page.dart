@@ -12,6 +12,7 @@ import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/home/presentation/widgets/today_capture_fab.dart';
 import 'package:allflow/features/home/presentation/widgets/today_page_content.dart';
+import 'package:allflow/features/home/presentation/widgets/today_task_buckets.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 
 class TodayPage extends ConsumerStatefulWidget {
@@ -28,23 +29,6 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   final Set<String> _enteringIds = {};
 
   List<Task> get _tasks => ref.watch(todayTasksProvider).value ?? const [];
-
-  List<Task> get _overdue => _tasks.where((t) {
-        final today = _normalizeDate(DateTime.now());
-        final dueDay = _normalizeDate(t.dueAt);
-        return !t.isCompleted && dueDay.isBefore(today);
-      }).toList();
-
-  List<Task> get _upcoming => _tasks.where((t) {
-        final today = _normalizeDate(DateTime.now());
-        final dueDay = _normalizeDate(t.dueAt);
-        return !t.isCompleted && !dueDay.isBefore(today);
-      }).toList();
-
-  List<Task> get _completed => _tasks.where((t) => t.isCompleted).toList();
-
-  DateTime _normalizeDate(DateTime date) =>
-      DateTime(date.year, date.month, date.day);
 
   void _toggleComplete(Task task) {
     ref.read(taskActionsProvider.notifier).toggleComplete(task);
@@ -81,7 +65,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final dateStr = DateFormat('M月d日 EEEE', 'zh_CN').format(now);
-    final pendingCount = _tasks.where((t) => !t.isCompleted).length;
+    final buckets = partitionTodayTasks(_tasks, now);
 
     return AppPageScaffold(
       title: context.l10n.commonToday,
@@ -93,11 +77,11 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       children: [
         TodayPageContent(
           dateStr: dateStr,
-          pendingCount: pendingCount,
+          pendingCount: buckets.pendingCount,
           sharedPendingCount: ref.watch(sharedTasksProvider).value?.length ?? 0,
-          overdue: _overdue,
-          upcoming: _upcoming,
-          completed: _completed,
+          overdue: buckets.overdue,
+          upcoming: buckets.upcoming,
+          completed: buckets.completed,
           showCompleted: _showCompleted,
           onCompletedToggle: () => setState(() => _showCompleted = !_showCompleted),
           onOpenSpaces: () => Navigator.of(context).push(

@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_composer_sheet.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_full_width_option.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_square_option.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
@@ -12,16 +17,15 @@ import 'package:allflow/services/speech/speech_service.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
-import 'package:allflow/shared/widgets/app_primary_button.dart';
 import 'package:allflow/shared/widgets/app_tag_chip.dart';
-import 'package:allflow/shared/widgets/app_task_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
-import 'dart:async';
 
 enum _CaptureOptionType { pasteText, voiceInput, manualEntry }
+
+enum _QuickTag { exam, assignment, meeting }
 
 class CapturePage extends ConsumerStatefulWidget {
   const CapturePage({super.key, this.onBackToHome});
@@ -120,7 +124,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         Row(
           children: [
             Expanded(
-              child: _SquareOption(
+              child: CaptureSquareOption(
                 icon: Icons.camera_alt_outlined,
                 iconColor: isDark ? AppColors.darkError : AppColors.error,
                 bgColor:
@@ -135,7 +139,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: _SquareOption(
+              child: CaptureSquareOption(
                 icon: Icons.image_outlined,
                 iconColor: isDark ? AppColors.darkPrimary : AppColors.primary,
                 bgColor:
@@ -154,7 +158,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         ...options.map(
           (opt) => Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: _FullWidthOption(
+            child: CaptureFullWidthOption(
               icon: opt.config.icon,
               iconColor: opt.config.iconColor,
               bgColor: opt.config.bgColor,
@@ -207,16 +211,16 @@ class _CapturePageState extends ConsumerState<CapturePage> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.auto_awesome,
-                  size: 14,
-                  color:
-                      isDark ? AppColors.darkPrimary : AppColors.primary),
+              Icon(
+                Icons.auto_awesome,
+                size: 14,
+                color: isDark ? AppColors.darkPrimary : AppColors.primary,
+              ),
               const SizedBox(width: 4),
               Text(
                 'AI POWERED',
                 style: AppTypography.captionBold.copyWith(
-                  color:
-                      isDark ? AppColors.darkPrimary : AppColors.primary,
+                  color: isDark ? AppColors.darkPrimary : AppColors.primary,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -300,7 +304,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
           top: Radius.circular(AppRadius.sheet),
         ),
       ),
-      builder: (ctx) => _CaptureComposerSheet(
+      builder: (ctx) => CaptureComposerSheet(
         title: title,
         hint: hint,
         isDark: isDark,
@@ -450,17 +454,16 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                     );
                     return;
                   }
-                   unawaited(_captureText(text));
-                 },
+                  unawaited(_captureText(text));
+                },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 8),
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.darkPrimary
-                        : AppColors.primary,
-                    borderRadius:
-                        BorderRadius.circular(AppRadius.pill),
+                    color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
                   ),
                   child: Text(
                     l10n.captureQuickAddSubmit,
@@ -526,196 +529,4 @@ class _CaptureOptionUi {
   final _CaptureOption config;
   final String title;
   final String subtitle;
-}
-
-enum _QuickTag { exam, assignment, meeting }
-
-class _CaptureComposerSheet extends StatefulWidget {
-  const _CaptureComposerSheet({
-    required this.title,
-    required this.hint,
-    required this.isDark,
-    required this.confirmLabel,
-  });
-
-  final String title;
-  final String hint;
-  final bool isDark;
-  final String confirmLabel;
-
-  @override
-  State<_CaptureComposerSheet> createState() => _CaptureComposerSheetState();
-}
-
-class _CaptureComposerSheetState extends State<_CaptureComposerSheet> {
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: AppSpacing.lg,
-        right: AppSpacing.lg,
-        top: AppSpacing.lg,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: widget.isDark ? AppColors.darkBorder : AppColors.border,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            widget.title,
-            style: AppTypography.sectionTitle.copyWith(
-              color: widget.isDark
-                  ? AppColors.darkTextPrimary
-                  : AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          TextField(
-            controller: _controller,
-            autofocus: true,
-            maxLines: 6,
-            minLines: 3,
-            decoration: InputDecoration(hintText: widget.hint),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppPrimaryButton(
-            label: widget.confirmLabel,
-            onPressed: () {
-              Navigator.of(context).maybePop(_controller.text.trim());
-            },
-          ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
-      ),
-    );
-  }
-}
-
-class _FullWidthOption extends StatelessWidget {
-  const _FullWidthOption({
-    required this.icon,
-    required this.iconColor,
-    required this.bgColor,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final Color bgColor;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return AppTaskCard(
-      onTap: onTap,
-      title: title,
-      subtitle: subtitle,
-      leading: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
-        child: Icon(icon, color: iconColor, size: 20),
-      ),
-      trailing: Icon(
-        Icons.chevron_right,
-        color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-        size: 20,
-      ),
-    );
-  }
-}
-
-class _SquareOption extends StatelessWidget {
-  const _SquareOption({
-    required this.icon,
-    required this.iconColor,
-    required this.bgColor,
-    required this.title,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final Color bgColor;
-  final String title;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        child: Ink(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            border: Border.all(
-              color: isDark ? AppColors.darkBorder : AppColors.border,
-            ),
-            boxShadow: isDark
-                ? null
-                : [
-                    BoxShadow(
-                      color: const Color(0xFF1F1F26).withValues(alpha: 0.06),
-                      blurRadius: 20,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-          ),
-          child: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.md3),
-                decoration: BoxDecoration(
-                    color: bgColor, shape: BoxShape.circle),
-                child: Icon(icon, color: iconColor, size: 22),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                title,
-                style: AppTypography.cardTitle.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextPrimary
-                      : AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
