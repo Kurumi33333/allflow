@@ -1,31 +1,26 @@
 import 'dart:async';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_ai_badge.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_composer_sheet.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_full_width_option.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_privacy_banner.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_square_option.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/speech/speech_service.dart';
-import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
-import 'package:allflow/shared/widgets/app_tag_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
-
-enum _CaptureOptionType { pasteText, voiceInput, manualEntry }
-
-enum _QuickTag { exam, assignment, meeting }
 
 class CapturePage extends ConsumerStatefulWidget {
   const CapturePage({super.key, this.onBackToHome});
@@ -38,7 +33,7 @@ class CapturePage extends ConsumerStatefulWidget {
 
 class _CapturePageState extends ConsumerState<CapturePage> {
   final TextEditingController _quickAddController = TextEditingController();
-  _QuickTag? _selectedTag;
+  CaptureQuickTag? _selectedTag;
   bool _isDisposing = false;
   bool _isStartingVoiceCapture = false;
   bool _acceptSpeechResults = true;
@@ -58,44 +53,26 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     final l10n = context.l10n;
     final saveSourceText =
         ref.watch(settingsProvider.select((value) => value.saveSourceText));
-    final optionConfigs = [
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final options = [
       _CaptureOption(
         type: _CaptureOptionType.pasteText,
         icon: Icons.assignment_outlined,
-        iconColor: isDark ? AppColors.darkPrimary : AppColors.primary,
-        bgColor: isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+        iconColor: colorScheme.primary,
+        bgColor: colorScheme.primaryContainer,
       ),
       _CaptureOption(
         type: _CaptureOptionType.voiceInput,
         icon: Icons.mic_none_outlined,
-        iconColor: isDark ? AppColors.darkSuccess : AppColors.success,
-        bgColor: isDark ? AppColors.darkSuccessSoft : AppColors.successSoft,
+        iconColor: colorScheme.tertiary,
+        bgColor: colorScheme.tertiaryContainer,
       ),
       _CaptureOption(
         type: _CaptureOptionType.manualEntry,
         icon: Icons.edit_outlined,
-        iconColor:
-            isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-        bgColor: isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
-      ),
-    ];
-    final options = [
-      _CaptureOptionUi(
-        config: optionConfigs[0],
-        title: l10n.capturePasteText,
-        subtitle: saveSourceText
-            ? l10n.capturePasteTextSubtitle
-            : l10n.captureSourceTextDisabled,
-      ),
-      _CaptureOptionUi(
-        config: optionConfigs[1],
-        title: l10n.captureVoiceInput,
-        subtitle: l10n.captureVoiceInputSubtitle,
-      ),
-      _CaptureOptionUi(
-        config: optionConfigs[2],
-        title: l10n.captureManualEntry,
-        subtitle: l10n.captureManualEntrySubtitle,
+        iconColor: colorScheme.onSurface,
+        bgColor: colorScheme.surfaceContainerHighest,
       ),
     ];
 
@@ -107,9 +84,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
             icon: Icon(
               Icons.arrow_back_ios_new,
               size: 20,
-              color: isDark
-                  ? AppColors.darkTextPrimary
-                  : AppColors.textPrimary,
+              color: isDark ? colorScheme.onSurface : colorScheme.onSurface,
             ),
             onPressed: _handleBack,
           ),
@@ -117,18 +92,31 @@ class _CapturePageState extends ConsumerState<CapturePage> {
           subtitle: l10n.captureSubtitle,
         ),
         const SizedBox(height: AppSpacing.md),
-        _buildAiPoweredBadge(context),
+        CaptureAiBadge(isDark: isDark),
         const SizedBox(height: AppSpacing.sectionGap),
-        _buildQuickAddSection(context),
+        CaptureQuickAddSection(
+          isDark: isDark,
+          hintText: l10n.captureQuickAddHint,
+          submitText: l10n.captureQuickAddSubmit,
+          emptyMessage: l10n.captureEmptyQuickAdd,
+          controller: _quickAddController,
+          selectedTag: _selectedTag,
+          tagLabels: {
+            CaptureQuickTag.exam: l10n.captureTagExam,
+            CaptureQuickTag.assignment: l10n.captureTagAssignment,
+            CaptureQuickTag.meeting: l10n.captureTagMeeting,
+          },
+          onTagChanged: (value) => setState(() => _selectedTag = value),
+          onSubmit: () => unawaited(_captureText(_quickAddController.text.trim())),
+        ),
         const SizedBox(height: AppSpacing.sectionGap),
         Row(
           children: [
             Expanded(
               child: CaptureSquareOption(
                 icon: Icons.camera_alt_outlined,
-                iconColor: isDark ? AppColors.darkError : AppColors.error,
-                bgColor:
-                    isDark ? AppColors.darkErrorSoft : AppColors.errorSoft,
+                iconColor: colorScheme.error,
+                bgColor: colorScheme.errorContainer,
                 title: l10n.capturePhoto,
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -141,9 +129,8 @@ class _CapturePageState extends ConsumerState<CapturePage> {
             Expanded(
               child: CaptureSquareOption(
                 icon: Icons.image_outlined,
-                iconColor: isDark ? AppColors.darkPrimary : AppColors.primary,
-                bgColor:
-                    isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+                iconColor: colorScheme.primary,
+                bgColor: colorScheme.primaryContainer,
                 title: l10n.captureGallery,
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -159,19 +146,46 @@ class _CapturePageState extends ConsumerState<CapturePage> {
           (opt) => Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: CaptureFullWidthOption(
-              icon: opt.config.icon,
-              iconColor: opt.config.iconColor,
-              bgColor: opt.config.bgColor,
-              title: opt.title,
-              subtitle: opt.subtitle,
-              onTap: () => _handleOptionTap(context, opt.config.type),
+              icon: opt.icon,
+              iconColor: opt.iconColor,
+              bgColor: opt.bgColor,
+              title: _optionTitle(l10n, opt.type),
+              subtitle: _optionSubtitle(l10n, saveSourceText, opt.type),
+              onTap: () => _handleOptionTap(context, opt.type),
             ),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        _buildPrivacyBanner(context, saveSourceText),
+        CapturePrivacyBanner(
+          isDark: isDark,
+          message: saveSourceText
+              ? l10n.capturePrivacyNotice
+              : l10n.captureSourceTextDisabled,
+        ),
       ],
     );
+  }
+
+  String _optionTitle(AppLocalizations l10n, _CaptureOptionType type) {
+    return switch (type) {
+      _CaptureOptionType.pasteText => l10n.capturePasteText,
+      _CaptureOptionType.voiceInput => l10n.captureVoiceInput,
+      _CaptureOptionType.manualEntry => l10n.captureManualEntry,
+    };
+  }
+
+  String _optionSubtitle(
+    AppLocalizations l10n,
+    bool saveSourceText,
+    _CaptureOptionType type,
+  ) {
+    return switch (type) {
+      _CaptureOptionType.pasteText => saveSourceText
+          ? l10n.capturePasteTextSubtitle
+          : l10n.captureSourceTextDisabled,
+      _CaptureOptionType.voiceInput => l10n.captureVoiceInputSubtitle,
+      _CaptureOptionType.manualEntry => l10n.captureManualEntrySubtitle,
+    };
   }
 
   Future<void> _stopListening() {
@@ -196,39 +210,6 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       return;
     }
     widget.onBackToHome?.call();
-  }
-
-  Widget _buildAiPoweredBadge(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.auto_awesome,
-                size: 14,
-                color: isDark ? AppColors.darkPrimary : AppColors.primary,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                'AI POWERED',
-                style: AppTypography.captionBold.copyWith(
-                  color: isDark ? AppColors.darkPrimary : AppColors.primary,
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
   }
 
   void _handleOptionTap(BuildContext context, _CaptureOptionType type) {
@@ -297,12 +278,9 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     final text = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor:
-          isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppRadius.sheet),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) => CaptureComposerSheet(
         title: title,
@@ -331,19 +309,18 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       sourceText: saveSourceText ? text : null,
     );
     if (!mounted || _isDisposing) return;
-    final navigator = Navigator.of(context);
-    await navigator.push(
+    await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const ReviewDraftsPage()),
     );
   }
 
-  List<Task> _buildDraftsFromText(String text, {_QuickTag? tag}) {
+  List<Task> _buildDraftsFromText(String text, {CaptureQuickTag? tag}) {
     final userId =
         Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
     final courseName = switch (tag) {
-      _QuickTag.exam => '考试',
-      _QuickTag.assignment => '作业',
-      _QuickTag.meeting => '会议',
+      CaptureQuickTag.exam => '考试',
+      CaptureQuickTag.assignment => '作业',
+      CaptureQuickTag.meeting => '会议',
       null => '',
     };
     final lines = text
@@ -366,144 +343,9 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       );
     }).toList();
   }
-
-  Widget _buildPrivacyBanner(BuildContext context, bool saveSourceText) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = context.l10n;
-    return AppCard(
-      backgroundColor:
-          isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
-      borderColor: isDark
-          ? AppColors.darkPrimary.withValues(alpha: 0.2)
-          : AppColors.primary.withValues(alpha: 0.12),
-      showShadow: false,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.shield_outlined,
-            size: 20,
-            color: isDark ? AppColors.darkPrimary : AppColors.primary,
-          ),
-          const SizedBox(width: AppSpacing.sm + 4),
-          Expanded(
-            child: Text(
-              saveSourceText
-                  ? l10n.capturePrivacyNotice
-                  : l10n.captureSourceTextDisabled,
-              style: AppTypography.meta.copyWith(
-                color: isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.textSecondary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickAddSection(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = context.l10n;
-    final quickTags = [
-      (tag: _QuickTag.exam, label: l10n.captureTagExam),
-      (tag: _QuickTag.assignment, label: l10n.captureTagAssignment),
-      (tag: _QuickTag.meeting, label: l10n.captureTagMeeting),
-    ];
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.bolt_outlined,
-                color: isDark
-                    ? AppColors.darkTextTertiary
-                    : AppColors.textTertiary,
-                size: 20,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: TextField(
-                  controller: _quickAddController,
-                  decoration: InputDecoration(
-                    hintText: l10n.captureQuickAddHint,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    filled: false,
-                    contentPadding: EdgeInsets.zero,
-                    isDense: true,
-                  ),
-                  style: AppTypography.bodyLarge.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              GestureDetector(
-                onTap: () {
-                  final text = _quickAddController.text.trim();
-                  if (text.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.captureEmptyQuickAdd)),
-                    );
-                    return;
-                  }
-                  unawaited(_captureText(text));
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkPrimary : AppColors.primary,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Text(
-                    l10n.captureQuickAddSubmit,
-                    style: AppTypography.captionBold.copyWith(
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: quickTags.map((entry) {
-                final isSelected = _selectedTag == entry.tag;
-                return Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.sm),
-                  child: AppTagChip(
-                    label: entry.label,
-                    selected: isSelected,
-                    variant: entry.tag == _QuickTag.exam
-                        ? AppTagChipVariant.important
-                        : entry.tag == _QuickTag.assignment
-                            ? AppTagChipVariant.course
-                            : AppTagChipVariant.neutral,
-                    onTap: () => setState(
-                      () => _selectedTag = isSelected ? null : entry.tag,
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
+
+enum _CaptureOptionType { pasteText, voiceInput, manualEntry }
 
 class _CaptureOption {
   const _CaptureOption({
@@ -517,16 +359,4 @@ class _CaptureOption {
   final IconData icon;
   final Color iconColor;
   final Color bgColor;
-}
-
-class _CaptureOptionUi {
-  const _CaptureOptionUi({
-    required this.config,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final _CaptureOption config;
-  final String title;
-  final String subtitle;
 }

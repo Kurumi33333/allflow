@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:allflow/features/onboarding/presentation/widgets/permission_guide_feature_item.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
+import 'package:flutter/material.dart';
 
 class PermissionGuidePage extends StatefulWidget {
   const PermissionGuidePage({super.key});
@@ -58,9 +59,18 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
                 ),
               ),
               const SizedBox(height: 24),
-              _buildFeature(Icons.schedule, '截止前 1 天提醒'),
-              _buildFeature(Icons.access_alarm, '截止前 2 小时提醒'),
-              _buildFeature(Icons.warning_amber, '逾期后每日提醒'),
+              const PermissionGuideFeatureItem(
+                icon: Icons.schedule,
+                text: '截止前 1 天提醒',
+              ),
+              const PermissionGuideFeatureItem(
+                icon: Icons.access_alarm,
+                text: '截止前 2 小时提醒',
+              ),
+              const PermissionGuideFeatureItem(
+                icon: Icons.warning_amber,
+                text: '逾期后每日提醒',
+              ),
               const Spacer(),
               SizedBox(
                 width: double.infinity,
@@ -105,33 +115,6 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildFeature(IconData icon, String text) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, size: 20, color: theme.colorScheme.primary),
-          ),
-          const SizedBox(width: 16),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 14,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-        ],
       ),
     );
   }
