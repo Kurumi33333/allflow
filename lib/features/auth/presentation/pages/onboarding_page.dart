@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/router/app_routes.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class OnboardingPage extends StatelessWidget {
@@ -129,7 +130,7 @@ class OnboardingPage extends StatelessWidget {
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
-                  onPressed: () => context.go('/register'),
+                  onPressed: () => context.go(AppRoutes.register),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.colorScheme.primary,
                     foregroundColor: Colors.white,
@@ -149,7 +150,7 @@ class OnboardingPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               TextButton(
-                onPressed: () => context.go('/login'),
+                onPressed: () => context.go(AppRoutes.login),
                 child: Text(
                   l10n.onboardingSignIn,
                   style: TextStyle(
@@ -163,7 +164,9 @@ class OnboardingPage extends StatelessWidget {
               Text(
                 l10n.onboardingTermsNotice,
                 style: TextStyle(
-                    color: theme.colorScheme.onSurfaceVariant, fontSize: 11),
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontSize: 11,
+                ),
               ),
             ],
           ),
