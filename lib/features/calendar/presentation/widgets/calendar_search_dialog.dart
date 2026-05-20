@@ -1,0 +1,122 @@
+import 'package:allflow/core/formatters/date_formatters.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/models/task.dart';
+import 'package:flutter/material.dart';
+
+Future<void> showCalendarSearchDialog({
+  required BuildContext context,
+  required String title,
+  required List<Task> tasks,
+  required ValueChanged<DateTime> onSelectTaskDate,
+}) {
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) {
+      final l10n = ctx.l10n;
+      String query = '';
+      return StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final results = query.isEmpty
+              ? const <Task>[]
+              : tasks
+                  .where(
+                    (task) => task.title.toLowerCase().contains(query.toLowerCase()),
+                  )
+                  .toList();
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+            ),
+            title: Text(title),
+            content: SizedBox(
+              width: double.maxFinite,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    autofocus: true,
+                    decoration: InputDecoration(
+                      hintText: l10n.calendarNoTasks,
+                      prefixIcon: const Icon(Icons.search_outlined, size: 20),
+                    ),
+                    onChanged: (value) => setDialogState(() => query = value),
+                  ),
+                  if (results.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 280),
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: results.length,
+                        itemBuilder: (_, i) {
+                          final task = results[i];
+                          return InkWell(
+                            onTap: () {
+                              Navigator.of(ctx).maybePop();
+                              onSelectTaskDate(task.dueAt);
+                            },
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                                vertical: AppSpacing.sm + 2,
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 20,
+                                    height: 20,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.grey.shade400,
+                                        width: 2,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpacing.md),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          task.title,
+                                          style: AppTypography.cardTitle,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          task.courseName.isEmpty
+                                              ? formatTimeOnly(task.dueAt)
+                                              : '${task.courseName} · ${formatTimeOnly(task.dueAt)}',
+                                          style: AppTypography.meta,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).maybePop(),
+                child: Text(l10n.commonClose),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+}
