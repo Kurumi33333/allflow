@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -78,12 +79,13 @@ class TodayPageContent extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.blockGap),
         if (totalUpcoming == 0)
-          _EmptyStateHint(
-            text: '今天没有待办',
-          )
+          const _EmptyStateHint(text: '好好休息')
         else ...[
-          ...overdue.map(
-            (task) => TodayTaskCard(
+          _AnimatedTaskList(
+            key: const ValueKey('today-overdue-list'),
+            tasks: overdue,
+            itemBuilder: (task) => TodayTaskCard(
+              key: ValueKey(task.id),
               task: task,
               isOverdue: true,
               onTap: () => onTaskOpen(task),
@@ -94,8 +96,11 @@ class TodayPageContent extends StatelessWidget {
               isEntering: enteringIds.contains(task.id),
             ),
           ),
-          ...upcoming.map(
-            (task) => TodayTaskCard(
+          _AnimatedTaskList(
+            key: const ValueKey('today-upcoming-list'),
+            tasks: upcoming,
+            itemBuilder: (task) => TodayTaskCard(
+              key: ValueKey(task.id),
               task: task,
               isOverdue: false,
               onTap: () => onTaskOpen(task),
@@ -119,8 +124,11 @@ class TodayPageContent extends StatelessWidget {
           ),
           if (showCompleted) ...[
             const SizedBox(height: AppSpacing.blockGap),
-            ...completed.map(
-              (task) => TodayTaskCard(
+            _AnimatedTaskList(
+              key: const ValueKey('today-completed-list'),
+              tasks: completed,
+              itemBuilder: (task) => TodayTaskCard(
+                key: ValueKey(task.id),
                 task: task,
                 isOverdue: false,
                 onTap: () => onTaskOpen(task),
@@ -134,6 +142,33 @@ class TodayPageContent extends StatelessWidget {
           ],
         ],
       ],
+    );
+  }
+}
+
+class _AnimatedTaskList extends StatelessWidget {
+  const _AnimatedTaskList({
+    super.key,
+    required this.tasks,
+    required this.itemBuilder,
+  });
+
+  final List<Task> tasks;
+  final Widget Function(Task task) itemBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSize(
+      duration: AppMotion.normal,
+      curve: AppMotion.standard,
+      alignment: Alignment.topCenter,
+      clipBehavior: Clip.hardEdge,
+      child: Column(
+        key: ValueKey(tasks.map((task) => task.id).join('|')),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: tasks.map(itemBuilder).toList(),
+      ),
     );
   }
 }
