@@ -38,11 +38,13 @@ class _TodayPageState extends ConsumerState<TodayPage> {
 
   void _setComplete(Task task, bool isCompleted) {
     final currentTask = ref.read(todayTasksProvider).value?.firstWhere(
-          (item) => item.id == task.id,
-          orElse: () => task,
-        ) ??
+              (item) => item.id == task.id,
+              orElse: () => task,
+            ) ??
         task;
-    ref.read(taskActionsProvider.notifier).setComplete(currentTask, isCompleted);
+    ref
+        .read(taskActionsProvider.notifier)
+        .setComplete(currentTask, isCompleted);
   }
 
   void _handleCompleteTap(Task task) {
@@ -97,12 +99,14 @@ class _TodayPageState extends ConsumerState<TodayPage> {
               TodayPageContent(
                 dateStr: dateStr,
                 pendingCount: buckets.pendingCount,
-                sharedPendingCount: ref.watch(sharedTasksProvider).value?.length ?? 0,
+                sharedPendingCount:
+                    ref.watch(sharedTasksProvider).value?.length ?? 0,
                 overdue: buckets.overdue,
                 upcoming: buckets.upcoming,
                 completed: buckets.completed,
                 showCompleted: _showCompleted,
-                onCompletedToggle: () => setState(() => _showCompleted = !_showCompleted),
+                onCompletedToggle: () =>
+                    setState(() => _showCompleted = !_showCompleted),
                 onOpenSpaces: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const SpacesPage()),
                 ),
@@ -119,8 +123,9 @@ class _TodayPageState extends ConsumerState<TodayPage> {
             right: 20,
             bottom: AppSpacing.floatingActionBottom,
             child: AppPillActionButton(
-              label: '+ 捕获任务',
+              label: '捕获任务',
               icon: const Icon(Icons.add),
+              variant: AppPillActionButtonVariant.secondary,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const CapturePage()),
               ),

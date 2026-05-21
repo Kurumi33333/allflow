@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 
@@ -28,45 +27,43 @@ class AppPillActionButton extends StatelessWidget {
     final isPrimary = variant == AppPillActionButtonVariant.primary;
     final backgroundColor = isPrimary ? AppColors.primary : Colors.white;
     final foregroundColor = isPrimary ? Colors.white : AppColors.primary;
-    final borderColor = isPrimary ? Colors.transparent : AppColors.border;
-    final shadow = isPrimary ? AppShadows.tinted(AppColors.primary, blur: 18, y: 6, alpha: 0.22) : AppShadows.cardSoft;
+    final elevation = isPrimary ? 8.0 : 3.0;
 
-    final button = Material(
-      color: Colors.transparent,
+    return Material(
+      color: backgroundColor,
+      elevation: elevation,
+      shadowColor: Colors.black.withValues(alpha: 0.12),
+      surfaceTintColor: Colors.transparent,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.none,
       child: InkWell(
         onTap: onPressed,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        child: Ink(
+        child: SizedBox(
           height: 56,
           width: width,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: borderColor),
-            boxShadow: shadow,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (icon != null) ...[
-                IconTheme(
-                  data: IconThemeData(color: foregroundColor, size: 18),
-                  child: icon!,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[
+                  IconTheme(
+                    data: IconThemeData(color: foregroundColor, size: 18),
+                    child: icon!,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
+                Text(
+                  label,
+                  style: AppTypography.button.copyWith(color: foregroundColor),
                 ),
-                const SizedBox(width: AppSpacing.sm),
               ],
-              Text(
-                label,
-                style: AppTypography.button.copyWith(color: foregroundColor),
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
-
-    return button;
   }
 }
