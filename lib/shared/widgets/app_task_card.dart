@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -20,6 +21,8 @@ class AppTaskCard extends StatelessWidget {
     this.trailing,
     this.subtitle,
     this.isCompleted = false,
+    this.doneButtonScale = 1,
+    this.starScale = 1,
   });
 
   final String title;
@@ -34,6 +37,8 @@ class AppTaskCard extends StatelessWidget {
   final Widget? trailing;
   final String? subtitle;
   final bool isCompleted;
+  final double doneButtonScale;
+  final double starScale;
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +51,13 @@ class AppTaskCard extends StatelessWidget {
         ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
         : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary);
     final starColor = isStarred
-        ? (isDark ? AppColors.darkWarning : AppColors.warning)
+        ? AppColors.warning
         : (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary);
+    final titleStyle = AppTypography.cardTitle.copyWith(
+      color: titleColor,
+      decoration: done ? TextDecoration.lineThrough : null,
+    );
+    final metaStyle = AppTypography.meta.copyWith(color: metaColor);
 
     final card = AppCard(
       margin: margin,
@@ -58,6 +68,7 @@ class AppTaskCard extends StatelessWidget {
         children: [
           _DoneButton(
             done: done,
+            scale: doneButtonScale,
             onTap: onToggleDone,
           ),
           const SizedBox(width: AppSpacing.md),
@@ -65,18 +76,29 @@ class AppTaskCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: AppTypography.cardTitle.copyWith(
-                    color: titleColor,
-                    decoration: done ? TextDecoration.lineThrough : null,
+                AnimatedDefaultTextStyle(
+                  duration: AppMotion.fast,
+                  curve: AppMotion.standard,
+                  style: titleStyle,
+                  child: AnimatedOpacity(
+                    duration: AppMotion.fast,
+                    curve: AppMotion.standard,
+                    opacity: done ? 0.74 : 1,
+                    child: Text(title),
                   ),
                 ),
                 if (timeLabel != null || subtitle != null) ...[
                   const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    timeLabel ?? subtitle!,
-                    style: AppTypography.meta.copyWith(color: metaColor),
+                  AnimatedDefaultTextStyle(
+                    duration: AppMotion.fast,
+                    curve: AppMotion.standard,
+                    style: metaStyle,
+                    child: AnimatedOpacity(
+                      duration: AppMotion.fast,
+                      curve: AppMotion.standard,
+                      opacity: done ? 0.78 : 1,
+                      child: Text(timeLabel ?? subtitle!),
+                    ),
                   ),
                 ],
                 if (leading != null) ...[
@@ -87,15 +109,27 @@ class AppTaskCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          if (isStarred)
-            Icon(
-              Icons.star,
-              color: starColor,
-              size: 22,
+          if (onToggleStar != null)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onToggleStar,
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: AnimatedScale(
+                  duration: AppMotion.checkComplete,
+                  curve: AppMotion.enter,
+                  scale: starScale,
+                  child: Icon(
+                    isStarred ? Icons.star : Icons.star_border,
+                    color: starColor,
+                    size: 22,
+                  ),
+                ),
+              ),
             )
           else
             Icon(
-              Icons.star_border,
+              isStarred ? Icons.star : Icons.star_border,
               color: starColor,
               size: 22,
             ),
@@ -119,28 +153,39 @@ class AppTaskCard extends StatelessWidget {
 }
 
 class _DoneButton extends StatelessWidget {
-  const _DoneButton({required this.done, this.onTap});
+  const _DoneButton({required this.done, required this.scale, this.onTap});
 
   final bool done;
+  final double scale;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final color = done ? (isDark ? AppColors.darkSuccess : AppColors.success) : (isDark ? AppColors.darkBorder : AppColors.border);
+    final color = done
+        ? (isDark ? AppColors.darkSuccess : AppColors.success)
+        : (isDark ? AppColors.darkBorder : AppColors.border);
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Container(
-        width: 26,
-        height: 26,
-        decoration: BoxDecoration(
-          color: done ? color : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.xs),
-          border: Border.all(color: color, width: 2),
+      child: AnimatedScale(
+        duration: AppMotion.checkComplete,
+        curve: AppMotion.enter,
+        scale: scale,
+        child: AnimatedContainer(
+          duration: AppMotion.checkComplete,
+          curve: AppMotion.enter,
+          width: 26,
+          height: 26,
+          decoration: BoxDecoration(
+            color: done ? color : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.xs),
+            border: Border.all(color: color, width: 2),
+          ),
+          child: done
+              ? const Icon(Icons.check, size: 16, color: Colors.white)
+              : null,
         ),
-        child: done
-            ? const Icon(Icons.check, size: 16, color: Colors.white)
-            : null,
       ),
     );
   }
