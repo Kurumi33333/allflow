@@ -2,7 +2,7 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/features/calendar/presentation/widgets/calendar_date_chip.dart';
+import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_reschedule_info.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_search_dialog.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_task_item.dart';
@@ -26,28 +26,22 @@ class CalendarPage extends ConsumerStatefulWidget {
 
 class _CalendarPageState extends ConsumerState<CalendarPage> {
   late DateTime _selectedDate;
-
-  DateTime get _pickerFirstDate =>
-      _normalizeDate(DateTime.now().subtract(const Duration(days: 365)));
-
-  DateTime get _pickerLastDate =>
-      _normalizeDate(DateTime.now().add(const Duration(days: 365)));
+  late DateTime _visibleMonth;
 
   @override
   void initState() {
     super.initState();
-    _selectedDate = _normalizeDate(DateTime.now());
+    final today = _normalizeDate(DateTime.now());
+    _selectedDate = today;
+    _visibleMonth = DateTime(today.year, today.month);
   }
 
   DateTime _normalizeDate(DateTime date) {
     return DateTime(date.year, date.month, date.day);
   }
 
-  DateTime _clampPickerDate(DateTime date) {
-    final normalized = _normalizeDate(date);
-    if (normalized.isBefore(_pickerFirstDate)) return _pickerFirstDate;
-    if (normalized.isAfter(_pickerLastDate)) return _pickerLastDate;
-    return normalized;
+  DateTime _monthStart(DateTime date) {
+    return DateTime(date.year, date.month);
   }
 
   List<Task> _filterTasks(List<Task> tasks) {
@@ -58,14 +52,37 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     }).toList();
   }
 
-  List<DateTime> get _weekDays {
-    final now = DateTime.now();
-    final monday = now.subtract(Duration(days: now.weekday - 1));
-    return List.generate(7, (i) => monday.add(Duration(days: i)));
+  Map<DateTime, int> _buildTaskCounts(List<Task> tasks) {
+    final counts = <DateTime, int>{};
+    for (final task in tasks) {
+      final day = _normalizeDate(task.dueAt);
+      counts.update(day, (value) => value + 1, ifAbsent: () => 1);
+    }
+    return counts;
   }
 
   void _selectDate(DateTime date) {
-    setState(() => _selectedDate = _normalizeDate(date));
+    setState(() {
+      _selectedDate = _normalizeDate(date);
+      _visibleMonth = _monthStart(date);
+    });
+  }
+
+  void _changeMonth(DateTime month) {
+    final nextMonth = _monthStart(month);
+    setState(() {
+      _visibleMonth = nextMonth;
+      final lastDay = DateTime(nextMonth.year, nextMonth.month + 1, 0).day;
+      final nextDay = _selectedDate.month == nextMonth.month &&
+              _selectedDate.year == nextMonth.year
+          ? _selectedDate.day
+          : 1;
+      _selectedDate = DateTime(
+        nextMonth.year,
+        nextMonth.month,
+        nextDay > lastDay ? lastDay : nextDay,
+      );
+    });
   }
 
   String _localeTag(BuildContext context) {
@@ -73,18 +90,14 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   }
 
   String _monthYearTitle(BuildContext context) {
-    return DateFormat.yMMMM(_localeTag(context)).format(_selectedDate);
+    return DateFormat.yMMMM(_localeTag(context)).format(_visibleMonth);
   }
 
   String _dayHeader(BuildContext context) {
-    return DateFormat.MMMMd(_localeTag(context)).add_EEEE().format(_selectedDate);
+    return DateFormat.MMMMd(_localeTag(context))
+        .add_EEEE()
+        .format(_selectedDate);
   }
-
-  String _weekdayLabel(BuildContext context, DateTime date) {
-    return DateFormat.E(_localeTag(context)).format(date);
-  }
-
-  String _dayNumberLabel(DateTime date) => '${date.day}';
 
   bool _isSameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
@@ -93,12 +106,14 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   Future<void> _pickDate(BuildContext context) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: _clampPickerDate(_selectedDate),
-      firstDate: _pickerFirstDate,
-      lastDate: _pickerLastDate,
+      initialDate: _selectedDate,
+      firstDate: DateTime.now().subtract(const Duration(days: 3650)),
+      lastDate: DateTime.now().add(const Duration(days: 3650)),
       initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
-    if (!mounted || picked == null) return;
+    if (!mounted || picked == null) {
+      return;
+    }
     _selectDate(picked);
   }
 
@@ -127,18 +142,29 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                 trailing: IconButton(
                   icon: Icon(
                     Icons.search_outlined,
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
                   ),
                   onPressed: () => _showSearch(context),
                 ),
               ),
               const SizedBox(height: AppSpacing.sectionGap),
-              _buildWeekRow(context),
-              const SizedBox(height: AppSpacing.sectionGap),
               ...tasksAsync.when(
                 data: (tasks) {
                   final filteredTasks = _filterTasks(tasks);
+                  final taskCounts = _buildTaskCounts(tasks);
                   return [
+                    CalendarMonthGrid(
+                      visibleMonth: _visibleMonth,
+                      selectedDate: _selectedDate,
+                      today: _normalizeDate(DateTime.now()),
+                      localeTag: _localeTag(context),
+                      taskCounts: taskCounts,
+                      onSelectDate: _selectDate,
+                      onMonthChanged: _changeMonth,
+                    ),
+                    const SizedBox(height: AppSpacing.sectionGap),
                     AppSectionHeader(
                       title: _dayHeader(context),
                       trailing: Text(
@@ -155,11 +181,10 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                       AppEmptyState(
                         icon: Icons.event_busy_outlined,
                         message: l10n.calendarNoTasks,
-                        actionLabel: l10n.calendarPickAnotherDay,
-                        onAction: () => _pickDate(context),
                       )
                     else
-                      ...filteredTasks.map((task) => CalendarTaskItem(task: task)),
+                      ...filteredTasks
+                          .map((task) => CalendarTaskItem(task: task)),
                     const SizedBox(height: AppSpacing.xl),
                     const CalendarRescheduleInfo(),
                   ];
@@ -183,10 +208,17 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
             right: 20,
             bottom: AppSpacing.floatingActionBottom,
             child: AppPillActionButton(
-              label: l10n.calendarMonthView,
-              icon: const Icon(Icons.calendar_view_month_outlined),
+              label: '今天',
+              icon: const Icon(Icons.today_outlined),
               variant: AppPillActionButtonVariant.secondary,
-              onPressed: () => _pickDate(context),
+              onPressed: () {
+                final today = _normalizeDate(DateTime.now());
+                if (_isSameDay(_selectedDate, today)) {
+                  _pickDate(context);
+                  return;
+                }
+                _selectDate(today);
+              },
             ),
           ),
         ],
@@ -194,36 +226,12 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     );
   }
 
-  Widget _buildWeekRow(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.pageHorizontal - AppSpacing.md,
-      ),
-      child: Row(
-        children: _weekDays.asMap().entries.map((entry) {
-          final date = entry.value;
-          final isSelected = _isSameDay(date, _selectedDate);
-          return CalendarDateChip(
-            day: _weekdayLabel(context, date),
-            date: _dayNumberLabel(date),
-            isSelected: isSelected,
-            isDark: isDark,
-            onTap: () => _selectDate(date),
-          );
-        }).toList(),
-      ),
-    );
-  }
-
-
   void _showSearch(BuildContext context) {
     showCalendarSearchDialog(
       context: context,
       title: _monthYearTitle(context),
       tasks: ref.read(todayTasksProvider).value ?? const [],
-      onSelectTaskDate: (date) => _selectDate(_clampPickerDate(date)),
+      onSelectTaskDate: _selectDate,
     );
   }
 }
