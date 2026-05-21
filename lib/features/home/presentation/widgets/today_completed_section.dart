@@ -13,7 +13,6 @@ class TodayCompletedSection extends StatelessWidget {
     required this.showCompleted,
     required this.onToggle,
     required this.onCompleteTap,
-    required this.onImportantTap,
     required this.onCardTap,
   });
 
@@ -21,7 +20,6 @@ class TodayCompletedSection extends StatelessWidget {
   final bool showCompleted;
   final VoidCallback onToggle;
   final void Function(Task task) onCompleteTap;
-  final void Function(Task task) onImportantTap;
   final void Function(Task task) onCardTap;
 
   @override
@@ -40,7 +38,9 @@ class TodayCompletedSection extends StatelessWidget {
                 showCompleted
                     ? Icons.keyboard_arrow_up
                     : Icons.keyboard_arrow_down,
-                color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                color: isDark
+                    ? AppColors.darkTextTertiary
+                    : AppColors.textTertiary,
                 size: 20,
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -64,7 +64,6 @@ class TodayCompletedSection extends StatelessWidget {
               isOverdue: false,
               onTap: () => onCardTap(task),
               onCompleteTap: () => onCompleteTap(task),
-              onImportantTap: () => onImportantTap(task),
             ),
           ),
         ],

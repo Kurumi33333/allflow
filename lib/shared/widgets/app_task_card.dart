@@ -12,33 +12,29 @@ class AppTaskCard extends StatelessWidget {
     required this.title,
     this.timeLabel,
     this.isDone = false,
-    this.isStarred = false,
     this.onTap,
     this.onToggleDone,
-    this.onToggleStar,
     this.margin,
     this.leading,
     this.trailing,
     this.subtitle,
     this.isCompleted = false,
     this.doneButtonScale = 1,
-    this.starScale = 1,
+    this.isImportant = false,
   });
 
   final String title;
   final String? timeLabel;
   final bool isDone;
-  final bool isStarred;
   final VoidCallback? onTap;
   final VoidCallback? onToggleDone;
-  final VoidCallback? onToggleStar;
   final EdgeInsetsGeometry? margin;
   final Widget? leading;
   final Widget? trailing;
   final String? subtitle;
   final bool isCompleted;
   final double doneButtonScale;
-  final double starScale;
+  final bool isImportant;
 
   @override
   Widget build(BuildContext context) {
@@ -50,9 +46,6 @@ class AppTaskCard extends StatelessWidget {
     final metaColor = done
         ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
         : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary);
-    final starColor = isStarred
-        ? AppColors.warning
-        : (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary);
     final titleStyle = AppTypography.cardTitle.copyWith(
       color: titleColor,
       decoration: done ? TextDecoration.lineThrough : null,
@@ -66,12 +59,14 @@ class AppTaskCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _DoneButton(
-            done: done,
-            scale: doneButtonScale,
-            onTap: onToggleDone,
-          ),
-          const SizedBox(width: AppSpacing.md),
+          if (onToggleDone != null) ...[
+            _DoneButton(
+              done: done,
+              scale: doneButtonScale,
+              onTap: onToggleDone,
+            ),
+            const SizedBox(width: AppSpacing.md),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,6 +96,10 @@ class AppTaskCard extends StatelessWidget {
                     ),
                   ),
                 ],
+                if (isImportant) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  _ImportantChip(done: done),
+                ],
                 if (leading != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   leading!,
@@ -108,31 +107,6 @@ class AppTaskCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          if (onToggleStar != null)
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onToggleStar,
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: AnimatedScale(
-                  duration: AppMotion.checkComplete,
-                  curve: AppMotion.enter,
-                  scale: starScale,
-                  child: Icon(
-                    isStarred ? Icons.star : Icons.star_border,
-                    color: starColor,
-                    size: 22,
-                  ),
-                ),
-              ),
-            )
-          else
-            Icon(
-              isStarred ? Icons.star : Icons.star_border,
-              color: starColor,
-              size: 22,
-            ),
           if (trailing != null) ...[
             const SizedBox(width: AppSpacing.sm),
             trailing!,
@@ -186,6 +160,38 @@ class _DoneButton extends StatelessWidget {
               ? const Icon(Icons.check, size: 16, color: Colors.white)
               : null,
         ),
+      ),
+    );
+  }
+}
+
+class _ImportantChip extends StatelessWidget {
+  const _ImportantChip({required this.done});
+
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final backgroundColor = isDark
+        ? AppColors.darkWarning.withValues(alpha: done ? 0.12 : 0.18)
+        : AppColors.warning.withValues(alpha: done ? 0.1 : 0.16);
+    final textColor = done
+        ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
+        : (isDark ? AppColors.darkWarning : AppColors.warning);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Text(
+        '重要',
+        style: AppTypography.captionBold.copyWith(color: textColor),
       ),
     );
   }

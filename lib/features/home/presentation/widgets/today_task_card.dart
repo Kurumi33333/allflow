@@ -14,7 +14,6 @@ class TodayTaskCard extends StatefulWidget {
     required this.isOverdue,
     required this.onTap,
     required this.onCompleteTap,
-    required this.onImportantTap,
     this.entranceDelay = Duration.zero,
   });
 
@@ -22,7 +21,6 @@ class TodayTaskCard extends StatefulWidget {
   final bool isOverdue;
   final VoidCallback onTap;
   final VoidCallback onCompleteTap;
-  final VoidCallback onImportantTap;
   final Duration entranceDelay;
 
   @override
@@ -32,11 +30,9 @@ class TodayTaskCard extends StatefulWidget {
 class _TodayTaskCardState extends State<TodayTaskCard> {
   Timer? _entranceTimer;
   Timer? _donePulseTimer;
-  Timer? _starPulseTimer;
   bool _entered = false;
   bool? _reduceMotion;
   double _doneScale = 1;
-  double _starScale = 1;
 
   @override
   void didChangeDependencies() {
@@ -72,11 +68,9 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
   void didUpdateWidget(covariant TodayTaskCard oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (!AppMotion.reduced(context) && oldWidget.task.isCompleted != widget.task.isCompleted) {
+    if (!AppMotion.reduced(context) &&
+        oldWidget.task.isCompleted != widget.task.isCompleted) {
       _pulseDone();
-    }
-    if (!AppMotion.reduced(context) && oldWidget.task.isImportant != widget.task.isImportant) {
-      _pulseStar();
     }
   }
 
@@ -84,7 +78,6 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
   void dispose() {
     _entranceTimer?.cancel();
     _donePulseTimer?.cancel();
-    _starPulseTimer?.cancel();
     super.dispose();
   }
 
@@ -94,16 +87,6 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
     _donePulseTimer = Timer(AppMotion.checkComplete, () {
       if (mounted) {
         setState(() => _doneScale = 1);
-      }
-    });
-  }
-
-  void _pulseStar() {
-    _starPulseTimer?.cancel();
-    setState(() => _starScale = 1.12);
-    _starPulseTimer = Timer(AppMotion.checkComplete, () {
-      if (mounted) {
-        setState(() => _starScale = 1);
       }
     });
   }
@@ -119,12 +102,10 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
       title: widget.task.title,
       timeLabel: timeLabel,
       isDone: widget.task.isCompleted,
-      isStarred: widget.task.isImportant,
+      isImportant: widget.task.isImportant,
       onTap: widget.onTap,
       onToggleDone: widget.onCompleteTap,
-      onToggleStar: widget.onImportantTap,
       doneButtonScale: _doneScale,
-      starScale: _starScale,
     );
 
     if (reduced) {
