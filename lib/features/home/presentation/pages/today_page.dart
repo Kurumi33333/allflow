@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
@@ -24,17 +23,8 @@ class TodayPage extends ConsumerStatefulWidget {
 
 class _TodayPageState extends ConsumerState<TodayPage> {
   bool _showCompleted = true;
-  final Set<String> _completingIds = {};
-  final Set<String> _exitingIds = {};
-  final Set<String> _enteringIds = {};
-  final Map<String, int> _toggleSeqByTaskId = {};
-  final Map<String, bool> _pendingCompleteStateByTaskId = {};
 
   List<Task> get _tasks => ref.watch(todayTasksProvider).value ?? const [];
-
-  bool _displayedCompleted(Task task) {
-    return _pendingCompleteStateByTaskId[task.id] ?? task.isCompleted;
-  }
 
   void _setComplete(Task task, bool isCompleted) {
     final currentTask = ref.read(todayTasksProvider).value?.firstWhere(
@@ -42,40 +32,11 @@ class _TodayPageState extends ConsumerState<TodayPage> {
               orElse: () => task,
             ) ??
         task;
-    ref
-        .read(taskActionsProvider.notifier)
-        .setComplete(currentTask, isCompleted);
+    ref.read(taskActionsProvider.notifier).setComplete(currentTask, isCompleted);
   }
 
   void _handleCompleteTap(Task task) {
-    final nextSeq = (_toggleSeqByTaskId[task.id] ?? 0) + 1;
-    final desiredCompleted = !_displayedCompleted(task);
-    _toggleSeqByTaskId[task.id] = nextSeq;
-    _pendingCompleteStateByTaskId[task.id] = desiredCompleted;
-    setState(() {
-      if (desiredCompleted) {
-        _completingIds.add(task.id);
-      } else {
-        _completingIds.remove(task.id);
-      }
-      _exitingIds.add(task.id);
-      _enteringIds.remove(task.id);
-    });
-    Future.delayed(AppMotion.checkComplete, () async {
-      if (!mounted || _toggleSeqByTaskId[task.id] != nextSeq) return;
-      _setComplete(task, desiredCompleted);
-      if (!mounted || _toggleSeqByTaskId[task.id] != nextSeq) return;
-      setState(() {
-        _completingIds.remove(task.id);
-        _exitingIds.remove(task.id);
-        _enteringIds.add(task.id);
-        _pendingCompleteStateByTaskId.remove(task.id);
-      });
-      Future.delayed(AppMotion.taskEnter, () {
-        if (!mounted || _toggleSeqByTaskId[task.id] != nextSeq) return;
-        setState(() => _enteringIds.remove(task.id));
-      });
-    });
+    _setComplete(task, !task.isCompleted);
   }
 
   void _toggleImportant(Task task) {
@@ -113,9 +74,6 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                 onTaskOpen: _openTask,
                 onTaskComplete: _handleCompleteTap,
                 onTaskImportant: _toggleImportant,
-                completingIds: _completingIds,
-                exitingIds: _exitingIds,
-                enteringIds: _enteringIds,
               ),
             ],
           ),

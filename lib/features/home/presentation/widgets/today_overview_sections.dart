@@ -15,9 +15,6 @@ class TodayOverviewSections extends StatelessWidget {
     required this.onCardTap,
     required this.onCompleteTap,
     required this.onImportantTap,
-    required this.completingIds,
-    required this.exitingIds,
-    required this.enteringIds,
   });
 
   final List<Task> overdue;
@@ -25,9 +22,6 @@ class TodayOverviewSections extends StatelessWidget {
   final void Function(Task task) onCardTap;
   final void Function(Task task) onCompleteTap;
   final void Function(Task task) onImportantTap;
-  final Set<String> completingIds;
-  final Set<String> exitingIds;
-  final Set<String> enteringIds;
 
   @override
   Widget build(BuildContext context) {
@@ -49,9 +43,6 @@ class TodayOverviewSections extends StatelessWidget {
               onTap: () => onCardTap(task),
               onCompleteTap: () => onCompleteTap(task),
               onImportantTap: () => onImportantTap(task),
-              isCompleting: completingIds.contains(task.id),
-              isExiting: exitingIds.contains(task.id),
-              isEntering: enteringIds.contains(task.id),
             ),
           ),
           const SizedBox(height: AppSpacing.sectionGap),
@@ -71,9 +62,6 @@ class TodayOverviewSections extends StatelessWidget {
               onTap: () => onCardTap(task),
               onCompleteTap: () => onCompleteTap(task),
               onImportantTap: () => onImportantTap(task),
-              isCompleting: completingIds.contains(task.id),
-              isExiting: exitingIds.contains(task.id),
-              isEntering: enteringIds.contains(task.id),
             ),
           ),
       ],
