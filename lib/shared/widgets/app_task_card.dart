@@ -56,6 +56,7 @@ class AppTaskCard extends StatelessWidget {
       margin: margin,
       padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
       borderRadius: AppRadius.xxl,
+      onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -115,14 +116,7 @@ class AppTaskCard extends StatelessWidget {
       ),
     );
 
-    if (onTap == null) {
-      return card;
-    }
-
-    return GestureDetector(
-      onTap: onTap,
-      child: card,
-    );
+    return card;
   }
 }
 

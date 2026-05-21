@@ -38,50 +38,51 @@ class AppCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardRadius = borderRadius ?? radius ?? AppRadius.card;
     final shadowOn = shadowEnabled ?? showShadow;
-    final resolvedShadow = shadow ??
-        (shadowOn && !isDark
-            ? [
-                BoxShadow(
-                  color: (shadowColor ?? const Color(0xFF1F1F26)).withValues(
-                    alpha: 0.06,
-                  ),
-                  blurRadius: 20,
-                  offset: const Offset(0, 6),
-                ),
-              ]
-            : const <BoxShadow>[]);
-
-    final decoration = BoxDecoration(
-      color: backgroundColor ?? (isDark ? AppColors.darkSurfaceRaised : AppColors.card),
+    final cardShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(cardRadius),
-      border: Border.all(
-        color: borderColor ?? (isDark ? AppColors.darkBorder : AppColors.border),
-      ),
-      boxShadow: resolvedShadow,
-    );
-
-    final content = Container(
-      decoration: decoration,
-      child: Padding(
-        padding: padding ?? const EdgeInsets.all(AppSpacing.cardPadding),
-        child: child,
+      side: BorderSide(
+        color:
+            borderColor ?? (isDark ? AppColors.darkBorder : AppColors.border),
       ),
     );
+    final elevation = shadowOn && !isDark ? 3.5 : 0.0;
+    final cardChild = Padding(
+      padding: padding ?? const EdgeInsets.all(AppSpacing.cardPadding),
+      child: child,
+    );
 
-    if (onTap == null) {
-      return Container(margin: margin, child: content);
+    final materialCard = Material(
+      color: backgroundColor ??
+          (isDark ? AppColors.darkSurfaceRaised : AppColors.card),
+      shape: cardShape,
+      elevation: elevation,
+      shadowColor:
+          shadowColor ?? const Color(0xFF1F1F26).withValues(alpha: 0.12),
+      surfaceTintColor: Colors.transparent,
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null
+          ? cardChild
+          : InkWell(
+              onTap: onTap,
+              customBorder: cardShape,
+              child: cardChild,
+            ),
+    );
+
+    if (shadow != null) {
+      return Container(
+        margin: margin,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(cardRadius),
+          boxShadow: shadow,
+        ),
+        child: materialCard,
+      );
     }
 
     return Container(
       margin: margin,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(cardRadius),
-          child: content,
-        ),
-      ),
+      child: materialCard,
     );
   }
 }
