@@ -36,6 +36,7 @@ class SettingsPageContent extends StatelessWidget {
     required this.onToggleProfile,
     required this.onThemeModeSelected,
     required this.onDailySummaryEnabledChanged,
+    required this.onReduceMotionChanged,
     required this.onSaveSourceTextChanged,
     required this.onPickSummaryTime,
     required this.onAddReminder,
@@ -69,6 +70,7 @@ class SettingsPageContent extends StatelessWidget {
   final VoidCallback onToggleProfile;
   final ValueChanged<ThemeMode> onThemeModeSelected;
   final ValueChanged<bool>? onDailySummaryEnabledChanged;
+  final ValueChanged<bool>? onReduceMotionChanged;
   final ValueChanged<bool> onSaveSourceTextChanged;
   final Future<void> Function() onPickSummaryTime;
   final Future<void> Function() onAddReminder;
@@ -143,6 +145,19 @@ class SettingsPageContent extends StatelessWidget {
                         expanded: remindersExpanded,
                         onToggle: onToggleReminders,
                         child: _buildRemindersSection(context),
+                      ),
+                      Divider(
+                        height: 1,
+                        indent: 56,
+                        color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+                      ),
+                      SettingsSwitchRow(
+                        isDark: isDark,
+                        icon: Icons.motion_photos_off_outlined,
+                        title: '减少动态效果',
+                        subtitle: '低端机、列表过长或用户偏好时降低动画',
+                        value: state.reduceMotion,
+                        onChanged: onReduceMotionChanged,
                       ),
                       Divider(
                         height: 1,

@@ -148,6 +148,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       onDailySummaryEnabledChanged: _isSaving
           ? null
           : (value) => _runSaving(() => ref.read(settingsProvider.notifier).setDailySummaryEnabled(value)),
+      onReduceMotionChanged: _isSaving
+          ? null
+          : (value) => _runSaving(() => ref.read(settingsProvider.notifier).setReduceMotion(value)),
       onSaveSourceTextChanged: (value) => _runSaving(() => ref.read(settingsProvider.notifier).setSaveSourceText(value)),
       onPickSummaryTime: _pickSummaryTime,
       onAddReminder: _addReminder,

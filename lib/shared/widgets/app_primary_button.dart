@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -40,7 +41,7 @@ class AppPrimaryButton extends StatelessWidget {
           textStyle: AppTypography.button,
         ),
         child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 160),
+          duration: AppMotion.fast,
           opacity: loading ? 0.78 : 1,
           child: Row(
             mainAxisSize: MainAxisSize.min,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
@@ -11,6 +12,7 @@ import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/home/presentation/widgets/today_page_content.dart';
 import 'package:allflow/features/home/presentation/widgets/today_task_buckets.dart';
+import 'package:allflow/shared/widgets/app_fade_visibility.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_pill_action_button.dart';
 
@@ -23,6 +25,7 @@ class TodayPage extends ConsumerStatefulWidget {
 
 class _TodayPageState extends ConsumerState<TodayPage> {
   bool _showCompleted = true;
+  bool _hasShownEntrance = false;
 
   List<Task> get _tasks => ref.watch(todayTasksProvider).value ?? const [];
 
@@ -44,38 +47,54 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() => _hasShownEntrance = true);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final dateStr = DateFormat('M月d日 EEEE', 'zh_CN').format(now);
     final buckets = partitionTodayTasks(_tasks, now);
+
+    final showEntrance = !_hasShownEntrance && !AppMotion.reduced(context, itemCount: _tasks.length);
 
     return AppPageScaffold(
       safeArea: false,
       padding: EdgeInsets.zero,
       body: Stack(
         children: [
-          ListView(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 140),
-            children: [
-              TodayPageContent(
-                dateStr: dateStr,
-                pendingCount: buckets.pendingCount,
-                sharedPendingCount:
-                    ref.watch(sharedTasksProvider).value?.length ?? 0,
-                overdue: buckets.overdue,
-                upcoming: buckets.upcoming,
-                completed: buckets.completed,
-                showCompleted: _showCompleted,
-                onCompletedToggle: () =>
-                    setState(() => _showCompleted = !_showCompleted),
-                onOpenSpaces: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const SpacesPage()),
+          AppFadeVisibility(
+            visible: !showEntrance,
+            duration: AppMotion.taskEnter,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 140),
+              children: [
+                TodayPageContent(
+                  dateStr: dateStr,
+                  pendingCount: buckets.pendingCount,
+                  sharedPendingCount:
+                      ref.watch(sharedTasksProvider).value?.length ?? 0,
+                  overdue: buckets.overdue,
+                  upcoming: buckets.upcoming,
+                  completed: buckets.completed,
+                  showCompleted: _showCompleted,
+                  onCompletedToggle: () =>
+                      setState(() => _showCompleted = !_showCompleted),
+                  onOpenSpaces: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SpacesPage()),
+                  ),
+                  onTaskOpen: _openTask,
+                  onTaskComplete: _handleCompleteTap,
+                  onTaskImportant: _toggleImportant,
                 ),
-                onTaskOpen: _openTask,
-                onTaskComplete: _handleCompleteTap,
-                onTaskImportant: _toggleImportant,
-              ),
-            ],
+              ],
+            ),
           ),
           Positioned(
             right: 20,
