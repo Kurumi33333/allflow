@@ -47,14 +47,12 @@ class TodayOverviewSections extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sectionGap),
         ],
-        AppSectionHeader(
-          title: l10n.todayUpcoming,
-          trailing: _countBadge(context, upcoming.length),
-        ),
-        const SizedBox(height: AppSpacing.blockGap),
-        if (upcoming.isEmpty)
-          const _EmptyUpcoming()
-        else
+        if (upcoming.isNotEmpty) ...[
+          AppSectionHeader(
+            title: l10n.todayUpcoming,
+            trailing: _countBadge(context, upcoming.length),
+          ),
+          const SizedBox(height: AppSpacing.blockGap),
           ...upcoming.map(
             (task) => TodayTaskCard(
               task: task,
@@ -64,6 +62,7 @@ class TodayOverviewSections extends StatelessWidget {
               onImportantTap: () => onImportantTap(task),
             ),
           ),
+        ],
       ],
     );
   }
@@ -83,26 +82,6 @@ class TodayOverviewSections extends StatelessWidget {
         '$count',
         style: AppTypography.captionBold.copyWith(
           color: isDark ? Colors.white : Colors.black,
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyUpcoming extends StatelessWidget {
-  const _EmptyUpcoming();
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-      child: Center(
-        child: Text(
-          '好好休息',
-          style: AppTypography.bodyMedium.copyWith(
-            color: isDark ? Colors.white70 : Colors.black54,
-          ),
         ),
       ),
     );

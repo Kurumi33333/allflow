@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
 
@@ -114,6 +115,7 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
         : formatTaskSubtitle(widget.task.dueAt);
     final reduced = AppMotion.reduced(context);
     final child = AppTaskCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       title: widget.task.title,
       timeLabel: timeLabel,
       isDone: widget.task.isCompleted,
