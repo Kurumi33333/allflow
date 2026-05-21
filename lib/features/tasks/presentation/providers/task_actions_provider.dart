@@ -15,7 +15,7 @@ class TaskActionsNotifier extends Notifier<void> {
     await NotificationScheduler.instance.rebuildForTask(task);
   }
 
-  Future<void> toggleComplete(Task task) async {
+  Future<void> setComplete(Task task, bool isCompleted) async {
     final updatedTask = Task(
       id: task.id,
       userId: task.userId,
@@ -24,9 +24,9 @@ class TaskActionsNotifier extends Notifier<void> {
       courseId: task.courseId,
       courseName: task.courseName,
       isImportant: task.isImportant,
-      isCompleted: !task.isCompleted,
-      status: task.isCompleted ? TaskStatus.pending : TaskStatus.completed,
-      completedAt: task.isCompleted ? null : DateTime.now(),
+      isCompleted: isCompleted,
+      status: isCompleted ? TaskStatus.completed : TaskStatus.pending,
+      completedAt: isCompleted ? DateTime.now() : null,
       note: task.note,
       sourceId: task.sourceId,
       sourceText: task.sourceText,
@@ -37,6 +37,10 @@ class TaskActionsNotifier extends Notifier<void> {
     );
     await ref.read(todayTasksProvider.notifier).updateTask(updatedTask);
     await NotificationScheduler.instance.rebuildForTask(updatedTask);
+  }
+
+  Future<void> toggleComplete(Task task) async {
+    await setComplete(task, !task.isCompleted);
   }
 
   Future<void> deleteTask(String id) async {
