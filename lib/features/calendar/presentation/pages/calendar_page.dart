@@ -26,6 +26,7 @@ class CalendarPage extends ConsumerStatefulWidget {
 class _CalendarPageState extends ConsumerState<CalendarPage> {
   late DateTime _selectedDate;
   late DateTime _visibleMonth;
+  var _isCalendarExpanded = false;
 
   @override
   void initState() {
@@ -139,8 +140,12 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                   today: _normalizeDate(DateTime.now()),
                   localeTag: _localeTag(context),
                   taskCounts: taskCounts,
+                  isExpanded: _isCalendarExpanded,
                   onSelectDate: _selectDate,
                   onMonthChanged: _changeMonth,
+                  onToggleExpanded: () => setState(
+                    () => _isCalendarExpanded = !_isCalendarExpanded,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sectionGap),
                 AppSectionHeader(
