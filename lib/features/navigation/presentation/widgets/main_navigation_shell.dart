@@ -28,16 +28,9 @@ class MainNavigationShell extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         extendBody: true,
-        body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 200),
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: animation,
-            child: child,
-          ),
-          child: KeyedSubtree(
-            key: ValueKey<int>(selectedIndex),
-            child: pages[selectedIndex],
-          ),
+        body: IndexedStack(
+          index: selectedIndex,
+          children: pages,
         ),
         bottomNavigationBar: AppPillBottomNav(
           currentIndex: _navIndexFromPage(selectedIndex),

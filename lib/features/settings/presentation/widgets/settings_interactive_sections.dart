@@ -1,3 +1,4 @@
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -70,7 +71,7 @@ class SettingsExpandableTile extends StatelessWidget {
                 ),
                 AnimatedRotation(
                   turns: expanded ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 200),
+                  duration: AppMotion.fast,
                   child: Icon(Icons.keyboard_arrow_down,
                       color: isDark
                           ? AppColors.darkTextSecondary
@@ -90,7 +91,7 @@ class SettingsExpandableTile extends StatelessWidget {
           ),
           crossFadeState:
               expanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-          duration: const Duration(milliseconds: 200),
+          duration: AppMotion.fast,
         ),
       ],
     );
