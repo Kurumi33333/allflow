@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
 
-class TodayTaskCard extends StatelessWidget {
+class TodayTaskCard extends StatefulWidget {
   const TodayTaskCard({
     super.key,
     required this.task,
@@ -12,7 +14,7 @@ class TodayTaskCard extends StatelessWidget {
     required this.onTap,
     required this.onCompleteTap,
     required this.onImportantTap,
-    this.animateEntrance = false,
+    this.entranceDelay = Duration.zero,
   });
 
   final Task task;
@@ -20,48 +22,123 @@ class TodayTaskCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onCompleteTap;
   final VoidCallback onImportantTap;
-  final bool animateEntrance;
+  final Duration entranceDelay;
+
+  @override
+  State<TodayTaskCard> createState() => _TodayTaskCardState();
+}
+
+class _TodayTaskCardState extends State<TodayTaskCard> {
+  Timer? _entranceTimer;
+  Timer? _donePulseTimer;
+  Timer? _starPulseTimer;
+  bool _entered = false;
+  bool? _reduceMotion;
+  double _doneScale = 1;
+  double _starScale = 1;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final nextReduceMotion = AppMotion.reduced(context);
+    if (_reduceMotion == nextReduceMotion) {
+      return;
+    }
+    _reduceMotion = nextReduceMotion;
+    if (_reduceMotion == true) {
+      _entranceTimer?.cancel();
+      _entered = true;
+      return;
+    }
+    if (_entered) {
+      return;
+    }
+    _entranceTimer?.cancel();
+    _entranceTimer = Timer(widget.entranceDelay, () {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _entered = true);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void didUpdateWidget(covariant TodayTaskCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (!AppMotion.reduced(context) && oldWidget.task.isCompleted != widget.task.isCompleted) {
+      _pulseDone();
+    }
+    if (!AppMotion.reduced(context) && oldWidget.task.isImportant != widget.task.isImportant) {
+      _pulseStar();
+    }
+  }
+
+  @override
+  void dispose() {
+    _entranceTimer?.cancel();
+    _donePulseTimer?.cancel();
+    _starPulseTimer?.cancel();
+    super.dispose();
+  }
+
+  void _pulseDone() {
+    _donePulseTimer?.cancel();
+    setState(() => _doneScale = 1.12);
+    _donePulseTimer = Timer(AppMotion.checkComplete, () {
+      if (mounted) {
+        setState(() => _doneScale = 1);
+      }
+    });
+  }
+
+  void _pulseStar() {
+    _starPulseTimer?.cancel();
+    setState(() => _starScale = 1.12);
+    _starPulseTimer = Timer(AppMotion.checkComplete, () {
+      if (mounted) {
+        setState(() => _starScale = 1);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final timeLabel = isOverdue
-        ? '逾期 · ${formatTaskSubtitle(task.dueAt)}'
-        : formatTaskSubtitle(task.dueAt);
-    final reduceMotion = AppMotion.reduced(context);
+    final timeLabel = widget.isOverdue
+        ? '逾期 · ${formatTaskSubtitle(widget.task.dueAt)}'
+        : formatTaskSubtitle(widget.task.dueAt);
+    final reduced = AppMotion.reduced(context);
     final child = AppTaskCard(
-      title: task.title,
+      title: widget.task.title,
       timeLabel: timeLabel,
-      isDone: task.isCompleted,
-      isStarred: task.isImportant,
-      onTap: onTap,
-      onToggleDone: onCompleteTap,
-      onToggleStar: onImportantTap,
+      isDone: widget.task.isCompleted,
+      isStarred: widget.task.isImportant,
+      onTap: widget.onTap,
+      onToggleDone: widget.onCompleteTap,
+      onToggleStar: widget.onImportantTap,
+      doneButtonScale: _doneScale,
+      starScale: _starScale,
     );
 
-    final completedKey = ValueKey('${task.id}-${task.isCompleted}');
-    final content = KeyedSubtree(
-      key: completedKey,
-      child: child,
-    );
-
-    if (!animateEntrance || reduceMotion) {
-      return content;
+    if (reduced) {
+      return child;
     }
 
-    return TweenAnimationBuilder<double>(
-      duration: AppMotion.fast,
-      tween: Tween(begin: 0, end: 1),
+    return AnimatedOpacity(
+      duration: AppMotion.taskEnter,
       curve: AppMotion.enter,
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Transform.translate(
-            offset: Offset(0, (1 - value) * 8),
-            child: child,
-          ),
-        );
-      },
-      child: content,
+      opacity: _entered ? 1 : 0,
+      child: AnimatedSlide(
+        duration: AppMotion.taskEnter,
+        curve: AppMotion.enter,
+        offset: _entered ? Offset.zero : const Offset(0, 0.06),
+        child: child,
+      ),
     );
   }
 }
