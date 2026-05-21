@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
@@ -52,10 +50,9 @@ class AppTaskCard extends StatelessWidget {
         : (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary);
 
     final card = AppCard(
-      margin: margin ?? const EdgeInsets.only(bottom: AppSpacing.cardGap),
+      margin: margin,
       padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
       borderRadius: AppRadius.xxl,
-      shadow: AppShadows.cardSoft,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -90,22 +87,18 @@ class AppTaskCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          GestureDetector(
-            onTap: onToggleStar,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0.96, end: isStarred ? 1.08 : 1.0),
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOutCubic,
-              builder: (context, value, child) {
-                return Transform.scale(scale: value, child: child);
-              },
-              child: Icon(
-                isStarred ? Icons.star : Icons.star_border,
-                color: starColor,
-                size: 22,
-              ),
+          if (isStarred)
+            Icon(
+              Icons.star,
+              color: starColor,
+              size: 22,
+            )
+          else
+            Icon(
+              Icons.star_border,
+              color: starColor,
+              size: 22,
             ),
-          ),
           if (trailing != null) ...[
             const SizedBox(width: AppSpacing.sm),
             trailing!,
@@ -120,13 +113,7 @@ class AppTaskCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 1.0, end: 1.0),
-        duration: AppMotion.fast,
-        curve: AppMotion.enter,
-        builder: (context, value, child) => Transform.scale(scale: value, child: child),
-        child: card,
-      ),
+      child: card,
     );
   }
 }
@@ -143,26 +130,17 @@ class _DoneButton extends StatelessWidget {
     final color = done ? (isDark ? AppColors.darkSuccess : AppColors.success) : (isDark ? AppColors.darkBorder : AppColors.border);
     return GestureDetector(
       onTap: onTap,
-      child: AnimatedScale(
-        duration: const Duration(milliseconds: 180),
-        scale: done ? 1.04 : 1.0,
-        curve: Curves.easeOutCubic,
-        child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 180),
-          opacity: done ? 0.92 : 1,
-          child: Container(
-            width: 26,
-            height: 26,
-            decoration: BoxDecoration(
-              color: done ? color : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppRadius.xs),
-              border: Border.all(color: color, width: 2),
-            ),
-            child: done
-                ? const Icon(Icons.check, size: 16, color: Colors.white)
-                : null,
-          ),
+      child: Container(
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          color: done ? color : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+          border: Border.all(color: color, width: 2),
         ),
+        child: done
+            ? const Icon(Icons.check, size: 16, color: Colors.white)
+            : null,
       ),
     );
   }

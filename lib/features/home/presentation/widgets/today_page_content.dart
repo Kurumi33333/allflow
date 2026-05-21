@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -24,9 +23,6 @@ class TodayPageContent extends StatelessWidget {
     required this.onTaskOpen,
     required this.onTaskComplete,
     required this.onTaskImportant,
-    required this.completingIds,
-    required this.exitingIds,
-    required this.enteringIds,
   });
 
   final String dateStr;
@@ -41,9 +37,6 @@ class TodayPageContent extends StatelessWidget {
   final void Function(Task task) onTaskOpen;
   final void Function(Task task) onTaskComplete;
   final void Function(Task task) onTaskImportant;
-  final Set<String> completingIds;
-  final Set<String> exitingIds;
-  final Set<String> enteringIds;
 
   @override
   Widget build(BuildContext context) {
@@ -81,34 +74,24 @@ class TodayPageContent extends StatelessWidget {
         if (totalUpcoming == 0)
           const _EmptyStateHint(text: '好好休息')
         else ...[
-          _AnimatedTaskList(
-            key: const ValueKey('today-overdue-list'),
-            tasks: overdue,
-            itemBuilder: (task) => TodayTaskCard(
-              key: ValueKey(task.id),
+          ...overdue.map(
+            (task) => TodayTaskCard(
+              key: ValueKey('upcoming-${task.id}'),
               task: task,
               isOverdue: true,
               onTap: () => onTaskOpen(task),
               onCompleteTap: () => onTaskComplete(task),
               onImportantTap: () => onTaskImportant(task),
-              isCompleting: completingIds.contains(task.id),
-              isExiting: exitingIds.contains(task.id),
-              isEntering: enteringIds.contains(task.id),
             ),
           ),
-          _AnimatedTaskList(
-            key: const ValueKey('today-upcoming-list'),
-            tasks: upcoming,
-            itemBuilder: (task) => TodayTaskCard(
-              key: ValueKey(task.id),
+          ...upcoming.map(
+            (task) => TodayTaskCard(
+              key: ValueKey('future-${task.id}'),
               task: task,
               isOverdue: false,
               onTap: () => onTaskOpen(task),
               onCompleteTap: () => onTaskComplete(task),
               onImportantTap: () => onTaskImportant(task),
-              isCompleting: completingIds.contains(task.id),
-              isExiting: exitingIds.contains(task.id),
-              isEntering: enteringIds.contains(task.id),
             ),
           ),
         ],
@@ -124,51 +107,19 @@ class TodayPageContent extends StatelessWidget {
           ),
           if (showCompleted) ...[
             const SizedBox(height: AppSpacing.blockGap),
-            _AnimatedTaskList(
-              key: const ValueKey('today-completed-list'),
-              tasks: completed,
-              itemBuilder: (task) => TodayTaskCard(
-                key: ValueKey(task.id),
+            ...completed.map(
+              (task) => TodayTaskCard(
+                key: ValueKey('completed-${task.id}'),
                 task: task,
                 isOverdue: false,
                 onTap: () => onTaskOpen(task),
                 onCompleteTap: () => onTaskComplete(task),
                 onImportantTap: () => onTaskImportant(task),
-                isCompleting: completingIds.contains(task.id),
-                isExiting: exitingIds.contains(task.id),
-                isEntering: enteringIds.contains(task.id),
               ),
             ),
           ],
         ],
       ],
-    );
-  }
-}
-
-class _AnimatedTaskList extends StatelessWidget {
-  const _AnimatedTaskList({
-    super.key,
-    required this.tasks,
-    required this.itemBuilder,
-  });
-
-  final List<Task> tasks;
-  final Widget Function(Task task) itemBuilder;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedSize(
-      duration: AppMotion.normal,
-      curve: AppMotion.standard,
-      alignment: Alignment.topCenter,
-      clipBehavior: Clip.hardEdge,
-      child: Column(
-        key: ValueKey(tasks.map((task) => task.id).join('|')),
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: tasks.map(itemBuilder).toList(),
-      ),
     );
   }
 }
