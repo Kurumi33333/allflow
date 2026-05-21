@@ -72,16 +72,27 @@ class AppTaskCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AnimatedDefaultTextStyle(
-                  duration: AppMotion.fast,
-                  curve: AppMotion.standard,
-                  style: titleStyle,
-                  child: AnimatedOpacity(
-                    duration: AppMotion.fast,
-                    curve: AppMotion.standard,
-                    opacity: done ? 0.74 : 1,
-                    child: Text(title),
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: AnimatedDefaultTextStyle(
+                        duration: AppMotion.fast,
+                        curve: AppMotion.standard,
+                        style: titleStyle,
+                        child: AnimatedOpacity(
+                          duration: AppMotion.fast,
+                          curve: AppMotion.standard,
+                          opacity: done ? 0.74 : 1,
+                          child: Text(title),
+                        ),
+                      ),
+                    ),
+                    if (isImportant) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      _ImportantChip(done: done),
+                    ],
+                  ],
                 ),
                 if (timeLabel != null || subtitle != null) ...[
                   const SizedBox(height: AppSpacing.xs),
@@ -96,10 +107,6 @@ class AppTaskCard extends StatelessWidget {
                       child: Text(timeLabel ?? subtitle!),
                     ),
                   ),
-                ],
-                if (isImportant) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  _ImportantChip(done: done),
                 ],
                 if (leading != null) ...[
                   const SizedBox(height: AppSpacing.sm),
@@ -167,12 +174,14 @@ class _ImportantChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final backgroundColor = isDark
-        ? AppColors.darkWarning.withValues(alpha: done ? 0.12 : 0.18)
-        : AppColors.warning.withValues(alpha: done ? 0.1 : 0.16);
+    final backgroundColor = done
+        ? (isDark ? AppColors.darkErrorSoft : AppColors.errorSoft)
+        : (isDark
+            ? AppColors.darkError.withValues(alpha: 0.18)
+            : AppColors.error.withValues(alpha: 0.12));
     final textColor = done
         ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
-        : (isDark ? AppColors.darkWarning : AppColors.warning);
+        : (isDark ? AppColors.darkError : AppColors.error);
 
     return Container(
       padding: const EdgeInsets.symmetric(

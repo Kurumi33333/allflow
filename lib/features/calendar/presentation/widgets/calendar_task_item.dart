@@ -20,19 +20,6 @@ class CalendarTaskItem extends StatelessWidget {
       subtitle: subtitle,
       isCompleted: task.isCompleted,
       isImportant: task.isImportant,
-      leading: Container(
-        width: 20,
-        height: 20,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: Theme.of(context).brightness == Brightness.dark
-                ? const Color(0xFF3C4A58)
-                : const Color(0xFFDCE3EA),
-            width: 2,
-          ),
-        ),
-      ),
     );
   }
 }
