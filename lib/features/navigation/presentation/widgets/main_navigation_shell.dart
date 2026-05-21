@@ -42,7 +42,6 @@ class MainNavigationShell extends StatelessWidget {
         bottomNavigationBar: AppPillBottomNav(
           currentIndex: _navIndexFromPage(selectedIndex),
           onChanged: (index) {
-            if (index == 2) return;
             onTabSelected(_pageIndexFromNav(index));
           },
           onCenterTap: () => onTabSelected(2),

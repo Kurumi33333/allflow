@@ -52,12 +52,12 @@ class AppTaskCard extends StatelessWidget {
         : (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary);
 
     final card = AppCard(
-      margin: margin,
+      margin: margin ?? const EdgeInsets.only(bottom: AppSpacing.cardGap),
       padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
       borderRadius: AppRadius.xxl,
       shadow: AppShadows.cardSoft,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           _DoneButton(
             done: done,
