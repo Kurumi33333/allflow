@@ -9,6 +9,12 @@ abstract final class AppColors {
   static const Color primaryHover = Color(0xFF0A84FF);
   static const Color primaryStrong = Color(0xFF0066D6);
   static const Color primarySoft2 = Color(0xFFD7EAFF);
+  static const Color bannerBackground = Color(0xFFE8F2FF);
+  static const Color bannerBorder = Color(0xFFBBD9FF);
+
+  // Core light tokens
+  static const Color background = Color(0xFFF4F4F8);
+  static const Color card = Colors.white;
 
   // Semantic chips
   static const Color aiBg = Color(0xFFE8F2FF);
@@ -24,8 +30,8 @@ abstract final class AppColors {
   static const Color textTertiary = Color(0xFF9B9BA1);
 
   // Surface (light)
-  static const Color surface = Color(0xFFF4F4F8);
-  static const Color surfaceRaised = Colors.white;
+  static const Color surface = background;
+  static const Color surfaceRaised = card;
   static const Color surfaceSecondary = Color(0xFFF8F8FB);
   static const Color surfaceMuted = Color(0xFFF1F1F4);
   static const Color surfaceOverlay = Colors.white;
@@ -41,7 +47,8 @@ abstract final class AppColors {
   static const Color successSoft = Color(0xFFEAF8EF);
   static const Color warning = Color(0xFFFF9500);
   static const Color warningSoft = Color(0xFFFFF3E0);
-  static const Color error = Color(0xFFFF3B30);
+  static const Color danger = Color(0xFFFF3B30);
+  static const Color error = danger;
   static const Color errorSoft = Color(0xFFFFECEC);
   static const Color info = Color(0xFF007AFF);
   static const Color infoSoft = Color(0xFFE8F2FF);
@@ -51,12 +58,12 @@ abstract final class AppColors {
   static const Color disabledText = Color(0xFF9B9BA1);
 
   // Product semantic
-  static const Color taskOverdueFg = Color(0xFFFF3B30);
+  static const Color taskOverdueFg = danger;
   static const Color taskOverdueBg = Color(0xFFFFECEC);
   static const Color taskCompletedFg = Color(0xFF9B9BA1);
   static const Color taskCompletedBg = Color(0xFFF1F1F4);
-  static const Color aiAssistFg = Color(0xFF007AFF);
-  static const Color aiAssistBg = Color(0xFFE8F2FF);
+  static const Color aiAssistFg = primary;
+  static const Color aiAssistBg = aiBg;
 
   // Navigation
   static const Color navBg = Color(0xFF1C1C1E);

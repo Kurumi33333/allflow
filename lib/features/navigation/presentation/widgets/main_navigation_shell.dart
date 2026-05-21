@@ -1,6 +1,5 @@
-import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/shared/widgets/app_bottom_nav.dart';
+import 'package:allflow/shared/widgets/app_pill_bottom_nav.dart';
 import 'package:flutter/material.dart';
 
 class MainNavigationShell extends StatelessWidget {
@@ -19,7 +18,6 @@ class MainNavigationShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     return PopScope(
       canPop: selectedIndex == 0,
       onPopInvokedWithResult: (didPop, result) {
@@ -28,7 +26,8 @@ class MainNavigationShell extends StatelessWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.background,
+        extendBody: true,
         body: AnimatedSwitcher(
           duration: const Duration(milliseconds: 200),
           transitionBuilder: (child, animation) => FadeTransition(
@@ -40,39 +39,35 @@ class MainNavigationShell extends StatelessWidget {
             child: pages[selectedIndex],
           ),
         ),
-        bottomNavigationBar: AppBottomNav(
-          currentIndex: selectedIndex,
-          onTap: onTabSelected,
-          items: [
-            AppBottomNavItem(
-              icon: Icons.today_outlined,
-              activeIcon: Icons.today,
-              label: l10n.navToday,
-            ),
-            AppBottomNavItem(
-              icon: Icons.calendar_month_outlined,
-              activeIcon: Icons.calendar_month,
-              label: l10n.navCalendar,
-            ),
-            AppBottomNavItem(
-              icon: Icons.add,
-              activeIcon: Icons.add,
-              label: l10n.navCapture,
-              isCapture: true,
-            ),
-            AppBottomNavItem(
-              icon: Icons.groups_outlined,
-              activeIcon: Icons.groups,
-              label: l10n.navSpaces,
-            ),
-            AppBottomNavItem(
-              icon: Icons.person_outline,
-              activeIcon: Icons.person,
-              label: l10n.navProfile,
-            ),
-          ],
+        bottomNavigationBar: AppPillBottomNav(
+          currentIndex: _navIndexFromPage(selectedIndex),
+          onChanged: (index) {
+            if (index == 2) return;
+            onTabSelected(_pageIndexFromNav(index));
+          },
+          onCenterTap: () => onTabSelected(2),
         ),
       ),
     );
+  }
+
+  int _navIndexFromPage(int pageIndex) {
+    return switch (pageIndex) {
+      0 => 0,
+      1 => 1,
+      3 => 2,
+      4 => 3,
+      _ => 0,
+    };
+  }
+
+  int _pageIndexFromNav(int navIndex) {
+    return switch (navIndex) {
+      0 => 0,
+      1 => 1,
+      2 => 3,
+      3 => 4,
+      _ => 0,
+    };
   }
 }

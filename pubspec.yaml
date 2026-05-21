@@ -27,6 +27,10 @@ dependencies:
   intl: ^0.20.2
   connectivity_plus: ^6.1.2
   uuid: ^4.5.1
+  flutter_animate: ^4.5.2
+  lottie: ^3.3.1
+  flutter_slidable: ^4.0.0
+  gap: ^3.0.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
