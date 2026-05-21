@@ -11,7 +11,6 @@ import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
-import 'package:allflow/shared/widgets/app_pill_action_button.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -99,24 +98,6 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         .format(_selectedDate);
   }
 
-  bool _isSameDay(DateTime a, DateTime b) {
-    return a.year == b.year && a.month == b.month && a.day == b.day;
-  }
-
-  Future<void> _pickDate(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime.now().subtract(const Duration(days: 3650)),
-      lastDate: DateTime.now().add(const Duration(days: 3650)),
-      initialEntryMode: DatePickerEntryMode.calendarOnly,
-    );
-    if (!mounted || picked == null) {
-      return;
-    }
-    _selectDate(picked);
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -127,99 +108,76 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       title: _monthYearTitle(context),
       safeArea: false,
       padding: EdgeInsets.zero,
-      body: Stack(
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.pageHorizontal,
+          AppSpacing.pageTop,
+          AppSpacing.pageHorizontal,
+          140,
+        ),
         children: [
-          ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.pageHorizontal,
-              AppSpacing.pageTop,
-              AppSpacing.pageHorizontal,
-              140,
-            ),
-            children: [
-              AppPageHeader(
-                title: _monthYearTitle(context),
-                trailing: IconButton(
-                  icon: Icon(
-                    Icons.search_outlined,
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
-                  ),
-                  onPressed: () => _showSearch(context),
-                ),
+          AppPageHeader(
+            title: _monthYearTitle(context),
+            trailing: IconButton(
+              icon: Icon(
+                Icons.search_outlined,
+                color:
+                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
               ),
-              const SizedBox(height: AppSpacing.sectionGap),
-              ...tasksAsync.when(
-                data: (tasks) {
-                  final filteredTasks = _filterTasks(tasks);
-                  final taskCounts = _buildTaskCounts(tasks);
-                  return [
-                    CalendarMonthGrid(
-                      visibleMonth: _visibleMonth,
-                      selectedDate: _selectedDate,
-                      today: _normalizeDate(DateTime.now()),
-                      localeTag: _localeTag(context),
-                      taskCounts: taskCounts,
-                      onSelectDate: _selectDate,
-                      onMonthChanged: _changeMonth,
+              onPressed: () => _showSearch(context),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sectionGap),
+          ...tasksAsync.when(
+            data: (tasks) {
+              final filteredTasks = _filterTasks(tasks);
+              final taskCounts = _buildTaskCounts(tasks);
+              return [
+                CalendarMonthGrid(
+                  visibleMonth: _visibleMonth,
+                  selectedDate: _selectedDate,
+                  today: _normalizeDate(DateTime.now()),
+                  localeTag: _localeTag(context),
+                  taskCounts: taskCounts,
+                  onSelectDate: _selectDate,
+                  onMonthChanged: _changeMonth,
+                ),
+                const SizedBox(height: AppSpacing.sectionGap),
+                AppSectionHeader(
+                  title: _dayHeader(context),
+                  trailing: Text(
+                    l10n.calendarTaskCount(filteredTasks.length),
+                    style: AppTypography.captionBold.copyWith(
+                      color: isDark
+                          ? AppColors.darkTextTertiary
+                          : AppColors.textTertiary,
                     ),
-                    const SizedBox(height: AppSpacing.sectionGap),
-                    AppSectionHeader(
-                      title: _dayHeader(context),
-                      trailing: Text(
-                        l10n.calendarTaskCount(filteredTasks.length),
-                        style: AppTypography.captionBold.copyWith(
-                          color: isDark
-                              ? AppColors.darkTextTertiary
-                              : AppColors.textTertiary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.blockGap),
-                    if (filteredTasks.isEmpty)
-                      AppEmptyState(
-                        icon: Icons.event_busy_outlined,
-                        message: l10n.calendarNoTasks,
-                      )
-                    else
-                      ...filteredTasks
-                          .map((task) => CalendarTaskItem(task: task)),
-                    const SizedBox(height: AppSpacing.xl),
-                    const CalendarRescheduleInfo(),
-                  ];
-                },
-                loading: () => const [
-                  Padding(
-                    padding: EdgeInsets.only(top: AppSpacing.xl),
-                    child: Center(child: CircularProgressIndicator()),
                   ),
-                ],
-                error: (_, __) => [
+                ),
+                const SizedBox(height: AppSpacing.blockGap),
+                if (filteredTasks.isEmpty)
                   AppEmptyState(
-                    icon: Icons.error_outline,
-                    message: l10n.authUnknownError,
-                  ),
-                ],
+                    icon: Icons.event_busy_outlined,
+                    message: l10n.calendarNoTasks,
+                  )
+                else
+                  ...filteredTasks.map((task) => CalendarTaskItem(task: task)),
+                const SizedBox(height: AppSpacing.xl),
+                const CalendarRescheduleInfo(),
+              ];
+            },
+            loading: () => const [
+              Padding(
+                padding: EdgeInsets.only(top: AppSpacing.xl),
+                child: Center(child: CircularProgressIndicator()),
               ),
             ],
-          ),
-          Positioned(
-            right: 20,
-            bottom: AppSpacing.floatingActionBottom,
-            child: AppPillActionButton(
-              label: '今天',
-              icon: const Icon(Icons.today_outlined),
-              variant: AppPillActionButtonVariant.secondary,
-              onPressed: () {
-                final today = _normalizeDate(DateTime.now());
-                if (_isSameDay(_selectedDate, today)) {
-                  _pickDate(context);
-                  return;
-                }
-                _selectDate(today);
-              },
-            ),
+            error: (_, __) => [
+              AppEmptyState(
+                icon: Icons.error_outline,
+                message: l10n.authUnknownError,
+              ),
+            ],
           ),
         ],
       ),
