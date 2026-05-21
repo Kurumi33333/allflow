@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 
@@ -10,46 +11,61 @@ class AppPrimaryButton extends StatelessWidget {
     this.onPressed,
     this.icon,
     this.expand = true,
+    this.loading = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final Widget? icon;
   final bool expand;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? AppColors.darkPrimary : AppColors.primary;
-
-    final button = icon == null
-        ? ElevatedButton(
-            onPressed: onPressed,
-            style: ElevatedButton.styleFrom(
-              minimumSize: const Size(0, 52),
-              backgroundColor: bgColor,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
-              ),
-            ),
-            child: Text(label, style: AppTypography.button),
-          )
-        : ElevatedButton.icon(
-            onPressed: onPressed,
-            icon: icon!,
-            label: Text(label, style: AppTypography.button),
-            style: ElevatedButton.styleFrom(
-              minimumSize: const Size(0, 52),
-              backgroundColor: bgColor,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
-              ),
-            ),
-          );
+    final disabled = loading || onPressed == null;
+    final button = SizedBox(
+      height: 52,
+      child: ElevatedButton(
+        onPressed: disabled ? null : onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: AppColors.disabled,
+          disabledForegroundColor: AppColors.disabledText,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.button),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          textStyle: AppTypography.button,
+        ),
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 160),
+          opacity: loading ? 0.78 : 1,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (loading) ...[
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+              ] else if (icon != null) ...[
+                icon!,
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              Text(label),
+            ],
+          ),
+        ),
+      ),
+    );
 
     return expand ? SizedBox(width: double.infinity, child: button) : button;
   }

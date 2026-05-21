@@ -15,9 +15,9 @@ abstract final class AppTheme {
     final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
     final primaryLight =
         isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight;
-    final surface = isDark ? AppColors.darkSurface : AppColors.surface;
+    final surface = isDark ? AppColors.darkSurface : AppColors.background;
     final surfaceRaised =
-        isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
+        isDark ? AppColors.darkSurfaceRaised : AppColors.card;
     final surfaceSecondary =
         isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary;
     final surfaceMuted =
@@ -29,61 +29,66 @@ abstract final class AppTheme {
         isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
     final textTertiary =
         isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
-    final errorColor = isDark ? AppColors.darkError : AppColors.error;
+    final errorColor = isDark ? AppColors.darkError : AppColors.danger;
 
-    final colorScheme = ColorScheme(
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: AppColors.primary,
       brightness: brightness,
+    ).copyWith(
       primary: primary,
-      onPrimary: isDark ? AppColors.darkSurface : Colors.white,
-      primaryContainer: primaryLight,
-      onPrimaryContainer: primary,
       secondary: textSecondary,
+      tertiary: isDark ? AppColors.darkSuccess : AppColors.success,
+      surface: surface,
+      surfaceContainerHighest:
+          isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
+      error: errorColor,
+      outline: border,
+      primaryContainer: primaryLight,
+      onPrimary: Colors.white,
+      onPrimaryContainer: primary,
       onSecondary: isDark ? AppColors.darkSurface : Colors.white,
       secondaryContainer: isDark
           ? AppColors.darkSurfaceSecondary
           : AppColors.surfaceSecondary,
-      surface: surface,
-      surfaceContainerHighest:
-          isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
       onSurface: textPrimary,
       onSurfaceVariant: textSecondary,
-      error: errorColor,
-      onError: isDark ? AppColors.darkSurface : Colors.white,
+      onError: Colors.white,
       errorContainer: isDark ? AppColors.darkErrorSoft : AppColors.errorSoft,
       onErrorContainer: errorColor,
-      outline: border,
       outlineVariant: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
-      tertiary: isDark ? AppColors.darkSuccess : AppColors.success,
       tertiaryContainer:
           isDark ? AppColors.darkSuccessSoft : AppColors.successSoft,
-      onTertiary: isDark ? AppColors.darkSurface : Colors.white,
-      onTertiaryContainer:
-          isDark ? AppColors.darkSuccess : AppColors.success,
+      onTertiary: Colors.white,
+      onTertiaryContainer: isDark ? AppColors.darkSuccess : AppColors.success,
       inverseSurface: isDark ? AppColors.textPrimary : AppColors.darkSurface,
       onInverseSurface:
           isDark ? AppColors.darkSurface : AppColors.textPrimary,
+    );
+
+    final baseTextTheme = ThemeData(brightness: brightness).textTheme;
+    final textTheme = baseTextTheme.copyWith(
+      displaySmall: AppTypography.headlineLarge.copyWith(color: textPrimary),
+      headlineLarge: AppTypography.headlineLarge.copyWith(color: textPrimary),
+      headlineMedium: AppTypography.headlineMedium.copyWith(
+        color: textPrimary,
+      ),
+      headlineSmall: AppTypography.titleLarge.copyWith(color: textPrimary),
+      titleLarge: AppTypography.titleLarge.copyWith(color: textPrimary),
+      titleMedium: AppTypography.titleMedium.copyWith(color: textPrimary),
+      titleSmall: AppTypography.titleMedium.copyWith(color: textPrimary),
+      bodyLarge: AppTypography.bodyLarge.copyWith(color: textPrimary),
+      bodyMedium: AppTypography.bodyLarge.copyWith(color: textSecondary),
+      bodySmall: AppTypography.bodySmall.copyWith(color: textSecondary),
+      labelLarge: AppTypography.button.copyWith(color: textPrimary),
+      labelMedium: AppTypography.chipText.copyWith(color: textSecondary),
+      labelSmall: AppTypography.caption.copyWith(color: textTertiary),
     );
 
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
-      textTheme: TextTheme(
-        headlineLarge: AppTypography.headlineLarge.copyWith(
-          color: textPrimary,
-        ),
-        headlineMedium: AppTypography.headlineMedium.copyWith(
-          color: textPrimary,
-        ),
-        titleLarge: AppTypography.titleLarge.copyWith(color: textPrimary),
-        titleMedium: AppTypography.titleMedium.copyWith(color: textPrimary),
-        bodyLarge: AppTypography.bodyLarge.copyWith(color: textPrimary),
-        bodyMedium: AppTypography.bodyMedium.copyWith(
-          color: textSecondary,
-        ),
-        labelSmall: AppTypography.caption.copyWith(color: textTertiary),
-        bodySmall: AppTypography.bodySmall.copyWith(color: textSecondary),
-      ),
+      textTheme: textTheme,
       cardTheme: CardThemeData(
         elevation: 0,
         color: surfaceRaised,
@@ -100,6 +105,7 @@ abstract final class AppTheme {
         centerTitle: false,
         scrolledUnderElevation: 0,
         backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         titleTextStyle: AppTypography.pageTitle.copyWith(color: textPrimary),
       ),
@@ -113,7 +119,7 @@ abstract final class AppTheme {
           ),
         ),
       ),
-      scaffoldBackgroundColor: surface,
+      scaffoldBackgroundColor: AppColors.background,
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           minimumSize: const Size(0, 52),
@@ -185,7 +191,7 @@ abstract final class AppTheme {
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const Color(0xFF007AFF);
+            return AppColors.primary;
           }
           return null;
         }),

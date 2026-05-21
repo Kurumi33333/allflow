@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
@@ -10,10 +10,10 @@ import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
-import 'package:allflow/features/home/presentation/widgets/today_capture_fab.dart';
 import 'package:allflow/features/home/presentation/widgets/today_page_content.dart';
 import 'package:allflow/features/home/presentation/widgets/today_task_buckets.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_pill_action_button.dart';
 
 class TodayPage extends ConsumerStatefulWidget {
   const TodayPage({super.key});
@@ -87,33 +87,47 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     final buckets = partitionTodayTasks(_tasks, now);
 
     return AppPageScaffold(
-      title: context.l10n.commonToday,
-      floatingActionButton: TodayCaptureFab(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const CapturePage()),
-        ),
-      ),
-      children: [
-        TodayPageContent(
-          dateStr: dateStr,
-          pendingCount: buckets.pendingCount,
-          sharedPendingCount: ref.watch(sharedTasksProvider).value?.length ?? 0,
-          overdue: buckets.overdue,
-          upcoming: buckets.upcoming,
-          completed: buckets.completed,
-          showCompleted: _showCompleted,
-          onCompletedToggle: () => setState(() => _showCompleted = !_showCompleted),
-          onOpenSpaces: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const SpacesPage()),
+      safeArea: false,
+      padding: EdgeInsets.zero,
+      body: Stack(
+        children: [
+          ListView(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 140),
+            children: [
+              TodayPageContent(
+                dateStr: dateStr,
+                pendingCount: buckets.pendingCount,
+                sharedPendingCount: ref.watch(sharedTasksProvider).value?.length ?? 0,
+                overdue: buckets.overdue,
+                upcoming: buckets.upcoming,
+                completed: buckets.completed,
+                showCompleted: _showCompleted,
+                onCompletedToggle: () => setState(() => _showCompleted = !_showCompleted),
+                onOpenSpaces: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const SpacesPage()),
+                ),
+                onTaskOpen: _openTask,
+                onTaskComplete: _handleCompleteTap,
+                onTaskImportant: _toggleImportant,
+                completingIds: _completingIds,
+                exitingIds: _exitingIds,
+                enteringIds: _enteringIds,
+              ),
+            ],
           ),
-          onTaskOpen: _openTask,
-          onTaskComplete: _handleCompleteTap,
-          onTaskImportant: _toggleImportant,
-          completingIds: _completingIds,
-          exitingIds: _exitingIds,
-          enteringIds: _enteringIds,
-        ),
-      ],
+          Positioned(
+            right: 20,
+            bottom: AppSpacing.floatingActionBottom,
+            child: AppPillActionButton(
+              label: '+ 捕获任务',
+              icon: const Icon(Icons.add),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const CapturePage()),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

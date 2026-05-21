@@ -10,15 +10,13 @@ abstract final class AppSpacing {
   static const double xl = 32;
   static const double xxl = 48;
 
-  // Page layout
   static const double pageHorizontal = 20;
   static const double pageTop = 24;
   static const double pageBottom = 24;
   static const double sectionGap = 24;
   static const double blockGap = 16;
-
-  // Component
-  static const double cardPadding = 20;
-  static const double cardPaddingLarge = 20;
   static const double cardGap = 16;
+  static const double cardPadding = 20;
+  static const double cardPaddingLarge = 22;
+  static const double floatingActionBottom = 104;
 }

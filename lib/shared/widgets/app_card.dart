@@ -11,9 +11,13 @@ class AppCard extends StatelessWidget {
     this.margin,
     this.backgroundColor,
     this.borderColor,
+    this.shadow,
+    this.shadowColor,
+    this.borderRadius,
     this.radius,
     this.onTap,
     this.showShadow = true,
+    this.shadowEnabled,
   });
 
   final Widget child;
@@ -21,33 +25,39 @@ class AppCard extends StatelessWidget {
   final EdgeInsetsGeometry? margin;
   final Color? backgroundColor;
   final Color? borderColor;
+  final List<BoxShadow>? shadow;
+  final Color? shadowColor;
+  final double? borderRadius;
   final double? radius;
   final VoidCallback? onTap;
   final bool showShadow;
+  final bool? shadowEnabled;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardRadius = radius ?? AppRadius.card;
+    final cardRadius = borderRadius ?? radius ?? AppRadius.card;
+    final shadowOn = shadowEnabled ?? showShadow;
+    final resolvedShadow = shadow ??
+        (shadowOn && !isDark
+            ? [
+                BoxShadow(
+                  color: (shadowColor ?? const Color(0xFF1F1F26)).withValues(
+                    alpha: 0.06,
+                  ),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
+                ),
+              ]
+            : const <BoxShadow>[]);
+
     final decoration = BoxDecoration(
-      color: backgroundColor ??
-          (isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised),
+      color: backgroundColor ?? (isDark ? AppColors.darkSurfaceRaised : AppColors.card),
       borderRadius: BorderRadius.circular(cardRadius),
       border: Border.all(
-        color: borderColor ??
-            (isDark
-                ? AppColors.darkBorder
-                : AppColors.border.withValues(alpha: 0.7)),
+        color: borderColor ?? (isDark ? AppColors.darkBorder : AppColors.border),
       ),
-      boxShadow: showShadow && !isDark
-          ? [
-              BoxShadow(
-                color: const Color(0xFF1F1F26).withValues(alpha: 0.06),
-                blurRadius: 20,
-                offset: const Offset(0, 6),
-              ),
-            ]
-          : null,
+      boxShadow: resolvedShadow,
     );
 
     final content = Container(
