@@ -140,17 +140,15 @@ class TodayPageContent extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sectionGap),
-            _EntranceFadeSlide(
-              delay: const Duration(milliseconds: 64),
-              child: AppSectionHeader(
-                title: '即将到来',
-                count: totalUpcoming,
+            if (totalUpcoming > 0) ...[
+              _EntranceFadeSlide(
+                delay: const Duration(milliseconds: 64),
+                child: AppSectionHeader(
+                  title: '即将到来',
+                  count: totalUpcoming,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.blockGap),
-            if (totalUpcoming == 0)
-              const _EmptyStateHint(text: '好好休息')
-            else ...[
+              const SizedBox(height: AppSpacing.blockGap),
               ...overdue.map(
                 (task) => TodayTaskCard(
                   key: ValueKey(task.id),
