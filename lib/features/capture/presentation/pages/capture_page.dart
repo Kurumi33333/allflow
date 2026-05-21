@@ -1,15 +1,11 @@
 import 'dart:async';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/l10n/app_localizations.dart';
-import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
-import 'package:allflow/features/capture/presentation/widgets/capture_ai_badge.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_composer_sheet.dart';
-import 'package:allflow/features/capture/presentation/widgets/capture_full_width_option.dart';
-import 'package:allflow/features/capture/presentation/widgets/capture_privacy_banner.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_page_body.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_page_options.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
-import 'package:allflow/features/capture/presentation/widgets/capture_square_option.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
@@ -53,28 +49,11 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     final l10n = context.l10n;
     final saveSourceText =
         ref.watch(settingsProvider.select((value) => value.saveSourceText));
-    final colorScheme = Theme.of(context).colorScheme;
-
-    final options = [
-      _CaptureOption(
-        type: _CaptureOptionType.pasteText,
-        icon: Icons.assignment_outlined,
-        iconColor: colorScheme.primary,
-        bgColor: colorScheme.primaryContainer,
-      ),
-      _CaptureOption(
-        type: _CaptureOptionType.voiceInput,
-        icon: Icons.mic_none_outlined,
-        iconColor: colorScheme.tertiary,
-        bgColor: colorScheme.tertiaryContainer,
-      ),
-      _CaptureOption(
-        type: _CaptureOptionType.manualEntry,
-        icon: Icons.edit_outlined,
-        iconColor: colorScheme.onSurface,
-        bgColor: colorScheme.surfaceContainerHighest,
-      ),
-    ];
+    final options = buildCapturePageOptions(
+      l10n: l10n,
+      colorScheme: Theme.of(context).colorScheme,
+      saveSourceText: saveSourceText,
+    );
 
     return AppPageScaffold(
       title: l10n.captureTitle,
@@ -84,108 +63,28 @@ class _CapturePageState extends ConsumerState<CapturePage> {
             icon: Icon(
               Icons.arrow_back_ios_new,
               size: 20,
-              color: isDark ? colorScheme.onSurface : colorScheme.onSurface,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
             onPressed: _handleBack,
           ),
           title: l10n.captureTitle,
           subtitle: l10n.captureSubtitle,
         ),
-        const SizedBox(height: AppSpacing.md),
-        CaptureAiBadge(isDark: isDark),
-        const SizedBox(height: AppSpacing.sectionGap),
-        CaptureQuickAddSection(
+        CapturePageBody(
           isDark: isDark,
-          hintText: l10n.captureQuickAddHint,
-          submitText: l10n.captureQuickAddSubmit,
-          emptyMessage: l10n.captureEmptyQuickAdd,
           controller: _quickAddController,
           selectedTag: _selectedTag,
-          tagLabels: {
-            CaptureQuickTag.exam: l10n.captureTagExam,
-            CaptureQuickTag.assignment: l10n.captureTagAssignment,
-            CaptureQuickTag.meeting: l10n.captureTagMeeting,
-          },
+          saveSourceText: saveSourceText,
+          options: options,
           onTagChanged: (value) => setState(() => _selectedTag = value),
-          onSubmit: () => unawaited(_captureText(_quickAddController.text.trim())),
-        ),
-        const SizedBox(height: AppSpacing.sectionGap),
-        Row(
-          children: [
-            Expanded(
-              child: CaptureSquareOption(
-                icon: Icons.camera_alt_outlined,
-                iconColor: colorScheme.error,
-                bgColor: colorScheme.errorContainer,
-                title: l10n.capturePhoto,
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('拍照功能即将上线')),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: CaptureSquareOption(
-                icon: Icons.image_outlined,
-                iconColor: colorScheme.primary,
-                bgColor: colorScheme.primaryContainer,
-                title: l10n.captureGallery,
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('相册功能即将上线')),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.md),
-        ...options.map(
-          (opt) => Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: CaptureFullWidthOption(
-              icon: opt.icon,
-              iconColor: opt.iconColor,
-              bgColor: opt.bgColor,
-              title: _optionTitle(l10n, opt.type),
-              subtitle: _optionSubtitle(l10n, saveSourceText, opt.type),
-              onTap: () => _handleOptionTap(context, opt.type),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        CapturePrivacyBanner(
-          isDark: isDark,
-          message: saveSourceText
-              ? l10n.capturePrivacyNotice
-              : l10n.captureSourceTextDisabled,
+          onQuickAddSubmit: () =>
+              unawaited(_captureText(_quickAddController.text.trim())),
+          onPhotoTap: () => _showComingSoon('拍照功能即将上线'),
+          onGalleryTap: () => _showComingSoon('相册功能即将上线'),
+          onOptionTap: (type) => _handleOptionTap(context, type),
         ),
       ],
     );
-  }
-
-  String _optionTitle(AppLocalizations l10n, _CaptureOptionType type) {
-    return switch (type) {
-      _CaptureOptionType.pasteText => l10n.capturePasteText,
-      _CaptureOptionType.voiceInput => l10n.captureVoiceInput,
-      _CaptureOptionType.manualEntry => l10n.captureManualEntry,
-    };
-  }
-
-  String _optionSubtitle(
-    AppLocalizations l10n,
-    bool saveSourceText,
-    _CaptureOptionType type,
-  ) {
-    return switch (type) {
-      _CaptureOptionType.pasteText => saveSourceText
-          ? l10n.capturePasteTextSubtitle
-          : l10n.captureSourceTextDisabled,
-      _CaptureOptionType.voiceInput => l10n.captureVoiceInputSubtitle,
-      _CaptureOptionType.manualEntry => l10n.captureManualEntrySubtitle,
-    };
   }
 
   Future<void> _stopListening() {
@@ -212,18 +111,18 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     widget.onBackToHome?.call();
   }
 
-  void _handleOptionTap(BuildContext context, _CaptureOptionType type) {
+  void _handleOptionTap(BuildContext context, CapturePageOptionType type) {
     switch (type) {
-      case _CaptureOptionType.pasteText:
+      case CapturePageOptionType.pasteText:
         _openComposer(
           title: context.l10n.capturePasteText,
           hint: context.l10n.captureQuickAddHint,
         );
         break;
-      case _CaptureOptionType.voiceInput:
+      case CapturePageOptionType.voiceInput:
         _startVoiceCapture();
         break;
-      case _CaptureOptionType.manualEntry:
+      case CapturePageOptionType.manualEntry:
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => const EditTaskPage(),
@@ -232,6 +131,15 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         );
         break;
     }
+  }
+
+  void _showComingSoon(String message) {
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   Future<void> _startVoiceCapture() async {
@@ -343,20 +251,4 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       );
     }).toList();
   }
-}
-
-enum _CaptureOptionType { pasteText, voiceInput, manualEntry }
-
-class _CaptureOption {
-  const _CaptureOption({
-    required this.type,
-    required this.icon,
-    required this.iconColor,
-    required this.bgColor,
-  });
-
-  final _CaptureOptionType type;
-  final IconData icon;
-  final Color iconColor;
-  final Color bgColor;
 }
