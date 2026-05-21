@@ -27,6 +27,14 @@ abstract final class AppShadows {
     ),
   ];
 
+  static const List<BoxShadow> pillAction = [
+    BoxShadow(
+      color: Color(0x0D1F1F26),
+      blurRadius: 20,
+      offset: Offset(0, 8),
+    ),
+  ];
+
   static List<BoxShadow> tinted(Color color, {double blur = 18, double y = 8, double alpha = 0.08}) {
     return [
       BoxShadow(
