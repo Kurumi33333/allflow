@@ -98,7 +98,7 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
         : formatTaskSubtitle(widget.task.dueAt);
     final reduced = AppMotion.reduced(context);
     final child = AppTaskCard(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       title: widget.task.title,
       timeLabel: timeLabel,
       isDone: widget.task.isCompleted,

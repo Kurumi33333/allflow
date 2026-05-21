@@ -325,21 +325,3 @@ class _SharedTaskBanner extends StatelessWidget {
     );
   }
 }
-
-class _EmptyStateHint extends StatelessWidget {
-  const _EmptyStateHint({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      child: Text(
-        text,
-        style:
-            AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
-      ),
-    );
-  }
-}
