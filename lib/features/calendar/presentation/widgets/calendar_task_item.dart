@@ -1,5 +1,4 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
-import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
@@ -12,7 +11,6 @@ class CalendarTaskItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final subtitle = task.courseName.isEmpty
         ? formatTimeOnly(task.dueAt)
         : '${task.courseName} · ${formatTimeOnly(task.dueAt)}';
@@ -21,26 +19,20 @@ class CalendarTaskItem extends StatelessWidget {
       title: task.title,
       subtitle: subtitle,
       isCompleted: task.isCompleted,
+      isImportant: task.isImportant,
       leading: Container(
         width: 20,
         height: 20,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: task.isCompleted
-                ? (isDark ? AppColors.darkBorder : AppColors.border)
-                : (isDark ? AppColors.darkBorder : AppColors.border),
+            color: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xFF3C4A58)
+                : const Color(0xFFDCE3EA),
             width: 2,
           ),
         ),
       ),
-      trailing: task.isImportant
-          ? Icon(
-              Icons.star,
-              color: isDark ? AppColors.darkWarning : AppColors.warning,
-              size: 18,
-            )
-          : null,
     );
   }
 }

@@ -32,15 +32,13 @@ class _TodayPageState extends ConsumerState<TodayPage> {
               orElse: () => task,
             ) ??
         task;
-    ref.read(taskActionsProvider.notifier).setComplete(currentTask, isCompleted);
+    ref
+        .read(taskActionsProvider.notifier)
+        .setComplete(currentTask, isCompleted);
   }
 
   void _handleCompleteTap(Task task) {
     _setComplete(task, !task.isCompleted);
-  }
-
-  void _toggleImportant(Task task) {
-    ref.read(taskActionsProvider.notifier).toggleImportant(task);
   }
 
   @override
@@ -66,13 +64,13 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                 upcoming: buckets.upcoming,
                 completed: buckets.completed,
                 showCompleted: _showCompleted,
-                onCompletedToggle: () => setState(() => _showCompleted = !_showCompleted),
+                onCompletedToggle: () =>
+                    setState(() => _showCompleted = !_showCompleted),
                 onOpenSpaces: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const SpacesPage()),
                 ),
                 onTaskOpen: _openTask,
                 onTaskComplete: _handleCompleteTap,
-                onTaskImportant: _toggleImportant,
               ),
             ],
           ),

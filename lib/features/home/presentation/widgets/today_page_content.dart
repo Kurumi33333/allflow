@@ -25,7 +25,6 @@ class TodayPageContent extends StatelessWidget {
     required this.onOpenSpaces,
     required this.onTaskOpen,
     required this.onTaskComplete,
-    required this.onTaskImportant,
   });
 
   final String dateStr;
@@ -39,7 +38,6 @@ class TodayPageContent extends StatelessWidget {
   final VoidCallback onOpenSpaces;
   final void Function(Task task) onTaskOpen;
   final void Function(Task task) onTaskComplete;
-  final void Function(Task task) onTaskImportant;
 
   @override
   Widget build(BuildContext context) {
@@ -55,140 +53,136 @@ class TodayPageContent extends StatelessWidget {
       return Duration(milliseconds: 24 * cardIndex++);
     }
 
-        final completedSection = AppMotion.reduced(context)
-            ? (showCompleted
-                ? Column(
-                    children: [
-                      const SizedBox(height: AppSpacing.blockGap),
-                      ...completed.map(
-                        (task) => TodayTaskCard(
-                          key: ValueKey(task.id),
-                          task: task,
-                          isOverdue: false,
-                          onTap: () => onTaskOpen(task),
-                          onCompleteTap: () => onTaskComplete(task),
-                          onImportantTap: () => onTaskImportant(task),
-                        ),
-                      ),
-                    ],
-                  )
-                : const SizedBox.shrink())
-            : AnimatedSize(
-                duration: AppMotion.sectionExpand,
-                curve: AppMotion.standard,
+    final completedSection = AppMotion.reduced(context)
+        ? (showCompleted
+            ? Column(
+                children: [
+                  const SizedBox(height: AppSpacing.blockGap),
+                  ...completed.map(
+                    (task) => TodayTaskCard(
+                      key: ValueKey(task.id),
+                      task: task,
+                      isOverdue: false,
+                      onTap: () => onTaskOpen(task),
+                      onCompleteTap: () => onTaskComplete(task),
+                    ),
+                  ),
+                ],
+              )
+            : const SizedBox.shrink())
+        : AnimatedSize(
+            duration: AppMotion.sectionExpand,
+            curve: AppMotion.standard,
+            alignment: Alignment.topCenter,
+            child: ClipRect(
+              child: Align(
                 alignment: Alignment.topCenter,
-                child: ClipRect(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    heightFactor: showCompleted ? 1 : 0,
-                    child: AnimatedOpacity(
-                      duration: AppMotion.fast,
-                      curve: AppMotion.standard,
-                      opacity: showCompleted ? 1 : 0,
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.blockGap),
-                        child: Column(
-                          children: [
-                            ...completed.map(
-                              (task) => TodayTaskCard(
-                                key: ValueKey(task.id),
-                                task: task,
-                                isOverdue: false,
-                                entranceDelay: cardDelay(),
-                                onTap: () => onTaskOpen(task),
-                                onCompleteTap: () => onTaskComplete(task),
-                                onImportantTap: () => onTaskImportant(task),
-                              ),
-                            ),
-                          ],
+                heightFactor: showCompleted ? 1 : 0,
+                child: AnimatedOpacity(
+                  duration: AppMotion.fast,
+                  curve: AppMotion.standard,
+                  opacity: showCompleted ? 1 : 0,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.blockGap),
+                    child: Column(
+                      children: [
+                        ...completed.map(
+                          (task) => TodayTaskCard(
+                            key: ValueKey(task.id),
+                            task: task,
+                            isOverdue: false,
+                            entranceDelay: cardDelay(),
+                            onTap: () => onTaskOpen(task),
+                            onCompleteTap: () => onTaskComplete(task),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
                 ),
-              );
+              ),
+            ),
+          );
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _EntranceFadeSlide(
-              delay: Duration.zero,
-              child: Text(
-                l10n.commonToday,
-                style: AppTypography.headlineLarge.copyWith(
-                  color: AppColors.textPrimary,
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _EntranceFadeSlide(
+          delay: Duration.zero,
+          child: Text(
+            l10n.commonToday,
+            style: AppTypography.headlineLarge.copyWith(
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        _EntranceFadeSlide(
+          delay: const Duration(milliseconds: 24),
+          child: Text(
+            '$dateStr · $pendingCount 待完成',
+            style: AppTypography.bodyLarge.copyWith(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sectionGap),
+        _EntranceFadeSlide(
+          delay: const Duration(milliseconds: 40),
+          child: _SharedTaskBanner(
+            count: sharedPendingCount,
+            onTap: onOpenSpaces,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sectionGap),
+        if (totalUpcoming > 0) ...[
+          _EntranceFadeSlide(
+            delay: const Duration(milliseconds: 64),
+            child: AppSectionHeader(
+              title: '即将到来',
+              count: totalUpcoming,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.blockGap),
+          ...overdue.map(
+            (task) => TodayTaskCard(
+              key: ValueKey(task.id),
+              task: task,
+              isOverdue: true,
+              entranceDelay: cardDelay(),
+              onTap: () => onTaskOpen(task),
+              onCompleteTap: () => onTaskComplete(task),
+            ),
+          ),
+          ...upcoming.map(
+            (task) => TodayTaskCard(
+              key: ValueKey(task.id),
+              task: task,
+              isOverdue: false,
+              entranceDelay: cardDelay(),
+              onTap: () => onTaskOpen(task),
+              onCompleteTap: () => onTaskComplete(task),
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.sectionGap),
+        if (completed.isNotEmpty) ...[
+          _EntranceFadeSlide(
+            delay: const Duration(milliseconds: 88),
+            child: AppSectionHeader(
+              title: '已完成',
+              count: completed.length,
+              trailing: TextButton(
+                onPressed: onCompletedToggle,
+                child: Text(showCompleted ? '收起' : '展开'),
               ),
             ),
-            const SizedBox(height: 6),
-            _EntranceFadeSlide(
-              delay: const Duration(milliseconds: 24),
-              child: Text(
-                '$dateStr · $pendingCount 待完成',
-                style: AppTypography.bodyLarge.copyWith(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sectionGap),
-            _EntranceFadeSlide(
-              delay: const Duration(milliseconds: 40),
-              child: _SharedTaskBanner(
-                count: sharedPendingCount,
-                onTap: onOpenSpaces,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sectionGap),
-            if (totalUpcoming > 0) ...[
-              _EntranceFadeSlide(
-                delay: const Duration(milliseconds: 64),
-                child: AppSectionHeader(
-                  title: '即将到来',
-                  count: totalUpcoming,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.blockGap),
-              ...overdue.map(
-                (task) => TodayTaskCard(
-                  key: ValueKey(task.id),
-                  task: task,
-                  isOverdue: true,
-                  entranceDelay: cardDelay(),
-                  onTap: () => onTaskOpen(task),
-                  onCompleteTap: () => onTaskComplete(task),
-                  onImportantTap: () => onTaskImportant(task),
-                ),
-              ),
-              ...upcoming.map(
-                (task) => TodayTaskCard(
-                  key: ValueKey(task.id),
-                  task: task,
-                  isOverdue: false,
-                  entranceDelay: cardDelay(),
-                  onTap: () => onTaskOpen(task),
-                  onCompleteTap: () => onTaskComplete(task),
-                  onImportantTap: () => onTaskImportant(task),
-                ),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.sectionGap),
-            if (completed.isNotEmpty) ...[
-              _EntranceFadeSlide(
-                delay: const Duration(milliseconds: 88),
-                child: AppSectionHeader(
-                  title: '已完成',
-                  count: completed.length,
-                  trailing: TextButton(
-                    onPressed: onCompletedToggle,
-                    child: Text(showCompleted ? '收起' : '展开'),
-                  ),
-                ),
-              ),
-              completedSection,
-            ],
-          ],
-        );
+          ),
+          completedSection,
+        ],
+      ],
+    );
   }
 }
 
@@ -322,7 +316,8 @@ class _SharedTaskBanner extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
+              const Icon(Icons.chevron_right_rounded,
+                  color: AppColors.textTertiary),
             ],
           ),
         ),
@@ -342,7 +337,8 @@ class _EmptyStateHint extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 20),
       child: Text(
         text,
-        style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+        style:
+            AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
       ),
     );
   }
