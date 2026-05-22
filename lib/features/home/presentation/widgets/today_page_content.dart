@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/features/home/presentation/widgets/today_dashboard_card.dart';
 import 'package:allflow/features/home/presentation/widgets/today_entrance_fade_slide.dart';
-import 'package:allflow/features/home/presentation/widgets/today_header_block.dart';
-import 'package:allflow/features/home/presentation/widgets/today_shared_task_banner.dart';
 import 'package:allflow/features/home/presentation/widgets/today_task_sections.dart';
 import 'package:allflow/models/task.dart';
 
 class TodayPageContent extends StatelessWidget {
   const TodayPageContent({
     super.key,
-    required this.dateStr,
+    required this.displayName,
     required this.pendingCount,
     required this.sharedPendingCount,
     required this.overdue,
@@ -23,7 +22,7 @@ class TodayPageContent extends StatelessWidget {
     required this.onTaskComplete,
   });
 
-  final String dateStr;
+  final String displayName;
   final int pendingCount;
   final int sharedPendingCount;
   final List<Task> overdue;
@@ -50,16 +49,12 @@ class TodayPageContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TodayHeaderBlock(
-          dateStr: dateStr,
-          pendingCount: pendingCount,
-        ),
-        const SizedBox(height: AppSpacing.sectionGap),
         TodayEntranceFadeSlide(
-          delay: const Duration(milliseconds: 40),
-          child: TodaySharedTaskBanner(
-            count: sharedPendingCount,
-            onTap: onOpenSpaces,
+          delay: Duration.zero,
+          child: TodayDashboardCard(
+            displayName: displayName,
+            pendingCount: pendingCount,
+            sharedCount: sharedPendingCount,
           ),
         ),
         const SizedBox(height: AppSpacing.sectionGap),
