@@ -1,4 +1,5 @@
-﻿import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -66,7 +67,7 @@ class SettingsState {
         ThemeMode.dark => '深色模式',
       };
 
-  String get dailySummaryTimeLabel => _formatTimeOfDay(dailySummaryTime);
+  String get dailySummaryTimeLabel => formatTimeOfDayLabel(dailySummaryTime);
 
   String get reminderSummary {
     if (reminderLeadMinutes.isEmpty) {
@@ -95,8 +96,7 @@ final class SettingsNotifier extends Notifier<SettingsState> {
     return SettingsState(
       themeMode: _readThemeMode(prefs),
       dailySummaryEnabled: prefs.getBool(_dailySummaryEnabledKey) ?? true,
-      dailySummaryTime:
-          _readDailySummaryTime(prefs) ?? _defaultDailySummaryTime,
+      dailySummaryTime: _readDailySummaryTime(prefs) ?? _defaultDailySummaryTime,
       saveSourceText: prefs.getBool(_saveSourceTextKey) ?? true,
       reduceMotion: prefs.getBool(_reduceMotionKey) ?? false,
       displayName: _readStoredString(prefs, _profileDisplayNameKey) ??
@@ -105,7 +105,8 @@ final class SettingsNotifier extends Notifier<SettingsState> {
       email: _readStoredString(prefs, _profileEmailKey) ??
           _emailFromUser(user) ??
           _defaultEmail,
-      reminderLeadMinutes: _readReminderLeadMinutes(prefs),
+      reminderLeadMinutes:
+          _readReminderLeadMinutes(prefs),
     );
   }
 
@@ -129,18 +130,7 @@ final class SettingsNotifier extends Notifier<SettingsState> {
 
   List<int> _readReminderLeadMinutes(SharedPreferences prefs) {
     final raw = prefs.getStringList(_reminderLeadMinutesKey) ?? const [];
-    final values = <int>{};
-    for (final item in raw) {
-      final value = int.tryParse(item.trim());
-      if (value != null && value >= 0) {
-        values.add(value);
-      }
-    }
-    if (values.isEmpty) {
-      return List<int>.from(_defaultReminderLeadMinutes);
-    }
-    final sorted = values.toList()..sort();
-    return sorted;
+    return normalizeReminderLeadMinutes(raw.map((item) => int.tryParse(item.trim())).whereType<int>().toList(), _defaultReminderLeadMinutes);
   }
 
   String? _readStoredString(SharedPreferences prefs, String key) {
@@ -231,7 +221,7 @@ final class SettingsNotifier extends Notifier<SettingsState> {
   }
 
   Future<void> setReminderLeadMinutes(List<int> values) async {
-    final normalized = _normalizeLeadMinutes(values);
+    final normalized = normalizeReminderLeadMinutes(values, _defaultReminderLeadMinutes);
     state = state.copyWith(reminderLeadMinutes: normalized);
     await _prefs.setStringList(
       _reminderLeadMinutesKey,
@@ -291,41 +281,4 @@ final class SettingsNotifier extends Notifier<SettingsState> {
   Future<void> resetSaveSourceText() async {
     await setSaveSourceText(true);
   }
-
-  List<int> _normalizeLeadMinutes(List<int> values) {
-    final normalized = <int>{};
-    for (final value in values) {
-      if (value >= 0) {
-        normalized.add(value);
-      }
-    }
-    final sorted = normalized.toList()..sort();
-    return sorted.isEmpty
-        ? List<int>.from(_defaultReminderLeadMinutes)
-        : sorted;
-  }
-}
-
-String formatReminderLead(int minutes) {
-  final normalized = minutes < 0 ? 0 : minutes;
-  final days = normalized ~/ (60 * 24);
-  final hours = (normalized % (60 * 24)) ~/ 60;
-  final mins = normalized % 60;
-  final parts = <String>[];
-  if (days > 0) {
-    parts.add('$days 天');
-  }
-  if (hours > 0) {
-    parts.add('$hours 小时');
-  }
-  if (mins > 0 || parts.isEmpty) {
-    parts.add('$mins 分钟');
-  }
-  return '提前 ${parts.join(' ')}';
-}
-
-String _formatTimeOfDay(TimeOfDay time) {
-  final hour = time.hour.toString().padLeft(2, '0');
-  final minute = time.minute.toString().padLeft(2, '0');
-  return '$hour:$minute';
 }
