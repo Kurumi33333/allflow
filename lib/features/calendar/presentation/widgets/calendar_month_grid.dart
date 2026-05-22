@@ -1,4 +1,3 @@
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -86,48 +85,31 @@ class CalendarMonthGrid extends StatelessWidget {
                 .toList(),
           ),
           const SizedBox(height: AppSpacing.sm),
-          AnimatedSwitcher(
-            duration: AppMotion.duration(context, AppMotion.normal),
-            switchInCurve: AppMotion.curve(context, AppMotion.enter),
-            switchOutCurve: AppMotion.curve(context, AppMotion.standard),
-            transitionBuilder: (child, animation) {
-              return FadeTransition(
-                opacity: animation,
-                child: SizeTransition(
-                  sizeFactor: animation,
-                  axisAlignment: -1,
-                  child: child,
-                ),
+          GridView.builder(
+            key: ValueKey('${visibleMonth.year}-${visibleMonth.month}-$isExpanded'),
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: visibleDates.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 7,
+              crossAxisSpacing: AppSpacing.xs,
+              mainAxisSpacing: AppSpacing.xs,
+              childAspectRatio: 1,
+            ),
+            itemBuilder: (context, index) {
+              final date = visibleDates[index];
+              return CalendarHeatDayCell(
+                date: date,
+                localeTag: localeTag,
+                count: taskCounts[date] ?? 0,
+                maxCount: maxCount,
+                isDark: isDark,
+                isInVisibleMonth: _isSameMonth(date, visibleMonth),
+                isSelected: _isSameDay(date, selectedDate),
+                isToday: _isSameDay(date, today),
+                onTap: () => onSelectDate(date),
               );
             },
-            child: GridView.builder(
-              key: ValueKey(
-                '${visibleMonth.year}-${visibleMonth.month}-$isExpanded-${selectedDate.day}',
-              ),
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: visibleDates.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 7,
-                crossAxisSpacing: AppSpacing.xs,
-                mainAxisSpacing: AppSpacing.xs,
-                childAspectRatio: 1,
-              ),
-              itemBuilder: (context, index) {
-                final date = visibleDates[index];
-                return CalendarHeatDayCell(
-                  date: date,
-                  localeTag: localeTag,
-                  count: taskCounts[date] ?? 0,
-                  maxCount: maxCount,
-                  isDark: isDark,
-                  isInVisibleMonth: _isSameMonth(date, visibleMonth),
-                  isSelected: _isSameDay(date, selectedDate),
-                  isToday: _isSameDay(date, today),
-                  onTap: () => onSelectDate(date),
-                );
-              },
-            ),
           ),
         ],
       ),

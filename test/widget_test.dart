@@ -2,6 +2,7 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/features/auth/presentation/pages/register_page.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
+import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
@@ -84,6 +85,25 @@ void main() {
     expect(find.text('月视图'), findsOneWidget);
   });
 
+  testWidgets('Collapsed calendar keeps grid stable when selecting day', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        const _CalendarMonthGridHarness(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final initialGrid = tester.widget<GridView>(find.byType(GridView));
+    expect(initialGrid.key, isA<ValueKey>());
+
+    await tester.tap(find.text('21'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(initialGrid.key!), findsOneWidget);
+  });
+
   testWidgets('Edit task page renders Chinese field labels', (tester) async {
     await tester.pumpWidget(_buildTestApp(const EditTaskPage()));
     await tester.pumpAndSettle();
@@ -104,6 +124,35 @@ void main() {
     expect(find.text('发布到空间'), findsOneWidget);
     expect(find.text('确认并全部保存'), findsOneWidget);
   });
+}
+
+class _CalendarMonthGridHarness extends StatefulWidget {
+  const _CalendarMonthGridHarness();
+
+  @override
+  State<_CalendarMonthGridHarness> createState() =>
+      _CalendarMonthGridHarnessState();
+}
+
+class _CalendarMonthGridHarnessState extends State<_CalendarMonthGridHarness> {
+  DateTime _selectedDate = DateTime(2026, 5, 20);
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      child: CalendarMonthGrid(
+        visibleMonth: DateTime(2026, 5),
+        selectedDate: _selectedDate,
+        today: DateTime(2026, 5, 22),
+        localeTag: 'zh-CN',
+        taskCounts: const {},
+        isExpanded: false,
+        onSelectDate: (date) => setState(() => _selectedDate = date),
+        onMonthChanged: (_) {},
+        onToggleExpanded: () {},
+      ),
+    );
+  }
 }
 
 Widget _buildTestApp(Widget home) {
