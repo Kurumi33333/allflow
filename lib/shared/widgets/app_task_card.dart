@@ -55,7 +55,7 @@ class AppTaskCard extends StatelessWidget {
     final card = AppCard(
       margin: margin,
       padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
-      borderRadius: AppRadius.xxl,
+      borderRadius: AppRadius.lg,
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
