@@ -1,0 +1,202 @@
+import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
+import 'package:flutter/material.dart';
+
+class EditTaskSectionCard extends StatelessWidget {
+  const EditTaskSectionCard({
+    super.key,
+    required this.isDark,
+    required this.child,
+    this.padding = const EdgeInsets.all(AppSpacing.cardPaddingLarge),
+    this.backgroundColor,
+    this.borderColor,
+  });
+
+  final bool isDark;
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final Color? backgroundColor;
+  final Color? borderColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: backgroundColor ?? (isDark ? AppColors.darkSurfaceRaised : Colors.white),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(
+          color: borderColor ?? (isDark ? AppColors.darkBorder : AppColors.border.withValues(alpha: 0.7)),
+        ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: const Color(0xFF1F1F26).withValues(alpha: 0.06),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+      ),
+      child: child,
+    );
+  }
+}
+
+class EditTaskLeadingIcon extends StatelessWidget {
+  const EditTaskLeadingIcon({super.key, required this.isDark, required this.icon});
+
+  final bool isDark;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Icon(
+        icon,
+        size: 20,
+        color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+      ),
+    );
+  }
+}
+
+class EditTaskTagChip extends StatelessWidget {
+  const EditTaskTagChip({
+    super.key,
+    required this.isDark,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final bool isDark;
+  final IconData? icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected
+              ? (isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight)
+              : (isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary),
+          borderRadius: BorderRadius.circular(AppRadius.chip),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(
+                icon,
+                size: 14,
+                color: selected
+                    ? (isDark ? AppColors.darkPrimary : AppColors.primary)
+                    : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+              ),
+              const SizedBox(width: 4),
+            ],
+            Text(
+              label,
+              style: AppTypography.chipText.copyWith(
+                color: selected
+                    ? (isDark ? AppColors.darkPrimary : AppColors.primary)
+                    : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class EditTaskRow extends StatelessWidget {
+  const EditTaskRow({
+    super.key,
+    required this.isDark,
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final bool isDark;
+  final IconData icon;
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.cardPadding,
+          vertical: AppSpacing.md,
+        ),
+        child: Row(
+          children: [
+            EditTaskLeadingIcon(isDark: isDark, icon: icon),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: AppTypography.captionBold.copyWith(
+                      color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    value,
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right,
+              color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+              size: 20,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class EditTaskDivider extends StatelessWidget {
+  const EditTaskDivider({super.key, required this.isDark});
+
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Divider(
+      height: 1,
+      indent: 56,
+      color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+    );
+  }
+}
