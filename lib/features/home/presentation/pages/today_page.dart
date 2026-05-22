@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
@@ -13,6 +12,7 @@ import 'package:allflow/features/home/presentation/widgets/today_page_content.da
 import 'package:allflow/features/home/presentation/widgets/today_task_buckets.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_pill_action_button.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 
 class TodayPage extends ConsumerStatefulWidget {
   const TodayPage({super.key});
@@ -44,8 +44,10 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final dateStr = DateFormat('M月d日 EEEE', 'zh_CN').format(now);
     final buckets = partitionTodayTasks(_tasks, now);
+    final displayName = ref.watch(
+      settingsProvider.select((value) => value.displayName),
+    );
 
     return AppPageScaffold(
       safeArea: false,
@@ -53,10 +55,10 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       body: Stack(
         children: [
           ListView(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 140),
+            padding: const EdgeInsets.fromLTRB(20, 60, 20, 140),
             children: [
               TodayPageContent(
-                dateStr: dateStr,
+                displayName: displayName,
                 pendingCount: buckets.pendingCount,
                 sharedPendingCount:
                     ref.watch(sharedTasksProvider).value?.length ?? 0,
