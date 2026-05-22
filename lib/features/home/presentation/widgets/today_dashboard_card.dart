@@ -24,8 +24,11 @@ class TodayDashboardCard extends StatelessWidget {
     final initial = name.substring(0, 1).toUpperCase();
 
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      borderRadius: AppRadius.xxxl,
+      padding: const EdgeInsets.symmetric(
+        horizontal: 56,
+        vertical: AppSpacing.cardPadding,
+      ),
+      borderRadius: AppRadius.xxl,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -86,12 +89,20 @@ class TodayDashboardCard extends StatelessWidget {
               _StatChip(
                 label: '今日任务',
                 value: pendingCount,
-                dark: isDark,
+                backgroundColor: isDark
+                    ? AppColors.darkInfoSoft
+                    : AppColors.infoSoft,
+                foregroundColor: isDark ? AppColors.darkInfo : AppColors.info,
               ),
               _StatChip(
                 label: '共享任务',
                 value: sharedCount,
-                dark: isDark,
+                backgroundColor: isDark
+                    ? AppColors.darkSurfaceMuted
+                    : AppColors.sharedBg,
+                foregroundColor: isDark
+                    ? AppColors.darkPrimary
+                    : AppColors.sharedFg,
               ),
             ],
           ),
@@ -105,23 +116,24 @@ class _StatChip extends StatelessWidget {
   const _StatChip({
     required this.label,
     required this.value,
-    required this.dark,
+    required this.backgroundColor,
+    required this.foregroundColor,
   });
 
   final String label;
   final int value;
-  final bool dark;
+  final Color backgroundColor;
+  final Color foregroundColor;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color:
-            dark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(AppRadius.pill),
         border: Border.all(
-          color: dark ? AppColors.darkBorder : AppColors.borderSubtle,
+          color: foregroundColor.withValues(alpha: 0.16),
         ),
       ),
       child: Row(
@@ -130,7 +142,7 @@ class _StatChip extends StatelessWidget {
           Text(
             '$value',
             style: AppTypography.bodyMedium.copyWith(
-              color: dark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+              color: foregroundColor,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -138,8 +150,7 @@ class _StatChip extends StatelessWidget {
           Text(
             label,
             style: AppTypography.chipText.copyWith(
-              color:
-                  dark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+              color: foregroundColor,
             ),
           ),
         ],
