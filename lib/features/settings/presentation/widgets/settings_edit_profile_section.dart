@@ -40,9 +40,9 @@ class SettingsEditProfileSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: EdgeInsets.zero,
-      borderRadius: AppRadius.xl,
+      borderRadius: AppRadius.sm,
       showShadow: false,
-      backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+      backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
       child: Column(
         children: [
           SettingsActionRow(
