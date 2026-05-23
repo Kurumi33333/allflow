@@ -172,7 +172,7 @@ class SettingsPageContent extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sectionGap),
                 SettingsInfoCard(
                   isDark: isDark,
-                  title: '空间与协作联动',
+                  title: '同步与协作说明',
                   subtitle: '默认提醒、AI 隐私和资料修改会影响空间协作、任务捕获与账号展示。',
                 ),
                 const SizedBox(height: 40),

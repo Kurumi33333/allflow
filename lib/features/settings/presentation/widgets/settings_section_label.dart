@@ -20,8 +20,8 @@ class SettingsSectionLabel extends StatelessWidget {
       child: Text(
         title,
         style: AppTypography.captionBold.copyWith(
-          color: isDark ? AppColors.darkPrimary : AppColors.primary,
-          letterSpacing: 0.8,
+          color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+          letterSpacing: 0.4,
         ),
       ),
     );

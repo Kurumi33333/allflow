@@ -48,14 +48,16 @@ class ProfileMenuSection extends StatelessWidget {
           child: Text(
             title,
             style: AppTypography.captionBold.copyWith(
-              color: isDark ? AppColors.darkPrimary : AppColors.primary,
-              letterSpacing: 1.2,
+              color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+              letterSpacing: 0.4,
             ),
           ),
         ),
         AppCard(
           padding: EdgeInsets.zero,
-          borderRadius: AppRadius.lg,
+          borderRadius: AppRadius.xl,
+          showShadow: false,
+          backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
           child: Column(
             children: items.asMap().entries.map((entry) {
               final isLast = entry.key == items.length - 1;
@@ -68,7 +70,8 @@ class ProfileMenuSection extends StatelessWidget {
                   if (!isLast)
                     Divider(
                       height: 1,
-                      indent: AppSpacing.xl + AppSpacing.lg,
+                      indent: AppSpacing.cardPadding,
+                      endIndent: AppSpacing.cardPadding,
                       color: isDark
                           ? AppColors.darkBorder
                           : AppColors.borderSubtle,
@@ -97,25 +100,14 @@ class _ProfileMenuItem extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.cardPadding,
-          vertical: 18,
+          vertical: AppSpacing.md,
         ),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.darkSurfaceSecondary
-                    : AppColors.surfaceSecondary,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: Icon(
-                item.icon,
-                size: 20,
-                color: isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.textSecondary,
-              ),
+            Icon(
+              item.icon,
+              size: 20,
+              color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -130,7 +122,7 @@ class _ProfileMenuItem extends StatelessWidget {
                           : AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(
                     item.subtitle,
                     style: AppTypography.meta.copyWith(
@@ -142,6 +134,7 @@ class _ProfileMenuItem extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(width: AppSpacing.sm),
             Icon(
               Icons.chevron_right,
               size: 20,

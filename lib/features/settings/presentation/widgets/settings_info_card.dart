@@ -10,28 +10,39 @@ class SettingsInfoCard extends StatelessWidget {
     required this.isDark,
     required this.title,
     required this.subtitle,
+    this.margin = const EdgeInsets.fromLTRB(
+      AppSpacing.cardPadding,
+      0,
+      AppSpacing.cardPadding,
+      AppSpacing.md,
+    ),
   });
 
   final bool isDark;
   final String title;
   final String subtitle;
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(
-          AppSpacing.cardPadding, 0, AppSpacing.cardPadding, AppSpacing.md),
+      margin: margin,
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
-        borderRadius: BorderRadius.circular(AppRadius.xs),
+        color: isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.auto_awesome,
-              size: 16,
-              color: isDark ? AppColors.darkPrimary : AppColors.primary),
+          Icon(
+            Icons.auto_awesome_outlined,
+            size: 16,
+            color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+          ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
@@ -40,7 +51,9 @@ class SettingsInfoCard extends StatelessWidget {
                 Text(
                   title,
                   style: AppTypography.captionBold.copyWith(
-                    color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
