@@ -59,7 +59,8 @@ void main() {
     final appCard = tester.widget<AppCard>(find.byType(AppCard));
     expect(appCard.backgroundColor, isNull);
     final material = tester.widget<Material>(
-      find.descendant(of: find.byType(AppCard), matching: find.byType(Material)),
+      find.descendant(
+          of: find.byType(AppCard), matching: find.byType(Material)),
     );
     expect(material.color, AppColors.card);
   });
