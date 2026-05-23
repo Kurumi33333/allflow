@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:flutter/material.dart';
 
@@ -46,10 +47,31 @@ class SettingsRemindersPanel extends StatelessWidget {
           value.toString().contains(query);
     }).toList()
       ..sort((a, b) => remindersDescending ? b.compareTo(a) : a.compareTo(b));
+    final sectionTitleColor =
+        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Row(
+          children: [
+            Text(
+              '已有提醒',
+              style: AppTypography.captionBold.copyWith(color: sectionTitleColor),
+            ),
+            const Spacer(),
+            IconButton(
+              tooltip: remindersDescending ? '升序' : '降序',
+              onPressed: onToggleRemindersDescending,
+              icon: Icon(
+                remindersDescending ? Icons.south : Icons.north,
+                size: 18,
+              ),
+              visualDensity: VisualDensity.compact,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
             Expanded(
@@ -64,13 +86,6 @@ class SettingsRemindersPanel extends StatelessWidget {
                       EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            IconButton(
-              tooltip: remindersDescending ? '升序' : '降序',
-              onPressed: onToggleRemindersDescending,
-              icon: Icon(remindersDescending ? Icons.south : Icons.north,
-                  size: 18),
             ),
           ],
         ),
@@ -110,6 +125,11 @@ class SettingsRemindersPanel extends StatelessWidget {
                 )
                 .toList(),
           ),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          '新增与摘要',
+          style: AppTypography.captionBold.copyWith(color: sectionTitleColor),
+        ),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [

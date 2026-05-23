@@ -61,7 +61,9 @@ class SettingsPreferencesSection extends StatelessWidget {
 
     return AppCard(
       padding: EdgeInsets.zero,
-      borderRadius: AppRadius.lg,
+      borderRadius: AppRadius.xl,
+      showShadow: false,
+      backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
       child: Column(
         children: [
           SettingsExpandableTile(

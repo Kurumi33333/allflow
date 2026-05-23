@@ -29,56 +29,21 @@ class SettingsExpandableTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        InkWell(
+        SettingsActionRow(
+          isDark: isDark,
+          icon: icon,
+          title: title,
+          subtitle: subtitle,
           onTap: onToggle,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.cardPadding,
-              vertical: AppSpacing.md,
-            ),
-            child: Row(
-              children: [
-                Icon(icon,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.textSecondary,
-                    size: 22),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: AppTypography.meta.copyWith(
-                          color: isDark
-                              ? AppColors.darkTextTertiary
-                              : AppColors.textTertiary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                AnimatedRotation(
-                  turns: expanded ? 0.5 : 0,
-                  duration: AppMotion.fast,
-                  child: Icon(Icons.keyboard_arrow_down,
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.textSecondary,
-                      size: 20),
-                ),
-              ],
+          trailing: AnimatedRotation(
+            turns: expanded ? 0.5 : 0,
+            duration: AppMotion.fast,
+            child: Icon(
+              Icons.keyboard_arrow_down,
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.textSecondary,
+              size: 20,
             ),
           ),
         ),
@@ -86,7 +51,11 @@ class SettingsExpandableTile extends StatelessWidget {
           firstChild: const SizedBox.shrink(),
           secondChild: Padding(
             padding: const EdgeInsets.fromLTRB(
-                AppSpacing.cardPadding, 0, AppSpacing.cardPadding, AppSpacing.md),
+              AppSpacing.cardPadding,
+              0,
+              AppSpacing.cardPadding,
+              AppSpacing.md,
+            ),
             child: child,
           ),
           crossFadeState:
@@ -94,6 +63,45 @@ class SettingsExpandableTile extends StatelessWidget {
           duration: AppMotion.fast,
         ),
       ],
+    );
+  }
+}
+
+class SettingsActionRow extends StatelessWidget {
+  const SettingsActionRow({
+    super.key,
+    required this.isDark,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    required this.trailing,
+  });
+
+  final bool isDark;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.cardPadding,
+          vertical: AppSpacing.md,
+        ),
+        child: _SettingsRowContent(
+          isDark: isDark,
+          icon: icon,
+          title: title,
+          subtitle: subtitle,
+          trailing: trailing,
+        ),
+      ),
     );
   }
 }
@@ -121,44 +129,71 @@ class SettingsSwitchRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.cardPadding,
-        vertical: AppSpacing.sm,
+        vertical: AppSpacing.md,
       ),
-      child: Row(
-        children: [
-          Icon(icon,
-              color: isDark
-                  ? AppColors.darkTextSecondary
-                  : AppColors.textSecondary,
-              size: 22),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
-                    fontWeight: FontWeight.w500,
-                  ),
+      child: _SettingsRowContent(
+        isDark: isDark,
+        icon: icon,
+        title: title,
+        subtitle: subtitle,
+        trailing: Switch(value: value, onChanged: onChanged),
+      ),
+    );
+  }
+}
+
+class _SettingsRowContent extends StatelessWidget {
+  const _SettingsRowContent({
+    required this.isDark,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.trailing,
+  });
+
+  final bool isDark;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(
+          icon,
+          color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+          size: 22,
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: AppTypography.cardTitle.copyWith(
+                  color: isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.textPrimary,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: AppTypography.meta.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextTertiary
-                        : AppColors.textTertiary,
-                  ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: AppTypography.meta.copyWith(
+                  color: isDark
+                      ? AppColors.darkTextTertiary
+                      : AppColors.textTertiary,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          Switch(value: value, onChanged: onChanged),
-        ],
-      ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        trailing,
+      ],
     );
   }
 }
