@@ -63,4 +63,33 @@ void main() {
     );
     expect(material.color, AppColors.card);
   });
+
+  testWidgets('supports large text scale without overflow', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
+          child: const Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 420,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TodayDashboardCard(
+                      displayName: '非常非常长的用户名测试',
+                      pendingCount: 12,
+                      sharedCount: 3,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
 }

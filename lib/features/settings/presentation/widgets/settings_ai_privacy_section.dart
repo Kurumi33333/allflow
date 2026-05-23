@@ -30,6 +30,7 @@ class SettingsAiPrivacySection extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: EdgeInsets.zero,
+      borderRadius: AppRadius.xl,
       child: Column(
         children: [
           SettingsSwitchRow(

@@ -29,41 +29,78 @@ class TodayDashboardCard extends StatelessWidget {
         vertical: AppSpacing.cardPadding,
       ),
       borderRadius: AppRadius.xxl,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 96),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Hi, $name',
+                        style: AppTypography.headlineMedium.copyWith(
+                          color: isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '你今日有 $pendingCount 项任务待完成',
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: isDark
+                              ? AppColors.darkTextSecondary
+                              : AppColors.textSecondary,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
                   children: [
-                    Text(
-                      'Hi, $name',
-                      style: AppTypography.headlineMedium.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary,
-                      ),
+                    _StatChip(
+                      label: '今日任务',
+                      value: pendingCount,
+                      backgroundColor: isDark
+                          ? AppColors.darkInfoSoft
+                          : AppColors.infoSoft,
+                      foregroundColor: isDark ? AppColors.darkInfo : AppColors.info,
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '你今日有 $pendingCount 项任务待完成',
-                      style: AppTypography.bodyMedium.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.textSecondary,
-                        fontWeight: FontWeight.w400,
-                      ),
+                    _StatChip(
+                      label: '共享任务',
+                      value: sharedCount,
+                      backgroundColor: isDark
+                          ? AppColors.darkSurfaceMuted
+                          : AppColors.sharedBg,
+                      foregroundColor: isDark
+                          ? AppColors.darkPrimary
+                          : AppColors.sharedFg,
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Container(
-                width: 56,
-                height: 56,
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          SizedBox(
+            width: 96,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                width: 72,
+                height: 72,
                 decoration: BoxDecoration(
                   color: isDark
                       ? AppColors.darkPrimaryLight
@@ -74,37 +111,11 @@ class TodayDashboardCard extends StatelessWidget {
                 child: Text(
                   initial,
                   style: AppTypography.titleMedium.copyWith(
-                    color:
-                        isDark ? AppColors.darkPrimary : AppColors.primary,
+                    color: isDark ? AppColors.darkPrimary : AppColors.primary,
                   ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              _StatChip(
-                label: '今日任务',
-                value: pendingCount,
-                backgroundColor: isDark
-                    ? AppColors.darkInfoSoft
-                    : AppColors.infoSoft,
-                foregroundColor: isDark ? AppColors.darkInfo : AppColors.info,
-              ),
-              _StatChip(
-                label: '共享任务',
-                value: sharedCount,
-                backgroundColor: isDark
-                    ? AppColors.darkSurfaceMuted
-                    : AppColors.sharedBg,
-                foregroundColor: isDark
-                    ? AppColors.darkPrimary
-                    : AppColors.sharedFg,
-              ),
-            ],
+            ),
           ),
         ],
       ),
