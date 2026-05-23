@@ -22,47 +22,36 @@ class TodayDashboardCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final name = displayName.trim().isEmpty ? '用户' : displayName.trim();
     final initial = name.substring(0, 1).toUpperCase();
+    final summaryColor =
+        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
 
     return AppCard(
       padding: const EdgeInsets.symmetric(
-        horizontal: 56,
-        vertical: AppSpacing.cardPadding,
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.lg,
       ),
-      borderRadius: AppRadius.xxl,
+      borderRadius: AppRadius.lg,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Column(
-              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 96),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Hi, $name',
-                        style: AppTypography.headlineMedium.copyWith(
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '你今日有 $pendingCount 项任务待完成',
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.textSecondary,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ],
+                Text(
+                  'Hi, $name',
+                  style: AppTypography.titleLarge.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '你今日有 $pendingCount 项任务待完成',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: summaryColor,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -73,19 +62,19 @@ class TodayDashboardCard extends StatelessWidget {
                     _StatChip(
                       label: '今日任务',
                       value: pendingCount,
-                      backgroundColor: isDark
-                          ? AppColors.darkInfoSoft
-                          : AppColors.infoSoft,
-                      foregroundColor: isDark ? AppColors.darkInfo : AppColors.info,
+                      backgroundColor:
+                          isDark ? AppColors.darkInfoSoft : AppColors.infoSoft,
+                      foregroundColor:
+                          isDark ? AppColors.darkInfo : AppColors.info,
                     ),
                     _StatChip(
                       label: '共享任务',
                       value: sharedCount,
                       backgroundColor: isDark
-                          ? AppColors.darkSurfaceMuted
-                          : AppColors.sharedBg,
+                          ? AppColors.darkSurfaceSecondary
+                          : AppColors.surfaceSecondary,
                       foregroundColor: isDark
-                          ? AppColors.darkPrimary
+                          ? AppColors.darkTextSecondary
                           : AppColors.sharedFg,
                     ),
                   ],
@@ -94,26 +83,24 @@ class TodayDashboardCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.md),
-          SizedBox(
-            width: 96,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.darkPrimaryLight
-                      : AppColors.primaryLight,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  initial,
-                  style: AppTypography.titleMedium.copyWith(
-                    color: isDark ? AppColors.darkPrimary : AppColors.primary,
-                  ),
-                ),
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color:
+                  isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: isDark
+                    ? AppColors.darkPrimary.withValues(alpha: 0.22)
+                    : AppColors.primary.withValues(alpha: 0.12),
+              ),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              initial,
+              style: AppTypography.titleMedium.copyWith(
+                color: isDark ? AppColors.darkPrimary : AppColors.primary,
               ),
             ),
           ),
@@ -144,7 +131,7 @@ class _StatChip extends StatelessWidget {
         color: backgroundColor,
         borderRadius: BorderRadius.circular(AppRadius.pill),
         border: Border.all(
-          color: foregroundColor.withValues(alpha: 0.16),
+          color: foregroundColor.withValues(alpha: 0.12),
         ),
       ),
       child: Row(

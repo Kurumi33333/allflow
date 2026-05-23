@@ -21,6 +21,11 @@ class AppTaskCard extends StatelessWidget {
     this.isCompleted = false,
     this.doneButtonScale = 1,
     this.isImportant = false,
+    this.padding,
+    this.backgroundColor,
+    this.borderColor,
+    this.borderRadius,
+    this.showShadow = true,
   });
 
   final String title;
@@ -35,6 +40,11 @@ class AppTaskCard extends StatelessWidget {
   final bool isCompleted;
   final double doneButtonScale;
   final bool isImportant;
+  final EdgeInsetsGeometry? padding;
+  final Color? backgroundColor;
+  final Color? borderColor;
+  final double? borderRadius;
+  final bool showShadow;
 
   @override
   Widget build(BuildContext context) {
@@ -54,8 +64,11 @@ class AppTaskCard extends StatelessWidget {
 
     final card = AppCard(
       margin: margin,
-      padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
-      borderRadius: AppRadius.lg,
+      padding: padding ?? const EdgeInsets.all(AppSpacing.cardPaddingLarge),
+      borderRadius: borderRadius ?? AppRadius.lg,
+      backgroundColor: backgroundColor,
+      borderColor: borderColor,
+      showShadow: showShadow,
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,

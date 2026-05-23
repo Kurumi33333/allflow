@@ -57,7 +57,7 @@ class TodayPageContent extends StatelessWidget {
             sharedCount: sharedPendingCount,
           ),
         ),
-        const SizedBox(height: AppSpacing.sectionGap),
+        const SizedBox(height: AppSpacing.lg),
         TodayUpcomingSection(
           overdue: overdue,
           upcoming: upcoming,
