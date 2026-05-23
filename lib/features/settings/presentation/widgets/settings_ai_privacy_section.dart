@@ -30,7 +30,7 @@ class SettingsAiPrivacySection extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: EdgeInsets.zero,
-      borderRadius: AppRadius.xl,
+      borderRadius: AppRadius.lg,
       child: Column(
         children: [
           SettingsSwitchRow(
@@ -113,7 +113,7 @@ class SettingsAiPrivacySection extends StatelessWidget {
             decoration: BoxDecoration(
               color:
                   isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,

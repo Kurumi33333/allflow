@@ -24,13 +24,12 @@ class SettingsProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
-      borderRadius: AppRadius.xl,
+      borderRadius: AppRadius.lg,
       child: Row(
         children: [
           CircleAvatar(
             radius: 32,
-            backgroundColor:
-                isDark ? AppColors.darkPrimary : AppColors.primary,
+            backgroundColor: isDark ? AppColors.darkPrimary : AppColors.primary,
             child: Text(
               initials.toUpperCase(),
               style: const TextStyle(
@@ -48,15 +47,18 @@ class SettingsProfileCard extends StatelessWidget {
                 Text(
                   state.displayName,
                   style: AppTypography.titleLarge.copyWith(
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   state.email,
                   style: AppTypography.meta.copyWith(
-                    color:
-                        isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                    color: isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary,
                   ),
                 ),
               ],

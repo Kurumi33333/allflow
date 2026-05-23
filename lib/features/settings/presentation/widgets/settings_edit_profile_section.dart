@@ -39,7 +39,7 @@ class SettingsEditProfileSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: EdgeInsets.zero,
-      borderRadius: AppRadius.xl,
+      borderRadius: AppRadius.lg,
       child: Column(
         children: [
           InkWell(

@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
@@ -19,10 +20,13 @@ class ProfileUserCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final initial = displayName.isNotEmpty ? displayName.substring(0, 1).toUpperCase() : 'U';
+    final initial = displayName.isNotEmpty
+        ? displayName.substring(0, 1).toUpperCase()
+        : 'U';
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
+      borderRadius: AppRadius.lg,
       child: Row(
         children: [
           CircleAvatar(
@@ -46,8 +50,9 @@ class ProfileUserCard extends StatelessWidget {
                 Text(
                   displayName,
                   style: AppTypography.titleLarge.copyWith(
-                    color:
-                        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
