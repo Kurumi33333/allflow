@@ -27,77 +27,75 @@ class ProfileUserCard extends StatelessWidget {
         : 'U';
 
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      borderRadius: AppRadius.xl,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      onTap: onEdit,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.cardPadding,
+        vertical: AppSpacing.lg,
+      ),
+      borderRadius: AppRadius.md,
+      showShadow: false,
+      backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+      child: Row(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 34,
-                backgroundColor:
-                    isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
-                child: Text(
-                  initial,
-                  style: TextStyle(
-                    color: isDark ? AppColors.darkPrimary : AppColors.primary,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      displayName,
-                      style: AppTypography.headlineMedium.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      email,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: onEdit,
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              label: Text(l10n.settingsEditProfile),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(46),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                foregroundColor:
-                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                side: BorderSide(
-                  color: isDark ? AppColors.darkBorder : AppColors.border,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.button),
-                ),
-                backgroundColor: isDark
-                    ? AppColors.darkSurfaceSecondary
-                    : AppColors.surfaceSecondary,
+          CircleAvatar(
+            radius: 30,
+            backgroundColor:
+                isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+            child: Text(
+              initial,
+              style: TextStyle(
+                color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
               ),
             ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  displayName,
+                  style: AppTypography.titleLarge.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  email,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                l10n.settingsEditProfile,
+                style: AppTypography.captionBold.copyWith(
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Icon(
+                Icons.chevron_right,
+                size: 18,
+                color: isDark
+                    ? AppColors.darkTextTertiary
+                    : AppColors.textTertiary,
+              ),
+            ],
           ),
         ],
       ),

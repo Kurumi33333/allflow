@@ -11,10 +11,10 @@ class SettingsInfoCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.margin = const EdgeInsets.fromLTRB(
-      AppSpacing.cardPadding,
+      AppSpacing.xs,
       0,
-      AppSpacing.cardPadding,
-      AppSpacing.md,
+      AppSpacing.xs,
+      AppSpacing.sm,
     ),
   });
 
@@ -27,10 +27,13 @@ class SettingsInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: margin,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.sm,
+      ),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.xs),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
         ),

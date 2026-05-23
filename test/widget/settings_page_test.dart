@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('settings main cards use one-step smaller radius', (tester) async {
+  testWidgets('settings profile and groups use lighter hierarchy radii', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
 
@@ -31,9 +31,7 @@ void main() {
     final appCards = tester.widgetList<AppCard>(find.byType(AppCard)).toList();
 
     expect(appCards, isNotEmpty);
-    expect(
-      appCards.take(4).map((card) => card.borderRadius ?? AppRadius.card),
-      everyElement(AppRadius.xl),
-    );
+    expect(appCards.first.borderRadius ?? AppRadius.card, AppRadius.md);
+    expect(appCards.skip(1).first.borderRadius ?? AppRadius.card, AppRadius.sm);
   });
 }

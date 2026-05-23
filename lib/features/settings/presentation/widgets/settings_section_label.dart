@@ -19,9 +19,10 @@ class SettingsSectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(left: AppSpacing.xs),
       child: Text(
         title,
-        style: AppTypography.captionBold.copyWith(
-          color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-          letterSpacing: 0.4,
+        style: AppTypography.caption.copyWith(
+          color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.2,
         ),
       ),
     );

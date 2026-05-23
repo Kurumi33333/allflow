@@ -55,9 +55,9 @@ class ProfileMenuSection extends StatelessWidget {
         ),
         AppCard(
           padding: EdgeInsets.zero,
-          borderRadius: AppRadius.xl,
+          borderRadius: AppRadius.sm,
           showShadow: false,
-          backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+          backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
           child: Column(
             children: items.asMap().entries.map((entry) {
               final isLast = entry.key == items.length - 1;
