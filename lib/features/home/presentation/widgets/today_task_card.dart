@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:allflow/core/formatters/date_formatters.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
@@ -97,8 +99,25 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
         ? '逾期 · ${formatTaskSubtitle(widget.task.dueAt)}'
         : formatTaskSubtitle(widget.task.dueAt);
     final reduced = AppMotion.reduced(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final backgroundColor = widget.isOverdue
+        ? (isDark ? AppColors.darkErrorSoft : const Color(0xFFFFF6F5))
+        : null;
+    final borderColor = widget.isOverdue
+        ? (isDark
+            ? AppColors.darkError.withValues(alpha: 0.32)
+            : AppColors.error.withValues(alpha: 0.12))
+        : (isDark ? AppColors.darkBorder : AppColors.borderSubtle);
     final child = AppTaskCard(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.cardPadding,
+        vertical: AppSpacing.md,
+      ),
+      borderRadius: AppRadius.md,
+      backgroundColor: backgroundColor,
+      borderColor: borderColor,
+      showShadow: false,
       title: widget.task.title,
       timeLabel: timeLabel,
       isDone: widget.task.isCompleted,

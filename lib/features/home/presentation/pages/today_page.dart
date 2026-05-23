@@ -55,7 +55,12 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       body: Stack(
         children: [
           ListView(
-            padding: const EdgeInsets.fromLTRB(20, 60, 20, 140),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pageHorizontal,
+              AppSpacing.pageTop,
+              AppSpacing.pageHorizontal,
+              132,
+            ),
             children: [
               TodayPageContent(
                 displayName: displayName,
@@ -82,7 +87,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
             child: AppPillActionButton(
               label: '捕获任务',
               icon: const Icon(Icons.add),
-              variant: AppPillActionButtonVariant.secondary,
+              variant: AppPillActionButtonVariant.primary,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const CapturePage()),
               ),

@@ -12,6 +12,7 @@ class AppSectionHeader extends StatelessWidget {
     this.badge,
     this.trailing,
     this.padding,
+    this.prominent = false,
   });
 
   final String title;
@@ -19,34 +20,51 @@ class AppSectionHeader extends StatelessWidget {
   final Widget? badge;
   final Widget? trailing;
   final EdgeInsetsGeometry? padding;
+  final bool prominent;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final titleStyle =
+        (prominent ? AppTypography.titleLarge : AppTypography.sectionTitle)
+            .copyWith(
+      color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+      letterSpacing: prominent ? -0.3 : null,
+    );
+
     return Padding(
-      padding: padding ?? const EdgeInsetsDirectional.only(bottom: AppSpacing.sm, start: AppSpacing.xs),
+      padding: padding ??
+          EdgeInsetsDirectional.only(
+            bottom: prominent ? AppSpacing.xs : AppSpacing.sm,
+            start: AppSpacing.xs,
+          ),
       child: Row(
         children: [
-          Text(
-            title,
-            style: AppTypography.sectionTitle.copyWith(
-              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-            ),
-          ),
+          Text(title, style: titleStyle),
           const SizedBox(width: AppSpacing.sm),
           if (badge != null)
             badge!
           else if (count != null)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
+              padding: EdgeInsets.symmetric(
+                horizontal: prominent ? AppSpacing.md3 : AppSpacing.sm,
+                vertical: prominent ? 4 : 2,
+              ),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
+                color: isDark
+                    ? AppColors.darkSurfaceSecondary
+                    : AppColors.surfaceSecondary,
                 borderRadius: BorderRadius.circular(AppRadius.pill),
+                border: Border.all(
+                  color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+                ),
               ),
               child: Text(
                 '$count',
                 style: AppTypography.captionBold.copyWith(
-                  color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.textSecondary,
                 ),
               ),
             ),

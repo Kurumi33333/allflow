@@ -37,6 +37,7 @@ class TodayUpcomingSection extends StatelessWidget {
           child: AppSectionHeader(
             title: '即将到来',
             count: totalUpcoming,
+            prominent: true,
           ),
         ),
         const SizedBox(height: AppSpacing.blockGap),
@@ -148,9 +149,21 @@ class TodayCompletedSectionBlock extends StatelessWidget {
           child: AppSectionHeader(
             title: '已完成',
             count: completed.length,
-            trailing: TextButton(
+            prominent: true,
+            trailing: TextButton.icon(
               onPressed: onCompletedToggle,
-              child: Text(showCompleted ? '收起' : '展开'),
+              icon: Icon(
+                showCompleted
+                    ? Icons.keyboard_arrow_up
+                    : Icons.keyboard_arrow_down,
+                size: 18,
+              ),
+              label: Text(showCompleted ? '收起' : '展开'),
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              ),
             ),
           ),
         ),

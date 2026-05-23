@@ -27,12 +27,12 @@ class AppPillActionButton extends StatelessWidget {
     final isPrimary = variant == AppPillActionButtonVariant.primary;
     final backgroundColor = isPrimary ? AppColors.primary : Colors.white;
     final foregroundColor = isPrimary ? Colors.white : AppColors.primary;
-    final elevation = isPrimary ? 8.0 : 3.0;
+    final elevation = isPrimary ? 10.0 : 3.0;
 
     return Material(
       color: backgroundColor,
       elevation: elevation,
-      shadowColor: Colors.black.withValues(alpha: 0.12),
+      shadowColor: Colors.black.withValues(alpha: isPrimary ? 0.18 : 0.12),
       surfaceTintColor: Colors.transparent,
       shape: const StadiumBorder(),
       clipBehavior: Clip.none,
