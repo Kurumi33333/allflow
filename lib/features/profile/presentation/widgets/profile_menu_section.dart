@@ -55,6 +55,7 @@ class ProfileMenuSection extends StatelessWidget {
         ),
         AppCard(
           padding: EdgeInsets.zero,
+          borderRadius: AppRadius.lg,
           child: Column(
             children: items.asMap().entries.map((entry) {
               final isLast = entry.key == items.length - 1;
@@ -68,7 +69,9 @@ class ProfileMenuSection extends StatelessWidget {
                     Divider(
                       height: 1,
                       indent: AppSpacing.xl + AppSpacing.lg,
-                      color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+                      color: isDark
+                          ? AppColors.darkBorder
+                          : AppColors.borderSubtle,
                     ),
                 ],
               );
@@ -109,7 +112,9 @@ class _ProfileMenuItem extends StatelessWidget {
               child: Icon(
                 item.icon,
                 size: 20,
-                color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                color: isDark
+                    ? AppColors.darkTextSecondary
+                    : AppColors.textSecondary,
               ),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -140,7 +145,8 @@ class _ProfileMenuItem extends StatelessWidget {
             Icon(
               Icons.chevron_right,
               size: 20,
-              color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+              color:
+                  isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
             ),
           ],
         ),

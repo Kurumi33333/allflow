@@ -83,7 +83,7 @@ class SettingsRemindersPanel extends StatelessWidget {
               color: isDark
                   ? AppColors.darkSurfaceSecondary
                   : AppColors.surfaceSecondary,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
             ),
             child: Text(
               '没有匹配项',
