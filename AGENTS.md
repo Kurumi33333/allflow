@@ -60,6 +60,19 @@ For multi-step tasks, state a brief plan:
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
+## 5. Nested Scrollable Guardrail
+
+**Any `GridView`/`ListView` embedded in another scrollable must opt out of primary scrolling defaults.**
+
+When a `GridView` or `ListView` is placed inside `Column`, `ListView`, `SingleChildScrollView`, or any parent scrollable, always set all of:
+
+- `primary: false`
+- `shrinkWrap: true`
+- `physics: const NeverScrollableScrollPhysics()`
+- `padding: EdgeInsets.zero`
+
+Do not omit any of these four properties. This prevents hidden viewport insets and blank-space regressions in collapsed layouts.
+
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
