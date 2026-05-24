@@ -1,12 +1,30 @@
 import 'package:allflow/data/remote/supabase_task_client.dart';
 import 'package:allflow/services/ai/ai_draft_parser.dart';
 
+class AiParseEnvelope {
+  AiParseEnvelope({
+    required this.result,
+    required this.rawResponse,
+  });
+
+  final AiParseResult result;
+  final Map<String, dynamic> rawResponse;
+}
+
 class AiParsingService {
   AiParsingService(this._remoteClient);
   final SupabaseRemoteClient _remoteClient;
 
   Future<AiParseResult> parse(String text, {String? imageBase64}) async {
+    final envelope = await parseDetailed(text, imageBase64: imageBase64);
+    return envelope.result;
+  }
+
+  Future<AiParseEnvelope> parseDetailed(String text, {String? imageBase64}) async {
     final json = await _remoteClient.callAiParse(text, imageBase64: imageBase64);
-    return AiDraftParser.parseResponse(json);
+    return AiParseEnvelope(
+      result: AiDraftParser.parseResponse(json),
+      rawResponse: json,
+    );
   }
 }

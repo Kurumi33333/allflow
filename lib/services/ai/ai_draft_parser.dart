@@ -2,6 +2,7 @@ class TaskDraft {
   TaskDraft({
     required this.title,
     this.dueAt,
+    this.dueAtRaw,
     this.courseName,
     this.isImportant = false,
     this.note,
@@ -10,6 +11,7 @@ class TaskDraft {
 
   final String title;
   final DateTime? dueAt;
+  final String? dueAtRaw;
   final String? courseName;
   final bool isImportant;
   final String? note;
@@ -65,6 +67,7 @@ class AiDraftParser {
       return TaskDraft(
         title: map['title'] as String? ?? '',
         dueAt: map['due_at'] != null ? DateTime.tryParse(map['due_at'] as String) : null,
+        dueAtRaw: map['due_at'] as String?,
         courseName: map['course_name'] as String?,
         isImportant: map['is_important'] as bool? ?? false,
         note: map['note'] as String?,

@@ -45,26 +45,28 @@ class ReviewDraftsActions extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: ElevatedButton(
+              onPressed: draftCount == 0 ? null : onAddToTodo,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: isDark ? AppColors.darkPrimary : AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                elevation: 0,
+              ),
+              child: Text(
+                l10n.draftsAddToMyTodo,
+                style: AppTypography.button.copyWith(color: Colors.white),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: draftCount == 0 ? null : onAddToTodo,
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                    ),
-                  ),
-                  child: Text(
-                    l10n.draftsAddToMyTodo,
-                    style: AppTypography.button.copyWith(
-                      color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: OutlinedButton(
                   onPressed: draftCount == 0 ? null : onPostToSpace,
@@ -82,27 +84,25 @@ class ReviewDraftsActions extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: ElevatedButton(
-              onPressed: draftCount == 0 ? null : onConfirmAll,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isDark ? AppColors.darkPrimary : AppColors.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: draftCount == 0 ? null : onConfirmAll,
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                  ),
+                  child: Text(
+                    l10n.draftsConfirmAll,
+                    style: AppTypography.button.copyWith(
+                      color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    ),
+                  ),
                 ),
-                elevation: 0,
               ),
-              child: Text(
-                l10n.draftsConfirmAll,
-                style: AppTypography.button.copyWith(color: Colors.white),
-              ),
-            ),
+            ],
           ),
         ],
       ),

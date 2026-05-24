@@ -65,6 +65,9 @@ Return ONLY valid JSON in this exact format:
 Rules:
 - Extract all tasks mentioned in the text
 - If no clear due date, set due_at to null with low confidence
+- If source text contains explicit time (for example "17:00", "下午五点"), include that time in due_at
+- If only date is known but no time, set due_at to that date at 23:59:00+08:00
+- Use Asia/Shanghai timezone and ISO8601 format when due_at is not null
 - If no course mentioned, set course_name to null
 - Mark as important if deadline is within 2 days or text says urgent/important
 - Use zh_CN locale for course names if source is Chinese
