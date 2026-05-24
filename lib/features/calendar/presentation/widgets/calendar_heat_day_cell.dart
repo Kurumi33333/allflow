@@ -18,7 +18,6 @@ class CalendarHeatDayCell extends StatefulWidget {
     required this.isSelected,
     required this.isToday,
     required this.isExpanded,
-    required this.transitionSeed,
     required this.onTap,
   });
 
@@ -31,7 +30,6 @@ class CalendarHeatDayCell extends StatefulWidget {
   final bool isSelected;
   final bool isToday;
   final bool isExpanded;
-  final int transitionSeed;
   final VoidCallback onTap;
 
   @override
@@ -44,7 +42,7 @@ class _CalendarHeatDayCellState extends State<CalendarHeatDayCell> {
   @override
   void didUpdateWidget(covariant CalendarHeatDayCell oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.transitionSeed == widget.transitionSeed) {
+    if (oldWidget.isExpanded == widget.isExpanded) {
       return;
     }
 
@@ -98,37 +96,32 @@ class _CalendarHeatDayCellState extends State<CalendarHeatDayCell> {
               duration: duration,
               curve: curve,
               offset: Offset(0, _contentOffsetY / 48),
-              child: AnimatedOpacity(
-                duration: duration,
-                curve: curve,
-                opacity: 1,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '${widget.date.day}',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: colors.text,
-                        fontWeight: widget.isSelected || widget.isToday
-                            ? FontWeight.w700
-                            : FontWeight.w600,
-                      ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${widget.date.day}',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: colors.text,
+                      fontWeight: widget.isSelected || widget.isToday
+                          ? FontWeight.w700
+                          : FontWeight.w600,
                     ),
-                    if (hasCount)
-                      Align(
-                        alignment: Alignment.bottomLeft,
-                        child: Text(
-                          '${widget.count}',
-                          style: AppTypography.captionBold.copyWith(
-                            color: colors.count,
-                          ),
+                  ),
+                  if (hasCount)
+                    Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Text(
+                        '${widget.count}',
+                        style: AppTypography.captionBold.copyWith(
+                          color: colors.count,
                         ),
-                      )
-                    else
-                      const SizedBox(height: AppSpacing.xs),
-                  ],
-                ),
+                      ),
+                    )
+                  else
+                    const SizedBox(height: AppSpacing.xs),
+                ],
               ),
             ),
           ),

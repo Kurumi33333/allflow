@@ -3,7 +3,6 @@ import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/features/courses/presentation/pages/courses_page.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_menu_section.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_user_card.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
@@ -50,18 +49,6 @@ class ProfilePage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sectionGap),
-        ProfileMenuSection(
-          title: l10n.profileSectionTools,
-          items: [
-            ProfileMenuItemData(
-              Icons.book_outlined,
-              l10n.profileMenuCourses,
-              l10n.profileMenuCoursesSubtitle,
-              ProfileMenuAction.courses,
-            ),
-          ],
-          onAction: _handleMenuAction,
-        ),
         ProfileMenuSection(
           title: l10n.profileSectionOther,
           items: [
@@ -112,11 +99,6 @@ class ProfilePage extends StatelessWidget {
   void _handleMenuAction(BuildContext context, ProfileMenuAction action) {
     final l10n = context.l10n;
     switch (action) {
-      case ProfileMenuAction.courses:
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const CoursesPage()),
-        );
-        break;
       case ProfileMenuAction.help:
         showDialog<void>(
           context: context,

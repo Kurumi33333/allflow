@@ -5,7 +5,7 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 
-enum ProfileMenuAction { courses, help, about }
+enum ProfileMenuAction { help, about }
 
 class ProfileMenuItemData {
   const ProfileMenuItemData(

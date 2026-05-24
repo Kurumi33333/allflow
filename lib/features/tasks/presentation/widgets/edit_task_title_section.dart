@@ -12,7 +12,6 @@ class EditTaskTitleSection extends StatelessWidget {
     required this.isDark,
     required this.task,
     required this.titleController,
-    required this.courseController,
     required this.onToggleImportant,
     required this.onToggleCompleted,
   });
@@ -20,7 +19,6 @@ class EditTaskTitleSection extends StatelessWidget {
   final bool isDark;
   final Task task;
   final TextEditingController titleController;
-  final TextEditingController courseController;
   final VoidCallback onToggleImportant;
   final VoidCallback onToggleCompleted;
 
@@ -52,33 +50,6 @@ class EditTaskTitleSection extends StatelessWidget {
                     filled: false,
                     hintText: '输入任务标题',
                     hintStyle: AppTypography.titleLarge.copyWith(
-                      color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-                    ),
-                    contentPadding: EdgeInsets.zero,
-                    isDense: true,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              EditTaskLeadingIcon(isDark: isDark, icon: Icons.school_outlined),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: TextField(
-                  controller: courseController,
-                  style: AppTypography.bodyLarge.copyWith(
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                  ),
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    filled: false,
-                    hintText: l10n.editTaskCourse,
-                    hintStyle: AppTypography.bodyLarge.copyWith(
                       color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
                     ),
                     contentPadding: EdgeInsets.zero,
