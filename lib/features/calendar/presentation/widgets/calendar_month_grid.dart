@@ -47,9 +47,15 @@ class CalendarMonthGrid extends StatelessWidget {
       return count > max ? count : max;
     });
     final labels = _weekdayLabels();
+    final cardPadding = EdgeInsets.fromLTRB(
+      AppSpacing.cardPaddingLarge,
+      AppSpacing.cardPaddingLarge,
+      AppSpacing.cardPaddingLarge,
+      isExpanded ? AppSpacing.cardPaddingLarge : AppSpacing.md3,
+    );
 
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
+      padding: cardPadding,
       borderRadius: AppRadius.xxl,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
