@@ -120,7 +120,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         ),
         children: [
           AppPageHeader(
-            title: _monthYearTitle(context),
+            title: l10n.calendarMonthView,
+            subtitle: _monthYearTitle(context),
             trailing: IconButton(
               icon: Icon(
                 Icons.search_outlined,

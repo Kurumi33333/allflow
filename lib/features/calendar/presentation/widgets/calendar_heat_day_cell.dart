@@ -56,13 +56,13 @@ class CalendarHeatDayCell extends StatelessWidget {
           child: AnimatedContainer(
             duration: duration,
             curve: curve,
-            padding: const EdgeInsets.all(AppSpacing.xs),
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: colors.background,
               borderRadius: BorderRadius.circular(AppRadius.xs),
               border: Border.all(
                 color: colors.border,
-                width: isSelected ? 0 : (isToday ? 1.2 : 0.8),
+                width: isSelected ? 0 : (isToday ? 1 : 0.5),
               ),
             ),
             child: Column(

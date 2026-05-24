@@ -28,8 +28,8 @@ CalendarHeatColors resolveCalendarHeatColors({
       background: Colors.transparent,
       border: Colors.transparent,
       text: isDark
-          ? AppColors.darkTextTertiary.withValues(alpha: 0.58)
-          : AppColors.textTertiary.withValues(alpha: 0.72),
+          ? AppColors.darkTextTertiary.withValues(alpha: 0.38)
+          : AppColors.textTertiary.withValues(alpha: 0.48),
       count: Colors.transparent,
     );
   }
@@ -56,8 +56,8 @@ CalendarHeatColors resolveCalendarHeatColors({
   }
 
   final intensity = resolveCalendarHeatIntensity(count, maxCount);
-  final lightAlpha = [0.10, 0.16, 0.22, 0.30][intensity];
-  final darkAlpha = [0.16, 0.22, 0.30, 0.38][intensity];
+  final lightAlpha = [0.08, 0.14, 0.20, 0.28][intensity];
+  final darkAlpha = [0.14, 0.20, 0.28, 0.36][intensity];
   return CalendarHeatColors(
     background: (isDark ? AppColors.darkPrimary : AppColors.primary)
         .withValues(alpha: isDark ? darkAlpha : lightAlpha),
