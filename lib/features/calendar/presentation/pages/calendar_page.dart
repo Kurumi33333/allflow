@@ -105,7 +105,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     final l10n = context.l10n;
     final tasksAsync = ref.watch(todayTasksProvider);
     final calendarSectionGap =
-        _isCalendarExpanded ? AppSpacing.sectionGap : AppSpacing.blockGap;
+        _isCalendarExpanded ? AppSpacing.sectionGap : AppSpacing.xs;
 
     return AppPageScaffold(
       title: _monthYearTitle(context),
