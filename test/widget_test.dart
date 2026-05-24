@@ -146,7 +146,7 @@ void main() {
   testWidgets('Expanded calendar renders sliding day cell content', (tester) async {
     await tester.pumpWidget(
       _buildTestApp(
-        const Material(
+        Material(
           child: CalendarMonthGrid(
             visibleMonth: DateTime(2026, 5),
             selectedDate: DateTime(2026, 5, 20),
