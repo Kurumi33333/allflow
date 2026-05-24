@@ -39,6 +39,16 @@ class CalendarMonthGrid extends StatefulWidget {
 
 class _CalendarMonthGridState extends State<CalendarMonthGrid>
     with TickerProviderStateMixin {
+  int _transitionSeed = 0;
+
+  @override
+  void didUpdateWidget(covariant CalendarMonthGrid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isExpanded != widget.isExpanded) {
+      _transitionSeed++;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -144,6 +154,8 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid>
                         isInVisibleMonth: _isSameMonth(date, widget.visibleMonth),
                         isSelected: _isSameDay(date, widget.selectedDate),
                         isToday: _isSameDay(date, widget.today),
+                        isExpanded: widget.isExpanded,
+                        transitionSeed: _transitionSeed,
                         onTap: () => widget.onSelectDate(date),
                       );
                     },
