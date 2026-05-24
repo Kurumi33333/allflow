@@ -1,4 +1,6 @@
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/home/presentation/widgets/today_entrance_fade_slide.dart';
 import 'package:allflow/features/home/presentation/widgets/today_task_card.dart';
@@ -89,6 +91,7 @@ class TodayCompletedSectionBlock extends StatelessWidget {
     if (completed.isEmpty) {
       return const SizedBox.shrink();
     }
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final completedSection = AppMotion.reduced(context)
         ? (showCompleted
@@ -160,9 +163,24 @@ class TodayCompletedSectionBlock extends StatelessWidget {
               ),
               label: Text(showCompleted ? '收起' : '展开'),
               style: TextButton.styleFrom(
-                visualDensity: VisualDensity.compact,
+                backgroundColor: isDark
+                    ? AppColors.darkSurfaceSecondary
+                    : AppColors.surfaceSecondary,
+                foregroundColor:
+                    isDark ? AppColors.darkInfo : AppColors.primary,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  side: BorderSide(
+                    color: isDark
+                        ? AppColors.darkBorder
+                        : AppColors.borderSubtle,
+                  ),
+                ),
               ),
             ),
           ),

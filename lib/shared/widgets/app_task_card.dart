@@ -26,6 +26,7 @@ class AppTaskCard extends StatelessWidget {
     this.borderColor,
     this.borderRadius,
     this.showShadow = true,
+    this.shadow,
   });
 
   final String title;
@@ -45,6 +46,7 @@ class AppTaskCard extends StatelessWidget {
   final Color? borderColor;
   final double? borderRadius;
   final bool showShadow;
+  final List<BoxShadow>? shadow;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +70,7 @@ class AppTaskCard extends StatelessWidget {
       borderRadius: borderRadius ?? AppRadius.sm,
       backgroundColor: backgroundColor,
       borderColor: borderColor,
+      shadow: shadow,
       showShadow: showShadow,
       onTap: onTap,
       child: Row(
