@@ -1,6 +1,13 @@
-import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
+import { loadAiProviderConfig } from '../_shared/ai_provider_config.ts';
 
-const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
+declare const Deno: {
+  env: {
+    get(name: string): string | undefined;
+  };
+  serve(
+    handler: (req: Request) => Response | Promise<Response>,
+  ): void;
+};
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -63,14 +70,14 @@ Rules:
 - Use zh_CN locale for course names if source is Chinese
 - Return empty tasks array if text contains no actionable tasks`;
 
-serve(async (req: Request) => {
+Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
 
   try {
-    const apiKey = Deno.env.get('DEEPSEEK_API_KEY');
-    if (!apiKey) {
+    const providerConfig = loadAiProviderConfig((name) => Deno.env.get(name));
+    if (!providerConfig) {
       return new Response(
         JSON.stringify({ error: 'AI service not configured' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
@@ -92,14 +99,14 @@ serve(async (req: Request) => {
         ]
       : body.text;
 
-    const response = await fetch(DEEPSEEK_API_URL, {
+    const response = await fetch(providerConfig.chatCompletionsUrl, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${apiKey}`,
+        'Authorization': `Bearer ${providerConfig.apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'deepseek-chat',
+        model: providerConfig.model,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: userContent },

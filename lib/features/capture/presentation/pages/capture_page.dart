@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/data/remote/supabase_task_client.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_composer_sheet.dart';
@@ -11,6 +12,8 @@ import 'package:allflow/features/settings/presentation/providers/settings_provid
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/services/ai/ai_parsing_service.dart';
+import 'package:allflow/services/ai/ai_draft_parser.dart';
 import 'package:allflow/services/speech/speech_service.dart';
 import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
@@ -214,7 +217,29 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     final notifier = ref.read(captureDraftsProvider.notifier);
     final saveSourceText = ref.read(settingsProvider).saveSourceText;
     notifier.setProcessing(true);
-    final drafts = _buildDraftsFromText(text, tag: _selectedTag);
+    List<Task> drafts;
+    try {
+      final aiService = AiParsingService(
+        SupabaseRemoteClient(Supabase.instance.client),
+      );
+      final parsed = await aiService.parse(text);
+      drafts = _buildDraftsFromAiResult(parsed, originalText: text, tag: _selectedTag);
+      if (drafts.isEmpty) {
+        drafts = _buildDraftsFromText(text, tag: _selectedTag);
+        if (mounted && !_isDisposing) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('AI 未识别到可靠任务，已转为手动草稿。')),
+          );
+        }
+      }
+    } catch (_) {
+      drafts = _buildDraftsFromText(text, tag: _selectedTag);
+      if (mounted && !_isDisposing) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('AI 解析失败，已转为手动草稿。')),
+        );
+      }
+    }
     notifier.setDrafts(
       drafts,
       sourceText: saveSourceText ? text : null,
@@ -223,6 +248,56 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const ReviewDraftsPage()),
     );
+  }
+
+  List<Task> _buildDraftsFromAiResult(
+    AiParseResult result, {
+    required String originalText,
+    CaptureQuickTag? tag,
+  }) {
+    final userId =
+        Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
+    final fallbackCourseName = switch (tag) {
+      CaptureQuickTag.exam => '考试',
+      CaptureQuickTag.assignment => '作业',
+      CaptureQuickTag.meeting => '会议',
+      null => '',
+    };
+    final now = DateTime.now();
+    final fallbackDueAt = DateTime(now.year, now.month, now.day + 1);
+
+    return result.tasks
+        .map((draft) {
+          final title = draft.title.trim();
+          if (title.isEmpty) return null;
+          return Task(
+            id: const Uuid().v4(),
+            userId: userId,
+            title: title,
+            dueAt: draft.dueAt ?? fallbackDueAt,
+            courseName: (draft.courseName ?? '').trim().isNotEmpty
+                ? draft.courseName!.trim()
+                : fallbackCourseName,
+            isImportant: draft.isImportant,
+            status: TaskStatus.pending,
+            note: _mergeNote(draft.note, result.sourceSummary),
+            sourceText: originalText,
+          );
+        })
+        .whereType<Task>()
+        .toList();
+  }
+
+  String? _mergeNote(String? note, String sourceSummary) {
+    final cleanNote = note?.trim() ?? '';
+    final cleanSummary = sourceSummary.trim();
+    if (cleanSummary.isEmpty) {
+      return cleanNote.isEmpty ? null : cleanNote;
+    }
+    if (cleanNote.isEmpty) {
+      return '来源摘要：$cleanSummary';
+    }
+    return '$cleanNote\n\n来源摘要：$cleanSummary';
   }
 
   List<Task> _buildDraftsFromText(String text, {CaptureQuickTag? tag}) {
