@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
@@ -48,14 +50,38 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
             _buildTopBar(isDark, l10n),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal),
-              child: Text(
-                l10n.draftsDetectedCount(_drafts.length),
-                style: AppTypography.meta.copyWith(
-                  color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-                ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.draftsDetectedCount(_drafts.length),
+                      style: AppTypography.meta.copyWith(
+                        color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => _showAiRawResponseDialog(draftsState.aiRawResponse),
+                    icon: const Icon(Icons.bug_report_outlined, size: 16),
+                    label: const Text('查看AI返回'),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: AppSpacing.md),
+            if (draftsState.aiRawResponse == null || draftsState.aiRawResponse!.trim().isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '当前为本地兜底草稿，未记录 AI 原始返回。',
+                    style: AppTypography.caption.copyWith(
+                      color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                    ),
+                  ),
+                ),
+              ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal),
@@ -94,6 +120,8 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                             MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
                           );
                         },
+                        onPickDate: () => _pickDraftDate(index, task),
+                        onPickTime: () => _pickDraftTime(index, task),
                       ),
                     );
                   }),
@@ -200,6 +228,88 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('已发布到 ${selected.name}')),
       );
+    }
+  }
+
+  Future<void> _pickDraftDate(int index, Task task) async {
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: task.dueAt,
+      firstDate: DateTime.now().subtract(const Duration(days: 365)),
+      lastDate: DateTime.now().add(const Duration(days: 365 * 3)),
+    );
+    if (pickedDate == null || !mounted) return;
+
+    task.dueAt = DateTime(
+      pickedDate.year,
+      pickedDate.month,
+      pickedDate.day,
+      task.dueAt.hour,
+      task.dueAt.minute,
+    );
+    ref.read(captureDraftsProvider.notifier).updateDraft(index, task);
+  }
+
+  Future<void> _pickDraftTime(int index, Task task) async {
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(task.dueAt),
+    );
+    if (pickedTime == null || !mounted) return;
+
+    task.dueAt = DateTime(
+      task.dueAt.year,
+      task.dueAt.month,
+      task.dueAt.day,
+      pickedTime.hour,
+      pickedTime.minute,
+    );
+    ref.read(captureDraftsProvider.notifier).updateDraft(index, task);
+  }
+
+  Future<void> _showAiRawResponseDialog(String? rawResponse) async {
+    final display = _formatAiRawResponse(rawResponse);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+          title: const Text('AI 原始返回'),
+          content: SizedBox(
+            width: 520,
+            child: SingleChildScrollView(
+              child: SelectableText(
+                display,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('关闭'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  String _formatAiRawResponse(String? rawResponse) {
+    if (rawResponse == null || rawResponse.trim().isEmpty) {
+      return '暂无 AI 原始返回。';
+    }
+    try {
+      final decoded = jsonDecode(rawResponse);
+      const encoder = JsonEncoder.withIndent('  ');
+      return encoder.convert(decoded);
+    } catch (_) {
+      return rawResponse;
     }
   }
 }

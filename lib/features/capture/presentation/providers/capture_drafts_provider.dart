@@ -8,27 +8,32 @@ import 'package:shared_preferences/shared_preferences.dart';
 const _captureDraftsKey = 'capture.drafts';
 const _captureSourceTextKey = 'capture.source_text';
 const _captureProcessingKey = 'capture.processing';
+const _captureAiRawResponseKey = 'capture.ai_raw_response';
 
 class CaptureDraftState {
   const CaptureDraftState({
     this.drafts = const [],
     this.isProcessing = false,
     this.sourceText,
+    this.aiRawResponse,
   });
 
   final List<Task> drafts;
   final bool isProcessing;
   final String? sourceText;
+  final String? aiRawResponse;
 
   CaptureDraftState copyWith({
     List<Task>? drafts,
     bool? isProcessing,
     String? sourceText,
+    String? aiRawResponse,
   }) {
     return CaptureDraftState(
       drafts: drafts ?? this.drafts,
       isProcessing: isProcessing ?? this.isProcessing,
       sourceText: sourceText ?? this.sourceText,
+      aiRawResponse: aiRawResponse ?? this.aiRawResponse,
     );
   }
 }
@@ -46,15 +51,17 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
       drafts: _readDrafts(prefs),
       isProcessing: prefs.getBool(_captureProcessingKey) ?? false,
       sourceText: prefs.getString(_captureSourceTextKey),
+      aiRawResponse: prefs.getString(_captureAiRawResponseKey),
     );
   }
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
-  void setDrafts(List<Task> drafts, {String? sourceText}) {
-    state = state.copyWith(
+  void setDrafts(List<Task> drafts, {String? sourceText, String? aiRawResponse}) {
+    state = CaptureDraftState(
       drafts: drafts,
-      sourceText: sourceText,
+      sourceText: sourceText?.trim().isEmpty ?? true ? null : sourceText?.trim(),
+      aiRawResponse: aiRawResponse?.trim().isEmpty ?? true ? null : aiRawResponse?.trim(),
       isProcessing: false,
     );
     _persist();
@@ -70,6 +77,7 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
     _prefs.remove(_captureDraftsKey);
     _prefs.remove(_captureSourceTextKey);
     _prefs.remove(_captureProcessingKey);
+    _prefs.remove(_captureAiRawResponseKey);
   }
 
   void removeDraft(int index) {
@@ -95,6 +103,11 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
       _prefs.remove(_captureSourceTextKey);
     } else {
       _prefs.setString(_captureSourceTextKey, state.sourceText!.trim());
+    }
+    if (state.aiRawResponse == null || state.aiRawResponse!.trim().isEmpty) {
+      _prefs.remove(_captureAiRawResponseKey);
+    } else {
+      _prefs.setString(_captureAiRawResponseKey, state.aiRawResponse!.trim());
     }
     _prefs.setBool(_captureProcessingKey, state.isProcessing);
   }

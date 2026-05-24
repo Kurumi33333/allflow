@@ -17,6 +17,8 @@ class ReviewDraftCard extends StatelessWidget {
     required this.onDelete,
     required this.onToggleImportant,
     required this.onOpen,
+    required this.onPickDate,
+    required this.onPickTime,
     this.borderColor,
   });
 
@@ -28,6 +30,8 @@ class ReviewDraftCard extends StatelessWidget {
   final VoidCallback onDelete;
   final ValueChanged<bool> onToggleImportant;
   final VoidCallback onOpen;
+  final VoidCallback onPickDate;
+  final VoidCallback onPickTime;
 
   @override
   Widget build(BuildContext context) {
@@ -36,32 +40,30 @@ class ReviewDraftCard extends StatelessWidget {
         DateFormat('yyyy-MM-dd', 'zh_CN').format(task.dueAt);
     final time = DateFormat('HH:mm', 'zh_CN').format(task.dueAt);
 
-    return GestureDetector(
-      onTap: onOpen,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(
-            color: borderColor ??
-                (isDark
-                    ? AppColors.darkBorder
-                    : AppColors.border.withValues(alpha: 0.7)),
-          ),
-          boxShadow: isDark
-              ? null
-              : [
-                  BoxShadow(
-                    color: const Color(0xFF1F1F26).withValues(alpha: 0.06),
-                    blurRadius: 20,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(
+          color: borderColor ??
+              (isDark
+                  ? AppColors.darkBorder
+                  : AppColors.border.withValues(alpha: 0.7)),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: const Color(0xFF1F1F26).withValues(alpha: 0.06),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             Row(
               children: [
                 Icon(Icons.auto_awesome, color: confidenceColor, size: 16),
@@ -93,7 +95,7 @@ class ReviewDraftCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            _InputBox(Icons.edit_outlined, task.title, isDark),
+            _InputBox(Icons.edit_outlined, task.title, isDark, onTap: onOpen),
             const SizedBox(height: AppSpacing.md),
             Row(
               children: [
@@ -110,7 +112,12 @@ class ReviewDraftCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      _InputBox(Icons.calendar_today_outlined, dueDate, isDark),
+                      _InputBox(
+                        Icons.calendar_today_outlined,
+                        dueDate,
+                        isDark,
+                        onTap: onPickDate,
+                      ),
                     ],
                   ),
                 ),
@@ -128,7 +135,12 @@ class ReviewDraftCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      _InputBox(Icons.access_time_outlined, time, isDark),
+                      _InputBox(
+                        Icons.access_time_outlined,
+                        time,
+                        isDark,
+                        onTap: onPickTime,
+                      ),
                     ],
                   ),
                 ),
@@ -167,23 +179,23 @@ class ReviewDraftCard extends StatelessWidget {
                 ),
               ],
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
 }
 
 class _InputBox extends StatelessWidget {
-  const _InputBox(this.icon, this.value, this.isDark);
+  const _InputBox(this.icon, this.value, this.isDark, {this.onTap});
 
   final IconData icon;
   final String value;
   final bool isDark;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final box = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
@@ -208,6 +220,12 @@ class _InputBox extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (onTap == null) return box;
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      onTap: onTap,
+      child: box,
     );
   }
 }
