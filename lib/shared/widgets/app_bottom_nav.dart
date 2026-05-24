@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
@@ -20,7 +21,7 @@ class AppBottomNav extends StatelessWidget {
       height: 64,
       decoration: BoxDecoration(
         color: AppColors.navBg,
-        borderRadius: BorderRadius.circular(32),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.18),

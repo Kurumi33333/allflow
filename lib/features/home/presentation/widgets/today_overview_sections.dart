@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
@@ -72,7 +73,7 @@ class TodayOverviewSections extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Text(
         '$count',

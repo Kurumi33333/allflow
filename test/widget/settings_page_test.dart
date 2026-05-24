@@ -31,7 +31,7 @@ void main() {
     final appCards = tester.widgetList<AppCard>(find.byType(AppCard)).toList();
 
     expect(appCards, isNotEmpty);
-    expect(appCards.first.borderRadius ?? AppRadius.card, AppRadius.md);
+    expect(appCards.first.borderRadius ?? AppRadius.card, AppRadius.sm);
     expect(appCards.skip(1).first.borderRadius ?? AppRadius.card, AppRadius.sm);
   });
 }

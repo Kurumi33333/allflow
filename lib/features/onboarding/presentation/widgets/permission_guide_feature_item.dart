@@ -1,3 +1,4 @@
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 
 class PermissionGuideFeatureItem extends StatelessWidget {
@@ -21,7 +22,7 @@ class PermissionGuideFeatureItem extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Icon(icon, size: 20, color: theme.colorScheme.primary),
           ),

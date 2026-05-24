@@ -1,5 +1,6 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/router/app_routes.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -47,7 +48,7 @@ class OnboardingHero extends StatelessWidget {
                   theme.colorScheme.primary.withValues(alpha: 0.72),
                 ],
               ),
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               boxShadow: [
                 BoxShadow(
                   color: theme.colorScheme.primary.withValues(alpha: 0.18),
@@ -64,7 +65,7 @@ class OnboardingHero extends StatelessWidget {
                   height: 54,
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                 ),
                 const Icon(
@@ -127,7 +128,7 @@ class OnboardingHero extends StatelessWidget {
                 backgroundColor: theme.colorScheme.primary,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 elevation: 0,
               ),
@@ -191,7 +192,7 @@ class _FeatureItem extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Icon(icon, color: iconColor),
           ),

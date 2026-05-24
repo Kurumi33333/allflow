@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 
 class AuthFeedbackBanner extends StatelessWidget {
   const AuthFeedbackBanner({
@@ -21,7 +22,7 @@ class AuthFeedbackBanner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Text(
         message,

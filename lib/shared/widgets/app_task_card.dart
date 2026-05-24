@@ -65,7 +65,7 @@ class AppTaskCard extends StatelessWidget {
     final card = AppCard(
       margin: margin,
       padding: padding ?? const EdgeInsets.all(AppSpacing.cardPaddingLarge),
-      borderRadius: borderRadius ?? AppRadius.lg,
+      borderRadius: borderRadius ?? AppRadius.sm,
       backgroundColor: backgroundColor,
       borderColor: borderColor,
       showShadow: showShadow,
@@ -167,7 +167,7 @@ class _DoneButton extends StatelessWidget {
           height: 26,
           decoration: BoxDecoration(
             color: done ? color : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppRadius.xs),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             border: Border.all(color: color, width: 2),
           ),
           child: done
@@ -203,7 +203,7 @@ class _ImportantChip extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Text(
         '重要',

@@ -54,7 +54,7 @@ class AppSectionHeader extends StatelessWidget {
                 color: isDark
                     ? AppColors.darkSurfaceSecondary
                     : AppColors.surfaceSecondary,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 border: Border.all(
                   color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
                 ),

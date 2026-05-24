@@ -1,3 +1,4 @@
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/space.dart';
@@ -23,7 +24,7 @@ class ReviewDraftsSpacePickerSheet extends StatelessWidget {
             height: 4,
             decoration: BoxDecoration(
               color: Theme.of(context).dividerTheme.color,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
           ),
           const SizedBox(height: AppSpacing.md),

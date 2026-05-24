@@ -19,7 +19,7 @@ void main() {
     await initializeDateFormatting('zh_CN');
   });
 
-  testWidgets('approved AppCard-backed non-task surfaces use AppRadius.lg', (
+  testWidgets('approved AppCard-backed non-task surfaces use AppRadius.sm', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -55,7 +55,7 @@ void main() {
           matching: find.byType(AppCard),
         ),
       ).borderRadius,
-      AppRadius.lg,
+      AppRadius.sm,
     );
     expect(
       tester.widget<AppCard>(
@@ -64,7 +64,7 @@ void main() {
           matching: find.byType(AppCard),
         ),
       ).borderRadius,
-      AppRadius.lg,
+      AppRadius.sm,
     );
   });
 
@@ -117,26 +117,26 @@ void main() {
 
     expect(
       _firstBorderedDecoration(tester, find.byType(AppEmptyState)).borderRadius,
-      BorderRadius.circular(AppRadius.lg),
+      BorderRadius.circular(AppRadius.sm),
     );
     expect(
       _firstBorderedDecoration(tester, find.byType(EditTaskSectionCard))
           .borderRadius,
-      BorderRadius.circular(AppRadius.lg),
+      BorderRadius.circular(AppRadius.sm),
     );
     expect(
       _firstBorderedDecoration(tester, find.byType(ReviewDraftCard)).borderRadius,
-      BorderRadius.circular(AppRadius.lg),
+      BorderRadius.circular(AppRadius.sm),
     );
     expect(
       _firstDecoration(tester, find.byType(ReviewDraftsSourceSummary))
           .borderRadius,
-      BorderRadius.circular(AppRadius.lg),
+      BorderRadius.circular(AppRadius.sm),
     );
     expect(
       _firstBorderedDecoration(tester, find.byType(TodayPendingBanner))
           .borderRadius,
-      BorderRadius.circular(AppRadius.lg),
+      BorderRadius.circular(AppRadius.sm),
     );
   });
 
@@ -152,7 +152,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final clip = tester.widget<ClipRRect>(find.byType(ClipRRect).first);
-    expect(clip.borderRadius, BorderRadius.circular(AppRadius.lg));
+    expect(clip.borderRadius, BorderRadius.circular(AppRadius.sm));
 
     final borderedPanels = _decorationsIn(tester, find.byType(OcrPreviewPage))
         .where((decoration) => decoration.border != null)
@@ -160,7 +160,7 @@ void main() {
     expect(borderedPanels, isNotEmpty);
     expect(
       borderedPanels.first.borderRadius,
-      BorderRadius.circular(AppRadius.lg),
+      BorderRadius.circular(AppRadius.sm),
     );
   });
 }
