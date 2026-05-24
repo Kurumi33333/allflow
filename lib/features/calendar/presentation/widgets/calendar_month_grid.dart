@@ -1,3 +1,4 @@
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -48,10 +49,10 @@ class CalendarMonthGrid extends StatelessWidget {
     });
     final labels = _weekdayLabels();
     final cardPadding = EdgeInsets.fromLTRB(
-      AppSpacing.cardPaddingLarge,
-      AppSpacing.cardPaddingLarge,
-      AppSpacing.cardPaddingLarge,
-      isExpanded ? AppSpacing.cardPaddingLarge : AppSpacing.md3,
+      AppSpacing.cardPadding,
+      AppSpacing.cardPadding,
+      AppSpacing.cardPadding,
+      isExpanded ? AppSpacing.cardPadding : AppSpacing.md,
     );
 
     return AppCard(
@@ -75,7 +76,7 @@ class CalendarMonthGrid extends StatelessWidget {
             ),
             onToggleExpanded: onToggleExpanded,
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.sm),
           Row(
             children: labels
                 .map(
@@ -83,14 +84,19 @@ class CalendarMonthGrid extends StatelessWidget {
                     child: Center(
                       child: Text(
                         label,
-                        style: AppTypography.captionBold,
+                        style: AppTypography.captionBold.copyWith(
+                          letterSpacing: 0.4,
+                          color: isDark
+                              ? AppColors.darkTextTertiary
+                              : AppColors.textTertiary,
+                        ),
                       ),
                     ),
                   ),
                 )
                 .toList(),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           GridView.builder(
             key: ValueKey('${visibleMonth.year}-${visibleMonth.month}-$isExpanded'),
             shrinkWrap: true,
