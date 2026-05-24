@@ -42,6 +42,7 @@ class CalendarHeatDayCell extends StatelessWidget {
     );
     final duration = AppMotion.duration(context, AppMotion.fast);
     final curve = AppMotion.curve(context, AppMotion.standard);
+    final hasCount = isInVisibleMonth && count > 0;
 
     return Semantics(
       button: true,
@@ -51,21 +52,22 @@ class CalendarHeatDayCell extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
+          borderRadius: BorderRadius.circular(AppRadius.xs),
           child: AnimatedContainer(
             duration: duration,
             curve: curve,
-            padding: const EdgeInsets.all(AppSpacing.sm),
+            padding: const EdgeInsets.all(AppSpacing.xs),
             decoration: BoxDecoration(
               color: colors.background,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
               border: Border.all(
                 color: colors.border,
-                width: isSelected || isToday ? 1.5 : 1,
+                width: isSelected ? 0 : (isToday ? 1.2 : 0.8),
               ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   '${date.day}',
@@ -76,14 +78,18 @@ class CalendarHeatDayCell extends StatelessWidget {
                         : FontWeight.w600,
                   ),
                 ),
-                const Spacer(),
-                if (isInVisibleMonth && count > 0)
-                  Text(
-                    '$count',
-                    style: AppTypography.captionBold.copyWith(
-                      color: colors.count,
+                if (hasCount)
+                  Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Text(
+                      '$count',
+                      style: AppTypography.captionBold.copyWith(
+                        color: colors.count,
+                      ),
                     ),
-                  ),
+                  )
+                else
+                  const SizedBox(height: AppSpacing.xs),
               ],
             ),
           ),

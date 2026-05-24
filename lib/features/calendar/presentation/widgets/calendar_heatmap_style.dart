@@ -37,7 +37,7 @@ CalendarHeatColors resolveCalendarHeatColors({
   if (isSelected) {
     return CalendarHeatColors(
       background: isDark ? AppColors.darkPrimary : AppColors.primary,
-      border: isDark ? AppColors.darkPrimary : AppColors.primaryStrong,
+      border: Colors.transparent,
       text: Colors.white,
       count: Colors.white.withValues(alpha: 0.82),
     );
@@ -49,22 +49,22 @@ CalendarHeatColors resolveCalendarHeatColors({
           isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
       border: isToday
           ? (isDark ? AppColors.darkPrimary : AppColors.primary)
-          : (isDark ? AppColors.darkBorder : AppColors.borderSubtle),
+          : Colors.transparent,
       text: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
       count: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
     );
   }
 
   final intensity = resolveCalendarHeatIntensity(count, maxCount);
-  final lightAlpha = [0.12, 0.18, 0.26, 0.36][intensity];
-  final darkAlpha = [0.18, 0.24, 0.32, 0.42][intensity];
+  final lightAlpha = [0.10, 0.16, 0.22, 0.30][intensity];
+  final darkAlpha = [0.16, 0.22, 0.30, 0.38][intensity];
   return CalendarHeatColors(
     background: (isDark ? AppColors.darkPrimary : AppColors.primary)
         .withValues(alpha: isDark ? darkAlpha : lightAlpha),
     border: isToday
         ? (isDark ? AppColors.darkPrimary : AppColors.primaryStrong)
         : Colors.transparent,
-    text: isDark ? AppColors.darkTextPrimary : AppColors.primaryStrong,
+    text: isDark ? AppColors.darkPrimary : AppColors.primaryStrong,
     count: isDark ? AppColors.darkPrimary : AppColors.primaryStrong,
   );
 }

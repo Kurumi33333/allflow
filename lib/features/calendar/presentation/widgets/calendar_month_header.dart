@@ -46,7 +46,9 @@ class CalendarMonthHeader extends StatelessWidget {
             children: [
               Text(
                 DateFormat.yMMMM(localeTag).format(visibleMonth),
-                style: AppTypography.titleLarge.copyWith(
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.headlineMedium.copyWith(
                   color: isDark
                       ? AppColors.darkTextPrimary
                       : AppColors.textPrimary,
@@ -57,6 +59,8 @@ class CalendarMonthHeader extends StatelessWidget {
                 isExpanded
                     ? context.l10n.calendarTaskCount(monthTaskCount)
                     : DateFormat.MMMMd(localeTag).format(selectedDate),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTypography.caption.copyWith(
                   color: isDark
                       ? AppColors.darkTextTertiary
@@ -105,8 +109,8 @@ class _CalendarViewToggleButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.sm + 2,
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
           ),
           child: Row(
             children: [
@@ -156,8 +160,8 @@ class _MonthNavButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.sm),
         child: SizedBox(
-          width: 40,
-          height: 40,
+          width: 44,
+          height: 44,
           child: Icon(
             icon,
             color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
