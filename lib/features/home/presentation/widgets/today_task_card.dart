@@ -6,6 +6,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
 
@@ -102,12 +103,26 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final backgroundColor = widget.isOverdue
         ? (isDark ? AppColors.darkErrorSoft : const Color(0xFFFFF6F5))
-        : null;
+        : (widget.task.isCompleted
+            ? (isDark
+                ? AppColors.darkSurfaceSecondary
+                : const Color(0xFFF9FAFC))
+            : null);
     final borderColor = widget.isOverdue
         ? (isDark
             ? AppColors.darkError.withValues(alpha: 0.32)
             : AppColors.error.withValues(alpha: 0.12))
-        : (isDark ? AppColors.darkBorder : AppColors.borderSubtle);
+        : (widget.task.isCompleted
+            ? (isDark ? AppColors.darkBorder : AppColors.borderSubtle)
+            : (isDark ? AppColors.darkBorder : AppColors.borderSubtle));
+    final shadow = widget.isOverdue && !reduced
+        ? AppShadows.tinted(
+            AppColors.error,
+            blur: 20,
+            y: 10,
+            alpha: isDark ? 0.08 : 0.05,
+          )
+        : null;
     final child = AppTaskCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       padding: const EdgeInsets.symmetric(
@@ -117,7 +132,8 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
       borderRadius: AppRadius.md,
       backgroundColor: backgroundColor,
       borderColor: borderColor,
-      showShadow: false,
+      shadow: shadow,
+      showShadow: shadow != null,
       title: widget.task.title,
       timeLabel: timeLabel,
       isDone: widget.task.isCompleted,

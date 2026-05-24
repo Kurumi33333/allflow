@@ -13,6 +13,7 @@ import 'package:allflow/features/home/presentation/widgets/today_task_buckets.da
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_pill_action_button.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 
 class TodayPage extends ConsumerStatefulWidget {
   const TodayPage({super.key});
@@ -48,12 +49,34 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     final displayName = ref.watch(
       settingsProvider.select((value) => value.displayName),
     );
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return AppPageScaffold(
       safeArea: false,
       padding: EdgeInsets.zero,
       body: Stack(
         children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: isDark
+                        ? const [
+                            AppColors.darkSurface,
+                            AppColors.darkSurface,
+                          ]
+                        : const [
+                            Color(0xFFF8FAFF),
+                            AppColors.background,
+                          ],
+                  ),
+                ),
+              ),
+            ),
+          ),
           ListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.pageHorizontal,
@@ -87,7 +110,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
             child: AppPillActionButton(
               label: '捕获任务',
               icon: const Icon(Icons.add),
-              variant: AppPillActionButtonVariant.primary,
+              variant: AppPillActionButtonVariant.secondary,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const CapturePage()),
               ),

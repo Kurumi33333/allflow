@@ -57,12 +57,12 @@ void main() {
     );
 
     final appCard = tester.widget<AppCard>(find.byType(AppCard));
-    expect(appCard.backgroundColor, isNull);
+    expect(appCard.backgroundColor, AppColors.surfaceRaised);
     final material = tester.widget<Material>(
       find.descendant(
           of: find.byType(AppCard), matching: find.byType(Material)),
     );
-    expect(material.color, AppColors.card);
+    expect(material.color, AppColors.surfaceRaised);
   });
 
   testWidgets('supports large text scale without overflow', (tester) async {

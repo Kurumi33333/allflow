@@ -2,6 +2,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 
@@ -31,6 +32,10 @@ class TodayDashboardCard extends StatelessWidget {
         vertical: AppSpacing.lg,
       ),
       borderRadius: AppRadius.lg,
+      backgroundColor:
+          isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+      borderColor: isDark ? AppColors.darkBorder : AppColors.primarySoft2,
+      shadow: isDark ? null : AppShadows.tinted(AppColors.primary, y: 14, blur: 28),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -39,12 +44,18 @@ class TodayDashboardCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
+                  '今日概览',
+                  style: AppTypography.captionBold.copyWith(
+                    color: isDark ? AppColors.darkInfo : AppColors.info,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
                   'Hi, $name',
-                  style: AppTypography.titleLarge.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
-                    letterSpacing: -0.2,
+                  style: AppTypography.headlineMedium.copyWith(
+                    color:
+                        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    letterSpacing: -0.6,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -84,8 +95,8 @@ class TodayDashboardCard extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.md),
           Container(
-            width: 52,
-            height: 52,
+            width: 64,
+            height: 64,
             decoration: BoxDecoration(
               color:
                   isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
@@ -95,6 +106,15 @@ class TodayDashboardCard extends StatelessWidget {
                     ? AppColors.darkPrimary.withValues(alpha: 0.22)
                     : AppColors.primary.withValues(alpha: 0.12),
               ),
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.08),
+                        blurRadius: 18,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
             ),
             alignment: Alignment.center,
             child: Text(
@@ -131,7 +151,7 @@ class _StatChip extends StatelessWidget {
         color: backgroundColor,
         borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(
-          color: foregroundColor.withValues(alpha: 0.12),
+          color: foregroundColor.withValues(alpha: 0.10),
         ),
       ),
       child: Row(
