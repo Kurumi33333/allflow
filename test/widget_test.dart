@@ -104,6 +104,45 @@ void main() {
     expect(find.byKey(initialGrid.key!), findsOneWidget);
   });
 
+  testWidgets('Embedded calendar grid opts out of nested scroll defaults', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        const _CalendarMonthGridHarness(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final grid = tester.widget<GridView>(find.byType(GridView));
+    expect(grid.primary, false);
+    expect(grid.shrinkWrap, true);
+    expect(grid.padding, EdgeInsets.zero);
+    expect(grid.physics, isA<NeverScrollableScrollPhysics>());
+  });
+
+  testWidgets('Collapsed calendar remains compact after expand-collapse cycle', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        const _CalendarMonthGridToggleHarness(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final initialHeight = tester.getSize(find.byType(CalendarMonthGrid)).height;
+    expect(initialHeight, lessThan(280));
+
+    await tester.tap(find.text('toggle'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('toggle'));
+    await tester.pumpAndSettle();
+
+    final finalHeight = tester.getSize(find.byType(CalendarMonthGrid)).height;
+    expect((finalHeight - initialHeight).abs(), lessThan(1));
+  });
+
   testWidgets('Expanded calendar renders sliding day cell content', (tester) async {
     await tester.pumpWidget(
       _buildTestApp(
@@ -173,6 +212,45 @@ class _CalendarMonthGridHarnessState extends State<_CalendarMonthGridHarness> {
         onSelectDate: (date) => setState(() => _selectedDate = date),
         onMonthChanged: (_) {},
         onToggleExpanded: () {},
+      ),
+    );
+  }
+}
+
+class _CalendarMonthGridToggleHarness extends StatefulWidget {
+  const _CalendarMonthGridToggleHarness();
+
+  @override
+  State<_CalendarMonthGridToggleHarness> createState() =>
+      _CalendarMonthGridToggleHarnessState();
+}
+
+class _CalendarMonthGridToggleHarnessState
+    extends State<_CalendarMonthGridToggleHarness> {
+  DateTime _selectedDate = DateTime(2026, 5, 20);
+  bool _isExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      child: Column(
+        children: [
+          TextButton(
+            onPressed: () => setState(() => _isExpanded = !_isExpanded),
+            child: const Text('toggle'),
+          ),
+          CalendarMonthGrid(
+            visibleMonth: DateTime(2026, 5),
+            selectedDate: _selectedDate,
+            today: DateTime(2026, 5, 22),
+            localeTag: 'zh-CN',
+            taskCounts: const {},
+            isExpanded: _isExpanded,
+            onSelectDate: (date) => setState(() => _selectedDate = date),
+            onMonthChanged: (_) {},
+            onToggleExpanded: () => setState(() => _isExpanded = !_isExpanded),
+          ),
+        ],
       ),
     );
   }
