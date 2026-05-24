@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/courses/presentation/providers/courses_provider.dart';
 import 'package:allflow/models/course.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +23,7 @@ class EditTaskCoursePickerSheet extends ConsumerWidget {
             height: 4,
             decoration: BoxDecoration(
               color: isDark ? AppColors.darkBorder : AppColors.border,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
           ),
           const SizedBox(height: 12),

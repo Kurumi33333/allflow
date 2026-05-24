@@ -1,5 +1,6 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/courses/presentation/providers/courses_provider.dart';
@@ -56,10 +57,10 @@ class _CourseEditorSheetState extends ConsumerState<CourseEditorSheet> {
             child: Container(
               width: 40,
               height: 4,
-              decoration: BoxDecoration(
-                color: widget.isDark ? AppColors.darkBorder : AppColors.border,
-                borderRadius: BorderRadius.circular(2),
-              ),
+            decoration: BoxDecoration(
+              color: widget.isDark ? AppColors.darkBorder : AppColors.border,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),

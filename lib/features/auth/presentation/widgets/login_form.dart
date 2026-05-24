@@ -1,5 +1,6 @@
 import 'package:allflow/features/auth/presentation/widgets/auth_feedback_banner.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_text_field.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -117,7 +118,7 @@ class LoginForm extends StatelessWidget {
                 backgroundColor: theme.colorScheme.primary,
                 foregroundColor: theme.colorScheme.onPrimary,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 elevation: 0,
               ),
@@ -169,7 +170,7 @@ class LoginForm extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 side: BorderSide(color: theme.colorScheme.outlineVariant),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
               ),
               child: Text(

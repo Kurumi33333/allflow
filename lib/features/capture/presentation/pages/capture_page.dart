@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_composer_sheet.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_page_body.dart';
@@ -188,7 +189,9 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.sm),
+        ),
       ),
       builder: (ctx) => CaptureComposerSheet(
         title: title,

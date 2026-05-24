@@ -1,4 +1,5 @@
 import 'package:allflow/features/onboarding/presentation/widgets/permission_guide_feature_item.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
 import 'package:flutter/material.dart';
 
@@ -81,7 +82,7 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
                     backgroundColor: theme.colorScheme.primary,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     elevation: 0,
                   ),

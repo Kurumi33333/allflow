@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/courses/presentation/providers/courses_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_content.dart';
@@ -123,7 +124,9 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     final picked = await showModalBottomSheet<String>(
       context: context,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.sm),
+        ),
       ),
       builder: (_) => EditTaskCoursePickerSheet(
         isDark: Theme.of(context).brightness == Brightness.dark,

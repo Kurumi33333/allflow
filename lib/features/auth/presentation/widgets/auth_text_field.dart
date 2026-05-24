@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 
 class AuthTextField extends StatelessWidget {
   const AuthTextField({
@@ -49,7 +50,7 @@ class AuthTextField extends StatelessWidget {
               size: 20,
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               borderSide: BorderSide(color: theme.colorScheme.primary),
             ),
             filled: true,

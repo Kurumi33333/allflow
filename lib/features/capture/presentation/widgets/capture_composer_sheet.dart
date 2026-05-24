@@ -1,3 +1,4 @@
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -54,7 +55,7 @@ class _CaptureComposerSheetState extends State<CaptureComposerSheet> {
             height: 4,
             decoration: BoxDecoration(
               color: widget.isDark ? AppColors.darkBorder : AppColors.border,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
