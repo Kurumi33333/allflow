@@ -104,6 +104,29 @@ void main() {
     expect(find.byKey(initialGrid.key!), findsOneWidget);
   });
 
+  testWidgets('Expanded calendar renders sliding day cell content', (tester) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        const Material(
+          child: CalendarMonthGrid(
+            visibleMonth: DateTime(2026, 5),
+            selectedDate: DateTime(2026, 5, 20),
+            today: DateTime(2026, 5, 22),
+            localeTag: 'zh-CN',
+            taskCounts: {},
+            isExpanded: true,
+            onSelectDate: _noopSelectDate,
+            onMonthChanged: _noopMonthChanged,
+            onToggleExpanded: _noopToggleExpanded,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AnimatedSlide), findsWidgets);
+  });
+
   testWidgets('Edit task page renders Chinese field labels', (tester) async {
     await tester.pumpWidget(_buildTestApp(const EditTaskPage()));
     await tester.pumpAndSettle();
@@ -177,3 +200,9 @@ Widget _buildTestApp(Widget home) {
     ),
   );
 }
+
+void _noopSelectDate(DateTime date) {}
+
+void _noopMonthChanged(DateTime month) {}
+
+void _noopToggleExpanded() {}
