@@ -15,26 +15,22 @@ class EditTaskContent extends StatelessWidget {
     required this.task,
     required this.isDark,
     required this.titleController,
-    required this.courseController,
     required this.dueAt,
     required this.onSave,
     required this.onToggleImportant,
     required this.onToggleCompleted,
     required this.onPickDeadline,
-    required this.onPickCourse,
     required this.onShowInfo,
   });
 
   final Task task;
   final bool isDark;
   final TextEditingController titleController;
-  final TextEditingController courseController;
   final DateTime dueAt;
   final VoidCallback onSave;
   final VoidCallback onToggleImportant;
   final VoidCallback onToggleCompleted;
   final VoidCallback onPickDeadline;
-  final VoidCallback onPickCourse;
   final void Function(String message) onShowInfo;
 
   @override
@@ -55,17 +51,14 @@ class EditTaskContent extends StatelessWidget {
                 isDark: isDark,
                 task: task,
                 titleController: titleController,
-                courseController: courseController,
                 onToggleImportant: onToggleImportant,
                 onToggleCompleted: onToggleCompleted,
               ),
               const SizedBox(height: AppSpacing.sectionGap),
               EditTaskScheduleSection(
                 isDark: isDark,
-                task: task,
                 dueAt: dueAt,
                 onPickDeadline: onPickDeadline,
-                onPickCourse: onPickCourse,
                 onShowInfo: onShowInfo,
               ),
               const SizedBox(height: AppSpacing.sectionGap),

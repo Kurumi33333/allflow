@@ -37,17 +37,7 @@ class CalendarMonthGrid extends StatefulWidget {
   State<CalendarMonthGrid> createState() => _CalendarMonthGridState();
 }
 
-class _CalendarMonthGridState extends State<CalendarMonthGrid>
-    with TickerProviderStateMixin {
-  int _transitionSeed = 0;
-
-  @override
-  void didUpdateWidget(covariant CalendarMonthGrid oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.isExpanded != widget.isExpanded) {
-      _transitionSeed++;
-    }
-  }
+class _CalendarMonthGridState extends State<CalendarMonthGrid> {
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +93,7 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid>
             child: ClipRect(
               child: Column(
                 key: ValueKey(
-                  '${widget.visibleMonth.year}-${widget.visibleMonth.month}-${widget.isExpanded}',
+                  '${widget.visibleMonth.year}-${widget.visibleMonth.month}',
                 ),
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -132,7 +122,7 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid>
                   ],
                   GridView.builder(
                     key: ValueKey(
-                      '${widget.visibleMonth.year}-${widget.visibleMonth.month}-${widget.isExpanded}',
+                      '${widget.visibleMonth.year}-${widget.visibleMonth.month}',
                     ),
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -146,6 +136,7 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid>
                     itemBuilder: (context, index) {
                       final date = visibleDates[index];
                       return CalendarHeatDayCell(
+                        key: ValueKey(date.toIso8601String()),
                         date: date,
                         localeTag: widget.localeTag,
                         count: widget.taskCounts[date] ?? 0,
@@ -155,7 +146,6 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid>
                         isSelected: _isSameDay(date, widget.selectedDate),
                         isToday: _isSameDay(date, widget.today),
                         isExpanded: widget.isExpanded,
-                        transitionSeed: _transitionSeed,
                         onTap: () => widget.onSelectDate(date),
                       );
                     },
