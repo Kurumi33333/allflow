@@ -50,7 +50,7 @@ class CalendarMonthGrid extends StatelessWidget {
     final labels = _weekdayLabels();
     final cardPadding = EdgeInsets.fromLTRB(
       AppSpacing.cardPadding,
-      AppSpacing.cardPadding,
+      AppSpacing.md,
       AppSpacing.cardPadding,
       isExpanded ? AppSpacing.cardPadding : AppSpacing.md,
     );
@@ -58,6 +58,8 @@ class CalendarMonthGrid extends StatelessWidget {
     return AppCard(
       padding: cardPadding,
       borderRadius: AppRadius.xxl,
+      borderColor: Colors.transparent,
+      showShadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -76,7 +78,7 @@ class CalendarMonthGrid extends StatelessWidget {
             ),
             onToggleExpanded: onToggleExpanded,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           Row(
             children: labels
                 .map(
@@ -85,7 +87,7 @@ class CalendarMonthGrid extends StatelessWidget {
                       child: Text(
                         label,
                         style: AppTypography.captionBold.copyWith(
-                          letterSpacing: 0.4,
+                          letterSpacing: 0.2,
                           color: isDark
                               ? AppColors.darkTextTertiary
                               : AppColors.textTertiary,
@@ -104,8 +106,8 @@ class CalendarMonthGrid extends StatelessWidget {
             itemCount: visibleDates.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 7,
-              crossAxisSpacing: AppSpacing.xs,
-              mainAxisSpacing: AppSpacing.xs,
+              crossAxisSpacing: 6,
+              mainAxisSpacing: 6,
               childAspectRatio: 1,
             ),
             itemBuilder: (context, index) {
