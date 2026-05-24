@@ -104,6 +104,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final tasksAsync = ref.watch(todayTasksProvider);
+    final calendarSectionGap =
+        _isCalendarExpanded ? AppSpacing.sectionGap : AppSpacing.blockGap;
 
     return AppPageScaffold(
       title: _monthYearTitle(context),
@@ -147,7 +149,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                     () => _isCalendarExpanded = !_isCalendarExpanded,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sectionGap),
+                SizedBox(height: calendarSectionGap),
                 AppSectionHeader(
                   title: _dayHeader(context),
                   trailing: Text(
