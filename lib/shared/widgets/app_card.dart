@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 
 class AppCard extends StatelessWidget {
   const AppCard({
@@ -69,6 +70,13 @@ class AppCard extends StatelessWidget {
             ),
     );
 
+    final wrappedCard = onTap == null
+        ? materialCard
+        : AppPressMotion(
+            enabled: true,
+            child: materialCard,
+          );
+
     if (shadow != null) {
       return Container(
         margin: margin,
@@ -76,13 +84,10 @@ class AppCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(cardRadius),
           boxShadow: shadow,
         ),
-        child: materialCard,
+        child: wrappedCard,
       );
     }
 
-    return Container(
-      margin: margin,
-      child: materialCard,
-    );
+    return Container(margin: margin, child: wrappedCard);
   }
 }

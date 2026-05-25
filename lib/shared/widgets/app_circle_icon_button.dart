@@ -1,5 +1,6 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
 
 enum AppCircleIconButtonVariant { primary, secondary }
@@ -66,30 +67,33 @@ class AppCircleIconButton extends StatelessWidget {
           width: tapTargetSize,
           height: tapTargetSize,
           child: Center(
-            child: AnimatedContainer(
-              duration: animationDuration,
-              curve: Curves.easeOut,
-              width: diameter,
-              height: diameter,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: resolvedShadows,
-              ),
-              child: Material(
-                color: Colors.transparent,
-                shape: const CircleBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: Ink(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: resolvedBackgroundColor,
-                    border: Border.all(color: resolvedBorderColor),
-                  ),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: onPressed,
-                    child: Center(
-                      child: Icon(icon, size: iconSize, color: resolvedIconColor),
+            child: AppPressMotion(
+              enabled: isEnabled,
+              child: AnimatedContainer(
+                duration: animationDuration,
+                curve: Curves.easeOut,
+                width: diameter,
+                height: diameter,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: resolvedShadows,
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: Ink(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: resolvedBackgroundColor,
+                      border: Border.all(color: resolvedBorderColor),
+                    ),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: onPressed,
+                      child: Center(
+                        child: Icon(icon, size: iconSize, color: resolvedIconColor),
+                      ),
                     ),
                   ),
                 ),

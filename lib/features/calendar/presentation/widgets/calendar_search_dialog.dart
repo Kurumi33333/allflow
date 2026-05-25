@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
 
 Future<void> showCalendarSearchDialog({
@@ -53,51 +54,54 @@ Future<void> showCalendarSearchDialog({
                         itemCount: results.length,
                         itemBuilder: (_, i) {
                           final task = results[i];
-                          return InkWell(
-                            onTap: () {
-                              Navigator.of(ctx).maybePop();
-                              onSelectTaskDate(task.dueAt);
-                            },
-                            borderRadius: BorderRadius.circular(AppRadius.sm),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.sm,
-                                vertical: AppSpacing.sm + 2,
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 20,
-                                    height: 20,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: Colors.grey.shade400,
-                                        width: 2,
+                          return AppPressMotion(
+                            enabled: true,
+                            child: InkWell(
+                              onTap: () {
+                                Navigator.of(ctx).maybePop();
+                                onSelectTaskDate(task.dueAt);
+                              },
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                  vertical: AppSpacing.sm + 2,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 20,
+                                      height: 20,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Colors.grey.shade400,
+                                          width: 2,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: AppSpacing.md),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          task.title,
-                                          style: AppTypography.cardTitle,
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          task.courseName.isEmpty
-                                              ? formatTimeOnly(task.dueAt)
-                                              : '${task.courseName} · ${formatTimeOnly(task.dueAt)}',
-                                          style: AppTypography.meta,
-                                        ),
-                                      ],
+                                    const SizedBox(width: AppSpacing.md),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            task.title,
+                                            style: AppTypography.cardTitle,
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            task.courseName.isEmpty
+                                                ? formatTimeOnly(task.dueAt)
+                                                : '${task.courseName} · ${formatTimeOnly(task.dueAt)}',
+                                            style: AppTypography.meta,
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           );

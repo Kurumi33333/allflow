@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
 
 class SettingsExpandableTile extends StatelessWidget {
@@ -87,19 +88,22 @@ class SettingsActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.cardPadding,
-          vertical: AppSpacing.md,
-        ),
-        child: _SettingsRowContent(
-          isDark: isDark,
-          icon: icon,
-          title: title,
-          subtitle: subtitle,
-          trailing: trailing,
+    return AppPressMotion(
+      enabled: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.cardPadding,
+            vertical: AppSpacing.md,
+          ),
+          child: _SettingsRowContent(
+            isDark: isDark,
+            icon: icon,
+            title: title,
+            subtitle: subtitle,
+            trailing: trailing,
+          ),
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 
 class AppTaskCard extends StatelessWidget {
   const AppTaskCard({
@@ -156,26 +157,29 @@ class _DoneButton extends StatelessWidget {
     final color = done
         ? (isDark ? AppColors.darkSuccess : AppColors.success)
         : (isDark ? AppColors.darkBorder : AppColors.border);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: AnimatedScale(
-        duration: AppMotion.checkComplete,
-        curve: AppMotion.enter,
-        scale: scale,
-        child: AnimatedContainer(
+    return AppPressMotion(
+      enabled: onTap != null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedScale(
           duration: AppMotion.checkComplete,
           curve: AppMotion.enter,
-          width: 26,
-          height: 26,
-          decoration: BoxDecoration(
-            color: done ? color : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: color, width: 2),
+          scale: scale,
+          child: AnimatedContainer(
+            duration: AppMotion.checkComplete,
+            curve: AppMotion.enter,
+            width: 26,
+            height: 26,
+            decoration: BoxDecoration(
+              color: done ? color : Colors.transparent,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: color, width: 2),
+            ),
+            child: done
+                ? const Icon(Icons.check, size: 16, color: Colors.white)
+                : null,
           ),
-          child: done
-              ? const Icon(Icons.check, size: 16, color: Colors.white)
-              : null,
         ),
       ),
     );

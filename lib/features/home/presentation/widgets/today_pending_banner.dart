@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 
 class TodayPendingBanner extends StatelessWidget {
   const TodayPendingBanner({
@@ -19,63 +20,66 @@ class TodayPendingBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.cardPadding),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(
-            color: isDark
-                ? AppColors.darkPrimary.withValues(alpha: 0.3)
-                : AppColors.primary.withValues(alpha: 0.15),
+    return AppPressMotion(
+      enabled: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.cardPadding),
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(
+              color: isDark
+                  ? AppColors.darkPrimary.withValues(alpha: 0.3)
+                  : AppColors.primary.withValues(alpha: 0.15),
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.sm + 2),
-              decoration: BoxDecoration(
-                color: (isDark ? AppColors.darkPrimary : AppColors.primary)
-                    .withValues(alpha: 0.15),
-                shape: BoxShape.circle,
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                decoration: BoxDecoration(
+                  color: (isDark ? AppColors.darkPrimary : AppColors.primary)
+                      .withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.groups_outlined,
+                  color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                  size: 22,
+                ),
               ),
-              child: Icon(
-                Icons.groups_outlined,
-                color: isDark ? AppColors.darkPrimary : AppColors.primary,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.todaySharedPending(count),
-                    style: AppTypography.cardTitle.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.textPrimary,
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.todaySharedPending(count),
+                      style: AppTypography.cardTitle.copyWith(
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.textPrimary,
+                      ),
                     ),
-                  ),
-                  Text(
-                    l10n.todaySharedPendingSubtitle,
-                    style: AppTypography.meta.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextTertiary
-                          : AppColors.textTertiary,
+                    Text(
+                      l10n.todaySharedPendingSubtitle,
+                      style: AppTypography.meta.copyWith(
+                        color: isDark
+                            ? AppColors.darkTextTertiary
+                            : AppColors.textTertiary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Icon(
-              Icons.chevron_right,
-              color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-            ),
-          ],
+              Icon(
+                Icons.chevron_right,
+                color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+              ),
+            ],
+          ),
         ),
       ),
     );

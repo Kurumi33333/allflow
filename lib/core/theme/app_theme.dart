@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:motor/motor.dart';
 import 'app_colors.dart';
+import 'app_button_motion.dart';
+import 'app_motion.dart';
 import 'app_radius.dart';
 import 'app_typography.dart';
 
@@ -84,6 +87,44 @@ abstract final class AppTheme {
       labelSmall: AppTypography.caption.copyWith(color: textTertiary),
     );
 
+    final elevatedStyle = ElevatedButton.styleFrom(
+      minimumSize: const Size(0, 52),
+      backgroundColor: primary,
+      foregroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.button),
+      ),
+      elevation: 0,
+      textStyle: AppTypography.button,
+    ).copyWith(
+      foregroundBuilder: _buttonPressForegroundBuilder,
+    );
+
+    final outlinedStyle = OutlinedButton.styleFrom(
+      minimumSize: const Size(0, 44),
+      foregroundColor: textPrimary,
+      side: BorderSide(color: border),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.button),
+      ),
+      textStyle: AppTypography.button,
+    ).copyWith(
+      foregroundBuilder: _buttonPressForegroundBuilder,
+    );
+
+    final textStyle = TextButton.styleFrom(
+      textStyle: AppTypography.button,
+      foregroundColor: primary,
+    ).copyWith(
+      foregroundBuilder: _buttonPressForegroundBuilder,
+    );
+
+    final iconStyle = IconButton.styleFrom(
+      foregroundColor: textSecondary,
+    ).copyWith(
+      foregroundBuilder: _buttonPressForegroundBuilder,
+    );
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -121,33 +162,16 @@ abstract final class AppTheme {
       ),
       scaffoldBackgroundColor: AppColors.background,
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          minimumSize: const Size(0, 52),
-          backgroundColor: primary,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.button),
-          ),
-          elevation: 0,
-          textStyle: AppTypography.button,
-        ),
+        style: elevatedStyle,
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 44),
-          foregroundColor: textPrimary,
-          side: BorderSide(color: border),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.button),
-          ),
-          textStyle: AppTypography.button,
-        ),
+        style: outlinedStyle,
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          textStyle: AppTypography.button,
-          foregroundColor: primary,
-        ),
+        style: textStyle,
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: iconStyle,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -216,6 +240,28 @@ abstract final class AppTheme {
           TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
         },
       ),
+    );
+  }
+
+  static Widget _buttonPressForegroundBuilder(
+    BuildContext context,
+    Set<WidgetState> states,
+    Widget? child,
+  ) {
+    final enabled = !states.contains(WidgetState.disabled);
+    final reduced = AppMotion.reduced(context);
+    final scale = enabled && !reduced && states.contains(WidgetState.pressed) ? 0.97 : 1.0;
+
+    return SingleMotionBuilder(
+      motion: AppButtonMotion.scale(AppButtonMotionPreset.lively),
+      value: scale,
+      builder: (context, value, child) {
+        return Transform.scale(
+          scale: value,
+          child: child,
+        );
+      },
+      child: child ?? const SizedBox.shrink(),
     );
   }
 }

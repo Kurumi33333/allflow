@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_button_motion.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 
 class AppSecondaryButton extends StatelessWidget {
   const AppSecondaryButton({
@@ -11,6 +13,7 @@ class AppSecondaryButton extends StatelessWidget {
     this.icon,
     this.expand = true,
     this.softBlue = false,
+    this.motionPreset = AppButtonMotionPreset.lively,
   });
 
   final String label;
@@ -18,11 +21,11 @@ class AppSecondaryButton extends StatelessWidget {
   final Widget? icon;
   final bool expand;
   final bool softBlue;
+  final AppButtonMotionPreset motionPreset;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
     final ButtonStyle style;
     if (softBlue) {
       style = ElevatedButton.styleFrom(
@@ -60,9 +63,9 @@ class AppSecondaryButton extends StatelessWidget {
       );
     }
 
-    final Widget button;
+    final Widget rawButton;
     if (softBlue) {
-      button = icon == null
+      rawButton = icon == null
           ? ElevatedButton(
               onPressed: onPressed,
               style: style,
@@ -75,7 +78,7 @@ class AppSecondaryButton extends StatelessWidget {
               style: style,
             );
     } else {
-      button = icon == null
+      rawButton = icon == null
           ? OutlinedButton(
               onPressed: onPressed,
               style: style,
@@ -88,6 +91,12 @@ class AppSecondaryButton extends StatelessWidget {
               style: style,
             );
     }
+
+    final button = AppPressMotion(
+      enabled: onPressed != null,
+      preset: motionPreset,
+      child: rawButton,
+    );
 
     return expand ? SizedBox(width: double.infinity, child: button) : button;
   }

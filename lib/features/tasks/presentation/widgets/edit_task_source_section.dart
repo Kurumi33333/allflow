@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
 
 class EditTaskSourceSection extends StatelessWidget {
@@ -46,24 +47,27 @@ class EditTaskSourceSection extends StatelessWidget {
               ),
               const Spacer(),
               if (aiRawResponse != null && aiRawResponse!.trim().isNotEmpty)
-                GestureDetector(
-                  onTap: onShowAiRawResponse,
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.bug_report_outlined,
-                        size: 15,
-                        color: isDark ? AppColors.darkPrimary : AppColors.primary,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '查看AI返回',
-                        style: AppTypography.caption.copyWith(
+                AppPressMotion(
+                  enabled: true,
+                  child: GestureDetector(
+                    onTap: onShowAiRawResponse,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.bug_report_outlined,
+                          size: 15,
                           color: isDark ? AppColors.darkPrimary : AppColors.primary,
-                          fontWeight: FontWeight.w600,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                        Text(
+                          '查看AI返回',
+                          style: AppTypography.caption.copyWith(
+                            color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
             ],
