@@ -16,6 +16,7 @@ void main() {
             submitText: '智能创建任务',
             emptyMessage: '请输入任务内容',
             controller: controller,
+            onInputChanged: (_) {},
             recognitionHint: '已识别时间：05-26 15:00',
             hasRecognizedDueAt: true,
             onVoiceTap: () => voiceTapped = true,

@@ -7,6 +7,7 @@ import 'package:allflow/features/capture/presentation/providers/capture_drafts_p
 import 'package:allflow/features/capture/presentation/services/capture_submission_service.dart';
 import 'package:allflow/features/capture/presentation/services/capture_time_rule_parser.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_page_body.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_highlight_text_controller.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
@@ -31,10 +32,14 @@ class CapturePage extends ConsumerStatefulWidget {
   ConsumerState<CapturePage> createState() => _CapturePageState();
 }
 
-class _CapturePageState extends ConsumerState<CapturePage> {
-  final TextEditingController _quickAddController = TextEditingController();
+class _CapturePageState extends ConsumerState<CapturePage>
+    with SingleTickerProviderStateMixin {
+  final CaptureHighlightTextController _quickAddController =
+      CaptureHighlightTextController();
   final CaptureSubmissionService _submissionService =
       const CaptureSubmissionService();
+  late final AnimationController _highlightFadeController;
+  late final Animation<double> _highlightFadeAnimation;
   CaptureSubmissionDecision _latestDecision = const CaptureSubmissionDecision(
     route: CaptureSubmissionRoute.aiReview,
     parseResult: CaptureParseResult(
@@ -51,19 +56,32 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   bool _isStartingVoiceCapture = false;
   bool _acceptSpeechResults = true;
   Future<void>? _stopListeningFuture;
+  Timer? _highlightEntryTimer;
 
   @override
   void initState() {
     super.initState();
-    _quickAddController.addListener(_refreshSmartDecision);
-    _refreshSmartDecision();
+    _highlightFadeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+    );
+    _highlightFadeAnimation = CurvedAnimation(
+      parent: _highlightFadeController,
+      curve: Curves.easeOut,
+    );
+    _highlightFadeController.addListener(() {
+      _quickAddController.setHighlightOpacity(_highlightFadeAnimation.value);
+    });
+    _quickAddController.setHighlightOpacity(1);
+    _refreshSmartDecision(rebuild: false);
   }
 
   @override
   void dispose() {
     _isDisposing = true;
     _acceptSpeechResults = false;
-    _quickAddController.removeListener(_refreshSmartDecision);
+    _highlightEntryTimer?.cancel();
+    _highlightFadeController.dispose();
     _quickAddController.dispose();
     super.dispose();
   }
@@ -110,6 +128,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                   quickAddSubmitText: '智能创建任务',
                   recognitionHint: recognitionHint,
                   hasRecognizedDueAt: hasRecognizedDueAt,
+                  onInputChanged: (_) => _refreshSmartDecision(),
                   onQuickAddSubmit: () => unawaited(
                     _submitSmartCreate(
                       _quickAddController.text.trim(),
@@ -132,12 +151,31 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     );
   }
 
-  void _refreshSmartDecision() {
-    if (_isDisposing || !mounted) return;
+  void _refreshSmartDecision({bool rebuild = true}) {
+    if (_isDisposing) return;
     final text = _quickAddController.text.trim();
-    setState(() {
-      _latestDecision = _submissionService.evaluate(text);
-    });
+    final decision = _submissionService.evaluate(text);
+    final changed = _quickAddController.updateMatchedSpans(
+      decision.parseResult.matchedSpans,
+    );
+    if (changed && decision.parseResult.matchedSpans.isNotEmpty) {
+      _highlightEntryTimer?.cancel();
+      _quickAddController.setHighlightOpacity(0);
+      _highlightEntryTimer = Timer(const Duration(milliseconds: 90), () {
+        if (!mounted || _isDisposing) return;
+        _highlightFadeController.forward(from: 0);
+      });
+    } else if (decision.parseResult.matchedSpans.isEmpty) {
+      _highlightEntryTimer?.cancel();
+      _quickAddController.setHighlightOpacity(1);
+    }
+    if (mounted && rebuild) {
+      setState(() {
+        _latestDecision = decision;
+      });
+      return;
+    }
+    _latestDecision = decision;
   }
 
   Future<void> _stopListening() {
@@ -202,6 +240,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
           if (trimmed.isNotEmpty) {
             _acceptSpeechResults = false;
             _quickAddController.text = trimmed;
+            _refreshSmartDecision();
             unawaited(
               _submitSmartCreate(trimmed, source: CaptureInputSource.voice),
             );
@@ -220,7 +259,22 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     if (text.trim().isEmpty) return;
     if (ref.read(captureDraftsProvider).isProcessing) return;
     final decision = _submissionService.evaluate(text);
-    _latestDecision = decision;
+    final changed = _quickAddController.updateMatchedSpans(
+      decision.parseResult.matchedSpans,
+    );
+    if (changed && decision.parseResult.matchedSpans.isNotEmpty) {
+      _highlightEntryTimer?.cancel();
+      _quickAddController.setHighlightOpacity(0);
+      _highlightEntryTimer = Timer(const Duration(milliseconds: 90), () {
+        if (!mounted || _isDisposing) return;
+        _highlightFadeController.forward(from: 0);
+      });
+    }
+    if (mounted) {
+      setState(() => _latestDecision = decision);
+    } else {
+      _latestDecision = decision;
+    }
 
     if (decision.route == CaptureSubmissionRoute.directCreate &&
         decision.parseResult.dueAt != null) {
@@ -273,6 +327,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
           await ref.read(taskActionsProvider.notifier).createTask(task);
       if (!mounted || _isDisposing) return;
       _quickAddController.clear();
+      _refreshSmartDecision();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

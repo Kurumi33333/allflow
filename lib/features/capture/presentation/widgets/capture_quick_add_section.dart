@@ -13,6 +13,7 @@ class CaptureQuickAddSection extends StatelessWidget {
     required this.submitText,
     required this.emptyMessage,
     required this.controller,
+    required this.onInputChanged,
     required this.recognitionHint,
     required this.hasRecognizedDueAt,
     required this.onVoiceTap,
@@ -24,6 +25,7 @@ class CaptureQuickAddSection extends StatelessWidget {
   final String submitText;
   final String emptyMessage;
   final TextEditingController controller;
+  final ValueChanged<String> onInputChanged;
   final String recognitionHint;
   final bool hasRecognizedDueAt;
   final VoidCallback onVoiceTap;
@@ -48,6 +50,7 @@ class CaptureQuickAddSection extends StatelessWidget {
               Expanded(
                 child: TextField(
                   controller: controller,
+                  onChanged: onInputChanged,
                   decoration: InputDecoration(
                     hintText: hintText,
                     border: InputBorder.none,
