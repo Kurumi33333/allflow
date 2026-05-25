@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/core/theme/app_task_card_motion.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
@@ -26,28 +30,81 @@ class TodayPage extends ConsumerStatefulWidget {
 
 class _TodayPageState extends ConsumerState<TodayPage> {
   bool _showCompleted = true;
+  final Map<String, bool> _pendingCompletionTargets = <String, bool>{};
+  final Map<String, bool> _optimisticCompletionTargets = <String, bool>{};
 
   List<Task> get _tasks => ref.watch(todayTasksProvider).value ?? const [];
 
-  void _setComplete(Task task, bool isCompleted) {
+  Future<void> _setComplete(Task task, bool isCompleted) async {
     final currentTask = ref.read(todayTasksProvider).value?.firstWhere(
               (item) => item.id == task.id,
               orElse: () => task,
             ) ??
         task;
-    ref
+    await ref
         .read(taskActionsProvider.notifier)
         .setComplete(currentTask, isCompleted);
   }
 
   void _handleCompleteTap(Task task) {
-    _setComplete(task, !task.isCompleted);
+    unawaited(_runTaskCategoryTransition(task));
+  }
+
+  Future<void> _runTaskCategoryTransition(Task task) async {
+    final taskId = task.id;
+    final targetCompleted = !task.isCompleted;
+    if (_pendingCompletionTargets.containsKey(taskId)) {
+      return;
+    }
+
+    setState(() {
+      _pendingCompletionTargets[taskId] = targetCompleted;
+    });
+
+    final transitionDelay = AppMotion.duration(
+      context,
+      AppTaskCardMotion.transferDuration,
+      reducedValue: Duration.zero,
+    );
+
+    try {
+      if (transitionDelay > Duration.zero) {
+        await Future<void>.delayed(transitionDelay);
+      }
+      if (!mounted) return;
+      setState(() {
+        _optimisticCompletionTargets[taskId] = targetCompleted;
+      });
+      await _setComplete(task, targetCompleted);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _pendingCompletionTargets.remove(taskId);
+          _optimisticCompletionTargets.remove(taskId);
+        });
+      }
+    }
+  }
+
+  bool _isTaskTransitioningOut(Task task) {
+    final targetCompleted = _pendingCompletionTargets[task.id];
+    if (targetCompleted == null) {
+      return false;
+    }
+    return task.isCompleted != targetCompleted;
   }
 
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final buckets = partitionTodayTasks(_tasks, now);
+    final displayedTasks = _tasks.map((task) {
+      final optimisticCompleted = _optimisticCompletionTargets[task.id];
+      if (optimisticCompleted == null || optimisticCompleted == task.isCompleted) {
+        return task;
+      }
+      return _taskWithCompleted(task, optimisticCompleted);
+    }).toList(growable: false);
+    final buckets = partitionTodayTasks(displayedTasks, now);
     final displayName = ref.watch(
       settingsProvider.select((value) => value.displayName),
     );
@@ -103,6 +160,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                 ),
                 onTaskOpen: _openTask,
                 onTaskComplete: _handleCompleteTap,
+                isTaskTransitioningOut: _isTaskTransitioningOut,
               ),
             ],
           ),
@@ -133,6 +191,29 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   void _openTask(Task task) {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
+    );
+  }
+
+  Task _taskWithCompleted(Task task, bool isCompleted) {
+    return Task(
+      id: task.id,
+      userId: task.userId,
+      title: task.title,
+      dueAt: task.dueAt,
+      courseId: task.courseId,
+      courseName: task.courseName,
+      isImportant: task.isImportant,
+      isCompleted: isCompleted,
+      status: isCompleted ? TaskStatus.completed : TaskStatus.pending,
+      completedAt: isCompleted ? DateTime.now() : null,
+      note: task.note,
+      sourceId: task.sourceId,
+      sourceText: task.sourceText,
+      sharedTaskId: task.sharedTaskId,
+      spaceId: task.spaceId,
+      deletedAt: task.deletedAt,
+      createdAt: task.createdAt,
+      updatedAt: task.updatedAt,
     );
   }
 }

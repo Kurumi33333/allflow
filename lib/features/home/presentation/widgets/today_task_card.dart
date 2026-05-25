@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:motor/motor.dart';
+import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/core/theme/app_task_card_motion.dart';
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
@@ -15,6 +18,7 @@ class TodayTaskCard extends StatefulWidget {
     required this.onTap,
     required this.onCompleteTap,
     this.entranceDelay = Duration.zero,
+    this.isTransitioningOut = false,
   });
 
   final Task task;
@@ -22,6 +26,7 @@ class TodayTaskCard extends StatefulWidget {
   final VoidCallback onTap;
   final VoidCallback onCompleteTap;
   final Duration entranceDelay;
+  final bool isTransitioningOut;
 
   @override
   State<TodayTaskCard> createState() => _TodayTaskCardState();
@@ -29,6 +34,8 @@ class TodayTaskCard extends StatefulWidget {
 
 class _TodayTaskCardState extends State<TodayTaskCard> {
   final double _doneScale = 1;
+
+  bool get _reduceMotion => AppMotion.reduced(context);
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +85,41 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
       doneButtonScale: _doneScale,
     );
 
-    return child;
+    final movingDownToCompleted = !widget.task.isCompleted;
+    return SingleMotionBuilder(
+      value: widget.isTransitioningOut ? 0.0 : 1.0,
+      from: widget.entranceDelay > Duration.zero &&
+              !_reduceMotion &&
+              !widget.isTransitioningOut
+          ? 0
+          : null,
+      active: !_reduceMotion,
+      motion: widget.isTransitioningOut
+          ? AppTaskCardMotion.transfer
+          : AppTaskCardMotion.entrance,
+      builder: (context, value, child) {
+        final opacity = widget.isTransitioningOut
+            ? value.clamp(0.0, 1.0)
+            : (0.76 + value * 0.24).clamp(0.0, 1.0);
+        final direction = movingDownToCompleted ? 1 : -1;
+        final translateY = (1.0 - value) * (widget.isTransitioningOut ? 8 : 14) * direction;
+        final scale = widget.isTransitioningOut ? 1.0 : (0.985 + value * 0.015);
+        return Align(
+          alignment: Alignment.topCenter,
+          heightFactor: value.clamp(0.0, 1.0),
+          child: Opacity(
+            opacity: opacity,
+            child: Transform.translate(
+              offset: Offset(0, translateY),
+              child: Transform.scale(
+                scale: scale,
+                child: child,
+              ),
+            ),
+          ),
+        );
+      },
+      child: child,
+    );
   }
 }
