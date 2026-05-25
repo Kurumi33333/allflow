@@ -148,7 +148,22 @@ class CaptureTimeRuleParser {
 
   bool _isSingleTaskCandidate(String text) {
     if (text.contains('\n')) return false;
-    return !RegExp(r'[，、;]|并且|然后').hasMatch(text);
+    if (RegExp(r'[，、;]|并且|然后').hasMatch(text)) {
+      return false;
+    }
+    if (_countDateAnchors(text) > 1) {
+      return false;
+    }
+    return true;
+  }
+
+  int _countDateAnchors(String text) {
+    var count = 0;
+    count += RegExp(r'(今天|明天|后天)').allMatches(text).length;
+    count += RegExp(r'下周[一二三四五六日天]').allMatches(text).length;
+    count += RegExp(r'\d{4}[-/.]\d{1,2}[-/.]\d{1,2}').allMatches(text).length;
+    count += RegExp(r'\d{1,2}月\d{1,2}日?').allMatches(text).length;
+    return count;
   }
 
   _DateMatch? _firstDateMatch(String text, DateTime now) {

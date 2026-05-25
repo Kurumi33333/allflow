@@ -16,7 +16,9 @@ import 'package:allflow/features/settings/presentation/providers/settings_provid
 import 'package:allflow/core/theme/app_colors.dart';
 
 class TodayPage extends ConsumerStatefulWidget {
-  const TodayPage({super.key});
+  const TodayPage({super.key, this.onCaptureTap});
+
+  final VoidCallback? onCaptureTap;
 
   @override
   ConsumerState<TodayPage> createState() => _TodayPageState();
@@ -111,9 +113,16 @@ class _TodayPageState extends ConsumerState<TodayPage> {
               label: '捕获任务',
               icon: const Icon(Icons.add),
               variant: AppPillActionButtonVariant.secondary,
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const CapturePage()),
-              ),
+              onPressed: () {
+                final onCaptureTap = widget.onCaptureTap;
+                if (onCaptureTap != null) {
+                  onCaptureTap();
+                  return;
+                }
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const CapturePage()),
+                );
+              },
             ),
           ),
         ],

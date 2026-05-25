@@ -1,7 +1,6 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_ai_badge.dart';
-import 'package:allflow/features/capture/presentation/widgets/capture_privacy_banner.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_square_option.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +10,6 @@ class CapturePageBody extends StatelessWidget {
     super.key,
     required this.isDark,
     required this.controller,
-    required this.saveSourceText,
     required this.quickAddSubmitText,
     required this.recognitionHint,
     required this.hasRecognizedDueAt,
@@ -25,7 +23,6 @@ class CapturePageBody extends StatelessWidget {
 
   final bool isDark;
   final TextEditingController controller;
-  final bool saveSourceText;
   final String quickAddSubmitText;
   final String recognitionHint;
   final bool hasRecognizedDueAt;
@@ -40,57 +37,67 @@ class CapturePageBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
+    final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
+    const topSpacerFlex = 1;
+    final bottomSpacerFlex = keyboardVisible ? 4 : 1;
 
-    return Column(
-      children: [
-        const SizedBox(height: AppSpacing.md),
-        CaptureAiBadge(isDark: isDark),
-        const SizedBox(height: AppSpacing.sectionGap),
-        CaptureQuickAddSection(
-          isDark: isDark,
-          hintText: l10n.captureQuickAddHint,
-          submitText: quickAddSubmitText,
-          emptyMessage: l10n.captureEmptyQuickAdd,
-          controller: controller,
-          focusNode: inputFocusNode,
-          onInputChanged: onInputChanged,
-          recognitionHint: recognitionHint,
-          hasRecognizedDueAt: hasRecognizedDueAt,
-          onVoiceTap: onVoiceInputTap,
-          onSubmit: onQuickAddSubmit,
-        ),
-        const SizedBox(height: AppSpacing.sectionGap),
-        Row(
-          children: [
-            Expanded(
-              child: CaptureSquareOption(
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      padding:
+          EdgeInsets.only(bottom: keyboardVisible ? AppSpacing.md : AppSpacing.none),
+      child: Column(
+        children: [
+          Spacer(flex: topSpacerFlex),
+          CaptureAiBadge(isDark: isDark),
+          const SizedBox(height: AppSpacing.sectionGap),
+          CaptureQuickAddSection(
+            isDark: isDark,
+            hintText: l10n.captureQuickAddHint,
+            submitText: quickAddSubmitText,
+            emptyMessage: l10n.captureEmptyQuickAdd,
+            controller: controller,
+            focusNode: inputFocusNode,
+            onInputChanged: onInputChanged,
+            recognitionHint: recognitionHint,
+            hasRecognizedDueAt: hasRecognizedDueAt,
+            onVoiceTap: onVoiceInputTap,
+            onSubmit: onQuickAddSubmit,
+          ),
+          const SizedBox(height: AppSpacing.sectionGap),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CaptureSquareOption(
                 icon: Icons.camera_alt_outlined,
                 iconColor: colorScheme.error,
                 bgColor: colorScheme.errorContainer,
                 title: l10n.capturePhoto,
+                showLabel: false,
+                isCircular: true,
+                size: 60,
+                semanticsLabel: l10n.capturePhoto,
+                tooltip: l10n.capturePhoto,
                 onTap: onPhotoTap,
               ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: CaptureSquareOption(
+              const SizedBox(width: AppSpacing.md),
+              CaptureSquareOption(
                 icon: Icons.image_outlined,
                 iconColor: colorScheme.primary,
                 bgColor: colorScheme.primaryContainer,
                 title: l10n.captureGallery,
+                showLabel: false,
+                isCircular: true,
+                size: 60,
+                semanticsLabel: l10n.captureGallery,
+                tooltip: l10n.captureGallery,
                 onTap: onGalleryTap,
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sectionGap),
-        CapturePrivacyBanner(
-          isDark: isDark,
-          message: saveSourceText
-              ? l10n.capturePrivacyNotice
-              : l10n.captureSourceTextDisabled,
-        ),
-      ],
+            ],
+          ),
+          Spacer(flex: bottomSpacerFlex),
+        ],
+      ),
     );
   }
 }

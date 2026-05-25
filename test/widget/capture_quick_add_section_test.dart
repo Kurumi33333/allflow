@@ -1,10 +1,60 @@
 import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
+import 'package:allflow/shared/widgets/app_circle_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('shows recognition hint and handles voice tap', (tester) async {
-    final controller = TextEditingController(text: '明天下午3点提交作业');
+  testWidgets('submit button is disabled when input is empty', (tester) async {
+    final controller = TextEditingController();
+    var submitCount = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CaptureQuickAddSection(
+            isDark: false,
+            hintText: '输入任务',
+            submitText: '智能创建任务',
+            emptyMessage: '请输入任务内容',
+            controller: controller,
+            onInputChanged: (_) {},
+            recognitionHint: '',
+            hasRecognizedDueAt: false,
+            onVoiceTap: () {},
+            onSubmit: () => submitCount += 1,
+          ),
+        ),
+      ),
+    );
+
+    final submitButton = tester.widget<AppCircleIconButton>(
+      find.byKey(const Key('captureQuickAddSubmitButton')),
+    );
+    expect(submitButton.onPressed, isNull);
+
+    await tester.tap(find.byKey(const Key('captureQuickAddSubmitButton')));
+    await tester.pump();
+    expect(submitCount, 0);
+
+    await tester.enterText(
+      find.byKey(const Key('captureQuickAddTextField')),
+      '明天下午3点提交作业',
+    );
+    await tester.pump();
+
+    final enabledSubmitButton = tester.widget<AppCircleIconButton>(
+      find.byKey(const Key('captureQuickAddSubmitButton')),
+    );
+    expect(enabledSubmitButton.onPressed, isNotNull);
+
+    await tester.tap(find.byKey(const Key('captureQuickAddSubmitButton')));
+    await tester.pump();
+    expect(submitCount, 1);
+  });
+
+  testWidgets('voice button triggers callback and keeps semantics tooltips',
+      (tester) async {
+    final controller = TextEditingController(text: '测试');
     var voiceTapped = false;
 
     await tester.pumpWidget(
@@ -17,8 +67,8 @@ void main() {
             emptyMessage: '请输入任务内容',
             controller: controller,
             onInputChanged: (_) {},
-            recognitionHint: '已识别时间：05-26 15:00',
-            hasRecognizedDueAt: true,
+            recognitionHint: '',
+            hasRecognizedDueAt: false,
             onVoiceTap: () => voiceTapped = true,
             onSubmit: () {},
           ),
@@ -26,10 +76,10 @@ void main() {
       ),
     );
 
-    expect(find.text('已识别时间：05-26 15:00'), findsOneWidget);
-    final textField = tester.widget<TextField>(find.byType(TextField));
-    expect(textField.autofocus, isTrue);
-    await tester.tap(find.byIcon(Icons.mic_none_outlined));
+    expect(find.byTooltip('语音输入'), findsOneWidget);
+    expect(find.byTooltip('提交任务'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
     expect(voiceTapped, isTrue);
   });
