@@ -73,6 +73,121 @@ Rules:
 - Use zh_CN locale for course names if source is Chinese
 - Return empty tasks array if text contains no actionable tasks`;
 
+function getShanghaiNowIso(): string {
+  const now = new Date();
+  const shanghaiMs = now.getTime() + 8 * 60 * 60 * 1000;
+  return new Date(shanghaiMs).toISOString().replace('Z', '+08:00');
+}
+
+function hasRelativeDatePhrase(text: string): boolean {
+  return /今天|明天|后天|今晚|明晚|下周/.test(text);
+}
+
+function toShanghaiIso(date: Date): string {
+  const shanghaiMs = date.getTime() + 8 * 60 * 60 * 1000;
+  return new Date(shanghaiMs).toISOString().replace('Z', '+08:00');
+}
+
+function parseHourMinuteFromText(text: string): { hour: number; minute: number } | null {
+  const normalized = text.replaceAll('：', ':');
+
+  const hhmm = normalized.match(/(\d{1,2})\s*:\s*(\d{2})/);
+  if (hhmm) {
+    const h = Number(hhmm[1]);
+    const m = Number(hhmm[2]);
+    if (!Number.isNaN(h) && !Number.isNaN(m)) {
+      return { hour: to24Hour(h, normalized), minute: Math.max(0, Math.min(59, m)) };
+    }
+  }
+
+  const half = normalized.match(/(\d{1,2})\s*点半/);
+  if (half) {
+    const h = Number(half[1]);
+    if (!Number.isNaN(h)) return { hour: to24Hour(h, normalized), minute: 30 };
+  }
+
+  const dotMinute = normalized.match(/(\d{1,2})\s*点\s*(\d{1,2})\s*分?/);
+  if (dotMinute) {
+    const h = Number(dotMinute[1]);
+    const m = Number(dotMinute[2]);
+    if (!Number.isNaN(h) && !Number.isNaN(m)) {
+      return { hour: to24Hour(h, normalized), minute: Math.max(0, Math.min(59, m)) };
+    }
+  }
+
+  const dotOnly = normalized.match(/(\d{1,2})\s*点/);
+  if (dotOnly) {
+    const h = Number(dotOnly[1]);
+    if (!Number.isNaN(h)) return { hour: to24Hour(h, normalized), minute: 0 };
+  }
+  return null;
+}
+
+function to24Hour(hour: number, text: string): number {
+  let h = Math.max(0, Math.min(23, hour));
+  const hasPm = /下午|晚上|傍晚|晚间/.test(text);
+  const hasNoon = /中午/.test(text);
+  const hasAm = /上午|早上|清晨|凌晨/.test(text);
+  if (hasPm || hasNoon) {
+    if (h < 12) h += 12;
+  } else if (hasAm && h === 12) {
+    h = 0;
+  }
+  return h;
+}
+
+function inferRelativeDueAt(text: string, referenceNow: Date): string | null {
+  const normalized = text.trim();
+  let dayOffset: number | null = null;
+  if (/后天/.test(normalized)) dayOffset = 2;
+  else if (/明天|明晚/.test(normalized)) dayOffset = 1;
+  else if (/今天|今晚/.test(normalized)) dayOffset = 0;
+  if (dayOffset === null) return null;
+
+  const time = parseHourMinuteFromText(normalized) ?? { hour: 23, minute: 59 };
+  const inferred = new Date(
+    referenceNow.getFullYear(),
+    referenceNow.getMonth(),
+    referenceNow.getDate() + dayOffset,
+    time.hour,
+    time.minute,
+    0,
+    0,
+  );
+  return toShanghaiIso(inferred);
+}
+
+function sanitizeDueAt(task: TaskDraft, sourceText: string, referenceNow: Date): TaskDraft {
+  if (!hasRelativeDatePhrase(sourceText)) return task;
+
+  const inferred = inferRelativeDueAt(sourceText, referenceNow);
+  if (!inferred) return task;
+
+  if (!task.due_at) {
+    return { ...task, due_at: inferred };
+  }
+
+  const parsed = new Date(task.due_at);
+  if (Number.isNaN(parsed.getTime())) {
+    return { ...task, due_at: inferred };
+  }
+
+  const diffDays = Math.abs(
+    Math.round((parsed.getTime() - referenceNow.getTime()) / (24 * 60 * 60 * 1000)),
+  );
+  if (diffDays > 45) {
+    return { ...task, due_at: inferred };
+  }
+  return task;
+}
+
+function sanitizeParseResult(result: ParseResult, sourceText: string, referenceNow: Date): ParseResult {
+  return {
+    ...result,
+    tasks: result.tasks.map((task) => sanitizeDueAt(task, sourceText, referenceNow)),
+  };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -101,6 +216,10 @@ Deno.serve(async (req: Request) => {
           { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${body.imageBase64}` } },
         ]
       : body.text;
+    const referenceNowIso = getShanghaiNowIso();
+    const referenceNow = new Date(referenceNowIso);
+    const runtimeHint = `Current reference datetime (Asia/Shanghai): ${referenceNowIso}
+Use this reference time to resolve all relative date phrases such as 今天/明天/后天/今晚/下周.`;
 
     const response = await fetch(providerConfig.chatCompletionsUrl, {
       method: 'POST',
@@ -112,6 +231,7 @@ Deno.serve(async (req: Request) => {
         model: providerConfig.model,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'system', content: runtimeHint },
           { role: 'user', content: userContent },
         ],
         temperature: 0.1,
@@ -145,7 +265,7 @@ Deno.serve(async (req: Request) => {
     }
 
     return new Response(
-      JSON.stringify(result),
+      JSON.stringify(sanitizeParseResult(result, body.text, referenceNow)),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
   } catch (err) {

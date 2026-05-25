@@ -99,6 +99,8 @@ void main() {
               onDelete: () {},
               onToggleImportant: (_) {},
               onOpen: () {},
+              onPickDate: () {},
+              onPickTime: () {},
             ),
             const ReviewDraftsSourceSummary(
               isDark: false,

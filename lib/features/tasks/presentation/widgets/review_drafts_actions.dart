@@ -13,7 +13,6 @@ class ReviewDraftsActions extends StatelessWidget {
     required this.l10n,
     required this.onAddToTodo,
     required this.onPostToSpace,
-    required this.onConfirmAll,
   });
 
   final bool isDark;
@@ -21,7 +20,6 @@ class ReviewDraftsActions extends StatelessWidget {
   final AppLocalizations l10n;
   final VoidCallback onAddToTodo;
   final VoidCallback onPostToSpace;
-  final VoidCallback onConfirmAll;
 
   @override
   Widget build(BuildContext context) {
@@ -78,24 +76,6 @@ class ReviewDraftsActions extends StatelessWidget {
                   ),
                   child: Text(
                     l10n.draftsPostToSpace,
-                    style: AppTypography.button.copyWith(
-                      color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: draftCount == 0 ? null : onConfirmAll,
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                    ),
-                  ),
-                  child: Text(
-                    l10n.draftsConfirmAll,
                     style: AppTypography.button.copyWith(
                       color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
                     ),
