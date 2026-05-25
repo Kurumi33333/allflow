@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_circle_icon_button.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
 
 class CaptureSquareOption extends StatelessWidget {
@@ -69,47 +70,50 @@ class CaptureSquareOption extends StatelessWidget {
         message: tooltip ?? semantic,
         child: Material(
           color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            child: Ink(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
-                borderRadius: BorderRadius.circular(AppRadius.xl),
-                border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.border,
-                ),
-                boxShadow: isDark
-                    ? null
-                    : [
-                        BoxShadow(
-                          color: const Color(0xFF1F1F26).withValues(alpha: 0.06),
-                          blurRadius: 20,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.md3),
-                    decoration:
-                        BoxDecoration(color: bgColor, shape: BoxShape.circle),
-                    child: Icon(icon, color: iconColor, size: 22),
+          child: AppPressMotion(
+            enabled: true,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+              child: Ink(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
+                  border: Border.all(
+                    color: isDark ? AppColors.darkBorder : AppColors.border,
                   ),
-                  if (showLabel) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      title,
-                      style: AppTypography.cardTitle.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary,
-                      ),
+                  boxShadow: isDark
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: const Color(0xFF1F1F26).withValues(alpha: 0.06),
+                            blurRadius: 20,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.md3),
+                      decoration:
+                          BoxDecoration(color: bgColor, shape: BoxShape.circle),
+                      child: Icon(icon, color: iconColor, size: 22),
                     ),
+                    if (showLabel) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        title,
+                        style: AppTypography.cardTitle.copyWith(
+                          color: isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

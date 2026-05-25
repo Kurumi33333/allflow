@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/features/home/presentation/widgets/today_task_card.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 
 class TodayCompletedSection extends StatelessWidget {
   const TodayCompletedSection({
@@ -30,30 +31,33 @@ class TodayCompletedSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GestureDetector(
-          onTap: onToggle,
-          child: Row(
-            children: [
-              Icon(
-                showCompleted
-                    ? Icons.keyboard_arrow_up
-                    : Icons.keyboard_arrow_down,
-                color: isDark
-                    ? AppColors.darkTextTertiary
-                    : AppColors.textTertiary,
-                size: 20,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                l10n.todayCompletedCount(completed.length),
-                style: AppTypography.meta.copyWith(
+        AppPressMotion(
+          enabled: true,
+          child: GestureDetector(
+            onTap: onToggle,
+            child: Row(
+              children: [
+                Icon(
+                  showCompleted
+                      ? Icons.keyboard_arrow_up
+                      : Icons.keyboard_arrow_down,
                   color: isDark
                       ? AppColors.darkTextTertiary
                       : AppColors.textTertiary,
-                  fontWeight: FontWeight.w500,
+                  size: 20,
                 ),
-              ),
-            ],
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  l10n.todayCompletedCount(completed.length),
+                  style: AppTypography.meta.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         if (showCompleted) ...[

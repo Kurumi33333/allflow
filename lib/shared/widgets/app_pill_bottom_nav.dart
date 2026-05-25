@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
 
 class AppPillBottomNav extends StatelessWidget {
@@ -48,17 +49,20 @@ class AppPillBottomNav extends StatelessWidget {
                   onTap: () => onChanged(1),
                 ),
               ),
-              GestureDetector(
-                onTap: onCenterTap,
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                    boxShadow: AppShadows.tinted(AppColors.primary, blur: 18, y: 6, alpha: 0.32),
+              AppPressMotion(
+                enabled: true,
+                child: GestureDetector(
+                  onTap: onCenterTap,
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                      boxShadow: AppShadows.tinted(AppColors.primary, blur: 18, y: 6, alpha: 0.32),
+                    ),
+                    child: const Icon(Icons.add, color: Colors.white, size: 28),
                   ),
-                  child: const Icon(Icons.add, color: Colors.white, size: 28),
                 ),
               ),
               Expanded(
@@ -105,24 +109,27 @@ class _TabItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isActive ? AppColors.navIconActive : AppColors.navIcon;
-    return InkResponse(
-      onTap: onTap,
-      radius: 32,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(isActive ? activeIcon : icon, size: 24, color: color),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              height: 1.2,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: color,
+    return AppPressMotion(
+      enabled: true,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 32,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(isActive ? activeIcon : icon, size: 24, color: color),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                height: 1.2,
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                color: color,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

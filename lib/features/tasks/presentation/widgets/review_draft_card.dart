@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -75,14 +76,17 @@ class ReviewDraftCard extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                GestureDetector(
-                  onTap: onDelete,
-                  child: Icon(
-                    Icons.delete_outline,
-                    color: isDark
-                        ? AppColors.darkTextTertiary
-                        : AppColors.textTertiary,
-                    size: 20,
+                AppPressMotion(
+                  enabled: true,
+                  child: GestureDetector(
+                    onTap: onDelete,
+                    child: Icon(
+                      Icons.delete_outline,
+                      color: isDark
+                          ? AppColors.darkTextTertiary
+                          : AppColors.textTertiary,
+                      size: 20,
+                    ),
                   ),
                 ),
               ],
@@ -222,10 +226,13 @@ class _InputBox extends StatelessWidget {
       ),
     );
     if (onTap == null) return box;
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      onTap: onTap,
-      child: box,
+    return AppPressMotion(
+      enabled: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        onTap: onTap,
+        child: box,
+      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_heatmap_style.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -77,51 +78,54 @@ class _CalendarHeatDayCellState extends State<CalendarHeatDayCell> {
           '${DateFormat.yMMMMd(widget.localeTag).format(widget.date)}, ${widget.count}',
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
-          onTap: widget.onTap,
-          borderRadius: BorderRadius.circular(AppRadius.xs),
-          child: AnimatedContainer(
-            duration: duration,
-            curve: curve,
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: colors.background,
-              borderRadius: BorderRadius.circular(AppRadius.xs),
-              border: Border.all(
-                color: colors.border,
-                width: widget.isSelected ? 0 : (widget.isToday ? 1 : 0.5),
-              ),
-            ),
-            child: AnimatedSlide(
+        child: AppPressMotion(
+          enabled: true,
+          child: InkWell(
+            onTap: widget.onTap,
+            borderRadius: BorderRadius.circular(AppRadius.xs),
+            child: AnimatedContainer(
               duration: duration,
               curve: curve,
-              offset: Offset(0, _contentOffsetY / 48),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    '${widget.date.day}',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: colors.text,
-                      fontWeight: widget.isSelected || widget.isToday
-                          ? FontWeight.w700
-                          : FontWeight.w600,
-                    ),
-                  ),
-                  if (hasCount)
-                    Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Text(
-                        '${widget.count}',
-                        style: AppTypography.captionBold.copyWith(
-                          color: colors.count,
-                        ),
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: colors.background,
+                borderRadius: BorderRadius.circular(AppRadius.xs),
+                border: Border.all(
+                  color: colors.border,
+                  width: widget.isSelected ? 0 : (widget.isToday ? 1 : 0.5),
+                ),
+              ),
+              child: AnimatedSlide(
+                duration: duration,
+                curve: curve,
+                offset: Offset(0, _contentOffsetY / 48),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '${widget.date.day}',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: colors.text,
+                        fontWeight: widget.isSelected || widget.isToday
+                            ? FontWeight.w700
+                            : FontWeight.w600,
                       ),
-                    )
-                  else
-                    const SizedBox(height: AppSpacing.xs),
-                ],
+                    ),
+                    if (hasCount)
+                      Align(
+                        alignment: Alignment.bottomLeft,
+                        child: Text(
+                          '${widget.count}',
+                          style: AppTypography.captionBold.copyWith(
+                            color: colors.count,
+                          ),
+                        ),
+                      )
+                    else
+                      const SizedBox(height: AppSpacing.xs),
+                  ],
+                ),
               ),
             ),
           ),
