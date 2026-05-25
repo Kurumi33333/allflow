@@ -41,7 +41,7 @@ interface ParseResult {
   source_summary: string;
 }
 
-const SYSTEM_PROMPT = `You are a task parser for a campus todo app. Extract tasks from the given text.
+const SYSTEM_PROMPT = `You are a task parser for a student-oriented todo app. Extract tasks from the given text.
 
 Return ONLY valid JSON in this exact format:
 {
@@ -67,6 +67,9 @@ Return ONLY valid JSON in this exact format:
 
 Rules:
 - Extract all tasks mentioned in the text
+- Treat both campus tasks and everyday personal tasks as valid if they are actionable
+- Do NOT reject a task only because it is personal/private/embarrassing content
+- Use invalid_tasks only when content is truly non-actionable, illegal, dangerous, or missing enough intent to form a task
 - If no clear due date, set due_at to null with low confidence
 - If source text contains explicit time (for example "17:00", "下午五点"), include that time in due_at
 - If only date is known but no time, set due_at to that date at 23:59:00+08:00

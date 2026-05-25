@@ -74,6 +74,16 @@ void main() {
       expect(result.isSingleTaskCandidate, isFalse);
       expect(result.canDirectCreate, isFalse);
     });
+
+    test('disables direct create when multiple date anchors have no separator',
+        () {
+      final now = DateTime(2026, 5, 25, 10, 0);
+      final result = parser.parse('明天上午九点交作业 后天上午六点交实验报告', now: now);
+
+      expect(result.dueAt, isNotNull);
+      expect(result.isSingleTaskCandidate, isFalse);
+      expect(result.canDirectCreate, isFalse);
+    });
   });
 
   group('CaptureSubmissionService', () {
@@ -101,6 +111,15 @@ void main() {
     test('routes to ai review for joined multi-task sentence', () {
       final decision = service.evaluate(
         '明天3点交作业，然后晚上8点开会',
+        now: DateTime(2026, 5, 25, 10, 0),
+      );
+
+      expect(decision.route, CaptureSubmissionRoute.aiReview);
+    });
+
+    test('routes to ai review for whitespace-joined multi-date sentence', () {
+      final decision = service.evaluate(
+        '明天上午九点交作业 后天上午六点交实验报告',
         now: DateTime(2026, 5, 25, 10, 0),
       );
 

@@ -2,10 +2,10 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/shared/widgets/app_circle_icon_button.dart';
 import 'package:flutter/material.dart';
 
-class CaptureQuickAddSection extends StatelessWidget {
+class CaptureQuickAddSection extends StatefulWidget {
   const CaptureQuickAddSection({
     super.key,
     required this.isDark,
@@ -34,130 +34,126 @@ class CaptureQuickAddSection extends StatelessWidget {
   final FocusNode? focusNode;
 
   @override
+  State<CaptureQuickAddSection> createState() => _CaptureQuickAddSectionState();
+}
+
+class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
+  bool _hasFocus = false;
+
+  bool get _canSubmit => widget.controller.text.trim().isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_handleControllerChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant CaptureQuickAddSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_handleControllerChanged);
+      widget.controller.addListener(_handleControllerChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_handleControllerChanged);
+    super.dispose();
+  }
+
+  void _handleControllerChanged() {
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  void _handleFocusChanged(bool value) {
+    if (_hasFocus == value) return;
+    setState(() => _hasFocus = value);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.bolt_outlined,
-                color: isDark
-                    ? AppColors.darkTextTertiary
-                    : AppColors.textTertiary,
-                size: 20,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  onChanged: onInputChanged,
-                  decoration: InputDecoration(
-                    hintText: hintText,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    filled: false,
-                    contentPadding: EdgeInsets.zero,
-                    isDense: true,
-                  ),
-                  style: AppTypography.bodyLarge.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              IconButton(
-                tooltip: '语音输入',
-                onPressed: onVoiceTap,
-                icon: Icon(
-                  Icons.mic_none_outlined,
-                  color: isDark
-                      ? AppColors.darkTextPrimary
-                      : AppColors.textPrimary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              GestureDetector(
-                onTap: () {
-                  final text = controller.text.trim();
-                  if (text.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(emptyMessage)),
-                    );
-                    return;
-                  }
-                  onSubmit();
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkPrimary : AppColors.primary,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Text(
-                    submitText,
-                    style: AppTypography.captionBold.copyWith(
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+    final isDark = widget.isDark;
+    final backgroundColor = isDark ? AppColors.darkSurfaceRaised : Colors.white;
+    final baseShadowColor = isDark
+        ? Colors.black.withValues(alpha: 0.38)
+        : const Color(0xFF1F1F26).withValues(alpha: 0.1);
+    final focusShadowColor = isDark
+        ? Colors.black.withValues(alpha: 0.46)
+        : Colors.black.withValues(alpha: 0.16);
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeOut,
+      height: 58,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md3),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        boxShadow: [
+          BoxShadow(
+            color: _hasFocus ? focusShadowColor : baseShadowColor,
+            blurRadius: _hasFocus ? 22 : 16,
+            spreadRadius: _hasFocus ? 1 : 0,
+            offset: const Offset(0, 6),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              color: hasRecognizedDueAt
-                  ? (isDark
-                      ? AppColors.darkPrimary.withValues(alpha: 0.18)
-                      : AppColors.primary.withValues(alpha: 0.08))
-                  : (isDark
-                      ? AppColors.darkSurfaceSecondary
-                      : AppColors.surfaceSecondary),
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  hasRecognizedDueAt
-                      ? Icons.event_available_outlined
-                      : Icons.auto_awesome_outlined,
-                  size: 16,
-                  color: hasRecognizedDueAt
-                      ? (isDark ? AppColors.darkPrimary : AppColors.primary)
-                      : (isDark
-                          ? AppColors.darkTextTertiary
-                          : AppColors.textTertiary),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    recognitionHint,
-                    style: AppTypography.caption.copyWith(
-                      color: hasRecognizedDueAt
-                          ? (isDark ? AppColors.darkPrimary : AppColors.primary)
-                          : (isDark
-                              ? AppColors.darkTextTertiary
-                              : AppColors.textTertiary),
-                    ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.bolt_outlined,
+            color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+            size: 18,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Focus(
+              onFocusChange: _handleFocusChanged,
+              child: TextField(
+                key: const Key('captureQuickAddTextField'),
+                controller: widget.controller,
+                focusNode: widget.focusNode,
+                autofocus: true,
+                onChanged: widget.onInputChanged,
+                decoration: InputDecoration(
+                  hintText: widget.hintText,
+                  hintStyle: AppTypography.bodyLarge.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary,
                   ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
+                  contentPadding: EdgeInsets.zero,
+                  isDense: true,
                 ),
-              ],
+                style: AppTypography.bodyLarge.copyWith(
+                  color:
+                      isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                ),
+              ),
             ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          AppCircleIconButton(
+            key: const Key('captureQuickAddVoiceButton'),
+            tooltip: '语音输入',
+            icon: Icons.mic_none_outlined,
+            variant: AppCircleIconButtonVariant.secondary,
+            onPressed: widget.onVoiceTap,
+          ),
+          const SizedBox(width: 6),
+          AppCircleIconButton(
+            key: const Key('captureQuickAddSubmitButton'),
+            tooltip: '提交任务',
+            icon: Icons.arrow_upward,
+            variant: AppCircleIconButtonVariant.primary,
+            onPressed: _canSubmit ? widget.onSubmit : null,
           ),
         ],
       ),
