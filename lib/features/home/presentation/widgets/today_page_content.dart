@@ -21,6 +21,7 @@ class TodayPageContent extends StatelessWidget {
     required this.onTaskOpen,
     required this.onTaskComplete,
     required this.isTaskTransitioningOut,
+    required this.keepCompletedSectionAlive,
   });
 
   final String displayName;
@@ -35,6 +36,7 @@ class TodayPageContent extends StatelessWidget {
   final void Function(Task task) onTaskOpen;
   final void Function(Task task) onTaskComplete;
   final bool Function(Task task) isTaskTransitioningOut;
+  final bool keepCompletedSectionAlive;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +78,7 @@ class TodayPageContent extends StatelessWidget {
           onTaskOpen: onTaskOpen,
           onTaskComplete: onTaskComplete,
           isTaskTransitioningOut: isTaskTransitioningOut,
+          keepSectionAlive: keepCompletedSectionAlive,
           cardDelay: cardDelay,
         ),
       ],

@@ -77,6 +77,9 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       });
       await _setComplete(task, targetCompleted);
     } finally {
+      if (transitionDelay > Duration.zero) {
+        await Future<void>.delayed(transitionDelay);
+      }
       if (mounted) {
         setState(() {
           _pendingCompletionTargets.remove(taskId);
@@ -161,6 +164,9 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                 onTaskOpen: _openTask,
                 onTaskComplete: _handleCompleteTap,
                 isTaskTransitioningOut: _isTaskTransitioningOut,
+                keepCompletedSectionAlive: _pendingCompletionTargets.values.any(
+                  (targetCompleted) => !targetCompleted,
+                ),
               ),
             ],
           ),
@@ -216,4 +222,5 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       updatedAt: task.updatedAt,
     );
   }
+
 }
