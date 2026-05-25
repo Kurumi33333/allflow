@@ -39,7 +39,7 @@ void main() {
             ),
             const TodayDashboardCard(
               displayName: '小明',
-              pendingCount: 3,
+              todayPendingCount: 3,
               sharedCount: 1,
             ),
           ],

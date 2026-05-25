@@ -87,7 +87,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
             children: [
               TodayPageContent(
                 displayName: displayName,
-                pendingCount: buckets.pendingCount,
+                todayPendingCount: buckets.todayPendingCount,
                 sharedPendingCount:
                     ref.watch(sharedTasksProvider).value?.length ?? 0,
                 overdue: buckets.overdue,

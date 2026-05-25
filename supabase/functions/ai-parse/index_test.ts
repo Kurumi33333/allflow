@@ -4,6 +4,10 @@ import {
   sanitizeParseResult,
 } from './index.ts';
 
+declare const Deno: {
+  test(name: string, fn: () => void | Promise<void>): void;
+};
+
 Deno.test('parse 明天下午六点 => 18:00', () => {
   const result = parseHourMinuteFromText('明天下午六点交实验报告');
   if (!result) throw new Error('time should be parsed');
