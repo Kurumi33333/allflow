@@ -11,7 +11,7 @@ void main() {
         home: Scaffold(
           body: TodayDashboardCard(
             displayName: '小明',
-            pendingCount: 3,
+            todayPendingCount: 3,
             sharedCount: 2,
           ),
         ),
@@ -33,7 +33,7 @@ void main() {
         home: Scaffold(
           body: TodayDashboardCard(
             displayName: '',
-            pendingCount: 0,
+            todayPendingCount: 0,
             sharedCount: 0,
           ),
         ),
@@ -49,7 +49,7 @@ void main() {
         home: Scaffold(
           body: TodayDashboardCard(
             displayName: '小明',
-            pendingCount: 1,
+            todayPendingCount: 1,
             sharedCount: 1,
           ),
         ),
@@ -79,7 +79,7 @@ void main() {
                   children: [
                     TodayDashboardCard(
                       displayName: '非常非常长的用户名测试',
-                      pendingCount: 12,
+                      todayPendingCount: 12,
                       sharedCount: 3,
                     ),
                   ],

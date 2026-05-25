@@ -1,8 +1,9 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/shared/widgets/app_pill_bottom_nav.dart';
 import 'package:flutter/material.dart';
 
-class MainNavigationShell extends StatelessWidget {
+class MainNavigationShell extends StatefulWidget {
   const MainNavigationShell({
     super.key,
     required this.selectedIndex,
@@ -17,27 +18,80 @@ class MainNavigationShell extends StatelessWidget {
   final VoidCallback onBackToHome;
 
   @override
+  State<MainNavigationShell> createState() => _MainNavigationShellState();
+}
+
+class _MainNavigationShellState extends State<MainNavigationShell> {
+  double _veilOpacity = 0;
+  Duration _veilDuration = Duration.zero;
+  int _animationToken = 0;
+
+  @override
+  void didUpdateWidget(covariant MainNavigationShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIndex == widget.selectedIndex) {
+      return;
+    }
+    if (AppMotion.reduced(context)) {
+      _animationToken++;
+      _veilDuration = Duration.zero;
+      _veilOpacity = 0;
+      return;
+    }
+    final token = ++_animationToken;
+    setState(() {
+      _veilDuration = Duration.zero;
+      _veilOpacity = 1;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || token != _animationToken) {
+        return;
+      }
+      setState(() {
+        _veilDuration = AppMotion.duration(
+          context,
+          const Duration(milliseconds: 260),
+        );
+        _veilOpacity = 0;
+      });
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: selectedIndex == 0,
+      canPop: widget.selectedIndex == 0,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && selectedIndex != 0) {
-          onBackToHome();
+        if (!didPop && widget.selectedIndex != 0) {
+          widget.onBackToHome();
         }
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
         extendBody: true,
-        body: IndexedStack(
-          index: selectedIndex,
-          children: pages,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            IndexedStack(
+              index: widget.selectedIndex,
+              children: widget.pages,
+            ),
+            IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: _veilOpacity,
+                duration: _veilDuration,
+                curve: AppMotion.enter,
+                child: const ColoredBox(color: AppColors.background),
+              ),
+            ),
+          ],
         ),
         bottomNavigationBar: AppPillBottomNav(
-          currentIndex: _navIndexFromPage(selectedIndex),
+          currentIndex: _navIndexFromPage(widget.selectedIndex),
           onChanged: (index) {
-            onTabSelected(_pageIndexFromNav(index));
+            widget.onTabSelected(_pageIndexFromNav(index));
           },
-          onCenterTap: () => onTabSelected(2),
+          onCenterTap: () => widget.onTabSelected(2),
         ),
       ),
     );

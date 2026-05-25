@@ -10,7 +10,7 @@ class TodayPageContent extends StatelessWidget {
   const TodayPageContent({
     super.key,
     required this.displayName,
-    required this.pendingCount,
+    required this.todayPendingCount,
     required this.sharedPendingCount,
     required this.overdue,
     required this.upcoming,
@@ -23,7 +23,7 @@ class TodayPageContent extends StatelessWidget {
   });
 
   final String displayName;
-  final int pendingCount;
+  final int todayPendingCount;
   final int sharedPendingCount;
   final List<Task> overdue;
   final List<Task> upcoming;
@@ -53,7 +53,7 @@ class TodayPageContent extends StatelessWidget {
           delay: Duration.zero,
           child: TodayDashboardCard(
             displayName: displayName,
-            pendingCount: pendingCount,
+            todayPendingCount: todayPendingCount,
             sharedCount: sharedPendingCount,
           ),
         ),

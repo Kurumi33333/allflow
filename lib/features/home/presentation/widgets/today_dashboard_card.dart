@@ -10,12 +10,12 @@ class TodayDashboardCard extends StatelessWidget {
   const TodayDashboardCard({
     super.key,
     required this.displayName,
-    required this.pendingCount,
+    required this.todayPendingCount,
     required this.sharedCount,
   });
 
   final String displayName;
-  final int pendingCount;
+  final int todayPendingCount;
   final int sharedCount;
 
   @override
@@ -60,7 +60,7 @@ class TodayDashboardCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  '你今日有 $pendingCount 项任务待完成',
+                  '你今日有 $todayPendingCount 项任务待完成',
                   style: AppTypography.bodySmall.copyWith(
                     color: summaryColor,
                   ),
@@ -72,7 +72,7 @@ class TodayDashboardCard extends StatelessWidget {
                   children: [
                     _StatChip(
                       label: '今日任务',
-                      value: pendingCount,
+                      value: todayPendingCount,
                       backgroundColor:
                           isDark ? AppColors.darkInfoSoft : AppColors.infoSoft,
                       foregroundColor:
