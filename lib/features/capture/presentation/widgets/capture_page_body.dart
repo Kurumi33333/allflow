@@ -15,6 +15,7 @@ class CapturePageBody extends StatelessWidget {
     required this.quickAddSubmitText,
     required this.recognitionHint,
     required this.hasRecognizedDueAt,
+    required this.onInputChanged,
     required this.onQuickAddSubmit,
     required this.onVoiceInputTap,
     required this.onPhotoTap,
@@ -27,6 +28,7 @@ class CapturePageBody extends StatelessWidget {
   final String quickAddSubmitText;
   final String recognitionHint;
   final bool hasRecognizedDueAt;
+  final ValueChanged<String> onInputChanged;
   final VoidCallback onQuickAddSubmit;
   final VoidCallback onVoiceInputTap;
   final VoidCallback onPhotoTap;
@@ -48,6 +50,7 @@ class CapturePageBody extends StatelessWidget {
           submitText: quickAddSubmitText,
           emptyMessage: l10n.captureEmptyQuickAdd,
           controller: controller,
+          onInputChanged: onInputChanged,
           recognitionHint: recognitionHint,
           hasRecognizedDueAt: hasRecognizedDueAt,
           onVoiceTap: onVoiceInputTap,
