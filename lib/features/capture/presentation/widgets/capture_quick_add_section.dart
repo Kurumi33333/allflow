@@ -19,6 +19,7 @@ class CaptureQuickAddSection extends StatelessWidget {
     required this.selectedTag,
     required this.tagLabels,
     required this.onTagChanged,
+    required this.onVoiceTap,
     required this.onSubmit,
   });
 
@@ -30,14 +31,24 @@ class CaptureQuickAddSection extends StatelessWidget {
   final CaptureQuickTag? selectedTag;
   final Map<CaptureQuickTag, String> tagLabels;
   final ValueChanged<CaptureQuickTag?> onTagChanged;
+  final VoidCallback onVoiceTap;
   final VoidCallback onSubmit;
 
   @override
   Widget build(BuildContext context) {
     final quickTags = [
-      (tag: CaptureQuickTag.exam, label: tagLabels[CaptureQuickTag.exam] ?? '考试'),
-      (tag: CaptureQuickTag.assignment, label: tagLabels[CaptureQuickTag.assignment] ?? '作业'),
-      (tag: CaptureQuickTag.meeting, label: tagLabels[CaptureQuickTag.meeting] ?? '会议'),
+      (
+        tag: CaptureQuickTag.exam,
+        label: tagLabels[CaptureQuickTag.exam] ?? '考试'
+      ),
+      (
+        tag: CaptureQuickTag.assignment,
+        label: tagLabels[CaptureQuickTag.assignment] ?? '作业'
+      ),
+      (
+        tag: CaptureQuickTag.meeting,
+        label: tagLabels[CaptureQuickTag.meeting] ?? '会议'
+      ),
     ];
 
     return AppCard(
@@ -48,8 +59,9 @@ class CaptureQuickAddSection extends StatelessWidget {
             children: [
               Icon(
                 Icons.bolt_outlined,
-                color:
-                    isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                color: isDark
+                    ? AppColors.darkTextTertiary
+                    : AppColors.textTertiary,
                 size: 20,
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -66,12 +78,25 @@ class CaptureQuickAddSection extends StatelessWidget {
                     isDense: true,
                   ),
                   style: AppTypography.bodyLarge.copyWith(
-                    color:
-                        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
                   ),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
+              IconButton(
+                tooltip: '语音输入',
+                onPressed: onVoiceTap,
+                icon: Icon(
+                  Icons.mic_none_outlined,
+                  color: isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.textPrimary,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
               GestureDetector(
                 onTap: () {
                   final text = controller.text.trim();

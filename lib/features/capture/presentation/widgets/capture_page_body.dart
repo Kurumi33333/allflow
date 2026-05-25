@@ -1,7 +1,6 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_ai_badge.dart';
-import 'package:allflow/features/capture/presentation/widgets/capture_full_width_option.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_privacy_banner.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_square_option.dart';
@@ -14,24 +13,22 @@ class CapturePageBody extends StatelessWidget {
     required this.controller,
     required this.selectedTag,
     required this.saveSourceText,
-    required this.options,
     required this.onTagChanged,
     required this.onQuickAddSubmit,
+    required this.onVoiceInputTap,
     required this.onPhotoTap,
     required this.onGalleryTap,
-    required this.onOptionTap,
   });
 
   final bool isDark;
   final TextEditingController controller;
   final CaptureQuickTag? selectedTag;
   final bool saveSourceText;
-  final List<CapturePageOptionData> options;
   final ValueChanged<CaptureQuickTag?> onTagChanged;
   final VoidCallback onQuickAddSubmit;
+  final VoidCallback onVoiceInputTap;
   final VoidCallback onPhotoTap;
   final VoidCallback onGalleryTap;
-  final ValueChanged<CapturePageOptionType> onOptionTap;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +53,7 @@ class CapturePageBody extends StatelessWidget {
             CaptureQuickTag.meeting: l10n.captureTagMeeting,
           },
           onTagChanged: onTagChanged,
+          onVoiceTap: onVoiceInputTap,
           onSubmit: onQuickAddSubmit,
         ),
         const SizedBox(height: AppSpacing.sectionGap),
@@ -82,21 +80,7 @@ class CapturePageBody extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.md),
-        ...options.map(
-          (opt) => Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: CaptureFullWidthOption(
-              icon: opt.icon,
-              iconColor: opt.iconColor,
-              bgColor: opt.bgColor,
-              title: opt.title,
-              subtitle: opt.subtitle,
-              onTap: () => onOptionTap(opt.type),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sectionGap),
         CapturePrivacyBanner(
           isDark: isDark,
           message: saveSourceText
@@ -106,24 +90,4 @@ class CapturePageBody extends StatelessWidget {
       ],
     );
   }
-}
-
-enum CapturePageOptionType { pasteText, voiceInput, manualEntry }
-
-class CapturePageOptionData {
-  const CapturePageOptionData({
-    required this.type,
-    required this.icon,
-    required this.iconColor,
-    required this.bgColor,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final CapturePageOptionType type;
-  final IconData icon;
-  final Color iconColor;
-  final Color bgColor;
-  final String title;
-  final String subtitle;
 }
