@@ -62,8 +62,8 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       saveSourceText: saveSourceText,
     );
 
-    return WillPopScope(
-      onWillPop: () async => !isProcessing,
+    return PopScope(
+      canPop: !isProcessing,
       child: Stack(
         children: [
           AppPageScaffold(

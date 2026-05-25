@@ -11,11 +11,15 @@ class EditTaskSourceSection extends StatelessWidget {
     required this.isDark,
     required this.sourceText,
     required this.noSourceText,
+    required this.aiRawResponse,
+    required this.onShowAiRawResponse,
   });
 
   final bool isDark;
   final String? sourceText;
   final String noSourceText;
+  final String? aiRawResponse;
+  final VoidCallback onShowAiRawResponse;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +44,28 @@ class EditTaskSourceSection extends StatelessWidget {
                   color: isDark ? AppColors.darkPrimary : AppColors.primary,
                 ),
               ),
+              const Spacer(),
+              if (aiRawResponse != null && aiRawResponse!.trim().isNotEmpty)
+                GestureDetector(
+                  onTap: onShowAiRawResponse,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.bug_report_outlined,
+                        size: 15,
+                        color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '查看AI返回',
+                        style: AppTypography.caption.copyWith(
+                          color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),

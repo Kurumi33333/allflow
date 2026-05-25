@@ -21,6 +21,8 @@ class EditTaskContent extends StatelessWidget {
     required this.onToggleCompleted,
     required this.onPickDeadline,
     required this.onShowInfo,
+    required this.aiRawResponse,
+    required this.onShowAiRawResponse,
   });
 
   final Task task;
@@ -32,6 +34,8 @@ class EditTaskContent extends StatelessWidget {
   final VoidCallback onToggleCompleted;
   final VoidCallback onPickDeadline;
   final void Function(String message) onShowInfo;
+  final String? aiRawResponse;
+  final VoidCallback onShowAiRawResponse;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +76,8 @@ class EditTaskContent extends StatelessWidget {
                 isDark: isDark,
                 sourceText: task.sourceText,
                 noSourceText: l10n.editTaskNoSourceText,
+                aiRawResponse: aiRawResponse,
+                onShowAiRawResponse: onShowAiRawResponse,
               ),
               const SizedBox(height: AppSpacing.xl),
               EditTaskActions(isDark: isDark, label: l10n.commonSave, onPressed: onSave),

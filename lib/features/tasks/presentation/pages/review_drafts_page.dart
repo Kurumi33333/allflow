@@ -117,7 +117,12 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                         },
                         onOpen: () {
                           Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
+                            MaterialPageRoute(
+                              builder: (_) => EditTaskPage(
+                                task: task,
+                                aiRawResponse: draftsState.aiRawResponse,
+                              ),
+                            ),
                           );
                         },
                         onPickDate: () => _pickDraftDate(index, task),
@@ -141,17 +146,6 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                       ref.read(captureDraftsProvider.notifier).removeDraft(0);
                     },
               onPostToSpace: _drafts.isEmpty ? () {} : () => _selectSpaceAndPost(_drafts.first),
-              onConfirmAll: _drafts.isEmpty
-                  ? () {}
-                  : () async {
-                      final navigator = Navigator.of(context);
-                      for (final draft in _drafts) {
-                        await ref.read(taskActionsProvider.notifier).createTask(draft);
-                      }
-                      ref.read(captureDraftsProvider.notifier).clearDrafts();
-                      if (!mounted) return;
-                      navigator.maybePop();
-                    },
             ),
           ],
         ),

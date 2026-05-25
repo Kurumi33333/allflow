@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_content.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_info_dialog.dart';
@@ -7,9 +10,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class EditTaskPage extends ConsumerStatefulWidget {
-  const EditTaskPage({super.key, this.task});
+  const EditTaskPage({super.key, this.task, this.aiRawResponse});
 
   final Task? task;
+  final String? aiRawResponse;
 
   @override
   ConsumerState<EditTaskPage> createState() => _EditTaskPageState();
@@ -43,6 +47,12 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final captureState = ref.watch(captureDraftsProvider);
+    final fallbackAiRaw = (captureState.sourceText != null &&
+            captureState.sourceText == _task.sourceText)
+        ? captureState.aiRawResponse
+        : null;
+    final resolvedAiRaw = widget.aiRawResponse ?? fallbackAiRaw;
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
       body: SafeArea(
@@ -56,6 +66,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
           onToggleCompleted: () => setState(() => _task.isCompleted = !_task.isCompleted),
           onPickDeadline: _pickDeadline,
           onShowInfo: _showInfo,
+          aiRawResponse: resolvedAiRaw,
+          onShowAiRawResponse: () => _showAiRawResponseDialog(resolvedAiRaw),
         ),
       ),
     );
@@ -112,5 +124,51 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
       context: context,
       builder: (_) => EditTaskInfoDialog(message: message),
     );
+  }
+
+  Future<void> _showAiRawResponseDialog(String? rawResponse) async {
+    final display = _formatAiRawResponse(rawResponse);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+          title: const Text('AI 原始返回'),
+          content: SizedBox(
+            width: 520,
+            child: SingleChildScrollView(
+              child: SelectableText(
+                display,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('关闭'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  String _formatAiRawResponse(String? rawResponse) {
+    if (rawResponse == null || rawResponse.trim().isEmpty) {
+      return '暂无 AI 原始返回。';
+    }
+    try {
+      final decoded = jsonDecode(rawResponse);
+      const encoder = JsonEncoder.withIndent('  ');
+      return encoder.convert(decoded);
+    } catch (_) {
+      return rawResponse;
+    }
   }
 }
