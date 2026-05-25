@@ -33,6 +33,12 @@ TodayTaskBuckets partitionTodayTasks(List<Task> tasks, DateTime now) {
     }
   }
 
+  upcoming.sort((a, b) {
+    final dueCompare = a.dueAt.compareTo(b.dueAt);
+    if (dueCompare != 0) return dueCompare;
+    return a.createdAt.compareTo(b.createdAt);
+  });
+
   return TodayTaskBuckets(
     overdue: overdue,
     upcoming: upcoming,

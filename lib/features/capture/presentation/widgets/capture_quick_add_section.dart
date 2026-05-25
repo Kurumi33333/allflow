@@ -18,6 +18,7 @@ class CaptureQuickAddSection extends StatelessWidget {
     required this.hasRecognizedDueAt,
     required this.onVoiceTap,
     required this.onSubmit,
+    this.focusNode,
   });
 
   final bool isDark;
@@ -30,6 +31,7 @@ class CaptureQuickAddSection extends StatelessWidget {
   final bool hasRecognizedDueAt;
   final VoidCallback onVoiceTap;
   final VoidCallback onSubmit;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +52,7 @@ class CaptureQuickAddSection extends StatelessWidget {
               Expanded(
                 child: TextField(
                   controller: controller,
+                  focusNode: focusNode,
                   onChanged: onInputChanged,
                   decoration: InputDecoration(
                     hintText: hintText,

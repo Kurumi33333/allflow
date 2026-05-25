@@ -33,6 +33,30 @@ void main() {
       expect(result.canDirectCreate, isTrue);
     });
 
+    test('parses chinese digit morning time', () {
+      final now = DateTime(2026, 5, 25, 10, 0);
+      final result = parser.parse('明天早上八点交作业', now: now);
+
+      expect(result.dueAt, DateTime(2026, 5, 26, 8, 0));
+      expect(result.cleanedText, '交作业');
+      expect(result.canDirectCreate, isTrue);
+      expect(result.confidence, CaptureParseConfidence.high);
+    });
+
+    test('time span should include period token like 上午', () {
+      final now = DateTime(2026, 5, 25, 10, 0);
+      final result = parser.parse('后天上午八点拉屎', now: now);
+
+      expect(result.dueAt, DateTime(2026, 5, 27, 8, 0));
+      expect(result.cleanedText, '拉屎');
+      expect(
+        result.matchedSpans.any(
+          (span) => span.type == 'time' && span.text.contains('上午八点'),
+        ),
+        isTrue,
+      );
+    });
+
     test('returns no direct create when no time expression', () {
       final now = DateTime(2026, 5, 25, 10, 0);
       final result = parser.parse('复习操作系统', now: now);

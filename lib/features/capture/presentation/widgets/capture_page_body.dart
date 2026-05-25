@@ -20,6 +20,7 @@ class CapturePageBody extends StatelessWidget {
     required this.onVoiceInputTap,
     required this.onPhotoTap,
     required this.onGalleryTap,
+    this.inputFocusNode,
   });
 
   final bool isDark;
@@ -33,6 +34,7 @@ class CapturePageBody extends StatelessWidget {
   final VoidCallback onVoiceInputTap;
   final VoidCallback onPhotoTap;
   final VoidCallback onGalleryTap;
+  final FocusNode? inputFocusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +52,7 @@ class CapturePageBody extends StatelessWidget {
           submitText: quickAddSubmitText,
           emptyMessage: l10n.captureEmptyQuickAdd,
           controller: controller,
+          focusNode: inputFocusNode,
           onInputChanged: onInputChanged,
           recognitionHint: recognitionHint,
           hasRecognizedDueAt: hasRecognizedDueAt,

@@ -27,6 +27,8 @@ void main() {
     );
 
     expect(find.text('已识别时间：05-26 15:00'), findsOneWidget);
+    final textField = tester.widget<TextField>(find.byType(TextField));
+    expect(textField.autofocus, isTrue);
     await tester.tap(find.byIcon(Icons.mic_none_outlined));
     await tester.pump();
     expect(voiceTapped, isTrue);
