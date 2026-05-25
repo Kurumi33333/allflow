@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -93,13 +92,9 @@ class AppTaskCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: AnimatedDefaultTextStyle(
-                        duration: AppMotion.fast,
-                        curve: AppMotion.standard,
+                      child: DefaultTextStyle(
                         style: titleStyle,
-                        child: AnimatedOpacity(
-                          duration: AppMotion.fast,
-                          curve: AppMotion.standard,
+                        child: Opacity(
                           opacity: done ? 0.74 : 1,
                           child: Text(title),
                         ),
@@ -113,13 +108,9 @@ class AppTaskCard extends StatelessWidget {
                 ),
                 if (timeLabel != null || subtitle != null) ...[
                   const SizedBox(height: AppSpacing.xs),
-                  AnimatedDefaultTextStyle(
-                    duration: AppMotion.fast,
-                    curve: AppMotion.standard,
+                  DefaultTextStyle(
                     style: metaStyle,
-                    child: AnimatedOpacity(
-                      duration: AppMotion.fast,
-                      curve: AppMotion.standard,
+                    child: Opacity(
                       opacity: done ? 0.78 : 1,
                       child: Text(timeLabel ?? subtitle!),
                     ),
@@ -162,13 +153,9 @@ class _DoneButton extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: AnimatedScale(
-          duration: AppMotion.checkComplete,
-          curve: AppMotion.enter,
+        child: Transform.scale(
           scale: scale,
-          child: AnimatedContainer(
-            duration: AppMotion.checkComplete,
-            curve: AppMotion.enter,
+          child: Container(
             width: 26,
             height: 26,
             decoration: BoxDecoration(

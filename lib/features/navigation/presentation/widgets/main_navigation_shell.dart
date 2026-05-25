@@ -1,5 +1,4 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/shared/widgets/app_pill_bottom_nav.dart';
 import 'package:flutter/material.dart';
 
@@ -22,41 +21,6 @@ class MainNavigationShell extends StatefulWidget {
 }
 
 class _MainNavigationShellState extends State<MainNavigationShell> {
-  double _veilOpacity = 0;
-  Duration _veilDuration = Duration.zero;
-  int _animationToken = 0;
-
-  @override
-  void didUpdateWidget(covariant MainNavigationShell oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.selectedIndex == widget.selectedIndex) {
-      return;
-    }
-    if (AppMotion.reduced(context)) {
-      _animationToken++;
-      _veilDuration = Duration.zero;
-      _veilOpacity = 0;
-      return;
-    }
-    final token = ++_animationToken;
-    setState(() {
-      _veilDuration = Duration.zero;
-      _veilOpacity = 1;
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || token != _animationToken) {
-        return;
-      }
-      setState(() {
-        _veilDuration = AppMotion.duration(
-          context,
-          const Duration(milliseconds: 260),
-        );
-        _veilOpacity = 0;
-      });
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -77,12 +41,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               children: widget.pages,
             ),
             IgnorePointer(
-              child: AnimatedOpacity(
-                opacity: _veilOpacity,
-                duration: _veilDuration,
-                curve: AppMotion.enter,
-                child: const ColoredBox(color: AppColors.background),
-              ),
+              child: const SizedBox.shrink(),
             ),
           ],
         ),

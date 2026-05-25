@@ -1,6 +1,5 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_heat_day_cell.dart';
@@ -39,7 +38,6 @@ class CalendarMonthGrid extends StatefulWidget {
 }
 
 class _CalendarMonthGridState extends State<CalendarMonthGrid> {
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -87,70 +85,65 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
             ),
             onToggleExpanded: widget.onToggleExpanded,
           ),
-          AnimatedSize(
-            duration: AppMotion.sectionExpand,
-            curve: AppMotion.standard,
-            alignment: Alignment.topCenter,
-            child: ClipRect(
-              child: Column(
-                key: ValueKey(
-                  '${widget.visibleMonth.year}-${widget.visibleMonth.month}',
-                ),
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: widget.isExpanded ? AppSpacing.xs : AppSpacing.sm),
-                  if (widget.isExpanded) ...[
-                    Row(
-                      children: labels
-                          .map(
-                            (label) => Expanded(
-                              child: Center(
-                                child: Text(
-                                  label,
-                                  style: AppTypography.captionBold.copyWith(
-                                    letterSpacing: 0.2,
-                                    color: isDark
-                                        ? AppColors.darkTextTertiary
-                                        : AppColors.textTertiary,
-                                  ),
+          ClipRect(
+            child: Column(
+              key: ValueKey(
+                '${widget.visibleMonth.year}-${widget.visibleMonth.month}',
+              ),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: widget.isExpanded ? AppSpacing.xs : AppSpacing.sm),
+                if (widget.isExpanded) ...[
+                  Row(
+                    children: labels
+                        .map(
+                          (label) => Expanded(
+                            child: Center(
+                              child: Text(
+                                label,
+                                style: AppTypography.captionBold.copyWith(
+                                  letterSpacing: 0.2,
+                                  color: isDark
+                                      ? AppColors.darkTextTertiary
+                                      : AppColors.textTertiary,
                                 ),
                               ),
                             ),
-                          )
-                          .toList(),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                  ],
-                  AppEmbeddedGridView(
-                    key: ValueKey(
-                      '${widget.visibleMonth.year}-${widget.visibleMonth.month}',
-                    ),
-                    itemCount: visibleDates.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 7,
-                      crossAxisSpacing: 4,
-                      mainAxisSpacing: 4,
-                      childAspectRatio: 1,
-                    ),
-                    itemBuilder: (context, index) {
-                      final date = visibleDates[index];
-                      return CalendarHeatDayCell(
-                        key: ValueKey(date.toIso8601String()),
-                        date: date,
-                        localeTag: widget.localeTag,
-                        count: widget.taskCounts[date] ?? 0,
-                        maxCount: maxCount,
-                        isDark: isDark,
-                        isInVisibleMonth: _isSameMonth(date, widget.visibleMonth),
-                        isSelected: _isSameDay(date, widget.selectedDate),
-                        isToday: _isSameDay(date, widget.today),
-                        isExpanded: widget.isExpanded,
-                        onTap: () => widget.onSelectDate(date),
-                      );
-                    },
+                          ),
+                        )
+                        .toList(),
                   ),
+                  const SizedBox(height: AppSpacing.xs),
                 ],
-              ),
+                AppEmbeddedGridView(
+                  key: ValueKey(
+                    '${widget.visibleMonth.year}-${widget.visibleMonth.month}',
+                  ),
+                  itemCount: visibleDates.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 7,
+                    crossAxisSpacing: 4,
+                    mainAxisSpacing: 4,
+                    childAspectRatio: 1,
+                  ),
+                  itemBuilder: (context, index) {
+                    final date = visibleDates[index];
+                    return CalendarHeatDayCell(
+                      key: ValueKey(date.toIso8601String()),
+                      date: date,
+                      localeTag: widget.localeTag,
+                      count: widget.taskCounts[date] ?? 0,
+                      maxCount: maxCount,
+                      isDark: isDark,
+                      isInVisibleMonth: _isSameMonth(date, widget.visibleMonth),
+                      isSelected: _isSameDay(date, widget.selectedDate),
+                      isToday: _isSameDay(date, widget.today),
+                      isExpanded: widget.isExpanded,
+                      onTap: () => widget.onSelectDate(date),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
         ],

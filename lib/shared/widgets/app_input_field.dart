@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 
@@ -81,8 +80,7 @@ class _AppInputFieldState extends State<AppInputField> {
             ),
           ),
         ],
-        AnimatedContainer(
-          duration: AppMotion.fast,
+        Container(
           decoration: BoxDecoration(
             color: bgColor,
             borderRadius: BorderRadius.circular(AppRadius.input),

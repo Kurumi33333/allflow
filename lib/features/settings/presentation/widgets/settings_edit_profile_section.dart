@@ -1,5 +1,4 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -51,21 +50,18 @@ class SettingsEditProfileSection extends StatelessWidget {
             title: l10n.settingsEditProfile,
             subtitle: displayName,
             onTap: onToggleProfile,
-            trailing: AnimatedRotation(
-              turns: profileExpanded ? 0.5 : 0,
-              duration: AppMotion.fast,
-              child: Icon(
-                Icons.keyboard_arrow_down,
-                color: isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.textSecondary,
-                size: 20,
-              ),
+            trailing: Icon(
+              profileExpanded
+                  ? Icons.keyboard_arrow_up
+                  : Icons.keyboard_arrow_down,
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.textSecondary,
+              size: 20,
             ),
           ),
-          AnimatedCrossFade(
-            firstChild: const SizedBox.shrink(),
-            secondChild: Padding(
+          if (profileExpanded)
+            Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.cardPadding,
                 0,
@@ -175,11 +171,6 @@ class SettingsEditProfileSection extends StatelessWidget {
                 ),
               ),
             ),
-            crossFadeState: profileExpanded
-                ? CrossFadeState.showSecond
-                : CrossFadeState.showFirst,
-            duration: AppMotion.fast,
-          ),
         ],
       ),
     );

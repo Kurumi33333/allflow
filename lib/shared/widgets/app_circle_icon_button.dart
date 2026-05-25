@@ -1,5 +1,4 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
 
@@ -51,12 +50,6 @@ class AppCircleIconButton extends StatelessWidget {
     final resolvedBorderColor =
         borderColor ?? (isDark ? AppColors.darkBorder : AppColors.borderSubtle);
     final resolvedShadows = _resolveShadows(isDark, isEnabled);
-    final animationDuration = AppMotion.duration(
-      context,
-      AppMotion.fast,
-      reducedValue: Duration.zero,
-    );
-
     return Semantics(
       button: true,
       enabled: isEnabled,
@@ -69,9 +62,7 @@ class AppCircleIconButton extends StatelessWidget {
           child: Center(
             child: AppPressMotion(
               enabled: isEnabled,
-              child: AnimatedContainer(
-                duration: animationDuration,
-                curve: Curves.easeOut,
+              child: Container(
                 width: diameter,
                 height: diameter,
                 decoration: BoxDecoration(

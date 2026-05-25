@@ -1,9 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
@@ -31,75 +28,13 @@ class TodayTaskCard extends StatefulWidget {
 }
 
 class _TodayTaskCardState extends State<TodayTaskCard> {
-  Timer? _entranceTimer;
-  Timer? _donePulseTimer;
-  bool _entered = false;
-  bool? _reduceMotion;
-  double _doneScale = 1;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final nextReduceMotion = AppMotion.reduced(context);
-    if (_reduceMotion == nextReduceMotion) {
-      return;
-    }
-    _reduceMotion = nextReduceMotion;
-    if (_reduceMotion == true) {
-      _entranceTimer?.cancel();
-      _entered = true;
-      return;
-    }
-    if (_entered) {
-      return;
-    }
-    _entranceTimer?.cancel();
-    _entranceTimer = Timer(widget.entranceDelay, () {
-      if (!mounted) {
-        return;
-      }
-      setState(() => _entered = true);
-    });
-  }
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void didUpdateWidget(covariant TodayTaskCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    if (!AppMotion.reduced(context) &&
-        oldWidget.task.isCompleted != widget.task.isCompleted) {
-      _pulseDone();
-    }
-  }
-
-  @override
-  void dispose() {
-    _entranceTimer?.cancel();
-    _donePulseTimer?.cancel();
-    super.dispose();
-  }
-
-  void _pulseDone() {
-    _donePulseTimer?.cancel();
-    setState(() => _doneScale = 1.12);
-    _donePulseTimer = Timer(AppMotion.checkComplete, () {
-      if (mounted) {
-        setState(() => _doneScale = 1);
-      }
-    });
-  }
+  final double _doneScale = 1;
 
   @override
   Widget build(BuildContext context) {
     final timeLabel = widget.isOverdue
         ? '逾期 · ${formatTaskSubtitle(widget.task.dueAt)}'
         : formatTaskSubtitle(widget.task.dueAt);
-    final reduced = AppMotion.reduced(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final backgroundColor = widget.isOverdue
         ? (isDark ? AppColors.darkErrorSoft : const Color(0xFFFFF6F5))
@@ -115,7 +50,7 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
         : (widget.task.isCompleted
             ? (isDark ? AppColors.darkBorder : AppColors.borderSubtle)
             : (isDark ? AppColors.darkBorder : AppColors.borderSubtle));
-    final shadow = widget.isOverdue && !reduced
+    final shadow = widget.isOverdue
         ? AppShadows.tinted(
             AppColors.error,
             blur: 20,
@@ -143,20 +78,6 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
       doneButtonScale: _doneScale,
     );
 
-    if (reduced) {
-      return child;
-    }
-
-    return AnimatedOpacity(
-      duration: AppMotion.taskEnter,
-      curve: AppMotion.enter,
-      opacity: _entered ? 1 : 0,
-      child: AnimatedSlide(
-        duration: AppMotion.taskEnter,
-        curve: AppMotion.enter,
-        offset: _entered ? Offset.zero : const Offset(0, 0.06),
-        child: child,
-      ),
-    );
+    return child;
   }
 }
