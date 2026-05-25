@@ -20,6 +20,7 @@ class TodayPageContent extends StatelessWidget {
     required this.onOpenSpaces,
     required this.onTaskOpen,
     required this.onTaskComplete,
+    required this.isTaskTransitioningOut,
   });
 
   final String displayName;
@@ -33,6 +34,7 @@ class TodayPageContent extends StatelessWidget {
   final VoidCallback onOpenSpaces;
   final void Function(Task task) onTaskOpen;
   final void Function(Task task) onTaskComplete;
+  final bool Function(Task task) isTaskTransitioningOut;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +65,7 @@ class TodayPageContent extends StatelessWidget {
           upcoming: upcoming,
           onTaskOpen: onTaskOpen,
           onTaskComplete: onTaskComplete,
+          isTaskTransitioningOut: isTaskTransitioningOut,
           cardDelay: cardDelay,
         ),
         const SizedBox(height: AppSpacing.sectionGap),
@@ -72,6 +75,7 @@ class TodayPageContent extends StatelessWidget {
           onCompletedToggle: onCompletedToggle,
           onTaskOpen: onTaskOpen,
           onTaskComplete: onTaskComplete,
+          isTaskTransitioningOut: isTaskTransitioningOut,
           cardDelay: cardDelay,
         ),
       ],

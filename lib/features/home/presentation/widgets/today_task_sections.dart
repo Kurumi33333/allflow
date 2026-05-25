@@ -14,6 +14,7 @@ class TodayUpcomingSection extends StatelessWidget {
     required this.upcoming,
     required this.onTaskOpen,
     required this.onTaskComplete,
+    required this.isTaskTransitioningOut,
     required this.cardDelay,
   });
 
@@ -21,6 +22,7 @@ class TodayUpcomingSection extends StatelessWidget {
   final List<Task> upcoming;
   final void Function(Task task) onTaskOpen;
   final void Function(Task task) onTaskComplete;
+  final bool Function(Task task) isTaskTransitioningOut;
   final Duration Function() cardDelay;
 
   @override
@@ -48,6 +50,7 @@ class TodayUpcomingSection extends StatelessWidget {
             task: task,
             isOverdue: true,
             entranceDelay: cardDelay(),
+            isTransitioningOut: isTaskTransitioningOut(task),
             onTap: () => onTaskOpen(task),
             onCompleteTap: () => onTaskComplete(task),
           ),
@@ -58,6 +61,7 @@ class TodayUpcomingSection extends StatelessWidget {
             task: task,
             isOverdue: false,
             entranceDelay: cardDelay(),
+            isTransitioningOut: isTaskTransitioningOut(task),
             onTap: () => onTaskOpen(task),
             onCompleteTap: () => onTaskComplete(task),
           ),
@@ -75,6 +79,7 @@ class TodayCompletedSectionBlock extends StatelessWidget {
     required this.onCompletedToggle,
     required this.onTaskOpen,
     required this.onTaskComplete,
+    required this.isTaskTransitioningOut,
     required this.cardDelay,
   });
 
@@ -83,6 +88,7 @@ class TodayCompletedSectionBlock extends StatelessWidget {
   final VoidCallback onCompletedToggle;
   final void Function(Task task) onTaskOpen;
   final void Function(Task task) onTaskComplete;
+  final bool Function(Task task) isTaskTransitioningOut;
   final Duration Function() cardDelay;
 
   @override
@@ -102,6 +108,7 @@ class TodayCompletedSectionBlock extends StatelessWidget {
                   task: task,
                   isOverdue: false,
                   entranceDelay: cardDelay(),
+                  isTransitioningOut: isTaskTransitioningOut(task),
                   onTap: () => onTaskOpen(task),
                   onCompleteTap: () => onTaskComplete(task),
                 ),
