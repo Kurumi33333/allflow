@@ -10,9 +10,10 @@ class TaskActionsNotifier extends Notifier<void> {
   @override
   void build() {}
 
-  Future<void> createTask(Task task) async {
-    await ref.read(todayTasksProvider.notifier).addTask(task);
-    await NotificationScheduler.instance.rebuildForTask(task);
+  Future<Task> createTask(Task task) async {
+    final created = await ref.read(todayTasksProvider.notifier).addTask(task);
+    await NotificationScheduler.instance.rebuildForTask(created);
+    return created;
   }
 
   Future<void> setComplete(Task task, bool isCompleted) async {

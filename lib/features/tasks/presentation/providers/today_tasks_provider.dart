@@ -19,11 +19,12 @@ class TodayTasksNotifier extends AsyncNotifier<List<Task>> {
     return repo.getAll();
   }
 
-  Future<void> addTask(Task task) async {
+  Future<Task> addTask(Task task) async {
     final repo = ref.read(taskRepositoryProvider);
     final created = await repo.create(task);
     final current = state.value ?? [];
     state = AsyncValue.data([...current, created]);
+    return created;
   }
 
   Future<void> addLoadedTask(Task task) async {

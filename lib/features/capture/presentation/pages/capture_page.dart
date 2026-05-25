@@ -4,10 +4,13 @@ import 'dart:convert';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/data/remote/supabase_task_client.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/capture/presentation/services/capture_submission_service.dart';
+import 'package:allflow/features/capture/presentation/services/capture_time_rule_parser.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_page_body.dart';
-import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
+import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/ai/ai_parsing_service.dart';
 import 'package:allflow/services/ai/ai_draft_parser.dart';
@@ -30,16 +33,37 @@ class CapturePage extends ConsumerStatefulWidget {
 
 class _CapturePageState extends ConsumerState<CapturePage> {
   final TextEditingController _quickAddController = TextEditingController();
-  CaptureQuickTag? _selectedTag;
+  final CaptureSubmissionService _submissionService =
+      const CaptureSubmissionService();
+  CaptureSubmissionDecision _latestDecision = const CaptureSubmissionDecision(
+    route: CaptureSubmissionRoute.aiReview,
+    parseResult: CaptureParseResult(
+      rawText: '',
+      cleanedText: '',
+      confidence: CaptureParseConfidence.none,
+      matchedSpans: [],
+      isSingleTaskCandidate: true,
+      canDirectCreate: false,
+    ),
+    resolvedTitle: '',
+  );
   bool _isDisposing = false;
   bool _isStartingVoiceCapture = false;
   bool _acceptSpeechResults = true;
   Future<void>? _stopListeningFuture;
 
   @override
+  void initState() {
+    super.initState();
+    _quickAddController.addListener(_refreshSmartDecision);
+    _refreshSmartDecision();
+  }
+
+  @override
   void dispose() {
     _isDisposing = true;
     _acceptSpeechResults = false;
+    _quickAddController.removeListener(_refreshSmartDecision);
     _quickAddController.dispose();
     super.dispose();
   }
@@ -52,6 +76,11 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         ref.watch(captureDraftsProvider.select((value) => value.isProcessing));
     final saveSourceText =
         ref.watch(settingsProvider.select((value) => value.saveSourceText));
+    final dueAt = _latestDecision.parseResult.dueAt;
+    final hasRecognizedDueAt = dueAt != null;
+    final recognitionHint = hasRecognizedDueAt
+        ? '已识别时间：${_formatDueAtHint(dueAt)}'
+        : '未识别到明确时间，将交给AI解析';
 
     return PopScope(
       canPop: !isProcessing,
@@ -77,11 +106,16 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                 child: CapturePageBody(
                   isDark: isDark,
                   controller: _quickAddController,
-                  selectedTag: _selectedTag,
                   saveSourceText: saveSourceText,
-                  onTagChanged: (value) => setState(() => _selectedTag = value),
-                  onQuickAddSubmit: () =>
-                      unawaited(_captureText(_quickAddController.text.trim())),
+                  quickAddSubmitText: '智能创建任务',
+                  recognitionHint: recognitionHint,
+                  hasRecognizedDueAt: hasRecognizedDueAt,
+                  onQuickAddSubmit: () => unawaited(
+                    _submitSmartCreate(
+                      _quickAddController.text.trim(),
+                      source: CaptureInputSource.typed,
+                    ),
+                  ),
                   onVoiceInputTap: () => unawaited(_startVoiceCapture()),
                   onPhotoTap: () => _showComingSoon('拍照功能即将上线'),
                   onGalleryTap: () => _showComingSoon('相册功能即将上线'),
@@ -96,6 +130,14 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         ],
       ),
     );
+  }
+
+  void _refreshSmartDecision() {
+    if (_isDisposing || !mounted) return;
+    final text = _quickAddController.text.trim();
+    setState(() {
+      _latestDecision = _submissionService.evaluate(text);
+    });
   }
 
   Future<void> _stopListening() {
@@ -160,7 +202,9 @@ class _CapturePageState extends ConsumerState<CapturePage> {
           if (trimmed.isNotEmpty) {
             _acceptSpeechResults = false;
             _quickAddController.text = trimmed;
-            unawaited(_captureText(trimmed));
+            unawaited(
+              _submitSmartCreate(trimmed, source: CaptureInputSource.voice),
+            );
           }
         },
       );
@@ -169,7 +213,87 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     }
   }
 
-  Future<void> _captureText(String text) async {
+  Future<void> _submitSmartCreate(
+    String text, {
+    required CaptureInputSource source,
+  }) async {
+    if (text.trim().isEmpty) return;
+    if (ref.read(captureDraftsProvider).isProcessing) return;
+    final decision = _submissionService.evaluate(text);
+    _latestDecision = decision;
+
+    if (decision.route == CaptureSubmissionRoute.directCreate &&
+        decision.parseResult.dueAt != null) {
+      try {
+        await _createTaskWithRules(
+          originalText: text,
+          resolvedTitle: decision.resolvedTitle,
+          dueAt: decision.parseResult.dueAt!,
+          source: source,
+        );
+        return;
+      } catch (_) {
+        if (mounted && !_isDisposing) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('规则创建失败，已切换到 AI 解析流程。')),
+          );
+        }
+      }
+    }
+
+    await _captureTextWithAi(text);
+  }
+
+  Future<void> _createTaskWithRules({
+    required String originalText,
+    required String resolvedTitle,
+    required DateTime dueAt,
+    required CaptureInputSource source,
+  }) async {
+    _acceptSpeechResults = false;
+    await _stopListening();
+    if (!mounted || _isDisposing) return;
+
+    final notifier = ref.read(captureDraftsProvider.notifier);
+    notifier.setProcessing(true);
+    try {
+      final userId =
+          Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
+      final task = Task(
+        id: const Uuid().v4(),
+        userId: userId,
+        title: resolvedTitle.trim().isEmpty
+            ? originalText.trim()
+            : resolvedTitle.trim(),
+        dueAt: dueAt,
+        status: TaskStatus.pending,
+        sourceText: originalText,
+      );
+      final created =
+          await ref.read(taskActionsProvider.notifier).createTask(task);
+      if (!mounted || _isDisposing) return;
+      _quickAddController.clear();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            source == CaptureInputSource.voice
+                ? '语音任务已创建，已打开详情。'
+                : '任务已创建，已打开详情。',
+          ),
+        ),
+      );
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => EditTaskPage(task: created)),
+      );
+    } finally {
+      final current = ref.read(captureDraftsProvider).isProcessing;
+      if (current) {
+        notifier.setProcessing(false);
+      }
+    }
+  }
+
+  Future<void> _captureTextWithAi(String text) async {
     if (text.trim().isEmpty) return;
     if (ref.read(captureDraftsProvider).isProcessing) return;
 
@@ -192,10 +316,9 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         drafts = _buildDraftsFromAiResult(
           envelope.result,
           originalText: text,
-          tag: _selectedTag,
         );
         if (drafts.isEmpty) {
-          drafts = _buildDraftsFromText(text, tag: _selectedTag);
+          drafts = _buildDraftsFromText(text);
           if (mounted && !_isDisposing) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('AI 未识别到可靠任务，已转为手动草稿。')),
@@ -203,7 +326,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
           }
         }
       } catch (_) {
-        drafts = _buildDraftsFromText(text, tag: _selectedTag);
+        drafts = _buildDraftsFromText(text);
         if (mounted && !_isDisposing) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('AI 解析失败，已转为手动草稿。')),
@@ -231,16 +354,9 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   List<Task> _buildDraftsFromAiResult(
     AiParseResult result, {
     required String originalText,
-    CaptureQuickTag? tag,
   }) {
     final userId =
         Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
-    final fallbackCourseName = switch (tag) {
-      CaptureQuickTag.exam => '考试',
-      CaptureQuickTag.assignment => '作业',
-      CaptureQuickTag.meeting => '会议',
-      null => '',
-    };
     final fallbackDueAt = _fallbackDueAt();
 
     return result.tasks
@@ -259,7 +375,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
             dueAt: resolvedDueAt,
             courseName: (draft.courseName ?? '').trim().isNotEmpty
                 ? draft.courseName!.trim()
-                : fallbackCourseName,
+                : '',
             isImportant: draft.isImportant,
             status: TaskStatus.pending,
             note: _mergeNote(draft.note, result.sourceSummary),
@@ -379,15 +495,9 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     return '$cleanNote\n\n来源摘要：$cleanSummary';
   }
 
-  List<Task> _buildDraftsFromText(String text, {CaptureQuickTag? tag}) {
+  List<Task> _buildDraftsFromText(String text) {
     final userId =
         Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
-    final courseName = switch (tag) {
-      CaptureQuickTag.exam => '考试',
-      CaptureQuickTag.assignment => '作业',
-      CaptureQuickTag.meeting => '会议',
-      null => '',
-    };
     final lines = text
         .split(RegExp(r'\r?\n'))
         .map((l) => l.trim())
@@ -401,12 +511,20 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         userId: userId,
         title: line,
         dueAt: DateTime(now.year, now.month, now.day + 1),
-        courseName: courseName,
+        courseName: '',
         isImportant: false,
         status: TaskStatus.pending,
         sourceText: text,
       );
     }).toList();
+  }
+
+  String _formatDueAtHint(DateTime dueAt) {
+    final month = dueAt.month.toString().padLeft(2, '0');
+    final day = dueAt.day.toString().padLeft(2, '0');
+    final hour = dueAt.hour.toString().padLeft(2, '0');
+    final minute = dueAt.minute.toString().padLeft(2, '0');
+    return '$month-$day $hour:$minute';
   }
 }
 
