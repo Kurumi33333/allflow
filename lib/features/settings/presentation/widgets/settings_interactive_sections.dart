@@ -1,4 +1,3 @@
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -36,21 +35,16 @@ class SettingsExpandableTile extends StatelessWidget {
           title: title,
           subtitle: subtitle,
           onTap: onToggle,
-          trailing: AnimatedRotation(
-            turns: expanded ? 0.5 : 0,
-            duration: AppMotion.fast,
-            child: Icon(
-              Icons.keyboard_arrow_down,
-              color: isDark
-                  ? AppColors.darkTextSecondary
-                  : AppColors.textSecondary,
-              size: 20,
-            ),
+          trailing: Icon(
+            expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+            color: isDark
+                ? AppColors.darkTextSecondary
+                : AppColors.textSecondary,
+            size: 20,
           ),
         ),
-        AnimatedCrossFade(
-          firstChild: const SizedBox.shrink(),
-          secondChild: Padding(
+        if (expanded)
+          Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.cardPadding,
               0,
@@ -59,10 +53,6 @@ class SettingsExpandableTile extends StatelessWidget {
             ),
             child: child,
           ),
-          crossFadeState:
-              expanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-          duration: AppMotion.fast,
-        ),
       ],
     );
   }

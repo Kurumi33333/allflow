@@ -38,15 +38,12 @@ class CapturePage extends ConsumerStatefulWidget {
   ConsumerState<CapturePage> createState() => _CapturePageState();
 }
 
-class _CapturePageState extends ConsumerState<CapturePage>
-    with SingleTickerProviderStateMixin {
+class _CapturePageState extends ConsumerState<CapturePage> {
   final CaptureTimeRuleParser _timeRuleParser = const CaptureTimeRuleParser();
   final CaptureHighlightTextController _quickAddController =
       CaptureHighlightTextController();
   final CaptureSubmissionService _submissionService =
       const CaptureSubmissionService();
-  late final AnimationController _highlightFadeController;
-  late final Animation<double> _highlightFadeAnimation;
   CaptureSubmissionDecision _latestDecision = const CaptureSubmissionDecision(
     route: CaptureSubmissionRoute.aiReview,
     parseResult: CaptureParseResult(
@@ -69,17 +66,6 @@ class _CapturePageState extends ConsumerState<CapturePage>
   @override
   void initState() {
     super.initState();
-    _highlightFadeController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 220),
-    );
-    _highlightFadeAnimation = CurvedAnimation(
-      parent: _highlightFadeController,
-      curve: Curves.easeOut,
-    );
-    _highlightFadeController.addListener(() {
-      _quickAddController.setHighlightOpacity(_highlightFadeAnimation.value);
-    });
     _quickAddController.setHighlightOpacity(1);
     _refreshSmartDecision(rebuild: false);
     WidgetsBinding.instance.addPostFrameCallback((_) => _ensureInputFocus());
@@ -101,7 +87,6 @@ class _CapturePageState extends ConsumerState<CapturePage>
     _acceptSpeechResults = false;
     _highlightEntryTimer?.cancel();
     _inputFocusNode.dispose();
-    _highlightFadeController.dispose();
     _quickAddController.dispose();
     super.dispose();
   }
@@ -198,11 +183,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
     );
     if (changed && decision.parseResult.matchedSpans.isNotEmpty) {
       _highlightEntryTimer?.cancel();
-      _quickAddController.setHighlightOpacity(0);
-      _highlightEntryTimer = Timer(const Duration(milliseconds: 90), () {
-        if (!mounted || _isDisposing) return;
-        _highlightFadeController.forward(from: 0);
-      });
+      _quickAddController.setHighlightOpacity(1);
     } else if (decision.parseResult.matchedSpans.isEmpty) {
       _highlightEntryTimer?.cancel();
       _quickAddController.setHighlightOpacity(1);
@@ -302,11 +283,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
     );
     if (changed && decision.parseResult.matchedSpans.isNotEmpty) {
       _highlightEntryTimer?.cancel();
-      _quickAddController.setHighlightOpacity(0);
-      _highlightEntryTimer = Timer(const Duration(milliseconds: 90), () {
-        if (!mounted || _isDisposing) return;
-        _highlightFadeController.forward(from: 0);
-      });
+      _quickAddController.setHighlightOpacity(1);
     }
     if (mounted) {
       setState(() => _latestDecision = decision);

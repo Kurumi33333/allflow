@@ -84,9 +84,7 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
         ? Colors.black.withValues(alpha: 0.46)
         : Colors.black.withValues(alpha: 0.16);
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 160),
-      curve: Curves.easeOut,
+    return Container(
       height: 58,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md3),
       decoration: BoxDecoration(

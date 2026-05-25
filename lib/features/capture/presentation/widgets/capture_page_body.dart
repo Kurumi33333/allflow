@@ -41,9 +41,7 @@ class CapturePageBody extends StatelessWidget {
     const topSpacerFlex = 1;
     final bottomSpacerFlex = keyboardVisible ? 4 : 1;
 
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOut,
+    return Padding(
       padding:
           EdgeInsets.only(bottom: keyboardVisible ? AppSpacing.md : AppSpacing.none),
       child: Column(

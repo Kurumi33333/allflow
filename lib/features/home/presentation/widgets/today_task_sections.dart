@@ -1,5 +1,4 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/home/presentation/widgets/today_entrance_fade_slide.dart';
@@ -93,56 +92,23 @@ class TodayCompletedSectionBlock extends StatelessWidget {
     }
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final completedSection = AppMotion.reduced(context)
-        ? (showCompleted
-            ? Column(
-                children: [
-                  const SizedBox(height: AppSpacing.blockGap),
-                  ...completed.map(
-                    (task) => TodayTaskCard(
-                      key: ValueKey(task.id),
-                      task: task,
-                      isOverdue: false,
-                      onTap: () => onTaskOpen(task),
-                      onCompleteTap: () => onTaskComplete(task),
-                    ),
-                  ),
-                ],
-              )
-            : const SizedBox.shrink())
-        : AnimatedSize(
-            duration: AppMotion.sectionExpand,
-            curve: AppMotion.standard,
-            alignment: Alignment.topCenter,
-            child: ClipRect(
-              child: Align(
-                alignment: Alignment.topCenter,
-                heightFactor: showCompleted ? 1 : 0,
-                child: AnimatedOpacity(
-                  duration: AppMotion.fast,
-                  curve: AppMotion.standard,
-                  opacity: showCompleted ? 1 : 0,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.blockGap),
-                    child: Column(
-                      children: [
-                        ...completed.map(
-                          (task) => TodayTaskCard(
-                            key: ValueKey(task.id),
-                            task: task,
-                            isOverdue: false,
-                            entranceDelay: cardDelay(),
-                            onTap: () => onTaskOpen(task),
-                            onCompleteTap: () => onTaskComplete(task),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+    final completedSection = showCompleted
+        ? Column(
+            children: [
+              const SizedBox(height: AppSpacing.blockGap),
+              ...completed.map(
+                (task) => TodayTaskCard(
+                  key: ValueKey(task.id),
+                  task: task,
+                  isOverdue: false,
+                  entranceDelay: cardDelay(),
+                  onTap: () => onTaskOpen(task),
+                  onCompleteTap: () => onTaskComplete(task),
                 ),
               ),
-            ),
-          );
+            ],
+          )
+        : const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

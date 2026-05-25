@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_button_motion.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -47,8 +46,7 @@ class AppPrimaryButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             textStyle: AppTypography.button,
           ),
-          child: AnimatedOpacity(
-            duration: AppMotion.fast,
+          child: Opacity(
             opacity: loading ? 0.78 : 1,
             child: Row(
               mainAxisSize: MainAxisSize.min,
