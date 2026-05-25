@@ -15,19 +15,6 @@ class MainNavigationHolder extends StatefulWidget {
 
 class _MainNavigationHolderState extends State<MainNavigationHolder> {
   int _selectedIndex = 0;
-  late final List<Widget> _pages;
-
-  @override
-  void initState() {
-    super.initState();
-    _pages = [
-      const TodayPage(),
-      const CalendarPage(),
-      CapturePage(onBackToHome: _goHome),
-      const SpacesPage(),
-      const ProfilePage(),
-    ];
-  }
 
   void _goToTab(int index) {
     if (index == _selectedIndex) return;
@@ -42,9 +29,19 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
 
   @override
   Widget build(BuildContext context) {
+    final pages = <Widget>[
+      const TodayPage(),
+      const CalendarPage(),
+      CapturePage(
+        onBackToHome: _goHome,
+        isActive: _selectedIndex == 2,
+      ),
+      const SpacesPage(),
+      const ProfilePage(),
+    ];
     return MainNavigationShell(
       selectedIndex: _selectedIndex,
-      pages: _pages,
+      pages: pages,
       onTabSelected: _goToTab,
       onBackToHome: _goHome,
     );

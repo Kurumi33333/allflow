@@ -25,6 +25,9 @@ interface TaskDraft {
   course_name: string | null;
   is_important: boolean;
   note: string | null;
+  time_parse_source?: 'rule' | 'llm' | 'corrected';
+  time_text_removed?: boolean;
+  time_text?: string | null;
   confidence: {
     title: number;
     due_at: number;
@@ -73,23 +76,91 @@ Rules:
 - Use zh_CN locale for course names if source is Chinese
 - Return empty tasks array if text contains no actionable tasks`;
 
-function getShanghaiNowIso(): string {
-  const now = new Date();
-  const shanghaiMs = now.getTime() + 8 * 60 * 60 * 1000;
-  return new Date(shanghaiMs).toISOString().replace('Z', '+08:00');
+const SHANGHAI_TZ = 'Asia/Shanghai';
+const SHANGHAI_OFFSET = '+08:00';
+
+export function getShanghaiNowIso(): string {
+  return toShanghaiIso(new Date());
 }
 
-function hasRelativeDatePhrase(text: string): boolean {
-  return /今天|明天|后天|今晚|明晚|下周/.test(text);
+function hasDatePhrase(text: string): boolean {
+  return /今天|明天|后天|今晚|明晚|下周|本周|周[一二三四五六日天]/.test(text);
 }
 
-function toShanghaiIso(date: Date): string {
-  const shanghaiMs = date.getTime() + 8 * 60 * 60 * 1000;
-  return new Date(shanghaiMs).toISOString().replace('Z', '+08:00');
+function shanghaiDateParts(date: Date): { year: number; month: number; day: number; weekday: number } {
+  const formatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: SHANGHAI_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'short',
+  });
+  const parts = formatter.formatToParts(date);
+  const map = new Map(parts.map((p) => [p.type, p.value]));
+  const weekdayToken = map.get('weekday') ?? 'Mon';
+  const weekdayMap: Record<string, number> = {
+    Mon: 1,
+    Tue: 2,
+    Wed: 3,
+    Thu: 4,
+    Fri: 5,
+    Sat: 6,
+    Sun: 7,
+  };
+  return {
+    year: Number(map.get('year')),
+    month: Number(map.get('month')),
+    day: Number(map.get('day')),
+    weekday: weekdayMap[weekdayToken] ?? 1,
+  };
 }
 
-function parseHourMinuteFromText(text: string): { hour: number; minute: number } | null {
+function buildShanghaiIso(year: number, month: number, day: number, hour: number, minute: number): string {
+  const y = String(year).padStart(4, '0');
+  const m = String(month).padStart(2, '0');
+  const d = String(day).padStart(2, '0');
+  const hh = String(hour).padStart(2, '0');
+  const mm = String(minute).padStart(2, '0');
+  return `${y}-${m}-${d}T${hh}:${mm}:00${SHANGHAI_OFFSET}`;
+}
+
+export function toShanghaiIso(date: Date): string {
+  const p = shanghaiDateParts(date);
+  return buildShanghaiIso(p.year, p.month, p.day, date.getHours(), date.getMinutes());
+}
+
+function cnDigitsToInt(raw: string): number | null {
+  const s = raw.trim();
+  if (!s) return null;
+  if (/^\d+$/.test(s)) return Number(s);
+  const digitMap: Record<string, number> = {
+    零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9,
+  };
+  if (s === '十') return 10;
+  if (s.includes('十')) {
+    const [left, right] = s.split('十');
+    const leftNum = left ? (digitMap[left] ?? NaN) : 1;
+    const rightNum = right ? (digitMap[right] ?? NaN) : 0;
+    if (Number.isNaN(leftNum) || Number.isNaN(rightNum)) return null;
+    return leftNum * 10 + rightNum;
+  }
+  return digitMap[s] ?? null;
+}
+
+export function parseHourMinuteFromText(text: string): { hour: number; minute: number } | null {
   const normalized = text.replaceAll('：', ':');
+
+  const cnHalf = normalized.match(/([零一二两三四五六七八九十\d]{1,3})\s*点半/);
+  if (cnHalf) {
+    const h = cnDigitsToInt(cnHalf[1]);
+    if (h !== null) return { hour: to24Hour(h, normalized), minute: 30 };
+  }
+
+  const cnDot = normalized.match(/([零一二两三四五六七八九十\d]{1,3})\s*点/);
+  if (cnDot) {
+    const h = cnDigitsToInt(cnDot[1]);
+    if (h !== null) return { hour: to24Hour(h, normalized), minute: 0 };
+  }
 
   const hhmm = normalized.match(/(\d{1,2})\s*:\s*(\d{2})/);
   if (hhmm) {
@@ -125,6 +196,9 @@ function parseHourMinuteFromText(text: string): { hour: number; minute: number }
 
 function to24Hour(hour: number, text: string): number {
   let h = Math.max(0, Math.min(23, hour));
+  if (/凌晨\s*12点|午夜\s*12点/.test(text)) return 0;
+  if (/中午\s*12点/.test(text)) return 12;
+  if (/晚上\s*12点|今晚\s*12点/.test(text)) return 23;
   const hasPm = /下午|晚上|傍晚|晚间/.test(text);
   const hasNoon = /中午/.test(text);
   const hasAm = /上午|早上|清晨|凌晨/.test(text);
@@ -136,59 +210,179 @@ function to24Hour(hour: number, text: string): number {
   return h;
 }
 
-function inferRelativeDueAt(text: string, referenceNow: Date): string | null {
+function weekdayFromText(text: string): number | null {
+  const match = text.match(/(?:本周|下周)?周([一二三四五六日天])/);
+  if (!match) return null;
+  const map: Record<string, number> = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 日: 7, 天: 7 };
+  return map[match[1]] ?? null;
+}
+
+function addDaysInShanghai(referenceNow: Date, plusDays: number): { year: number; month: number; day: number } {
+  const p = shanghaiDateParts(referenceNow);
+  const utc = new Date(Date.UTC(p.year, p.month - 1, p.day + plusDays, 0, 0, 0));
+  return { year: utc.getUTCFullYear(), month: utc.getUTCMonth() + 1, day: utc.getUTCDate() };
+}
+
+export interface TimeParseResult {
+  dueAt: string;
+  timeText: string;
+}
+
+function extractTimeText(normalized: string): string {
+  const match = normalized.match(
+    /(今天|明天|后天|今晚|明晚|(?:本周|下周)?周[一二三四五六日天])\s*(上午|中午|下午|晚上|凌晨|早上|傍晚|晚间)?\s*([零一二两三四五六七八九十\d]{1,3}(?:点半|点(?:\s*[零一二两三四五六七八九十\d]{1,2}\s*分?)?)|\d{1,2}\s*:\s*\d{2})?/,
+  );
+  return match?.[0]?.trim() || normalized;
+}
+
+export function inferRelativeDueAt(text: string, referenceNow: Date): TimeParseResult | null {
   const normalized = text.trim();
   let dayOffset: number | null = null;
   if (/后天/.test(normalized)) dayOffset = 2;
   else if (/明天|明晚/.test(normalized)) dayOffset = 1;
   else if (/今天|今晚/.test(normalized)) dayOffset = 0;
+  if (dayOffset === null) {
+    const targetWeekday = weekdayFromText(normalized);
+    if (targetWeekday !== null) {
+      const todayWeekday = shanghaiDateParts(referenceNow).weekday;
+      let offset = (targetWeekday - todayWeekday + 7) % 7;
+      if (/下周/.test(normalized)) offset += 7;
+      dayOffset = offset;
+    }
+  }
   if (dayOffset === null) return null;
 
   const time = parseHourMinuteFromText(normalized) ?? { hour: 23, minute: 59 };
-  const inferred = new Date(
-    referenceNow.getFullYear(),
-    referenceNow.getMonth(),
-    referenceNow.getDate() + dayOffset,
-    time.hour,
-    time.minute,
-    0,
-    0,
-  );
-  return toShanghaiIso(inferred);
+  const targetDate = addDaysInShanghai(referenceNow, dayOffset);
+  const dueAt = buildShanghaiIso(targetDate.year, targetDate.month, targetDate.day, time.hour, time.minute);
+  return { dueAt, timeText: extractTimeText(normalized) };
+}
+
+function splitByClause(text: string): string[] {
+  return text
+    .split(/[，,。；;！!？?\n]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function cleanTitleAfterTimeRemoval(title: string): string {
+  return title
+    .replace(/^(在|于|到|要|请)\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function removeTimeFromTitle(title: string, timeText: string): { title: string; removed: boolean } {
+  const removed = title.replace(timeText, '').trim();
+  const cleaned = cleanTitleAfterTimeRemoval(removed);
+  if (cleaned.length < 2) return { title, removed: false };
+  return { title: cleaned, removed: cleaned !== title };
+}
+
+function similarity(a: string, b: string): number {
+  if (!a || !b) return 0;
+  let hit = 0;
+  for (const ch of a) {
+    if (b.includes(ch)) hit++;
+  }
+  return hit / Math.max(a.length, b.length);
+}
+
+function pickClauseForTask(task: TaskDraft, sourceText: string): string {
+  const clauses = splitByClause(sourceText);
+  if (clauses.length <= 1) return sourceText;
+  let best = clauses[0];
+  let bestScore = -1;
+  for (const clause of clauses) {
+    const score = similarity(task.title ?? '', clause);
+    if (score > bestScore) {
+      bestScore = score;
+      best = clause;
+    }
+  }
+  return best;
 }
 
 function sanitizeDueAt(task: TaskDraft, sourceText: string, referenceNow: Date): TaskDraft {
-  if (!hasRelativeDatePhrase(sourceText)) return task;
+  const scopedText = pickClauseForTask(task, sourceText);
+  if (!hasDatePhrase(scopedText)) return task;
 
-  const inferred = inferRelativeDueAt(sourceText, referenceNow);
+  const inferred = inferRelativeDueAt(scopedText, referenceNow);
   if (!inferred) return task;
 
   if (!task.due_at) {
-    return { ...task, due_at: inferred };
+    const titleAdjusted = removeTimeFromTitle(task.title ?? '', inferred.timeText);
+    return {
+      ...task,
+      title: titleAdjusted.title,
+      due_at: inferred.dueAt,
+      time_parse_source: 'rule',
+      time_text_removed: titleAdjusted.removed,
+      time_text: titleAdjusted.removed ? inferred.timeText : null,
+      confidence: { ...task.confidence, due_at: Math.max(0.6, task.confidence?.due_at ?? 0.6) },
+    };
   }
 
   const parsed = new Date(task.due_at);
   if (Number.isNaN(parsed.getTime())) {
-    return { ...task, due_at: inferred };
+    const titleAdjusted = removeTimeFromTitle(task.title ?? '', inferred.timeText);
+    return {
+      ...task,
+      title: titleAdjusted.title,
+      due_at: inferred.dueAt,
+      time_parse_source: 'corrected',
+      time_text_removed: titleAdjusted.removed,
+      time_text: titleAdjusted.removed ? inferred.timeText : null,
+      confidence: { ...task.confidence, due_at: Math.max(0.55, task.confidence?.due_at ?? 0.55) },
+    };
   }
 
-  const diffDays = Math.abs(
-    Math.round((parsed.getTime() - referenceNow.getTime()) / (24 * 60 * 60 * 1000)),
-  );
-  if (diffDays > 45) {
-    return { ...task, due_at: inferred };
+  const inferredParsed = new Date(inferred.dueAt);
+  const hasExplicitTime = parseHourMinuteFromText(scopedText) !== null;
+  const sameDate =
+    parsed.getFullYear() === inferredParsed.getFullYear() &&
+    parsed.getMonth() === inferredParsed.getMonth() &&
+    parsed.getDate() === inferredParsed.getDate();
+  const timeConflict =
+    parsed.getHours() !== inferredParsed.getHours() ||
+    parsed.getMinutes() !== inferredParsed.getMinutes();
+
+  if (hasExplicitTime && sameDate && timeConflict) {
+    const titleAdjusted = removeTimeFromTitle(task.title ?? '', inferred.timeText);
+    return {
+      ...task,
+      title: titleAdjusted.title,
+      due_at: inferred.dueAt,
+      time_parse_source: 'corrected',
+      time_text_removed: titleAdjusted.removed,
+      time_text: titleAdjusted.removed ? inferred.timeText : null,
+      confidence: { ...task.confidence, due_at: Math.max(0.65, task.confidence?.due_at ?? 0.65) },
+    };
   }
-  return task;
+
+  if (task.title && inferred.timeText) {
+    const titleAdjusted = removeTimeFromTitle(task.title, inferred.timeText);
+    if (titleAdjusted.removed) {
+      return {
+        ...task,
+        title: titleAdjusted.title,
+        time_parse_source: task.time_parse_source ?? 'llm',
+        time_text_removed: true,
+        time_text: inferred.timeText,
+      };
+    }
+  }
+  return { ...task, time_parse_source: task.time_parse_source ?? 'llm', time_text_removed: false, time_text: null };
 }
 
-function sanitizeParseResult(result: ParseResult, sourceText: string, referenceNow: Date): ParseResult {
+export function sanitizeParseResult(result: ParseResult, sourceText: string, referenceNow: Date): ParseResult {
   return {
     ...result,
     tasks: result.tasks.map((task) => sanitizeDueAt(task, sourceText, referenceNow)),
   };
 }
 
-Deno.serve(async (req: Request) => {
+async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -275,4 +469,8 @@ Use this reference time to resolve all relative date phrases such as 今天/明�
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
   }
-});
+}
+
+if (import.meta.main) {
+  Deno.serve(handler);
+}

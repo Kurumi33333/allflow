@@ -24,9 +24,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 class CapturePage extends ConsumerStatefulWidget {
-  const CapturePage({super.key, this.onBackToHome});
+  const CapturePage({
+    super.key,
+    this.onBackToHome,
+    this.isActive = true,
+  });
 
   final VoidCallback? onBackToHome;
+  final bool isActive;
 
   @override
   ConsumerState<CapturePage> createState() => _CapturePageState();
@@ -57,6 +62,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
   bool _acceptSpeechResults = true;
   Future<void>? _stopListeningFuture;
   Timer? _highlightEntryTimer;
+  final FocusNode _inputFocusNode = FocusNode();
 
   @override
   void initState() {
@@ -74,6 +80,17 @@ class _CapturePageState extends ConsumerState<CapturePage>
     });
     _quickAddController.setHighlightOpacity(1);
     _refreshSmartDecision(rebuild: false);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _ensureInputFocus());
+  }
+
+  @override
+  void didUpdateWidget(covariant CapturePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.isActive && widget.isActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ensureInputFocus());
+    } else if (oldWidget.isActive && !widget.isActive) {
+      _inputFocusNode.unfocus();
+    }
   }
 
   @override
@@ -81,9 +98,17 @@ class _CapturePageState extends ConsumerState<CapturePage>
     _isDisposing = true;
     _acceptSpeechResults = false;
     _highlightEntryTimer?.cancel();
+    _inputFocusNode.dispose();
     _highlightFadeController.dispose();
     _quickAddController.dispose();
     super.dispose();
+  }
+
+  void _ensureInputFocus() {
+    if (!mounted || _isDisposing || !widget.isActive) return;
+    if (!_inputFocusNode.hasFocus) {
+      _inputFocusNode.requestFocus();
+    }
   }
 
   @override
@@ -124,6 +149,7 @@ class _CapturePageState extends ConsumerState<CapturePage>
                 child: CapturePageBody(
                   isDark: isDark,
                   controller: _quickAddController,
+                  inputFocusNode: _inputFocusNode,
                   saveSourceText: saveSourceText,
                   quickAddSubmitText: '智能创建任务',
                   recognitionHint: recognitionHint,
