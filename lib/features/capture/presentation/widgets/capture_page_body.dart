@@ -11,9 +11,10 @@ class CapturePageBody extends StatelessWidget {
     super.key,
     required this.isDark,
     required this.controller,
-    required this.selectedTag,
     required this.saveSourceText,
-    required this.onTagChanged,
+    required this.quickAddSubmitText,
+    required this.recognitionHint,
+    required this.hasRecognizedDueAt,
     required this.onQuickAddSubmit,
     required this.onVoiceInputTap,
     required this.onPhotoTap,
@@ -22,9 +23,10 @@ class CapturePageBody extends StatelessWidget {
 
   final bool isDark;
   final TextEditingController controller;
-  final CaptureQuickTag? selectedTag;
   final bool saveSourceText;
-  final ValueChanged<CaptureQuickTag?> onTagChanged;
+  final String quickAddSubmitText;
+  final String recognitionHint;
+  final bool hasRecognizedDueAt;
   final VoidCallback onQuickAddSubmit;
   final VoidCallback onVoiceInputTap;
   final VoidCallback onPhotoTap;
@@ -43,16 +45,11 @@ class CapturePageBody extends StatelessWidget {
         CaptureQuickAddSection(
           isDark: isDark,
           hintText: l10n.captureQuickAddHint,
-          submitText: l10n.captureQuickAddSubmit,
+          submitText: quickAddSubmitText,
           emptyMessage: l10n.captureEmptyQuickAdd,
           controller: controller,
-          selectedTag: selectedTag,
-          tagLabels: {
-            CaptureQuickTag.exam: l10n.captureTagExam,
-            CaptureQuickTag.assignment: l10n.captureTagAssignment,
-            CaptureQuickTag.meeting: l10n.captureTagMeeting,
-          },
-          onTagChanged: onTagChanged,
+          recognitionHint: recognitionHint,
+          hasRecognizedDueAt: hasRecognizedDueAt,
           onVoiceTap: onVoiceInputTap,
           onSubmit: onQuickAddSubmit,
         ),
