@@ -3,14 +3,10 @@ import 'dart:convert';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/data/remote/supabase_task_client.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
-import 'package:allflow/features/capture/presentation/widgets/capture_composer_sheet.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_page_body.dart';
-import 'package:allflow/features/capture/presentation/widgets/capture_page_options.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
-import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/ai/ai_parsing_service.dart';
@@ -56,11 +52,6 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         ref.watch(captureDraftsProvider.select((value) => value.isProcessing));
     final saveSourceText =
         ref.watch(settingsProvider.select((value) => value.saveSourceText));
-    final options = buildCapturePageOptions(
-      l10n: l10n,
-      colorScheme: Theme.of(context).colorScheme,
-      saveSourceText: saveSourceText,
-    );
 
     return PopScope(
       canPop: !isProcessing,
@@ -88,13 +79,12 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                   controller: _quickAddController,
                   selectedTag: _selectedTag,
                   saveSourceText: saveSourceText,
-                  options: options,
                   onTagChanged: (value) => setState(() => _selectedTag = value),
                   onQuickAddSubmit: () =>
                       unawaited(_captureText(_quickAddController.text.trim())),
+                  onVoiceInputTap: () => unawaited(_startVoiceCapture()),
                   onPhotoTap: () => _showComingSoon('拍照功能即将上线'),
                   onGalleryTap: () => _showComingSoon('相册功能即将上线'),
-                  onOptionTap: (type) => _handleOptionTap(context, type),
                 ),
               ),
             ],
@@ -132,29 +122,6 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     widget.onBackToHome?.call();
   }
 
-  void _handleOptionTap(BuildContext context, CapturePageOptionType type) {
-    if (ref.read(captureDraftsProvider).isProcessing) return;
-    switch (type) {
-      case CapturePageOptionType.pasteText:
-        _openComposer(
-          title: context.l10n.capturePasteText,
-          hint: context.l10n.captureQuickAddHint,
-        );
-        break;
-      case CapturePageOptionType.voiceInput:
-        _startVoiceCapture();
-        break;
-      case CapturePageOptionType.manualEntry:
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const EditTaskPage(),
-            settings: const RouteSettings(name: 'edit_task'),
-          ),
-        );
-        break;
-    }
-  }
-
   void _showComingSoon(String message) {
     if (!mounted) {
       return;
@@ -189,43 +156,16 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       await service.startListening(
         onResult: (text) {
           if (!mounted || _isDisposing || !_acceptSpeechResults) return;
-          if (text.trim().isNotEmpty) {
+          final trimmed = text.trim();
+          if (trimmed.isNotEmpty) {
             _acceptSpeechResults = false;
-            unawaited(_captureText(text));
+            _quickAddController.text = trimmed;
+            unawaited(_captureText(trimmed));
           }
         },
       );
     } finally {
       _isStartingVoiceCapture = false;
-    }
-  }
-
-  Future<void> _openComposer({
-    required String title,
-    required String hint,
-  }) async {
-    if (ref.read(captureDraftsProvider).isProcessing) return;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final l10n = context.l10n;
-    final text = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppRadius.sm),
-        ),
-      ),
-      builder: (ctx) => CaptureComposerSheet(
-        title: title,
-        hint: hint,
-        isDark: isDark,
-        confirmLabel: l10n.draftsConfirmAll,
-      ),
-    );
-    if (!mounted || _isDisposing) return;
-    if (text != null && text.trim().isNotEmpty) {
-      await _captureText(text.trim());
     }
   }
 
@@ -390,7 +330,8 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       }
     }
 
-    final dotMinute = RegExp(r'(\d{1,2})\s*点\s*(\d{1,2})\s*分?').firstMatch(normalized);
+    final dotMinute =
+        RegExp(r'(\d{1,2})\s*点\s*(\d{1,2})\s*分?').firstMatch(normalized);
     if (dotMinute != null) {
       final h = int.tryParse(dotMinute.group(1)!);
       final m = int.tryParse(dotMinute.group(2)!);
@@ -511,7 +452,8 @@ class _CaptureBlockingOverlay extends StatelessWidget {
                 SizedBox(height: 12),
                 Text('正在解析任务', style: titleStyle, textAlign: TextAlign.center),
                 SizedBox(height: 6),
-                Text('通常只需要几秒钟，请稍候', style: subtitleStyle, textAlign: TextAlign.center),
+                Text('通常只需要几秒钟，请稍候',
+                    style: subtitleStyle, textAlign: TextAlign.center),
               ],
             ),
           ),
