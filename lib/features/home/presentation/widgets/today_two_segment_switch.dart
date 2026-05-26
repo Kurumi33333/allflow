@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
@@ -30,10 +31,10 @@ class TodayTwoSegmentSwitch extends StatelessWidget {
           height: AppSpacing.xxl + AppSpacing.lg,
           padding: const EdgeInsets.all(AppSpacing.xs),
           decoration: BoxDecoration(
-            color: AppColors.surfaceOverlay.withValues(alpha: 0.24),
+            color: AppColors.surfaceOverlay.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(AppRadius.button),
             border: Border.all(
-                color: AppColors.borderSubtle.withValues(alpha: 0.75),
+                color: AppColors.borderSubtle.withValues(alpha: 0.55),
                 width: 1),
           ),
           child: Row(
@@ -50,13 +51,9 @@ class TodayTwoSegmentSwitch extends StatelessWidget {
                       return Container(
                         margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                         decoration: BoxDecoration(
-                          color: colorScheme.primaryContainer
-                              .withValues(alpha: 0.42 * value),
+                          color: AppColors.surfaceRaised.withValues(alpha: 0.9 * value),
                           borderRadius: BorderRadius.circular(AppRadius.button),
-                          border: Border.all(
-                            color: colorScheme.primary.withValues(alpha: 0.24 * value),
-                            width: 1,
-                          ),
+                          boxShadow: value > 0 ? AppShadows.cardSoft : null,
                         ),
                         alignment: Alignment.center,
                         child: child,

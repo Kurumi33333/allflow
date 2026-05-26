@@ -37,7 +37,7 @@ class TodayProgressPanel extends StatelessWidget {
         final ringSize = compact
             ? AppSpacing.xxl + AppSpacing.lg + AppSpacing.sm
             : AppSpacing.xxl + AppSpacing.xl + AppSpacing.md;
-        final horizontalGap = AppSpacing.md;
+        final horizontalGap = compact ? AppSpacing.md : AppSpacing.lg;
         final dividerGap = compact ? AppSpacing.sm : AppSpacing.md;
 
         return AppCard(
@@ -76,9 +76,9 @@ class TodayProgressPanel extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const Gap(AppSpacing.md),
+                    const Gap(AppSpacing.sm),
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Expanded(
                           child: _CountBlock(
@@ -151,17 +151,17 @@ class _ProgressRing extends StatelessWidget {
             children: [
               Text(
                 '$percent%',
-                style: (textTheme.headlineLarge ?? AppTypography.headlineLarge).copyWith(
-                  fontWeight: FontWeight.w700,
+                style: (textTheme.headlineMedium ?? AppTypography.headlineMedium).copyWith(
+                  fontWeight: FontWeight.w600,
                   height: 1.0,
                 ),
               ),
-              const Gap(AppSpacing.xs),
+              const Gap(AppSpacing.sm),
               Text(
                 '$done/$total 已完成',
                 style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
                   color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],

@@ -54,15 +54,15 @@ class AppPillBottomNav extends StatelessWidget {
                       height: AppSpacing.xxl + AppSpacing.lg + AppSpacing.sm,
                       decoration: BoxDecoration(
                         color: isDark
-                            ? AppColors.darkSurfaceRaised.withValues(alpha: 0.72)
-                            : AppColors.surfaceOverlay.withValues(alpha: 0.8),
+                            ? AppColors.darkSurfaceRaised.withValues(alpha: 0.68)
+                            : AppColors.surfaceOverlay.withValues(alpha: 0.74),
                         borderRadius: BorderRadius.circular(AppRadius.nav),
                         border: Border.all(
                           color: isDark
-                              ? AppColors.darkBorder.withValues(alpha: 0.44)
-                              : AppColors.borderSubtle.withValues(alpha: 0.8),
+                              ? AppColors.darkBorder.withValues(alpha: 0.36)
+                              : AppColors.borderSubtle.withValues(alpha: 0.65),
                         ),
-                        boxShadow: AppShadows.nav,
+                        boxShadow: AppShadows.cardSoft,
                       ),
                       child: Row(
                         children: [
@@ -182,7 +182,7 @@ class _TabItem extends StatelessWidget {
           from: isActive ? 0.0 : null,
           motion: const MaterialSpringMotion.standardEffectsDefault(),
           builder: (context, value, child) {
-            final bgAlpha = (isDark ? 0.05 : 0.04) * value;
+            final bgAlpha = (isDark ? 0.03 : 0.025) * value;
             final topPad = AppSpacing.md3 - (AppSpacing.xs * value);
             return Container(
               margin: EdgeInsets.fromLTRB(

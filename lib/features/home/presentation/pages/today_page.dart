@@ -169,7 +169,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
 
     final showTodaySegment = _segment == 0;
     final bottomPadding =
-        MediaQuery.paddingOf(context).bottom + AppSpacing.floatingActionBottom;
+        MediaQuery.paddingOf(context).bottom + AppSpacing.todayCaptureScrollBottom;
 
     return AppPageScaffold(
       safeArea: false,

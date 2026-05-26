@@ -6,8 +6,9 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
+import 'package:super_sliver_list/super_sliver_list.dart';
 
-class TodayTasksSection extends StatelessWidget {
+class TodayTasksSection extends StatefulWidget {
   const TodayTasksSection({
     super.key,
     required this.overdue,
@@ -28,35 +29,53 @@ class TodayTasksSection extends StatelessWidget {
   final bool Function(Task task) isTaskTransitioningOut;
 
   @override
+  State<TodayTasksSection> createState() => _TodayTasksSectionState();
+}
+
+class _TodayTasksSectionState extends State<TodayTasksSection> {
+  bool _showCompleted = true;
+
+  @override
   Widget build(BuildContext context) {
-    final showCompactEmptyState = overdue.isEmpty && upcoming.isEmpty;
+    final showCompactEmptyState = widget.overdue.isEmpty && widget.upcoming.isEmpty;
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
           child: TodaySectionHead(
             title: '任务列表',
-            trailingWidget: _AiCaptureAction(onTap: onAiCaptureTap),
+            trailingWidget: _AiCaptureAction(onTap: widget.onAiCaptureTap),
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
         if (showCompactEmptyState) ...[
           SliverToBoxAdapter(
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.md3,
+              ),
               alignment: Alignment.centerLeft,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceSecondary.withValues(alpha: 0.8),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                border: Border.all(
+                  color: AppColors.borderSubtle.withValues(alpha: 0.45),
+                ),
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                     Icons.info_outline_rounded,
-                    size: AppSpacing.md,
-                    color: AppColors.textTertiary,
+                    size: AppSpacing.md3,
+                    color: AppColors.textSecondary,
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
                     '暂无逾期和即将到来的任务',
-                    style: AppTypography.meta.copyWith(
+                    style: AppTypography.bodySmall.copyWith(
                       color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
@@ -65,24 +84,22 @@ class TodayTasksSection extends StatelessWidget {
           ),
         ] else ...[
           SliverToBoxAdapter(
-            child: TodaySectionHead(title: '已逾期', trailing: '${overdue.length}'),
+            child: TodaySectionHead(title: '已逾期', trailing: '${widget.overdue.length}'),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm + AppSpacing.xs)),
-          if (overdue.isNotEmpty)
-            SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final task = overdue[index];
-                  return TodayUpcomingCard(
-                    key: ValueKey('overdue_${task.id}'),
-                    task: task,
-                    onTap: () => onTaskOpen(task),
-                    onCompleteTap: () => onTaskComplete(task),
-                    isTransitioningOut: isTaskTransitioningOut(task),
-                  );
-                },
-                childCount: overdue.length,
-              ),
+          if (widget.overdue.isNotEmpty)
+            SuperSliverList.builder(
+              itemCount: widget.overdue.length,
+              itemBuilder: (context, index) {
+                final task = widget.overdue[index];
+                return TodayUpcomingCard(
+                  key: ValueKey('overdue_${task.id}'),
+                  task: task,
+                  onTap: () => widget.onTaskOpen(task),
+                  onCompleteTap: () => widget.onTaskComplete(task),
+                  isTransitioningOut: widget.isTaskTransitioningOut(task),
+                );
+              },
             )
           else
             SliverToBoxAdapter(
@@ -93,24 +110,22 @@ class TodayTasksSection extends StatelessWidget {
             ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
           SliverToBoxAdapter(
-            child: TodaySectionHead(title: '即将到来', trailing: '${upcoming.length}'),
+            child: TodaySectionHead(title: '即将到来', trailing: '${widget.upcoming.length}'),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm + AppSpacing.xs)),
-          if (upcoming.isNotEmpty)
-            SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final task = upcoming[index];
-                  return TodayUpcomingCard(
-                    key: ValueKey('upcoming_${task.id}'),
-                    task: task,
-                    onTap: () => onTaskOpen(task),
-                    onCompleteTap: () => onTaskComplete(task),
-                    isTransitioningOut: isTaskTransitioningOut(task),
-                  );
-                },
-                childCount: upcoming.length,
-              ),
+          if (widget.upcoming.isNotEmpty)
+            SuperSliverList.builder(
+              itemCount: widget.upcoming.length,
+              itemBuilder: (context, index) {
+                final task = widget.upcoming[index];
+                return TodayUpcomingCard(
+                  key: ValueKey('upcoming_${task.id}'),
+                  task: task,
+                  onTap: () => widget.onTaskOpen(task),
+                  onCompleteTap: () => widget.onTaskComplete(task),
+                  isTransitioningOut: widget.isTaskTransitioningOut(task),
+                );
+              },
             )
           else
             SliverToBoxAdapter(
@@ -124,18 +139,21 @@ class TodayTasksSection extends StatelessWidget {
         SliverToBoxAdapter(
           child: TodaySectionHead(
             title: '已完成',
-            trailing: '查看全部 (${completed.length})',
-            trailingIcon: Icons.keyboard_arrow_down,
+            trailing: '查看全部 (${widget.completed.length})',
+            trailingIcon: _showCompleted
+                ? Icons.keyboard_arrow_up
+                : Icons.keyboard_arrow_down,
+            onTrailingTap: () => setState(() => _showCompleted = !_showCompleted),
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm + AppSpacing.xs)),
-        if (completed.isNotEmpty)
+        if (_showCompleted && widget.completed.isNotEmpty)
           SliverToBoxAdapter(
             child: TodayCompletedGroup(
-              tasks: completed,
-              onTap: onTaskOpen,
-              onCompleteTap: onTaskComplete,
-              isTaskTransitioningOut: isTaskTransitioningOut,
+              tasks: widget.completed,
+              onTap: widget.onTaskOpen,
+              onCompleteTap: widget.onTaskComplete,
+              isTaskTransitioningOut: widget.isTaskTransitioningOut,
             ),
           ),
       ],
@@ -164,19 +182,17 @@ class TodaySharedSection extends StatelessWidget {
         ),
         const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm + AppSpacing.xs)),
         if (sharedTasks.isNotEmpty)
-          SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final task = sharedTasks[index];
-                return TodaySharedTaskCard(
-                  key: ValueKey('shared_${task.id}'),
-                  task: task,
-                  onAdd: () => onAdd(task),
-                  onIgnore: () => onIgnore(task),
-                );
-              },
-              childCount: sharedTasks.length,
-            ),
+          SuperSliverList.builder(
+            itemCount: sharedTasks.length,
+            itemBuilder: (context, index) {
+              final task = sharedTasks[index];
+              return TodaySharedTaskCard(
+                key: ValueKey('shared_${task.id}'),
+                task: task,
+                onAdd: () => onAdd(task),
+                onIgnore: () => onIgnore(task),
+              );
+            },
           )
         else
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
@@ -198,7 +214,7 @@ class _AiCaptureAction extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xs,
-          vertical: AppSpacing.xs,
+          vertical: AppSpacing.none,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

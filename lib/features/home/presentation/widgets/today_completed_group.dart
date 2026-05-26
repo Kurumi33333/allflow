@@ -111,9 +111,9 @@ class _TodayCompletedItem extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: (textTheme.bodyMedium ?? AppTypography.bodyMedium).copyWith(
-                        color: AppColors.textSecondary,
+                        color: AppColors.textPrimary,
                         decoration: TextDecoration.lineThrough,
-                        decorationColor: AppColors.textTertiary.withValues(alpha: 0.7),
+                        decorationColor: AppColors.textSecondary.withValues(alpha: 0.7),
                       ),
                     ),
                     Text(
@@ -135,7 +135,7 @@ class _TodayCompletedItem extends StatelessWidget {
                     formatTaskSubtitle(task.dueAt),
                     style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
                       color: AppColors.textTertiary,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
                   const Gap(AppSpacing.xs),

@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
@@ -10,12 +11,14 @@ class TodaySectionHead extends StatelessWidget {
     this.trailing,
     this.trailingIcon = Icons.chevron_right_rounded,
     this.trailingWidget,
+    this.onTrailingTap,
   });
 
   final String title;
   final String? trailing;
   final IconData trailingIcon;
   final Widget? trailingWidget;
+  final VoidCallback? onTrailingTap;
 
   @override
   Widget build(BuildContext context) {
@@ -34,23 +37,27 @@ class TodaySectionHead extends StatelessWidget {
         if (trailingWidget != null)
           trailingWidget!
         else if (trailing != null)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                trailing!,
-                style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w500,
+          InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.button),
+            onTap: onTrailingTap,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  trailing!,
+                  style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Icon(
-                trailingIcon,
-                size: AppSpacing.md,
-                color: AppColors.textTertiary,
-              ),
-            ],
+                const SizedBox(width: AppSpacing.xs),
+                Icon(
+                  trailingIcon,
+                  size: AppSpacing.md,
+                  color: AppColors.textTertiary,
+                ),
+              ],
+            ),
           ),
       ],
     );
