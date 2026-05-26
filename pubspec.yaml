@@ -5,33 +5,39 @@ version: 1.0.0+1
 environment:
   sdk: ">=3.2.0 <4.0.0"
 dependencies:
-  flutter:
+  flutter: # Flutter SDK
     sdk: flutter
-  flutter_localizations:
+  flutter_localizations: # Flutter 国际化
     sdk: flutter
-  supabase_flutter: ^2.8.0
-  shared_preferences: ^2.5.4
-  go_router: ^17.1.0
-  flutter_riverpod: ^2.6.1
-  drift: ^2.23.1
-  sqlite3_flutter_libs: ^0.5.24
-  path_provider: ^2.1.5
-  path: ^1.9.1
-  speech_to_text: ^7.0.0
-  flutter_local_notifications: ^20.1.0
-  timezone: ^0.10.0
-  intl: ^0.20.2
-  connectivity_plus: ^6.1.2
-  uuid: ^4.5.1
-  motor: ^1.1.0
+  supabase_flutter: ^2.8.0 # Supabase 客户端
+  shared_preferences: ^2.5.4 # 本地键值存储
+  go_router: ^17.1.0 # 路由管理
+  flutter_riverpod: ^2.6.1 # 状态管理
+  drift: ^2.23.1 # 本地数据库 ORM
+  sqlite3_flutter_libs: ^0.5.24 # SQLite 原生库
+  path_provider: ^2.1.5 # 常用目录路径
+  path: ^1.9.1 # 路径处理工具
+  speech_to_text: ^7.0.0 # 语音转文本
+  flutter_local_notifications: ^20.1.0 # 本地通知
+  timezone: ^0.10.0 # 时区支持
+  intl: ^0.20.2 # 国际化与日期格式化
+  connectivity_plus: ^6.1.2 # 网络状态监听
+  uuid: ^4.5.1 # UUID 生成
+  motor: ^1.1.0 # 动画驱动工具
+  rive: # Rive 动画支持
+  lottie: # Lottie 动画支持
+  liquid_glass_widgets: # 液态玻璃效果组件
+  super_sliver_list: # 高性能 Sliver 列表
+  flutter_slidable: # 侧滑操作列表项
+
 dev_dependencies:
-  flutter_test:
+  flutter_test: # Flutter 测试框架
     sdk: flutter
-  integration_test:
+  integration_test: # 集成测试框架
     sdk: flutter
-  flutter_lints: ^5.0.0
-  drift_dev: ^2.23.1
-  build_runner: ^2.4.13
+  flutter_lints: ^5.0.0 # 官方 lint 规则
+  drift_dev: ^2.23.1 # Drift 代码生成
+  build_runner: ^2.4.13 # 通用代码生成器
 flutter:
   generate: true
   uses-material-design: true
