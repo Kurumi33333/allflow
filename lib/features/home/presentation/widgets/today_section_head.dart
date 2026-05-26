@@ -1,0 +1,58 @@
+import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
+import 'package:flutter/material.dart';
+
+class TodaySectionHead extends StatelessWidget {
+  const TodaySectionHead({
+    super.key,
+    required this.title,
+    this.trailing,
+    this.trailingIcon = Icons.chevron_right_rounded,
+    this.trailingWidget,
+  });
+
+  final String title;
+  final String? trailing;
+  final IconData trailingIcon;
+  final Widget? trailingWidget;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: (textTheme.titleLarge ?? AppTypography.sectionTitle).copyWith(
+              color: colorScheme.onSurface,
+            ),
+          ),
+        ),
+        if (trailingWidget != null)
+          trailingWidget!
+        else if (trailing != null)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                trailing!,
+                style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Icon(
+                trailingIcon,
+                size: AppSpacing.md,
+                color: AppColors.textTertiary,
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}

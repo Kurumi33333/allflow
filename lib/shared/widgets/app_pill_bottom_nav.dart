@@ -1,5 +1,8 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
@@ -24,33 +27,42 @@ class AppPillBottomNav extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.pageHorizontal,
+          AppSpacing.none,
+          AppSpacing.pageHorizontal,
+          AppSpacing.sm,
+        ),
         child: SizedBox(
-          height: 106,
+          height: AppSpacing.xxl + AppSpacing.xl + AppSpacing.md3,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.center,
             children: [
               Positioned(
-                bottom: 6,
+                bottom: AppSpacing.sm,
                 left: 0,
                 right: 0,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(38),
+                  borderRadius: BorderRadius.circular(AppRadius.nav),
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                    filter: ImageFilter.blur(
+                      sigmaX: AppSpacing.md,
+                      sigmaY: AppSpacing.md,
+                    ),
                     child: Container(
-                      height: 82,
+                      height: AppSpacing.xxl + AppSpacing.lg + AppSpacing.sm,
                       decoration: BoxDecoration(
                         color: isDark
-                            ? AppColors.darkSurfaceRaised.withValues(alpha: 0.78)
-                            : Colors.white.withValues(alpha: 0.74),
-                        borderRadius: BorderRadius.circular(38),
+                            ? AppColors.darkSurfaceRaised.withValues(alpha: 0.72)
+                            : AppColors.surfaceOverlay.withValues(alpha: 0.8),
+                        borderRadius: BorderRadius.circular(AppRadius.nav),
                         border: Border.all(
                           color: isDark
-                              ? AppColors.darkBorder.withValues(alpha: 0.52)
-                              : Colors.white.withValues(alpha: 0.92),
+                              ? AppColors.darkBorder.withValues(alpha: 0.44)
+                              : AppColors.borderSubtle.withValues(alpha: 0.8),
                         ),
+                        boxShadow: AppShadows.nav,
                       ),
                       child: Row(
                         children: [
@@ -72,7 +84,7 @@ class AppPillBottomNav extends StatelessWidget {
                               onTap: () => onChanged(1),
                             ),
                           ),
-                          const SizedBox(width: 84),
+                          const SizedBox(width: AppSpacing.xxl + AppSpacing.md),
                           Expanded(
                             child: _TabItem(
                               label: '空间',
@@ -98,36 +110,33 @@ class AppPillBottomNav extends StatelessWidget {
                 ),
               ),
               Positioned(
-                top: -2,
+                top: -AppSpacing.xs,
                 child: AppPressMotion(
                   enabled: true,
                   child: GestureDetector(
                     onTap: onCenterTap,
                     child: Container(
-                      width: 82,
-                      height: 82,
+                      width: AppSpacing.xxl + AppSpacing.md,
+                      height: AppSpacing.xxl + AppSpacing.md,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: isDark
-                              ? const [Color(0xFF597DFF), Color(0xFF355CFF)]
-                              : const [Color(0xFF4F7DFF), Color(0xFF2D63FF)],
+                              ? [AppColors.darkPrimary, AppColors.primary]
+                              : [AppColors.primaryHover, AppColors.primaryStrong],
                         ),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          width: 1.6,
+                          color: AppColors.surfaceOverlay.withValues(alpha: 0.92),
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primary.withValues(alpha: isDark ? 0.26 : 0.20),
-                            blurRadius: 24,
-                            offset: const Offset(0, 12),
-                          ),
-                        ],
+                        boxShadow: AppShadows.pillAction,
                       ),
-                      child: const Icon(Icons.add, color: Colors.white, size: 38),
+                      child: const Icon(
+                        Icons.add_rounded,
+                        color: Colors.white,
+                        size: AppSpacing.xl + AppSpacing.sm,
+                      ),
                     ),
                   ),
                 ),
@@ -167,16 +176,21 @@ class _TabItem extends StatelessWidget {
       enabled: true,
       child: InkResponse(
         onTap: onTap,
-        radius: 30,
+        radius: AppSpacing.xl + AppSpacing.sm,
         child: SingleMotionBuilder(
           value: isActive ? 1.0 : 0.0,
           from: isActive ? 0.0 : null,
           motion: const MaterialSpringMotion.standardEffectsDefault(),
           builder: (context, value, child) {
-            final bgAlpha = (isDark ? 0.11 : 0.12) * value;
-            final topPad = 10 - (1.8 * value);
+            final bgAlpha = (isDark ? 0.05 : 0.04) * value;
+            final topPad = AppSpacing.md3 - (AppSpacing.xs * value);
             return Container(
-              margin: EdgeInsets.fromLTRB(4, topPad, 4, 8),
+              margin: EdgeInsets.fromLTRB(
+                AppSpacing.xs,
+                topPad,
+                AppSpacing.xs,
+                AppSpacing.sm,
+              ),
               decoration: BoxDecoration(
                 color: activeColor.withValues(alpha: bgAlpha),
                 borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -187,14 +201,16 @@ class _TabItem extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(isActive ? activeIcon : icon, size: 23, color: color),
-              const SizedBox(height: 4),
+              Icon(
+                isActive ? activeIcon : icon,
+                size: AppSpacing.lg,
+                color: color,
+              ),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  height: 1.2,
-                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                style: AppTypography.caption.copyWith(
+                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                   color: color,
                 ),
               ),

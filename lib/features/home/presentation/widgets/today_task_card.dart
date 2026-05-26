@@ -49,10 +49,10 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isCompletedCompact = widget.compact && widget.task.isCompleted;
     final completedBackgroundColor =
-        isDark ? AppColors.darkSurfaceSecondary : const Color(0xFFF9FAFC);
+        isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary;
     final completedCompactBackgroundColor = isDark
         ? AppColors.darkSurfaceSecondary.withValues(alpha: 0.54)
-        : Colors.white.withValues(alpha: 0.52);
+        : AppColors.surfaceOverlay.withValues(alpha: 0.52);
     final completedBorderColor =
         isDark ? AppColors.darkBorder : AppColors.borderSubtle;
     final completedCompactBorderColor = isDark
@@ -60,7 +60,7 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
         : AppColors.borderSubtle.withValues(alpha: 0.72);
 
     final backgroundColor = widget.isOverdue
-        ? (isDark ? AppColors.darkErrorSoft : const Color(0xFFFFF6F5))
+        ? (isDark ? AppColors.darkErrorSoft : AppColors.errorSoft)
         : (isCompletedCompact
             ? completedCompactBackgroundColor
             : widget.task.isCompleted
@@ -84,7 +84,7 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
           )
         : null;
     final child = AppTaskCard(
-      margin: EdgeInsets.only(bottom: widget.compact ? 10 : AppSpacing.sm),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       padding: EdgeInsets.symmetric(
         horizontal: widget.compact ? AppSpacing.md : AppSpacing.cardPadding,
         vertical: widget.compact ? AppSpacing.md3 : AppSpacing.md,

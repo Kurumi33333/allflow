@@ -66,7 +66,7 @@ class AppTaskCard extends StatelessWidget {
     final titleStyle = baseTitleStyle.copyWith(
       color: titleColor,
       decoration: done ? TextDecoration.lineThrough : null,
-      decorationColor: titleColor.withValues(alpha: 0.55),
+      decorationColor: titleColor.withValues(alpha: 0.6),
       decorationThickness: compact ? 1.2 : null,
     );
     final metaStyle = baseMetaStyle.copyWith(color: metaColor);
@@ -156,8 +156,8 @@ class _DoneButton extends StatelessWidget {
     final color = done
         ? (isDark ? AppColors.darkSuccess : AppColors.success)
         : (isDark ? AppColors.darkBorder : AppColors.border);
-    final size = compact ? 24.0 : 26.0;
-    final iconSize = compact ? 14.0 : 16.0;
+    final size = compact ? AppSpacing.lg : AppSpacing.lg + AppSpacing.xs;
+    final iconSize = compact ? AppSpacing.md : AppSpacing.md3;
     final doneBackground = compact
         ? color.withValues(alpha: isDark ? 0.18 : 0.12)
         : color;
@@ -180,7 +180,7 @@ class _DoneButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.sm),
               border: Border.all(
                 color: done ? doneBorderColor : color,
-                width: compact ? 1.4 : 2,
+                width: done ? 1.5 : 1.8,
               ),
             ),
             child: done
@@ -215,7 +215,7 @@ class _ImportantChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
-        vertical: 6,
+        vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: backgroundColor,

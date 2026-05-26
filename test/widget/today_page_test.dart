@@ -32,10 +32,10 @@ void main() {
       expect(find.textContaining('Hi,'), findsOneWidget);
       expect(find.text('今日任务'), findsWidgets);
       expect(find.text('共享任务'), findsWidgets);
-      expect(find.byType(AnimatedContainer), findsWidgets);
+      expect(find.text('任务列表'), findsOneWidget);
     });
 
-    testWidgets('shows capture pill button', (tester) async {
+    testWidgets('shows secondary ai capture entry', (tester) async {
       await tester.pumpWidget(
         _buildTestApp(const TodayPage()),
       );
@@ -49,9 +49,8 @@ void main() {
       );
       await tester.pump();
       expect(find.text('今日进度'), findsOneWidget);
-      expect(find.text('即将到来'), findsOneWidget);
       expect(find.text('已完成'), findsOneWidget);
-      expect(find.text('已逾期'), findsOneWidget);
+      expect(find.text('暂无逾期和即将到来的任务'), findsOneWidget);
     });
   });
 }

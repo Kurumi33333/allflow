@@ -1,11 +1,8 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/home/presentation/widgets/today_page_cards.dart';
 import 'package:allflow/features/home/presentation/widgets/today_page_sections.dart';
@@ -133,6 +130,17 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     );
   }
 
+  void _openCapture() {
+    final onCaptureTap = widget.onCaptureTap;
+    if (onCaptureTap != null) {
+      onCaptureTap();
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const CapturePage()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final displayedTasks = _tasks.map((task) {
@@ -160,9 +168,8 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     final progress = (progressDone / progressTotal).clamp(0.0, 1.0);
 
     final showTodaySegment = _segment == 0;
-    final showCapturePill = showTodaySegment;
-    final bottomPadding = MediaQuery.paddingOf(context).bottom +
-        (showCapturePill ? AppSpacing.todayCaptureScrollBottom : AppSpacing.xl);
+    final bottomPadding =
+        MediaQuery.paddingOf(context).bottom + AppSpacing.floatingActionBottom;
 
     return AppPageScaffold(
       safeArea: false,
@@ -175,9 +182,9 @@ class _TodayPageState extends ConsumerState<TodayPage> {
             slivers: [
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.pageHorizontal + 2,
-                  MediaQuery.paddingOf(context).top + AppSpacing.sm + 2,
-                  AppSpacing.pageHorizontal + 2,
+                  AppSpacing.pageHorizontal,
+                  MediaQuery.paddingOf(context).top + AppSpacing.sm,
+                  AppSpacing.pageHorizontal,
                   bottomPadding,
                 ),
                 sliver: SliverMainAxisGroup(
@@ -217,6 +224,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                         overdue: overdue,
                         upcoming: upcoming,
                         completed: completed,
+                        onAiCaptureTap: _openCapture,
                         onTaskOpen: _openTask,
                         onTaskComplete: _handleCompleteTap,
                         isTaskTransitioningOut: _isTaskTransitioningOut,
@@ -232,69 +240,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
               ),
             ],
           ),
-          if (showCapturePill)
-            Positioned(
-              right: 18,
-              bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.todayCapturePillBottom,
-              child: _SpringEntry(
-                delay: const Duration(milliseconds: 130),
-                child: _CapturePill(
-                  onTap: () {
-                    final onCaptureTap = widget.onCaptureTap;
-                    if (onCaptureTap != null) {
-                      onCaptureTap();
-                      return;
-                    }
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const CapturePage()),
-                    );
-                  },
-                ),
-              ),
-            ),
         ],
-      ),
-    );
-  }
-}
-
-class _CapturePill extends StatelessWidget {
-  const _CapturePill({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final textColor = Theme.of(context).colorScheme.primary;
-    return GestureDetector(
-      onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.button),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
-            height: 70,
-            padding: const EdgeInsets.symmetric(horizontal: 26),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceOverlay.withValues(alpha: 0.62),
-              borderRadius: BorderRadius.circular(AppRadius.button),
-              border: Border.all(color: AppColors.surfaceOverlay.withValues(alpha: 0.90)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.auto_awesome_rounded, color: textColor, size: 24),
-                const Gap(AppSpacing.sm),
-                Text(
-                  'AI 捕获',
-                  style: AppTypography.button.copyWith(
-                    color: textColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
