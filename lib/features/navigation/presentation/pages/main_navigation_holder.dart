@@ -27,15 +27,19 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
     }
   }
 
+  void _openCapture() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const CapturePage(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
-      TodayPage(onCaptureTap: () => _goToTab(2)),
+      TodayPage(onCaptureTap: _openCapture),
       const CalendarPage(),
-      CapturePage(
-        onBackToHome: _goHome,
-        isActive: _selectedIndex == 2,
-      ),
       const SpacesPage(),
       const ProfilePage(),
     ];
@@ -43,6 +47,7 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
       selectedIndex: _selectedIndex,
       pages: pages,
       onTabSelected: _goToTab,
+      onCaptureTap: _openCapture,
       onBackToHome: _goHome,
     );
   }

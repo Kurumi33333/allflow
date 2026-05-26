@@ -6,6 +6,7 @@ class AppPageScaffold extends StatelessWidget {
   const AppPageScaffold({
     super.key,
     this.title,
+    this.appBar,
     this.children,
     this.body,
     this.leading,
@@ -20,6 +21,7 @@ class AppPageScaffold extends StatelessWidget {
   }) : assert(body != null || children != null);
 
   final String? title;
+  final PreferredSizeWidget? appBar;
   final List<Widget>? children;
   final Widget? body;
   final Widget? leading;
@@ -36,12 +38,13 @@ class AppPageScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final content = body ??
         ListView(
-          padding: padding ?? const EdgeInsets.only(
-            left: AppSpacing.pageHorizontal,
-            right: AppSpacing.pageHorizontal,
-            top: AppSpacing.pageTop,
-            bottom: 100,
-          ),
+          padding: padding ??
+              const EdgeInsets.only(
+                left: AppSpacing.pageHorizontal,
+                right: AppSpacing.pageHorizontal,
+                top: AppSpacing.pageTop,
+                bottom: 100,
+              ),
           children: children ?? const <Widget>[],
         );
 
@@ -49,6 +52,7 @@ class AppPageScaffold extends StatelessWidget {
       backgroundColor: backgroundColor ?? AppColors.background,
       extendBody: extendBody,
       extendBodyBehindAppBar: extendBodyBehindAppBar,
+      appBar: appBar,
       floatingActionButton: floatingActionButton,
       bottomNavigationBar: bottomNavigationBar,
       body: safeArea ? SafeArea(child: content) : content,

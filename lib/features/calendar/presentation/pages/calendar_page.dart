@@ -9,7 +9,6 @@ import 'package:allflow/features/calendar/presentation/widgets/calendar_task_ite
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
-import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:flutter/material.dart';
@@ -104,6 +103,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final tasksAsync = ref.watch(todayTasksProvider);
+    final topInset =
+        MediaQuery.paddingOf(context).top + kToolbarHeight - AppSpacing.md - 30;
+    final bottomInset = MediaQuery.paddingOf(context).bottom + 136;
     final calendarSectionGap =
         _isCalendarExpanded ? AppSpacing.sectionGap : AppSpacing.xs;
 
@@ -111,83 +113,113 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       title: _monthYearTitle(context),
       safeArea: false,
       padding: EdgeInsets.zero,
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.pageHorizontal,
-          AppSpacing.pageTop,
-          AppSpacing.pageHorizontal,
-          140,
-        ),
-        children: [
-          AppPageHeader(
-            title: l10n.calendarMonthView,
-            subtitle: _monthYearTitle(context),
-            trailing: IconButton(
-              icon: Icon(
-                Icons.search_outlined,
-                color:
-                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-              ),
-              onPressed: () => _showSearch(context),
-            ),
+      body: MediaQuery.removePadding(
+        context: context,
+        removeTop: true,
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.pageHorizontal,
+            topInset,
+            AppSpacing.pageHorizontal,
+            bottomInset,
           ),
-          const SizedBox(height: AppSpacing.sectionGap),
-          ...tasksAsync.when(
-            data: (tasks) {
-              final filteredTasks = _filterTasks(tasks);
-              final taskCounts = _buildTaskCounts(tasks);
-              return [
-                CalendarMonthGrid(
-                  visibleMonth: _visibleMonth,
-                  selectedDate: _selectedDate,
-                  today: _normalizeDate(DateTime.now()),
-                  localeTag: _localeTag(context),
-                  taskCounts: taskCounts,
-                  isExpanded: _isCalendarExpanded,
-                  onSelectDate: _selectDate,
-                  onMonthChanged: _changeMonth,
-                  onToggleExpanded: () => setState(
-                    () => _isCalendarExpanded = !_isCalendarExpanded,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.calendarMonthView,
+                        style: AppTypography.titleMedium.copyWith(
+                          color: isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        _monthYearTitle(context),
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: isDark
+                              ? AppColors.darkTextTertiary
+                              : AppColors.textTertiary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                SizedBox(height: calendarSectionGap),
-                AppSectionHeader(
-                  title: _dayHeader(context),
-                  trailing: Text(
-                    l10n.calendarTaskCount(filteredTasks.length),
-                    style: AppTypography.captionBold.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextTertiary
-                          : AppColors.textTertiary,
+                IconButton(
+                  icon: Icon(
+                    Icons.search_outlined,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
+                  ),
+                  onPressed: () => _showSearch(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sectionGap),
+            ...tasksAsync.when(
+              data: (tasks) {
+                final filteredTasks = _filterTasks(tasks);
+                final taskCounts = _buildTaskCounts(tasks);
+                return [
+                  CalendarMonthGrid(
+                    visibleMonth: _visibleMonth,
+                    selectedDate: _selectedDate,
+                    today: _normalizeDate(DateTime.now()),
+                    localeTag: _localeTag(context),
+                    taskCounts: taskCounts,
+                    isExpanded: _isCalendarExpanded,
+                    onSelectDate: _selectDate,
+                    onMonthChanged: _changeMonth,
+                    onToggleExpanded: () => setState(
+                      () => _isCalendarExpanded = !_isCalendarExpanded,
                     ),
                   ),
+                  SizedBox(height: calendarSectionGap),
+                  AppSectionHeader(
+                    title: _dayHeader(context),
+                    trailing: Text(
+                      l10n.calendarTaskCount(filteredTasks.length),
+                      style: AppTypography.captionBold.copyWith(
+                        color: isDark
+                            ? AppColors.darkTextTertiary
+                            : AppColors.textTertiary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.blockGap),
+                  if (filteredTasks.isEmpty)
+                    AppEmptyState(
+                      icon: Icons.event_busy_outlined,
+                      message: l10n.calendarNoTasks,
+                    )
+                  else
+                    ...filteredTasks
+                        .map((task) => CalendarTaskItem(task: task)),
+                  const SizedBox(height: AppSpacing.xl),
+                  const CalendarRescheduleInfo(),
+                ];
+              },
+              loading: () => const [
+                Padding(
+                  padding: EdgeInsets.only(top: AppSpacing.xl),
+                  child: Center(child: CircularProgressIndicator()),
                 ),
-                const SizedBox(height: AppSpacing.blockGap),
-                if (filteredTasks.isEmpty)
-                  AppEmptyState(
-                    icon: Icons.event_busy_outlined,
-                    message: l10n.calendarNoTasks,
-                  )
-                else
-                  ...filteredTasks.map((task) => CalendarTaskItem(task: task)),
-                const SizedBox(height: AppSpacing.xl),
-                const CalendarRescheduleInfo(),
-              ];
-            },
-            loading: () => const [
-              Padding(
-                padding: EdgeInsets.only(top: AppSpacing.xl),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            ],
-            error: (_, __) => [
-              AppEmptyState(
-                icon: Icons.error_outline,
-                message: l10n.authUnknownError,
-              ),
-            ],
-          ),
-        ],
+              ],
+              error: (_, __) => [
+                AppEmptyState(
+                  icon: Icons.error_outline,
+                  message: l10n.authUnknownError,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

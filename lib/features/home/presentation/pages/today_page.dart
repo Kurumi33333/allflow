@@ -43,7 +43,9 @@ class _TodayPageState extends ConsumerState<TodayPage> {
               orElse: () => task,
             ) ??
         task;
-    await ref.read(taskActionsProvider.notifier).setComplete(currentTask, isCompleted);
+    await ref
+        .read(taskActionsProvider.notifier)
+        .setComplete(currentTask, isCompleted);
   }
 
   void _handleCompleteTap(Task task) {
@@ -145,7 +147,8 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   Widget build(BuildContext context) {
     final displayedTasks = _tasks.map((task) {
       final optimisticCompleted = _optimisticCompletionTargets[task.id];
-      if (optimisticCompleted == null || optimisticCompleted == task.isCompleted) {
+      if (optimisticCompleted == null ||
+          optimisticCompleted == task.isCompleted) {
         return task;
       }
       return _taskWithCompleted(task, optimisticCompleted);
@@ -158,18 +161,23 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     final completed = [...buckets.completed];
     sortCompletedTasksByLatestAction(completed);
 
-    final displayName = ref.watch(settingsProvider.select((value) => value.displayName));
-    final sharedTasks = ref.watch(sharedTasksProvider).value ?? const <SharedTask>[];
+    final displayName =
+        ref.watch(settingsProvider.select((value) => value.displayName));
+    final sharedTasks =
+        ref.watch(sharedTasksProvider).value ?? const <SharedTask>[];
     final sharedPendingCount = sharedTasks.length;
 
     final completedToday = completedTodayCount(completed, now);
-    final progressTotal = (buckets.todayPendingCount + completedToday).clamp(1, 99);
+    final progressTotal =
+        (buckets.todayPendingCount + completedToday).clamp(1, 99);
     final progressDone = completedToday.clamp(0, 99);
     final progress = (progressDone / progressTotal).clamp(0.0, 1.0);
 
     final showTodaySegment = _segment == 0;
-    final bottomPadding =
-        MediaQuery.paddingOf(context).bottom + AppSpacing.todayCaptureScrollBottom;
+    final topInset =
+        MediaQuery.paddingOf(context).top + kToolbarHeight - AppSpacing.md - 30;
+    final bottomPadding = MediaQuery.paddingOf(context).bottom +
+        AppSpacing.todayCaptureScrollBottom;
 
     return AppPageScaffold(
       safeArea: false,
@@ -177,68 +185,75 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
-          CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.pageHorizontal,
-                  MediaQuery.paddingOf(context).top + AppSpacing.sm,
-                  AppSpacing.pageHorizontal,
-                  bottomPadding,
-                ),
-                sliver: SliverMainAxisGroup(
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: _SpringEntry(
-                        delay: const Duration(milliseconds: 0),
-                        child: TodayTopHeroHeader(displayName: displayName),
-                      ),
-                    ),
-                    const SliverToBoxAdapter(child: Gap(AppSpacing.lg - AppSpacing.xs)),
-                    SliverToBoxAdapter(
-                      child: _SpringEntry(
-                        delay: const Duration(milliseconds: 28),
-                        child: TodayTwoSegmentSwitch(
-                          selectedIndex: _segment,
-                          onChanged: (value) => setState(() => _segment = value),
+          MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.pageHorizontal,
+                    topInset,
+                    AppSpacing.pageHorizontal,
+                    bottomPadding,
+                  ),
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: _SpringEntry(
+                          delay: const Duration(milliseconds: 0),
+                          child: TodayTopHeroHeader(displayName: displayName),
                         ),
                       ),
-                    ),
-                    const SliverToBoxAdapter(child: Gap(AppSpacing.md)),
-                    SliverToBoxAdapter(
-                      child: _SpringEntry(
-                        delay: const Duration(milliseconds: 52),
-                        child: TodayProgressPanel(
-                          done: progressDone,
-                          total: progressTotal,
-                          progress: progress,
-                          todayPending: buckets.todayPendingCount,
-                          sharedPending: sharedPendingCount,
+                      const SliverToBoxAdapter(
+                          child: Gap(AppSpacing.lg - AppSpacing.xs)),
+                      SliverToBoxAdapter(
+                        child: _SpringEntry(
+                          delay: const Duration(milliseconds: 28),
+                          child: TodayTwoSegmentSwitch(
+                            selectedIndex: _segment,
+                            onChanged: (value) =>
+                                setState(() => _segment = value),
+                          ),
                         ),
                       ),
-                    ),
-                    const SliverToBoxAdapter(child: Gap(AppSpacing.sectionGap)),
-                    if (showTodaySegment)
-                      TodayTasksSection(
-                        overdue: overdue,
-                        upcoming: upcoming,
-                        completed: completed,
-                        onAiCaptureTap: _openCapture,
-                        onTaskOpen: _openTask,
-                        onTaskComplete: _handleCompleteTap,
-                        isTaskTransitioningOut: _isTaskTransitioningOut,
-                      )
-                    else
-                      TodaySharedSection(
-                        sharedTasks: sharedTasks,
-                        onAdd: _pullSharedTask,
-                        onIgnore: _ignoreSharedTask,
+                      const SliverToBoxAdapter(child: Gap(AppSpacing.md)),
+                      SliverToBoxAdapter(
+                        child: _SpringEntry(
+                          delay: const Duration(milliseconds: 52),
+                          child: TodayProgressPanel(
+                            done: progressDone,
+                            total: progressTotal,
+                            progress: progress,
+                            todayPending: buckets.todayPendingCount,
+                            sharedPending: sharedPendingCount,
+                          ),
+                        ),
                       ),
-                  ],
+                      const SliverToBoxAdapter(
+                          child: Gap(AppSpacing.sectionGap)),
+                      if (showTodaySegment)
+                        TodayTasksSection(
+                          overdue: overdue,
+                          upcoming: upcoming,
+                          completed: completed,
+                          onAiCaptureTap: _openCapture,
+                          onTaskOpen: _openTask,
+                          onTaskComplete: _handleCompleteTap,
+                          isTaskTransitioningOut: _isTaskTransitioningOut,
+                        )
+                      else
+                        TodaySharedSection(
+                          sharedTasks: sharedTasks,
+                          onAdd: _pullSharedTask,
+                          onIgnore: _ignoreSharedTask,
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
