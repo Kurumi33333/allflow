@@ -32,10 +32,15 @@ class TodayDashboardCard extends StatelessWidget {
         vertical: AppSpacing.lg,
       ),
       borderRadius: AppRadius.lg,
-      backgroundColor:
-          isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
-      borderColor: isDark ? AppColors.darkBorder : AppColors.primarySoft2,
-      shadow: isDark ? null : AppShadows.tinted(AppColors.primary, y: 14, blur: 28),
+      backgroundColor: isDark
+          ? AppColors.darkSurfaceRaised.withValues(alpha: 0.86)
+          : Colors.white.withValues(alpha: 0.72),
+      borderColor: isDark
+          ? AppColors.darkBorder.withValues(alpha: 0.62)
+          : Colors.white.withValues(alpha: 0.92),
+      shadow: isDark
+          ? null
+          : AppShadows.tinted(AppColors.primary, y: 16, blur: 36, alpha: 0.10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -98,21 +103,22 @@ class TodayDashboardCard extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color:
-                  isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+              color: isDark
+                  ? AppColors.darkPrimaryLight.withValues(alpha: 0.66)
+                  : AppColors.primaryLight.withValues(alpha: 0.54),
               shape: BoxShape.circle,
               border: Border.all(
                 color: isDark
-                    ? AppColors.darkPrimary.withValues(alpha: 0.22)
-                    : AppColors.primary.withValues(alpha: 0.12),
+                    ? AppColors.darkPrimary.withValues(alpha: 0.24)
+                    : Colors.white.withValues(alpha: 0.86),
               ),
               boxShadow: isDark
                   ? null
                   : [
                       BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.08),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
+                        color: AppColors.primary.withValues(alpha: 0.10),
+                        blurRadius: 24,
+                        offset: const Offset(0, 12),
                       ),
                     ],
             ),

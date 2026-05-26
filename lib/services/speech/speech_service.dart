@@ -31,8 +31,8 @@ class SpeechService {
           onPartial(result.recognizedWords);
         }
       },
-      localeId: 'zh_CN',
       listenOptions: SpeechListenOptions(
+        localeId: 'zh_CN',
         listenMode: ListenMode.dictation,
         cancelOnError: true,
       ),
