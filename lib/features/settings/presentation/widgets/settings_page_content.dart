@@ -3,7 +3,6 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_ai_privacy_section.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_edit_profile_section.dart';
-import 'package:allflow/features/settings/presentation/widgets/settings_info_card.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_page_header.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_preferences_section.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_profile_card.dart';
@@ -168,12 +167,6 @@ class SettingsPageContent extends StatelessWidget {
                   onToggleProfile: onToggleProfile,
                   onResetProfile: onResetProfile,
                   onSaveProfile: onSaveProfile,
-                ),
-                const SizedBox(height: AppSpacing.sectionGap),
-                SettingsInfoCard(
-                  isDark: isDark,
-                  title: '同步与协作说明',
-                  subtitle: '默认提醒、AI 隐私和资料修改会影响空间协作、任务捕获与账号展示。',
                 ),
                 const SizedBox(height: 40),
               ],

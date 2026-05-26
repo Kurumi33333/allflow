@@ -1,7 +1,6 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
-import 'package:allflow/features/settings/presentation/widgets/settings_info_card.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_interactive_sections.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
@@ -63,11 +62,6 @@ class SettingsAiPrivacySection extends StatelessWidget {
                   ? AppColors.darkTextTertiary
                   : AppColors.textTertiary,
             ),
-          ),
-          SettingsInfoCard(
-            isDark: isDark,
-            title: 'AI 授权说明',
-            subtitle: 'AI 会在你授权的情况下分析捕获内容，用于提取任务标题、截止日期、课程与提醒。',
           ),
         ],
       ),

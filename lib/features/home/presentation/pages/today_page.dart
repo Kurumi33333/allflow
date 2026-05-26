@@ -139,6 +139,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     Task task, {
     bool isOverdue = false,
     bool compact = false,
+    bool animateEntrance = true,
   }) {
     return Slidable(
       key: ValueKey('slidable_${task.id}'),
@@ -159,6 +160,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
         task: task,
         isOverdue: isOverdue,
         compact: compact,
+        animateEntrance: animateEntrance,
         onTap: () => _openTask(task),
         onCompleteTap: () => _handleCompleteTap(task),
         isTransitioningOut: _isTaskTransitioningOut(task),
@@ -323,23 +325,27 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                     ),
                   ),
                 ),
-                if (_showCompleted && completedCount > 0) ...[
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.blockGap),
-                  ),
-                  SuperSliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final task = buckets.completed[index];
-                        return _buildTaskCard(
-                          task,
-                          compact: true,
-                        );
-                      },
-                      childCount: completedCount,
-                    ),
-                  ),
-                ],
+                SliverToBoxAdapter(
+                  child: _showCompleted && completedCount > 0
+                      ? Column(
+                          children: [
+                            const SizedBox(height: AppSpacing.blockGap),
+                            ...List<Widget>.generate(
+                              completedCount,
+                              (index) {
+                                final task = buckets.completed[index];
+                                return _buildTaskCard(
+                                  task,
+                                  compact: true,
+                                  animateEntrance: false,
+                                );
+                              },
+                              growable: false,
+                            ),
+                          ],
+                        )
+                      : const SizedBox.shrink(),
+                ),
               ],
             ],
           ),
