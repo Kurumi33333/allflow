@@ -1,28 +1,28 @@
 import 'dart:async';
+import 'dart:ui';
 
+import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
+import 'package:allflow/features/home/presentation/widgets/today_page_cards.dart';
+import 'package:allflow/features/home/presentation/widgets/today_page_sections.dart';
+import 'package:allflow/features/home/presentation/widgets/today_page_time_logic.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
+import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
+import 'package:allflow/features/home/presentation/widgets/today_task_buckets.dart';
+import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
+import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
+import 'package:allflow/models/shared_task.dart';
+import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:super_sliver_list/super_sliver_list.dart';
-import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/core/theme/app_motion.dart';
-import 'package:allflow/core/theme/app_task_card_motion.dart';
-import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
-import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
-import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
-import 'package:allflow/models/task.dart';
-import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
-import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
-import 'package:allflow/features/home/presentation/widgets/today_dashboard_card.dart';
-import 'package:allflow/features/home/presentation/widgets/today_entrance_fade_slide.dart';
-import 'package:allflow/features/home/presentation/widgets/today_task_buckets.dart';
-import 'package:allflow/features/home/presentation/widgets/today_task_card.dart';
-import 'package:allflow/shared/widgets/app_page_scaffold.dart';
-import 'package:allflow/shared/widgets/app_pill_action_button.dart';
-import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
-import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/shared/widgets/app_section_header.dart';
+import 'package:gap/gap.dart';
+import 'package:motor/motor.dart';
 
 class TodayPage extends ConsumerStatefulWidget {
   const TodayPage({super.key, this.onCaptureTap});
@@ -34,7 +34,7 @@ class TodayPage extends ConsumerStatefulWidget {
 }
 
 class _TodayPageState extends ConsumerState<TodayPage> {
-  bool _showCompleted = true;
+  int _segment = 0;
   final Map<String, bool> _pendingCompletionTargets = <String, bool>{};
   final Map<String, bool> _optimisticCompletionTargets = <String, bool>{};
 
@@ -46,25 +46,25 @@ class _TodayPageState extends ConsumerState<TodayPage> {
               orElse: () => task,
             ) ??
         task;
-    await ref
-        .read(taskActionsProvider.notifier)
-        .setComplete(currentTask, isCompleted);
+    await ref.read(taskActionsProvider.notifier).setComplete(currentTask, isCompleted);
   }
 
   void _handleCompleteTap(Task task) {
     unawaited(_runTaskCategoryTransition(task));
   }
 
-  Future<void> _deleteTask(Task task) async {
-    await ref.read(taskActionsProvider.notifier).deleteTask(task.id);
+  void _ignoreSharedTask(SharedTask task) {
+    unawaited(ref.read(sharedTasksProvider.notifier).ignoreTask(task.id));
+  }
+
+  void _pullSharedTask(SharedTask task) {
+    unawaited(ref.read(sharedTasksProvider.notifier).pullTask(task));
   }
 
   Future<void> _runTaskCategoryTransition(Task task) async {
     final taskId = task.id;
     final targetCompleted = !task.isCompleted;
-    if (_pendingCompletionTargets.containsKey(taskId)) {
-      return;
-    }
+    if (_pendingCompletionTargets.containsKey(taskId)) return;
 
     setState(() {
       _pendingCompletionTargets[taskId] = targetCompleted;
@@ -72,7 +72,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
 
     final transitionDelay = AppMotion.duration(
       context,
-      AppTaskCardMotion.transferDuration,
+      const Duration(milliseconds: 220),
       reducedValue: Duration.zero,
     );
 
@@ -100,16 +100,8 @@ class _TodayPageState extends ConsumerState<TodayPage> {
 
   bool _isTaskTransitioningOut(Task task) {
     final targetCompleted = _pendingCompletionTargets[task.id];
-    if (targetCompleted == null) {
-      return false;
-    }
+    if (targetCompleted == null) return false;
     return task.isCompleted != targetCompleted;
-  }
-
-  void _openTask(Task task) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
-    );
   }
 
   Task _taskWithCompleted(Task task, bool isCompleted) {
@@ -135,42 +127,14 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     );
   }
 
-  Widget _buildTaskCard(
-    Task task, {
-    bool isOverdue = false,
-    bool compact = false,
-    bool animateEntrance = true,
-  }) {
-    return Slidable(
-      key: ValueKey('slidable_${task.id}'),
-      endActionPane: ActionPane(
-        motion: const ScrollMotion(),
-        children: [
-          SlidableAction(
-            onPressed: (_) => _deleteTask(task),
-            backgroundColor: Colors.red,
-            foregroundColor: Colors.white,
-            icon: Icons.delete,
-            label: '删除',
-          ),
-        ],
-      ),
-      child: TodayTaskCard(
-        key: ValueKey(task.id),
-        task: task,
-        isOverdue: isOverdue,
-        compact: compact,
-        animateEntrance: animateEntrance,
-        onTap: () => _openTask(task),
-        onCompleteTap: () => _handleCompleteTap(task),
-        isTransitioningOut: _isTaskTransitioningOut(task),
-      ),
+  void _openTask(Task task) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
     final displayedTasks = _tasks.map((task) {
       final optimisticCompleted = _optimisticCompletionTargets[task.id];
       if (optimisticCompleted == null || optimisticCompleted == task.isCompleted) {
@@ -178,201 +142,220 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       }
       return _taskWithCompleted(task, optimisticCompleted);
     }).toList(growable: false);
-    final buckets = partitionTodayTasks(displayedTasks, now);
-    final displayName = ref.watch(
-      settingsProvider.select((value) => value.displayName),
-    );
-    final sharedPendingCount = ref.watch(sharedTasksProvider).value?.length ?? 0;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final allPending = [...buckets.overdue, ...buckets.upcoming];
-    final pendingCount = allPending.length;
-    final completedCount = buckets.completed.length;
-    final showCompletedSection = completedCount > 0 ||
-        _pendingCompletionTargets.values.any(
-          (targetCompleted) => !targetCompleted,
-        );
+    final now = DateTime.now();
+    final buckets = partitionTodayTasks(displayedTasks, now);
+    final overdue = buckets.overdue;
+    final upcoming = buckets.upcoming;
+    final completed = [...buckets.completed];
+    sortCompletedTasksByLatestAction(completed);
+
+    final displayName = ref.watch(settingsProvider.select((value) => value.displayName));
+    final sharedTasks = ref.watch(sharedTasksProvider).value ?? const <SharedTask>[];
+    final sharedPendingCount = sharedTasks.length;
+
+    final completedToday = completedTodayCount(completed, now);
+    final progressTotal = (buckets.todayPendingCount + completedToday).clamp(1, 99);
+    final progressDone = completedToday.clamp(0, 99);
+    final progress = (progressDone / progressTotal).clamp(0.0, 1.0);
+
+    final showTodaySegment = _segment == 0;
+    final showCapturePill = showTodaySegment;
+    final bottomPadding = MediaQuery.paddingOf(context).bottom +
+        (showCapturePill ? AppSpacing.todayCaptureScrollBottom : AppSpacing.xl);
 
     return AppPageScaffold(
       safeArea: false,
       padding: EdgeInsets.zero,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: isDark
-                        ? const [
-                            AppColors.darkSurface,
-                            AppColors.darkSurface,
-                          ]
-                        : const [
-                            Color(0xFFF8FAFF),
-                            AppColors.background,
-                          ],
-                  ),
-                ),
-              ),
-            ),
-          ),
           CustomScrollView(
+            physics: const BouncingScrollPhysics(),
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.pageHorizontal,
-                  AppSpacing.pageTop,
-                  AppSpacing.pageHorizontal,
-                  132,
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.pageHorizontal + 2,
+                  MediaQuery.paddingOf(context).top + AppSpacing.sm + 2,
+                  AppSpacing.pageHorizontal + 2,
+                  bottomPadding,
                 ),
                 sliver: SliverMainAxisGroup(
                   slivers: [
-                    // Dashboard
-              SliverToBoxAdapter(
-                child: TodayEntranceFadeSlide(
-                  delay: Duration.zero,
-                  child: TodayDashboardCard(
-                    displayName: displayName,
-                    todayPendingCount: buckets.todayPendingCount,
-                    sharedCount: sharedPendingCount,
-                  ),
-                ),
-              ),
-              const SliverToBoxAdapter(
-                child: SizedBox(height: AppSpacing.lg),
-              ),
-              // 即将到来 Section
-              SliverToBoxAdapter(
-                child: TodayEntranceFadeSlide(
-                  delay: const Duration(milliseconds: 64),
-                  child: AppSectionHeader(
-                    title: '即将到来',
-                    count: pendingCount,
-                    prominent: true,
-                  ),
-                ),
-              ),
-              if (pendingCount > 0) ...[
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: AppSpacing.blockGap),
-                ),
-                SuperSliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final task = allPending[index];
-                      final isOverdue = index < buckets.overdue.length;
-                      return _buildTaskCard(
-                        task,
-                        isOverdue: isOverdue,
-                      );
-                    },
-                    childCount: pendingCount,
-                  ),
-                ),
-              ] else
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: AppSpacing.blockGap),
-                ),
-              const SliverToBoxAdapter(
-                child: SizedBox(height: AppSpacing.sectionGap),
-              ),
-              // 已完成 Section
-              if (showCompletedSection) ...[
-                SliverToBoxAdapter(
-                  child: TodayEntranceFadeSlide(
-                    delay: const Duration(milliseconds: 88),
-                    child: AppSectionHeader(
-                      title: '已完成',
-                      count: completedCount,
-                      prominent: true,
-                      trailing: TextButton.icon(
-                        onPressed: () =>
-                            setState(() => _showCompleted = !_showCompleted),
-                        icon: Icon(
-                          _showCompleted
-                              ? Icons.keyboard_arrow_up
-                              : Icons.keyboard_arrow_down,
-                          size: 18,
-                        ),
-                        label: Text(_showCompleted ? '收起' : '展开'),
-                        style: TextButton.styleFrom(
-                          backgroundColor: isDark
-                              ? AppColors.darkSurfaceSecondary
-                              : AppColors.surfaceSecondary,
-                          foregroundColor:
-                              isDark ? AppColors.darkInfo : AppColors.primary,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          visualDensity: VisualDensity.compact,
-                          shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(AppRadius.pill),
-                            side: BorderSide(
-                              color: isDark
-                                  ? AppColors.darkBorder
-                                  : AppColors.borderSubtle,
-                            ),
-                          ),
+                    SliverToBoxAdapter(
+                      child: _SpringEntry(
+                        delay: const Duration(milliseconds: 0),
+                        child: TodayTopHeroHeader(displayName: displayName),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: Gap(AppSpacing.lg - AppSpacing.xs)),
+                    SliverToBoxAdapter(
+                      child: _SpringEntry(
+                        delay: const Duration(milliseconds: 28),
+                        child: TodayTwoSegmentSwitch(
+                          selectedIndex: _segment,
+                          onChanged: (value) => setState(() => _segment = value),
                         ),
                       ),
                     ),
-                  ),
+                    const SliverToBoxAdapter(child: Gap(AppSpacing.md)),
+                    SliverToBoxAdapter(
+                      child: _SpringEntry(
+                        delay: const Duration(milliseconds: 52),
+                        child: TodayProgressPanel(
+                          done: progressDone,
+                          total: progressTotal,
+                          progress: progress,
+                          todayPending: buckets.todayPendingCount,
+                          sharedPending: sharedPendingCount,
+                        ),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: Gap(AppSpacing.sectionGap)),
+                    if (showTodaySegment)
+                      TodayTasksSection(
+                        overdue: overdue,
+                        upcoming: upcoming,
+                        completed: completed,
+                        onTaskOpen: _openTask,
+                        onTaskComplete: _handleCompleteTap,
+                        isTaskTransitioningOut: _isTaskTransitioningOut,
+                      )
+                    else
+                      TodaySharedSection(
+                        sharedTasks: sharedTasks,
+                        onAdd: _pullSharedTask,
+                        onIgnore: _ignoreSharedTask,
+                      ),
+                  ],
                 ),
-                SliverToBoxAdapter(
-                  child: _showCompleted && completedCount > 0
-                      ? Column(
-                          children: [
-                            const SizedBox(height: AppSpacing.blockGap),
-                            ...List<Widget>.generate(
-                              completedCount,
-                              (index) {
-                                final task = buckets.completed[index];
-                                return _buildTaskCard(
-                                  task,
-                                  compact: true,
-                                  animateEntrance: false,
-                                );
-                              },
-                              growable: false,
-                            ),
-                          ],
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ],
+              ),
             ],
           ),
-        ),
-      ],
-    ),
-          Positioned(
-            right: 20,
-            bottom: AppSpacing.floatingActionBottom,
-            child: AppPillActionButton(
-              label: '捕获任务',
-              icon: const Icon(Icons.add),
-              variant: AppPillActionButtonVariant.secondary,
-              onPressed: () {
-                final onCaptureTap = widget.onCaptureTap;
-                if (onCaptureTap != null) {
-                  onCaptureTap();
-                  return;
-                }
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const CapturePage()),
-                );
-              },
+          if (showCapturePill)
+            Positioned(
+              right: 18,
+              bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.todayCapturePillBottom,
+              child: _SpringEntry(
+                delay: const Duration(milliseconds: 130),
+                child: _CapturePill(
+                  onTap: () {
+                    final onCaptureTap = widget.onCaptureTap;
+                    if (onCaptureTap != null) {
+                      onCaptureTap();
+                      return;
+                    }
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const CapturePage()),
+                    );
+                  },
+                ),
+              ),
             ),
-          ),
         ],
       ),
+    );
+  }
+}
+
+class _CapturePill extends StatelessWidget {
+  const _CapturePill({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textColor = Theme.of(context).colorScheme.primary;
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.button),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            height: 70,
+            padding: const EdgeInsets.symmetric(horizontal: 26),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceOverlay.withValues(alpha: 0.62),
+              borderRadius: BorderRadius.circular(AppRadius.button),
+              border: Border.all(color: AppColors.surfaceOverlay.withValues(alpha: 0.90)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.auto_awesome_rounded, color: textColor, size: 24),
+                const Gap(AppSpacing.sm),
+                Text(
+                  'AI 捕获',
+                  style: AppTypography.button.copyWith(
+                    color: textColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SpringEntry extends StatefulWidget {
+  const _SpringEntry({
+    required this.child,
+    this.delay = Duration.zero,
+  });
+
+  final Widget child;
+  final Duration delay;
+
+  @override
+  State<_SpringEntry> createState() => _SpringEntryState();
+}
+
+class _SpringEntryState extends State<_SpringEntry> {
+  bool _visible = false;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.delay == Duration.zero) {
+      _visible = true;
+      return;
+    }
+    _timer = Timer(widget.delay, () {
+      if (!mounted) return;
+      setState(() => _visible = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (AppMotion.reduced(context)) return widget.child;
+    return SingleMotionBuilder(
+      value: _visible ? 1.0 : 0.0,
+      from: 0.0,
+      motion: const MaterialSpringMotion.expressiveSpatialDefault(),
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(0, (1 - value) * 12),
+            child: Transform.scale(
+              scale: 0.988 + value * 0.012,
+              child: child,
+            ),
+          ),
+        );
+      },
+      child: widget.child,
     );
   }
 }

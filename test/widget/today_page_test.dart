@@ -3,7 +3,6 @@ import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/home/presentation/pages/today_page.dart';
-import 'package:allflow/shared/widgets/app_pill_action_button.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -33,6 +32,7 @@ void main() {
       expect(find.textContaining('Hi,'), findsOneWidget);
       expect(find.text('今日任务'), findsWidgets);
       expect(find.text('共享任务'), findsWidgets);
+      expect(find.byType(AnimatedContainer), findsWidgets);
     });
 
     testWidgets('shows capture pill button', (tester) async {
@@ -40,8 +40,18 @@ void main() {
         _buildTestApp(const TodayPage()),
       );
       await tester.pump();
-      expect(find.byType(AppPillActionButton), findsOneWidget);
-      expect(find.text('捕获任务'), findsOneWidget);
+      expect(find.text('AI 捕获'), findsOneWidget);
+    });
+
+    testWidgets('shows progress and sections', (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(const TodayPage()),
+      );
+      await tester.pump();
+      expect(find.text('今日进度'), findsOneWidget);
+      expect(find.text('即将到来'), findsOneWidget);
+      expect(find.text('已完成'), findsOneWidget);
+      expect(find.text('已逾期'), findsOneWidget);
     });
   });
 }

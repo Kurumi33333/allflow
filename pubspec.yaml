@@ -26,9 +26,9 @@ dependencies:
   motor: ^1.1.0 # 动画驱动工具
   rive: # Rive 动画支持
   lottie: # Lottie 动画支持
-  liquid_glass_widgets: # 液态玻璃效果组件
   super_sliver_list: # 高性能 Sliver 列表
   flutter_slidable: # 侧滑操作列表项
+  gap: ^3.0.1 # 间距组件
 
 dev_dependencies:
   flutter_test: # Flutter 测试框架
