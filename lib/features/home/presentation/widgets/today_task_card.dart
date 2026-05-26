@@ -19,6 +19,7 @@ class TodayTaskCard extends StatefulWidget {
     required this.onCompleteTap,
     this.entranceDelay = Duration.zero,
     this.isTransitioningOut = false,
+    this.compact = false,
   });
 
   final Task task;
@@ -27,6 +28,7 @@ class TodayTaskCard extends StatefulWidget {
   final VoidCallback onCompleteTap;
   final Duration entranceDelay;
   final bool isTransitioningOut;
+  final bool compact;
 
   @override
   State<TodayTaskCard> createState() => _TodayTaskCardState();
@@ -43,20 +45,34 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
         ? '逾期 · ${formatTaskSubtitle(widget.task.dueAt)}'
         : formatTaskSubtitle(widget.task.dueAt);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isCompletedCompact = widget.compact && widget.task.isCompleted;
+    final completedBackgroundColor =
+        isDark ? AppColors.darkSurfaceSecondary : const Color(0xFFF9FAFC);
+    final completedCompactBackgroundColor = isDark
+        ? AppColors.darkSurfaceSecondary.withValues(alpha: 0.54)
+        : Colors.white.withValues(alpha: 0.52);
+    final completedBorderColor =
+        isDark ? AppColors.darkBorder : AppColors.borderSubtle;
+    final completedCompactBorderColor = isDark
+        ? AppColors.darkBorder.withValues(alpha: 0.46)
+        : AppColors.borderSubtle.withValues(alpha: 0.72);
+
     final backgroundColor = widget.isOverdue
         ? (isDark ? AppColors.darkErrorSoft : const Color(0xFFFFF6F5))
-        : (widget.task.isCompleted
-            ? (isDark
-                ? AppColors.darkSurfaceSecondary
-                : const Color(0xFFF9FAFC))
-            : null);
+        : (isCompletedCompact
+            ? completedCompactBackgroundColor
+            : widget.task.isCompleted
+                ? completedBackgroundColor
+                : null);
     final borderColor = widget.isOverdue
         ? (isDark
             ? AppColors.darkError.withValues(alpha: 0.32)
             : AppColors.error.withValues(alpha: 0.12))
-        : (widget.task.isCompleted
-            ? (isDark ? AppColors.darkBorder : AppColors.borderSubtle)
-            : (isDark ? AppColors.darkBorder : AppColors.borderSubtle));
+        : (isCompletedCompact
+            ? completedCompactBorderColor
+            : widget.task.isCompleted
+                ? completedBorderColor
+                : (isDark ? AppColors.darkBorder : AppColors.borderSubtle));
     final shadow = widget.isOverdue
         ? AppShadows.tinted(
             AppColors.error,
@@ -66,20 +82,21 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
           )
         : null;
     final child = AppTaskCard(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.cardPadding,
-        vertical: AppSpacing.md,
+      margin: EdgeInsets.only(bottom: widget.compact ? 10 : AppSpacing.sm),
+      padding: EdgeInsets.symmetric(
+        horizontal: widget.compact ? AppSpacing.md : AppSpacing.cardPadding,
+        vertical: widget.compact ? AppSpacing.md3 : AppSpacing.md,
       ),
       borderRadius: AppRadius.md,
       backgroundColor: backgroundColor,
       borderColor: borderColor,
       shadow: shadow,
-      showShadow: shadow != null,
+      showShadow: shadow != null && !isCompletedCompact,
       title: widget.task.title,
       timeLabel: timeLabel,
       isDone: widget.task.isCompleted,
       isImportant: widget.task.isImportant,
+      compact: widget.compact,
       onTap: widget.onTap,
       onToggleDone: widget.onCompleteTap,
       doneButtonScale: _doneScale,
@@ -95,7 +112,8 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
           : AppTaskCardMotion.entrance,
       builder: (context, value, child) {
         final direction = movingDownToCompleted ? 1 : -1;
-        final translateY = (1.0 - value) * (widget.isTransitioningOut ? 8 : 14) * direction;
+        final translateY =
+            (1.0 - value) * (widget.isTransitioningOut ? 8 : 14) * direction;
         final scale = widget.isTransitioningOut ? 1.0 : (0.985 + value * 0.015);
         return Align(
           alignment: Alignment.topCenter,

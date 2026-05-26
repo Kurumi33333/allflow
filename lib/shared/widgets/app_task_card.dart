@@ -27,6 +27,7 @@ class AppTaskCard extends StatelessWidget {
     this.borderRadius,
     this.showShadow = true,
     this.shadow,
+    this.compact = false,
   });
 
   final String title;
@@ -47,6 +48,7 @@ class AppTaskCard extends StatelessWidget {
   final double? borderRadius;
   final bool showShadow;
   final List<BoxShadow>? shadow;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -58,11 +60,16 @@ class AppTaskCard extends StatelessWidget {
     final metaColor = done
         ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
         : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary);
-    final titleStyle = AppTypography.cardTitle.copyWith(
+    final baseTitleStyle =
+        compact ? AppTypography.bodyMedium : AppTypography.cardTitle;
+    final baseMetaStyle = compact ? AppTypography.caption : AppTypography.meta;
+    final titleStyle = baseTitleStyle.copyWith(
       color: titleColor,
       decoration: done ? TextDecoration.lineThrough : null,
+      decorationColor: titleColor.withValues(alpha: 0.55),
+      decorationThickness: compact ? 1.2 : null,
     );
-    final metaStyle = AppTypography.meta.copyWith(color: metaColor);
+    final metaStyle = baseMetaStyle.copyWith(color: metaColor);
 
     final card = AppCard(
       margin: margin,
@@ -81,8 +88,9 @@ class AppTaskCard extends StatelessWidget {
               done: done,
               scale: doneButtonScale,
               onTap: onToggleDone,
+              compact: compact,
             ),
-            const SizedBox(width: AppSpacing.md),
+            SizedBox(width: compact ? AppSpacing.md3 : AppSpacing.md),
           ],
           Expanded(
             child: Column(
@@ -94,10 +102,7 @@ class AppTaskCard extends StatelessWidget {
                     Expanded(
                       child: DefaultTextStyle(
                         style: titleStyle,
-                        child: Opacity(
-                          opacity: done ? 0.74 : 1,
-                          child: Text(title),
-                        ),
+                        child: Text(title),
                       ),
                     ),
                     if (isImportant) ...[
@@ -107,13 +112,10 @@ class AppTaskCard extends StatelessWidget {
                   ],
                 ),
                 if (timeLabel != null || subtitle != null) ...[
-                  const SizedBox(height: AppSpacing.xs),
+                  SizedBox(height: compact ? 2 : AppSpacing.xs),
                   DefaultTextStyle(
                     style: metaStyle,
-                    child: Opacity(
-                      opacity: done ? 0.78 : 1,
-                      child: Text(timeLabel ?? subtitle!),
-                    ),
+                    child: Text(timeLabel ?? subtitle!),
                   ),
                 ],
                 if (leading != null) ...[
@@ -136,10 +138,16 @@ class AppTaskCard extends StatelessWidget {
 }
 
 class _DoneButton extends StatelessWidget {
-  const _DoneButton({required this.done, required this.scale, this.onTap});
+  const _DoneButton({
+    required this.done,
+    required this.scale,
+    required this.compact,
+    this.onTap,
+  });
 
   final bool done;
   final double scale;
+  final bool compact;
   final VoidCallback? onTap;
 
   @override
@@ -148,6 +156,15 @@ class _DoneButton extends StatelessWidget {
     final color = done
         ? (isDark ? AppColors.darkSuccess : AppColors.success)
         : (isDark ? AppColors.darkBorder : AppColors.border);
+    final size = compact ? 24.0 : 26.0;
+    final iconSize = compact ? 14.0 : 16.0;
+    final doneBackground = compact
+        ? color.withValues(alpha: isDark ? 0.18 : 0.12)
+        : color;
+    final doneBorderColor =
+        compact ? color.withValues(alpha: isDark ? 0.34 : 0.24) : color;
+    final doneIconColor = compact ? color : Colors.white;
+
     return AppPressMotion(
       enabled: onTap != null,
       child: GestureDetector(
@@ -156,15 +173,18 @@ class _DoneButton extends StatelessWidget {
         child: Transform.scale(
           scale: scale,
           child: Container(
-            width: 26,
-            height: 26,
+            width: size,
+            height: size,
             decoration: BoxDecoration(
-              color: done ? color : Colors.transparent,
+              color: done ? doneBackground : Colors.transparent,
               borderRadius: BorderRadius.circular(AppRadius.sm),
-              border: Border.all(color: color, width: 2),
+              border: Border.all(
+                color: done ? doneBorderColor : color,
+                width: compact ? 1.4 : 2,
+              ),
             ),
             child: done
-                ? const Icon(Icons.check, size: 16, color: Colors.white)
+                ? Icon(Icons.check, size: iconSize, color: doneIconColor)
                 : null,
           ),
         ),
@@ -182,7 +202,9 @@ class _ImportantChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final backgroundColor = done
-        ? (isDark ? AppColors.darkErrorSoft : AppColors.errorSoft)
+        ? (isDark
+            ? AppColors.darkErrorSoft.withValues(alpha: 0.42)
+            : AppColors.errorSoft.withValues(alpha: 0.62))
         : (isDark
             ? AppColors.darkError.withValues(alpha: 0.18)
             : AppColors.error.withValues(alpha: 0.12));

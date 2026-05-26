@@ -32,7 +32,6 @@ class TodayUpcomingSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final totalUpcoming = overdue.length + upcoming.length;
     final sectionCount = totalUpcoming;
-    const showSection = true;
 
     final sectionBody = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +79,7 @@ class TodayUpcomingSection extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
-      tween: Tween<double>(end: showSection ? 1.0 : 0.0),
+      tween: Tween<double>(end: 1.0),
       builder: (context, value, child) {
         return ClipRect(
           child: Align(
@@ -171,6 +170,7 @@ class _TodayCompletedSectionBlockState extends State<TodayCompletedSectionBlock>
                   key: ValueKey(task.id),
                   task: task,
                   isOverdue: false,
+                  compact: true,
                   entranceDelay: widget.cardDelay(),
                   isTransitioningOut: isCollapsingCompletedCards ||
                       widget.isTaskTransitioningOut(task),
