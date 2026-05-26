@@ -32,53 +32,40 @@ GoRouter createAppRouter(AuthStateNotifier authNotifier) {
       GoRoute(
         path: AppRoutes.onboarding,
         pageBuilder: (context, state) =>
-            _buildFadePage(state, const OnboardingPage()),
+            _buildPage(state, const OnboardingPage()),
       ),
       GoRoute(
         path: AppRoutes.login,
         pageBuilder: (context, state) =>
-            _buildFadePage(state, const LoginPage()),
+            _buildPage(state, const LoginPage()),
       ),
       GoRoute(
         path: AppRoutes.register,
         pageBuilder: (context, state) =>
-            _buildFadePage(state, const RegisterPage()),
+            _buildPage(state, const RegisterPage()),
       ),
       GoRoute(
         path: AppRoutes.home,
         pageBuilder: (context, state) =>
-            _buildFadePage(state, const MainNavigationHolder()),
+            _buildPage(state, const MainNavigationHolder()),
       ),
       GoRoute(
         path: AppRoutes.permissionGuide,
         pageBuilder: (context, state) =>
-            _buildFadePage(state, const PermissionGuidePage()),
+            _buildPage(state, const PermissionGuidePage()),
       ),
       GoRoute(
         path: AppRoutes.reviewDrafts,
         pageBuilder: (context, state) =>
-            _buildFadePage(state, const ReviewDraftsPage()),
+            _buildPage(state, const ReviewDraftsPage()),
       ),
     ],
   );
 }
 
-CustomTransitionPage<void> _buildFadePage(GoRouterState state, Widget child) {
-  return CustomTransitionPage<void>(
+NoTransitionPage<void> _buildPage(GoRouterState state, Widget child) {
+  return NoTransitionPage<void>(
     key: state.pageKey,
-    transitionDuration: const Duration(milliseconds: 180),
-    reverseTransitionDuration: const Duration(milliseconds: 140),
     child: child,
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-      return FadeTransition(
-        opacity: curved,
-        child: child,
-      );
-    },
   );
 }

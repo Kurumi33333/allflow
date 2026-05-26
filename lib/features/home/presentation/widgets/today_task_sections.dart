@@ -76,21 +76,7 @@ class TodayUpcomingSection extends StatelessWidget {
       ],
     );
 
-    return TweenAnimationBuilder<double>(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
-      tween: Tween<double>(end: 1.0),
-      builder: (context, value, child) {
-        return ClipRect(
-          child: Align(
-            alignment: Alignment.topCenter,
-            heightFactor: value,
-            child: child,
-          ),
-        );
-      },
-      child: sectionBody,
-    );
+    return sectionBody;
   }
 }
 
@@ -233,20 +219,6 @@ class _TodayCompletedSectionBlockState extends State<TodayCompletedSectionBlock>
       ],
     );
 
-    return TweenAnimationBuilder<double>(
-      duration: AppTaskCardMotion.transferDuration,
-      curve: Curves.easeOutCubic,
-      tween: Tween<double>(end: showSection ? 1.0 : 0.0),
-      builder: (context, value, child) {
-        return ClipRect(
-          child: Align(
-            alignment: Alignment.topCenter,
-            heightFactor: value,
-            child: child,
-          ),
-        );
-      },
-      child: sectionBody,
-    );
+    return showSection ? sectionBody : const SizedBox.shrink();
   }
 }

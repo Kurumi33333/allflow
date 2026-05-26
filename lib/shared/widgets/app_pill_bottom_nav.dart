@@ -159,9 +159,7 @@ class _TabItem extends StatelessWidget {
       child: InkResponse(
         onTap: onTap,
         radius: 32,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
+        child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           decoration: BoxDecoration(
             color: isActive

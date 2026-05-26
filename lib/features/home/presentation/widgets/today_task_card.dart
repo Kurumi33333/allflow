@@ -20,6 +20,7 @@ class TodayTaskCard extends StatefulWidget {
     this.entranceDelay = Duration.zero,
     this.isTransitioningOut = false,
     this.compact = false,
+    this.animateEntrance = true,
   });
 
   final Task task;
@@ -29,6 +30,7 @@ class TodayTaskCard extends StatefulWidget {
   final Duration entranceDelay;
   final bool isTransitioningOut;
   final bool compact;
+  final bool animateEntrance;
 
   @override
   State<TodayTaskCard> createState() => _TodayTaskCardState();
@@ -103,10 +105,16 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
     );
 
     final movingDownToCompleted = !widget.task.isCompleted;
+    final shouldAnimate =
+        !_reduceMotion && (widget.isTransitioningOut || widget.animateEntrance);
     return SingleMotionBuilder(
       value: widget.isTransitioningOut ? 0.0 : 1.0,
-      from: !_reduceMotion && !widget.isTransitioningOut ? 0 : null,
-      active: !_reduceMotion,
+      from: !_reduceMotion &&
+              widget.animateEntrance &&
+              !widget.isTransitioningOut
+          ? 0
+          : null,
+      active: shouldAnimate,
       motion: widget.isTransitioningOut
           ? AppTaskCardMotion.transfer
           : AppTaskCardMotion.entrance,
