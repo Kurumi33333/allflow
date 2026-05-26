@@ -1,0 +1,114 @@
+import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('shows app bar title and switches tabs', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: _NavigationHarness()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('今天'), findsWidgets);
+    expect(find.text('page-0'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('日历'), findsWidgets);
+    expect(find.text('page-1'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('bottom-tab-spaces')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('空间'), findsWidgets);
+    expect(find.text('page-2'), findsOneWidget);
+  });
+
+  testWidgets('capture button does not change current tab', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: _NavigationHarness()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('bottom-tab-profile')));
+    await tester.pumpAndSettle();
+    expect(find.text('page-3'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('bottom-tab-capture')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('capture-tapped:1'), findsOneWidget);
+    expect(find.text('page-3'), findsOneWidget);
+    expect(find.text('我的'), findsWidgets);
+  });
+
+  testWidgets('glass bars have no border and capture is outside tab bar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: _NavigationHarness()));
+    await tester.pumpAndSettle();
+
+    final appBar = tester.widget<AppBar>(find.byType(AppBar));
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+    expect(scaffold.extendBodyBehindAppBar, isTrue);
+    expect(scaffold.backgroundColor, AppColors.background);
+    expect(appBar.elevation, 0);
+    expect(appBar.scrolledUnderElevation, 0);
+    expect(appBar.backgroundColor, Colors.transparent);
+    expect(find.byType(BackdropFilter), findsNWidgets(2));
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Container &&
+            widget.color == AppColors.background.withValues(alpha: 0.30),
+      ),
+      findsNWidgets(2),
+    );
+
+    final tabBar = find.byKey(const Key('bottom-tab-bar'));
+    expect(
+      find.descendant(
+        of: tabBar,
+        matching: find.byKey(const Key('bottom-tab-capture')),
+      ),
+      findsNothing,
+    );
+
+    final tabBarContainer = tester.widget<Container>(tabBar);
+    expect(tabBarContainer.decoration, isNull);
+    expect(tabBarContainer.color, isNot(AppColors.navBg));
+  });
+}
+
+class _NavigationHarness extends StatefulWidget {
+  const _NavigationHarness();
+
+  @override
+  State<_NavigationHarness> createState() => _NavigationHarnessState();
+}
+
+class _NavigationHarnessState extends State<_NavigationHarness> {
+  int _selectedIndex = 0;
+  int _captureTaps = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: MainNavigationShell(
+            selectedIndex: _selectedIndex,
+            pages: const [
+              Center(child: Text('page-0')),
+              Center(child: Text('page-1')),
+              Center(child: Text('page-2')),
+              Center(child: Text('page-3')),
+            ],
+            onTabSelected: (index) => setState(() => _selectedIndex = index),
+            onCaptureTap: () => setState(() => _captureTaps += 1),
+            onBackToHome: () => setState(() => _selectedIndex = 0),
+          ),
+        ),
+        Text('capture-tapped:$_captureTaps'),
+      ],
+    );
+  }
+}

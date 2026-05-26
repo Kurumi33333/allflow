@@ -1,6 +1,7 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/home/presentation/pages/today_page.dart';
 import 'package:allflow/l10n/app_localizations.dart';
@@ -51,6 +52,63 @@ void main() {
       expect(find.text('今日进度'), findsOneWidget);
       expect(find.text('已完成'), findsOneWidget);
       expect(find.text('暂无逾期和即将到来的任务'), findsOneWidget);
+    });
+
+    testWidgets('uses one controlled top inset below the glass app bar', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildTestApp(const TodayPage()),
+      );
+      await tester.pump();
+
+      final contentPadding = tester.widget<SliverPadding>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is SliverPadding &&
+              widget.padding ==
+                  const EdgeInsets.fromLTRB(
+                    AppSpacing.pageHorizontal,
+                    kToolbarHeight - AppSpacing.md - 30,
+                    AppSpacing.pageHorizontal,
+                    AppSpacing.todayCaptureScrollBottom,
+                  ),
+        ),
+      );
+
+      expect(contentPadding.padding, isA<EdgeInsets>());
+    });
+
+    testWidgets('removes automatic scroll view top padding', (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          MediaQuery(
+            data: const MediaQueryData(
+              padding: EdgeInsets.only(top: 24),
+            ),
+            child: const TodayPage(),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final scrollContext = tester.element(find.byType(CustomScrollView));
+      expect(MediaQuery.paddingOf(scrollContext).top, 0);
+
+      final contentPadding = tester.widget<SliverPadding>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is SliverPadding &&
+              widget.padding ==
+                  const EdgeInsets.fromLTRB(
+                    AppSpacing.pageHorizontal,
+                    24 + kToolbarHeight - AppSpacing.md - 30,
+                    AppSpacing.pageHorizontal,
+                    AppSpacing.todayCaptureScrollBottom,
+                  ),
+        ),
+      );
+      expect(contentPadding.padding, isA<EdgeInsets>());
     });
   });
 }

@@ -6,7 +6,6 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_menu_section.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_user_card.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
-import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -20,20 +19,29 @@ class ProfilePage extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final user = Supabase.instance.client.auth.currentUser;
-    final displayName =
-        user?.userMetadata?['display_name'] as String? ?? l10n.settingsProfileName;
+    final displayName = user?.userMetadata?['display_name'] as String? ??
+        l10n.settingsProfileName;
     final email = user?.email ?? l10n.settingsProfileEmail;
+    final topInset =
+        MediaQuery.paddingOf(context).top + kToolbarHeight - AppSpacing.md - 30;
+    final bottomInset = MediaQuery.paddingOf(context).bottom + 136;
 
     return AppPageScaffold(
       title: l10n.profileTitle,
+      safeArea: false,
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.pageHorizontal,
+        topInset,
+        AppSpacing.pageHorizontal,
+        bottomInset,
+      ),
       children: [
-        AppPageHeader(
-          title: l10n.profileTitle,
-          trailing: IconButton(
+        Align(
+          alignment: Alignment.centerRight,
+          child: IconButton(
             icon: Icon(
               Icons.settings_outlined,
-              color:
-                  isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
             ),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const SettingsPage()),
