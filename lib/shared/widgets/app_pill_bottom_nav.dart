@@ -1,10 +1,9 @@
-import 'dart:ui';
-
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:motor/motor.dart';
+import 'dart:ui';
 
 class AppPillBottomNav extends StatelessWidget {
   const AppPillBottomNav({
@@ -21,109 +20,119 @@ class AppPillBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final dockColor = isDark
-        ? AppColors.darkSurfaceRaised.withValues(alpha: 0.72)
-        : Colors.white.withValues(alpha: 0.72);
-    final dockBorderColor = isDark
-        ? AppColors.darkBorder.withValues(alpha: 0.52)
-        : Colors.white.withValues(alpha: 0.86);
 
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(22, 0, 22, 16),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.nav),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: Container(
-              height: 72,
-              decoration: BoxDecoration(
-                color: dockColor,
-                borderRadius: BorderRadius.circular(AppRadius.nav),
-                border: Border.all(color: dockBorderColor),
-                boxShadow: isDark
-                    ? null
-                    : AppShadows.tinted(
-                        AppColors.primary,
-                        blur: 32,
-                        y: 12,
-                        alpha: 0.10,
-                      ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _TabItem(
-                      label: '今日',
-                      icon: Icons.today_outlined,
-                      activeIcon: Icons.today,
-                      isActive: currentIndex == 0,
-                      onTap: () => onChanged(0),
-                    ),
-                  ),
-                  Expanded(
-                    child: _TabItem(
-                      label: '日历',
-                      icon: Icons.calendar_month_outlined,
-                      activeIcon: Icons.calendar_month,
-                      isActive: currentIndex == 1,
-                      onTap: () => onChanged(1),
-                    ),
-                  ),
-                  AppPressMotion(
-                    enabled: true,
-                    child: GestureDetector(
-                      onTap: onCenterTap,
-                      child: Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
+        padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+        child: SizedBox(
+          height: 106,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Positioned(
+                bottom: 6,
+                left: 0,
+                right: 0,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(38),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                    child: Container(
+                      height: 82,
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.darkSurfaceRaised.withValues(alpha: 0.78)
+                            : Colors.white.withValues(alpha: 0.74),
+                        borderRadius: BorderRadius.circular(38),
+                        border: Border.all(
                           color: isDark
-                              ? AppColors.darkInfoSoft.withValues(alpha: 0.92)
-                              : Colors.white.withValues(alpha: 0.82),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isDark
-                                ? AppColors.darkInfo.withValues(alpha: 0.28)
-                                : Colors.white.withValues(alpha: 0.96),
-                          ),
-                          boxShadow: AppShadows.tinted(
-                            AppColors.primary,
-                            blur: 22,
-                            y: 8,
-                            alpha: isDark ? 0.20 : 0.18,
-                          ),
+                              ? AppColors.darkBorder.withValues(alpha: 0.52)
+                              : Colors.white.withValues(alpha: 0.92),
                         ),
-                        child: Icon(
-                          Icons.add,
-                          color: isDark ? AppColors.darkInfo : AppColors.primary,
-                          size: 28,
-                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _TabItem(
+                              label: '今天',
+                              icon: Icons.wb_sunny_outlined,
+                              activeIcon: Icons.wb_sunny,
+                              isActive: currentIndex == 0,
+                              onTap: () => onChanged(0),
+                            ),
+                          ),
+                          Expanded(
+                            child: _TabItem(
+                              label: '日历',
+                              icon: Icons.calendar_month_outlined,
+                              activeIcon: Icons.calendar_month,
+                              isActive: currentIndex == 1,
+                              onTap: () => onChanged(1),
+                            ),
+                          ),
+                          const SizedBox(width: 84),
+                          Expanded(
+                            child: _TabItem(
+                              label: '空间',
+                              icon: Icons.crop_square_rounded,
+                              activeIcon: Icons.crop_square,
+                              isActive: currentIndex == 2,
+                              onTap: () => onChanged(2),
+                            ),
+                          ),
+                          Expanded(
+                            child: _TabItem(
+                              label: '我的',
+                              icon: Icons.person_outline,
+                              activeIcon: Icons.person,
+                              isActive: currentIndex == 3,
+                              onTap: () => onChanged(3),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: _TabItem(
-                      label: '空间',
-                      icon: Icons.groups_outlined,
-                      activeIcon: Icons.groups,
-                      isActive: currentIndex == 2,
-                      onTap: () => onChanged(2),
-                    ),
-                  ),
-                  Expanded(
-                    child: _TabItem(
-                      label: '我的',
-                      icon: Icons.person_outline,
-                      activeIcon: Icons.person,
-                      isActive: currentIndex == 3,
-                      onTap: () => onChanged(3),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+              Positioned(
+                top: -2,
+                child: AppPressMotion(
+                  enabled: true,
+                  child: GestureDetector(
+                    onTap: onCenterTap,
+                    child: Container(
+                      width: 82,
+                      height: 82,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: isDark
+                              ? const [Color(0xFF597DFF), Color(0xFF355CFF)]
+                              : const [Color(0xFF4F7DFF), Color(0xFF2D63FF)],
+                        ),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          width: 1.6,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: isDark ? 0.26 : 0.20),
+                            blurRadius: 24,
+                            offset: const Offset(0, 12),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(Icons.add, color: Colors.white, size: 38),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -158,15 +167,23 @@ class _TabItem extends StatelessWidget {
       enabled: true,
       child: InkResponse(
         onTap: onTap,
-        radius: 32,
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          decoration: BoxDecoration(
-            color: isActive
-                ? activeColor.withValues(alpha: isDark ? 0.14 : 0.10)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-          ),
+        radius: 30,
+        child: SingleMotionBuilder(
+          value: isActive ? 1.0 : 0.0,
+          from: isActive ? 0.0 : null,
+          motion: const MaterialSpringMotion.standardEffectsDefault(),
+          builder: (context, value, child) {
+            final bgAlpha = (isDark ? 0.11 : 0.12) * value;
+            final topPad = 10 - (1.8 * value);
+            return Container(
+              margin: EdgeInsets.fromLTRB(4, topPad, 4, 8),
+              decoration: BoxDecoration(
+                color: activeColor.withValues(alpha: bgAlpha),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+              child: child,
+            );
+          },
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -175,7 +192,7 @@ class _TabItem extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 11.5,
                   height: 1.2,
                   fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                   color: color,
