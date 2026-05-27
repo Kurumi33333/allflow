@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/home/presentation/widgets/today_page_cards.dart';
 import 'package:allflow/features/home/presentation/widgets/today_page_sections.dart';
 import 'package:allflow/features/home/presentation/widgets/today_page_time_logic.dart';
@@ -22,9 +21,7 @@ import 'package:gap/gap.dart';
 import 'package:motor/motor.dart';
 
 class TodayPage extends ConsumerStatefulWidget {
-  const TodayPage({super.key, this.onCaptureTap});
-
-  final VoidCallback? onCaptureTap;
+  const TodayPage({super.key});
 
   @override
   ConsumerState<TodayPage> createState() => _TodayPageState();
@@ -132,17 +129,6 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     );
   }
 
-  void _openCapture() {
-    final onCaptureTap = widget.onCaptureTap;
-    if (onCaptureTap != null) {
-      onCaptureTap();
-      return;
-    }
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const CapturePage()),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final displayedTasks = _tasks.map((task) {
@@ -174,8 +160,9 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     final progress = (progressDone / progressTotal).clamp(0.0, 1.0);
 
     final showTodaySegment = _segment == 0;
-    final topInset =
-        MediaQuery.paddingOf(context).top + kToolbarHeight - AppSpacing.md - 30;
+    final topInset = MediaQuery.paddingOf(context).top +
+        kToolbarHeight -
+        AppSpacing.todayTopContentOverlap;
     final bottomPadding = MediaQuery.paddingOf(context).bottom +
         AppSpacing.todayCaptureScrollBottom;
 
@@ -238,7 +225,6 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                           overdue: overdue,
                           upcoming: upcoming,
                           completed: completed,
-                          onAiCaptureTap: _openCapture,
                           onTaskOpen: _openTask,
                           onTaskComplete: _handleCompleteTap,
                           isTaskTransitioningOut: _isTaskTransitioningOut,

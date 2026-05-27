@@ -1,8 +1,8 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
-import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/models/shared_task.dart';
+import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
@@ -23,15 +23,15 @@ class TodaySharedTaskCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final dueLabel = formatSharedDue(task.dueAt);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceOverlay.withValues(alpha: 0.64),
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border:
-            Border.all(color: AppColors.surfaceOverlay.withValues(alpha: 0.90)),
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md3,
       ),
+      backgroundColor: colorScheme.surface,
+      borderColor: colorScheme.outlineVariant,
+      showShadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -41,11 +41,15 @@ class TodaySharedTaskCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: textTheme.titleMedium,
           ),
-          const Gap(AppSpacing.sm - 2),
+          const Gap(AppSpacing.xs),
           Row(
             children: [
-              Icon(Icons.groups_rounded, size: 16, color: colorScheme.tertiary),
-              const Gap(AppSpacing.sm - 2),
+              Icon(
+                Icons.groups_rounded,
+                size: AppSpacing.md,
+                color: colorScheme.tertiary,
+              ),
+              const Gap(AppSpacing.xs),
               Expanded(
                 child: Text(
                   task.spaceName.isEmpty ? '共享池' : task.spaceName,
@@ -64,7 +68,7 @@ class TodaySharedTaskCard extends StatelessWidget {
               ),
             ],
           ),
-          const Gap(AppSpacing.sm + 2),
+          const Gap(AppSpacing.md3),
           Row(
             children: [
               TextButton(
@@ -75,9 +79,13 @@ class TodaySharedTaskCard extends StatelessWidget {
               FilledButton(
                 onPressed: onAdd,
                 style: FilledButton.styleFrom(
-                  shape: const StadiumBorder(),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.button),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
+                  ),
                 ),
                 child: const Text('加入我的待办'),
               ),

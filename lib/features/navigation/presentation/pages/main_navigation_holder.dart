@@ -38,7 +38,7 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
-      TodayPage(onCaptureTap: _openCapture),
+      const TodayPage(),
       const CalendarPage(),
       const SpacesPage(),
       const ProfilePage(),

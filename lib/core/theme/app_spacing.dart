@@ -18,6 +18,7 @@ abstract final class AppSpacing {
   static const double cardGap = 16;
   static const double cardPadding = 20;
   static const double cardPaddingLarge = 22;
+  static const double todayTopContentOverlap = 46;
   static const double floatingActionBottom = 104;
   static const double todayCapturePillBottom = 96;
   static const double todayCaptureScrollBottom = 140;

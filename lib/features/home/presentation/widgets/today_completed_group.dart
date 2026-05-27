@@ -78,31 +78,41 @@ class _TodayCompletedItem extends StatelessWidget {
       builder: (context, value, child) {
         return Opacity(opacity: value.clamp(0.0, 1.0), child: child);
       },
-      child: GestureDetector(
-        onTap: onTap,
-        onLongPress: onCompleteTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.md3,
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: AppSpacing.xl,
-                height: AppSpacing.xl,
-                decoration: BoxDecoration(
-                  color: AppColors.successSoft,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.check_rounded,
-                  color: AppColors.success,
-                  size: AppSpacing.md3 + AppSpacing.xs,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.md3,
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: AppSpacing.xl + AppSpacing.md,
+              height: AppSpacing.xl + AppSpacing.md,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onCompleteTap,
+                child: Center(
+                  child: Container(
+                    width: AppSpacing.xl,
+                    height: AppSpacing.xl,
+                    decoration: const BoxDecoration(
+                      color: AppColors.successSoft,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.check_rounded,
+                      color: AppColors.success,
+                      size: AppSpacing.md3 + AppSpacing.xs,
+                    ),
+                  ),
                 ),
               ),
-              const Gap(AppSpacing.md),
-              Expanded(
+            ),
+            const Gap(AppSpacing.sm),
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onTap,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -110,17 +120,21 @@ class _TodayCompletedItem extends StatelessWidget {
                       task.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: (textTheme.bodyMedium ?? AppTypography.bodyMedium).copyWith(
+                      style:
+                          (textTheme.bodyMedium ?? AppTypography.bodyMedium)
+                              .copyWith(
                         color: AppColors.textPrimary,
                         decoration: TextDecoration.lineThrough,
-                        decorationColor: AppColors.textSecondary.withValues(alpha: 0.7),
+                        decorationColor:
+                            AppColors.textSecondary.withValues(alpha: 0.7),
                       ),
                     ),
                     Text(
                       task.courseName.isEmpty ? '学习任务' : task.courseName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
+                      style: (textTheme.bodySmall ?? AppTypography.meta)
+                          .copyWith(
                         color: AppColors.textTertiary,
                         fontWeight: FontWeight.w500,
                       ),
@@ -128,12 +142,17 @@ class _TodayCompletedItem extends StatelessWidget {
                   ],
                 ),
               ),
-              const Gap(AppSpacing.sm),
-              Row(
+            ),
+            const Gap(AppSpacing.sm),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: Row(
                 children: [
                   Text(
                     formatTaskSubtitle(task.dueAt),
-                    style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
+                    style: (textTheme.bodySmall ?? AppTypography.meta)
+                        .copyWith(
                       color: AppColors.textTertiary,
                       fontWeight: FontWeight.w400,
                     ),
@@ -146,8 +165,8 @@ class _TodayCompletedItem extends StatelessWidget {
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

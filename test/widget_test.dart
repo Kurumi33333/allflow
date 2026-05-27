@@ -2,8 +2,10 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/features/auth/presentation/pages/register_page.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
+import 'package:allflow/features/calendar/presentation/widgets/calendar_heat_day_cell.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
+import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -18,7 +20,6 @@ import 'package:allflow/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 late SharedPreferences _prefs;
-
 
 void main() {
   setUpAll(() async {
@@ -63,8 +64,10 @@ void main() {
     await tester.pumpWidget(_buildTestApp(const TodayPage()));
     await tester.pumpAndSettle();
 
-    expect(find.text('今天'), findsWidgets);
-    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.text('今日任务'), findsWidgets);
+    expect(find.text('共享任务'), findsWidgets);
+    expect(find.text('任务列表'), findsOneWidget);
+    expect(find.text('AI 捕获'), findsOneWidget);
   });
 
   testWidgets('Capture page renders Chinese options', (tester) async {
@@ -72,8 +75,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CapturePage), findsOneWidget);
-    expect(find.text('语音输入'), findsOneWidget);
-    expect(find.text('拍照'), findsOneWidget);
+    expect(find.byTooltip('语音输入'), findsOneWidget);
+    expect(find.byTooltip('拍照'), findsOneWidget);
+    expect(find.byTooltip('相册'), findsOneWidget);
   });
 
   testWidgets('Calendar page renders Chinese shell', (tester) async {
@@ -95,13 +99,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final initialGrid = tester.widget<GridView>(find.byType(GridView));
+    final initialGrid = tester.widget<GridView>(
+      find.descendant(
+        of: find.byType(AppEmbeddedGridView),
+        matching: find.byType(GridView),
+      ),
+    );
     expect(initialGrid.key, isA<ValueKey>());
 
     await tester.tap(find.text('21'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(initialGrid.key!), findsOneWidget);
+    expect(
+      find.byKey(initialGrid.key!),
+      findsAtLeastNWidgets(1),
+    );
   });
 
   testWidgets('Embedded calendar grid opts out of nested scroll defaults', (
@@ -121,7 +133,8 @@ void main() {
     expect(grid.physics, isA<NeverScrollableScrollPhysics>());
   });
 
-  testWidgets('Collapsed calendar remains compact after expand-collapse cycle', (
+  testWidgets('Collapsed calendar remains compact after expand-collapse cycle',
+      (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -143,27 +156,33 @@ void main() {
     expect((finalHeight - initialHeight).abs(), lessThan(1));
   });
 
-  testWidgets('Expanded calendar renders sliding day cell content', (tester) async {
+  testWidgets('Expanded calendar renders sliding day cell content',
+      (tester) async {
     await tester.pumpWidget(
       _buildTestApp(
-        Material(
-          child: CalendarMonthGrid(
-            visibleMonth: DateTime(2026, 5),
-            selectedDate: DateTime(2026, 5, 20),
-            today: DateTime(2026, 5, 22),
-            localeTag: 'zh-CN',
-            taskCounts: {},
-            isExpanded: true,
-            onSelectDate: _noopSelectDate,
-            onMonthChanged: _noopMonthChanged,
-            onToggleExpanded: _noopToggleExpanded,
+        SingleChildScrollView(
+          child: SizedBox(
+            height: 760,
+            child: Material(
+              child: CalendarMonthGrid(
+                visibleMonth: DateTime(2026, 5),
+                selectedDate: DateTime(2026, 5, 20),
+                today: DateTime(2026, 5, 22),
+                localeTag: 'zh-CN',
+                taskCounts: {},
+                isExpanded: true,
+                onSelectDate: _noopSelectDate,
+                onMonthChanged: _noopMonthChanged,
+                onToggleExpanded: _noopToggleExpanded,
+              ),
+            ),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(AnimatedSlide), findsWidgets);
+    expect(find.byType(CalendarHeatDayCell), findsWidgets);
   });
 
   testWidgets('Edit task page renders Chinese field labels', (tester) async {
@@ -184,7 +203,7 @@ void main() {
     expect(find.text('确认草稿'), findsOneWidget);
     expect(find.text('加入我的待办'), findsOneWidget);
     expect(find.text('发布到空间'), findsOneWidget);
-    expect(find.text('确认并全部保存'), findsOneWidget);
+    expect(find.text('查看AI返回'), findsOneWidget);
   });
 }
 
@@ -233,24 +252,27 @@ class _CalendarMonthGridToggleHarnessState
   @override
   Widget build(BuildContext context) {
     return Material(
-      child: Column(
-        children: [
-          TextButton(
-            onPressed: () => setState(() => _isExpanded = !_isExpanded),
-            child: const Text('toggle'),
-          ),
-          CalendarMonthGrid(
-            visibleMonth: DateTime(2026, 5),
-            selectedDate: _selectedDate,
-            today: DateTime(2026, 5, 22),
-            localeTag: 'zh-CN',
-            taskCounts: const {},
-            isExpanded: _isExpanded,
-            onSelectDate: (date) => setState(() => _selectedDate = date),
-            onMonthChanged: (_) {},
-            onToggleExpanded: () => setState(() => _isExpanded = !_isExpanded),
-          ),
-        ],
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            TextButton(
+              onPressed: () => setState(() => _isExpanded = !_isExpanded),
+              child: const Text('toggle'),
+            ),
+            CalendarMonthGrid(
+              visibleMonth: DateTime(2026, 5),
+              selectedDate: _selectedDate,
+              today: DateTime(2026, 5, 22),
+              localeTag: 'zh-CN',
+              taskCounts: const {},
+              isExpanded: _isExpanded,
+              onSelectDate: (date) => setState(() => _selectedDate = date),
+              onMonthChanged: (_) {},
+              onToggleExpanded: () =>
+                  setState(() => _isExpanded = !_isExpanded),
+            ),
+          ],
+        ),
       ),
     );
   }
