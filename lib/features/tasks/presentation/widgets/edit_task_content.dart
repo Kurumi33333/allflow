@@ -1,10 +1,8 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/features/tasks/presentation/widgets/edit_task_actions.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_header.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_notes_section.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_schedule_section.dart';
-import 'package:allflow/features/tasks/presentation/widgets/edit_task_source_section.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_title_section.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
@@ -23,6 +21,8 @@ class EditTaskContent extends StatelessWidget {
     required this.onShowInfo,
     required this.onShowSourceText,
     required this.onShowAiRawResponse,
+    required this.hasSourceText,
+    required this.hasAiRawResponse,
   });
 
   final Task task;
@@ -36,6 +36,8 @@ class EditTaskContent extends StatelessWidget {
   final void Function(String message) onShowInfo;
   final VoidCallback onShowSourceText;
   final VoidCallback onShowAiRawResponse;
+  final bool hasSourceText;
+  final bool hasAiRawResponse;
 
   @override
   Widget build(BuildContext context) {
@@ -50,12 +52,17 @@ class EditTaskContent extends StatelessWidget {
         Expanded(
           child: ListView(
             padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.pageHorizontal),
+              horizontal: AppSpacing.pageHorizontal,
+            ),
             children: [
               EditTaskTitleSection(
                 isDark: isDark,
-                task: task,
                 titleController: titleController,
+              ),
+              const SizedBox(height: AppSpacing.sectionGap),
+              EditTaskPropertiesSection(
+                isDark: isDark,
+                task: task,
                 onToggleImportant: onToggleImportant,
                 onToggleCompleted: onToggleCompleted,
               ),
@@ -71,17 +78,12 @@ class EditTaskContent extends StatelessWidget {
                 isDark: isDark,
                 note: task.note,
                 noNotesText: l10n.editTaskNoNotes,
-              ),
-              const SizedBox(height: AppSpacing.sectionGap),
-              EditTaskSourceSection(
-                isDark: isDark,
                 onShowSourceText: onShowSourceText,
                 onShowAiRawResponse: onShowAiRawResponse,
+                showSourceTextAction: hasSourceText,
+                showAiRawAction: hasAiRawResponse,
               ),
-              const SizedBox(height: AppSpacing.xl),
-              EditTaskActions(
-                  isDark: isDark, label: l10n.commonSave, onPressed: onSave),
-              const SizedBox(height: 40),
+              const SizedBox(height: AppSpacing.lg),
             ],
           ),
         ),

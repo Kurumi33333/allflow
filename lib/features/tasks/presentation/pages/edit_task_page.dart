@@ -53,6 +53,10 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         ? captureState.aiRawResponse
         : null;
     final resolvedAiRaw = widget.aiRawResponse ?? fallbackAiRaw;
+    final hasSourceText =
+        _task.sourceText != null && _task.sourceText!.trim().isNotEmpty;
+    final hasAiRawResponse =
+        resolvedAiRaw != null && resolvedAiRaw.trim().isNotEmpty;
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
       body: SafeArea(
@@ -70,6 +74,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
           onShowInfo: _showInfo,
           onShowSourceText: _showSourceTextDialog,
           onShowAiRawResponse: () => _showAiRawResponseDialog(resolvedAiRaw),
+          hasSourceText: hasSourceText,
+          hasAiRawResponse: hasAiRawResponse,
         ),
       ),
     );

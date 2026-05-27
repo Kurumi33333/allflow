@@ -27,10 +27,14 @@ class EditTaskSectionCard extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: backgroundColor ?? (isDark ? AppColors.darkSurfaceRaised : Colors.white),
+        color: backgroundColor ??
+            (isDark ? AppColors.darkSurfaceRaised : Colors.white),
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
-          color: borderColor ?? (isDark ? AppColors.darkBorder : AppColors.border.withValues(alpha: 0.7)),
+          color: borderColor ??
+              (isDark
+                  ? AppColors.darkBorder
+                  : AppColors.border.withValues(alpha: 0.7)),
         ),
         boxShadow: isDark
             ? null
@@ -48,23 +52,36 @@ class EditTaskSectionCard extends StatelessWidget {
 }
 
 class EditTaskLeadingIcon extends StatelessWidget {
-  const EditTaskLeadingIcon({super.key, required this.isDark, required this.icon});
+  const EditTaskLeadingIcon({
+    super.key,
+    required this.isDark,
+    required this.icon,
+    this.withBackground = false,
+  });
 
   final bool isDark;
   final IconData icon;
+  final bool withBackground;
 
   @override
   Widget build(BuildContext context) {
+    final iconColor =
+        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    if (!withBackground) {
+      return Icon(icon, size: 20, color: iconColor);
+    }
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
+        color: isDark
+            ? AppColors.darkSurfaceSecondary
+            : AppColors.surfaceSecondary,
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Icon(
         icon,
         size: 20,
-        color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+        color: iconColor,
       ),
     );
   }
@@ -97,7 +114,9 @@ class EditTaskTagChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected
                 ? (isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight)
-                : (isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary),
+                : (isDark
+                    ? AppColors.darkSurfaceSecondary
+                    : AppColors.surfaceSecondary),
             borderRadius: BorderRadius.circular(AppRadius.chip),
           ),
           child: Row(
@@ -109,7 +128,9 @@ class EditTaskTagChip extends StatelessWidget {
                   size: 14,
                   color: selected
                       ? (isDark ? AppColors.darkPrimary : AppColors.primary)
-                      : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+                      : (isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.textSecondary),
                 ),
                 const SizedBox(width: 4),
               ],
@@ -118,7 +139,9 @@ class EditTaskTagChip extends StatelessWidget {
                 style: AppTypography.chipText.copyWith(
                   color: selected
                       ? (isDark ? AppColors.darkPrimary : AppColors.primary)
-                      : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+                      : (isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.textSecondary),
                 ),
               ),
             ],
@@ -167,14 +190,18 @@ class EditTaskRow extends StatelessWidget {
                     Text(
                       label,
                       style: AppTypography.captionBold.copyWith(
-                        color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                        color: isDark
+                            ? AppColors.darkTextTertiary
+                            : AppColors.textTertiary,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       value,
                       style: AppTypography.bodyMedium.copyWith(
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.textPrimary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -183,7 +210,9 @@ class EditTaskRow extends StatelessWidget {
               ),
               Icon(
                 AppIcons.chevron_right,
-                color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                color: isDark
+                    ? AppColors.darkTextTertiary
+                    : AppColors.textTertiary,
                 size: 20,
               ),
             ],
@@ -208,4 +237,3 @@ class EditTaskDivider extends StatelessWidget {
     );
   }
 }
-
