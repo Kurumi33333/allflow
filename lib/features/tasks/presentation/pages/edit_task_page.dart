@@ -33,7 +33,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
           userId: 'local_user',
           title: '',
           dueAt: _dueAt,
-    );
+        );
     _dueAt = _task.dueAt;
     _titleController = TextEditingController(text: _task.title);
   }
@@ -62,11 +62,13 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
           titleController: _titleController,
           dueAt: _dueAt,
           onSave: _saveTask,
-          onToggleImportant: () => setState(() => _task.isImportant = !_task.isImportant),
-          onToggleCompleted: () => setState(() => _task.isCompleted = !_task.isCompleted),
+          onToggleImportant: () =>
+              setState(() => _task.isImportant = !_task.isImportant),
+          onToggleCompleted: () =>
+              setState(() => _task.isCompleted = !_task.isCompleted),
           onPickDeadline: _pickDeadline,
           onShowInfo: _showInfo,
-          aiRawResponse: resolvedAiRaw,
+          onShowSourceText: _showSourceTextDialog,
           onShowAiRawResponse: () => _showAiRawResponseDialog(resolvedAiRaw),
         ),
       ),
@@ -116,7 +118,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
       initialTime: TimeOfDay.fromDateTime(_dueAt),
     );
     if (time == null) return;
-    setState(() => _dueAt = DateTime(date.year, date.month, date.day, time.hour, time.minute));
+    setState(() => _dueAt =
+        DateTime(date.year, date.month, date.day, time.hour, time.minute));
   }
 
   void _showInfo(String message) {
@@ -145,6 +148,38 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
                   fontSize: 12,
                   height: 1.4,
                 ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('关闭'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _showSourceTextDialog() async {
+    final source =
+        (_task.sourceText == null || _task.sourceText!.trim().isEmpty)
+            ? '暂无原文。'
+            : _task.sourceText!;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+          title: const Text('原文'),
+          content: SizedBox(
+            width: 520,
+            child: SingleChildScrollView(
+              child: SelectableText(
+                source,
+                style: const TextStyle(fontSize: 14, height: 1.5),
               ),
             ),
           ),

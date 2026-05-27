@@ -41,7 +41,9 @@ class EditTaskTitleSection extends StatelessWidget {
                 child: TextField(
                   controller: titleController,
                   style: AppTypography.titleLarge.copyWith(
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
                   ),
                   decoration: InputDecoration(
                     border: InputBorder.none,
@@ -50,7 +52,9 @@ class EditTaskTitleSection extends StatelessWidget {
                     filled: false,
                     hintText: '输入任务标题',
                     hintStyle: AppTypography.titleLarge.copyWith(
-                      color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                      color: isDark
+                          ? AppColors.darkTextTertiary
+                          : AppColors.textTertiary,
                     ),
                     contentPadding: EdgeInsets.zero,
                     isDense: true,
@@ -60,27 +64,63 @@ class EditTaskTitleSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: 8,
-            children: [
-              EditTaskTagChip(
-                isDark: isDark,
-                icon: Icons.star_outline,
-                label: l10n.editTaskImportant,
-                selected: task.isImportant,
-                onTap: onToggleImportant,
-              ),
-              EditTaskTagChip(
-                isDark: isDark,
-                icon: null,
-                label: task.isCompleted ? l10n.editTaskCompleted : l10n.editTaskPending,
-                selected: task.isCompleted,
-                onTap: onToggleCompleted,
-              ),
-            ],
+          _EditTaskSwitchRow(
+            isDark: isDark,
+            icon: Icons.star_outline,
+            title: l10n.editTaskImportant,
+            value: task.isImportant,
+            onChanged: (_) => onToggleImportant(),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _EditTaskSwitchRow(
+            isDark: isDark,
+            icon: Icons.check_circle_outline,
+            title: l10n.editTaskCompleted,
+            value: task.isCompleted,
+            onChanged: (_) => onToggleCompleted(),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _EditTaskSwitchRow extends StatelessWidget {
+  const _EditTaskSwitchRow({
+    required this.isDark,
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final bool isDark;
+  final IconData icon;
+  final String title;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(
+          icon,
+          color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+          size: 22,
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Text(
+            title,
+            style: AppTypography.cardTitle.copyWith(
+              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Switch(value: value, onChanged: onChanged),
+      ],
     );
   }
 }
