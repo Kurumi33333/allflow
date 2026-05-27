@@ -26,19 +26,25 @@ class TodayTaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final done = task.isCompleted;
+    final overdueVisual = isOverdue && !done;
     final timeLabel = isOverdue
         ? '逾期 · ${formatTaskSubtitle(task.dueAt)}'
         : formatTaskSubtitle(task.dueAt);
     final courseLabel = task.courseName.isEmpty ? '学习任务' : task.courseName;
     final textTheme = Theme.of(context).textTheme;
-    final done = task.isCompleted;
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
+        color: overdueVisual
+            ? AppColors.errorSoft.withValues(alpha: 0.6)
+            : AppColors.surfaceRaised,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border:
-            Border.all(color: AppColors.borderSubtle.withValues(alpha: 0.7)),
+        border: Border.all(
+          color: overdueVisual
+              ? AppColors.error.withValues(alpha: 0.45)
+              : AppColors.borderSubtle.withValues(alpha: 0.7),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -144,4 +150,3 @@ class TodayTaskCard extends StatelessWidget {
     );
   }
 }
-

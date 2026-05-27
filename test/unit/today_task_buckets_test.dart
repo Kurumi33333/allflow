@@ -19,7 +19,7 @@ Task _task({
 }
 
 void main() {
-  test('upcoming tasks are sorted by dueAt ascending', () {
+  test('pending tasks are sorted by dueAt ascending', () {
     final now = DateTime(2026, 5, 25, 12, 0);
     final tasks = <Task>[
       _task(id: 'pm', dueAt: DateTime(2026, 5, 27, 18, 0)),
@@ -28,7 +28,7 @@ void main() {
     ];
 
     final buckets = partitionTodayTasks(tasks, now);
-    final titles = buckets.upcoming.map((t) => t.title).toList();
+    final titles = buckets.pending.map((t) => t.title).toList();
 
     expect(titles, ['today-evening', 'am', 'pm']);
   });
