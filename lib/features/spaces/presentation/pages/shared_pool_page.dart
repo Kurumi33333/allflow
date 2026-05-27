@@ -1,6 +1,7 @@
 // ignore_for_file: unused_element
 
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -47,7 +48,7 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
               child: Row(
                 children: [
                   IconButton(
-                    icon: Icon(Icons.arrow_back_ios_new,
+                    icon: Icon(AppIcons.arrow_back_ios_new,
                         size: 20,
                         color: isDark
                             ? AppColors.darkTextPrimary
@@ -75,7 +76,7 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
                         padding: const EdgeInsets.all(
                             AppSpacing.pageHorizontal),
                         child: AppEmptyState(
-                          icon: Icons.inbox_outlined,
+                          icon: AppIcons.inbox_outlined,
                           message: l10n.spacesEmpty,
                         ),
                       ),
@@ -101,3 +102,8 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
     );
   }
 }
+
+
+
+
+

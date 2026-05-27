@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class OcrPreviewHeader extends StatelessWidget {
   const OcrPreviewHeader({
@@ -22,7 +23,7 @@ class OcrPreviewHeader extends StatelessWidget {
       children: [
         IconButton(
           icon: Icon(
-            Icons.arrow_back_ios_new,
+            AppIcons.arrow_back_ios_new,
             size: 20,
             color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
           ),
@@ -50,3 +51,4 @@ class OcrPreviewHeader extends StatelessWidget {
     );
   }
 }
+

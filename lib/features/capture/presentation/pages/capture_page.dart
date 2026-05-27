@@ -20,6 +20,7 @@ import 'package:allflow/services/speech/speech_service.dart';
 import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -128,7 +129,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                   AppPageHeader(
                     leading: IconButton(
                       icon: Icon(
-                        Icons.arrow_back_ios_new,
+                        AppIcons.arrow_back_ios_new,
                         size: 20,
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -760,3 +761,4 @@ class _CaptureBlockingOverlay extends StatelessWidget {
     );
   }
 }
+

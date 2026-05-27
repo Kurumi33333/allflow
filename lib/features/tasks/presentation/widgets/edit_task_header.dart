@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class EditTaskHeader extends StatelessWidget {
   const EditTaskHeader({super.key, required this.isDark, required this.title, required this.onSave});
@@ -19,7 +20,7 @@ class EditTaskHeader extends StatelessWidget {
         children: [
           IconButton(
             icon: Icon(
-              Icons.arrow_back_ios_new,
+              AppIcons.arrow_back_ios_new,
               size: 20,
               color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
             ),
@@ -49,3 +50,4 @@ class EditTaskHeader extends StatelessWidget {
     );
   }
 }
+

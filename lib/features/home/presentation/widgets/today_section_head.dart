@@ -3,20 +3,21 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class TodaySectionHead extends StatelessWidget {
   const TodaySectionHead({
     super.key,
     required this.title,
     this.trailing,
-    this.trailingIcon = Icons.chevron_right_rounded,
+    this.trailingIcon,
     this.trailingWidget,
     this.onTrailingTap,
   });
 
   final String title;
   final String? trailing;
-  final IconData trailingIcon;
+  final IconData? trailingIcon;
   final Widget? trailingWidget;
   final VoidCallback? onTrailingTap;
 
@@ -52,7 +53,7 @@ class TodaySectionHead extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Icon(
-                  trailingIcon,
+                  trailingIcon ?? AppIcons.chevron_right_rounded,
                   size: AppSpacing.md,
                   color: AppColors.textTertiary,
                 ),
@@ -63,3 +64,4 @@ class TodaySectionHead extends StatelessWidget {
     );
   }
 }
+

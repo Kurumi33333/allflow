@@ -6,6 +6,7 @@ import 'package:allflow/features/settings/presentation/providers/settings_provid
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class SettingsProfileCard extends StatelessWidget {
   const SettingsProfileCard({
@@ -88,7 +89,7 @@ class SettingsProfileCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Icon(
-                Icons.chevron_right,
+                AppIcons.chevron_right,
                 size: 18,
                 color: isDark
                     ? AppColors.darkTextTertiary
@@ -101,3 +102,4 @@ class SettingsProfileCard extends StatelessWidget {
     );
   }
 }
+

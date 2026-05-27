@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class ProfileUserCard extends StatelessWidget {
   const ProfileUserCard({
@@ -89,7 +90,7 @@ class ProfileUserCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Icon(
-                Icons.chevron_right,
+                AppIcons.chevron_right,
                 size: 18,
                 color: isDark
                     ? AppColors.darkTextTertiary
@@ -102,3 +103,4 @@ class ProfileUserCard extends StatelessWidget {
     );
   }
 }
+

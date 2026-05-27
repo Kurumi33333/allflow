@@ -3,6 +3,7 @@ import 'package:allflow/features/auth/presentation/widgets/auth_text_field.dart'
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class LoginForm extends StatelessWidget {
   const LoginForm({
@@ -63,7 +64,7 @@ class LoginForm extends StatelessWidget {
             controller: emailController,
             label: l10n.loginEmailLabel,
             hint: l10n.loginEmailHint,
-            icon: Icons.email_outlined,
+            icon: AppIcons.email_outlined,
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
                 return l10n.loginEmailRequired;
@@ -79,7 +80,7 @@ class LoginForm extends StatelessWidget {
             controller: passwordController,
             label: l10n.loginPasswordLabel,
             hint: l10n.loginPasswordHint,
-            icon: Icons.lock_outline,
+            icon: AppIcons.lock_outline,
             isPassword: true,
             validator: (value) {
               if (value == null || value.isEmpty) {
@@ -207,7 +208,7 @@ class LoginForm extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                Icons.info_outline,
+                AppIcons.info_outline,
                 size: 14,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -226,3 +227,4 @@ class LoginForm extends StatelessWidget {
     );
   }
 }
+

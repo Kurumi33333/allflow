@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class EditTaskTitleSection extends StatelessWidget {
   const EditTaskTitleSection({
@@ -34,7 +35,7 @@ class EditTaskTitleSection extends StatelessWidget {
             children: [
               EditTaskLeadingIcon(
                 isDark: isDark,
-                icon: Icons.edit_outlined,
+                icon: AppIcons.edit_outlined,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -66,7 +67,7 @@ class EditTaskTitleSection extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           _EditTaskSwitchRow(
             isDark: isDark,
-            icon: Icons.star_outline,
+            icon: AppIcons.star_outline,
             title: l10n.editTaskImportant,
             value: task.isImportant,
             onChanged: (_) => onToggleImportant(),
@@ -74,7 +75,7 @@ class EditTaskTitleSection extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           _EditTaskSwitchRow(
             isDark: isDark,
-            icon: Icons.check_circle_outline,
+            icon: AppIcons.check_circle_outline,
             title: l10n.editTaskCompleted,
             value: task.isCompleted,
             onChanged: (_) => onToggleCompleted(),
@@ -124,3 +125,4 @@ class _EditTaskSwitchRow extends StatelessWidget {
     );
   }
 }
+

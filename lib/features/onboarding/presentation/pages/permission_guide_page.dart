@@ -2,6 +2,7 @@ import 'package:allflow/features/onboarding/presentation/widgets/permission_guid
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class PermissionGuidePage extends StatefulWidget {
   const PermissionGuidePage({super.key});
@@ -36,7 +37,7 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
             children: [
               const Spacer(),
               Icon(
-                Icons.notifications_outlined,
+                AppIcons.notifications_outlined,
                 size: 80,
                 color: theme.colorScheme.primary,
               ),
@@ -60,16 +61,16 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
                 ),
               ),
               const SizedBox(height: 24),
-              const PermissionGuideFeatureItem(
-                icon: Icons.schedule,
+              PermissionGuideFeatureItem(
+                icon: AppIcons.schedule,
                 text: '截止前 1 天提醒',
               ),
-              const PermissionGuideFeatureItem(
-                icon: Icons.access_alarm,
+              PermissionGuideFeatureItem(
+                icon: AppIcons.access_alarm,
                 text: '截止前 2 小时提醒',
               ),
-              const PermissionGuideFeatureItem(
-                icon: Icons.warning_amber,
+              PermissionGuideFeatureItem(
+                icon: AppIcons.warning_amber,
                 text: '逾期后每日提醒',
               ),
               const Spacer(),
@@ -120,3 +121,4 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
     );
   }
 }
+

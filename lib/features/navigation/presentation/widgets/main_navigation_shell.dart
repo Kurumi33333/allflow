@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_bottom_nav.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class MainNavigationShell extends StatefulWidget {
   const MainNavigationShell({
@@ -131,9 +132,15 @@ class _CaptureFab extends StatelessWidget {
               ),
             ],
           ),
-          child: const Icon(Icons.add, color: Colors.white, size: 24),
+          child: Icon(AppIcons.add, color: Colors.white, size: 24),
         ),
       ),
     );
   }
 }
+
+
+
+
+
+

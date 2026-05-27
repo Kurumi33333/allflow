@@ -2,6 +2,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class CaptureAiBadge extends StatelessWidget {
   const CaptureAiBadge({super.key, required this.isDark});
@@ -22,7 +23,7 @@ class CaptureAiBadge extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.auto_awesome,
+                AppIcons.auto_awesome,
                 size: 14,
                 color: isDark ? AppColors.darkPrimary : AppColors.primary,
               ),
@@ -41,3 +42,4 @@ class CaptureAiBadge extends StatelessWidget {
     );
   }
 }
+

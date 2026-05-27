@@ -2,6 +2,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class CaptureFullWidthOption extends StatelessWidget {
   const CaptureFullWidthOption({
@@ -37,10 +38,11 @@ class CaptureFullWidthOption extends StatelessWidget {
         child: Icon(icon, color: iconColor, size: 20),
       ),
       trailing: Icon(
-        Icons.chevron_right,
+        AppIcons.chevron_right,
         color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
         size: 20,
       ),
     );
   }
 }
+

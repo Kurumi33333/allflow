@@ -7,6 +7,7 @@ import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_primary_button.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class SpaceDetailTaskCard extends StatelessWidget {
   const SpaceDetailTaskCard({
@@ -44,7 +45,7 @@ class SpaceDetailTaskCard extends StatelessWidget {
               ),
               if (task.isImportant)
                 Icon(
-                  Icons.star,
+                  AppIcons.star,
                   color: isDark ? AppColors.darkWarning : AppColors.warning,
                   size: 20,
                 ),
@@ -54,7 +55,7 @@ class SpaceDetailTaskCard extends StatelessWidget {
           Row(
             children: [
               Icon(
-                Icons.calendar_today_outlined,
+                AppIcons.calendar_today_outlined,
                 size: 14,
                 color: isDark ? AppColors.darkError : AppColors.error,
               ),
@@ -107,3 +108,4 @@ class SpaceDetailTaskCard extends StatelessWidget {
     );
   }
 }
+

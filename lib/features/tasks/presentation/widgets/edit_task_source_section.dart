@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class EditTaskSourceSection extends StatelessWidget {
   const EditTaskSourceSection({
@@ -23,7 +24,7 @@ class EditTaskSourceSection extends StatelessWidget {
         Expanded(
           child: _SourceActionButton(
             isDark: isDark,
-            icon: Icons.description_outlined,
+            icon: AppIcons.description_outlined,
             label: '查看原文',
             onTap: onShowSourceText,
           ),
@@ -32,7 +33,7 @@ class EditTaskSourceSection extends StatelessWidget {
         Expanded(
           child: _SourceActionButton(
             isDark: isDark,
-            icon: Icons.bug_report_outlined,
+            icon: AppIcons.bug_report_outlined,
             label: '查看返回值',
             onTap: onShowAiRawResponse,
           ),
@@ -86,3 +87,4 @@ class _SourceActionButton extends StatelessWidget {
     );
   }
 }
+

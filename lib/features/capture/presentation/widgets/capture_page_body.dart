@@ -4,6 +4,7 @@ import 'package:allflow/features/capture/presentation/widgets/capture_ai_badge.d
 import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_square_option.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class CapturePageBody extends StatelessWidget {
   const CapturePageBody({
@@ -67,7 +68,7 @@ class CapturePageBody extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               CaptureSquareOption(
-                icon: Icons.camera_alt_outlined,
+                icon: AppIcons.camera_alt_outlined,
                 iconColor: colorScheme.error,
                 bgColor: colorScheme.errorContainer,
                 title: l10n.capturePhoto,
@@ -80,7 +81,7 @@ class CapturePageBody extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.md),
               CaptureSquareOption(
-                icon: Icons.image_outlined,
+                icon: AppIcons.image_outlined,
                 iconColor: colorScheme.primary,
                 bgColor: colorScheme.primaryContainer,
                 title: l10n.captureGallery,
@@ -99,3 +100,4 @@ class CapturePageBody extends StatelessWidget {
     );
   }
 }
+

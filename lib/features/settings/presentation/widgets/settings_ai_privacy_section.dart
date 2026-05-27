@@ -5,6 +5,7 @@ import 'package:allflow/features/settings/presentation/widgets/settings_interact
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class SettingsAiPrivacySection extends StatelessWidget {
   const SettingsAiPrivacySection({
@@ -35,7 +36,7 @@ class SettingsAiPrivacySection extends StatelessWidget {
         children: [
           SettingsSwitchRow(
             isDark: isDark,
-            icon: Icons.save_outlined,
+            icon: AppIcons.save_outlined,
             title: l10n.settingsSaveSourceText,
             subtitle: l10n.settingsSaveSourceTextHint,
             value: state.saveSourceText,
@@ -48,7 +49,7 @@ class SettingsAiPrivacySection extends StatelessWidget {
           ),
           SettingsActionRow(
             isDark: isDark,
-            icon: Icons.psychology_outlined,
+            icon: AppIcons.psychology_outlined,
             title: l10n.settingsAiParsingPrivacy,
             subtitle: l10n.settingsAiParsingPrivacyHint,
             onTap: () => onShowMessage(
@@ -56,7 +57,7 @@ class SettingsAiPrivacySection extends StatelessWidget {
               l10n.settingsDialogPrivacyMessage,
             ),
             trailing: Icon(
-              Icons.chevron_right,
+              AppIcons.chevron_right,
               size: 20,
               color: isDark
                   ? AppColors.darkTextTertiary
@@ -68,3 +69,4 @@ class SettingsAiPrivacySection extends StatelessWidget {
     );
   }
 }
+

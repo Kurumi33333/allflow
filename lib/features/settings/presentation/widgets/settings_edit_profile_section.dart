@@ -6,6 +6,7 @@ import 'package:allflow/features/settings/presentation/widgets/settings_interact
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class SettingsEditProfileSection extends StatelessWidget {
   const SettingsEditProfileSection({
@@ -46,14 +47,14 @@ class SettingsEditProfileSection extends StatelessWidget {
         children: [
           SettingsActionRow(
             isDark: isDark,
-            icon: Icons.person_outline,
+            icon: AppIcons.person_outline,
             title: l10n.settingsEditProfile,
             subtitle: displayName,
             onTap: onToggleProfile,
             trailing: Icon(
               profileExpanded
-                  ? Icons.keyboard_arrow_up
-                  : Icons.keyboard_arrow_down,
+                  ? AppIcons.keyboard_arrow_up
+                  : AppIcons.keyboard_arrow_down,
               color: isDark
                   ? AppColors.darkTextSecondary
                   : AppColors.textSecondary,
@@ -227,3 +228,4 @@ class _StyledTextField extends StatelessWidget {
     );
   }
 }
+

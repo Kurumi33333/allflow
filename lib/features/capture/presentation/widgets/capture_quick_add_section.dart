@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_circle_icon_button.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class CaptureQuickAddSection extends StatefulWidget {
   const CaptureQuickAddSection({
@@ -102,7 +103,7 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
       child: Row(
         children: [
           Icon(
-            Icons.bolt_outlined,
+            AppIcons.bolt_outlined,
             color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
             size: 18,
           ),
@@ -141,7 +142,7 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
           AppCircleIconButton(
             key: const Key('captureQuickAddVoiceButton'),
             tooltip: '语音输入',
-            icon: Icons.mic_none_outlined,
+            icon: AppIcons.mic_none_outlined,
             variant: AppCircleIconButtonVariant.secondary,
             onPressed: widget.onVoiceTap,
           ),
@@ -149,7 +150,7 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
           AppCircleIconButton(
             key: const Key('captureQuickAddSubmitButton'),
             tooltip: '提交任务',
-            icon: Icons.arrow_upward,
+            icon: AppIcons.arrow_upward,
             variant: AppCircleIconButtonVariant.primary,
             onPressed: _canSubmit ? widget.onSubmit : null,
           ),
@@ -158,3 +159,4 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
     );
   }
 }
+

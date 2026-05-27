@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:intl/intl.dart';
 
 class CalendarMonthHeader extends StatelessWidget {
@@ -36,7 +37,7 @@ class CalendarMonthHeader extends StatelessWidget {
     return Row(
       children: [
         _MonthNavButton(
-          icon: Icons.chevron_left_rounded,
+          icon: AppIcons.chevron_left_rounded,
           isDark: isDark,
           onTap: onPreviousMonth,
         ),
@@ -79,7 +80,7 @@ class CalendarMonthHeader extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.sm),
         _MonthNavButton(
-          icon: Icons.chevron_right_rounded,
+          icon: AppIcons.chevron_right_rounded,
           isDark: isDark,
           onTap: onNextMonth,
         ),
@@ -119,8 +120,8 @@ class _CalendarViewToggleButton extends StatelessWidget {
                 children: [
                   Icon(
                     isExpanded
-                        ? Icons.unfold_less_rounded
-                        : Icons.unfold_more_rounded,
+                        ? AppIcons.unfold_less_rounded
+                        : AppIcons.unfold_more_rounded,
                     size: 18,
                     color:
                         isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
@@ -179,3 +180,4 @@ class _MonthNavButton extends StatelessWidget {
     );
   }
 }
+

@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
 class TodayTasksSection extends StatefulWidget {
@@ -95,8 +96,8 @@ class _TodayTasksSectionState extends State<TodayTasksSection> {
             title: '已完成',
             trailing: '查看全部 (${widget.completed.length})',
             trailingIcon: _showCompleted
-                ? Icons.keyboard_arrow_up
-                : Icons.keyboard_arrow_down,
+                ? AppIcons.keyboard_arrow_up
+                : AppIcons.keyboard_arrow_down,
             onTrailingTap: () =>
                 setState(() => _showCompleted = !_showCompleted),
           ),
@@ -157,3 +158,4 @@ class TodaySharedSection extends StatelessWidget {
     );
   }
 }
+

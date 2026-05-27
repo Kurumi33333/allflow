@@ -9,6 +9,7 @@ import 'package:allflow/features/spaces/presentation/widgets/spaces_page_actions
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_sections.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SpacesPage extends ConsumerStatefulWidget {
@@ -59,7 +60,7 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
                 shape: BoxShape.circle,
               ),
               child: IconButton(
-                icon: const Icon(Icons.add, color: Colors.white, size: 20),
+                icon: Icon(AppIcons.add, color: Colors.white, size: 20),
                 onPressed: () => createSpace(context: context, ref: ref),
                 padding: EdgeInsets.zero,
               ),
@@ -87,3 +88,9 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
     );
   }
 }
+
+
+
+
+
+

@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:motor/motor.dart';
 import 'dart:ui';
 
@@ -69,8 +70,8 @@ class AppPillBottomNav extends StatelessWidget {
                           Expanded(
                             child: _TabItem(
                               label: '今天',
-                              icon: Icons.wb_sunny_outlined,
-                              activeIcon: Icons.wb_sunny,
+                              icon: AppIcons.wb_sunny_outlined,
+                              activeIcon: AppIcons.wb_sunny,
                               isActive: currentIndex == 0,
                               onTap: () => onChanged(0),
                             ),
@@ -78,8 +79,8 @@ class AppPillBottomNav extends StatelessWidget {
                           Expanded(
                             child: _TabItem(
                               label: '日历',
-                              icon: Icons.calendar_month_outlined,
-                              activeIcon: Icons.calendar_month,
+                              icon: AppIcons.calendar_month_outlined,
+                              activeIcon: AppIcons.calendar_month,
                               isActive: currentIndex == 1,
                               onTap: () => onChanged(1),
                             ),
@@ -88,8 +89,8 @@ class AppPillBottomNav extends StatelessWidget {
                           Expanded(
                             child: _TabItem(
                               label: '空间',
-                              icon: Icons.crop_square_rounded,
-                              activeIcon: Icons.crop_square,
+                              icon: AppIcons.crop_square_rounded,
+                              activeIcon: AppIcons.crop_square,
                               isActive: currentIndex == 2,
                               onTap: () => onChanged(2),
                             ),
@@ -97,8 +98,8 @@ class AppPillBottomNav extends StatelessWidget {
                           Expanded(
                             child: _TabItem(
                               label: '我的',
-                              icon: Icons.person_outline,
-                              activeIcon: Icons.person,
+                              icon: AppIcons.person_outline,
+                              activeIcon: AppIcons.person,
                               isActive: currentIndex == 3,
                               onTap: () => onChanged(3),
                             ),
@@ -132,8 +133,8 @@ class AppPillBottomNav extends StatelessWidget {
                         ),
                         boxShadow: AppShadows.pillAction,
                       ),
-                      child: const Icon(
-                        Icons.add_rounded,
+                      child: Icon(
+                        AppIcons.add_rounded,
                         color: Colors.white,
                         size: AppSpacing.xl + AppSpacing.sm,
                       ),
@@ -221,3 +222,4 @@ class _TabItem extends StatelessWidget {
     );
   }
 }
+

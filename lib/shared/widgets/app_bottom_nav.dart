@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
@@ -36,8 +37,8 @@ class AppBottomNav extends StatelessWidget {
                 Expanded(
                   child: _NavButton(
                     key: const Key('bottom-tab-today'),
-                    icon: Icons.wb_sunny_outlined,
-                    activeIcon: Icons.wb_sunny,
+                    icon: AppIcons.wb_sunny_outlined,
+                    activeIcon: AppIcons.wb_sunny,
                     label: '今天',
                     isActive: currentIndex == 0,
                     onTap: () => onTap(0),
@@ -46,8 +47,8 @@ class AppBottomNav extends StatelessWidget {
                 Expanded(
                   child: _NavButton(
                     key: const Key('bottom-tab-calendar'),
-                    icon: Icons.calendar_month_outlined,
-                    activeIcon: Icons.calendar_month,
+                    icon: AppIcons.calendar_month_outlined,
+                    activeIcon: AppIcons.calendar_month,
                     label: '日历',
                     isActive: currentIndex == 1,
                     onTap: () => onTap(1),
@@ -56,8 +57,8 @@ class AppBottomNav extends StatelessWidget {
                 Expanded(
                   child: _NavButton(
                     key: const Key('bottom-tab-spaces'),
-                    icon: Icons.crop_square_rounded,
-                    activeIcon: Icons.crop_square,
+                    icon: AppIcons.crop_square_rounded,
+                    activeIcon: AppIcons.crop_square,
                     label: '空间',
                     isActive: currentIndex == 2,
                     onTap: () => onTap(2),
@@ -66,8 +67,8 @@ class AppBottomNav extends StatelessWidget {
                 Expanded(
                   child: _NavButton(
                     key: const Key('bottom-tab-profile'),
-                    icon: Icons.person_outline,
-                    activeIcon: Icons.person,
+                    icon: AppIcons.person_outline,
+                    activeIcon: AppIcons.person,
                     label: '我的',
                     isActive: currentIndex == 3,
                     onTap: () => onTap(3),
@@ -131,3 +132,4 @@ class _NavButton extends StatelessWidget {
     );
   }
 }
+
