@@ -15,7 +15,6 @@ class TodayTasksSection extends StatefulWidget {
     required this.completed,
     required this.onTaskOpen,
     required this.onTaskComplete,
-    required this.isTaskTransitioningOut,
   });
 
   final List<Task> overdue;
@@ -23,7 +22,6 @@ class TodayTasksSection extends StatefulWidget {
   final List<Task> completed;
   final void Function(Task task) onTaskOpen;
   final void Function(Task task) onTaskComplete;
-  final bool Function(Task task) isTaskTransitioningOut;
 
   @override
   State<TodayTasksSection> createState() => _TodayTasksSectionState();
@@ -37,7 +35,8 @@ class _TodayTasksSectionState extends State<TodayTasksSection> {
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
-          child: TodaySectionHead(title: '已逾期', trailing: '${widget.overdue.length}'),
+          child: TodaySectionHead(
+              title: '已逾期', trailing: '${widget.overdue.length}'),
         ),
         const SliverToBoxAdapter(
             child: SizedBox(height: AppSpacing.sm + AppSpacing.xs)),
@@ -52,7 +51,6 @@ class _TodayTasksSectionState extends State<TodayTasksSection> {
                 isOverdue: true,
                 onTap: () => widget.onTaskOpen(task),
                 onCompleteTap: () => widget.onTaskComplete(task),
-                isTransitioningOut: widget.isTaskTransitioningOut(task),
               );
             },
           )
@@ -65,7 +63,8 @@ class _TodayTasksSectionState extends State<TodayTasksSection> {
           ),
         const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
         SliverToBoxAdapter(
-          child: TodaySectionHead(title: '即将到来', trailing: '${widget.upcoming.length}'),
+          child: TodaySectionHead(
+              title: '即将到来', trailing: '${widget.upcoming.length}'),
         ),
         const SliverToBoxAdapter(
             child: SizedBox(height: AppSpacing.sm + AppSpacing.xs)),
@@ -80,7 +79,6 @@ class _TodayTasksSectionState extends State<TodayTasksSection> {
                 isOverdue: false,
                 onTap: () => widget.onTaskOpen(task),
                 onCompleteTap: () => widget.onTaskComplete(task),
-                isTransitioningOut: widget.isTaskTransitioningOut(task),
               );
             },
           )
@@ -111,7 +109,6 @@ class _TodayTasksSectionState extends State<TodayTasksSection> {
               tasks: widget.completed,
               onTap: widget.onTaskOpen,
               onCompleteTap: widget.onTaskComplete,
-              isTaskTransitioningOut: widget.isTaskTransitioningOut,
             ),
           ),
       ],

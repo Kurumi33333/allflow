@@ -29,8 +29,6 @@ class TodayPage extends ConsumerStatefulWidget {
 
 class _TodayPageState extends ConsumerState<TodayPage> {
   int _segment = 0;
-  final Map<String, bool> _pendingCompletionTargets = <String, bool>{};
-  final Map<String, bool> _optimisticCompletionTargets = <String, bool>{};
 
   List<Task> get _tasks => ref.watch(todayTasksProvider).value ?? const [];
 
@@ -46,7 +44,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   }
 
   void _handleCompleteTap(Task task) {
-    unawaited(_runTaskCategoryTransition(task));
+    unawaited(_setComplete(task, !task.isCompleted));
   }
 
   void _ignoreSharedTask(SharedTask task) {
@@ -57,72 +55,6 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     unawaited(ref.read(sharedTasksProvider.notifier).pullTask(task));
   }
 
-  Future<void> _runTaskCategoryTransition(Task task) async {
-    final taskId = task.id;
-    final targetCompleted = !task.isCompleted;
-    if (_pendingCompletionTargets.containsKey(taskId)) return;
-
-    setState(() {
-      _pendingCompletionTargets[taskId] = targetCompleted;
-    });
-
-    final transitionDelay = AppMotion.duration(
-      context,
-      const Duration(milliseconds: 220),
-      reducedValue: Duration.zero,
-    );
-
-    try {
-      if (transitionDelay > Duration.zero) {
-        await Future<void>.delayed(transitionDelay);
-      }
-      if (!mounted) return;
-      setState(() {
-        _optimisticCompletionTargets[taskId] = targetCompleted;
-      });
-      await _setComplete(task, targetCompleted);
-    } finally {
-      if (transitionDelay > Duration.zero) {
-        await Future<void>.delayed(transitionDelay);
-      }
-      if (mounted) {
-        setState(() {
-          _pendingCompletionTargets.remove(taskId);
-          _optimisticCompletionTargets.remove(taskId);
-        });
-      }
-    }
-  }
-
-  bool _isTaskTransitioningOut(Task task) {
-    final targetCompleted = _pendingCompletionTargets[task.id];
-    if (targetCompleted == null) return false;
-    return task.isCompleted != targetCompleted;
-  }
-
-  Task _taskWithCompleted(Task task, bool isCompleted) {
-    return Task(
-      id: task.id,
-      userId: task.userId,
-      title: task.title,
-      dueAt: task.dueAt,
-      courseId: task.courseId,
-      courseName: task.courseName,
-      isImportant: task.isImportant,
-      isCompleted: isCompleted,
-      status: isCompleted ? TaskStatus.completed : TaskStatus.pending,
-      completedAt: isCompleted ? DateTime.now() : null,
-      note: task.note,
-      sourceId: task.sourceId,
-      sourceText: task.sourceText,
-      sharedTaskId: task.sharedTaskId,
-      spaceId: task.spaceId,
-      deletedAt: task.deletedAt,
-      createdAt: task.createdAt,
-      updatedAt: task.updatedAt,
-    );
-  }
-
   void _openTask(Task task) {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
@@ -131,17 +63,8 @@ class _TodayPageState extends ConsumerState<TodayPage> {
 
   @override
   Widget build(BuildContext context) {
-    final displayedTasks = _tasks.map((task) {
-      final optimisticCompleted = _optimisticCompletionTargets[task.id];
-      if (optimisticCompleted == null ||
-          optimisticCompleted == task.isCompleted) {
-        return task;
-      }
-      return _taskWithCompleted(task, optimisticCompleted);
-    }).toList(growable: false);
-
     final now = DateTime.now();
-    final buckets = partitionTodayTasks(displayedTasks, now);
+    final buckets = partitionTodayTasks(_tasks, now);
     final overdue = buckets.overdue;
     final upcoming = buckets.upcoming;
     final completed = [...buckets.completed];
@@ -227,7 +150,6 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                           completed: completed,
                           onTaskOpen: _openTask,
                           onTaskComplete: _handleCompleteTap,
-                          isTaskTransitioningOut: _isTaskTransitioningOut,
                         )
                       else
                         TodaySharedSection(
