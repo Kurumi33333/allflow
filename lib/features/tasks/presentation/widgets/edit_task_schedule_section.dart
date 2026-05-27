@@ -23,6 +23,7 @@ class EditTaskScheduleSection extends StatelessWidget {
     final l10n = context.l10n;
     return EditTaskSectionCard(
       isDark: isDark,
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           EditTaskRow(
@@ -45,4 +46,3 @@ class EditTaskScheduleSection extends StatelessWidget {
     );
   }
 }
-

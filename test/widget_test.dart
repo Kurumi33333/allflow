@@ -5,6 +5,8 @@ import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart'
 import 'package:allflow/features/calendar/presentation/widgets/calendar_heat_day_cell.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
+import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
+import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
@@ -186,13 +188,122 @@ void main() {
   });
 
   testWidgets('Edit task page renders Chinese field labels', (tester) async {
-    await tester.pumpWidget(_buildTestApp(const EditTaskPage()));
+    final task = Task(
+      id: 'task_1',
+      userId: 'user_1',
+      title: '测试任务',
+      dueAt: DateTime(2026, 5, 27, 17),
+      note: '这是一条备注',
+      sourceText: '原文内容',
+    );
+    await tester.pumpWidget(
+      _buildTestApp(
+        EditTaskPage(
+          key: const ValueKey('edit_task_field_labels'),
+          task: task,
+          aiRawResponse: '{"title":"测试任务"}',
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('编辑任务'), findsOneWidget);
     expect(find.text('截止时间'), findsOneWidget);
     expect(find.text('提醒'), findsOneWidget);
     expect(find.text('输入任务标题'), findsOneWidget);
+    expect(find.text('保存'), findsOneWidget);
+    expect(find.byType(ElevatedButton), findsNothing);
+    expect(find.text('查看返回值'), findsNothing);
+    expect(find.text('查看识别结果'), findsOneWidget);
+  });
+
+  testWidgets('Edit task page source actions follow visibility rules', (
+    tester,
+  ) async {
+    final sourceOnlyTask = Task(
+      id: 'task_source',
+      userId: 'user_1',
+      title: '有原文',
+      dueAt: DateTime(2026, 5, 27, 17),
+      sourceText: '原文内容',
+    );
+    await tester.pumpWidget(
+      _buildTestApp(
+        EditTaskPage(
+          key: const ValueKey('source_only_edit_page'),
+          task: sourceOnlyTask,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('查看原文'), findsOneWidget);
+    expect(find.text('查看识别结果'), findsNothing);
+
+    final aiOnlyTask = Task(
+      id: 'task_ai',
+      userId: 'user_1',
+      title: '有识别结果',
+      dueAt: DateTime(2026, 5, 27, 17),
+    );
+    await tester.pumpWidget(
+      _buildTestApp(
+        EditTaskPage(
+          key: const ValueKey('ai_only_edit_page'),
+          task: aiOnlyTask,
+          aiRawResponse: '{"ok":true}',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('查看原文'), findsNothing);
+    expect(find.text('查看识别结果'), findsOneWidget);
+
+    final emptyTask = Task(
+      id: 'task_empty',
+      userId: 'user_1',
+      title: '无来源信息',
+      dueAt: DateTime(2026, 5, 27, 17),
+    );
+    await tester.pumpWidget(
+      _buildTestApp(
+        EditTaskPage(
+          key: const ValueKey('empty_edit_page'),
+          task: emptyTask,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('查看原文'), findsNothing);
+    expect(find.text('查看识别结果'), findsNothing);
+  });
+
+  testWidgets('EditTaskRow taps work across left center and right',
+      (tester) async {
+    var tapCount = 0;
+    await tester.pumpWidget(
+      _buildTestApp(
+        Material(
+          child: EditTaskRow(
+            isDark: false,
+            icon: Icons.calendar_today_outlined,
+            label: '截止时间',
+            value: '今天 17:00',
+            onTap: () => tapCount++,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final rect = tester.getRect(find.byType(EditTaskRow));
+    await tester.tapAt(Offset(rect.left + 12, rect.center.dy));
+    await tester.pump();
+    await tester.tapAt(Offset(rect.center.dx, rect.center.dy));
+    await tester.pump();
+    await tester.tapAt(Offset(rect.right - 12, rect.center.dy));
+    await tester.pump();
+
+    expect(tapCount, 3);
   });
 
   testWidgets('Review drafts page renders Chinese actions', (tester) async {
