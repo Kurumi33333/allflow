@@ -21,7 +21,7 @@ class EditTaskContent extends StatelessWidget {
     required this.onToggleCompleted,
     required this.onPickDeadline,
     required this.onShowInfo,
-    required this.aiRawResponse,
+    required this.onShowSourceText,
     required this.onShowAiRawResponse,
   });
 
@@ -34,7 +34,7 @@ class EditTaskContent extends StatelessWidget {
   final VoidCallback onToggleCompleted;
   final VoidCallback onPickDeadline;
   final void Function(String message) onShowInfo;
-  final String? aiRawResponse;
+  final VoidCallback onShowSourceText;
   final VoidCallback onShowAiRawResponse;
 
   @override
@@ -49,7 +49,8 @@ class EditTaskContent extends StatelessWidget {
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal),
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pageHorizontal),
             children: [
               EditTaskTitleSection(
                 isDark: isDark,
@@ -74,13 +75,12 @@ class EditTaskContent extends StatelessWidget {
               const SizedBox(height: AppSpacing.sectionGap),
               EditTaskSourceSection(
                 isDark: isDark,
-                sourceText: task.sourceText,
-                noSourceText: l10n.editTaskNoSourceText,
-                aiRawResponse: aiRawResponse,
+                onShowSourceText: onShowSourceText,
                 onShowAiRawResponse: onShowAiRawResponse,
               ),
               const SizedBox(height: AppSpacing.xl),
-              EditTaskActions(isDark: isDark, label: l10n.commonSave, onPressed: onSave),
+              EditTaskActions(
+                  isDark: isDark, label: l10n.commonSave, onPressed: onSave),
               const SizedBox(height: 40),
             ],
           ),
