@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import 'package:motor/motor.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_task_card_motion.dart';
@@ -6,10 +7,8 @@ import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/task.dart';
-import 'package:allflow/shared/widgets/app_task_card.dart';
 
 class TodayTaskCard extends StatefulWidget {
   const TodayTaskCard({
@@ -38,8 +37,6 @@ class TodayTaskCard extends StatefulWidget {
 }
 
 class _TodayTaskCardState extends State<TodayTaskCard> {
-  final double _doneScale = 1;
-
   bool get _reduceMotion => AppMotion.reduced(context);
 
   @override
@@ -49,71 +46,118 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
         : formatTaskSubtitle(widget.task.dueAt);
     final courseLabel =
         widget.task.courseName.isEmpty ? '学习任务' : widget.task.courseName;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isCompletedCompact = widget.compact && widget.task.isCompleted;
-    final completedBackgroundColor =
-        isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary;
-    final completedCompactBackgroundColor = isDark
-        ? AppColors.darkSurfaceSecondary.withValues(alpha: 0.54)
-        : AppColors.surfaceOverlay.withValues(alpha: 0.52);
-    final completedBorderColor =
-        isDark ? AppColors.darkBorder : AppColors.borderSubtle;
-    final completedCompactBorderColor = isDark
-        ? AppColors.darkBorder.withValues(alpha: 0.46)
-        : AppColors.borderSubtle.withValues(alpha: 0.72);
-
-    final backgroundColor = widget.isOverdue
-        ? (isDark ? AppColors.darkErrorSoft : AppColors.errorSoft)
-        : (isCompletedCompact
-            ? completedCompactBackgroundColor
-            : widget.task.isCompleted
-                ? completedBackgroundColor
-                : null);
-    final borderColor = widget.isOverdue
-        ? (isDark
-            ? AppColors.darkError.withValues(alpha: 0.32)
-            : AppColors.error.withValues(alpha: 0.12))
-        : (isCompletedCompact
-            ? completedCompactBorderColor
-            : widget.task.isCompleted
-                ? completedBorderColor
-                : (isDark ? AppColors.darkBorder : AppColors.borderSubtle));
-    final shadow = widget.isOverdue
-        ? AppShadows.tinted(
-            AppColors.error,
-            blur: 20,
-            y: 10,
-            alpha: isDark ? 0.08 : 0.05,
-          )
-        : null;
-    final child = AppTaskCard(
+    final textTheme = Theme.of(context).textTheme;
+    final done = widget.task.isCompleted;
+    final child = Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      padding: EdgeInsets.symmetric(
-        horizontal: widget.compact ? AppSpacing.md : AppSpacing.cardPadding,
-        vertical: widget.compact ? AppSpacing.md3 : AppSpacing.md,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceRaised,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border:
+            Border.all(color: AppColors.borderSubtle.withValues(alpha: 0.7)),
       ),
-      borderRadius: AppRadius.md,
-      backgroundColor: backgroundColor,
-      borderColor: borderColor,
-      shadow: shadow,
-      showShadow: shadow != null && !isCompletedCompact,
-      title: widget.task.title,
-      timeLabel: timeLabel,
-      isDone: widget.task.isCompleted,
-      isImportant: widget.task.isImportant,
-      leading: Text(
-        courseLabel,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppTypography.caption.copyWith(
-          color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-          fontWeight: FontWeight.w500,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.md3,
+        ),
+        child: Row(
+          children: [
+            Semantics(
+              button: true,
+              label: done ? '标记为未完成' : '标记为已完成',
+              child: SizedBox(
+                width: AppSpacing.xl + AppSpacing.md,
+                height: AppSpacing.xl + AppSpacing.md,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onCompleteTap,
+                  child: Center(
+                    child: Container(
+                      width: AppSpacing.xl,
+                      height: AppSpacing.xl,
+                      decoration: BoxDecoration(
+                        color:
+                            done ? AppColors.successSoft : Colors.transparent,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: done ? AppColors.success : AppColors.border,
+                          width: 1.8,
+                        ),
+                      ),
+                      child: done
+                          ? const Icon(
+                              Icons.check_rounded,
+                              color: AppColors.success,
+                              size: AppSpacing.md3 + AppSpacing.xs,
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const Gap(AppSpacing.sm),
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onTap,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.task.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: (textTheme.bodyMedium ?? AppTypography.bodyMedium)
+                          .copyWith(
+                        color: AppColors.textPrimary,
+                        decoration: done ? TextDecoration.lineThrough : null,
+                        decorationColor:
+                            AppColors.textSecondary.withValues(alpha: 0.7),
+                      ),
+                    ),
+                    Text(
+                      courseLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          (textTheme.bodySmall ?? AppTypography.meta).copyWith(
+                        color: AppColors.textTertiary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const Gap(AppSpacing.sm),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onTap,
+              child: Row(
+                children: [
+                  Text(
+                    timeLabel,
+                    style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
+                      color: widget.isOverdue
+                          ? AppColors.error
+                          : AppColors.textTertiary,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                  const Gap(AppSpacing.xs),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: AppSpacing.md + AppSpacing.xs,
+                    color: AppColors.textTertiary,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
-      compact: widget.compact,
-      onTap: widget.onTap,
-      onToggleDone: widget.onCompleteTap,
-      doneButtonScale: _doneScale,
     );
 
     final movingDownToCompleted = !widget.task.isCompleted;
