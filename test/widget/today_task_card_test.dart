@@ -24,7 +24,6 @@ void main() {
             isOverdue: false,
             onTap: () {},
             onCompleteTap: () {},
-            animateEntrance: false,
           ),
         ),
       ),
@@ -34,7 +33,8 @@ void main() {
     expect(find.text('高等数学'), findsOneWidget);
   });
 
-  testWidgets('tapping done button triggers complete callback only', (tester) async {
+  testWidgets('tapping done button triggers complete callback only',
+      (tester) async {
     var openCount = 0;
     var completeCount = 0;
 
@@ -52,7 +52,6 @@ void main() {
             isOverdue: false,
             onTap: () => openCount += 1,
             onCompleteTap: () => completeCount += 1,
-            animateEntrance: false,
           ),
         ),
       ),

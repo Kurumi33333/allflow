@@ -28,7 +28,6 @@ void main() {
             tasks: [task],
             onTap: (_) => openCount += 1,
             onCompleteTap: (_) => toggleCount += 1,
-            isTaskTransitioningOut: (_) => false,
           ),
         ),
       ),
@@ -41,4 +40,3 @@ void main() {
     expect(openCount, 0);
   });
 }
-
