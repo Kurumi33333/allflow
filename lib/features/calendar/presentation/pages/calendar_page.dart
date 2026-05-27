@@ -12,6 +12,7 @@ import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -152,7 +153,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                 ),
                 IconButton(
                   icon: Icon(
-                    Icons.search_outlined,
+                    AppIcons.search_outlined,
                     color: isDark
                         ? AppColors.darkTextPrimary
                         : AppColors.textPrimary,
@@ -195,7 +196,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                   const SizedBox(height: AppSpacing.blockGap),
                   if (filteredTasks.isEmpty)
                     AppEmptyState(
-                      icon: Icons.event_busy_outlined,
+                      icon: AppIcons.event_busy_outlined,
                       message: l10n.calendarNoTasks,
                     )
                   else
@@ -213,7 +214,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               ],
               error: (_, __) => [
                 AppEmptyState(
-                  icon: Icons.error_outline,
+                  icon: AppIcons.error_outline,
                   message: l10n.authUnknownError,
                 ),
               ],
@@ -233,3 +234,4 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     );
   }
 }
+

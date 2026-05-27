@@ -2,6 +2,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class SettingsPageHeader extends StatelessWidget {
   const SettingsPageHeader({
@@ -23,7 +24,7 @@ class SettingsPageHeader extends StatelessWidget {
       children: [
         IconButton(
           icon: Icon(
-            Icons.arrow_back_ios_new,
+            AppIcons.arrow_back_ios_new,
             size: 20,
             color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
           ),
@@ -40,7 +41,7 @@ class SettingsPageHeader extends StatelessWidget {
         ),
         IconButton(
           icon: Icon(
-            Icons.close,
+            AppIcons.close,
             color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
           ),
           onPressed: onClose,
@@ -49,3 +50,4 @@ class SettingsPageHeader extends StatelessWidget {
     );
   }
 }
+

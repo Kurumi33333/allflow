@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 enum ProfileMenuAction { help, about }
 
@@ -139,7 +140,7 @@ class _ProfileMenuItem extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Icon(
-                Icons.chevron_right,
+                AppIcons.chevron_right,
                 size: 20,
                 color:
                     isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
@@ -151,3 +152,4 @@ class _ProfileMenuItem extends StatelessWidget {
     );
   }
 }
+

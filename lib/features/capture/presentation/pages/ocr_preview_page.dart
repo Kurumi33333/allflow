@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/capture/presentation/widgets/ocr_preview_header.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class OcrPreviewPage extends StatefulWidget {
   const OcrPreviewPage({super.key, required this.imagePath, required this.ocrText});
@@ -67,7 +68,7 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
                         BorderRadius.circular(AppRadius.card),
                   ),
                   child: Center(
-                    child: Icon(Icons.image_not_supported_outlined,
+                    child: Icon(AppIcons.image_not_supported_outlined,
                         size: 48,
                         color: isDark
                             ? AppColors.darkTextTertiary
@@ -145,7 +146,7 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
                 onPressed: () {
                   Navigator.of(context).maybePop(_textController.text);
                 },
-                icon: const Icon(Icons.auto_awesome, size: 20),
+                icon: Icon(AppIcons.auto_awesome, size: 20),
                 label: Text('发送给 AI 解析',
                     style: AppTypography.button
                         .copyWith(color: Colors.white)),
@@ -167,3 +168,9 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
     );
   }
 }
+
+
+
+
+
+

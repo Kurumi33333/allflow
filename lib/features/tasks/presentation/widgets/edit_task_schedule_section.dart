@@ -2,6 +2,7 @@ import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class EditTaskScheduleSection extends StatelessWidget {
   const EditTaskScheduleSection({
@@ -26,7 +27,7 @@ class EditTaskScheduleSection extends StatelessWidget {
         children: [
           EditTaskRow(
             isDark: isDark,
-            icon: Icons.calendar_today_outlined,
+            icon: AppIcons.calendar_today_outlined,
             label: l10n.editTaskDeadline,
             value: formatTaskSubtitle(dueAt),
             onTap: onPickDeadline,
@@ -34,7 +35,7 @@ class EditTaskScheduleSection extends StatelessWidget {
           EditTaskDivider(isDark: isDark),
           EditTaskRow(
             isDark: isDark,
-            icon: Icons.notifications_outlined,
+            icon: AppIcons.notifications_outlined,
             label: l10n.editTaskReminders,
             value: l10n.editTaskReminderValue,
             onTap: () => onShowInfo(l10n.editTaskReminders),
@@ -44,3 +45,4 @@ class EditTaskScheduleSection extends StatelessWidget {
     );
   }
 }
+

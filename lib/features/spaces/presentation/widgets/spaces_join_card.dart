@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class SpacesJoinCard extends StatelessWidget {
   const SpacesJoinCard({
@@ -39,7 +40,7 @@ class SpacesJoinCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Icon(
-              Icons.vpn_key_outlined,
+              AppIcons.vpn_key_outlined,
               color: isDark ? AppColors.darkPrimary : AppColors.primary,
               size: 20,
             ),
@@ -65,7 +66,7 @@ class SpacesJoinCard extends StatelessWidget {
             ),
           ),
           Icon(
-            Icons.chevron_right,
+            AppIcons.chevron_right,
             color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
           ),
         ],
@@ -73,3 +74,4 @@ class SpacesJoinCard extends StatelessWidget {
     );
   }
 }
+

@@ -12,6 +12,7 @@ import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:allflow/shared/widgets/app_secondary_button.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'spaces_page_actions.dart';
@@ -108,7 +109,7 @@ class SpacesPageSections extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             AppEmptyState(
-              icon: Icons.groups_outlined,
+              icon: AppIcons.groups_outlined,
               message: l10n.spacesEmpty,
               actionLabel: l10n.spacesJoinCode,
               onAction: onJoinSpaceByCode,
@@ -143,7 +144,7 @@ class SpacesPageSections extends StatelessWidget {
       ],
       error: (_, __) => [
         AppEmptyState(
-          icon: Icons.error_outline,
+          icon: AppIcons.error_outline,
           message: l10n.authUnknownError,
           actionLabel: l10n.commonSave,
           onAction: onJoinSpaceByCode,
@@ -159,7 +160,7 @@ class SpacesPageSections extends StatelessWidget {
         if (tasks.isEmpty) {
           return [
             AppEmptyState(
-              icon: Icons.inbox_outlined,
+              icon: AppIcons.inbox_outlined,
               message: l10n.spacesEmpty,
             ),
           ];
@@ -186,7 +187,7 @@ class SpacesPageSections extends StatelessWidget {
       ],
       error: (_, __) => [
         AppEmptyState(
-          icon: Icons.error_outline,
+          icon: AppIcons.error_outline,
           message: l10n.authUnknownError,
           actionLabel: l10n.commonSave,
           onAction: onViewAllSharedPool,
@@ -195,3 +196,4 @@ class SpacesPageSections extends StatelessWidget {
     );
   }
 }
+

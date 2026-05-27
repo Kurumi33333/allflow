@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class EditTaskSectionCard extends StatelessWidget {
   const EditTaskSectionCard({
@@ -181,7 +182,7 @@ class EditTaskRow extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.chevron_right,
+                AppIcons.chevron_right,
                 color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
                 size: 20,
               ),
@@ -207,3 +208,4 @@ class EditTaskDivider extends StatelessWidget {
     );
   }
 }
+

@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class CapturePrivacyBanner extends StatelessWidget {
   const CapturePrivacyBanner({
@@ -27,7 +28,7 @@ class CapturePrivacyBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            Icons.shield_outlined,
+            AppIcons.shield_outlined,
             size: 20,
             color: isDark ? AppColors.darkPrimary : AppColors.primary,
           ),
@@ -46,3 +47,4 @@ class CapturePrivacyBanner extends StatelessWidget {
     );
   }
 }
+

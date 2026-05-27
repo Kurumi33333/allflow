@@ -19,6 +19,7 @@ import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -62,7 +63,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                   ),
                   TextButton.icon(
                     onPressed: () => _showAiRawResponseDialog(draftsState.aiRawResponse),
-                    icon: const Icon(Icons.bug_report_outlined, size: 16),
+                    icon: Icon(AppIcons.bug_report_outlined, size: 16),
                     label: const Text('查看AI返回'),
                   ),
                 ],
@@ -169,7 +170,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
           const Spacer(),
           IconButton(
             icon: Icon(
-              Icons.close,
+              AppIcons.close,
               color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
             ),
             onPressed: _closeAndReturn,
@@ -307,3 +308,9 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     }
   }
 }
+
+
+
+
+
+

@@ -7,6 +7,7 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:gap/gap.dart';
 
 class TodayProgressPanel extends StatelessWidget {
@@ -83,7 +84,7 @@ class TodayProgressPanel extends StatelessWidget {
                         Expanded(
                           child: _CountBlock(
                             compact: compact,
-                            icon: Icons.fact_check_rounded,
+                            icon: AppIcons.fact_check_rounded,
                             iconTint: colorScheme.primary,
                             iconBg: colorScheme.primaryContainer,
                             count: todayPending,
@@ -99,7 +100,7 @@ class TodayProgressPanel extends StatelessWidget {
                         Expanded(
                           child: _CountBlock(
                             compact: compact,
-                            icon: Icons.groups_rounded,
+                            icon: AppIcons.groups_rounded,
                             iconTint: colorScheme.tertiary,
                             iconBg: colorScheme.tertiaryContainer,
                             count: sharedPending,
@@ -287,3 +288,4 @@ class _CountBlock extends StatelessWidget {
     );
   }
 }
+

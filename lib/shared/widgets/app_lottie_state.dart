@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class AppLottieState extends StatelessWidget {
   const AppLottieState({
@@ -26,7 +27,7 @@ class AppLottieState extends StatelessWidget {
             Text('Lottie: $asset'),
             const SizedBox(height: 12),
           ] else
-            Icon(icon ?? Icons.auto_awesome_outlined, size: 48),
+            Icon(icon ?? AppIcons.auto_awesome_outlined, size: 48),
           Text(title),
           if (message != null) ...[
             const SizedBox(height: 8),
@@ -41,3 +42,4 @@ class AppLottieState extends StatelessWidget {
     );
   }
 }
+

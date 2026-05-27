@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:gap/gap.dart';
 
 class TodayCompletedGroup extends StatelessWidget {
@@ -87,8 +88,8 @@ class _TodayCompletedItem extends StatelessWidget {
                     color: AppColors.successSoft,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.check_rounded,
+                  child: Icon(
+                    AppIcons.check_rounded,
                     color: AppColors.success,
                     size: AppSpacing.md3 + AppSpacing.xs,
                   ),
@@ -143,8 +144,8 @@ class _TodayCompletedItem extends StatelessWidget {
                   ),
                 ),
                 const Gap(AppSpacing.xs),
-                const Icon(
-                  Icons.chevron_right_rounded,
+                Icon(
+                  AppIcons.chevron_right_rounded,
                   size: AppSpacing.md + AppSpacing.xs,
                   color: AppColors.textTertiary,
                 ),
@@ -156,3 +157,4 @@ class _TodayCompletedItem extends StatelessWidget {
     );
   }
 }
+

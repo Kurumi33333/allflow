@@ -8,6 +8,7 @@ import 'package:allflow/features/profile/presentation/widgets/profile_user_card.
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -40,7 +41,7 @@ class ProfilePage extends StatelessWidget {
           alignment: Alignment.centerRight,
           child: IconButton(
             icon: Icon(
-              Icons.settings_outlined,
+              AppIcons.settings_outlined,
               color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
             ),
             onPressed: () => Navigator.of(context).push(
@@ -61,13 +62,13 @@ class ProfilePage extends StatelessWidget {
           title: l10n.profileSectionOther,
           items: [
             ProfileMenuItemData(
-              Icons.help_outline,
+              AppIcons.help_outline,
               l10n.profileMenuHelp,
               l10n.profileMenuHelpSubtitle,
               ProfileMenuAction.help,
             ),
             ProfileMenuItemData(
-              Icons.info_outline,
+              AppIcons.info_outline,
               l10n.profileMenuAbout,
               l10n.profileMenuAboutSubtitle,
               ProfileMenuAction.about,
@@ -146,3 +147,4 @@ class ProfilePage extends StatelessWidget {
     }
   }
 }
+

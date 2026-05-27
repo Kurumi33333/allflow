@@ -6,6 +6,7 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 Future<void> showCalendarSearchDialog({
   required BuildContext context,
@@ -41,7 +42,7 @@ Future<void> showCalendarSearchDialog({
                     autofocus: true,
                     decoration: InputDecoration(
                       hintText: l10n.calendarNoTasks,
-                      prefixIcon: const Icon(Icons.search_outlined, size: 20),
+                      prefixIcon: Icon(AppIcons.search_outlined, size: 20),
                     ),
                     onChanged: (value) => setDialogState(() => query = value),
                   ),
@@ -124,3 +125,9 @@ Future<void> showCalendarSearchDialog({
     },
   );
 }
+
+
+
+
+
+

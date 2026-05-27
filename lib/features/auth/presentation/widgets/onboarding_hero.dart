@@ -2,6 +2,7 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:go_router/go_router.dart';
 
 class OnboardingFeatureData {
@@ -68,8 +69,8 @@ class OnboardingHero extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                 ),
-                const Icon(
-                  Icons.check_rounded,
+                Icon(
+                  AppIcons.check_rounded,
                   color: Colors.black87,
                   size: 34,
                 ),
@@ -225,3 +226,4 @@ class _FeatureItem extends StatelessWidget {
     );
   }
 }
+

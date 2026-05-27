@@ -6,6 +6,7 @@ import 'package:allflow/features/settings/presentation/widgets/settings_reminder
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class SettingsPreferencesSection extends StatelessWidget {
   const SettingsPreferencesSection({
@@ -68,7 +69,7 @@ class SettingsPreferencesSection extends StatelessWidget {
         children: [
           SettingsExpandableTile(
             isDark: isDark,
-            icon: Icons.palette_outlined,
+            icon: AppIcons.palette_outlined,
             title: l10n.settingsAppTheme,
             subtitle: state.themeLabel,
             expanded: themeExpanded,
@@ -83,7 +84,7 @@ class SettingsPreferencesSection extends StatelessWidget {
           Divider(height: 1, indent: 56, color: dividerColor),
           SettingsExpandableTile(
             isDark: isDark,
-            icon: Icons.notifications_outlined,
+            icon: AppIcons.notifications_outlined,
             title: l10n.settingsDefaultReminders,
             subtitle: state.reminderSummary,
             expanded: remindersExpanded,
@@ -107,7 +108,7 @@ class SettingsPreferencesSection extends StatelessWidget {
           Divider(height: 1, indent: 56, color: dividerColor),
           SettingsSwitchRow(
             isDark: isDark,
-            icon: Icons.motion_photos_off_outlined,
+            icon: AppIcons.motion_photos_off_outlined,
             title: '减少动态效果',
             subtitle: '低端机、列表过长或用户偏好时降低动画',
             value: state.reduceMotion,
@@ -116,7 +117,7 @@ class SettingsPreferencesSection extends StatelessWidget {
           Divider(height: 1, indent: 56, color: dividerColor),
           SettingsSwitchRow(
             isDark: isDark,
-            icon: Icons.summarize_outlined,
+            icon: AppIcons.summarize_outlined,
             title: l10n.settingsDailySummary,
             subtitle: state.dailySummaryTimeLabel,
             value: state.dailySummaryEnabled,
@@ -127,3 +128,4 @@ class SettingsPreferencesSection extends StatelessWidget {
     );
   }
 }
+

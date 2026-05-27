@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class SettingsRemindersPanel extends StatelessWidget {
   const SettingsRemindersPanel({
@@ -64,7 +65,7 @@ class SettingsRemindersPanel extends StatelessWidget {
               tooltip: remindersDescending ? '升序' : '降序',
               onPressed: onToggleRemindersDescending,
               icon: Icon(
-                remindersDescending ? Icons.south : Icons.north,
+                remindersDescending ? AppIcons.south : AppIcons.north,
                 size: 18,
               ),
               visualDensity: VisualDensity.compact,
@@ -78,9 +79,9 @@ class SettingsRemindersPanel extends StatelessWidget {
               child: TextField(
                 controller: reminderFilterController,
                 onChanged: onReminderFilterChanged,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: '筛选提醒',
-                  prefixIcon: Icon(Icons.search_outlined, size: 18),
+                  prefixIcon: Icon(AppIcons.search_outlined, size: 18),
                   isDense: true,
                   contentPadding:
                       EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -163,7 +164,7 @@ class SettingsRemindersPanel extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: isSaving ? null : () => onPickSummaryTime(),
-                icon: const Icon(Icons.schedule_outlined, size: 18),
+                icon: Icon(AppIcons.schedule_outlined, size: 18),
                 label: Text('摘要时间 $dailySummaryTimeLabel'),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 40),
@@ -175,7 +176,7 @@ class SettingsRemindersPanel extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: isSaving ? null : () => onResetReminders(),
-                icon: const Icon(Icons.restart_alt_outlined, size: 18),
+                icon: Icon(AppIcons.restart_alt_outlined, size: 18),
                 label: const Text('重置提醒'),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 40),
@@ -189,3 +190,9 @@ class SettingsRemindersPanel extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+

@@ -1,6 +1,7 @@
 import 'package:allflow/features/home/presentation/widgets/today_completed_group.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -33,10 +34,12 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byIcon(Icons.check_rounded));
+    await tester.tap(find.byIcon(AppIcons.check_rounded));
     await tester.pumpAndSettle();
 
     expect(toggleCount, 1);
     expect(openCount, 0);
   });
 }
+
+

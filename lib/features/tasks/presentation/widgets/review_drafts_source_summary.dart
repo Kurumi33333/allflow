@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class ReviewDraftsSourceSummary extends StatelessWidget {
   const ReviewDraftsSourceSummary({
@@ -28,7 +29,7 @@ class ReviewDraftsSourceSummary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            Icons.description_outlined,
+            AppIcons.description_outlined,
             color: Colors.white.withValues(alpha: 0.8),
             size: 20,
           ),
@@ -56,3 +57,4 @@ class ReviewDraftsSourceSummary extends StatelessWidget {
     );
   }
 }
+

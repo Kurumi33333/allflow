@@ -3,6 +3,7 @@ import 'package:allflow/features/auth/presentation/widgets/auth_text_field.dart'
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class RegisterForm extends StatelessWidget {
   const RegisterForm({
@@ -62,7 +63,7 @@ class RegisterForm extends StatelessWidget {
             controller: nameController,
             label: l10n.registerNameLabel,
             hint: l10n.registerNameHint,
-            icon: Icons.person_outline,
+            icon: AppIcons.person_outline,
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
                 return l10n.registerNameRequired;
@@ -75,7 +76,7 @@ class RegisterForm extends StatelessWidget {
             controller: emailController,
             label: l10n.registerEmailLabel,
             hint: l10n.registerEmailHint,
-            icon: Icons.email_outlined,
+            icon: AppIcons.email_outlined,
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
                 return l10n.registerEmailRequired;
@@ -91,7 +92,7 @@ class RegisterForm extends StatelessWidget {
             controller: passwordController,
             label: l10n.registerPasswordLabel,
             hint: l10n.registerPasswordHint,
-            icon: Icons.lock_outline,
+            icon: AppIcons.lock_outline,
             isPassword: true,
             validator: (value) {
               if (value == null || value.isEmpty) {
@@ -161,3 +162,4 @@ class RegisterForm extends StatelessWidget {
     );
   }
 }
+

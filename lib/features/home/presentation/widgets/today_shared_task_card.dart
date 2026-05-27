@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:gap/gap.dart';
 
 class TodaySharedTaskCard extends StatelessWidget {
@@ -45,7 +46,7 @@ class TodaySharedTaskCard extends StatelessWidget {
           Row(
             children: [
               Icon(
-                Icons.groups_rounded,
+                AppIcons.groups_rounded,
                 size: AppSpacing.md,
                 color: colorScheme.tertiary,
               ),
@@ -96,3 +97,4 @@ class TodaySharedTaskCard extends StatelessWidget {
     );
   }
 }
+

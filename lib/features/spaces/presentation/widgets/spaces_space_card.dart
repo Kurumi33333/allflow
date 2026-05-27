@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class SpacesSpaceCard extends StatelessWidget {
   const SpacesSpaceCard({
@@ -37,16 +38,17 @@ class SpacesSpaceCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Icon(
-          space.type == 'class' ? Icons.school_outlined : Icons.groups_outlined,
+          space.type == 'class' ? AppIcons.school_outlined : AppIcons.groups_outlined,
           color: Colors.white,
           size: 20,
         ),
       ),
       trailing: Icon(
-        Icons.chevron_right,
+        AppIcons.chevron_right,
         color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
         size: 20,
       ),
     );
   }
 }
+

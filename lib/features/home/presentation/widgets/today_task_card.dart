@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:gap/gap.dart';
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_colors.dart';
@@ -69,8 +70,8 @@ class TodayTaskCard extends StatelessWidget {
                         ),
                       ),
                       child: done
-                          ? const Icon(
-                              Icons.check_rounded,
+                          ? Icon(
+                              AppIcons.check_rounded,
                               color: AppColors.success,
                               size: AppSpacing.md3 + AppSpacing.xs,
                             )
@@ -129,8 +130,8 @@ class TodayTaskCard extends StatelessWidget {
                     ),
                   ),
                   const Gap(AppSpacing.xs),
-                  const Icon(
-                    Icons.chevron_right_rounded,
+                  Icon(
+                    AppIcons.chevron_right_rounded,
                     size: AppSpacing.md + AppSpacing.xs,
                     color: AppColors.textTertiary,
                   ),
@@ -143,3 +144,4 @@ class TodayTaskCard extends StatelessWidget {
     );
   }
 }
+

@@ -6,6 +6,7 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:intl/intl.dart';
 
 class ReviewDraftCard extends StatelessWidget {
@@ -67,7 +68,7 @@ class ReviewDraftCard extends StatelessWidget {
         children: [
             Row(
               children: [
-                Icon(Icons.auto_awesome, color: confidenceColor, size: 16),
+                Icon(AppIcons.auto_awesome, color: confidenceColor, size: 16),
                 const SizedBox(width: AppSpacing.sm),
                 Text(
                   confidence,
@@ -81,7 +82,7 @@ class ReviewDraftCard extends StatelessWidget {
                   child: GestureDetector(
                     onTap: onDelete,
                     child: Icon(
-                      Icons.delete_outline,
+                      AppIcons.delete_outline,
                       color: isDark
                           ? AppColors.darkTextTertiary
                           : AppColors.textTertiary,
@@ -99,7 +100,7 @@ class ReviewDraftCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            _InputBox(Icons.edit_outlined, task.title, isDark, onTap: onOpen),
+            _InputBox(AppIcons.edit_outlined, task.title, isDark, onTap: onOpen),
             const SizedBox(height: AppSpacing.md),
             Row(
               children: [
@@ -117,7 +118,7 @@ class ReviewDraftCard extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       _InputBox(
-                        Icons.calendar_today_outlined,
+                        AppIcons.calendar_today_outlined,
                         dueDate,
                         isDark,
                         onTap: onPickDate,
@@ -140,7 +141,7 @@ class ReviewDraftCard extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       _InputBox(
-                        Icons.access_time_outlined,
+                        AppIcons.access_time_outlined,
                         time,
                         isDark,
                         onTap: onPickTime,
@@ -154,7 +155,7 @@ class ReviewDraftCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  Icons.school_outlined,
+                  AppIcons.school_outlined,
                   size: 18,
                   color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
                 ),
@@ -236,3 +237,8 @@ class _InputBox extends StatelessWidget {
     );
   }
 }
+
+
+
+
+

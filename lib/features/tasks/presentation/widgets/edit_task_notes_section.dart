@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class EditTaskNotesSection extends StatelessWidget {
   const EditTaskNotesSection({
@@ -29,7 +30,7 @@ class EditTaskNotesSection extends StatelessWidget {
           Row(
             children: [
               Icon(
-                Icons.notes_outlined,
+                AppIcons.notes_outlined,
                 size: 20,
                 color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
               ),
@@ -54,3 +55,4 @@ class EditTaskNotesSection extends StatelessWidget {
     );
   }
 }
+

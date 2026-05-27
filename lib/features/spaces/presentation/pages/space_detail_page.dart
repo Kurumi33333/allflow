@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
@@ -59,7 +60,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
             Row(
               children: [
                 IconButton(
-                  icon: Icon(Icons.arrow_back_ios_new,
+                  icon: Icon(AppIcons.arrow_back_ios_new,
                       size: 20,
                       color: isDark
                           ? AppColors.darkTextPrimary
@@ -93,8 +94,8 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
                             BorderRadius.circular(AppRadius.sm)),
                     child: Icon(
                         widget.space.type == 'class'
-                            ? Icons.school_outlined
-                            : Icons.groups_outlined,
+                            ? AppIcons.school_outlined
+                            : AppIcons.groups_outlined,
                         color: Colors.white,
                         size: 22),
                   ),
@@ -133,7 +134,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
             const SizedBox(height: AppSpacing.blockGap),
             if (_tasks.isEmpty)
               AppEmptyState(
-                icon: Icons.inbox_outlined,
+                icon: AppIcons.inbox_outlined,
                 message: l10n.spacesEmpty,
               )
             else
@@ -152,4 +153,9 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     );
   }
 }
+
+
+
+
+
 
