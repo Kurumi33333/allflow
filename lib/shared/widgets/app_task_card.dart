@@ -158,6 +158,7 @@ class _DoneButton extends StatelessWidget {
         : (isDark ? AppColors.darkBorder : AppColors.border);
     final size = compact ? AppSpacing.lg : AppSpacing.lg + AppSpacing.xs;
     final iconSize = compact ? AppSpacing.md : AppSpacing.md3;
+    final tapTarget = compact ? 40.0 : 48.0;
     final doneBackground = compact
         ? color.withValues(alpha: isDark ? 0.18 : 0.12)
         : color;
@@ -165,27 +166,37 @@ class _DoneButton extends StatelessWidget {
         compact ? color.withValues(alpha: isDark ? 0.34 : 0.24) : color;
     final doneIconColor = compact ? color : Colors.white;
 
-    return AppPressMotion(
-      enabled: onTap != null,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Transform.scale(
-          scale: scale,
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              color: done ? doneBackground : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              border: Border.all(
-                color: done ? doneBorderColor : color,
-                width: done ? 1.5 : 1.8,
+    return Semantics(
+      button: true,
+      label: done ? '标记为未完成' : '标记为已完成',
+      child: SizedBox(
+        width: tapTarget,
+        height: tapTarget,
+        child: AppPressMotion(
+          enabled: onTap != null,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Center(
+              child: Transform.scale(
+                scale: scale,
+                child: Container(
+                  width: size,
+                  height: size,
+                  decoration: BoxDecoration(
+                    color: done ? doneBackground : Colors.transparent,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    border: Border.all(
+                      color: done ? doneBorderColor : color,
+                      width: done ? 1.5 : 1.8,
+                    ),
+                  ),
+                  child: done
+                      ? Icon(Icons.check, size: iconSize, color: doneIconColor)
+                      : null,
+                ),
               ),
             ),
-            child: done
-                ? Icon(Icons.check, size: iconSize, color: doneIconColor)
-                : null,
           ),
         ),
       ),

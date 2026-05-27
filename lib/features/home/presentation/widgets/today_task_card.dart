@@ -7,6 +7,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
 
@@ -46,6 +47,8 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
     final timeLabel = widget.isOverdue
         ? '逾期 · ${formatTaskSubtitle(widget.task.dueAt)}'
         : formatTaskSubtitle(widget.task.dueAt);
+    final courseLabel =
+        widget.task.courseName.isEmpty ? '学习任务' : widget.task.courseName;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isCompletedCompact = widget.compact && widget.task.isCompleted;
     final completedBackgroundColor =
@@ -98,6 +101,15 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
       timeLabel: timeLabel,
       isDone: widget.task.isCompleted,
       isImportant: widget.task.isImportant,
+      leading: Text(
+        courseLabel,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTypography.caption.copyWith(
+          color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
       compact: widget.compact,
       onTap: widget.onTap,
       onToggleDone: widget.onCompleteTap,
@@ -109,11 +121,10 @@ class _TodayTaskCardState extends State<TodayTaskCard> {
         !_reduceMotion && (widget.isTransitioningOut || widget.animateEntrance);
     return SingleMotionBuilder(
       value: widget.isTransitioningOut ? 0.0 : 1.0,
-      from: !_reduceMotion &&
-              widget.animateEntrance &&
-              !widget.isTransitioningOut
-          ? 0
-          : null,
+      from:
+          !_reduceMotion && widget.animateEntrance && !widget.isTransitioningOut
+              ? 0
+              : null,
       active: shouldAnimate,
       motion: widget.isTransitioningOut
           ? AppTaskCardMotion.transfer

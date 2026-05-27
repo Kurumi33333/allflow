@@ -25,7 +25,7 @@ void main() {
   });
 
   group('TodayPage', () {
-    testWidgets('renders dashboard card', (tester) async {
+    testWidgets('renders today header', (tester) async {
       await tester.pumpWidget(
         _buildTestApp(const TodayPage()),
       );
@@ -33,15 +33,15 @@ void main() {
       expect(find.textContaining('Hi,'), findsOneWidget);
       expect(find.text('今日任务'), findsWidgets);
       expect(find.text('共享任务'), findsWidgets);
-      expect(find.text('任务列表'), findsOneWidget);
     });
 
-    testWidgets('shows secondary ai capture entry', (tester) async {
+    testWidgets('does not show removed tasks header and ai capture entry', (tester) async {
       await tester.pumpWidget(
         _buildTestApp(const TodayPage()),
       );
       await tester.pump();
-      expect(find.text('AI 捕获'), findsOneWidget);
+      expect(find.text('任务列表'), findsNothing);
+      expect(find.text('AI 捕获'), findsNothing);
     });
 
     testWidgets('shows progress and sections', (tester) async {
@@ -51,7 +51,7 @@ void main() {
       await tester.pump();
       expect(find.text('今日进度'), findsOneWidget);
       expect(find.text('已完成'), findsOneWidget);
-      expect(find.text('暂无逾期和即将到来的任务'), findsOneWidget);
+      expect(find.text('暂无逾期和即将到来的任务'), findsNothing);
     });
 
     testWidgets('uses one controlled top inset below the glass app bar', (
@@ -69,7 +69,7 @@ void main() {
               widget.padding ==
                   const EdgeInsets.fromLTRB(
                     AppSpacing.pageHorizontal,
-                    kToolbarHeight - AppSpacing.md - 30,
+                    kToolbarHeight - AppSpacing.todayTopContentOverlap,
                     AppSpacing.pageHorizontal,
                     AppSpacing.todayCaptureScrollBottom,
                   ),
@@ -102,7 +102,7 @@ void main() {
               widget.padding ==
                   const EdgeInsets.fromLTRB(
                     AppSpacing.pageHorizontal,
-                    24 + kToolbarHeight - AppSpacing.md - 30,
+                    24 + kToolbarHeight - AppSpacing.todayTopContentOverlap,
                     AppSpacing.pageHorizontal,
                     AppSpacing.todayCaptureScrollBottom,
                   ),
