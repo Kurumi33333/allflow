@@ -64,8 +64,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final buckets = partitionTodayTasks(_tasks, now);
-    final overdue = buckets.overdue;
-    final upcoming = buckets.upcoming;
+    final pending = buckets.pending;
     final completed = [...buckets.completed];
     sortCompletedTasksByLatestAction(completed);
 
@@ -134,9 +133,9 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                           child: Gap(AppSpacing.sectionGap)),
                       if (showTodaySegment)
                         TodayTasksSection(
-                          overdue: overdue,
-                          upcoming: upcoming,
+                          pending: pending,
                           completed: completed,
+                          now: now,
                           onTaskOpen: _openTask,
                           onTaskComplete: _handleCompleteTap,
                         )

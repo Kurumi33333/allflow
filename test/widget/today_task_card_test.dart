@@ -1,4 +1,5 @@
 import 'package:allflow/features/home/presentation/widgets/today_task_card.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,5 +63,33 @@ void main() {
 
     expect(completeCount, 1);
     expect(openCount, 0);
+  });
+
+  testWidgets('overdue task card uses red tinted background', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TodayTaskCard(
+            task: Task(
+              id: 'task-3',
+              userId: 'user-1',
+              title: '补交报告',
+              courseName: '历史',
+              dueAt: DateTime(2026, 5, 24, 20),
+            ),
+            isOverdue: true,
+            onTap: () {},
+            onCompleteTap: () {},
+          ),
+        ),
+      ),
+    );
+
+    final container = tester.widget<Container>(find.byType(Container).first);
+    final decoration = container.decoration as BoxDecoration;
+    expect(
+      decoration.color,
+      AppColors.errorSoft.withValues(alpha: 0.6),
+    );
   });
 }

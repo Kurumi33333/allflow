@@ -62,6 +62,10 @@ void main() {
       ),
       findsNWidgets(2),
     );
+    expect(
+      tester.getSize(find.byKey(const Key('bottom-tab-capture-icon'))),
+      const Size(66, 66),
+    );
 
     final tabBar = find.byKey(const Key('bottom-tab-bar'));
     expect(

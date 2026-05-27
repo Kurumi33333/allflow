@@ -110,6 +110,9 @@ class _CaptureFab extends StatelessWidget {
 
   final VoidCallback onTap;
 
+  static const double _baseSize = 44;
+  static const double _scale = 1.5;
+
   @override
   Widget build(BuildContext context) {
     return AppPressMotion(
@@ -119,8 +122,9 @@ class _CaptureFab extends StatelessWidget {
         onPressed: onTap,
         tooltip: 'capture',
         icon: Container(
-          width: 44,
-          height: 44,
+          key: const Key('bottom-tab-capture-icon'),
+          width: _baseSize * _scale,
+          height: _baseSize * _scale,
           decoration: BoxDecoration(
             color: AppColors.primary,
             shape: BoxShape.circle,
@@ -132,7 +136,11 @@ class _CaptureFab extends StatelessWidget {
               ),
             ],
           ),
-          child: Icon(AppIcons.add, color: Colors.white, size: 24),
+          child: Icon(
+            AppIcons.add,
+            color: Colors.white,
+            size: 24 * _scale,
+          ),
         ),
       ),
     );
