@@ -1,5 +1,6 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_header.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_notes_section.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_schedule_section.dart';
@@ -55,16 +56,29 @@ class EditTaskContent extends StatelessWidget {
               horizontal: AppSpacing.pageHorizontal,
             ),
             children: [
-              EditTaskTitleSection(
+              EditTaskSectionCard(
                 isDark: isDark,
-                titleController: titleController,
-              ),
-              const SizedBox(height: AppSpacing.sectionGap),
-              EditTaskPropertiesSection(
-                isDark: isDark,
-                task: task,
-                onToggleImportant: onToggleImportant,
-                onToggleCompleted: onToggleCompleted,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.cardPadding,
+                  AppSpacing.cardPadding,
+                  AppSpacing.cardPadding,
+                  AppSpacing.sm,
+                ),
+                child: Column(
+                  children: [
+                    EditTaskTitleSection(
+                      isDark: isDark,
+                      titleController: titleController,
+                    ),
+                    EditTaskDivider(isDark: isDark),
+                    EditTaskPropertiesSection(
+                      isDark: isDark,
+                      task: task,
+                      onToggleImportant: onToggleImportant,
+                      onToggleCompleted: onToggleCompleted,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: AppSpacing.sectionGap),
               EditTaskScheduleSection(
