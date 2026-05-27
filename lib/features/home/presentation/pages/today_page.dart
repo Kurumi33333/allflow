@@ -6,7 +6,6 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/home/presentation/widgets/today_page_cards.dart';
 import 'package:allflow/features/home/presentation/widgets/today_page_sections.dart';
 import 'package:allflow/features/home/presentation/widgets/today_page_time_logic.dart';
-import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/home/presentation/widgets/today_task_buckets.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
@@ -70,8 +69,6 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     final completed = [...buckets.completed];
     sortCompletedTasksByLatestAction(completed);
 
-    final displayName =
-        ref.watch(settingsProvider.select((value) => value.displayName));
     final sharedTasks =
         ref.watch(sharedTasksProvider).value ?? const <SharedTask>[];
     final sharedPendingCount = sharedTasks.length;
@@ -110,14 +107,6 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                   ),
                   sliver: SliverMainAxisGroup(
                     slivers: [
-                      SliverToBoxAdapter(
-                        child: _SpringEntry(
-                          delay: const Duration(milliseconds: 0),
-                          child: TodayTopHeroHeader(displayName: displayName),
-                        ),
-                      ),
-                      const SliverToBoxAdapter(
-                          child: Gap(AppSpacing.lg - AppSpacing.xs)),
                       SliverToBoxAdapter(
                         child: _SpringEntry(
                           delay: const Duration(milliseconds: 28),

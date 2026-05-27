@@ -28,85 +28,72 @@ class _EditTaskTitleSectionState extends State<EditTaskTitleSection> {
   @override
   void initState() {
     super.initState();
-    _focusNode = FocusNode()..addListener(_handleFocusChange);
+    _focusNode = FocusNode();
   }
 
   @override
   void dispose() {
-    _focusNode
-      ..removeListener(_handleFocusChange)
-      ..dispose();
+    _focusNode.dispose();
     super.dispose();
-  }
-
-  void _handleFocusChange() {
-    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
-    final hasFocus = _focusNode.hasFocus;
-    final borderColor = hasFocus
-        ? (isDark ? AppColors.darkPrimary : AppColors.primary)
-        : (isDark ? AppColors.darkBorder : AppColors.borderSubtle);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _focusNode.requestFocus,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOut,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.cardPadding,
-              vertical: AppSpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? AppColors.darkSurfaceSecondary
-                  : AppColors.surfaceSecondary,
-              borderRadius: BorderRadius.circular(AppRadius.input),
-              border: Border.all(color: borderColor, width: hasFocus ? 1.5 : 1),
-            ),
-            child: Row(
-              children: [
-                EditTaskLeadingIcon(
-                  isDark: isDark,
-                  icon: AppIcons.edit_outlined,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: TextField(
-                    controller: widget.titleController,
-                    focusNode: _focusNode,
-                    textAlignVertical: TextAlignVertical.center,
-                    onTapOutside: (_) => _focusNode.unfocus(),
-                    style: AppTypography.titleLarge.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.textPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      filled: false,
-                      hintText: '输入任务标题',
-                      hintStyle: AppTypography.titleLarge.copyWith(
+        Text(
+          '任务标题',
+          style: AppTypography.captionBold.copyWith(
+            color:
+                isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            splashColor: (isDark ? AppColors.darkPrimary : AppColors.primary)
+                .withValues(alpha: 0.08),
+            highlightColor: (isDark ? AppColors.darkPrimary : AppColors.primary)
+                .withValues(alpha: 0.05),
+            onTap: _focusNode.requestFocus,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: widget.titleController,
+                      focusNode: _focusNode,
+                      textAlignVertical: TextAlignVertical.center,
+                      onTapOutside: (_) => _focusNode.unfocus(),
+                      maxLines: 1,
+                      style: AppTypography.navTitle.copyWith(
                         color: isDark
-                            ? AppColors.darkTextTertiary
-                            : AppColors.textTertiary,
+                            ? AppColors.darkTextPrimary
+                            : AppColors.textPrimary,
                       ),
-                      contentPadding: EdgeInsets.zero,
-                      isDense: true,
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
+                        hintText: '输入任务标题',
+                        hintStyle: AppTypography.navTitle.copyWith(
+                          color: isDark
+                              ? AppColors.darkTextTertiary
+                              : AppColors.textTertiary,
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        isDense: true,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -132,31 +119,24 @@ class EditTaskPropertiesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return EditTaskSectionCard(
-      isDark: isDark,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.cardPadding,
-        vertical: AppSpacing.sm,
-      ),
-      child: Column(
-        children: [
-          _EditTaskSwitchRow(
-            isDark: isDark,
-            icon: AppIcons.star_outline,
-            title: l10n.editTaskImportant,
-            value: task.isImportant,
-            onTap: onToggleImportant,
-          ),
-          EditTaskDivider(isDark: isDark),
-          _EditTaskSwitchRow(
-            isDark: isDark,
-            icon: AppIcons.check_circle_outline,
-            title: l10n.editTaskCompleted,
-            value: task.isCompleted,
-            onTap: onToggleCompleted,
-          ),
-        ],
-      ),
+    return Column(
+      children: [
+        _EditTaskSwitchRow(
+          isDark: isDark,
+          icon: AppIcons.star_outline,
+          title: l10n.editTaskImportant,
+          value: task.isImportant,
+          onTap: onToggleImportant,
+        ),
+        EditTaskDivider(isDark: isDark),
+        _EditTaskSwitchRow(
+          isDark: isDark,
+          icon: AppIcons.check_circle_outline,
+          title: l10n.editTaskCompleted,
+          value: task.isCompleted,
+          onTap: onToggleCompleted,
+        ),
+      ],
     );
   }
 }
