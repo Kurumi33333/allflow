@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -5,7 +7,9 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_reschedule_info.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_search_dialog.dart';
-import 'package:allflow/features/calendar/presentation/widgets/calendar_task_item.dart';
+import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
+import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
@@ -97,6 +101,21 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     return DateFormat.MMMMd(_localeTag(context))
         .add_EEEE()
         .format(_selectedDate);
+  }
+
+  void _openTask(Task task) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
+    );
+  }
+
+  void _toggleTaskComplete(Task task) {
+    unawaited(
+      ref.read(taskActionsProvider.notifier).setComplete(
+            task,
+            !task.isCompleted,
+          ),
+    );
   }
 
   @override
@@ -200,8 +219,12 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                       message: l10n.calendarNoTasks,
                     )
                   else
-                    ...filteredTasks
-                        .map((task) => CalendarTaskItem(task: task)),
+                    CalendarTaskListSection(
+                      tasks: filteredTasks,
+                      now: DateTime.now(),
+                      onTaskTap: _openTask,
+                      onTaskCompleteTap: _toggleTaskComplete,
+                    ),
                   const SizedBox(height: AppSpacing.xl),
                   const CalendarRescheduleInfo(),
                 ];
@@ -234,4 +257,3 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     );
   }
 }
-
