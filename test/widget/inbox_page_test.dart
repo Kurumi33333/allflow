@@ -4,7 +4,10 @@ import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
+import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +17,50 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _FakeAppDatabase extends AppDatabase {
   @override
   Future<void> close() async {}
+}
+
+class _FakeTodayTasksNotifier extends TodayTasksNotifier {
+  _FakeTodayTasksNotifier(this._initialTasks);
+
+  final List<Task> _initialTasks;
+
+  @override
+  Future<List<Task>> build() async => _initialTasks;
+
+  @override
+  Future<void> updateTask(Task task) async {
+    final current = state.value ?? _initialTasks;
+    state = AsyncValue.data([
+      for (final item in current)
+        if (item.id == task.id) task else item,
+    ]);
+  }
+}
+
+class _FakeTaskActionsNotifier extends TaskActionsNotifier {
+  @override
+  Future<void> setComplete(Task task, bool isCompleted) async {
+    final updatedTask = Task(
+      id: task.id,
+      userId: task.userId,
+      title: task.title,
+      dueAt: task.dueAt,
+      courseId: task.courseId,
+      courseName: task.courseName,
+      isImportant: task.isImportant,
+      isCompleted: isCompleted,
+      status: isCompleted ? TaskStatus.completed : TaskStatus.pending,
+      completedAt: isCompleted ? DateTime.now() : null,
+      note: task.note,
+      sourceId: task.sourceId,
+      sourceText: task.sourceText,
+      sharedTaskId: task.sharedTaskId,
+      spaceId: task.spaceId,
+      createdAt: task.createdAt,
+      updatedAt: DateTime.now(),
+    );
+    await ref.read(todayTasksProvider.notifier).updateTask(updatedTask);
+  }
 }
 
 late SharedPreferences _prefs;
@@ -110,14 +157,49 @@ void main() {
       );
       expect(contentPadding.padding, isA<EdgeInsets>());
     });
+
+    testWidgets('completion message auto dismisses even with accessible navigation', (
+      tester,
+    ) async {
+      final task = Task(
+        id: 'task-1',
+        userId: 'user-1',
+        title: '完成报告',
+        dueAt: DateTime(2026, 5, 28, 10),
+      );
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          MediaQuery(
+            data: const MediaQueryData(accessibleNavigation: true),
+            child: const InboxPage(),
+          ),
+          overrides: [
+            todayTasksProvider.overrideWith(() => _FakeTodayTasksNotifier([task])),
+            taskActionsProvider.overrideWith(_FakeTaskActionsNotifier.new),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.bySemanticsLabel('标记为已完成'));
+      await tester.pump();
+
+      expect(find.text('「完成报告」已完成'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 4));
+
+      expect(find.text('「完成报告」已完成'), findsNothing);
+    });
   });
 }
 
-Widget _buildTestApp(Widget home) {
+Widget _buildTestApp(Widget home, {List<Override> overrides = const []}) {
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(_prefs),
       appDatabaseProvider.overrideWithValue(_FakeAppDatabase()),
+      ...overrides,
     ],
     child: MaterialApp(
       locale: const Locale('zh', 'CN'),
