@@ -43,7 +43,20 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   }
 
   void _handleCompleteTap(Task task) {
-    unawaited(_setComplete(task, !task.isCompleted));
+    final newState = !task.isCompleted;
+    unawaited(_setComplete(task, newState));
+    if (!newState) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('「${task.title}」已完成'),
+        duration: const Duration(seconds: 3),
+        action: SnackBarAction(
+          label: '撤销',
+          onPressed: () => unawaited(_setComplete(task, false)),
+        ),
+      ),
+    );
   }
 
   void _ignoreSharedTask(SharedTask task) {
@@ -74,7 +87,8 @@ class _TodayPageState extends ConsumerState<TodayPage> {
 
     final completedToday = completedTodayCount(completed, now);
     final progressTotal =
-        (buckets.todayPendingCount + completedToday).clamp(1, 99);
+        (buckets.overduePendingCount + buckets.todayPendingCount + completedToday)
+            .clamp(1, 99);
     final progressDone = completedToday.clamp(0, 99);
     final progress = (progressDone / progressTotal).clamp(0.0, 1.0);
 
@@ -111,6 +125,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                           delay: const Duration(milliseconds: 28),
                           child: TodayTwoSegmentSwitch(
                             selectedIndex: _segment,
+                            sharedBadgeCount: sharedPendingCount,
                             onChanged: (value) =>
                                 setState(() => _segment = value),
                           ),

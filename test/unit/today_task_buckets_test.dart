@@ -19,17 +19,33 @@ Task _task({
 }
 
 void main() {
-  test('pending tasks are sorted by dueAt ascending', () {
+  test('pending only includes overdue + today tasks, sorted by dueAt', () {
     final now = DateTime(2026, 5, 25, 12, 0);
     final tasks = <Task>[
-      _task(id: 'pm', dueAt: DateTime(2026, 5, 27, 18, 0)),
-      _task(id: 'am', dueAt: DateTime(2026, 5, 27, 6, 0)),
+      _task(id: 'future', dueAt: DateTime(2026, 5, 27, 18, 0)),
+      _task(id: 'overdue', dueAt: DateTime(2026, 5, 23, 10, 0)),
       _task(id: 'today-evening', dueAt: DateTime(2026, 5, 25, 18, 0)),
     ];
 
     final buckets = partitionTodayTasks(tasks, now);
     final titles = buckets.pending.map((t) => t.title).toList();
 
-    expect(titles, ['today-evening', 'am', 'pm']);
+    expect(titles, ['overdue', 'today-evening']);
+    expect(buckets.todayPendingCount, 1);
+    expect(buckets.overduePendingCount, 1);
+  });
+
+  test('completed tasks go to completed bucket regardless of date', () {
+    final now = DateTime(2026, 5, 25, 12, 0);
+    final tasks = <Task>[
+      _task(id: 'done', dueAt: DateTime(2026, 5, 25, 10, 0), isCompleted: true),
+      _task(id: 'pending', dueAt: DateTime(2026, 5, 25, 18, 0)),
+    ];
+
+    final buckets = partitionTodayTasks(tasks, now);
+
+    expect(buckets.pending.length, 1);
+    expect(buckets.completed.length, 1);
+    expect(buckets.completed.first.id, 'done');
   });
 }
