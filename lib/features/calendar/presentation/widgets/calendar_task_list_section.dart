@@ -1,5 +1,5 @@
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/features/home/presentation/widgets/today_completed_group.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/task_card.dart';
 import 'package:flutter/material.dart';
@@ -44,8 +44,9 @@ class CalendarTaskListSection extends StatelessWidget {
         if (pending.isNotEmpty && completed.isNotEmpty)
           const SizedBox(height: AppSpacing.sm),
         if (completed.isNotEmpty)
-          TodayCompletedGroup(
+          InboxCompletedGroup(
             tasks: completed,
+            now: DateTime.now(),
             onTap: onTaskTap,
             onCompleteTap: onTaskCompleteTap,
           ),

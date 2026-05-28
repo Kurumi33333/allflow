@@ -1,7 +1,7 @@
-export 'today_completed_group.dart';
-export 'today_progress_panel.dart';
-export 'today_section_head.dart';
-export 'today_shared_task_card.dart';
+export 'inbox_completed_group.dart';
+export 'inbox_progress_panel.dart';
+export 'inbox_section_head.dart';
+export 'inbox_shared_task_card.dart';
 
-export 'today_top_hero_header.dart';
-export 'today_two_segment_switch.dart';
+export 'inbox_top_hero_header.dart';
+export 'inbox_two_segment_switch.dart';

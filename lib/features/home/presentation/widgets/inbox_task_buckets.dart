@@ -1,7 +1,7 @@
 import 'package:allflow/models/task.dart';
 
-class TodayTaskBuckets {
-  const TodayTaskBuckets({
+class InboxTaskBuckets {
+  const InboxTaskBuckets({
     required this.pending,
     required this.completed,
     required this.todayPendingCount,
@@ -16,7 +16,7 @@ class TodayTaskBuckets {
   int get pendingCount => pending.length;
 }
 
-TodayTaskBuckets partitionTodayTasks(List<Task> tasks, DateTime now) {
+InboxTaskBuckets partitionInboxTasks(List<Task> tasks, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
   final pending = <Task>[];
   final completed = <Task>[];
@@ -44,7 +44,7 @@ TodayTaskBuckets partitionTodayTasks(List<Task> tasks, DateTime now) {
     return a.createdAt.compareTo(b.createdAt);
   });
 
-  return TodayTaskBuckets(
+  return InboxTaskBuckets(
     pending: pending,
     completed: completed,
     todayPendingCount: todayPendingCount,

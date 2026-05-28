@@ -33,7 +33,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonToday => 'Today';
 
   @override
-  String get navToday => 'Today';
+  String get navToday => 'Inbox';
 
   @override
   String get navCalendar => 'Calendar';

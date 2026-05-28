@@ -15,7 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:allflow/features/auth/presentation/pages/onboarding_page.dart';
 import 'package:allflow/features/auth/presentation/pages/login_page.dart';
-import 'package:allflow/features/home/presentation/pages/today_page.dart';
+import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/l10n/app_localizations.dart';
@@ -63,7 +63,7 @@ void main() {
   });
 
   testWidgets('Today page renders Chinese copy', (tester) async {
-    await tester.pumpWidget(_buildTestApp(const TodayPage()));
+    await tester.pumpWidget(_buildTestApp(const InboxPage()));
     await tester.pumpAndSettle();
 
     expect(find.text('今日任务'), findsWidgets);

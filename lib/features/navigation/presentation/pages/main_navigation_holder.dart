@@ -1,5 +1,5 @@
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
-import 'package:allflow/features/home/presentation/pages/today_page.dart';
+import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
 import 'package:allflow/features/profile/presentation/pages/profile_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
@@ -38,7 +38,7 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
-      const TodayPage(),
+      const InboxPage(),
       const CalendarPage(),
       const SpacesPage(),
       const ProfilePage(),

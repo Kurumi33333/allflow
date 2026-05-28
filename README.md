@@ -1,6 +1,6 @@
 # allflow
 
-CampusTodo 的 Flutter 客户端项目。
+allflow 的 Flutter 客户端项目。
 
 ## 常用检查命令
 

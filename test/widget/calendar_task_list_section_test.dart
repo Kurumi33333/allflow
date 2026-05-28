@@ -1,5 +1,5 @@
 import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
-import 'package:allflow/features/home/presentation/widgets/today_completed_group.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
 import 'package:allflow/shared/widgets/task_card.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
@@ -43,7 +43,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(TodayCompletedGroup), findsOneWidget);
+    expect(find.byType(InboxCompletedGroup), findsOneWidget);
     expect(find.byType(TaskCard), findsNothing);
   });
 
@@ -71,6 +71,6 @@ void main() {
     );
 
     expect(find.byType(TaskCard), findsOneWidget);
-    expect(find.byType(TodayCompletedGroup), findsNothing);
+    expect(find.byType(InboxCompletedGroup), findsNothing);
   });
 }

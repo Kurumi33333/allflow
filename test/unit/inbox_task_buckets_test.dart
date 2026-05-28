@@ -1,4 +1,4 @@
-import 'package:allflow/features/home/presentation/widgets/today_task_buckets.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,7 +27,7 @@ void main() {
       _task(id: 'today-evening', dueAt: DateTime(2026, 5, 25, 18, 0)),
     ];
 
-    final buckets = partitionTodayTasks(tasks, now);
+    final buckets = partitionInboxTasks(tasks, now);
     final titles = buckets.pending.map((t) => t.title).toList();
 
     expect(titles, ['overdue', 'today-evening']);
@@ -42,7 +42,7 @@ void main() {
       _task(id: 'pending', dueAt: DateTime(2026, 5, 25, 18, 0)),
     ];
 
-    final buckets = partitionTodayTasks(tasks, now);
+    final buckets = partitionInboxTasks(tasks, now);
 
     expect(buckets.pending.length, 1);
     expect(buckets.completed.length, 1);

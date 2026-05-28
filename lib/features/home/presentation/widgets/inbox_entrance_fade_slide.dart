@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class TodayEntranceFadeSlide extends StatefulWidget {
-  const TodayEntranceFadeSlide({
+class InboxEntranceFadeSlide extends StatefulWidget {
+  const InboxEntranceFadeSlide({
     super.key,
     required this.child,
     this.delay = Duration.zero,
@@ -11,10 +11,10 @@ class TodayEntranceFadeSlide extends StatefulWidget {
   final Duration delay;
 
   @override
-  State<TodayEntranceFadeSlide> createState() => _TodayEntranceFadeSlideState();
+  State<InboxEntranceFadeSlide> createState() => _InboxEntranceFadeSlideState();
 }
 
-class _TodayEntranceFadeSlideState extends State<TodayEntranceFadeSlide> {
+class _InboxEntranceFadeSlideState extends State<InboxEntranceFadeSlide> {
   @override
   Widget build(BuildContext context) {
     return widget.child;

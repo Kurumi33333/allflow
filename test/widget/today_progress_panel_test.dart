@@ -1,5 +1,5 @@
 import 'package:allflow/shared/widgets/app_card.dart';
-import 'package:allflow/features/home/presentation/widgets/today_progress_panel.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_progress_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,7 +9,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          body: TodayProgressPanel(
+          body: InboxProgressPanel(
             done: 0,
             total: 1,
             progress: 0,
@@ -29,7 +29,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          body: TodayProgressPanel(
+          body: InboxProgressPanel(
             done: 0,
             total: 1,
             progress: 0,
@@ -56,7 +56,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          body: TodayProgressPanel(
+          body: InboxProgressPanel(
             done: 1,
             total: 3,
             progress: 0.33,
@@ -79,7 +79,7 @@ void main() {
           body: Center(
             child: SizedBox(
               width: 420,
-              child: TodayProgressPanel(
+              child: InboxProgressPanel(
                 done: 0,
                 total: 1,
                 progress: 0,
@@ -100,7 +100,7 @@ void main() {
           body: Center(
             child: SizedBox(
               width: 420,
-              child: TodayProgressPanel(
+              child: InboxProgressPanel(
                 done: 2,
                 total: 3,
                 progress: 0.67,

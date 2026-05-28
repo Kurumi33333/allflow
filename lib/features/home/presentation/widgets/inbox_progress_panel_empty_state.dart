@@ -1,14 +1,14 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/features/home/presentation/widgets/today_progress_panel_tokens.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_progress_panel_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:gap/gap.dart';
 
-class TodayProgressPanelEmptyState extends StatelessWidget {
-  const TodayProgressPanelEmptyState({
+class InboxProgressPanelEmptyState extends StatelessWidget {
+  const InboxProgressPanelEmptyState({
     super.key,
     required this.compact,
   });
@@ -20,8 +20,8 @@ class TodayProgressPanelEmptyState extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final iconBox = compact
-        ? TodayProgressPanelTokens.compactEmptyIconBox
-        : TodayProgressPanelTokens.regularEmptyIconBox;
+        ? InboxProgressPanelTokens.compactEmptyIconBox
+        : InboxProgressPanelTokens.regularEmptyIconBox;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -45,10 +45,10 @@ class TodayProgressPanelEmptyState extends StatelessWidget {
                     child: FaIcon(
                       FontAwesomeIcons.clipboardCheck,
                       size: compact
-                          ? TodayProgressPanelTokens.compactEmptyIconSize
-                          : TodayProgressPanelTokens.regularEmptyIconSize,
+                          ? InboxProgressPanelTokens.compactEmptyIconSize
+                          : InboxProgressPanelTokens.regularEmptyIconSize,
                       color: colorScheme.primary.withValues(
-                        alpha: TodayProgressPanelTokens.countIconOpacity,
+                        alpha: InboxProgressPanelTokens.countIconOpacity,
                       ),
                     ),
                   ),
@@ -56,31 +56,31 @@ class TodayProgressPanelEmptyState extends StatelessWidget {
               ),
               Positioned(
                 right: compact
-                    ? TodayProgressPanelTokens.compactEmptyBadgeRight
-                    : TodayProgressPanelTokens.regularEmptyBadgeRight,
+                    ? InboxProgressPanelTokens.compactEmptyBadgeRight
+                    : InboxProgressPanelTokens.regularEmptyBadgeRight,
                 bottom: compact
-                    ? TodayProgressPanelTokens.compactEmptyBadgeBottom
-                    : TodayProgressPanelTokens.regularEmptyBadgeBottom,
+                    ? InboxProgressPanelTokens.compactEmptyBadgeBottom
+                    : InboxProgressPanelTokens.regularEmptyBadgeBottom,
                 child: Container(
                   width: compact
-                      ? TodayProgressPanelTokens.compactEmptyBadgeSize
-                      : TodayProgressPanelTokens.regularEmptyBadgeSize,
+                      ? InboxProgressPanelTokens.compactEmptyBadgeSize
+                      : InboxProgressPanelTokens.regularEmptyBadgeSize,
                   height: compact
-                      ? TodayProgressPanelTokens.compactEmptyBadgeSize
-                      : TodayProgressPanelTokens.regularEmptyBadgeSize,
+                      ? InboxProgressPanelTokens.compactEmptyBadgeSize
+                      : InboxProgressPanelTokens.regularEmptyBadgeSize,
                   decoration: BoxDecoration(
                     color: colorScheme.primary,
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: AppColors.surfaceRaised,
-                      width: TodayProgressPanelTokens.badgeBorderWidth,
+                      width: InboxProgressPanelTokens.badgeBorderWidth,
                     ),
                   ),
                   child: Icon(
                     AppIcons.check_rounded,
                     size: compact
-                        ? TodayProgressPanelTokens.compactEmptyBadgeSize / 2
-                        : TodayProgressPanelTokens.regularEmptyBadgeSize / 2,
+                        ? InboxProgressPanelTokens.compactEmptyBadgeSize / 2
+                        : InboxProgressPanelTokens.regularEmptyBadgeSize / 2,
                     color: Colors.white,
                   ),
                 ),

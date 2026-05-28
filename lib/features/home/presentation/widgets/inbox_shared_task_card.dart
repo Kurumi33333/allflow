@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:gap/gap.dart';
 
-class TodaySharedTaskCard extends StatelessWidget {
-  const TodaySharedTaskCard({
+class InboxSharedTaskCard extends StatelessWidget {
+  const InboxSharedTaskCard({
     super.key,
     required this.task,
     required this.onAdd,

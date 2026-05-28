@@ -5,8 +5,8 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
-class TodaySectionHead extends StatelessWidget {
-  const TodaySectionHead({
+class InboxSectionHead extends StatelessWidget {
+  const InboxSectionHead({
     super.key,
     required this.title,
     this.trailing,

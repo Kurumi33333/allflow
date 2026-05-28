@@ -1,7 +1,7 @@
 import 'package:allflow/core/theme/app_spacing.dart';
 
-abstract final class TodayProgressPanelTokens {
-  const TodayProgressPanelTokens._();
+abstract final class InboxProgressPanelTokens {
+  const InboxProgressPanelTokens._();
 
   static const double compactWidthThreshold = 350;
   static const double compactPanelHeight = 136;

@@ -33,7 +33,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonToday => '今天';
 
   @override
-  String get navToday => '今日';
+  String get navToday => '收集箱';
 
   @override
   String get navCalendar => '日历';

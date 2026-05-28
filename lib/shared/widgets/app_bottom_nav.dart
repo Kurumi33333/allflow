@@ -39,7 +39,7 @@ class AppBottomNav extends StatelessWidget {
                     key: const Key('bottom-tab-today'),
                     icon: AppIcons.wb_sunny_outlined,
                     activeIcon: AppIcons.wb_sunny,
-                    label: '今天',
+                    label: '收集箱',
                     isActive: currentIndex == 0,
                     onTap: () => onTap(0),
                   ),
