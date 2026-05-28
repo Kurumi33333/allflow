@@ -1,4 +1,4 @@
-import 'package:allflow/features/home/presentation/widgets/today_completed_group.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -25,8 +25,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: TodayCompletedGroup(
+          body: InboxCompletedGroup(
             tasks: [task],
+            now: DateTime(2026, 5, 28),
             onTap: (_) => openCount += 1,
             onCompleteTap: (_) => toggleCount += 1,
           ),

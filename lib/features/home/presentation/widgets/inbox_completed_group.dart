@@ -8,53 +8,94 @@ import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:gap/gap.dart';
 
-class TodayCompletedGroup extends StatelessWidget {
-  const TodayCompletedGroup({
+class InboxCompletedGroup extends StatelessWidget {
+  const InboxCompletedGroup({
     super.key,
     required this.tasks,
+    required this.now,
     required this.onTap,
     required this.onCompleteTap,
   });
 
   final List<Task> tasks;
+  final DateTime now;
   final void Function(Task task) onTap;
   final void Function(Task task) onCompleteTap;
 
+  String _dateLabel(Task task) {
+    final markTime = task.completedAt ?? task.updatedAt;
+    final today = DateTime(now.year, now.month, now.day);
+    final taskDay = DateTime(markTime.year, markTime.month, markTime.day);
+    final diff = today.difference(taskDay).inDays;
+    if (diff == 0) return '今天';
+    if (diff == 1) return '昨天';
+    return '更早';
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border:
-            Border.all(color: AppColors.borderSubtle.withValues(alpha: 0.7)),
-      ),
-      child: Column(
-        children: List.generate(tasks.length, (index) {
-          final task = tasks[index];
-          final isLast = index == tasks.length - 1;
-          return Column(
-            children: [
-              _TodayCompletedItem(
-                task: task,
-                onTap: () => onTap(task),
-                onCompleteTap: () => onCompleteTap(task),
+    final textTheme = Theme.of(context).textTheme;
+    final groups = <String, List<Task>>{};
+    for (final task in tasks) {
+      final label = _dateLabel(task);
+      (groups[label] ??= []).add(task);
+    }
+    final orderedKeys = ['今天', '昨天', '更早'].where(groups.containsKey).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final key in orderedKeys) ...[
+          Padding(
+            padding: const EdgeInsets.only(
+              left: AppSpacing.xs,
+              bottom: AppSpacing.sm,
+              top: AppSpacing.sm,
+            ),
+            child: Text(
+              key,
+              style: (textTheme.labelSmall ?? const TextStyle()).copyWith(
+                color: AppColors.textTertiary,
+                fontWeight: FontWeight.w600,
               ),
-              if (!isLast)
-                Divider(
-                  height: 1,
-                  color: AppColors.borderSubtle.withValues(alpha: 0.5),
-                ),
-            ],
-          );
-        }),
-      ),
+            ),
+          ),
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.surfaceRaised,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              border: Border.all(
+                  color: AppColors.borderSubtle.withValues(alpha: 0.7)),
+            ),
+            child: Column(
+              children: List.generate(groups[key]!.length, (index) {
+                final task = groups[key]![index];
+                final isLast = index == groups[key]!.length - 1;
+                return Column(
+                  children: [
+                    _InboxCompletedItem(
+                      task: task,
+                      onTap: () => onTap(task),
+                      onCompleteTap: () => onCompleteTap(task),
+                    ),
+                    if (!isLast)
+                      Divider(
+                        height: 1,
+                        color: AppColors.borderSubtle.withValues(alpha: 0.5),
+                      ),
+                  ],
+                );
+              }),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
 
-class _TodayCompletedItem extends StatelessWidget {
-  const _TodayCompletedItem({
+class _InboxCompletedItem extends StatelessWidget {
+  const _InboxCompletedItem({
     required this.task,
     required this.onTap,
     required this.onCompleteTap,

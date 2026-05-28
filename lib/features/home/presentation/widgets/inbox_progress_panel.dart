@@ -2,14 +2,14 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
-import 'package:allflow/features/home/presentation/widgets/today_progress_panel_active_state.dart';
-import 'package:allflow/features/home/presentation/widgets/today_progress_panel_empty_state.dart';
-import 'package:allflow/features/home/presentation/widgets/today_progress_panel_tokens.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_progress_panel_active_state.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_progress_panel_empty_state.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_progress_panel_tokens.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 
-class TodayProgressPanel extends StatelessWidget {
-  const TodayProgressPanel({
+class InboxProgressPanel extends StatelessWidget {
+  const InboxProgressPanel({
     super.key,
     required this.done,
     required this.total,
@@ -32,13 +32,13 @@ class TodayProgressPanel extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxWidth <
-            TodayProgressPanelTokens.compactWidthThreshold;
+            InboxProgressPanelTokens.compactWidthThreshold;
         final panelHeight = compact
-            ? TodayProgressPanelTokens.compactPanelHeight
-            : TodayProgressPanelTokens.regularPanelHeight;
+            ? InboxProgressPanelTokens.compactPanelHeight
+            : InboxProgressPanelTokens.regularPanelHeight;
         final ringSize = compact
-            ? TodayProgressPanelTokens.compactRingSize
-            : TodayProgressPanelTokens.regularRingSize;
+            ? InboxProgressPanelTokens.compactRingSize
+            : InboxProgressPanelTokens.regularRingSize;
 
         return SizedBox(
           height: panelHeight,
@@ -51,8 +51,8 @@ class TodayProgressPanel extends StatelessWidget {
             borderColor: AppColors.borderSubtle,
             shadow: AppShadows.cardSoft,
             child: noPendingTasks
-                ? TodayProgressPanelEmptyState(compact: compact)
-                : TodayProgressPanelActiveState(
+                ? InboxProgressPanelEmptyState(compact: compact)
+                : InboxProgressPanelActiveState(
                     compact: compact,
                     ringSize: ringSize,
                     done: done,

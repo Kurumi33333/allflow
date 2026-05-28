@@ -5,8 +5,8 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
-class TodayTopHeroHeader extends StatelessWidget {
-  const TodayTopHeroHeader({super.key, required this.displayName});
+class InboxTopHeroHeader extends StatelessWidget {
+  const InboxTopHeroHeader({super.key, required this.displayName});
 
   final String displayName;
 
@@ -24,7 +24,7 @@ class TodayTopHeroHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '今日概览',
+                '收集箱',
                 style: textTheme.bodyMedium,
               ),
               const Gap(AppSpacing.md3),

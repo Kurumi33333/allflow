@@ -1,5 +1,5 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/features/home/presentation/pages/today_page.dart';
+import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -37,7 +37,7 @@ void main() {
     testWidgets(
       'today page shows empty state and capture entry',
       (tester) async {
-        await tester.pumpWidget(_buildTestApp(const TodayPage()));
+        await tester.pumpWidget(_buildTestApp(const InboxPage()));
         await tester.pumpAndSettle();
 
         expect(find.text('今天'), findsWidgets);

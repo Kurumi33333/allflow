@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/features/home/presentation/widgets/today_page_cards.dart';
-import 'package:allflow/features/home/presentation/widgets/today_page_sections.dart';
-import 'package:allflow/features/home/presentation/widgets/today_page_time_logic.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_cards.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_time_logic.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
-import 'package:allflow/features/home/presentation/widgets/today_task_buckets.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
@@ -19,27 +19,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:motor/motor.dart';
 
-class TodayPage extends ConsumerStatefulWidget {
-  const TodayPage({super.key});
+class InboxPage extends ConsumerStatefulWidget {
+  const InboxPage({super.key});
 
   @override
-  ConsumerState<TodayPage> createState() => _TodayPageState();
+  ConsumerState<InboxPage> createState() => _InboxPageState();
 }
 
-class _TodayPageState extends ConsumerState<TodayPage> {
+class _InboxPageState extends ConsumerState<InboxPage> {
   int _segment = 0;
+  final _completionQueue = <String, Future<void>>{};
 
   List<Task> get _tasks => ref.watch(todayTasksProvider).value ?? const [];
 
   Future<void> _setComplete(Task task, bool isCompleted) async {
-    final currentTask = ref.read(todayTasksProvider).value?.firstWhere(
-              (item) => item.id == task.id,
-              orElse: () => task,
-            ) ??
-        task;
-    await ref
-        .read(taskActionsProvider.notifier)
-        .setComplete(currentTask, isCompleted);
+    final id = task.id;
+    final previous = _completionQueue[id] ?? Future.value();
+    _completionQueue[id] = previous.then((_) async {
+      final currentTask = ref.read(todayTasksProvider).value?.firstWhere(
+                (item) => item.id == id,
+                orElse: () => task,
+              ) ??
+          task;
+      await ref
+          .read(taskActionsProvider.notifier)
+          .setComplete(currentTask, isCompleted);
+    });
+    await _completionQueue[id];
   }
 
   void _handleCompleteTap(Task task) {
@@ -76,7 +82,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final buckets = partitionTodayTasks(_tasks, now);
+    final buckets = partitionInboxTasks(_tasks, now);
     final pending = buckets.pending;
     final completed = [...buckets.completed];
     sortCompletedTasksByLatestAction(completed);
@@ -123,7 +129,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                       SliverToBoxAdapter(
                         child: _SpringEntry(
                           delay: const Duration(milliseconds: 28),
-                          child: TodayTwoSegmentSwitch(
+                          child: InboxTwoSegmentSwitch(
                             selectedIndex: _segment,
                             sharedBadgeCount: sharedPendingCount,
                             onChanged: (value) =>
@@ -135,7 +141,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                       SliverToBoxAdapter(
                         child: _SpringEntry(
                           delay: const Duration(milliseconds: 52),
-                          child: TodayProgressPanel(
+                          child: InboxProgressPanel(
                             done: progressDone,
                             total: progressTotal,
                             progress: progress,
@@ -147,7 +153,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                       const SliverToBoxAdapter(
                           child: Gap(AppSpacing.sectionGap)),
                       if (showTodaySegment)
-                        TodayTasksSection(
+                        InboxTasksSection(
                           pending: pending,
                           completed: completed,
                           now: now,
@@ -155,7 +161,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                           onTaskComplete: _handleCompleteTap,
                         )
                       else
-                        TodaySharedSection(
+                        InboxSharedSection(
                           sharedTasks: sharedTasks,
                           onAdd: _pullSharedTask,
                           onIgnore: _ignoreSharedTask,

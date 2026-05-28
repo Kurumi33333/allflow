@@ -4,12 +4,12 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/features/home/presentation/widgets/today_progress_panel_tokens.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_progress_panel_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
-class TodayProgressPanelActiveState extends StatelessWidget {
-  const TodayProgressPanelActiveState({
+class InboxProgressPanelActiveState extends StatelessWidget {
+  const InboxProgressPanelActiveState({
     super.key,
     required this.compact,
     required this.ringSize,
@@ -38,15 +38,15 @@ class TodayProgressPanelActiveState extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        TodayProgressRing(
+        InboxProgressRing(
           done: done,
           total: total,
           progress: progress,
           size: ringSize,
         ),
         Gap(compact
-            ? TodayProgressPanelTokens.compactHorizontalGap
-            : TodayProgressPanelTokens.regularHorizontalGap),
+            ? InboxProgressPanelTokens.compactHorizontalGap
+            : InboxProgressPanelTokens.regularHorizontalGap),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,7 +73,7 @@ class TodayProgressPanelActiveState extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
-                    child: TodayProgressCountBlock(
+                    child: InboxProgressCountBlock(
                       compact: compact,
                       icon: AppIcons.fact_check_rounded,
                       iconTint: colorScheme.primary,
@@ -85,17 +85,17 @@ class TodayProgressPanelActiveState extends StatelessWidget {
                   Container(
                     width: 1,
                     height: compact
-                        ? TodayProgressPanelTokens.compactDividerHeight
-                        : TodayProgressPanelTokens.regularDividerHeight,
+                        ? InboxProgressPanelTokens.compactDividerHeight
+                        : InboxProgressPanelTokens.regularDividerHeight,
                     margin: EdgeInsets.symmetric(
                       horizontal: compact
-                          ? TodayProgressPanelTokens.compactDividerGap
-                          : TodayProgressPanelTokens.regularDividerGap,
+                          ? InboxProgressPanelTokens.compactDividerGap
+                          : InboxProgressPanelTokens.regularDividerGap,
                     ),
                     color: colorScheme.outlineVariant.withValues(alpha: 0.45),
                   ),
                   Expanded(
-                    child: TodayProgressCountBlock(
+                    child: InboxProgressCountBlock(
                       compact: compact,
                       icon: AppIcons.groups_rounded,
                       iconTint: colorScheme.tertiary,
@@ -114,8 +114,8 @@ class TodayProgressPanelActiveState extends StatelessWidget {
   }
 }
 
-class TodayProgressRing extends StatelessWidget {
-  const TodayProgressRing({
+class InboxProgressRing extends StatelessWidget {
+  const InboxProgressRing({
     super.key,
     required this.done,
     required this.total,
@@ -152,7 +152,7 @@ class TodayProgressRing extends StatelessWidget {
                     (textTheme.headlineMedium ?? AppTypography.headlineMedium)
                         .copyWith(
                   fontWeight: FontWeight.w600,
-                  height: TodayProgressPanelTokens.ringTextHeight,
+                  height: InboxProgressPanelTokens.ringTextHeight,
                 ),
               ),
               const Gap(AppSpacing.sm),
@@ -179,7 +179,7 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final stroke = size.width * TodayProgressPanelTokens.ringStrokeFactor;
+    final stroke = size.width * InboxProgressPanelTokens.ringStrokeFactor;
     final radius = (math.min(size.width, size.height) - stroke) / 2;
 
     final bgPaint = Paint()
@@ -221,8 +221,8 @@ class _RingPainter extends CustomPainter {
       oldDelegate.progress != progress;
 }
 
-class TodayProgressCountBlock extends StatelessWidget {
-  const TodayProgressCountBlock({
+class InboxProgressCountBlock extends StatelessWidget {
+  const InboxProgressCountBlock({
     super.key,
     required this.compact,
     required this.icon,
@@ -245,8 +245,8 @@ class TodayProgressCountBlock extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final iconSize = compact ? AppSpacing.md : AppSpacing.md3 + AppSpacing.xs;
     final iconCircle = compact
-        ? TodayProgressPanelTokens.compactCountIconCircle
-        : TodayProgressPanelTokens.regularCountIconCircle;
+        ? InboxProgressPanelTokens.compactCountIconCircle
+        : InboxProgressPanelTokens.regularCountIconCircle;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -258,14 +258,14 @@ class TodayProgressCountBlock extends StatelessWidget {
               height: iconCircle,
               decoration: BoxDecoration(
                 color: iconBg.withValues(
-                  alpha: TodayProgressPanelTokens.countIconBackgroundOpacity,
+                  alpha: InboxProgressPanelTokens.countIconBackgroundOpacity,
                 ),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 icon,
                 color: iconTint.withValues(
-                  alpha: TodayProgressPanelTokens.countIconOpacity,
+                  alpha: InboxProgressPanelTokens.countIconOpacity,
                 ),
                 size: iconSize,
               ),

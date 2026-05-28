@@ -78,11 +78,11 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
 
   String _titleForIndex(int index) {
     return switch (index) {
-      0 => '今天',
+      0 => '收集箱',
       1 => '日历',
       2 => '空间',
       3 => '我的',
-      _ => '今天',
+      _ => '收集箱',
     };
   }
 }

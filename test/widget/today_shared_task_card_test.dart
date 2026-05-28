@@ -1,5 +1,5 @@
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/features/home/presentation/widgets/today_shared_task_card.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_shared_task_card.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +15,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: TodaySharedTaskCard(
+          body: InboxSharedTaskCard(
             task: SharedTask(
               id: 'shared-1',
               title: '小组作业',

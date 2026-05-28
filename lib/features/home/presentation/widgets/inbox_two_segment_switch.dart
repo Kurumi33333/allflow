@@ -8,8 +8,8 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 
-class TodayTwoSegmentSwitch extends StatelessWidget {
-  const TodayTwoSegmentSwitch({
+class InboxTwoSegmentSwitch extends StatelessWidget {
+  const InboxTwoSegmentSwitch({
     super.key,
     required this.selectedIndex,
     required this.onChanged,
@@ -24,7 +24,7 @@ class TodayTwoSegmentSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final tabs = ['今日任务', '共享任务'];
+    final tabs = ['待办任务', '共享任务'];
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.button),
       child: BackdropFilter(

@@ -3,7 +3,7 @@ import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/local/app_database.dart';
-import 'package:allflow/features/home/presentation/pages/today_page.dart';
+import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -24,10 +24,10 @@ void main() {
     _prefs = await SharedPreferences.getInstance();
   });
 
-  group('TodayPage', () {
+  group('InboxPage', () {
     testWidgets('renders today header', (tester) async {
       await tester.pumpWidget(
-        _buildTestApp(const TodayPage()),
+        _buildTestApp(const InboxPage()),
       );
       await tester.pump();
       expect(find.textContaining('Hi,'), findsOneWidget);
@@ -37,7 +37,7 @@ void main() {
 
     testWidgets('does not show removed tasks header and ai capture entry', (tester) async {
       await tester.pumpWidget(
-        _buildTestApp(const TodayPage()),
+        _buildTestApp(const InboxPage()),
       );
       await tester.pump();
       expect(find.text('任务列表'), findsNothing);
@@ -46,7 +46,7 @@ void main() {
 
     testWidgets('shows progress and sections', (tester) async {
       await tester.pumpWidget(
-        _buildTestApp(const TodayPage()),
+        _buildTestApp(const InboxPage()),
       );
       await tester.pump();
       expect(find.text('今日进度'), findsOneWidget);
@@ -58,7 +58,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _buildTestApp(const TodayPage()),
+        _buildTestApp(const InboxPage()),
       );
       await tester.pump();
 
@@ -86,7 +86,7 @@ void main() {
             data: const MediaQueryData(
               padding: EdgeInsets.only(top: 24),
             ),
-            child: const TodayPage(),
+            child: const InboxPage(),
           ),
         ),
       );
