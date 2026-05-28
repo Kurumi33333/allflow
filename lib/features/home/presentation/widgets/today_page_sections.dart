@@ -29,6 +29,8 @@ class TodayTasksSection extends StatefulWidget {
 
 class _TodayTasksSectionState extends State<TodayTasksSection> {
   bool _showCompleted = true;
+  int _visibleCount = 5;
+  static const _pageSize = 5;
 
   bool _isOverdue(Task task) {
     final dueDay = DateTime(task.dueAt.year, task.dueAt.month, task.dueAt.day);
@@ -36,8 +38,21 @@ class _TodayTasksSectionState extends State<TodayTasksSection> {
     return dueDay.isBefore(today);
   }
 
+  void _toggleCompleted() {
+    setState(() {
+      _showCompleted = !_showCompleted;
+      if (!_showCompleted) {
+        _visibleCount = _pageSize;
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final hasMore = widget.completed.length > _visibleCount;
+    final visibleCompleted =
+        widget.completed.take(_visibleCount).toList();
+
     return SliverMainAxisGroup(
       slivers: [
         if (widget.pending.isNotEmpty)
@@ -59,22 +74,27 @@ class _TodayTasksSectionState extends State<TodayTasksSection> {
         SliverToBoxAdapter(
           child: TodaySectionHead(
             title: '已完成',
-            trailing: '查看全部 (${widget.completed.length})',
+            trailing: _showCompleted ? '收起' : '展开',
             trailingIcon: _showCompleted
                 ? AppIcons.keyboard_arrow_up
                 : AppIcons.keyboard_arrow_down,
-            onTrailingTap: () =>
-                setState(() => _showCompleted = !_showCompleted),
+            onTrailingTap: _toggleCompleted,
           ),
         ),
         const SliverToBoxAdapter(
             child: SizedBox(height: AppSpacing.sm + AppSpacing.xs)),
-        if (_showCompleted && widget.completed.isNotEmpty)
+        if (_showCompleted && visibleCompleted.isNotEmpty)
           SliverToBoxAdapter(
             child: TodayCompletedGroup(
-              tasks: widget.completed,
+              tasks: visibleCompleted,
               onTap: widget.onTaskOpen,
               onCompleteTap: widget.onTaskComplete,
+            ),
+          ),
+        if (_showCompleted && hasMore)
+          SliverToBoxAdapter(
+            child: _LoadMoreButton(
+              onTap: () => setState(() => _visibleCount += _pageSize),
             ),
           ),
       ],
@@ -120,6 +140,51 @@ class TodaySharedSection extends StatelessWidget {
         else
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
       ],
+    );
+  }
+}
+
+class _LoadMoreButton extends StatelessWidget {
+  const _LoadMoreButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Center(
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: AppSpacing.sm,
+              horizontal: AppSpacing.md,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '查看更多',
+                  style: (textTheme.bodySmall ?? const TextStyle()).copyWith(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Icon(
+                  AppIcons.keyboard_arrow_down,
+                  size: AppSpacing.md,
+                  color: colorScheme.primary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

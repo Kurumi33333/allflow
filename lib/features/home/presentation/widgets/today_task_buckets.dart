@@ -5,11 +5,13 @@ class TodayTaskBuckets {
     required this.pending,
     required this.completed,
     required this.todayPendingCount,
+    required this.overduePendingCount,
   });
 
   final List<Task> pending;
   final List<Task> completed;
   final int todayPendingCount;
+  final int overduePendingCount;
 
   int get pendingCount => pending.length;
 }
@@ -19,6 +21,7 @@ TodayTaskBuckets partitionTodayTasks(List<Task> tasks, DateTime now) {
   final pending = <Task>[];
   final completed = <Task>[];
   var todayPendingCount = 0;
+  var overduePendingCount = 0;
 
   for (final task in tasks) {
     if (task.isCompleted) {
@@ -26,9 +29,12 @@ TodayTaskBuckets partitionTodayTasks(List<Task> tasks, DateTime now) {
       continue;
     }
     final dueDay = DateTime(task.dueAt.year, task.dueAt.month, task.dueAt.day);
+    if (dueDay.isAfter(today)) continue;
     pending.add(task);
     if (dueDay == today) {
       todayPendingCount++;
+    } else {
+      overduePendingCount++;
     }
   }
 
@@ -42,5 +48,6 @@ TodayTaskBuckets partitionTodayTasks(List<Task> tasks, DateTime now) {
     pending: pending,
     completed: completed,
     todayPendingCount: todayPendingCount,
+    overduePendingCount: overduePendingCount,
   );
 }

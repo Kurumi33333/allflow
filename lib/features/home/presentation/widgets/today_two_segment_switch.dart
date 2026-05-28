@@ -13,10 +13,12 @@ class TodayTwoSegmentSwitch extends StatelessWidget {
     super.key,
     required this.selectedIndex,
     required this.onChanged,
+    this.sharedBadgeCount = 0,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onChanged;
+  final int sharedBadgeCount;
 
   @override
   Widget build(BuildContext context) {
@@ -59,14 +61,29 @@ class TodayTwoSegmentSwitch extends StatelessWidget {
                         child: child,
                       );
                     },
-                    child: Text(
-                      tabs[index],
-                      style: (textTheme.labelLarge ?? AppTypography.button).copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: active
-                            ? colorScheme.primary
-                            : colorScheme.onSurfaceVariant,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          tabs[index],
+                          style: (textTheme.labelLarge ?? AppTypography.button).copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: active
+                                ? colorScheme.primary
+                                : colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        if (index == 1 && sharedBadgeCount > 0)
+                          Container(
+                            margin: const EdgeInsets.only(left: AppSpacing.xs),
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: colorScheme.error,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
