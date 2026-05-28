@@ -54,10 +54,9 @@ class _AppInputFieldState extends State<AppInputField> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
         isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary;
-    final borderColor =
-        _isFocused
-            ? (isDark ? AppColors.darkPrimary : AppColors.borderFocus)
-            : (isDark ? AppColors.darkBorder : AppColors.border);
+    final borderColor = _isFocused
+        ? (isDark ? AppColors.darkPrimary : AppColors.borderFocus)
+        : (isDark ? AppColors.darkBorder : AppColors.border);
     final textColor =
         isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
     final hintColor =

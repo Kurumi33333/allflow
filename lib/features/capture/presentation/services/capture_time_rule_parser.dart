@@ -287,7 +287,8 @@ class CaptureTimeRuleParser {
     if (cnDotOnly != null) {
       final h = _cnDigitsToInt(cnDotOnly.group(1)!);
       if (h != null) {
-        final span = _expandTimeSpanWithPeriod(text, cnDotOnly.start, cnDotOnly.end);
+        final span =
+            _expandTimeSpanWithPeriod(text, cnDotOnly.start, cnDotOnly.end);
         return _TimeMatch(
           hour: h.clamp(0, 23),
           minute: 0,
@@ -335,7 +336,8 @@ class CaptureTimeRuleParser {
       final h = int.tryParse(dotMinute.group(1)!);
       final m = int.tryParse(dotMinute.group(2)!);
       if (h != null && m != null) {
-        final span = _expandTimeSpanWithPeriod(text, dotMinute.start, dotMinute.end);
+        final span =
+            _expandTimeSpanWithPeriod(text, dotMinute.start, dotMinute.end);
         return _TimeMatch(
           hour: h.clamp(0, 23),
           minute: m.clamp(0, 59),
@@ -350,7 +352,8 @@ class CaptureTimeRuleParser {
     if (dotOnly != null) {
       final h = int.tryParse(dotOnly.group(1)!);
       if (h != null) {
-        final span = _expandTimeSpanWithPeriod(text, dotOnly.start, dotOnly.end);
+        final span =
+            _expandTimeSpanWithPeriod(text, dotOnly.start, dotOnly.end);
         return _TimeMatch(
           hour: h.clamp(0, 23),
           minute: 0,
@@ -397,14 +400,19 @@ class CaptureTimeRuleParser {
   }
 
   _SpanSlice _expandTimeSpanWithPeriod(String text, int start, int end) {
-    if (start <= 0 || start > text.length || end > text.length || start >= end) {
-      return _SpanSlice(start: start, end: end, raw: text.substring(start, end));
+    if (start <= 0 ||
+        start > text.length ||
+        end > text.length ||
+        start >= end) {
+      return _SpanSlice(
+          start: start, end: end, raw: text.substring(start, end));
     }
     final prefixText = text.substring(0, start);
-    final period = RegExp(r'(上午|早上|清晨|凌晨|中午|下午|晚上|傍晚|晚间)\s*$')
-        .firstMatch(prefixText);
+    final period =
+        RegExp(r'(上午|早上|清晨|凌晨|中午|下午|晚上|傍晚|晚间)\s*$').firstMatch(prefixText);
     if (period == null) {
-      return _SpanSlice(start: start, end: end, raw: text.substring(start, end));
+      return _SpanSlice(
+          start: start, end: end, raw: text.substring(start, end));
     }
     final newStart = period.start;
     return _SpanSlice(

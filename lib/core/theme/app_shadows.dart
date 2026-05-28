@@ -35,7 +35,8 @@ abstract final class AppShadows {
     ),
   ];
 
-  static List<BoxShadow> tinted(Color color, {double blur = 18, double y = 8, double alpha = 0.08}) {
+  static List<BoxShadow> tinted(Color color,
+      {double blur = 18, double y = 8, double alpha = 0.08}) {
     return [
       BoxShadow(
         color: color.withValues(alpha: alpha),

@@ -1,8 +1,6 @@
-import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -59,33 +57,12 @@ class _SourceActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPressMotion(
-      enabled: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 16,
-                color: isDark ? AppColors.darkPrimary : AppColors.primary,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: AppTypography.captionBold.copyWith(
-                  color: isDark ? AppColors.darkPrimary : AppColors.primary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return AppButton(
+      label: label,
+      leading: Icon(icon, size: 16),
+      onPressed: onTap,
+      variant: AppActionVariant.secondary,
+      size: AppActionSize.sm,
     );
   }
 }
-

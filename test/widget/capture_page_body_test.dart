@@ -5,7 +5,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('photo and gallery are icon-only but still tappable with semantics',
+  testWidgets(
+      'photo and gallery are icon-only but still tappable with semantics',
       (tester) async {
     final controller = TextEditingController();
     var photoTapped = false;

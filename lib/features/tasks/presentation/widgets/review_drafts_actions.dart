@@ -1,8 +1,8 @@
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
 
 class ReviewDraftsActions extends StatelessWidget {
@@ -44,42 +44,21 @@ class ReviewDraftsActions extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: ElevatedButton(
+            child: AppButton(
+              expand: true,
               onPressed: draftCount == 0 ? null : onAddToTodo,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isDark ? AppColors.darkPrimary : AppColors.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
-                elevation: 0,
-              ),
-              child: Text(
-                l10n.draftsAddToMyTodo,
-                style: AppTypography.button.copyWith(color: Colors.white),
-              ),
+              label: l10n.draftsAddToMyTodo,
             ),
           ),
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
+                child: AppButton(
                   onPressed: draftCount == 0 ? null : onPostToSpace,
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                    ),
-                  ),
-                  child: Text(
-                    l10n.draftsPostToSpace,
-                    style: AppTypography.button.copyWith(
-                      color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                    ),
-                  ),
+                  label: l10n.draftsPostToSpace,
+                  variant: AppActionVariant.tertiary,
+                  size: AppActionSize.lg,
                 ),
               ),
             ],

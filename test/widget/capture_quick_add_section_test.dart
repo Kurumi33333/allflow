@@ -1,5 +1,5 @@
 import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
-import 'package:allflow/shared/widgets/app_circle_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,7 +27,7 @@ void main() {
       ),
     );
 
-    final submitButton = tester.widget<AppCircleIconButton>(
+    final submitButton = tester.widget<AppIconButton>(
       find.byKey(const Key('captureQuickAddSubmitButton')),
     );
     expect(submitButton.onPressed, isNull);
@@ -42,7 +42,7 @@ void main() {
     );
     await tester.pump();
 
-    final enabledSubmitButton = tester.widget<AppCircleIconButton>(
+    final enabledSubmitButton = tester.widget<AppIconButton>(
       find.byKey(const Key('captureQuickAddSubmitButton')),
     );
     expect(enabledSubmitButton.onPressed, isNotNull);

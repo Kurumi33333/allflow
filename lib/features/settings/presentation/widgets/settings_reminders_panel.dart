@@ -1,8 +1,11 @@
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -58,17 +61,16 @@ class SettingsRemindersPanel extends StatelessWidget {
           children: [
             Text(
               '已有提醒',
-              style: AppTypography.captionBold.copyWith(color: sectionTitleColor),
+              style:
+                  AppTypography.captionBold.copyWith(color: sectionTitleColor),
             ),
             const Spacer(),
-            IconButton(
-              tooltip: remindersDescending ? '升序' : '降序',
+            AppIconButton(
               onPressed: onToggleRemindersDescending,
-              icon: Icon(
-                remindersDescending ? AppIcons.south : AppIcons.north,
-                size: 18,
-              ),
-              visualDensity: VisualDensity.compact,
+              icon: remindersDescending ? AppIcons.south : AppIcons.north,
+              tooltip: remindersDescending ? '升序' : '降序',
+              size: AppActionSize.sm,
+              variant: AppActionVariant.tertiary,
             ),
           ],
         ),
@@ -148,13 +150,11 @@ class SettingsRemindersPanel extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            ElevatedButton(
+            AppButton(
               onPressed: isSaving ? null : () => onAddReminder(),
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size(0, 40),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-              ),
-              child: const Text('添加'),
+              label: '添加',
+              size: AppActionSize.sm,
+              expand: false,
             ),
           ],
         ),
@@ -162,26 +162,22 @@ class SettingsRemindersPanel extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: OutlinedButton.icon(
+              child: AppButton(
                 onPressed: isSaving ? null : () => onPickSummaryTime(),
-                icon: Icon(AppIcons.schedule_outlined, size: 18),
-                label: Text('摘要时间 $dailySummaryTimeLabel'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 40),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                ),
+                leading: Icon(AppIcons.schedule_outlined, size: 18),
+                label: '摘要时间 $dailySummaryTimeLabel',
+                variant: AppActionVariant.tertiary,
+                size: AppActionSize.sm,
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: OutlinedButton.icon(
+              child: AppButton(
                 onPressed: isSaving ? null : () => onResetReminders(),
-                icon: Icon(AppIcons.restart_alt_outlined, size: 18),
-                label: const Text('重置提醒'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 40),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                ),
+                leading: Icon(AppIcons.restart_alt_outlined, size: 18),
+                label: '重置提醒',
+                variant: AppActionVariant.tertiary,
+                size: AppActionSize.sm,
               ),
             ),
           ],
@@ -190,9 +186,3 @@ class SettingsRemindersPanel extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-

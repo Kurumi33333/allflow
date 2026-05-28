@@ -128,11 +128,11 @@ class TaskCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: (textTheme.bodyMedium ?? AppTypography.bodyMedium)
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: (textTheme.bodyMedium ?? AppTypography.bodyMedium)
                           .copyWith(
                         color: titleColor,
                         decoration: done ? TextDecoration.lineThrough : null,

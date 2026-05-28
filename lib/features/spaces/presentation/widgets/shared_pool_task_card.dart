@@ -139,7 +139,8 @@ class SharedPoolTaskCard extends StatelessWidget {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                        color:
+                            isDark ? AppColors.darkPrimary : AppColors.primary,
                         borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
                       alignment: Alignment.center,
@@ -171,4 +172,3 @@ class SharedPoolTaskCard extends StatelessWidget {
     );
   }
 }
-

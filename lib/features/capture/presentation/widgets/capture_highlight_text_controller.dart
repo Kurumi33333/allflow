@@ -59,9 +59,11 @@ class CaptureHighlightTextController extends TextEditingController {
       if (end <= start) continue;
 
       if (start > cursor) {
-        spans.add(TextSpan(text: text.substring(cursor, start), style: normalStyle));
+        spans.add(
+            TextSpan(text: text.substring(cursor, start), style: normalStyle));
       }
-      spans.add(TextSpan(text: text.substring(start, end), style: highlightStyle));
+      spans.add(
+          TextSpan(text: text.substring(start, end), style: highlightStyle));
       cursor = end;
     }
     if (cursor < text.length) {
@@ -88,16 +90,16 @@ class CaptureHighlightTextController extends TextEditingController {
       final next = valid[i];
       if (next.start <= current.end) {
         current = CaptureMatchedSpan(
-            start: current.start,
-            end: next.end > current.end ? next.end : current.end,
-            text: text.substring(
-              current.start,
-              (next.end > current.end ? next.end : current.end)
-                  .clamp(0, text.length)
-                  .toInt(),
-            ),
-            type: current.type,
-          );
+          start: current.start,
+          end: next.end > current.end ? next.end : current.end,
+          text: text.substring(
+            current.start,
+            (next.end > current.end ? next.end : current.end)
+                .clamp(0, text.length)
+                .toInt(),
+          ),
+          type: current.type,
+        );
       } else {
         merged.add(
           CaptureMatchedSpan(
@@ -124,7 +126,9 @@ class CaptureHighlightTextController extends TextEditingController {
   bool _isSame(List<CaptureMatchedSpan> a, List<CaptureMatchedSpan> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
-      if (a[i].start != b[i].start || a[i].end != b[i].end || a[i].type != b[i].type) {
+      if (a[i].start != b[i].start ||
+          a[i].end != b[i].end ||
+          a[i].type != b[i].type) {
         return false;
       }
     }

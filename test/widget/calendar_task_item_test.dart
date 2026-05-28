@@ -10,7 +10,7 @@ void main() {
     await initializeDateFormatting('zh_CN');
   });
 
-  testWidgets('keeps course label and time visible', (tester) async {
+  testWidgets('keeps title and time visible', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -32,7 +32,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('完成作业'), findsOneWidget);
-    expect(find.text('高等数学'), findsOneWidget);
     expect(find.textContaining('18:00'), findsOneWidget);
   });
 

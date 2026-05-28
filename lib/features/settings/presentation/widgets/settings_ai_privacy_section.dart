@@ -59,9 +59,8 @@ class SettingsAiPrivacySection extends StatelessWidget {
             trailing: Icon(
               AppIcons.chevron_right,
               size: 20,
-              color: isDark
-                  ? AppColors.darkTextTertiary
-                  : AppColors.textTertiary,
+              color:
+                  isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
             ),
           ),
         ],
@@ -69,4 +68,3 @@ class SettingsAiPrivacySection extends StatelessWidget {
     );
   }
 }
-

@@ -1,9 +1,11 @@
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_interactive_sections.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -77,7 +79,8 @@ class SettingsEditProfileSection extends StatelessWidget {
                       : AppColors.surfaceSecondary,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                   border: Border.all(
-                    color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+                    color:
+                        isDark ? AppColors.darkBorder : AppColors.borderSubtle,
                   ),
                 ),
                 child: Form(
@@ -126,34 +129,21 @@ class SettingsEditProfileSection extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: OutlinedButton(
-                              onPressed: isSaving ? null : () => onResetProfile(),
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size.fromHeight(44),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(AppRadius.button),
-                                ),
-                              ),
-                              child: Text(l10n.commonCancel),
+                            child: AppButton(
+                              onPressed:
+                                  isSaving ? null : () => onResetProfile(),
+                              label: l10n.commonCancel,
+                              variant: AppActionVariant.tertiary,
+                              size: AppActionSize.sm,
                             ),
                           ),
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
-                            child: ElevatedButton(
-                              onPressed: isSaving ? null : () => onSaveProfile(),
-                              style: ElevatedButton.styleFrom(
-                                minimumSize: const Size.fromHeight(44),
-                                backgroundColor: isDark
-                                    ? AppColors.darkPrimary
-                                    : AppColors.primary,
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(AppRadius.button),
-                                ),
-                              ),
-                              child: Text(l10n.commonSave),
+                            child: AppButton(
+                              onPressed:
+                                  isSaving ? null : () => onSaveProfile(),
+                              label: l10n.commonSave,
+                              size: AppActionSize.sm,
                             ),
                           ),
                         ],
@@ -228,4 +218,3 @@ class _StyledTextField extends StatelessWidget {
     );
   }
 }
-

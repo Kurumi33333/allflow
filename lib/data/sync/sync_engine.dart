@@ -82,7 +82,8 @@ class SyncEngine {
   /// Pull remote changes into local DB.
   /// Called on login, pull-to-refresh, or after network recovery.
   Future<void> pullFromRemote({DateTime? since}) async {
-    final sinceDate = since ?? DateTime.now().subtract(const Duration(days: 30));
+    final sinceDate =
+        since ?? DateTime.now().subtract(const Duration(days: 30));
 
     // Pull tasks
     final remoteTasks = await _taskClient.fetchSince(sinceDate);

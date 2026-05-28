@@ -55,7 +55,8 @@ class AppPillBottomNav extends StatelessWidget {
                       height: AppSpacing.xxl + AppSpacing.lg + AppSpacing.sm,
                       decoration: BoxDecoration(
                         color: isDark
-                            ? AppColors.darkSurfaceRaised.withValues(alpha: 0.68)
+                            ? AppColors.darkSurfaceRaised
+                                .withValues(alpha: 0.68)
                             : AppColors.surfaceOverlay.withValues(alpha: 0.74),
                         borderRadius: BorderRadius.circular(AppRadius.nav),
                         border: Border.all(
@@ -126,10 +127,14 @@ class AppPillBottomNav extends StatelessWidget {
                           end: Alignment.bottomRight,
                           colors: isDark
                               ? [AppColors.darkPrimary, AppColors.primary]
-                              : [AppColors.primaryHover, AppColors.primaryStrong],
+                              : [
+                                  AppColors.primaryHover,
+                                  AppColors.primaryStrong
+                                ],
                         ),
                         border: Border.all(
-                          color: AppColors.surfaceOverlay.withValues(alpha: 0.92),
+                          color:
+                              AppColors.surfaceOverlay.withValues(alpha: 0.92),
                         ),
                         boxShadow: AppShadows.pillAction,
                       ),
@@ -222,4 +227,3 @@ class _TabItem extends StatelessWidget {
     );
   }
 }
-

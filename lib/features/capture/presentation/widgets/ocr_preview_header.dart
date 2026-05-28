@@ -1,5 +1,8 @@
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -21,12 +24,10 @@ class OcrPreviewHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        IconButton(
-          icon: Icon(
-            AppIcons.arrow_back_ios_new,
-            size: 20,
-            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-          ),
+        AppIconButton(
+          icon: AppIcons.arrow_back_ios_new,
+          tooltip: '返回',
+          variant: AppActionVariant.tertiary,
           onPressed: onBack,
         ),
         const Spacer(),
@@ -37,18 +38,14 @@ class OcrPreviewHeader extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        TextButton(
+        AppButton(
           onPressed: onUseText,
-          child: Text(
-            '使用文本',
-            style: TextStyle(
-              color: isDark ? AppColors.darkPrimary : AppColors.primary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          label: '使用文本',
+          variant: AppActionVariant.secondary,
+          size: AppActionSize.sm,
+          expand: false,
         ),
       ],
     );
   }
 }
-

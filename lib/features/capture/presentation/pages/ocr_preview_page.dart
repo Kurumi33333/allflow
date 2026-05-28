@@ -1,14 +1,17 @@
 import 'dart:io';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/capture/presentation/widgets/ocr_preview_header.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
 class OcrPreviewPage extends StatefulWidget {
-  const OcrPreviewPage({super.key, required this.imagePath, required this.ocrText});
+  const OcrPreviewPage(
+      {super.key, required this.imagePath, required this.ocrText});
 
   final String imagePath;
   final String ocrText;
@@ -36,12 +39,11 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor:
-          isDark ? AppColors.darkSurface : AppColors.surface,
+      backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pageHorizontal),
+          padding:
+              const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal),
           children: [
             const SizedBox(height: AppSpacing.pageTop),
             OcrPreviewHeader(
@@ -64,8 +66,7 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
                     color: isDark
                         ? AppColors.darkSurfaceSecondary
                         : AppColors.surfaceSecondary,
-                    borderRadius:
-                        BorderRadius.circular(AppRadius.card),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
                   ),
                   child: Center(
                     child: Icon(AppIcons.image_not_supported_outlined,
@@ -94,9 +95,7 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
             const SizedBox(height: AppSpacing.md),
             Container(
               decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.darkSurfaceRaised
-                    : Colors.white,
+                color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
                 borderRadius: BorderRadius.circular(AppRadius.card),
                 border: Border.all(
                   color: isDark
@@ -107,8 +106,7 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
                     ? null
                     : [
                         BoxShadow(
-                          color: AppColors.textPrimary
-                              .withValues(alpha: 0.06),
+                          color: AppColors.textPrimary.withValues(alpha: 0.06),
                           blurRadius: 20,
                           offset: const Offset(0, 6),
                         ),
@@ -139,27 +137,13 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
               ),
             ),
             const SizedBox(height: AppSpacing.sectionGap),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.of(context).maybePop(_textController.text);
-                },
-                icon: Icon(AppIcons.auto_awesome, size: 20),
-                label: Text('发送给 AI 解析',
-                    style: AppTypography.button
-                        .copyWith(color: Colors.white)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      isDark ? AppColors.darkPrimary : AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppRadius.pill)),
-                  elevation: 0,
-                ),
-              ),
+            AppButton(
+              onPressed: () {
+                Navigator.of(context).maybePop(_textController.text);
+              },
+              label: '发送给 AI 解析',
+              leading: Icon(AppIcons.auto_awesome, size: 20),
+              size: AppActionSize.lg,
             ),
             const SizedBox(height: 40),
           ],
@@ -168,9 +152,3 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
     );
   }
 }
-
-
-
-
-
-

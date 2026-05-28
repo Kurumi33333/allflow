@@ -11,7 +11,9 @@ class LocalSpaceMembers extends Table {
   Set<Column> get primaryKey => {id};
 
   @override
-  List<Set<Column>> get uniqueKeys => [{spaceId, userId}];
+  List<Set<Column>> get uniqueKeys => [
+        {spaceId, userId}
+      ];
 
   @override
   String get tableName => 'local_space_members';

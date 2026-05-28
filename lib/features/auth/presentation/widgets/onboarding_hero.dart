@@ -1,8 +1,10 @@
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:go_router/go_router.dart';
@@ -120,24 +122,10 @@ class OnboardingHero extends StatelessWidget {
           ),
           const SizedBox(height: 32),
           SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: ElevatedButton(
+            child: AppButton(
               onPressed: () => context.go(AppRoutes.register),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: theme.colorScheme.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-                elevation: 0,
-              ),
-              child: Text(
-                l10n.onboardingGetStarted,
-                style: AppTypography.titleMedium.copyWith(
-                  color: Colors.white,
-                ),
-              ),
+              label: l10n.onboardingGetStarted,
+              size: AppActionSize.lg,
             ),
           ),
           const SizedBox(height: 12),
@@ -219,4 +207,3 @@ class _FeatureItem extends StatelessWidget {
     );
   }
 }
-

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 class AppFadeVisibility extends StatelessWidget {
   const AppFadeVisibility({
     super.key,

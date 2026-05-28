@@ -128,4 +128,3 @@ class SettingsPreferencesSection extends StatelessWidget {
     );
   }
 }
-

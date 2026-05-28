@@ -52,7 +52,8 @@ class AuthTextField extends StatelessWidget {
               borderSide: BorderSide(color: theme.colorScheme.primary),
             ),
             filled: true,
-            fillColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+            fillColor: theme.colorScheme.surfaceContainerHighest
+                .withValues(alpha: 0.35),
           ),
           style: TextStyle(color: theme.colorScheme.onSurface),
         ),

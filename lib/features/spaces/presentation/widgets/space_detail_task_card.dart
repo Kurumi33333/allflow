@@ -1,11 +1,12 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/shared_task.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
-import 'package:allflow/shared/widgets/app_primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -39,7 +40,9 @@ class SpaceDetailTaskCard extends StatelessWidget {
                 child: Text(
                   task.title,
                   style: AppTypography.sectionTitle.copyWith(
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -74,12 +77,17 @@ class SpaceDetailTaskCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 14,
-                backgroundColor:
-                    isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
+                backgroundColor: isDark
+                    ? AppColors.darkSurfaceMuted
+                    : AppColors.surfaceMuted,
                 child: Text(
-                  task.postedBy.isNotEmpty ? task.postedBy.substring(0, 1) : '?',
+                  task.postedBy.isNotEmpty
+                      ? task.postedBy.substring(0, 1)
+                      : '?',
                   style: AppTypography.captionBold.copyWith(
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -87,7 +95,9 @@ class SpaceDetailTaskCard extends StatelessWidget {
               Text(
                 l10n.spacesPostedBy(task.postedBy),
                 style: AppTypography.meta.copyWith(
-                  color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                  color: isDark
+                      ? AppColors.darkTextTertiary
+                      : AppColors.textTertiary,
                 ),
               ),
               const Spacer(),
@@ -96,9 +106,10 @@ class SpaceDetailTaskCard extends StatelessWidget {
                 child: Text(l10n.spacesIgnore),
               ),
               const SizedBox(width: AppSpacing.sm),
-              AppPrimaryButton(
+              AppButton(
                 label: l10n.spacesAddToMyTodo,
                 expand: false,
+                size: AppActionSize.sm,
                 onPressed: onAdd,
               ),
             ],
@@ -108,4 +119,3 @@ class SpaceDetailTaskCard extends StatelessWidget {
     );
   }
 }
-

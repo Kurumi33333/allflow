@@ -30,7 +30,8 @@ class InboxSectionHead extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: (textTheme.titleLarge ?? AppTypography.sectionTitle).copyWith(
+            style:
+                (textTheme.titleLarge ?? AppTypography.sectionTitle).copyWith(
               color: colorScheme.onSurface,
             ),
           ),
@@ -64,4 +65,3 @@ class InboxSectionHead extends StatelessWidget {
     );
   }
 }
-

@@ -19,7 +19,7 @@ Task _task({
 }
 
 void main() {
-  test('pending only includes overdue + today tasks, sorted by dueAt', () {
+  test('pending includes all incomplete tasks, sorted by dueAt', () {
     final now = DateTime(2026, 5, 25, 12, 0);
     final tasks = <Task>[
       _task(id: 'future', dueAt: DateTime(2026, 5, 27, 18, 0)),
@@ -30,7 +30,7 @@ void main() {
     final buckets = partitionInboxTasks(tasks, now);
     final titles = buckets.pending.map((t) => t.title).toList();
 
-    expect(titles, ['overdue', 'today-evening']);
+    expect(titles, ['overdue', 'today-evening', 'future']);
     expect(buckets.todayPendingCount, 1);
     expect(buckets.overduePendingCount, 1);
   });

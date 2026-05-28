@@ -7,8 +7,7 @@ final spaceRepositoryProvider = Provider<SpaceRepository>((ref) {
   return SpaceRepository(ref.watch(appDatabaseProvider));
 });
 
-final spacesProvider =
-    AsyncNotifierProvider<SpacesNotifier, List<Space>>(
+final spacesProvider = AsyncNotifierProvider<SpacesNotifier, List<Space>>(
   SpacesNotifier.new,
 );
 

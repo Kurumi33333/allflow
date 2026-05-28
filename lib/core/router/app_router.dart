@@ -36,8 +36,7 @@ GoRouter createAppRouter(AuthStateNotifier authNotifier) {
       ),
       GoRoute(
         path: AppRoutes.login,
-        pageBuilder: (context, state) =>
-            _buildPage(state, const LoginPage()),
+        pageBuilder: (context, state) => _buildPage(state, const LoginPage()),
       ),
       GoRoute(
         path: AppRoutes.register,

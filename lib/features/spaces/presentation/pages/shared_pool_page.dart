@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/spaces/presentation/widgets/shared_pool_task_card.dart';
 import 'package:allflow/models/shared_task.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 
 class SharedPoolPage extends ConsumerStatefulWidget {
@@ -36,23 +38,19 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     return Scaffold(
-      backgroundColor:
-          isDark ? AppColors.darkSurface : AppColors.surface,
+      backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.sm),
+                  horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
               child: Row(
                 children: [
-                  IconButton(
-                    icon: Icon(AppIcons.arrow_back_ios_new,
-                        size: 20,
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary),
+                  AppIconButton(
+                    icon: AppIcons.arrow_back_ios_new,
+                    tooltip: '返回',
+                    variant: AppActionVariant.tertiary,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -73,8 +71,8 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
               child: _tasks.isEmpty
                   ? Center(
                       child: Padding(
-                        padding: const EdgeInsets.all(
-                            AppSpacing.pageHorizontal),
+                        padding:
+                            const EdgeInsets.all(AppSpacing.pageHorizontal),
                         child: AppEmptyState(
                           icon: AppIcons.inbox_outlined,
                           message: l10n.spacesEmpty,
@@ -82,8 +80,7 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
                       ),
                     )
                   : ListView(
-                      padding: const EdgeInsets.all(
-                          AppSpacing.pageHorizontal),
+                      padding: const EdgeInsets.all(AppSpacing.pageHorizontal),
                       children: _tasks
                           .map(
                             (task) => SharedPoolTaskCard(
@@ -102,8 +99,3 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
     );
   }
 }
-
-
-
-
-

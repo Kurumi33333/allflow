@@ -1,8 +1,10 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/l10n/app_localizations.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
+import 'package:allflow/shared/widgets/actions/app_action_row.dart';
+import 'package:allflow/shared/widgets/actions/app_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -37,10 +39,11 @@ class SettingsExpandableTile extends StatelessWidget {
           subtitle: subtitle,
           onTap: onToggle,
           trailing: Icon(
-            expanded ? AppIcons.keyboard_arrow_up : AppIcons.keyboard_arrow_down,
-            color: isDark
-                ? AppColors.darkTextSecondary
-                : AppColors.textSecondary,
+            expanded
+                ? AppIcons.keyboard_arrow_up
+                : AppIcons.keyboard_arrow_down,
+            color:
+                isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
             size: 20,
           ),
         ),
@@ -79,24 +82,16 @@ class SettingsActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPressMotion(
-      enabled: true,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.cardPadding,
-            vertical: AppSpacing.md,
-          ),
-          child: _SettingsRowContent(
-            isDark: isDark,
-            icon: icon,
-            title: title,
-            subtitle: subtitle,
-            trailing: trailing,
-          ),
-        ),
+    return AppActionRow(
+      leading: Icon(
+        icon,
+        color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+        size: 22,
       ),
+      title: title,
+      subtitle: subtitle,
+      trailing: trailing,
+      onTap: onTap,
     );
   }
 }
@@ -214,30 +209,17 @@ class SettingsThemeSelector extends StatelessWidget {
       runSpacing: 8,
       children: [
         for (final mode in ThemeMode.values)
-          ChoiceChip(
-            label: Text(
-              switch (mode) {
-                ThemeMode.system => l10n.settingsFollowSystem,
-                ThemeMode.light => '浅色模式',
-                ThemeMode.dark => '深色模式',
-              },
-            ),
+          AppChip(
+            label: switch (mode) {
+              ThemeMode.system => l10n.settingsFollowSystem,
+              ThemeMode.light => '浅色模式',
+              ThemeMode.dark => '深色模式',
+            },
             selected: selectedMode == mode,
-            selectedColor:
-                isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
-            labelStyle: TextStyle(
-              color: selectedMode == mode
-                  ? (isDark ? AppColors.darkPrimary : AppColors.primary)
-                  : (isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.textSecondary),
-              fontWeight:
-                  selectedMode == mode ? FontWeight.w600 : FontWeight.w400,
-            ),
-            onSelected: (_) => onModeSelected(mode),
+            onTap: () => onModeSelected(mode),
+            size: AppActionSize.md,
           ),
       ],
     );
   }
 }
-

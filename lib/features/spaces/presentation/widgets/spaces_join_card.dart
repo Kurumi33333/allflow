@@ -53,13 +53,17 @@ class SpacesJoinCard extends StatelessWidget {
                 Text(
                   title,
                   style: AppTypography.cardTitle.copyWith(
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
                   ),
                 ),
                 Text(
                   subtitle,
                   style: AppTypography.meta.copyWith(
-                    color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                    color: isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary,
                   ),
                 ),
               ],
@@ -74,4 +78,3 @@ class SpacesJoinCard extends StatelessWidget {
     );
   }
 }
-

@@ -1,7 +1,8 @@
 import 'package:intl/intl.dart';
 
 String formatTaskSubtitle(DateTime dueAt) {
-  final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+  final today =
+      DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
   final dueDay = DateTime(dueAt.year, dueAt.month, dueAt.day);
   final diff = dueDay.difference(today).inDays;
   final hm = DateFormat('HH:mm', 'zh_CN').format(dueAt);
@@ -18,7 +19,8 @@ String formatTimeOnly(DateTime dueAt) {
 }
 
 String formatSharedDue(DateTime dueAt) {
-  final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+  final today =
+      DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
   final dueDay = DateTime(dueAt.year, dueAt.month, dueAt.day);
   final diff = dueDay.difference(today).inDays;
   final hm = DateFormat('HH:mm', 'zh_CN').format(dueAt);

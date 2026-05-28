@@ -8,11 +8,15 @@ part 'task_dao.g.dart';
 class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   TaskDao(super.db);
 
-  Future<List<LocalTask>> getAll({int limit = 200}) =>
-      (select(localTasks)..where((t) => t.deletedAt.isNull())..limit(limit)).get();
+  Future<List<LocalTask>> getAll({int limit = 200}) => (select(localTasks)
+        ..where((t) => t.deletedAt.isNull())
+        ..limit(limit))
+      .get();
 
-  Stream<List<LocalTask>> watchAll({int limit = 200}) =>
-      (select(localTasks)..where((t) => t.deletedAt.isNull())..limit(limit)).watch();
+  Stream<List<LocalTask>> watchAll({int limit = 200}) => (select(localTasks)
+        ..where((t) => t.deletedAt.isNull())
+        ..limit(limit))
+      .watch();
 
   Future<LocalTask?> getById(String id) =>
       (select(localTasks)..where((t) => t.id.equals(id))).getSingleOrNull();
@@ -22,7 +26,9 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
     final end = start.add(const Duration(days: 1));
     return (select(localTasks)
           ..where((t) => t.deletedAt.isNull())
-          ..where((t) => t.dueAt.isBiggerOrEqualValue(start) & t.dueAt.isSmallerThanValue(end)))
+          ..where((t) =>
+              t.dueAt.isBiggerOrEqualValue(start) &
+              t.dueAt.isSmallerThanValue(end)))
         .get();
   }
 
@@ -30,7 +36,8 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
     final now = DateTime.now();
     return (select(localTasks)
           ..where((t) => t.deletedAt.isNull())
-          ..where((t) => t.isCompleted.equals(false) & t.dueAt.isSmallerThanValue(now))
+          ..where((t) =>
+              t.isCompleted.equals(false) & t.dueAt.isSmallerThanValue(now))
           ..limit(limit))
         .get();
   }

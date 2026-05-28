@@ -4,7 +4,8 @@ class SupabaseRemoteClient {
   SupabaseRemoteClient(this._client);
   final SupabaseClient _client;
 
-  Future<Map<String, dynamic>> callAiParse(String text, {String? imageBase64}) async {
+  Future<Map<String, dynamic>> callAiParse(String text,
+      {String? imageBase64}) async {
     final response = await _client.functions.invoke(
       'ai-parse',
       body: {

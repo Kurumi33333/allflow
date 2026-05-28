@@ -57,4 +57,3 @@ class ReviewDraftsSourceSummary extends StatelessWidget {
     );
   }
 }
-

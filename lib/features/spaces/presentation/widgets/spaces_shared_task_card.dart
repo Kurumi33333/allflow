@@ -140,7 +140,8 @@ class SpacesSharedTaskCard extends StatelessWidget {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                        color:
+                            isDark ? AppColors.darkPrimary : AppColors.primary,
                         borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
                       alignment: Alignment.center,
@@ -172,4 +173,3 @@ class SpacesSharedTaskCard extends StatelessWidget {
     );
   }
 }
-

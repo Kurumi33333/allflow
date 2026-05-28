@@ -26,10 +26,8 @@ class SupabaseSpaceClient {
   }
 
   Future<List<Map<String, dynamic>>> fetchMembers(String spaceId) async {
-    final rows = await _client
-        .from('space_members')
-        .select()
-        .eq('space_id', spaceId);
+    final rows =
+        await _client.from('space_members').select().eq('space_id', spaceId);
     return List<Map<String, dynamic>>.from(rows);
   }
 

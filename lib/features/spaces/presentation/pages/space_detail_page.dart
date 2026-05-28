@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -10,6 +11,7 @@ import 'package:allflow/features/spaces/presentation/providers/shared_tasks_prov
 import 'package:allflow/features/spaces/presentation/widgets/space_detail_task_card.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 
@@ -19,17 +21,13 @@ class SpaceDetailPage extends ConsumerStatefulWidget {
   final Space space;
 
   @override
-  ConsumerState<SpaceDetailPage> createState() =>
-      _SpaceDetailPageState();
+  ConsumerState<SpaceDetailPage> createState() => _SpaceDetailPageState();
 }
 
 class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
   List<SharedTask> get _tasks {
-    final all =
-        ref.watch(sharedTasksProvider).value ?? const [];
-    return all
-        .where((task) => task.spaceId == widget.space.id)
-        .toList();
+    final all = ref.watch(sharedTasksProvider).value ?? const [];
+    return all.where((task) => task.spaceId == widget.space.id).toList();
   }
 
   void _ignoreTask(SharedTask task) {
@@ -49,22 +47,19 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
         : (isDark ? AppColors.darkSuccess : AppColors.success);
 
     return Scaffold(
-      backgroundColor:
-          isDark ? AppColors.darkSurface : AppColors.surface,
+      backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pageHorizontal),
+          padding:
+              const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal),
           children: [
             const SizedBox(height: AppSpacing.pageTop),
             Row(
               children: [
-                IconButton(
-                  icon: Icon(AppIcons.arrow_back_ios_new,
-                      size: 20,
-                      color: isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.textPrimary),
+                AppIconButton(
+                  icon: AppIcons.arrow_back_ios_new,
+                  tooltip: '返回',
+                  variant: AppActionVariant.tertiary,
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -82,16 +77,14 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
             ),
             const SizedBox(height: AppSpacing.sectionGap),
             AppCard(
-              padding:
-                  const EdgeInsets.all(AppSpacing.cardPaddingLarge),
+              padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                         color: accent,
-                        borderRadius:
-                            BorderRadius.circular(AppRadius.sm)),
+                        borderRadius: BorderRadius.circular(AppRadius.sm)),
                     child: Icon(
                         widget.space.type == 'class'
                             ? AppIcons.school_outlined
@@ -153,9 +146,3 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     );
   }
 }
-
-
-
-
-
-

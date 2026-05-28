@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/remote/supabase_task_client.dart';
@@ -18,6 +19,7 @@ import 'package:allflow/models/task.dart';
 import 'package:allflow/services/ai/ai_parsing_service.dart';
 import 'package:allflow/services/ai/ai_draft_parser.dart';
 import 'package:allflow/services/speech/speech_service.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
@@ -128,12 +130,10 @@ class _CapturePageState extends ConsumerState<CapturePage> {
               child: Column(
                 children: [
                   AppPageHeader(
-                    leading: IconButton(
-                      icon: Icon(
-                        AppIcons.arrow_back_ios_new,
-                        size: 20,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
+                    leading: AppIconButton(
+                      icon: AppIcons.arrow_back_ios_new,
+                      tooltip: '返回',
+                      variant: AppActionVariant.tertiary,
                       onPressed: isProcessing ? null : _handleBack,
                     ),
                     title: l10n.captureTitle,
@@ -559,7 +559,8 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     final parts = <String>[];
     for (var i = 0; i < matches.length; i++) {
       final start = matches[i].start;
-      final end = i + 1 < matches.length ? matches[i + 1].start : trimmed.length;
+      final end =
+          i + 1 < matches.length ? matches[i + 1].start : trimmed.length;
       final part = trimmed.substring(start, end).trim();
       if (part.isNotEmpty) {
         parts.add(part);
@@ -762,4 +763,3 @@ class _CaptureBlockingOverlay extends StatelessWidget {
     );
   }
 }
-

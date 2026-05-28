@@ -50,7 +50,9 @@ class ProfileMenuSection extends StatelessWidget {
           child: Text(
             title,
             style: AppTypography.captionBold.copyWith(
-              color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.textSecondary,
               letterSpacing: 0.4,
             ),
           ),
@@ -59,7 +61,8 @@ class ProfileMenuSection extends StatelessWidget {
           padding: EdgeInsets.zero,
           borderRadius: AppRadius.sm,
           showShadow: false,
-          backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
+          backgroundColor:
+              isDark ? AppColors.darkSurfaceRaised : AppColors.card,
           child: Column(
             children: items.asMap().entries.map((entry) {
               final isLast = entry.key == items.length - 1;
@@ -111,7 +114,9 @@ class _ProfileMenuItem extends StatelessWidget {
               Icon(
                 item.icon,
                 size: 20,
-                color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                color: isDark
+                    ? AppColors.darkTextSecondary
+                    : AppColors.textSecondary,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -142,8 +147,9 @@ class _ProfileMenuItem extends StatelessWidget {
               Icon(
                 AppIcons.chevron_right,
                 size: 20,
-                color:
-                    isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                color: isDark
+                    ? AppColors.darkTextTertiary
+                    : AppColors.textTertiary,
               ),
             ],
           ),
@@ -152,4 +158,3 @@ class _ProfileMenuItem extends StatelessWidget {
     );
   }
 }
-
