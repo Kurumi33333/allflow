@@ -4,13 +4,12 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/features/spaces/presentation/widgets/spaces_join_card.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_shared_task_card.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_space_card.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
-import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -24,6 +23,7 @@ class SpacesPageSections extends StatelessWidget {
     required this.isDark,
     required this.spacesAsync,
     required this.tasksAsync,
+    required this.onCreateSpace,
     required this.onJoinSpaceByCode,
     required this.onOpenSpace,
     required this.onViewAllSharedPool,
@@ -34,6 +34,7 @@ class SpacesPageSections extends StatelessWidget {
   final bool isDark;
   final AsyncValue<List<Space>> spacesAsync;
   final AsyncValue<List<SharedTask>> tasksAsync;
+  final VoidCallback onCreateSpace;
   final VoidCallback onJoinSpaceByCode;
   final void Function(Space space) onOpenSpace;
   final VoidCallback onViewAllSharedPool;
@@ -43,58 +44,71 @@ class SpacesPageSections extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final newCount = tasksAsync.value?.length ?? 0;
+    final spaces = spacesAsync.valueOrNull ?? const <Space>[];
+    final sharedTasks = tasksAsync.valueOrNull ?? const <SharedTask>[];
+    final hasSpaces = spaces.isNotEmpty;
+    final hasSharedTasks = sharedTasks.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppSectionHeader(
           title: l10n.spacesYourSpaces,
-          trailing: AppButton(
-            label: l10n.spacesJoinCode,
-            expand: false,
-            variant: AppActionVariant.secondary,
-            size: AppActionSize.sm,
-            onPressed: onJoinSpaceByCode,
-          ),
+          trailing: hasSpaces
+              ? AppButton(
+                  label: l10n.spacesJoinSpace,
+                  expand: false,
+                  variant: AppActionVariant.secondary,
+                  size: AppActionSize.sm,
+                  onPressed: onJoinSpaceByCode,
+                )
+              : null,
         ),
         const SizedBox(height: AppSpacing.blockGap),
         ..._buildSpacesBody(context),
-        const SizedBox(height: AppSpacing.sectionGap),
-        AppSectionHeader(
-          title: l10n.spacesSharedPool,
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (newCount > 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.darkPrimaryLight
-                        : AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(AppRadius.xs),
-                  ),
-                  child: Text(
-                    '$newCount ${l10n.spacesNewBadge}',
-                    style: AppTypography.captionBold.copyWith(
-                      color: isDark ? AppColors.darkPrimary : AppColors.primary,
-                    ),
-                  ),
-                ),
-              const SizedBox(width: AppSpacing.sm),
-              TextButton(
-                onPressed: onViewAllSharedPool,
-                child: Text(l10n.spacesViewAll),
-              ),
-            ],
+        if (hasSpaces) ...[
+          const SizedBox(height: AppSpacing.sectionGap),
+          AppSectionHeader(
+            title: l10n.spacesSharedPool,
+            trailing: hasSharedTasks
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: AppSpacing.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.darkPrimaryLight
+                              : AppColors.primaryLight,
+                          borderRadius: BorderRadius.circular(AppRadius.xs),
+                        ),
+                        child: Text(
+                          '${sharedTasks.length} ${l10n.spacesNewBadge}',
+                          style: AppTypography.captionBold.copyWith(
+                            color: isDark
+                                ? AppColors.darkPrimary
+                                : AppColors.primary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      AppButton(
+                        label: l10n.spacesViewAll,
+                        expand: false,
+                        variant: AppActionVariant.tertiary,
+                        size: AppActionSize.sm,
+                        onPressed: onViewAllSharedPool,
+                      ),
+                    ],
+                  )
+                : null,
           ),
-        ),
-        const SizedBox(height: AppSpacing.blockGap),
-        ..._buildSharedTaskBody(context),
+          const SizedBox(height: AppSpacing.blockGap),
+          ..._buildSharedTaskBody(context),
+        ],
       ],
     );
   }
@@ -105,40 +119,29 @@ class SpacesPageSections extends StatelessWidget {
       data: (spaces) {
         if (spaces.isEmpty) {
           return [
-            SpacesJoinCard(
+            _SpacesOnboardingCard(
               isDark: isDark,
-              title: '加入新空间',
-              subtitle: '输入邀请码加入班级或小组',
-              onTap: onJoinSpaceByCode,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AppEmptyState(
-              icon: AppIcons.groups_outlined,
-              message: l10n.spacesEmpty,
-              actionLabel: l10n.spacesJoinCode,
-              onAction: onJoinSpaceByCode,
+              title: l10n.spacesEmptyTitle,
+              subtitle: l10n.spacesEmptySubtitle,
+              primaryLabel: l10n.spacesJoinSpace,
+              secondaryLabel: l10n.spacesCreateSpace,
+              onPrimaryTap: onJoinSpaceByCode,
+              onSecondaryTap: onCreateSpace,
             ),
           ];
         }
 
-        return [
-          SpacesJoinCard(
-            isDark: isDark,
-            title: '加入新空间',
-            subtitle: '输入邀请码加入班级或小组',
-            onTap: onJoinSpaceByCode,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          ...spaces.map(
-            (space) => SpacesSpaceCard(
-              space: space,
-              isDark: isDark,
-              subtitle:
-                  '${l10n.spacesMembers(space.memberCount)} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
-              onTap: () => onOpenSpace(space),
-            ),
-          ),
-        ];
+        return spaces
+            .map(
+              (space) => SpacesSpaceCard(
+                space: space,
+                isDark: isDark,
+                subtitle:
+                    '${l10n.spacesMembers(space.memberCount)} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
+                onTap: () => onOpenSpace(space),
+              ),
+            )
+            .toList();
       },
       loading: () => [
         const Padding(
@@ -147,11 +150,10 @@ class SpacesPageSections extends StatelessWidget {
         ),
       ],
       error: (_, __) => [
-        AppEmptyState(
+        _SpacesHintCard(
+          isDark: isDark,
           icon: AppIcons.error_outline,
           message: l10n.authUnknownError,
-          actionLabel: l10n.commonSave,
-          onAction: onJoinSpaceByCode,
         ),
       ],
     );
@@ -163,9 +165,10 @@ class SpacesPageSections extends StatelessWidget {
       data: (tasks) {
         if (tasks.isEmpty) {
           return [
-            AppEmptyState(
+            _SpacesHintCard(
+              isDark: isDark,
               icon: AppIcons.inbox_outlined,
-              message: l10n.spacesEmpty,
+              message: l10n.spacesSharedPoolEmpty,
             ),
           ];
         }
@@ -190,13 +193,147 @@ class SpacesPageSections extends StatelessWidget {
         ),
       ],
       error: (_, __) => [
-        AppEmptyState(
+        _SpacesHintCard(
+          isDark: isDark,
           icon: AppIcons.error_outline,
           message: l10n.authUnknownError,
-          actionLabel: l10n.commonSave,
-          onAction: onViewAllSharedPool,
         ),
       ],
+    );
+  }
+}
+
+class _SpacesOnboardingCard extends StatelessWidget {
+  const _SpacesOnboardingCard({
+    required this.isDark,
+    required this.title,
+    required this.subtitle,
+    required this.primaryLabel,
+    required this.secondaryLabel,
+    required this.onPrimaryTap,
+    required this.onSecondaryTap,
+  });
+
+  final bool isDark;
+  final String title;
+  final String subtitle;
+  final String primaryLabel;
+  final String secondaryLabel;
+  final VoidCallback onPrimaryTap;
+  final VoidCallback onSecondaryTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      showShadow: false,
+      backgroundColor:
+          isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+      borderColor: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+      padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+              borderRadius: BorderRadius.circular(AppRadius.button),
+            ),
+            child: Icon(
+              AppIcons.groups_outlined,
+              color: isDark ? AppColors.darkPrimary : AppColors.primary,
+              size: 26,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            title,
+            style: AppTypography.titleLarge.copyWith(
+              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            subtitle,
+            style: AppTypography.bodyMedium.copyWith(
+              color:
+                  isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          AppButton(
+            label: primaryLabel,
+            size: AppActionSize.md,
+            onPressed: onPrimaryTap,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AppButton(
+              label: secondaryLabel,
+              expand: false,
+              variant: AppActionVariant.tertiary,
+              size: AppActionSize.sm,
+              onPressed: onSecondaryTap,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SpacesHintCard extends StatelessWidget {
+  const _SpacesHintCard({
+    required this.isDark,
+    required this.icon,
+    required this.message,
+  });
+
+  final bool isDark;
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      showShadow: false,
+      backgroundColor:
+          isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+      borderColor: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.cardPaddingLarge,
+        vertical: AppSpacing.xl,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              icon,
+              color: isDark ? AppColors.darkPrimary : AppColors.primary,
+              size: 22,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodyMedium.copyWith(
+              color:
+                  isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

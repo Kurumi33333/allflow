@@ -101,9 +101,12 @@ class SpaceDetailTaskCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              TextButton(
+              AppButton(
+                label: l10n.spacesIgnore,
+                expand: false,
+                size: AppActionSize.sm,
+                variant: AppActionVariant.tertiary,
                 onPressed: onIgnore,
-                child: Text(l10n.spacesIgnore),
               ),
               const SizedBox(width: AppSpacing.sm),
               AppButton(

@@ -968,11 +968,23 @@ abstract class AppLocalizations {
   /// **'Your Spaces'**
   String get spacesYourSpaces;
 
+  /// No description provided for @spacesJoinSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Space'**
+  String get spacesJoinSpace;
+
   /// No description provided for @spacesJoinCode.
   ///
   /// In en, this message translates to:
-  /// **'Join Code'**
+  /// **'Invite Code'**
   String get spacesJoinCode;
+
+  /// No description provided for @spacesCreateSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Space'**
+  String get spacesCreateSpace;
 
   /// No description provided for @spacesSharedPool.
   ///
@@ -992,11 +1004,23 @@ abstract class AppLocalizations {
   /// **'View All'**
   String get spacesViewAll;
 
-  /// No description provided for @spacesEmpty.
+  /// No description provided for @spacesEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No shared tasks yet'**
-  String get spacesEmpty;
+  /// **'You have not joined any spaces yet'**
+  String get spacesEmptyTitle;
+
+  /// No description provided for @spacesEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a class or study group to start receiving shared tasks'**
+  String get spacesEmptySubtitle;
+
+  /// No description provided for @spacesSharedPoolEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No shared tasks right now'**
+  String get spacesSharedPoolEmpty;
 
   /// No description provided for @spacesMembers.
   ///

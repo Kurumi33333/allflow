@@ -180,11 +180,15 @@
   "spacesTitle": "空间",
   "spacesSubtitle": "与同学协作同步任务与截止日期",
   "spacesYourSpaces": "我的空间",
-  "spacesJoinCode": "加入邀请码",
+  "spacesJoinSpace": "加入空间",
+  "spacesJoinCode": "邀请码",
+  "spacesCreateSpace": "创建空间",
   "spacesSharedPool": "共享池",
   "spacesNewBadge": "新任务",
   "spacesViewAll": "查看全部",
-  "spacesEmpty": "暂时没有共享任务",
+  "spacesEmptyTitle": "还没有加入任何空间",
+  "spacesEmptySubtitle": "加入班级或小组后，就能看到共享任务",
+  "spacesSharedPoolEmpty": "当前没有共享任务",
   "spacesMembers": "{count} 位成员",
   "@spacesMembers": {
     "placeholders": {

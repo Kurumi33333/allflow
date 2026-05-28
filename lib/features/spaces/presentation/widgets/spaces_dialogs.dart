@@ -51,7 +51,7 @@ class _CreateSpaceDialogState extends State<_CreateSpaceDialog> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
-      title: Text(l10n.spacesTitle),
+      title: Text(l10n.spacesCreateSpace),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -115,10 +115,10 @@ class _JoinSpaceDialogState extends State<_JoinSpaceDialog> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
-      title: Text(l10n.spacesJoinCode),
+      title: Text(l10n.spacesJoinSpace),
       content: TextField(
         controller: _codeController,
-        decoration: const InputDecoration(labelText: '邀请码'),
+        decoration: InputDecoration(labelText: l10n.spacesJoinCode),
       ),
       actions: [
         TextButton(

@@ -458,7 +458,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get spacesYourSpaces => '我的空间';
 
   @override
-  String get spacesJoinCode => '加入邀请码';
+  String get spacesJoinSpace => '加入空间';
+
+  @override
+  String get spacesJoinCode => '邀请码';
+
+  @override
+  String get spacesCreateSpace => '创建空间';
 
   @override
   String get spacesSharedPool => '共享池';
@@ -470,7 +476,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get spacesViewAll => '查看全部';
 
   @override
-  String get spacesEmpty => '暂时没有共享任务';
+  String get spacesEmptyTitle => '还没有加入任何空间';
+
+  @override
+  String get spacesEmptySubtitle => '加入班级或小组后，就能看到共享任务';
+
+  @override
+  String get spacesSharedPoolEmpty => '当前没有共享任务';
 
   @override
   String spacesMembers(Object count) {

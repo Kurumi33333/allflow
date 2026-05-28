@@ -75,7 +75,7 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
                             const EdgeInsets.all(AppSpacing.pageHorizontal),
                         child: AppEmptyState(
                           icon: AppIcons.inbox_outlined,
-                          message: l10n.spacesEmpty,
+                          message: l10n.spacesSharedPoolEmpty,
                         ),
                       ),
                     )

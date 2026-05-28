@@ -479,7 +479,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spacesYourSpaces => 'Your Spaces';
 
   @override
-  String get spacesJoinCode => 'Join Code';
+  String get spacesJoinSpace => 'Join Space';
+
+  @override
+  String get spacesJoinCode => 'Invite Code';
+
+  @override
+  String get spacesCreateSpace => 'Create Space';
 
   @override
   String get spacesSharedPool => 'Shared Pool';
@@ -491,7 +497,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spacesViewAll => 'View All';
 
   @override
-  String get spacesEmpty => 'No shared tasks yet';
+  String get spacesEmptyTitle => 'You have not joined any spaces yet';
+
+  @override
+  String get spacesEmptySubtitle =>
+      'Join a class or study group to start receiving shared tasks';
+
+  @override
+  String get spacesSharedPoolEmpty => 'No shared tasks right now';
 
   @override
   String spacesMembers(Object count) {
