@@ -1,5 +1,6 @@
 import 'package:allflow/features/onboarding/presentation/widgets/permission_guide_feature_item.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -44,9 +45,7 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
               const SizedBox(height: 24),
               Text(
                 '开启通知提醒',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+                style: AppTypography.headlineMedium.copyWith(
                   color: theme.colorScheme.onSurface,
                 ),
               ),
@@ -54,8 +53,7 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
               Text(
                 'CampusTodo 需要通知权限来提醒你即将到来的任务截止日期。开启后，你将收到：',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
+                style: AppTypography.label.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                   height: 1.5,
                 ),
@@ -98,9 +96,8 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
                         )
                       : Text(
                           _notificationGranted ? '已开启' : '开启通知权限',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                          style: AppTypography.titleMedium.copyWith(
+                            color: Colors.white,
                           ),
                         ),
                 ),
