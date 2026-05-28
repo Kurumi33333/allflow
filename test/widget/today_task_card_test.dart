@@ -10,7 +10,7 @@ void main() {
     await initializeDateFormatting('zh_CN');
   });
 
-  testWidgets('keeps course label visible', (tester) async {
+  testWidgets('does not show task category label', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -19,7 +19,7 @@ void main() {
               id: 'task-1',
               userId: 'user-1',
               title: '完成作业',
-              courseName: '高等数学',
+              courseName: '任务分类',
               dueAt: DateTime(2026, 5, 26, 18),
             ),
             isOverdue: false,
@@ -31,7 +31,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('高等数学'), findsOneWidget);
+    expect(find.text('任务分类'), findsNothing);
   });
 
   testWidgets('tapping done button triggers complete callback only',
@@ -91,5 +91,31 @@ void main() {
       decoration.color,
       AppColors.errorSoft.withValues(alpha: 0.6),
     );
+  });
+
+  testWidgets('completed task title uses completed text token', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TaskCard.fromTask(
+            task: Task(
+              id: 'task-4',
+              userId: 'user-1',
+              title: '已完成任务',
+              courseName: '生物',
+              dueAt: DateTime(2026, 5, 26, 9),
+              isCompleted: true,
+            ),
+            isOverdue: false,
+            onTap: () {},
+            onCompleteTap: () {},
+          ),
+        ),
+      ),
+    );
+
+    final title = tester.widget<Text>(find.text('已完成任务'));
+    expect(title.style?.color, AppColors.taskCompletedFg);
+    expect(title.style?.decoration, TextDecoration.lineThrough);
   });
 }
