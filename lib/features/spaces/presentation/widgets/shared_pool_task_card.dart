@@ -1,12 +1,13 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/shared_task.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -105,53 +106,20 @@ class SharedPoolTaskCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
-              AppPressMotion(
-                enabled: true,
-                child: GestureDetector(
-                  onTap: onIgnore,
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.darkSurfaceSecondary
-                          : AppColors.surfaceSecondary,
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                    ),
-                    child: Icon(
-                      AppIcons.close,
-                      size: 18,
-                      color: isDark
-                          ? AppColors.darkTextTertiary
-                          : AppColors.textTertiary,
-                    ),
-                  ),
-                ),
+              AppIconButton(
+                icon: AppIcons.close,
+                tooltip: l10n.spacesIgnore,
+                variant: AppActionVariant.neutral,
+                size: AppActionSize.sm,
+                shape: AppIconButtonShape.roundedRect,
+                onPressed: onIgnore,
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: AppPressMotion(
-                  enabled: true,
-                  child: GestureDetector(
-                    onTap: onAdd,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color:
-                            isDark ? AppColors.darkPrimary : AppColors.primary,
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        l10n.spacesAddToMyTodo,
-                        style: AppTypography.labelBold.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
+                child: AppButton(
+                  label: l10n.spacesAddToMyTodo,
+                  size: AppActionSize.sm,
+                  onPressed: onAdd,
                 ),
               ),
             ],

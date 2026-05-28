@@ -1,0 +1,194 @@
+import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/providers/database_provider.dart';
+import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/data/local/app_database.dart';
+import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
+import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
+import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
+import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/models/shared_task.dart';
+import 'package:allflow/models/space.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _FakeAppDatabase extends AppDatabase {
+  @override
+  Future<void> close() async {}
+}
+
+class _FakeSpacesNotifier extends SpacesNotifier {
+  _FakeSpacesNotifier(this._spaces);
+
+  final List<Space> _spaces;
+
+  @override
+  Future<List<Space>> build() async => _spaces;
+}
+
+class _FakeSharedTasksNotifier extends SharedTasksNotifier {
+  _FakeSharedTasksNotifier(this._tasks);
+
+  final List<SharedTask> _tasks;
+
+  @override
+  Future<List<SharedTask>> build() async => _tasks;
+}
+
+late SharedPreferences _prefs;
+
+void main() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    _prefs = await SharedPreferences.getInstance();
+  });
+
+  group('SpacesPage', () {
+    testWidgets('shows one join primary action and hides shared pool when empty',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier(const <Space>[]),
+            ),
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier(const <SharedTask>[]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('加入空间'), findsOneWidget);
+      expect(find.text('创建空间'), findsOneWidget);
+      expect(find.text('我的空间'), findsOneWidget);
+      expect(find.text('共享池'), findsNothing);
+      expect(find.text('还没有加入任何空间'), findsOneWidget);
+      expect(find.text('暂时没有共享任务'), findsNothing);
+      expect(find.text('加入邀请码'), findsNothing);
+      expect(find.text('加入新空间'), findsNothing);
+    });
+
+    testWidgets('shows spaces list and shared pool empty state without view all',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '高数班', type: 'class'),
+              ]),
+            ),
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier(const <SharedTask>[]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('高数班'), findsOneWidget);
+      expect(find.text('共享池'), findsOneWidget);
+      expect(find.text('查看全部'), findsNothing);
+      expect(find.text('当前没有共享任务'), findsOneWidget);
+      expect(find.text('加入空间'), findsOneWidget);
+    });
+
+    testWidgets('shows shared pool preview and view all when tasks exist',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '高数班', type: 'class'),
+              ]),
+            ),
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier([
+                SharedTask(
+                  id: 'shared-1',
+                  title: '交实验报告',
+                  spaceId: 'space-1',
+                  dueAt: DateTime(2026, 5, 30, 18),
+                  createdBy: 'u1',
+                  postedBy: '张三',
+                ),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('共享池'), findsOneWidget);
+      expect(find.text('查看全部'), findsOneWidget);
+      expect(find.text('交实验报告'), findsOneWidget);
+      expect(find.text('当前没有共享任务'), findsNothing);
+    });
+
+    testWidgets('uses shared action components for shared task actions',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '高数班', type: 'class'),
+              ]),
+            ),
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier([
+                SharedTask(
+                  id: 'shared-1',
+                  title: '交实验报告',
+                  spaceId: 'space-1',
+                  dueAt: DateTime(2026, 5, 30, 18),
+                  createdBy: 'u1',
+                  postedBy: '张三',
+                ),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('加入我的待办'), findsOneWidget);
+      expect(find.byTooltip('忽略'), findsOneWidget);
+      expect(find.text('忽略'), findsNothing);
+      expect(find.byType(AppIconButton), findsNWidgets(2));
+      expect(find.byType(AppButton), findsNWidgets(3));
+    });
+  });
+}
+
+Widget _buildTestApp({List<Override> overrides = const []}) {
+  return ProviderScope(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(_prefs),
+      appDatabaseProvider.overrideWithValue(_FakeAppDatabase()),
+      ...overrides,
+    ],
+    child: MaterialApp(
+      locale: const Locale('zh', 'CN'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: const SpacesPage(),
+      builder: (context, child) {
+        context.l10n;
+        return child!;
+      },
+    ),
+  );
+}

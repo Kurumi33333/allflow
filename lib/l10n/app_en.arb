@@ -180,11 +180,15 @@
   "spacesTitle": "Spaces",
   "spacesSubtitle": "Collaborate with classmates to stay aligned on deadlines",
   "spacesYourSpaces": "Your Spaces",
-  "spacesJoinCode": "Join Code",
+  "spacesJoinSpace": "Join Space",
+  "spacesJoinCode": "Invite Code",
+  "spacesCreateSpace": "Create Space",
   "spacesSharedPool": "Shared Pool",
   "spacesNewBadge": "NEW",
   "spacesViewAll": "View All",
-  "spacesEmpty": "No shared tasks yet",
+  "spacesEmptyTitle": "You have not joined any spaces yet",
+  "spacesEmptySubtitle": "Join a class or study group to start receiving shared tasks",
+  "spacesSharedPoolEmpty": "No shared tasks right now",
   "spacesMembers": "{count} members",
   "@spacesMembers": {
     "placeholders": {

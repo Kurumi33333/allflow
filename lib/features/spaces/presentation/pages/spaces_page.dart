@@ -56,8 +56,8 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
             ),
             AppIconButton(
               icon: AppIcons.add,
-              tooltip: '创建空间',
-              variant: AppActionVariant.primary,
+              tooltip: l10n.spacesCreateSpace,
+              variant: AppActionVariant.secondary,
               size: AppActionSize.sm,
               onPressed: () => createSpace(context: context, ref: ref),
             ),
@@ -68,6 +68,7 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
           isDark: isDark,
           spacesAsync: spacesAsync,
           tasksAsync: tasksAsync,
+          onCreateSpace: () => createSpace(context: context, ref: ref),
           onJoinSpaceByCode: () => joinSpaceByCode(context: context, ref: ref),
           onOpenSpace: (space) => Navigator.of(context).push(
             MaterialPageRoute(

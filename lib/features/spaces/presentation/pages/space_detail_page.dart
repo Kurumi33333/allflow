@@ -128,7 +128,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
             if (_tasks.isEmpty)
               AppEmptyState(
                 icon: AppIcons.inbox_outlined,
-                message: l10n.spacesEmpty,
+                message: l10n.spacesSharedPoolEmpty,
               )
             else
               ..._tasks.map(
