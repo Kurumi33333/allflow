@@ -1,6 +1,6 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/features/calendar/presentation/widgets/calendar_task_item.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/task_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -14,7 +14,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: CalendarTaskItem(
+          body: TaskCard.fromTask(
             task: Task(
               id: 'task-1',
               userId: 'user-1',
@@ -44,7 +44,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: CalendarTaskItem(
+          body: TaskCard.fromTask(
             task: Task(
               id: 'task-2',
               userId: 'user-1',
@@ -71,7 +71,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: CalendarTaskItem(
+          body: TaskCard.fromTask(
             task: Task(
               id: 'task-3',
               userId: 'user-1',

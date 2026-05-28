@@ -1,4 +1,4 @@
-import 'package:allflow/features/home/presentation/widgets/today_task_card.dart';
+import 'package:allflow/shared/widgets/task_card.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +14,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: TodayTaskCard(
+          body: TaskCard.fromTask(
             task: Task(
               id: 'task-1',
               userId: 'user-1',
@@ -42,7 +42,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: TodayTaskCard(
+          body: TaskCard.fromTask(
             task: Task(
               id: 'task-2',
               userId: 'user-1',
@@ -69,7 +69,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: TodayTaskCard(
+          body: TaskCard.fromTask(
             task: Task(
               id: 'task-3',
               userId: 'user-1',

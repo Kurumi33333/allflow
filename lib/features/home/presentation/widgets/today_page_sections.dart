@@ -2,6 +2,7 @@ import 'package:allflow/features/home/presentation/widgets/today_page_cards.dart
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/shared/widgets/task_card.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
@@ -44,7 +45,7 @@ class _TodayTasksSectionState extends State<TodayTasksSection> {
             itemCount: widget.pending.length,
             itemBuilder: (context, index) {
               final task = widget.pending[index];
-              return TodayTaskCard(
+              return TaskCard.fromTask(
                 key: ValueKey('pending_${task.id}'),
                 task: task,
                 isOverdue: _isOverdue(task),
