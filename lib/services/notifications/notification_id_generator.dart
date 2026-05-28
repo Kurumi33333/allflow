@@ -11,6 +11,7 @@ class NotificationIdGenerator {
   }
 
   static int dayBefore(String taskId) => generate(taskId, 'day_before');
-  static int twoHoursBefore(String taskId) => generate(taskId, 'two_hours_before');
+  static int twoHoursBefore(String taskId) =>
+      generate(taskId, 'two_hours_before');
   static int overdue(String taskId) => generate(taskId, 'overdue');
 }

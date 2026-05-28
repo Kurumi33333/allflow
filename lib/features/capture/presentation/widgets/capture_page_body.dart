@@ -43,8 +43,8 @@ class CapturePageBody extends StatelessWidget {
     final bottomSpacerFlex = keyboardVisible ? 4 : 1;
 
     return Padding(
-      padding:
-          EdgeInsets.only(bottom: keyboardVisible ? AppSpacing.md : AppSpacing.none),
+      padding: EdgeInsets.only(
+          bottom: keyboardVisible ? AppSpacing.md : AppSpacing.none),
       child: Column(
         children: [
           Spacer(flex: topSpacerFlex),
@@ -100,4 +100,3 @@ class CapturePageBody extends StatelessWidget {
     );
   }
 }
-

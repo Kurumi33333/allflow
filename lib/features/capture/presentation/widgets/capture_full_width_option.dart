@@ -45,4 +45,3 @@ class CaptureFullWidthOption extends StatelessWidget {
     );
   }
 }
-

@@ -6,7 +6,8 @@ import 'package:allflow/data/local/tables/local_shared_task_receipts.dart';
 part 'shared_task_dao.g.dart';
 
 @DriftAccessor(tables: [LocalSharedTasks, LocalSharedTaskReceipts])
-class SharedTaskDao extends DatabaseAccessor<AppDatabase> with _$SharedTaskDaoMixin {
+class SharedTaskDao extends DatabaseAccessor<AppDatabase>
+    with _$SharedTaskDaoMixin {
   SharedTaskDao(super.db);
 
   Future<List<LocalSharedTask>> getAll() =>
@@ -31,7 +32,8 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase> with _$SharedTaskDaoMi
           .get();
 
   Future<List<LocalSharedTaskReceipt>> getReceiptsByUser(String userId) =>
-      (select(localSharedTaskReceipts)..where((r) => r.userId.equals(userId))).get();
+      (select(localSharedTaskReceipts)..where((r) => r.userId.equals(userId)))
+          .get();
 
   Future<int> insertReceipt(LocalSharedTaskReceiptsCompanion entry) =>
       into(localSharedTaskReceipts).insert(entry);

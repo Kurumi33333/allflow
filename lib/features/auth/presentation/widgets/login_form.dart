@@ -1,8 +1,9 @@
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_feedback_banner.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_text_field.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -110,35 +111,10 @@ class LoginForm extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: ElevatedButton(
+            child: AppButton(
               onPressed: isLoading ? null : onSignIn,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: theme.colorScheme.primary,
-                foregroundColor: theme.colorScheme.onPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-                elevation: 0,
-              ),
-              child: isLoading
-                  ? SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          theme.colorScheme.onPrimary,
-                        ),
-                      ),
-                    )
-                  : Text(
-                      l10n.loginSubmit,
-                      style: AppTypography.titleMedium.copyWith(
-                        color: theme.colorScheme.onPrimary,
-                      ),
-                    ),
+              label: l10n.loginSubmit,
+              loading: isLoading,
             ),
           ),
           const SizedBox(height: 28),
@@ -159,23 +135,11 @@ class LoginForm extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: OutlinedButton(
+            child: AppButton(
               onPressed: isLoading ? null : onJoinByInviteCode,
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(color: theme.colorScheme.outlineVariant),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-              ),
-              child: Text(
-                l10n.loginJoinClass,
-                style: TextStyle(
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              label: l10n.loginJoinClass,
+              variant: AppActionVariant.tertiary,
+              size: AppActionSize.lg,
             ),
           ),
           const SizedBox(height: 40),
@@ -221,4 +185,3 @@ class LoginForm extends StatelessWidget {
     );
   }
 }
-

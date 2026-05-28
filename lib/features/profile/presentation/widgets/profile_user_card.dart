@@ -35,7 +35,8 @@ class ProfileUserCard extends StatelessWidget {
       ),
       borderRadius: AppRadius.md,
       showShadow: false,
-      backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+      backgroundColor:
+          isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
       child: Row(
         children: [
           CircleAvatar(
@@ -101,4 +102,3 @@ class ProfileUserCard extends StatelessWidget {
     );
   }
 }
-

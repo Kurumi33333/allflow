@@ -1,11 +1,13 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/router/app_routes.dart';
-import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_menu_section.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_user_card.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -17,7 +19,6 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final user = Supabase.instance.client.auth.currentUser;
     final displayName = user?.userMetadata?['display_name'] as String? ??
@@ -39,11 +40,10 @@ class ProfilePage extends StatelessWidget {
       children: [
         Align(
           alignment: Alignment.centerRight,
-          child: IconButton(
-            icon: Icon(
-              AppIcons.settings_outlined,
-              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-            ),
+          child: AppIconButton(
+            icon: AppIcons.settings_outlined,
+            tooltip: l10n.settingsTitle,
+            variant: AppActionVariant.tertiary,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const SettingsPage()),
             ),
@@ -79,26 +79,14 @@ class ProfilePage extends StatelessWidget {
         const SizedBox(height: AppSpacing.sectionGap),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-          child: SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: OutlinedButton(
-              onPressed: () async {
-                await Supabase.instance.client.auth.signOut();
-                if (!context.mounted) return;
-                context.go(AppRoutes.login);
-              },
-              style: OutlinedButton.styleFrom(
-                foregroundColor: isDark ? AppColors.darkError : AppColors.error,
-                side: BorderSide(
-                  color: isDark ? AppColors.darkError : AppColors.error,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
-              ),
-              child: Text(l10n.profileLogout),
-            ),
+          child: AppButton(
+            label: l10n.profileLogout,
+            variant: AppActionVariant.danger,
+            onPressed: () async {
+              await Supabase.instance.client.auth.signOut();
+              if (!context.mounted) return;
+              context.go(AppRoutes.login);
+            },
           ),
         ),
       ],
@@ -147,4 +135,3 @@ class ProfilePage extends StatelessWidget {
     }
   }
 }
-

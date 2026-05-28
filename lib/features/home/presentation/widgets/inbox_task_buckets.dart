@@ -29,8 +29,8 @@ InboxTaskBuckets partitionInboxTasks(List<Task> tasks, DateTime now) {
       continue;
     }
     final dueDay = DateTime(task.dueAt.year, task.dueAt.month, task.dueAt.day);
-    if (dueDay.isAfter(today)) continue;
     pending.add(task);
+    if (dueDay.isAfter(today)) continue;
     if (dueDay == today) {
       todayPendingCount++;
     } else {

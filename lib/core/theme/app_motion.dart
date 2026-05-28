@@ -29,8 +29,8 @@ abstract final class AppMotion {
     final scope = AppMotionScope.maybeOf(context);
     final mediaQuery = MediaQuery.maybeOf(context);
     final userReduced = scope?.reduceMotion ?? false;
-    final systemReduced =
-        mediaQuery?.disableAnimations == true || mediaQuery?.accessibleNavigation == true;
+    final systemReduced = mediaQuery?.disableAnimations == true ||
+        mediaQuery?.accessibleNavigation == true;
     return userReduced || systemReduced;
   }
 

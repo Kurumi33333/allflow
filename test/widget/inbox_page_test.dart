@@ -72,17 +72,18 @@ void main() {
   });
 
   group('InboxPage', () {
-    testWidgets('renders today header', (tester) async {
+    testWidgets('renders inbox segment and progress shell', (tester) async {
       await tester.pumpWidget(
         _buildTestApp(const InboxPage()),
       );
       await tester.pump();
-      expect(find.textContaining('Hi,'), findsOneWidget);
-      expect(find.text('今日任务'), findsWidgets);
+      expect(find.text('待办任务'), findsOneWidget);
       expect(find.text('共享任务'), findsWidgets);
+      expect(find.text('今日待办'), findsOneWidget);
     });
 
-    testWidgets('does not show removed tasks header and ai capture entry', (tester) async {
+    testWidgets('does not show removed tasks header and ai capture entry',
+        (tester) async {
       await tester.pumpWidget(
         _buildTestApp(const InboxPage()),
       );
@@ -96,9 +97,9 @@ void main() {
         _buildTestApp(const InboxPage()),
       );
       await tester.pump();
-      expect(find.text('今日进度'), findsOneWidget);
-      expect(find.text('已完成'), findsOneWidget);
-      expect(find.text('暂无逾期和即将到来的任务'), findsNothing);
+      expect(find.text('今日待办'), findsOneWidget);
+      expect(find.text('今日没有待办任务'), findsOneWidget);
+      expect(find.text('共享任务'), findsWidgets);
     });
 
     testWidgets('uses one controlled top inset below the glass app bar', (
@@ -158,7 +159,8 @@ void main() {
       expect(contentPadding.padding, isA<EdgeInsets>());
     });
 
-    testWidgets('completion message auto dismisses even with accessible navigation', (
+    testWidgets(
+        'completion message auto dismisses even with accessible navigation', (
       tester,
     ) async {
       final task = Task(
@@ -175,7 +177,8 @@ void main() {
             child: const InboxPage(),
           ),
           overrides: [
-            todayTasksProvider.overrideWith(() => _FakeTodayTasksNotifier([task])),
+            todayTasksProvider
+                .overrideWith(() => _FakeTodayTasksNotifier([task])),
             taskActionsProvider.overrideWith(_FakeTaskActionsNotifier.new),
           ],
         ),

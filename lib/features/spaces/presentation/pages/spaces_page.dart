@@ -1,4 +1,5 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/spaces/presentation/pages/shared_pool_page.dart';
@@ -7,6 +8,7 @@ import 'package:allflow/features/spaces/presentation/providers/shared_tasks_prov
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_actions.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_sections.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -52,18 +54,12 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
                 ),
               ),
             ),
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.darkPrimary : AppColors.primary,
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                icon: Icon(AppIcons.add, color: Colors.white, size: 20),
-                onPressed: () => createSpace(context: context, ref: ref),
-                padding: EdgeInsets.zero,
-              ),
+            AppIconButton(
+              icon: AppIcons.add,
+              tooltip: '创建空间',
+              variant: AppActionVariant.primary,
+              size: AppActionSize.sm,
+              onPressed: () => createSpace(context: context, ref: ref),
             ),
           ],
         ),
@@ -88,9 +84,3 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
     );
   }
 }
-
-
-
-
-
-

@@ -16,8 +16,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   final GlobalKey<FormState> _profileSheetFormKey = GlobalKey<FormState>();
   final TextEditingController _displayNameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _reminderInputController = TextEditingController();
-  final TextEditingController _reminderFilterController = TextEditingController();
+  final TextEditingController _reminderInputController =
+      TextEditingController();
+  final TextEditingController _reminderFilterController =
+      TextEditingController();
 
   bool _themeExpanded = false;
   bool _remindersExpanded = false;
@@ -90,9 +92,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final current = ref.read(settingsProvider).dailySummaryTime;
     final picked = await showTimePicker(context: context, initialTime: current);
     if (picked == null) return;
-    await _runSaving(() => ref
-        .read(settingsProvider.notifier)
-        .setDailySummaryTime(picked));
+    await _runSaving(
+        () => ref.read(settingsProvider.notifier).setDailySummaryTime(picked));
   }
 
   Future<void> _addReminder() async {
@@ -106,9 +107,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final current = ref.read(settingsProvider).reminderLeadMinutes;
     final updated = <int>{...current, value}.toList()..sort();
     _reminderInputController.clear();
-    await _runSaving(() => ref
-        .read(settingsProvider.notifier)
-        .setReminderLeadMinutes(updated));
+    await _runSaving(() =>
+        ref.read(settingsProvider.notifier).setReminderLeadMinutes(updated));
   }
 
   @override
@@ -121,7 +121,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final query = _reminderFilter.trim().toLowerCase();
     final reminders = state.reminderLeadMinutes.where((value) {
       final label = formatReminderLead(value).toLowerCase();
-      return query.isEmpty || label.contains(query) || value.toString().contains(query);
+      return query.isEmpty ||
+          label.contains(query) ||
+          value.toString().contains(query);
     }).toList()
       ..sort((a, b) => _remindersDescending ? b.compareTo(a) : a.compareTo(b));
 
@@ -143,24 +145,36 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       onBack: () => Navigator.of(context).maybePop(),
       onClose: () => Navigator.of(context).maybePop(),
       onToggleTheme: () => setState(() => _themeExpanded = !_themeExpanded),
-      onToggleReminders: () => setState(() => _remindersExpanded = !_remindersExpanded),
-      onToggleProfile: () => setState(() => _profileExpanded = !_profileExpanded),
-      onThemeModeSelected: (mode) => _runSaving(() => ref.read(settingsProvider.notifier).setThemeMode(mode)),
+      onToggleReminders: () =>
+          setState(() => _remindersExpanded = !_remindersExpanded),
+      onToggleProfile: () =>
+          setState(() => _profileExpanded = !_profileExpanded),
+      onThemeModeSelected: (mode) => _runSaving(
+          () => ref.read(settingsProvider.notifier).setThemeMode(mode)),
       onDailySummaryEnabledChanged: _isSaving
           ? null
-          : (value) => _runSaving(() => ref.read(settingsProvider.notifier).setDailySummaryEnabled(value)),
+          : (value) => _runSaving(() => ref
+              .read(settingsProvider.notifier)
+              .setDailySummaryEnabled(value)),
       onReduceMotionChanged: _isSaving
           ? null
-          : (value) => _runSaving(() => ref.read(settingsProvider.notifier).setReduceMotion(value)),
-      onSaveSourceTextChanged: (value) => _runSaving(() => ref.read(settingsProvider.notifier).setSaveSourceText(value)),
+          : (value) => _runSaving(
+              () => ref.read(settingsProvider.notifier).setReduceMotion(value)),
+      onSaveSourceTextChanged: (value) => _runSaving(
+          () => ref.read(settingsProvider.notifier).setSaveSourceText(value)),
       onPickSummaryTime: _pickSummaryTime,
       onAddReminder: _addReminder,
       onRemoveReminder: (value) {
-        final updated = List<int>.from(state.reminderLeadMinutes)..remove(value);
-        _runSaving(() => ref.read(settingsProvider.notifier).setReminderLeadMinutes(updated));
+        final updated = List<int>.from(state.reminderLeadMinutes)
+          ..remove(value);
+        _runSaving(() => ref
+            .read(settingsProvider.notifier)
+            .setReminderLeadMinutes(updated));
       },
-      onResetReminders: () => _runSaving(() => ref.read(settingsProvider.notifier).resetReminders()),
-      onResetProfile: () => _runSaving(() => ref.read(settingsProvider.notifier).resetProfile()),
+      onResetReminders: () => _runSaving(
+          () => ref.read(settingsProvider.notifier).resetReminders()),
+      onResetProfile: () =>
+          _runSaving(() => ref.read(settingsProvider.notifier).resetProfile()),
       onSaveProfile: () async {
         if (!(_profileSheetFormKey.currentState?.validate() ?? false)) return;
         await _runSaving(() => ref.read(settingsProvider.notifier).setProfile(
@@ -169,8 +183,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ));
       },
       onShowMessage: _showMessage,
-      onReminderFilterChanged: (value) => setState(() => _reminderFilter = value),
-      onToggleRemindersDescending: () => setState(() => _remindersDescending = !_remindersDescending),
+      onReminderFilterChanged: (value) =>
+          setState(() => _reminderFilter = value),
+      onToggleRemindersDescending: () =>
+          setState(() => _remindersDescending = !_remindersDescending),
     );
   }
 }

@@ -37,8 +37,9 @@ class CapturePrivacyBanner extends StatelessWidget {
             child: Text(
               message,
               style: AppTypography.meta.copyWith(
-                color:
-                    isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                color: isDark
+                    ? AppColors.darkTextSecondary
+                    : AppColors.textSecondary,
               ),
             ),
           ),
@@ -47,4 +48,3 @@ class CapturePrivacyBanner extends StatelessWidget {
     );
   }
 }
-

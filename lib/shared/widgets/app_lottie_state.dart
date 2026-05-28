@@ -42,4 +42,3 @@ class AppLottieState extends StatelessWidget {
     );
   }
 }
-

@@ -1,7 +1,8 @@
 import 'package:allflow/features/onboarding/presentation/widgets/permission_guide_feature_item.dart';
-import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -73,33 +74,12 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
               ),
               const Spacer(),
               SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: _requesting ? null : _requestNotificationPermission,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: _requesting
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(
-                          _notificationGranted ? '已开启' : '开启通知权限',
-                          style: AppTypography.titleMedium.copyWith(
-                            color: Colors.white,
-                          ),
-                        ),
+                child: AppButton(
+                  onPressed:
+                      _requesting ? null : _requestNotificationPermission,
+                  label: _notificationGranted ? '已开启' : '开启通知权限',
+                  loading: _requesting,
+                  size: AppActionSize.lg,
                 ),
               ),
               const SizedBox(height: 12),
@@ -118,4 +98,3 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
     );
   }
 }
-

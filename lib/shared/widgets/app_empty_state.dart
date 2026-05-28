@@ -51,9 +51,8 @@ class AppEmptyState extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: isDark
-                  ? AppColors.darkPrimaryLight
-                  : AppColors.primaryLight,
+              color:
+                  isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
               shape: BoxShape.circle,
             ),
             child: Icon(

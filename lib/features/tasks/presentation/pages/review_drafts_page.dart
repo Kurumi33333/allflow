@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -18,6 +19,7 @@ import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,19 +52,23 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
           children: [
             _buildTopBar(isDark, l10n),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pageHorizontal),
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
                       l10n.draftsDetectedCount(_drafts.length),
                       style: AppTypography.meta.copyWith(
-                        color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                        color: isDark
+                            ? AppColors.darkTextTertiary
+                            : AppColors.textTertiary,
                       ),
                     ),
                   ),
                   TextButton.icon(
-                    onPressed: () => _showAiRawResponseDialog(draftsState.aiRawResponse),
+                    onPressed: () =>
+                        _showAiRawResponseDialog(draftsState.aiRawResponse),
                     icon: Icon(AppIcons.bug_report_outlined, size: 16),
                     label: const Text('查看AI返回'),
                   ),
@@ -70,22 +76,27 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            if (draftsState.aiRawResponse == null || draftsState.aiRawResponse!.trim().isEmpty)
+            if (draftsState.aiRawResponse == null ||
+                draftsState.aiRawResponse!.trim().isEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.pageHorizontal),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '当前为本地兜底草稿，未记录 AI 原始返回。',
                     style: AppTypography.caption.copyWith(
-                      color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                      color: isDark
+                          ? AppColors.darkTextTertiary
+                          : AppColors.textTertiary,
                     ),
                   ),
                 ),
               ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.pageHorizontal),
                 children: [
                   _buildSourceSummary(isDark, l10n, draftsState.sourceText),
                   const SizedBox(height: AppSpacing.sectionGap),
@@ -95,7 +106,8 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                     final needsConfirm = index == 1;
                     return Padding(
                       key: ValueKey(task.id),
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sectionGap),
+                      padding:
+                          const EdgeInsets.only(bottom: AppSpacing.sectionGap),
                       child: ReviewDraftCard(
                         task: task,
                         isDark: isDark,
@@ -104,17 +116,23 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                             : l10n.draftsHighConfidence,
                         confidenceColor: needsConfirm
                             ? (isDark ? AppColors.darkError : AppColors.error)
-                            : (isDark ? AppColors.darkPrimary : AppColors.primary),
+                            : (isDark
+                                ? AppColors.darkPrimary
+                                : AppColors.primary),
                         borderColor: needsConfirm
                             ? (isDark ? AppColors.darkError : AppColors.error)
                                 .withValues(alpha: 0.3)
                             : null,
                         onDelete: () {
-                          ref.read(captureDraftsProvider.notifier).removeDraft(index);
+                          ref
+                              .read(captureDraftsProvider.notifier)
+                              .removeDraft(index);
                         },
                         onToggleImportant: (value) {
                           task.isImportant = value;
-                          ref.read(captureDraftsProvider.notifier).updateDraft(index, task);
+                          ref
+                              .read(captureDraftsProvider.notifier)
+                              .updateDraft(index, task);
                         },
                         onOpen: () {
                           Navigator.of(context).push(
@@ -143,10 +161,14 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                   ? () {}
                   : () async {
                       final task = _drafts.first;
-                      await ref.read(taskActionsProvider.notifier).createTask(task);
+                      await ref
+                          .read(taskActionsProvider.notifier)
+                          .createTask(task);
                       ref.read(captureDraftsProvider.notifier).removeDraft(0);
                     },
-              onPostToSpace: _drafts.isEmpty ? () {} : () => _selectSpaceAndPost(_drafts.first),
+              onPostToSpace: _drafts.isEmpty
+                  ? () {}
+                  : () => _selectSpaceAndPost(_drafts.first),
             ),
           ],
         ),
@@ -156,7 +178,8 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
 
   Widget _buildTopBar(bool isDark, AppLocalizations l10n) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
       child: Row(
         children: [
           const SizedBox(width: 48),
@@ -168,11 +191,10 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
             ),
           ),
           const Spacer(),
-          IconButton(
-            icon: Icon(
-              AppIcons.close,
-              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-            ),
+          AppIconButton(
+            icon: AppIcons.close,
+            tooltip: '关闭',
+            variant: AppActionVariant.tertiary,
             onPressed: _closeAndReturn,
           ),
         ],
@@ -180,11 +202,15 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     );
   }
 
-  Widget _buildSourceSummary(bool isDark, AppLocalizations l10n, String? sourceText) {
+  Widget _buildSourceSummary(
+      bool isDark, AppLocalizations l10n, String? sourceText) {
     return ReviewDraftsSourceSummary(
       isDark: isDark,
       title: l10n.draftsSourceSummary,
-      sourceText: sourceText ?? (_drafts.isNotEmpty ? (_drafts.first.sourceText ?? l10n.draftsNoSourceText) : l10n.draftsNoSourceText),
+      sourceText: sourceText ??
+          (_drafts.isNotEmpty
+              ? (_drafts.first.sourceText ?? l10n.draftsNoSourceText)
+              : l10n.draftsNoSourceText),
     );
   }
 
@@ -199,12 +225,14 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     final selected = await showModalBottomSheet<Space>(
       context: context,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
       ),
       builder: (_) => ReviewDraftsSpacePickerSheet(spaces: spaces),
     );
     if (selected == null) return;
-    final userId = Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
+    final userId =
+        Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
     final sharedTask = SharedTask(
       id: '',
       title: draft.title,
@@ -308,9 +336,3 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     }
   }
 }
-
-
-
-
-
-

@@ -1,10 +1,10 @@
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -119,48 +119,12 @@ class _NoteActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPressMotion(
-      enabled: true,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          splashColor: (isDark ? AppColors.darkPrimary : AppColors.primary)
-              .withValues(alpha: 0.08),
-          highlightColor: (isDark ? AppColors.darkPrimary : AppColors.primary)
-              .withValues(alpha: 0.05),
-          child: Ink(
-            decoration: BoxDecoration(
-              color: isDark
-                  ? AppColors.darkSurfaceSecondary
-                  : AppColors.surfaceSecondary,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-            ),
-            padding: const EdgeInsets.symmetric(
-              vertical: AppSpacing.sm,
-              horizontal: AppSpacing.md3,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 16,
-                  color: isDark ? AppColors.darkPrimary : AppColors.primary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: AppTypography.captionBold.copyWith(
-                    color: isDark ? AppColors.darkPrimary : AppColors.primary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return AppButton(
+      label: label,
+      leading: Icon(icon, size: 16),
+      onPressed: onTap,
+      variant: AppActionVariant.tertiary,
+      size: AppActionSize.sm,
     );
   }
 }

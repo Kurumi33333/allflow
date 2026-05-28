@@ -8,7 +8,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: _NavigationHarness()));
     await tester.pumpAndSettle();
 
-    expect(find.text('今天'), findsWidgets);
+    expect(find.text('收集箱'), findsWidgets);
     expect(find.text('page-0'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
@@ -63,7 +63,7 @@ void main() {
       findsNWidgets(2),
     );
     expect(
-      tester.getSize(find.byKey(const Key('bottom-tab-capture-icon'))),
+      tester.getSize(find.byKey(const Key('bottom-tab-capture'))),
       const Size(66, 66),
     );
 

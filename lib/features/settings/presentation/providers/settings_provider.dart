@@ -96,7 +96,8 @@ final class SettingsNotifier extends Notifier<SettingsState> {
     return SettingsState(
       themeMode: _readThemeMode(prefs),
       dailySummaryEnabled: prefs.getBool(_dailySummaryEnabledKey) ?? true,
-      dailySummaryTime: _readDailySummaryTime(prefs) ?? _defaultDailySummaryTime,
+      dailySummaryTime:
+          _readDailySummaryTime(prefs) ?? _defaultDailySummaryTime,
       saveSourceText: prefs.getBool(_saveSourceTextKey) ?? true,
       reduceMotion: prefs.getBool(_reduceMotionKey) ?? false,
       displayName: _readStoredString(prefs, _profileDisplayNameKey) ??
@@ -105,8 +106,7 @@ final class SettingsNotifier extends Notifier<SettingsState> {
       email: _readStoredString(prefs, _profileEmailKey) ??
           _emailFromUser(user) ??
           _defaultEmail,
-      reminderLeadMinutes:
-          _readReminderLeadMinutes(prefs),
+      reminderLeadMinutes: _readReminderLeadMinutes(prefs),
     );
   }
 
@@ -130,7 +130,9 @@ final class SettingsNotifier extends Notifier<SettingsState> {
 
   List<int> _readReminderLeadMinutes(SharedPreferences prefs) {
     final raw = prefs.getStringList(_reminderLeadMinutesKey) ?? const [];
-    return normalizeReminderLeadMinutes(raw.map((item) => int.tryParse(item.trim())).whereType<int>().toList(), _defaultReminderLeadMinutes);
+    return normalizeReminderLeadMinutes(
+        raw.map((item) => int.tryParse(item.trim())).whereType<int>().toList(),
+        _defaultReminderLeadMinutes);
   }
 
   String? _readStoredString(SharedPreferences prefs, String key) {
@@ -221,7 +223,8 @@ final class SettingsNotifier extends Notifier<SettingsState> {
   }
 
   Future<void> setReminderLeadMinutes(List<int> values) async {
-    final normalized = normalizeReminderLeadMinutes(values, _defaultReminderLeadMinutes);
+    final normalized =
+        normalizeReminderLeadMinutes(values, _defaultReminderLeadMinutes);
     state = state.copyWith(reminderLeadMinutes: normalized);
     await _prefs.setStringList(
       _reminderLeadMinutesKey,
@@ -246,14 +249,17 @@ final class SettingsNotifier extends Notifier<SettingsState> {
     await _prefs.setString(_themeModeKey, ThemeMode.system.name);
     await _prefs.setBool(_dailySummaryEnabledKey, true);
     await _prefs.setInt(_dailySummaryHourKey, _defaultDailySummaryTime.hour);
-    await _prefs.setInt(_dailySummaryMinuteKey, _defaultDailySummaryTime.minute);
+    await _prefs.setInt(
+        _dailySummaryMinuteKey, _defaultDailySummaryTime.minute);
     await _prefs.setBool(_saveSourceTextKey, true);
     await _prefs.setBool(_reduceMotionKey, false);
     await _prefs.setString(_profileDisplayNameKey, defaultState.displayName);
     await _prefs.setString(_profileEmailKey, defaultState.email);
     await _prefs.setStringList(
       _reminderLeadMinutesKey,
-      defaultState.reminderLeadMinutes.map((value) => value.toString()).toList(),
+      defaultState.reminderLeadMinutes
+          .map((value) => value.toString())
+          .toList(),
     );
   }
 

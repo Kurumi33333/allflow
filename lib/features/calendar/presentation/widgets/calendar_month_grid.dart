@@ -92,7 +92,8 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
               ),
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: widget.isExpanded ? AppSpacing.xs : AppSpacing.sm),
+                SizedBox(
+                    height: widget.isExpanded ? AppSpacing.xs : AppSpacing.sm),
                 if (widget.isExpanded) ...[
                   Row(
                     children: labels

@@ -76,7 +76,8 @@ class _CreateSpaceDialogState extends State<_CreateSpaceDialog> {
             final name = _nameController.text.trim();
             if (name.isEmpty) return;
             final type = _typeController.text.trim();
-            Navigator.of(context).pop((name: name, type: type.isEmpty ? 'class' : type));
+            Navigator.of(context)
+                .pop((name: name, type: type.isEmpty ? 'class' : type));
           },
           child: Text(l10n.commonSave),
         ),

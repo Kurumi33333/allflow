@@ -38,7 +38,9 @@ class SpacesSpaceCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Icon(
-          space.type == 'class' ? AppIcons.school_outlined : AppIcons.groups_outlined,
+          space.type == 'class'
+              ? AppIcons.school_outlined
+              : AppIcons.groups_outlined,
           color: Colors.white,
           size: 20,
         ),
@@ -51,4 +53,3 @@ class SpacesSpaceCard extends StatelessWidget {
     );
   }
 }
-

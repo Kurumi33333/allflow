@@ -36,7 +36,11 @@ class NotificationScheduler {
   Future<void> scheduleOverdueReminder(Task task) async {
     if (task.isCompleted || task.deletedAt != null) return;
     final tomorrow = DateTime(
-      DateTime.now().year, DateTime.now().month, DateTime.now().day + 1, 9, 0,
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day + 1,
+      9,
+      0,
     );
     await _service.scheduleNotification(
       id: NotificationIdGenerator.overdue(task.id),

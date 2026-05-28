@@ -50,8 +50,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
   @override
   Widget build(BuildContext context) {
     final hasMore = widget.completed.length > _visibleCount;
-    final visibleCompleted =
-        widget.completed.take(_visibleCount).toList();
+    final visibleCompleted = widget.completed.take(_visibleCount).toList();
 
     return SliverMainAxisGroup(
       slivers: [

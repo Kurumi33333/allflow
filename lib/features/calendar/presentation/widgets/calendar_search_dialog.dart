@@ -25,7 +25,8 @@ Future<void> showCalendarSearchDialog({
               ? const <Task>[]
               : tasks
                   .where(
-                    (task) => task.title.toLowerCase().contains(query.toLowerCase()),
+                    (task) =>
+                        task.title.toLowerCase().contains(query.toLowerCase()),
                   )
                   .toList();
           return AlertDialog(
@@ -125,9 +126,3 @@ Future<void> showCalendarSearchDialog({
     },
   );
 }
-
-
-
-
-
-

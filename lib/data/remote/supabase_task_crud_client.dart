@@ -33,11 +33,7 @@ class SupabaseTaskCrudClient {
   }
 
   Future<Map<String, dynamic>?> fetchById(String id) async {
-    final rows = await _client
-        .from('tasks')
-        .select()
-        .eq('id', id)
-        .limit(1);
+    final rows = await _client.from('tasks').select().eq('id', id).limit(1);
     if (rows.isEmpty) return null;
     return Map<String, dynamic>.from(rows[0]);
   }

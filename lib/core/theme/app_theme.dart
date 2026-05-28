@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:motor/motor.dart';
 import 'app_colors.dart';
-import 'app_button_motion.dart';
-import 'app_motion.dart';
 import 'app_radius.dart';
 import 'app_typography.dart';
 
@@ -19,8 +16,7 @@ abstract final class AppTheme {
     final primaryLight =
         isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight;
     final surface = isDark ? AppColors.darkSurface : AppColors.background;
-    final surfaceRaised =
-        isDark ? AppColors.darkSurfaceRaised : AppColors.card;
+    final surfaceRaised = isDark ? AppColors.darkSurfaceRaised : AppColors.card;
     final surfaceSecondary =
         isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary;
     final surfaceMuted =
@@ -50,9 +46,8 @@ abstract final class AppTheme {
       onPrimary: Colors.white,
       onPrimaryContainer: primary,
       onSecondary: isDark ? AppColors.darkSurface : Colors.white,
-      secondaryContainer: isDark
-          ? AppColors.darkSurfaceSecondary
-          : AppColors.surfaceSecondary,
+      secondaryContainer:
+          isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
       onSurface: textPrimary,
       onSurfaceVariant: textSecondary,
       onError: Colors.white,
@@ -64,8 +59,7 @@ abstract final class AppTheme {
       onTertiary: Colors.white,
       onTertiaryContainer: isDark ? AppColors.darkSuccess : AppColors.success,
       inverseSurface: isDark ? AppColors.textPrimary : AppColors.darkSurface,
-      onInverseSurface:
-          isDark ? AppColors.darkSurface : AppColors.textPrimary,
+      onInverseSurface: isDark ? AppColors.darkSurface : AppColors.textPrimary,
     );
 
     final baseTextTheme = ThemeData(brightness: brightness).textTheme;
@@ -96,8 +90,6 @@ abstract final class AppTheme {
       ),
       elevation: 0,
       textStyle: AppTypography.button,
-    ).copyWith(
-      foregroundBuilder: _buttonPressForegroundBuilder,
     );
 
     final outlinedStyle = OutlinedButton.styleFrom(
@@ -108,21 +100,15 @@ abstract final class AppTheme {
         borderRadius: BorderRadius.circular(AppRadius.button),
       ),
       textStyle: AppTypography.button,
-    ).copyWith(
-      foregroundBuilder: _buttonPressForegroundBuilder,
     );
 
     final textStyle = TextButton.styleFrom(
       textStyle: AppTypography.button,
       foregroundColor: primary,
-    ).copyWith(
-      foregroundBuilder: _buttonPressForegroundBuilder,
     );
 
     final iconStyle = IconButton.styleFrom(
       foregroundColor: textSecondary,
-    ).copyWith(
-      foregroundBuilder: _buttonPressForegroundBuilder,
     );
 
     return ThemeData(
@@ -188,7 +174,8 @@ abstract final class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.input),
-          borderSide: const BorderSide(color: AppColors.borderFocus, width: 1.5),
+          borderSide:
+              const BorderSide(color: AppColors.borderFocus, width: 1.5),
         ),
         hintStyle: AppTypography.bodyLarge.copyWith(color: textTertiary),
       ),
@@ -240,28 +227,6 @@ abstract final class AppTheme {
           TargetPlatform.fuchsia: _FadePageTransitionsBuilder(),
         },
       ),
-    );
-  }
-
-  static Widget _buttonPressForegroundBuilder(
-    BuildContext context,
-    Set<WidgetState> states,
-    Widget? child,
-  ) {
-    final enabled = !states.contains(WidgetState.disabled);
-    final reduced = AppMotion.reduced(context);
-    final scale = enabled && !reduced && states.contains(WidgetState.pressed) ? 0.97 : 1.0;
-
-    return SingleMotionBuilder(
-      motion: AppButtonMotion.scale(AppButtonMotionPreset.lively),
-      value: scale,
-      builder: (context, value, child) {
-        return Transform.scale(
-          scale: value,
-          child: child,
-        );
-      },
-      child: child ?? const SizedBox.shrink(),
     );
   }
 }

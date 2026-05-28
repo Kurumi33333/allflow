@@ -160,9 +160,8 @@ class _DoneButton extends StatelessWidget {
     final size = compact ? AppSpacing.lg : AppSpacing.lg + AppSpacing.xs;
     final iconSize = compact ? AppSpacing.md : AppSpacing.md3;
     final tapTarget = compact ? 40.0 : 48.0;
-    final doneBackground = compact
-        ? color.withValues(alpha: isDark ? 0.18 : 0.12)
-        : color;
+    final doneBackground =
+        compact ? color.withValues(alpha: isDark ? 0.18 : 0.12) : color;
     final doneBorderColor =
         compact ? color.withValues(alpha: isDark ? 0.34 : 0.24) : color;
     final doneIconColor = compact ? color : Colors.white;
@@ -193,7 +192,8 @@ class _DoneButton extends StatelessWidget {
                     ),
                   ),
                   child: done
-                      ? Icon(AppIcons.check, size: iconSize, color: doneIconColor)
+                      ? Icon(AppIcons.check,
+                          size: iconSize, color: doneIconColor)
                       : null,
                 ),
               ),
@@ -240,8 +240,3 @@ class _ImportantChip extends StatelessWidget {
     );
   }
 }
-
-
-
-
-

@@ -1,9 +1,10 @@
 import 'dart:ui';
 
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_bottom_nav.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -115,40 +116,23 @@ class _CaptureFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPressMotion(
-      enabled: true,
-      child: IconButton(
-        key: const Key('bottom-tab-capture'),
-        onPressed: onTap,
-        tooltip: 'capture',
-        icon: Container(
-          key: const Key('bottom-tab-capture-icon'),
-          width: _baseSize * _scale,
-          height: _baseSize * _scale,
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.32),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Icon(
-            AppIcons.add,
-            color: Colors.white,
-            size: 24 * _scale,
-          ),
+    return AppIconButton(
+      key: const Key('bottom-tab-capture'),
+      onPressed: onTap,
+      tooltip: 'capture',
+      icon: AppIcons.add,
+      variant: AppActionVariant.primary,
+      size: AppActionSize.lg,
+      buttonSize: _baseSize * _scale,
+      iconSize: 24 * _scale,
+      shadow: [
+        BoxShadow(
+          color: AppColors.primary.withValues(alpha: 0.32),
+          blurRadius: 16,
+          offset: const Offset(0, 4),
         ),
-      ),
+      ],
+      semanticLabel: 'capture',
     );
   }
 }
-
-
-
-
-
-

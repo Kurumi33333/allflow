@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
@@ -104,32 +104,28 @@ class _NavButton extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final activeColor = colorScheme.primary;
     final inactiveColor = colorScheme.onSurfaceVariant;
-    return AppPressMotion(
-      enabled: true,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              isActive ? activeIcon : icon,
+    return AppPressableSurface(
+      onPressed: onTap,
+      constraints: const BoxConstraints(minHeight: 72),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            isActive ? activeIcon : icon,
+            color: isActive ? activeColor : inactiveColor,
+            size: 22,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
               color: isActive ? activeColor : inactiveColor,
-              size: 22,
             ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                color: isActive ? activeColor : inactiveColor,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
-

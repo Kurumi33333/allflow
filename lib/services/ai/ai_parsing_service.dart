@@ -20,8 +20,10 @@ class AiParsingService {
     return envelope.result;
   }
 
-  Future<AiParseEnvelope> parseDetailed(String text, {String? imageBase64}) async {
-    final json = await _remoteClient.callAiParse(text, imageBase64: imageBase64);
+  Future<AiParseEnvelope> parseDetailed(String text,
+      {String? imageBase64}) async {
+    final json =
+        await _remoteClient.callAiParse(text, imageBase64: imageBase64);
     return AiParseEnvelope(
       result: AiDraftParser.parseResponse(json),
       rawResponse: json,

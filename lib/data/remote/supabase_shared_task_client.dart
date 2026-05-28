@@ -34,7 +34,8 @@ class SupabaseSharedTaskClient {
     return List<Map<String, dynamic>>.from(rows);
   }
 
-  Future<void> updateReceipt(String receiptId, Map<String, dynamic> data) async {
+  Future<void> updateReceipt(
+      String receiptId, Map<String, dynamic> data) async {
     await _client.from('shared_task_receipts').update(data).eq('id', receiptId);
   }
 

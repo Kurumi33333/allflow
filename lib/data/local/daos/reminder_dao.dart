@@ -5,7 +5,8 @@ import 'package:allflow/data/local/tables/local_reminders.dart';
 part 'reminder_dao.g.dart';
 
 @DriftAccessor(tables: [LocalReminders])
-class ReminderDao extends DatabaseAccessor<AppDatabase> with _$ReminderDaoMixin {
+class ReminderDao extends DatabaseAccessor<AppDatabase>
+    with _$ReminderDaoMixin {
   ReminderDao(super.db);
 
   Future<List<LocalReminder>> getByTaskId(String taskId) =>

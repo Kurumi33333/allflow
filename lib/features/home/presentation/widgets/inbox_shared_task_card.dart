@@ -1,7 +1,8 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
-import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/models/shared_task.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -77,18 +78,11 @@ class InboxSharedTaskCard extends StatelessWidget {
                 child: const Text('忽略'),
               ),
               const Gap(AppSpacing.sm),
-              FilledButton(
+              AppButton(
                 onPressed: onAdd,
-                style: FilledButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.button),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.sm,
-                  ),
-                ),
-                child: const Text('加入我的待办'),
+                label: '加入我的待办',
+                size: AppActionSize.sm,
+                expand: false,
               ),
             ],
           ),
@@ -97,4 +91,3 @@ class InboxSharedTaskCard extends StatelessWidget {
     );
   }
 }
-

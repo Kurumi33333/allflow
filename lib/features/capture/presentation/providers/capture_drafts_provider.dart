@@ -57,11 +57,14 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
-  void setDrafts(List<Task> drafts, {String? sourceText, String? aiRawResponse}) {
+  void setDrafts(List<Task> drafts,
+      {String? sourceText, String? aiRawResponse}) {
     state = CaptureDraftState(
       drafts: drafts,
-      sourceText: sourceText?.trim().isEmpty ?? true ? null : sourceText?.trim(),
-      aiRawResponse: aiRawResponse?.trim().isEmpty ?? true ? null : aiRawResponse?.trim(),
+      sourceText:
+          sourceText?.trim().isEmpty ?? true ? null : sourceText?.trim(),
+      aiRawResponse:
+          aiRawResponse?.trim().isEmpty ?? true ? null : aiRawResponse?.trim(),
       isProcessing: false,
     );
     _persist();
@@ -161,7 +164,8 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
       id: json['id'] as String? ?? '',
       userId: json['userId'] as String? ?? 'local_user',
       title: json['title'] as String? ?? '',
-      dueAt: DateTime.tryParse(json['dueAt'] as String? ?? '') ?? DateTime.now(),
+      dueAt:
+          DateTime.tryParse(json['dueAt'] as String? ?? '') ?? DateTime.now(),
       courseId: json['courseId'] as String?,
       courseName: json['courseName'] as String? ?? '',
       isImportant: json['isImportant'] as bool? ?? false,
@@ -178,8 +182,10 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
       deletedAt: json['deletedAt'] != null
           ? DateTime.tryParse(json['deletedAt'] as String)
           : null,
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
-      updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ?? DateTime.now(),
+      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.now(),
+      updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 }

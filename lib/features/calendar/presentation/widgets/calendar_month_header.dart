@@ -1,9 +1,10 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:intl/intl.dart';
@@ -102,45 +103,18 @@ class _CalendarViewToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color:
-          isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      child: AppPressMotion(
-        enabled: true,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          child: SizedBox(
-            width: 78,
-            height: 36,
-            child: Center(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isExpanded
-                        ? AppIcons.unfold_less_rounded
-                        : AppIcons.unfold_more_rounded,
-                    size: 18,
-                    color:
-                        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    isExpanded ? '收起' : '展开',
-                    style: AppTypography.captionBold.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+    return AppButton(
+      label: isExpanded ? '收起' : '展开',
+      leading: Icon(
+        isExpanded
+            ? AppIcons.unfold_less_rounded
+            : AppIcons.unfold_more_rounded,
+        size: 18,
       ),
+      onPressed: onTap,
+      variant: AppActionVariant.tertiary,
+      size: AppActionSize.sm,
+      expand: false,
     );
   }
 }
@@ -158,26 +132,13 @@ class _MonthNavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color:
-          isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      child: AppPressMotion(
-        enabled: true,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: Icon(
-              icon,
-              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-            ),
-          ),
-        ),
-      ),
+    return AppIconButton(
+      icon: icon,
+      tooltip: '切换月份',
+      onPressed: onTap,
+      variant: AppActionVariant.tertiary,
+      shape: AppIconButtonShape.roundedRect,
+      size: AppActionSize.sm,
     );
   }
 }
-

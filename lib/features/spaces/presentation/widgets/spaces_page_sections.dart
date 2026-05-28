@@ -1,4 +1,5 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -8,9 +9,9 @@ import 'package:allflow/features/spaces/presentation/widgets/spaces_shared_task_
 import 'package:allflow/features/spaces/presentation/widgets/spaces_space_card.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
-import 'package:allflow/shared/widgets/app_secondary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,10 +50,11 @@ class SpacesPageSections extends StatelessWidget {
       children: [
         AppSectionHeader(
           title: l10n.spacesYourSpaces,
-          trailing: AppSecondaryButton(
+          trailing: AppButton(
             label: l10n.spacesJoinCode,
             expand: false,
-            softBlue: true,
+            variant: AppActionVariant.secondary,
+            size: AppActionSize.sm,
             onPressed: onJoinSpaceByCode,
           ),
         ),
@@ -71,7 +73,9 @@ class SpacesPageSections extends StatelessWidget {
                     vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+                    color: isDark
+                        ? AppColors.darkPrimaryLight
+                        : AppColors.primaryLight,
                     borderRadius: BorderRadius.circular(AppRadius.xs),
                   ),
                   child: Text(
@@ -196,4 +200,3 @@ class SpacesPageSections extends StatelessWidget {
     );
   }
 }
-
