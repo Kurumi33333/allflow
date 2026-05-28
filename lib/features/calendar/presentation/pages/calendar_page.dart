@@ -5,7 +5,6 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
-import 'package:allflow/features/calendar/presentation/widgets/calendar_reschedule_info.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_search_dialog.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
@@ -226,7 +225,6 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                       onTaskCompleteTap: _toggleTaskComplete,
                     ),
                   const SizedBox(height: AppSpacing.xl),
-                  const CalendarRescheduleInfo(),
                 ];
               },
               loading: () => const [
