@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 
 class AuthTextField extends StatelessWidget {
   const AuthTextField({
@@ -27,10 +28,8 @@ class AuthTextField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(
+          style: AppTypography.labelBold.copyWith(
             color: theme.colorScheme.onSurface,
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
           ),
         ),
         const SizedBox(height: 10),
@@ -40,9 +39,8 @@ class AuthTextField extends StatelessWidget {
           validator: validator,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(
+            hintStyle: AppTypography.label.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
-              fontSize: 14,
             ),
             prefixIcon: Icon(
               icon,

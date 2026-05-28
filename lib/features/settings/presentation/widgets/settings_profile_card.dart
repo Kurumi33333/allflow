@@ -43,10 +43,8 @@ class SettingsProfileCard extends StatelessWidget {
                 isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
             child: Text(
               initials.toUpperCase(),
-              style: TextStyle(
+              style: AppTypography.navTitle.copyWith(
                 color: isDark ? AppColors.darkPrimary : AppColors.primary,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
               ),
             ),
           ),

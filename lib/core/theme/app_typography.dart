@@ -3,6 +3,20 @@ import 'package:flutter/material.dart';
 abstract final class AppTypography {
   const AppTypography._();
 
+  static const TextStyle displayLarge = TextStyle(
+    fontSize: 32,
+    fontWeight: FontWeight.w700,
+    height: 38 / 32,
+    letterSpacing: -1,
+  );
+
+  static const TextStyle displaySmall = TextStyle(
+    fontSize: 30,
+    fontWeight: FontWeight.w700,
+    height: 36 / 30,
+    letterSpacing: -0.5,
+  );
+
   static const TextStyle headlineLarge = TextStyle(
     fontSize: 28,
     fontWeight: FontWeight.w700,
@@ -47,9 +61,27 @@ abstract final class AppTypography {
     fontWeight: FontWeight.w400,
   );
 
+  static const TextStyle label = TextStyle(
+    fontSize: 14,
+    height: 20 / 14,
+    fontWeight: FontWeight.w400,
+  );
+
+  static const TextStyle labelBold = TextStyle(
+    fontSize: 14,
+    height: 20 / 14,
+    fontWeight: FontWeight.w700,
+  );
+
   static const TextStyle caption = TextStyle(
     fontSize: 12,
     height: 16 / 12,
+    fontWeight: FontWeight.w400,
+  );
+
+  static const TextStyle micro = TextStyle(
+    fontSize: 11,
+    height: 14 / 11,
     fontWeight: FontWeight.w400,
   );
 

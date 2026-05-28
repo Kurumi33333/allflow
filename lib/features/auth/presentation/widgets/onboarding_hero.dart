@@ -1,6 +1,8 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/router/app_routes.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:go_router/go_router.dart';
@@ -93,19 +95,16 @@ class OnboardingHero extends StatelessWidget {
           Text(
             l10n.onboardingTitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              letterSpacing: -1,
+            style: AppTypography.displayLarge.copyWith(
+              color: theme.colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 12),
           Text(
             l10n.onboardingSubtitle,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: AppTypography.bodyLarge.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
-              fontSize: 15,
               height: 1.5,
             ),
           ),
@@ -135,9 +134,8 @@ class OnboardingHero extends StatelessWidget {
               ),
               child: Text(
                 l10n.onboardingGetStarted,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                style: AppTypography.titleMedium.copyWith(
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -147,19 +145,16 @@ class OnboardingHero extends StatelessWidget {
             onPressed: () => context.go(AppRoutes.login),
             child: Text(
               l10n.onboardingSignIn,
-              style: TextStyle(
+              style: AppTypography.titleMedium.copyWith(
                 color: theme.colorScheme.primary,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
               ),
             ),
           ),
           const SizedBox(height: 12),
           Text(
             l10n.onboardingTermsNotice,
-            style: TextStyle(
+            style: AppTypography.micro.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
-              fontSize: 11,
             ),
           ),
         ],
@@ -185,6 +180,7 @@ class _FeatureItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Row(
@@ -204,18 +200,15 @@ class _FeatureItem extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                  style: AppTypography.titleMedium.copyWith(
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 13,
-                    height: 1.3,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],

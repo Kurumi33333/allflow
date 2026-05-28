@@ -1,6 +1,7 @@
 import 'package:allflow/features/auth/presentation/widgets/auth_feedback_banner.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -44,19 +45,17 @@ class LoginForm extends StatelessWidget {
           const SizedBox(height: 24),
           Text(
             'CampusTodo',
-            style: TextStyle(
+            style: AppTypography.displayLarge.copyWith(
               color: theme.colorScheme.onSurface,
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
               letterSpacing: -0.5,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             l10n.loginTagline,
-            style: TextStyle(
+            style: AppTypography.titleMedium.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
-              fontSize: 16,
+              fontWeight: FontWeight.w400,
             ),
           ),
           const SizedBox(height: 40),
@@ -136,9 +135,7 @@ class LoginForm extends StatelessWidget {
                     )
                   : Text(
                       l10n.loginSubmit,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                      style: AppTypography.titleMedium.copyWith(
                         color: theme.colorScheme.onPrimary,
                       ),
                     ),
@@ -152,10 +149,8 @@ class LoginForm extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
                   l10n.loginDivider,
-                  style: TextStyle(
+                  style: AppTypography.captionBold.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
                   ),
                 ),
               ),
@@ -215,9 +210,8 @@ class LoginForm extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 l10n.loginPrivacyNotice,
-                style: TextStyle(
+                style: AppTypography.micro.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
-                  fontSize: 11,
                 ),
               ),
             ],

@@ -146,9 +146,8 @@ class SpacesSharedTaskCard extends StatelessWidget {
                       alignment: Alignment.center,
                       child: Text(
                         l10n.spacesAddToMyTodo,
-                        style: AppTypography.button.copyWith(
+                        style: AppTypography.labelBold.copyWith(
                           color: Colors.white,
-                          fontSize: 14,
                         ),
                       ),
                     ),

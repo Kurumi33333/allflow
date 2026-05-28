@@ -1,6 +1,7 @@
 import 'package:allflow/features/auth/presentation/widgets/auth_feedback_banner.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -43,19 +44,16 @@ class RegisterForm extends StatelessWidget {
           const SizedBox(height: 48),
           Text(
             l10n.registerTitle,
-            style: const TextStyle(
-              color: Colors.black87,
-              fontSize: 30,
-              fontWeight: FontWeight.bold,
-              letterSpacing: -0.5,
+            style: AppTypography.displaySmall.copyWith(
+              color: theme.colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             l10n.registerSubtitle,
-            style: TextStyle(
+            style: AppTypography.titleMedium.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
-              fontSize: 16,
+              fontWeight: FontWeight.w400,
             ),
           ),
           const SizedBox(height: 40),
@@ -138,9 +136,7 @@ class RegisterForm extends StatelessWidget {
                     )
                   : Text(
                       l10n.registerSubmit,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                      style: AppTypography.titleMedium.copyWith(
                         color: theme.colorScheme.onPrimary,
                       ),
                     ),

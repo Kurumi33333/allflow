@@ -1,4 +1,5 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/features/auth/presentation/widgets/onboarding_hero.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -12,22 +13,22 @@ class OnboardingPage extends StatelessWidget {
     final features = [
       OnboardingFeatureData(
         icon: AppIcons.auto_awesome_outlined,
-        bgColor: const Color(0xFFE8F2FF),
-        iconColor: const Color(0xFF007AFF),
+        bgColor: AppColors.aiBg,
+        iconColor: AppColors.aiFg,
         title: l10n.onboardingFeatureCaptureTitle,
         subtitle: l10n.onboardingFeatureCaptureSubtitle,
       ),
       OnboardingFeatureData(
         icon: AppIcons.groups_outlined,
-        bgColor: const Color(0xFFFFE8E8),
-        iconColor: const Color(0xFFFF5D5D),
+        bgColor: AppColors.sharedBg,
+        iconColor: AppColors.sharedFg,
         title: l10n.onboardingFeatureSpacesTitle,
         subtitle: l10n.onboardingFeatureSpacesSubtitle,
       ),
       OnboardingFeatureData(
         icon: AppIcons.notifications_active_outlined,
-        bgColor: const Color(0xFFE8F9F1),
-        iconColor: const Color(0xFF4CAF50),
+        bgColor: AppColors.successSoft,
+        iconColor: AppColors.success,
         title: l10n.onboardingFeatureReminderTitle,
         subtitle: l10n.onboardingFeatureReminderSubtitle,
       ),

@@ -80,7 +80,7 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
     final backgroundColor = isDark ? AppColors.darkSurfaceRaised : Colors.white;
     final baseShadowColor = isDark
         ? Colors.black.withValues(alpha: 0.38)
-        : const Color(0xFF1F1F26).withValues(alpha: 0.1);
+        : AppColors.textPrimary.withValues(alpha: 0.1);
     final focusShadowColor = isDark
         ? Colors.black.withValues(alpha: 0.46)
         : Colors.black.withValues(alpha: 0.16);

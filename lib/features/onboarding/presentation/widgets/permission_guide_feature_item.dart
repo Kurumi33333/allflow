@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 
 class PermissionGuideFeatureItem extends StatelessWidget {
@@ -29,8 +30,7 @@ class PermissionGuideFeatureItem extends StatelessWidget {
           const SizedBox(width: 16),
           Text(
             text,
-            style: TextStyle(
-              fontSize: 14,
+            style: AppTypography.label.copyWith(
               color: theme.colorScheme.onSurface,
             ),
           ),
