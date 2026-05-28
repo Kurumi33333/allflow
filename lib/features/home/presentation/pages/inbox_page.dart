@@ -29,6 +29,7 @@ class InboxPage extends ConsumerStatefulWidget {
 class _InboxPageState extends ConsumerState<InboxPage> {
   int _segment = 0;
   final _completionQueue = <String, Future<void>>{};
+  Timer? _snackBarDismissTimer;
 
   List<Task> get _tasks => ref.watch(todayTasksProvider).value ?? const [];
 
@@ -52,8 +53,9 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     final newState = !task.isCompleted;
     unawaited(_setComplete(task, newState));
     if (!newState) return;
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
       SnackBar(
         content: Text('「${task.title}」已完成'),
         duration: const Duration(seconds: 3),
@@ -62,6 +64,11 @@ class _InboxPageState extends ConsumerState<InboxPage> {
           onPressed: () => unawaited(_setComplete(task, false)),
         ),
       ),
+    );
+    _snackBarDismissTimer?.cancel();
+    _snackBarDismissTimer = Timer(
+      const Duration(seconds: 2),
+      () => messenger.hideCurrentSnackBar(),
     );
   }
 
@@ -80,6 +87,12 @@ class _InboxPageState extends ConsumerState<InboxPage> {
   }
 
   @override
+  void dispose() {
+    _snackBarDismissTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final buckets = partitionInboxTasks(_tasks, now);
@@ -92,9 +105,10 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     final sharedPendingCount = sharedTasks.length;
 
     final completedToday = completedTodayCount(completed, now);
-    final progressTotal =
-        (buckets.overduePendingCount + buckets.todayPendingCount + completedToday)
-            .clamp(1, 99);
+    final progressTotal = (buckets.overduePendingCount +
+            buckets.todayPendingCount +
+            completedToday)
+        .clamp(1, 99);
     final progressDone = completedToday.clamp(0, 99);
     final progress = (progressDone / progressTotal).clamp(0.0, 1.0);
 
