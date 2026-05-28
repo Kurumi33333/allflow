@@ -1,7 +1,7 @@
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/features/calendar/presentation/widgets/calendar_task_item.dart';
 import 'package:allflow/features/home/presentation/widgets/today_completed_group.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/task_card.dart';
 import 'package:flutter/material.dart';
 
 class CalendarTaskListSection extends StatelessWidget {
@@ -32,12 +32,13 @@ class CalendarTaskListSection extends StatelessWidget {
     return Column(
       children: [
         ...pending.map(
-          (task) => CalendarTaskItem(
+          (task) => TaskCard.fromTask(
             key: ValueKey('calendar_pending_${task.id}'),
             task: task,
             isOverdue: _isOverdue(task),
             onTap: () => onTaskTap(task),
             onCompleteTap: () => onTaskCompleteTap(task),
+            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
           ),
         ),
         if (pending.isNotEmpty && completed.isNotEmpty)
