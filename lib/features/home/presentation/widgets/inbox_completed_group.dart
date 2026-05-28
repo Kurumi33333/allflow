@@ -108,6 +108,7 @@ class _InboxCompletedItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    const completedColor = AppColors.taskCompletedFg;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -152,19 +153,9 @@ class _InboxCompletedItem extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: (textTheme.bodyMedium ?? AppTypography.bodyMedium)
                         .copyWith(
-                      color: AppColors.textPrimary,
+                      color: completedColor,
                       decoration: TextDecoration.lineThrough,
-                      decorationColor:
-                          AppColors.textSecondary.withValues(alpha: 0.7),
-                    ),
-                  ),
-                  Text(
-                    task.courseName.isEmpty ? '学习任务' : task.courseName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
-                      color: AppColors.textTertiary,
-                      fontWeight: FontWeight.w500,
+                      decorationColor: completedColor.withValues(alpha: 0.7),
                     ),
                   ),
                 ],
@@ -180,7 +171,7 @@ class _InboxCompletedItem extends StatelessWidget {
                 Text(
                   formatTaskSubtitle(task.dueAt),
                   style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
-                    color: AppColors.textTertiary,
+                    color: completedColor,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
@@ -188,7 +179,7 @@ class _InboxCompletedItem extends StatelessWidget {
                 Icon(
                   AppIcons.chevron_right_rounded,
                   size: AppSpacing.md + AppSpacing.xs,
-                  color: AppColors.textTertiary,
+                  color: completedColor,
                 ),
               ],
             ),
@@ -198,4 +189,3 @@ class _InboxCompletedItem extends StatelessWidget {
     );
   }
 }
-

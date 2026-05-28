@@ -11,7 +11,6 @@ class TaskCard extends StatelessWidget {
   const TaskCard({
     super.key,
     required this.title,
-    required this.courseLabel,
     required this.timeLabel,
     required this.isCompleted,
     required this.isOverdue,
@@ -21,7 +20,6 @@ class TaskCard extends StatelessWidget {
   });
 
   final String title;
-  final String courseLabel;
   final String timeLabel;
   final bool isCompleted;
   final bool isOverdue;
@@ -37,14 +35,12 @@ class TaskCard extends StatelessWidget {
     required VoidCallback onCompleteTap,
     EdgeInsetsGeometry? margin,
   }) {
-    final courseLabel = task.courseName.isEmpty ? '学习任务' : task.courseName;
     final timeLabel = isOverdue
         ? '逾期 · ${formatTaskSubtitle(task.dueAt)}'
         : formatTaskSubtitle(task.dueAt);
     return TaskCard(
       key: key,
       title: task.title,
-      courseLabel: courseLabel,
       timeLabel: timeLabel,
       isCompleted: task.isCompleted,
       isOverdue: isOverdue,
@@ -59,6 +55,11 @@ class TaskCard extends StatelessWidget {
     final done = isCompleted;
     final overdueVisual = isOverdue && !done;
     final textTheme = Theme.of(context).textTheme;
+    final titleColor = done ? AppColors.taskCompletedFg : AppColors.textPrimary;
+    final metaColor = done ? AppColors.taskCompletedFg : AppColors.textTertiary;
+    final timeColor = done
+        ? AppColors.taskCompletedFg
+        : (isOverdue ? AppColors.error : AppColors.textTertiary);
 
     return Container(
       margin:
@@ -127,26 +128,15 @@ class TaskCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: (textTheme.bodyMedium ?? AppTypography.bodyMedium)
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: (textTheme.bodyMedium ?? AppTypography.bodyMedium)
                           .copyWith(
-                        color: AppColors.textPrimary,
+                        color: titleColor,
                         decoration: done ? TextDecoration.lineThrough : null,
-                        decorationColor:
-                            AppColors.textSecondary.withValues(alpha: 0.7),
-                      ),
-                    ),
-                    Text(
-                      courseLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style:
-                          (textTheme.bodySmall ?? AppTypography.meta).copyWith(
-                        color: AppColors.textTertiary,
-                        fontWeight: FontWeight.w500,
+                        decorationColor: titleColor.withValues(alpha: 0.7),
                       ),
                     ),
                   ],
@@ -162,8 +152,7 @@ class TaskCard extends StatelessWidget {
                   Text(
                     timeLabel,
                     style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
-                      color:
-                          isOverdue ? AppColors.error : AppColors.textTertiary,
+                      color: timeColor,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
@@ -171,7 +160,7 @@ class TaskCard extends StatelessWidget {
                   Icon(
                     AppIcons.chevron_right_rounded,
                     size: TaskCardTokens.chevronSize,
-                    color: AppColors.textTertiary,
+                    color: metaColor,
                   ),
                 ],
               ),
