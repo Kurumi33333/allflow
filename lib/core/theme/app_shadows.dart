@@ -35,6 +35,37 @@ abstract final class AppShadows {
     ),
   ];
 
+  // Borderless surface spec: use shadow tokens to express edge depth.
+  static const List<BoxShadow> surfaceCardLight = [
+    BoxShadow(
+      color: Color(0x0D1F1F26),
+      blurRadius: 20,
+      offset: Offset(0, 8),
+    ),
+    BoxShadow(
+      color: Color(0x081F1F26),
+      blurRadius: 6,
+      offset: Offset(0, 2),
+    ),
+  ];
+
+  static const List<BoxShadow> surfaceCardDark = [
+    BoxShadow(
+      color: Color(0x52000000),
+      blurRadius: 16,
+      offset: Offset(0, 8),
+    ),
+    BoxShadow(
+      color: Color(0x33000000),
+      blurRadius: 4,
+      offset: Offset(0, 1),
+    ),
+  ];
+
+  static List<BoxShadow> surfaceCard(bool isDark) {
+    return isDark ? surfaceCardDark : surfaceCardLight;
+  }
+
   static List<BoxShadow> tinted(Color color,
       {double blur = 18, double y = 8, double alpha = 0.08}) {
     return [

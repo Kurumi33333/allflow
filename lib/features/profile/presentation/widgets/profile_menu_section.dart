@@ -60,7 +60,6 @@ class ProfileMenuSection extends StatelessWidget {
         AppCard(
           padding: EdgeInsets.zero,
           borderRadius: AppRadius.sm,
-          showShadow: false,
           backgroundColor:
               isDark ? AppColors.darkSurfaceRaised : AppColors.card,
           child: Column(

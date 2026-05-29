@@ -113,8 +113,9 @@ class _CalendarViewToggleButton extends StatelessWidget {
       ),
       onPressed: onTap,
       variant: AppActionVariant.tertiary,
-      size: AppActionSize.sm,
+      size: AppActionSize.md,
       expand: false,
+      backgroundColor: Colors.white,
     );
   }
 }
@@ -138,7 +139,8 @@ class _MonthNavButton extends StatelessWidget {
       onPressed: onTap,
       variant: AppActionVariant.tertiary,
       shape: AppIconButtonShape.roundedRect,
-      size: AppActionSize.sm,
+      size: AppActionSize.md,
+      backgroundColor: Colors.white,
     );
   }
 }
