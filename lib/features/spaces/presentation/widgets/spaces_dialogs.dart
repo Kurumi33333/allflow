@@ -1,6 +1,7 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
 import 'package:flutter/material.dart';
 
 typedef CreateSpaceResult = ({String name, String type});
@@ -28,19 +29,17 @@ class _CreateSpaceDialog extends StatefulWidget {
 
 class _CreateSpaceDialogState extends State<_CreateSpaceDialog> {
   late final TextEditingController _nameController;
-  late final TextEditingController _typeController;
+  String _selectedType = 'class';
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController();
-    _typeController = TextEditingController(text: 'class');
   }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _typeController.dispose();
     super.dispose();
   }
 
@@ -60,9 +59,24 @@ class _CreateSpaceDialogState extends State<_CreateSpaceDialog> {
             decoration: const InputDecoration(labelText: '空间名称'),
           ),
           const SizedBox(height: AppSpacing.md),
-          TextField(
-            controller: _typeController,
-            decoration: const InputDecoration(labelText: '类型(class/group)'),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text('类型', style: Theme.of(context).textTheme.bodySmall),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppSegmentedControl<String>(
+            items: [
+              AppSegmentedControlItem<String>(
+                value: 'class',
+                label: l10n.spacesTypeClass,
+              ),
+              AppSegmentedControlItem<String>(
+                value: 'group',
+                label: l10n.spacesTypeGroup,
+              ),
+            ],
+            value: _selectedType,
+            onChanged: (value) => setState(() => _selectedType = value),
           ),
         ],
       ),
@@ -75,9 +89,7 @@ class _CreateSpaceDialogState extends State<_CreateSpaceDialog> {
           onPressed: () {
             final name = _nameController.text.trim();
             if (name.isEmpty) return;
-            final type = _typeController.text.trim();
-            Navigator.of(context)
-                .pop((name: name, type: type.isEmpty ? 'class' : type));
+            Navigator.of(context).pop((name: name, type: _selectedType));
           },
           child: Text(l10n.commonSave),
         ),
