@@ -125,6 +125,12 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get commonDelete;
 
+  /// No description provided for @commonSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get commonSearch;
+
   /// No description provided for @commonHide.
   ///
   /// In en, this message translates to:
@@ -706,6 +712,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Month View'**
   String get calendarMonthView;
+
+  /// No description provided for @calendarSwitchMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch month'**
+  String get calendarSwitchMonth;
 
   /// No description provided for @draftsTitle.
   ///

@@ -15,6 +15,14 @@ class CalendarHeatColors {
   final Color count;
 }
 
+// Heatmap intensity alpha levels — index 0..3 maps to low→high task density.
+const _lightHeatAlphas = [0.08, 0.14, 0.20, 0.28];
+const _darkHeatAlphas = [0.14, 0.20, 0.28, 0.36];
+
+const _outOfMonthLightAlpha = 0.48;
+const _outOfMonthDarkAlpha = 0.38;
+const _selectedCountAlpha = 0.82;
+
 CalendarHeatColors resolveCalendarHeatColors({
   required bool isDark,
   required bool isInVisibleMonth,
@@ -28,8 +36,8 @@ CalendarHeatColors resolveCalendarHeatColors({
       background: Colors.transparent,
       border: Colors.transparent,
       text: isDark
-          ? AppColors.darkTextTertiary.withValues(alpha: 0.38)
-          : AppColors.textTertiary.withValues(alpha: 0.48),
+          ? AppColors.darkTextTertiary.withValues(alpha: _outOfMonthDarkAlpha)
+          : AppColors.textTertiary.withValues(alpha: _outOfMonthLightAlpha),
       count: Colors.transparent,
     );
   }
@@ -39,7 +47,7 @@ CalendarHeatColors resolveCalendarHeatColors({
       background: isDark ? AppColors.darkPrimary : AppColors.primary,
       border: Colors.transparent,
       text: AppColors.surfaceOverlay,
-      count: AppColors.surfaceOverlay.withValues(alpha: 0.82),
+      count: AppColors.surfaceOverlay.withValues(alpha: _selectedCountAlpha),
     );
   }
 
@@ -56,8 +64,8 @@ CalendarHeatColors resolveCalendarHeatColors({
   }
 
   final intensity = resolveCalendarHeatIntensity(count, maxCount);
-  final lightAlpha = [0.08, 0.14, 0.20, 0.28][intensity];
-  final darkAlpha = [0.14, 0.20, 0.28, 0.36][intensity];
+  final lightAlpha = _lightHeatAlphas[intensity];
+  final darkAlpha = _darkHeatAlphas[intensity];
   return CalendarHeatColors(
     background: (isDark ? AppColors.darkPrimary : AppColors.primary)
         .withValues(alpha: isDark ? darkAlpha : lightAlpha),

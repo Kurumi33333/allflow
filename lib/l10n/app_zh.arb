@@ -5,6 +5,7 @@
   "commonCancel": "取消",
   "commonClose": "关闭",
   "commonDelete": "删除",
+  "commonSearch": "搜索",
   "commonHide": "收起",
   "commonShow": "展开",
   "commonToday": "今天",
@@ -122,6 +123,7 @@
   "calendarPickAnotherDay": "换一天看看",
   "calendarRescheduleHint": "长按任务可改期到其他日期",
   "calendarMonthView": "月视图",
+  "calendarSwitchMonth": "切换月份",
   "draftsTitle": "确认草稿",
   "draftsDetectedCount": "AI 从文本中识别出 {count} 项任务",
   "@draftsDetectedCount": {
