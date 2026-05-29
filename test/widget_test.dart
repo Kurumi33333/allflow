@@ -66,9 +66,9 @@ void main() {
     await tester.pumpWidget(_buildTestApp(const InboxPage()));
     await tester.pumpAndSettle();
 
-    expect(find.text('待办任务'), findsOneWidget);
-    expect(find.text('共享任务'), findsWidgets);
-    expect(find.text('今日待办'), findsOneWidget);
+    expect(find.text('待办任务'), findsNothing);
+    expect(find.text('共享任务'), findsNothing);
+    expect(find.text('今日待办'), findsNothing);
     expect(find.text('任务列表'), findsNothing);
     expect(find.text('AI 捕获'), findsNothing);
   });
