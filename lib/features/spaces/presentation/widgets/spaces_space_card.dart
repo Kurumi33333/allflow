@@ -1,8 +1,9 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
+import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -31,19 +32,16 @@ class SpacesSpaceCard extends StatelessWidget {
       onTap: onTap,
       title: space.name,
       subtitle: subtitle,
-      leading: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: accent,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
-        child: Icon(
-          space.type == 'class'
-              ? AppIcons.school_outlined
-              : AppIcons.groups_outlined,
-          color: Colors.white,
-          size: 20,
-        ),
+      leading: AppIconBadge(
+        icon: space.type == 'class'
+            ? AppIcons.school_outlined
+            : AppIcons.groups_outlined,
+        backgroundColor: accent,
+        iconColor: Colors.white,
+        shape: AppIconBadgeShape.circle,
+        opticalOffsetX: space.type == 'class'
+            ? AppIconTokens.opticalOffsetNone
+            : AppIconTokens.peopleBadgeOpticalOffsetX,
       ),
       trailing: Icon(
         AppIcons.chevron_right,
