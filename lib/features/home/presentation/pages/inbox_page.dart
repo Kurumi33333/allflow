@@ -120,6 +120,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                       InboxTasksSection(
                         pending: pending,
                         completed: completed,
+                        pendingGroups: buckets.pendingGroups,
                         now: now,
                         onTaskOpen: _openTask,
                         onTaskComplete: _handleCompleteTap,
