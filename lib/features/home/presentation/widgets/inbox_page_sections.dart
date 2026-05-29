@@ -1,7 +1,9 @@
 import 'package:allflow/features/home/presentation/widgets/inbox_page_cards.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/task_card.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -153,38 +155,16 @@ class _LoadMoreButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Center(
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: AppSpacing.sm,
-              horizontal: AppSpacing.md,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '查看更多',
-                  style: (textTheme.bodySmall ?? const TextStyle()).copyWith(
-                    color: colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Icon(
-                  AppIcons.keyboard_arrow_down,
-                  size: AppSpacing.md,
-                  color: colorScheme.primary,
-                ),
-              ],
-            ),
-          ),
+        child: AppButton(
+          label: '查看更多',
+          onPressed: onTap,
+          variant: AppActionVariant.neutral,
+          size: AppActionSize.sm,
+          trailing: Icon(AppIcons.keyboard_arrow_down),
+          expand: false,
         ),
       ),
     );

@@ -55,7 +55,6 @@ class TaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final done = isCompleted;
-    final overdueVisual = isOverdue && !done;
     final textTheme = Theme.of(context).textTheme;
     final titleColor = done ? AppColors.taskCompletedFg : AppColors.textPrimary;
     final metaColor = done ? AppColors.taskCompletedFg : AppColors.textTertiary;
@@ -72,18 +71,14 @@ class TaskCard extends StatelessWidget {
       margin:
           margin ?? const EdgeInsets.only(bottom: TaskCardTokens.marginBottom),
       decoration: BoxDecoration(
-        color: overdueVisual ? AppColors.taskOverdueBg : AppColors.surfaceRaised,
+        color: AppColors.surfaceRaised,
         borderRadius: BorderRadius.circular(AppRadius.card),
         boxShadow: done
             ? null
-            : (overdueVisual
-                ? AppShadows.surfaceCard(isDark)
-                : AppShadows.taskPendingFocusFor(isDark)),
-        border: overdueVisual
-            ? null
-            : Border.all(
-                color: AppColors.borderSubtle.withValues(alpha: 0.7),
-              ),
+            : (isDark ? AppShadows.surfaceCard(isDark) : AppShadows.cardSoft),
+        border: Border.all(
+          color: AppColors.borderSubtle.withValues(alpha: 0.7),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -109,7 +104,8 @@ class TaskCard extends StatelessWidget {
                         color: done ? doneButtonBg : Colors.transparent,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: done ? doneButtonBorder : AppColors.border,
+                          color:
+                              done ? doneButtonBorder : AppColors.borderStrong,
                           width: done
                               ? TaskCardTokens.buttonDoneBorderWidth
                               : TaskCardTokens.buttonBorderWidth,

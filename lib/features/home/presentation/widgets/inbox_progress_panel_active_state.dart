@@ -18,7 +18,6 @@ class InboxProgressPanelActiveState extends StatelessWidget {
     required this.progress,
     required this.todayPending,
     required this.sharedPending,
-    required this.subtitle,
   });
 
   final bool compact;
@@ -28,7 +27,6 @@ class InboxProgressPanelActiveState extends StatelessWidget {
   final double progress;
   final int todayPending;
   final int sharedPending;
-  final String subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -50,25 +48,20 @@ class InboxProgressPanelActiveState extends StatelessWidget {
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 '今日进度',
-                style:
-                    (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(
+                style: (textTheme.titleMedium ?? AppTypography.titleMedium)
+                    .copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const Gap(AppSpacing.xs),
-              Text(
-                subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
+              Gap(
+                compact
+                    ? InboxProgressPanelTokens.compactSectionGap
+                    : InboxProgressPanelTokens.regularSectionGap,
               ),
-              const Gap(AppSpacing.sm),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -148,17 +141,16 @@ class InboxProgressRing extends StatelessWidget {
             children: [
               Text(
                 '$percent%',
-                style:
-                    (textTheme.headlineMedium ?? AppTypography.headlineMedium)
-                        .copyWith(
+                style: (textTheme.titleMedium ?? AppTypography.titleMedium)
+                    .copyWith(
                   fontWeight: FontWeight.w600,
                   height: InboxProgressPanelTokens.ringTextHeight,
                 ),
               ),
-              const Gap(AppSpacing.sm),
+              const Gap(AppSpacing.xs),
               Text(
                 '$done/$total 已完成',
-                style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
+                style: (textTheme.labelSmall ?? AppTypography.caption).copyWith(
                   color: AppColors.textSecondary,
                   fontWeight: FontWeight.w500,
                 ),
@@ -243,7 +235,7 @@ class InboxProgressCountBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final iconSize = compact ? AppSpacing.md : AppSpacing.md3 + AppSpacing.xs;
+    final iconSize = compact ? AppSpacing.md : AppSpacing.md3 + AppSpacing.sm;
     final iconCircle = compact
         ? InboxProgressPanelTokens.compactCountIconCircle
         : InboxProgressPanelTokens.regularCountIconCircle;
