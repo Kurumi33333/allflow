@@ -9,15 +9,18 @@ import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
 class EditTaskHeader extends StatelessWidget {
-  const EditTaskHeader(
-      {super.key,
-      required this.isDark,
-      required this.title,
-      required this.onSave});
+  const EditTaskHeader({
+    super.key,
+    required this.isDark,
+    required this.title,
+    required this.onSave,
+    this.onDelete,
+  });
 
   final bool isDark;
   final String title;
   final VoidCallback onSave;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +45,13 @@ class EditTaskHeader extends StatelessWidget {
               ),
             ),
           ),
+          if (onDelete != null)
+            AppIconButton(
+              icon: AppIcons.delete_outline,
+              tooltip: context.l10n.commonDelete,
+              variant: AppActionVariant.tertiary,
+              onPressed: onDelete,
+            ),
           AppButton(
             onPressed: onSave,
             label: context.l10n.commonSave,

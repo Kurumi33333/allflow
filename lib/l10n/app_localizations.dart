@@ -62,8 +62,7 @@ import 'app_localizations_zh.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,8 +82,7 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
     GlobalMaterialLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
@@ -149,7 +146,7 @@ abstract class AppLocalizations {
   /// No description provided for @navToday.
   ///
   /// In en, this message translates to:
-  /// **'Today'**
+  /// **'Inbox'**
   String get navToday;
 
   /// No description provided for @navCalendar.
@@ -1363,10 +1360,225 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Demo action only.'**
   String get profileMockAction;
+
+  /// No description provided for @permissionGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Notifications'**
+  String get permissionGuideTitle;
+
+  /// No description provided for @permissionGuideDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'CampusTodo needs notification permission to remind you of upcoming task deadlines. Once enabled, you will receive:'**
+  String get permissionGuideDescription;
+
+  /// No description provided for @permissionGuideFeature1.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day before deadline'**
+  String get permissionGuideFeature1;
+
+  /// No description provided for @permissionGuideFeature2.
+  ///
+  /// In en, this message translates to:
+  /// **'2 hours before deadline'**
+  String get permissionGuideFeature2;
+
+  /// No description provided for @permissionGuideFeature3.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder after overdue'**
+  String get permissionGuideFeature3;
+
+  /// No description provided for @permissionGuideButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Notifications'**
+  String get permissionGuideButton;
+
+  /// No description provided for @permissionGuideButtonDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get permissionGuideButtonDone;
+
+  /// No description provided for @permissionGuideSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe Later'**
+  String get permissionGuideSkip;
+
+  /// No description provided for @loginInviteCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite Code'**
+  String get loginInviteCodeLabel;
+
+  /// No description provided for @loginJoinSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined space. Check your Spaces tab.'**
+  String get loginJoinSuccess;
+
+  /// No description provided for @loginJoinNeedLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in first before joining a space.'**
+  String get loginJoinNeedLogin;
+
+  /// No description provided for @loginInviteCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid invite code.'**
+  String get loginInviteCodeInvalid;
+
+  /// No description provided for @loginPasswordResetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset email sent. Check your inbox.'**
+  String get loginPasswordResetSent;
+
+  /// No description provided for @captureSmartCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Create Task'**
+  String get captureSmartCreate;
+
+  /// No description provided for @captureVoiceTaskCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice task created. Opening details.'**
+  String get captureVoiceTaskCreated;
+
+  /// No description provided for @captureTaskCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Task created. Opening details.'**
+  String get captureTaskCreated;
+
+  /// No description provided for @captureRuleFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule-based creation failed, switching to AI parsing.'**
+  String get captureRuleFallback;
+
+  /// No description provided for @captureAiNoTaskFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'AI detected no reliable tasks, converted to manual drafts.'**
+  String get captureAiNoTaskFallback;
+
+  /// No description provided for @captureAiParseFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'AI parsing failed, converted to manual drafts.'**
+  String get captureAiParseFallback;
+
+  /// No description provided for @captureVoiceInitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to initialize voice recognition'**
+  String get captureVoiceInitFailed;
+
+  /// No description provided for @captureVoiceListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening, please speak...'**
+  String get captureVoiceListening;
+
+  /// No description provided for @captureProcessingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Parsing tasks'**
+  String get captureProcessingTitle;
+
+  /// No description provided for @captureProcessingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually takes just a few seconds'**
+  String get captureProcessingSubtitle;
+
+  /// No description provided for @captureTimeRecognized.
+  ///
+  /// In en, this message translates to:
+  /// **'Time recognized: {time}'**
+  String captureTimeRecognized(String time);
+
+  /// No description provided for @captureNoTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No clear time detected, will send to AI for parsing'**
+  String get captureNoTimeHint;
+
+  /// No description provided for @capturePhotoComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo capture coming soon'**
+  String get capturePhotoComingSoon;
+
+  /// No description provided for @captureGalleryComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery feature coming soon'**
+  String get captureGalleryComingSoon;
+
+  /// No description provided for @taskCompletedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" completed'**
+  String taskCompletedMessage(String title);
+
+  /// No description provided for @taskUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get taskUndo;
+
+  /// No description provided for @editTaskDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Task'**
+  String get editTaskDeleteTitle;
+
+  /// No description provided for @editTaskDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this task? This cannot be undone.'**
+  String get editTaskDeleteConfirm;
+
+  /// No description provided for @draftsViewAiResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'View AI Response'**
+  String get draftsViewAiResponse;
+
+  /// No description provided for @draftsLocalFallbackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Local fallback draft — no AI raw response recorded.'**
+  String get draftsLocalFallbackHint;
+
+  /// No description provided for @draftsJoinSpaceFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please create or join a space first'**
+  String get draftsJoinSpaceFirst;
+
+  /// No description provided for @draftsPostedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted to {spaceName}'**
+  String draftsPostedTo(String spaceName);
+
+  /// No description provided for @navBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get navBack;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -1375,25 +1587,25 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en':
-      return AppLocalizationsEn();
-    case 'zh':
-      return AppLocalizationsZh();
+    case 'en': return AppLocalizationsEn();
+    case 'zh': return AppLocalizationsZh();
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.'
+  );
 }

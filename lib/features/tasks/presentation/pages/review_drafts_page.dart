@@ -69,7 +69,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                     onPressed: () =>
                         showAiRawResponseDialog(context, draftsState.aiRawResponse),
                     leading: Icon(AppIcons.bug_report_outlined, size: 16),
-                    label: '查看AI返回',
+                    label: l10n.draftsViewAiResponse,
                     variant: AppActionVariant.tertiary,
                     size: AppActionSize.sm,
                     expand: false,
@@ -86,7 +86,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '当前为本地兜底草稿，未记录 AI 原始返回。',
+                    l10n.draftsLocalFallbackHint,
                     style: AppTypography.caption.copyWith(
                       color: isDark
                           ? AppColors.darkTextTertiary
@@ -105,7 +105,8 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                   ..._drafts.asMap().entries.map((entry) {
                     final index = entry.key;
                     final task = entry.value;
-                    final needsConfirm = index == 1;
+                    final needsConfirm = task.title.trim().length < 2 ||
+                        task.dueAt.isBefore(DateTime.now());
                     return Padding(
                       key: ValueKey(task.id),
                       padding:
@@ -131,10 +132,9 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                               .removeDraft(index);
                         },
                         onToggleImportant: (value) {
-                          task.isImportant = value;
                           ref
                               .read(captureDraftsProvider.notifier)
-                              .updateDraft(index, task);
+                              .updateDraft(index, task.copyWith(isImportant: value));
                         },
                         onOpen: () {
                           Navigator.of(context).push(
@@ -219,7 +219,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     final spaces = ref.read(spacesProvider).value ?? [];
     if (spaces.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('请先创建或加入一个空间')),
+        SnackBar(content: Text(context.l10n.draftsJoinSpaceFirst)),
       );
       return;
     }
@@ -250,7 +250,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     if (mounted) {
       ref.read(captureDraftsProvider.notifier).removeDraft(0);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('已发布到 ${selected.name}')),
+        SnackBar(content: Text(context.l10n.draftsPostedTo(selected.name))),
       );
     }
   }
@@ -264,14 +264,16 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     );
     if (pickedDate == null || !mounted) return;
 
-    task.dueAt = DateTime(
-      pickedDate.year,
-      pickedDate.month,
-      pickedDate.day,
-      task.dueAt.hour,
-      task.dueAt.minute,
+    final updated = task.copyWith(
+      dueAt: DateTime(
+        pickedDate.year,
+        pickedDate.month,
+        pickedDate.day,
+        task.dueAt.hour,
+        task.dueAt.minute,
+      ),
     );
-    ref.read(captureDraftsProvider.notifier).updateDraft(index, task);
+    ref.read(captureDraftsProvider.notifier).updateDraft(index, updated);
   }
 
   Future<void> _pickDraftTime(int index, Task task) async {
@@ -281,13 +283,15 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     );
     if (pickedTime == null || !mounted) return;
 
-    task.dueAt = DateTime(
-      task.dueAt.year,
-      task.dueAt.month,
-      task.dueAt.day,
-      pickedTime.hour,
-      pickedTime.minute,
+    final updated = task.copyWith(
+      dueAt: DateTime(
+        task.dueAt.year,
+        task.dueAt.month,
+        task.dueAt.day,
+        pickedTime.hour,
+        pickedTime.minute,
+      ),
     );
-    ref.read(captureDraftsProvider.notifier).updateDraft(index, task);
+    ref.read(captureDraftsProvider.notifier).updateDraft(index, updated);
   }
 }

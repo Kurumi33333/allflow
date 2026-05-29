@@ -24,6 +24,7 @@ class EditTaskContent extends StatelessWidget {
     required this.onShowAiRawResponse,
     required this.hasSourceText,
     required this.hasAiRawResponse,
+    this.onDelete,
   });
 
   final Task task;
@@ -39,6 +40,7 @@ class EditTaskContent extends StatelessWidget {
   final VoidCallback onShowAiRawResponse;
   final bool hasSourceText;
   final bool hasAiRawResponse;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +51,7 @@ class EditTaskContent extends StatelessWidget {
           isDark: isDark,
           title: l10n.editTaskTitle,
           onSave: onSave,
+          onDelete: onDelete,
         ),
         Expanded(
           child: ListView(
