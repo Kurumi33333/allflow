@@ -1,4 +1,5 @@
 import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +36,7 @@ void main() {
               InboxTasksSection(
                 pending: const [],
                 completed: completedTasks,
+                pendingGroups: const <PendingTimeGroup>[],
                 now: now,
                 onTaskOpen: (_) {},
                 onTaskComplete: (_) {},

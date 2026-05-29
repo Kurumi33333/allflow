@@ -47,10 +47,10 @@ class InboxCompletedGroup extends StatelessWidget {
       children: [
         for (final key in orderedKeys) ...[
           Padding(
-            padding: const EdgeInsets.only(
+            padding: EdgeInsets.only(
               left: AppSpacing.xs,
               bottom: AppSpacing.sm,
-              top: AppSpacing.sm,
+              top: key == orderedKeys.first ? 0 : AppSpacing.md,
             ),
             child: Text(
               key,
@@ -107,14 +107,10 @@ class _InboxCompletedItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final textTheme = Theme.of(context).textTheme;
-    const completedColor = AppColors.taskCompletedFg;
-    final doneButtonBg =
-        isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceRaised;
-    final doneButtonBorder =
-        isDark ? AppColors.darkBorderStrong : AppColors.borderStrong;
-    const doneIconColor = AppColors.taskCompletedFg;
+    const completedTitleColor = AppColors.taskCompletedFg;
+    const completedTimeColor = Color(0xFFB5B5BB);
+    const doneIconColor = Color(0xFF8E8E93);
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -133,9 +129,10 @@ class _InboxCompletedItem extends StatelessWidget {
                   width: AppSpacing.xl,
                   height: AppSpacing.xl,
                   decoration: BoxDecoration(
-                    color: doneButtonBg,
+                    color: Colors.transparent,
                     shape: BoxShape.circle,
-                    border: Border.all(color: doneButtonBorder, width: 1.8),
+                    border: Border.all(
+                        color: AppColors.borderStrong, width: 1.8),
                   ),
                   child: Icon(
                     AppIcons.check_rounded,
@@ -160,9 +157,9 @@ class _InboxCompletedItem extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: (textTheme.bodyMedium ?? AppTypography.bodyMedium)
                         .copyWith(
-                      color: completedColor,
+                      color: completedTitleColor,
                       decoration: TextDecoration.lineThrough,
-                      decorationColor: completedColor.withValues(alpha: 0.7),
+                      decorationColor: completedTitleColor.withValues(alpha: 0.7),
                     ),
                   ),
                 ],
@@ -178,7 +175,7 @@ class _InboxCompletedItem extends StatelessWidget {
                 Text(
                   formatTaskSubtitle(task.dueAt),
                   style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
-                    color: completedColor,
+                    color: completedTimeColor,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
@@ -186,7 +183,7 @@ class _InboxCompletedItem extends StatelessWidget {
                 Icon(
                   AppIcons.chevron_right_rounded,
                   size: AppSpacing.md + AppSpacing.xs,
-                  color: completedColor,
+                  color: completedTimeColor,
                 ),
               ],
             ),
