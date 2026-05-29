@@ -3,9 +3,10 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_round_icon_action.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'capture_tokens.dart';
 
 class CaptureQuickAddSection extends StatefulWidget {
   const CaptureQuickAddSection({
@@ -87,7 +88,7 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
         : Colors.black.withValues(alpha: 0.16);
 
     return Container(
-      height: 58,
+      height: CaptureTokens.quickAddHeight,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md3),
       decoration: BoxDecoration(
         color: backgroundColor,
@@ -97,7 +98,7 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
             color: _hasFocus ? focusShadowColor : baseShadowColor,
             blurRadius: _hasFocus ? 22 : 16,
             spreadRadius: _hasFocus ? 1 : 0,
-            offset: const Offset(0, 6),
+            offset: const Offset(0, CaptureTokens.quickActionShadowOffsetY),
           ),
         ],
       ),
@@ -141,19 +142,19 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          AppIconButton(
+          AppRoundIconAction(
             key: const Key('captureQuickAddVoiceButton'),
             tooltip: '语音输入',
             icon: AppIcons.mic_none_outlined,
             variant: AppActionVariant.secondary,
             onPressed: widget.onVoiceTap,
           ),
-          const SizedBox(width: 6),
-          AppIconButton(
+          const SizedBox(width: CaptureTokens.quickAddActionGapCompact),
+          AppRoundIconAction(
             key: const Key('captureQuickAddSubmitButton'),
             tooltip: '提交任务',
             icon: AppIcons.arrow_upward,
-            variant: AppActionVariant.primary,
+            variant: AppActionVariant.secondary,
             onPressed: _canSubmit ? widget.onSubmit : null,
           ),
         ],

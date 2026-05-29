@@ -12,7 +12,7 @@ import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/models/task.dart';
-import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
@@ -171,11 +171,10 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                     ],
                   ),
                 ),
-                AppIconButton(
+                AppRoundIconAction(
                   icon: AppIcons.search_outlined,
                   tooltip: '搜索',
                   variant: AppActionVariant.tertiary,
-                  size: AppActionSize.md,
                   backgroundColor: Colors.white,
                   onPressed: () => _showSearch(context),
                 ),

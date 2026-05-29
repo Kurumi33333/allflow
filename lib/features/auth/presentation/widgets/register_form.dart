@@ -120,15 +120,12 @@ class RegisterForm extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          TextButton(
+          AppButton(
             onPressed: onGoLogin,
-            child: Text(
-              l10n.registerHasAccount,
-              style: TextStyle(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            label: l10n.registerHasAccount,
+            variant: AppActionVariant.tertiary,
+            size: AppActionSize.sm,
+            expand: false,
           ),
         ],
       ),

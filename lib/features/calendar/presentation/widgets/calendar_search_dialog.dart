@@ -1,9 +1,11 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -115,9 +117,12 @@ Future<void> showCalendarSearchDialog({
               ),
             ),
             actions: [
-              TextButton(
+              AppButton(
                 onPressed: () => Navigator.of(ctx).maybePop(),
-                child: Text(l10n.commonClose),
+                label: l10n.commonClose,
+                variant: AppActionVariant.tertiary,
+                size: AppActionSize.sm,
+                expand: false,
               ),
             ],
           );

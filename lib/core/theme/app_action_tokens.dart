@@ -11,6 +11,15 @@ enum AppIconButtonShape { circle, roundedRect }
 abstract final class AppActionTokens {
   const AppActionTokens._();
 
+  static const double iconBtnSizeSm = 40;
+  static const double iconBtnSizeMd = 48;
+  static const double iconBtnSizeLg = 56;
+  static const double iconBtnSizeXl = 60;
+
+  static const double iconBtnIconSizeSm = 18;
+  static const double iconBtnIconSizeMd = 20;
+  static const double iconBtnIconSizeLg = 24;
+
   static double buttonHeight(AppActionSize size) {
     return switch (size) {
       AppActionSize.sm => 42,
@@ -32,17 +41,17 @@ abstract final class AppActionTokens {
 
   static double iconButtonSize(AppActionSize size) {
     return switch (size) {
-      AppActionSize.sm => 40,
-      AppActionSize.md => 48,
-      AppActionSize.lg => 56,
+      AppActionSize.sm => iconBtnSizeSm,
+      AppActionSize.md => iconBtnSizeMd,
+      AppActionSize.lg => iconBtnSizeLg,
     };
   }
 
   static double iconSize(AppActionSize size) {
     return switch (size) {
-      AppActionSize.sm => 18,
-      AppActionSize.md => 20,
-      AppActionSize.lg => 24,
+      AppActionSize.sm => iconBtnIconSizeSm,
+      AppActionSize.md => iconBtnIconSizeMd,
+      AppActionSize.lg => iconBtnIconSizeLg,
     };
   }
 

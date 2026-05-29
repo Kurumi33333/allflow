@@ -1,5 +1,6 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/shared/widgets/actions/app_action_style.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
@@ -43,28 +44,46 @@ class AppIconButton extends StatelessWidget {
     final isEnabled = onPressed != null;
     final style = _resolveStyle(isDark, isEnabled);
     final side = buttonSize ?? AppActionTokens.iconButtonSize(size);
+    final resolvedShadow = shadow ?? style.boxShadow;
+
+    final inner = AppPressableSurface(
+      onPressed: onPressed,
+      tooltip: tooltip,
+      semanticLabel: semanticLabel,
+      backgroundColor: backgroundColor ?? style.backgroundColor,
+      borderRadius: AppActionTokens.radiusForShape(shape, size),
+      borderSide:
+          borderColor != null ? BorderSide(color: borderColor!) : style.borderSide,
+      boxShadow: null,
+      overlayColor: style.overlayColor,
+      constraints: BoxConstraints.tight(Size(side, side)),
+      child: Icon(
+        icon,
+        size: iconSize ?? AppActionTokens.iconSize(size),
+        color: iconColor ?? style.foregroundColor,
+      ),
+    );
+
+    final decorated = resolvedShadow == null
+        ? inner
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              shape:
+                  shape == AppIconButtonShape.circle ? BoxShape.circle : BoxShape.rectangle,
+              borderRadius: shape == AppIconButtonShape.circle
+                  ? null
+                  : BorderRadius.circular(
+                      size == AppActionSize.sm ? AppRadius.sm : AppRadius.button,
+                    ),
+              boxShadow: resolvedShadow,
+            ),
+            child: inner,
+          );
 
     return SizedBox(
       width: side,
       height: side,
-      child: AppPressableSurface(
-        onPressed: onPressed,
-        tooltip: tooltip,
-        semanticLabel: semanticLabel,
-        backgroundColor: backgroundColor ?? style.backgroundColor,
-        borderRadius: AppActionTokens.radiusForShape(shape, size),
-        borderSide: borderColor != null
-            ? BorderSide(color: borderColor!)
-            : style.borderSide,
-        boxShadow: shadow ?? style.boxShadow,
-        overlayColor: style.overlayColor,
-        constraints: BoxConstraints.tight(Size(side, side)),
-        child: Icon(
-          icon,
-          size: iconSize ?? AppActionTokens.iconSize(size),
-          color: iconColor ?? style.foregroundColor,
-        ),
-      ),
+      child: decorated,
     );
   }
 

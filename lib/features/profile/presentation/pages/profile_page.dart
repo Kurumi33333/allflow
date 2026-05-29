@@ -108,9 +108,12 @@ class ProfilePage extends StatelessWidget {
             title: Text(l10n.profileHelpTitle),
             content: Text(l10n.profileHelpMessage),
             actions: [
-              TextButton(
+              AppButton(
                 onPressed: () => Navigator.of(dialogContext).maybePop(),
-                child: Text(l10n.commonClose),
+                label: l10n.commonClose,
+                variant: AppActionVariant.tertiary,
+                size: AppActionSize.sm,
+                expand: false,
               ),
             ],
           ),
@@ -126,9 +129,12 @@ class ProfilePage extends StatelessWidget {
             title: Text(l10n.profileAboutTitle),
             content: Text(l10n.profileAboutMessage),
             actions: [
-              TextButton(
+              AppButton(
                 onPressed: () => Navigator.of(dialogContext).maybePop(),
-                child: Text(l10n.commonClose),
+                label: l10n.commonClose,
+                variant: AppActionVariant.tertiary,
+                size: AppActionSize.sm,
+                expand: false,
               ),
             ],
           ),
