@@ -114,8 +114,7 @@ class _InboxCompletedItem extends StatelessWidget {
         isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceRaised;
     final doneButtonBorder =
         isDark ? AppColors.darkBorderStrong : AppColors.borderStrong;
-    final doneIconColor =
-        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    const doneIconColor = AppColors.taskCompletedFg;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,

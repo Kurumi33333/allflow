@@ -45,8 +45,8 @@ abstract final class AppIcons {
       FontAwesomeIcons.calendarXmark.data;
   static final IconData fact_check_rounded =
       FontAwesomeIcons.clipboardCheck.data;
-  static final IconData groups_outlined = FontAwesomeIcons.users.data;
-  static final IconData groups_rounded = FontAwesomeIcons.users.data;
+  static final IconData groups_outlined = FontAwesomeIcons.userGroup.data;
+  static final IconData groups_rounded = FontAwesomeIcons.userGroup.data;
   static final IconData help_outline = FontAwesomeIcons.circleQuestion.data;
   static final IconData image_not_supported_outlined =
       FontAwesomeIcons.ban.data;

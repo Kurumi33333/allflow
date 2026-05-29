@@ -164,7 +164,7 @@ class _DoneButton extends StatelessWidget {
         compact ? color.withValues(alpha: isDark ? 0.18 : 0.12) : color;
     final doneBorderColor =
         compact ? color.withValues(alpha: isDark ? 0.34 : 0.24) : color;
-    final doneIconColor = compact ? color : Colors.white;
+    const doneIconColor = AppColors.taskCompletedFg;
 
     return Semantics(
       button: true,

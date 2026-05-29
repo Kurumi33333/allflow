@@ -3,7 +3,7 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +14,7 @@ import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_icon_badge.dart';
 
 class SpaceDetailPage extends ConsumerStatefulWidget {
   const SpaceDetailPage({super.key, required this.space});
@@ -80,17 +81,18 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
               padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
               child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                        color: accent,
-                        borderRadius: BorderRadius.circular(AppRadius.sm)),
-                    child: Icon(
-                        widget.space.type == 'class'
-                            ? AppIcons.school_outlined
-                            : AppIcons.groups_outlined,
-                        color: Colors.white,
-                        size: 22),
+                  AppIconBadge(
+                    icon: widget.space.type == 'class'
+                        ? AppIcons.school_outlined
+                        : AppIcons.groups_outlined,
+                    backgroundColor: accent,
+                    iconColor: Colors.white,
+                    shape: AppIconBadgeShape.circle,
+                    size: AppIconTokens.badgeSizeMd,
+                    iconSize: AppIconTokens.iconSizeMd,
+                    opticalOffsetX: widget.space.type == 'class'
+                        ? AppIconTokens.opticalOffsetNone
+                        : AppIconTokens.peopleBadgeOpticalOffsetX,
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(

@@ -66,8 +66,7 @@ class TaskCard extends StatelessWidget {
         isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceRaised;
     final doneButtonBorder =
         isDark ? AppColors.darkBorderStrong : AppColors.borderStrong;
-    final doneIconColor =
-        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    const doneIconColor = AppColors.taskCompletedFg;
 
     return Container(
       margin:
