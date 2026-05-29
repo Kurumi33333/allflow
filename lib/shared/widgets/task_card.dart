@@ -2,6 +2,7 @@ import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/task_card_tokens.dart';
@@ -52,6 +53,7 @@ class TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final done = isCompleted;
     final overdueVisual = isOverdue && !done;
     final textTheme = Theme.of(context).textTheme;
@@ -60,22 +62,29 @@ class TaskCard extends StatelessWidget {
     final timeColor = done
         ? AppColors.taskCompletedFg
         : (isOverdue ? AppColors.error : AppColors.textTertiary);
+    final doneButtonBg =
+        isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceRaised;
+    final doneButtonBorder =
+        isDark ? AppColors.darkBorderStrong : AppColors.borderStrong;
+    final doneIconColor =
+        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
 
     return Container(
       margin:
           margin ?? const EdgeInsets.only(bottom: TaskCardTokens.marginBottom),
       decoration: BoxDecoration(
-        color: overdueVisual
-            ? AppColors.errorSoft
-                .withValues(alpha: TaskCardTokens.overdueBackgroundAlpha)
-            : AppColors.surfaceRaised,
+        color: overdueVisual ? AppColors.taskOverdueBg : AppColors.surfaceRaised,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: overdueVisual
-              ? AppColors.error
-                  .withValues(alpha: TaskCardTokens.overdueBorderAlpha)
-              : AppColors.borderSubtle.withValues(alpha: 0.7),
-        ),
+        boxShadow: done
+            ? null
+            : (overdueVisual
+                ? AppShadows.surfaceCard(isDark)
+                : AppShadows.taskPendingFocusFor(isDark)),
+        border: overdueVisual
+            ? null
+            : Border.all(
+                color: AppColors.borderSubtle.withValues(alpha: 0.7),
+              ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -98,11 +107,10 @@ class TaskCard extends StatelessWidget {
                       width: TaskCardTokens.buttonSize,
                       height: TaskCardTokens.buttonSize,
                       decoration: BoxDecoration(
-                        color:
-                            done ? AppColors.successSoft : Colors.transparent,
+                        color: done ? doneButtonBg : Colors.transparent,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: done ? AppColors.success : AppColors.border,
+                          color: done ? doneButtonBorder : AppColors.border,
                           width: done
                               ? TaskCardTokens.buttonDoneBorderWidth
                               : TaskCardTokens.buttonBorderWidth,
@@ -111,7 +119,7 @@ class TaskCard extends StatelessWidget {
                       child: done
                           ? Icon(
                               AppIcons.check_rounded,
-                              color: AppColors.success,
+                              color: doneIconColor,
                               size: TaskCardTokens.buttonIconSize,
                             )
                           : null,
