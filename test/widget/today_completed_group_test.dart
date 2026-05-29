@@ -1,5 +1,4 @@
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
-import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -67,7 +66,7 @@ void main() {
     );
 
     final title = tester.widget<Text>(find.text('吃饭'));
-    expect(title.style?.color, AppColors.taskCompletedFg);
+    expect(title.style?.color, const Color(0xFF8A8A90));
     expect(title.style?.decoration, TextDecoration.lineThrough);
     expect(find.text('任务分类'), findsNothing);
   });

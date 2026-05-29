@@ -45,6 +45,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         appBar: AppBar(
           title: Text(_titleForIndex(widget.selectedIndex)),
           centerTitle: false,
+          titleSpacing: AppSpacing.pageHorizontal,
           backgroundColor: Colors.transparent,
           elevation: 0,
           scrolledUnderElevation: 0,

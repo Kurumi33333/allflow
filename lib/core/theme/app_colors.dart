@@ -28,6 +28,7 @@ abstract final class AppColors {
   static const Color textPrimary = Color(0xFF1F1F26);
   static const Color textSecondary = Color(0xFF6E6E73);
   static const Color textTertiary = Color(0xFF9B9BA1);
+  static const Color textHint = Color(0xFF8E8E93);
 
   // Surface (light)
   static const Color surface = background;
@@ -41,6 +42,16 @@ abstract final class AppColors {
   static const Color borderSubtle = Color(0xFFECECF0);
   static const Color borderStrong = Color(0xFFD1D1D6);
   static const Color borderFocus = Color(0xFF007AFF);
+  static const Color divider = Color(0xFFF0F0F3);
+
+  // Icon tertiary
+  static const Color iconTertiary = Color(0xFFC7C7CC);
+
+  // Completed task
+  static const Color completedText = Color(0xFF8A8A90);
+  static const Color completedMeta = Color(0xFFB0B0B8);
+  static const Color completedArrow = Color(0xFFC2C2C8);
+  static const Color completedIcon = Color(0xFFA8A8AF);
 
   // Status (light)
   static const Color success = Color(0xFF34C759);

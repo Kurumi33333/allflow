@@ -2,16 +2,16 @@ import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_section_head.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
-import 'package:gap/gap.dart';
 
 class InboxTasksSection extends StatefulWidget {
   const InboxTasksSection({
@@ -59,11 +59,15 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            padding: const EdgeInsets.only(
+              top: AppSpacing.md2,
+              bottom: AppSpacing.lg + AppSpacing.sm,
+            ),
             child: Text(
               '${widget.pending.length} 个待办 · ${widget.completed.length} 个已完成',
               style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
-                color: AppColors.textTertiary,
+                fontSize: AppTypography.label.fontSize,
+                color: AppColors.textHint,
               ),
             ),
           ),
@@ -71,13 +75,14 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
         for (final group in widget.pendingGroups) ...[
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: AppSpacing.md3),
               child: Text(
                 group.label,
                 style: (textTheme.labelSmall ?? const TextStyle()).copyWith(
+                  fontSize: AppTypography.label.fontSize,
                   color: group.bucket == PendingTimeBucket.overdue
-                      ? AppColors.error
-                      : AppColors.textTertiary,
+                      ? AppColors.error.withValues(alpha: 0.9)
+                      : AppColors.textHint,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -86,13 +91,15 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
           SliverToBoxAdapter(
             child: _InboxPendingGroupCard(
               tasks: group.tasks,
-              isOverdue: group.bucket == PendingTimeBucket.overdue,
+              bucket: group.bucket,
               onTap: widget.onTaskOpen,
               onCompleteTap: widget.onTaskComplete,
             ),
           ),
-          const SliverToBoxAdapter(child: Gap(AppSpacing.md)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
         ],
+        if (widget.pendingGroups.isNotEmpty && widget.completed.isNotEmpty)
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md3)),
         if (widget.completed.isNotEmpty) ...[
           SliverToBoxAdapter(
             child: InboxSectionHead(
@@ -105,7 +112,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
             ),
           ),
           const SliverToBoxAdapter(
-              child: SizedBox(height: AppSpacing.sm + AppSpacing.xs)),
+              child: SizedBox(height: AppSpacing.md3)),
           if (_showCompleted)
             SliverToBoxAdapter(
               child: InboxCompletedGroup(
@@ -130,47 +137,28 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
 class _InboxPendingGroupCard extends StatelessWidget {
   const _InboxPendingGroupCard({
     required this.tasks,
-    required this.isOverdue,
+    required this.bucket,
     required this.onTap,
     required this.onCompleteTap,
   });
 
   final List<Task> tasks;
-  final bool isOverdue;
+  final PendingTimeBucket bucket;
   final void Function(Task task) onTap;
   final void Function(Task task) onCompleteTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: AppColors.borderSubtle.withValues(alpha: 0.7),
+    return InboxCard(
+      child: InboxCard.separated(
+        count: tasks.length,
+        dividerIndent: AppSpacing.xl + AppSpacing.sm,
+        builder: (index) => _InboxPendingRow(
+          task: tasks[index],
+          bucket: bucket,
+          onTap: () => onTap(tasks[index]),
+          onCompleteTap: () => onCompleteTap(tasks[index]),
         ),
-      ),
-      child: Column(
-        children: List.generate(tasks.length, (index) {
-          final task = tasks[index];
-          final isLast = index == tasks.length - 1;
-          return Column(
-            children: [
-              _InboxPendingRow(
-                task: task,
-                isOverdue: isOverdue,
-                onTap: () => onTap(task),
-                onCompleteTap: () => onCompleteTap(task),
-              ),
-              if (!isLast)
-                Divider(
-                  height: 1,
-                  indent: AppSpacing.xl + AppSpacing.md + AppSpacing.sm,
-                  color: AppColors.borderSubtle.withValues(alpha: 0.5),
-                ),
-            ],
-          );
-        }),
       ),
     );
   }
@@ -179,96 +167,59 @@ class _InboxPendingGroupCard extends StatelessWidget {
 class _InboxPendingRow extends StatelessWidget {
   const _InboxPendingRow({
     required this.task,
-    required this.isOverdue,
+    required this.bucket,
     required this.onTap,
     required this.onCompleteTap,
   });
 
   final Task task;
-  final bool isOverdue;
+  final PendingTimeBucket bucket;
   final VoidCallback onTap;
   final VoidCallback onCompleteTap;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final isOverdue = bucket == PendingTimeBucket.overdue;
     final circleBorderColor =
-        isOverdue ? AppColors.error : AppColors.borderStrong;
-    final timeLabel =
-        isOverdue ? '已逾期 ${formatTimeOnly(task.dueAt)}' : formatTimeOnly(task.dueAt);
-    final timeColor = isOverdue ? AppColors.error : AppColors.textTertiary;
+        isOverdue ? AppColors.error.withValues(alpha: 0.9) : AppColors.borderStrong;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.md3,
-      ),
-      child: Row(
-        children: [
-          Semantics(
-            button: true,
-            label: '标记为已完成',
-            child: SizedBox(
-              width: AppSpacing.xl + AppSpacing.md,
-              height: AppSpacing.xl + AppSpacing.md,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onCompleteTap,
-                child: Center(
-                  child: Container(
-                    width: AppSpacing.lg,
-                    height: AppSpacing.lg,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: circleBorderColor,
-                        width: 1.8,
-                      ),
-                    ),
-                  ),
+    final timeLabel = switch (bucket) {
+      PendingTimeBucket.overdue =>
+        '已逾期 · ${formatTaskSubtitle(task.dueAt)}',
+      PendingTimeBucket.today => formatTimeOnly(task.dueAt),
+      PendingTimeBucket.tomorrow => formatTimeOnly(task.dueAt),
+      PendingTimeBucket.later => formatTaskSubtitle(task.dueAt),
+    };
+    final timeColor = isOverdue
+        ? AppColors.error.withValues(alpha: 0.9)
+        : AppColors.textTertiary;
+
+    return InboxTaskRow(
+      title: task.title,
+      timeLabel: timeLabel,
+      onTap: onTap,
+      onCheckboxTap: onCompleteTap,
+      timeColor: timeColor,
+      checkbox: Semantics(
+        button: true,
+        label: '标记为已完成',
+        child: SizedBox(
+          width: AppSpacing.xl,
+          height: AppSpacing.xl,
+          child: Center(
+            child: Container(
+              width: AppSpacing.lg,
+              height: AppSpacing.lg,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: circleBorderColor,
+                  width: AppSpacing.checkboxStroke,
                 ),
               ),
             ),
           ),
-          const Gap(AppSpacing.sm),
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onTap,
-              child: Text(
-                task.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: (textTheme.bodyMedium ?? AppTypography.bodyMedium)
-                    .copyWith(
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ),
-          ),
-          const Gap(AppSpacing.sm),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: Row(
-              children: [
-                Text(
-                  timeLabel,
-                  style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
-                    color: timeColor,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Icon(
-                  AppIcons.chevron_right_rounded,
-                  size: AppSpacing.md + AppSpacing.xs,
-                  color: AppColors.textTertiary,
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
