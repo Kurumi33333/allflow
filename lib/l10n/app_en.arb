@@ -5,6 +5,7 @@
   "commonCancel": "Cancel",
   "commonClose": "Close",
   "commonDelete": "Delete",
+  "commonSearch": "Search",
   "commonHide": "Hide",
   "commonShow": "Show",
   "commonToday": "Today",
@@ -122,6 +123,7 @@
   "calendarPickAnotherDay": "Pick another day",
   "calendarRescheduleHint": "Long press a task to move it to another date",
   "calendarMonthView": "Month View",
+  "calendarSwitchMonth": "Switch month",
   "draftsTitle": "Review Drafts",
   "draftsDetectedCount": "AI identified {count} tasks from your text",
   "@draftsDetectedCount": {

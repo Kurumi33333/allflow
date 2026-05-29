@@ -38,6 +38,8 @@ class CalendarMonthGrid extends StatefulWidget {
 }
 
 class _CalendarMonthGridState extends State<CalendarMonthGrid> {
+  static const _daysPerWeek = 7;
+  static final _referenceMonday = DateTime(2024, 1, 1);
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -122,7 +124,7 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
                   ),
                   itemCount: visibleDates.length,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 7,
+                    crossAxisCount: _daysPerWeek,
                     crossAxisSpacing: AppSpacing.xs,
                     mainAxisSpacing: AppSpacing.xs,
                     childAspectRatio: 1,
@@ -153,11 +155,10 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
   }
 
   List<String> _weekdayLabels() {
-    final monday = DateTime(2024, 1, 1);
     return List.generate(
-      7,
+      _daysPerWeek,
       (index) => DateFormat.E(widget.localeTag).format(
-        monday.add(Duration(days: index)),
+        _referenceMonday.add(Duration(days: index)),
       ),
     );
   }
@@ -188,7 +189,7 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
       Duration(days: selectedDate.weekday - DateTime.monday),
     );
     return List.generate(
-      7,
+      _daysPerWeek,
       (index) => DateTime(
         weekStart.year,
         weekStart.month,

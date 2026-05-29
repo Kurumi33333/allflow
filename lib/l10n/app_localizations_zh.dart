@@ -24,6 +24,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonDelete => '删除';
 
   @override
+  String get commonSearch => '搜索';
+
+  @override
   String get commonHide => '收起';
 
   @override
@@ -321,6 +324,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get calendarMonthView => '月视图';
+
+  @override
+  String get calendarSwitchMonth => '切换月份';
 
   @override
   String get draftsTitle => '确认草稿';

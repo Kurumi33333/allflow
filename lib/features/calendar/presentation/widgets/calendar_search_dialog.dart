@@ -71,18 +71,18 @@ Future<void> showCalendarSearchDialog({
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: AppSpacing.sm,
-                                  vertical: AppSpacing.sm + 2,
+                                  vertical: AppSpacing.xs2,
                                 ),
                                 child: Row(
                                   children: [
                                     Container(
-                                      width: 20,
-                                      height: 20,
+                                      width: AppIconTokens.iconSizeSm,
+                                      height: AppIconTokens.iconSizeSm,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         border: Border.all(
                                           color: AppColors.border,
-                                          width: 2,
+                                          width: AppSpacing.micro,
                                         ),
                                       ),
                                     ),

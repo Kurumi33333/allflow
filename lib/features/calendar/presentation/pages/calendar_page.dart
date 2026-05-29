@@ -32,6 +32,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   late DateTime _visibleMonth;
   var _isCalendarExpanded = false;
 
+  static const _topInsetOverlap = 30.0;
+  static const _bottomInsetExtra = 136.0;
+
   @override
   void initState() {
     super.initState();
@@ -124,8 +127,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     final l10n = context.l10n;
     final tasksAsync = ref.watch(todayTasksProvider);
     final topInset =
-        MediaQuery.paddingOf(context).top + kToolbarHeight - AppSpacing.md - 30;
-    final bottomInset = MediaQuery.paddingOf(context).bottom + 136;
+        MediaQuery.paddingOf(context).top + kToolbarHeight - AppSpacing.md - _topInsetOverlap;
+    final bottomInset = MediaQuery.paddingOf(context).bottom + _bottomInsetExtra;
     final calendarSectionGap =
         _isCalendarExpanded ? AppSpacing.sectionGap : AppSpacing.xs;
 
@@ -172,7 +175,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                 ),
                 AppRoundIconAction(
                   icon: AppIcons.search_outlined,
-                  tooltip: '搜索',
+                  tooltip: l10n.commonSearch,
                   onPressed: () => _showSearch(context),
                 ),
               ],

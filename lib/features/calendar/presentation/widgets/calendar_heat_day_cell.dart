@@ -6,6 +6,9 @@ import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+const _borderWidthToday = 1.0;
+const _borderWidthNormal = 0.5;
+
 class CalendarHeatDayCell extends StatelessWidget {
   const CalendarHeatDayCell({
     super.key,
@@ -62,7 +65,7 @@ class CalendarHeatDayCell extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.xs),
                 border: Border.all(
                   color: colors.border,
-                  width: isSelected ? 0 : (isToday ? 1 : 0.5),
+                  width: isSelected ? 0 : (isToday ? _borderWidthToday : _borderWidthNormal),
                 ),
               ),
               child: Column(

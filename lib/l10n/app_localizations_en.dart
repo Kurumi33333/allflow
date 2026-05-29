@@ -24,6 +24,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDelete => 'Delete';
 
   @override
+  String get commonSearch => 'Search';
+
+  @override
   String get commonHide => 'Hide';
 
   @override
@@ -321,6 +324,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarMonthView => 'Month View';
+
+  @override
+  String get calendarSwitchMonth => 'Switch month';
 
   @override
   String get draftsTitle => 'Review Drafts';

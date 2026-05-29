@@ -104,8 +104,9 @@ class _CalendarViewToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AppButton(
-      label: isExpanded ? '收起' : '展开',
+      label: isExpanded ? l10n.commonHide : l10n.commonShow,
       leading: Icon(
         isExpanded
             ? AppIcons.unfold_less_rounded
@@ -134,9 +135,10 @@ class _MonthNavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AppIconButton(
       icon: icon,
-      tooltip: '切换月份',
+      tooltip: l10n.calendarSwitchMonth,
       onPressed: onTap,
       variant: AppActionVariant.tertiary,
       shape: AppIconButtonShape.roundedRect,
