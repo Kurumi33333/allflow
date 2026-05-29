@@ -12,6 +12,7 @@ import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -243,7 +244,7 @@ class _SpacesOnboardingCard extends StatelessWidget {
             child: Icon(
               AppIcons.groups_outlined,
               color: isDark ? AppColors.darkPrimary : AppColors.primary,
-              size: 26,
+              size: AppIconTokens.lg,
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -316,7 +317,7 @@ class _SpacesHintCard extends StatelessWidget {
             child: Icon(
               icon,
               color: isDark ? AppColors.darkPrimary : AppColors.primary,
-              size: 22,
+              size: AppIconTokens.iconSizeMd,
             ),
           ),
           const SizedBox(height: AppSpacing.md),

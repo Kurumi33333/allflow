@@ -1,5 +1,6 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
@@ -31,14 +32,8 @@ class ReviewDraftsActions extends StatelessWidget {
         AppSpacing.xl,
       ),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
-          ),
-        ],
+        color: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+        boxShadow: AppShadows.bottomBar,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 
 class AuthTextField extends StatelessWidget {
@@ -32,7 +34,7 @@ class AuthTextField extends StatelessWidget {
             color: theme.colorScheme.onSurface,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpacing.sm2),
         TextFormField(
           controller: controller,
           obscureText: isPassword,
@@ -45,7 +47,7 @@ class AuthTextField extends StatelessWidget {
             prefixIcon: Icon(
               icon,
               color: theme.colorScheme.onSurfaceVariant,
-              size: 20,
+              size: AppIconTokens.iconSizeSm,
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.sm),

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
@@ -11,6 +9,7 @@ import 'package:allflow/features/spaces/presentation/providers/shared_tasks_prov
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
+import 'package:allflow/features/tasks/presentation/widgets/ai_raw_response_dialog.dart';
 import 'package:allflow/features/tasks/presentation/widgets/review_draft_card.dart';
 import 'package:allflow/features/tasks/presentation/widgets/review_drafts_actions.dart';
 import 'package:allflow/features/tasks/presentation/widgets/review_drafts_source_summary.dart';
@@ -21,6 +20,7 @@ import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,10 +46,8 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     final l10n = context.l10n;
     final draftsState = ref.watch(captureDraftsProvider);
 
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
-      body: SafeArea(
-        child: Column(
+    return AppPageScaffold(
+      body: Column(
           children: [
             _buildTopBar(isDark, l10n),
             Padding(
@@ -69,7 +67,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                   ),
                   AppButton(
                     onPressed: () =>
-                        _showAiRawResponseDialog(draftsState.aiRawResponse),
+                        showAiRawResponseDialog(context, draftsState.aiRawResponse),
                     leading: Icon(AppIcons.bug_report_outlined, size: 16),
                     label: '查看AI返回',
                     variant: AppActionVariant.tertiary,
@@ -153,7 +151,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                       ),
                     );
                   }),
-                  const SizedBox(height: 80),
+                  const SizedBox(height: AppSpacing.xxl),
                 ],
               ),
             ),
@@ -176,7 +174,6 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
             ),
           ],
         ),
-      ),
     );
   }
 
@@ -292,54 +289,5 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
       pickedTime.minute,
     );
     ref.read(captureDraftsProvider.notifier).updateDraft(index, task);
-  }
-
-  Future<void> _showAiRawResponseDialog(String? rawResponse) async {
-    final display = _formatAiRawResponse(rawResponse);
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) {
-        final isDark = Theme.of(ctx).brightness == Brightness.dark;
-        return AlertDialog(
-          backgroundColor: isDark ? AppColors.darkSurfaceRaised : Colors.white,
-          title: const Text('AI 原始返回'),
-          content: SizedBox(
-            width: 520,
-            child: SingleChildScrollView(
-              child: SelectableText(
-                display,
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 12,
-                  height: 1.4,
-                ),
-              ),
-            ),
-          ),
-          actions: [
-            AppButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              label: '关闭',
-              variant: AppActionVariant.tertiary,
-              size: AppActionSize.sm,
-              expand: false,
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  String _formatAiRawResponse(String? rawResponse) {
-    if (rawResponse == null || rawResponse.trim().isEmpty) {
-      return '暂无 AI 原始返回。';
-    }
-    try {
-      final decoded = jsonDecode(rawResponse);
-      const encoder = JsonEncoder.withIndent('  ');
-      return encoder.convert(decoded);
-    } catch (_) {
-      return rawResponse;
-    }
   }
 }

@@ -3,8 +3,10 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:go_router/go_router.dart';
@@ -36,11 +38,11 @@ class OnboardingHero extends StatelessWidget {
     final l10n = context.l10n;
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(32, 0, 32, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
           Container(
             width: 88,
             height: 88,
@@ -54,13 +56,12 @@ class OnboardingHero extends StatelessWidget {
                 ],
               ),
               borderRadius: BorderRadius.circular(AppRadius.sm),
-              boxShadow: [
-                BoxShadow(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.18),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
+              boxShadow: AppShadows.tinted(
+                theme.colorScheme.primary,
+                blur: 20,
+                y: 10,
+                alpha: 0.18,
+              ),
             ),
             child: Stack(
               alignment: Alignment.center,
@@ -93,7 +94,7 @@ class OnboardingHero extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.pageHorizontal),
           Text(
             l10n.onboardingTitle,
             textAlign: TextAlign.center,
@@ -101,7 +102,7 @@ class OnboardingHero extends StatelessWidget {
               color: theme.colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md3),
           Text(
             l10n.onboardingSubtitle,
             textAlign: TextAlign.center,
@@ -110,7 +111,7 @@ class OnboardingHero extends StatelessWidget {
               height: 1.5,
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpacing.xl),
           ...features.map(
             (f) => _FeatureItem(
               icon: f.icon,
@@ -120,7 +121,7 @@ class OnboardingHero extends StatelessWidget {
               subtitle: f.subtitle,
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpacing.xl),
           SizedBox(
             child: AppButton(
               onPressed: () => context.go(AppRoutes.register),
@@ -128,7 +129,7 @@ class OnboardingHero extends StatelessWidget {
               size: AppActionSize.lg,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md3),
           AppButton(
             onPressed: () => context.go(AppRoutes.login),
             label: l10n.onboardingSignIn,
@@ -136,7 +137,7 @@ class OnboardingHero extends StatelessWidget {
             size: AppActionSize.sm,
             expand: false,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md3),
           Text(
             l10n.onboardingTermsNotice,
             style: AppTypography.micro.copyWith(
@@ -168,18 +169,18 @@ class _FeatureItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.only(bottom: AppSpacing.pageHorizontal),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.md3),
             decoration: BoxDecoration(
               color: bgColor,
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Icon(icon, color: iconColor),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,7 +191,7 @@ class _FeatureItem extends StatelessWidget {
                     color: theme.colorScheme.onSurface,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   subtitle,
                   style: AppTypography.bodySmall.copyWith(

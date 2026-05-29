@@ -1,13 +1,13 @@
-import 'dart:convert';
-
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
+import 'package:allflow/features/tasks/presentation/widgets/ai_raw_response_dialog.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_content.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_info_dialog.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -59,10 +59,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         _task.sourceText != null && _task.sourceText!.trim().isNotEmpty;
     final hasAiRawResponse =
         resolvedAiRaw != null && resolvedAiRaw.trim().isNotEmpty;
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
-      body: SafeArea(
-        child: EditTaskContent(
+    return AppPageScaffold(
+      body: EditTaskContent(
           task: _task,
           isDark: isDark,
           titleController: _titleController,
@@ -75,11 +73,10 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
           onPickDeadline: _pickDeadline,
           onShowInfo: _showInfo,
           onShowSourceText: _showSourceTextDialog,
-          onShowAiRawResponse: () => _showAiRawResponseDialog(resolvedAiRaw),
+          onShowAiRawResponse: () => showAiRawResponseDialog(context, resolvedAiRaw),
           hasSourceText: hasSourceText,
           hasAiRawResponse: hasAiRawResponse,
         ),
-      ),
     );
   }
 
@@ -137,42 +134,6 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     );
   }
 
-  Future<void> _showAiRawResponseDialog(String? rawResponse) async {
-    final display = _formatAiRawResponse(rawResponse);
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) {
-        final isDark = Theme.of(ctx).brightness == Brightness.dark;
-        return AlertDialog(
-          backgroundColor: isDark ? AppColors.darkSurfaceRaised : Colors.white,
-          title: const Text('AI 原始返回'),
-          content: SizedBox(
-            width: 520,
-            child: SingleChildScrollView(
-              child: SelectableText(
-                display,
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 12,
-                  height: 1.4,
-                ),
-              ),
-            ),
-          ),
-          actions: [
-            AppButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              label: '关闭',
-              variant: AppActionVariant.tertiary,
-              size: AppActionSize.sm,
-              expand: false,
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   Future<void> _showSourceTextDialog() async {
     final source =
         (_task.sourceText == null || _task.sourceText!.trim().isEmpty)
@@ -183,7 +144,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
       builder: (ctx) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return AlertDialog(
-          backgroundColor: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+          backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
           title: const Text('原文'),
           content: SizedBox(
             width: 520,
@@ -206,18 +167,5 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         );
       },
     );
-  }
-
-  String _formatAiRawResponse(String? rawResponse) {
-    if (rawResponse == null || rawResponse.trim().isEmpty) {
-      return '暂无 AI 原始返回。';
-    }
-    try {
-      final decoded = jsonDecode(rawResponse);
-      const encoder = JsonEncoder.withIndent('  ');
-      return encoder.convert(decoded);
-    } catch (_) {
-      return rawResponse;
-    }
   }
 }

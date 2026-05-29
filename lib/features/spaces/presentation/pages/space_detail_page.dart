@@ -15,6 +15,7 @@ import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
+import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 
 class SpaceDetailPage extends ConsumerStatefulWidget {
   const SpaceDetailPage({super.key, required this.space});
@@ -47,13 +48,8 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
         ? (isDark ? AppColors.darkPrimary : AppColors.primary)
         : (isDark ? AppColors.darkSuccess : AppColors.success);
 
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
-      body: SafeArea(
-        child: ListView(
-          padding:
-              const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal),
-          children: [
+    return AppPageScaffold(
+      children: [
             const SizedBox(height: AppSpacing.pageTop),
             Row(
               children: [
@@ -105,7 +101,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
                                   ? AppColors.darkTextPrimary
                                   : AppColors.textPrimary,
                             )),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpacing.xs),
                         Text(
                             '${l10n.spacesMembers(widget.space.memberCount)} · ${widget.space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
                             style: AppTypography.meta.copyWith(
@@ -141,10 +137,8 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
                   onAdd: () => _pullTask(task),
                 ),
               ),
-            const SizedBox(height: 40),
+            const SizedBox(height: AppSpacing.xl2),
           ],
-        ),
-      ),
     );
   }
 }

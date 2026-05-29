@@ -6,6 +6,7 @@ import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 
 class LoginForm extends StatelessWidget {
   const LoginForm({
@@ -42,8 +43,8 @@ class LoginForm extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 48),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xxl),
+          const SizedBox(height: AppSpacing.lg),
           Text(
             'CampusTodo',
             style: AppTypography.displayLarge.copyWith(
@@ -51,7 +52,7 @@ class LoginForm extends StatelessWidget {
               letterSpacing: -0.5,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             l10n.loginTagline,
             style: AppTypography.titleMedium.copyWith(
@@ -59,7 +60,7 @@ class LoginForm extends StatelessWidget {
               fontWeight: FontWeight.w400,
             ),
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: AppSpacing.xl2),
           AuthTextField(
             controller: emailController,
             label: l10n.loginEmailLabel,
@@ -75,7 +76,7 @@ class LoginForm extends StatelessWidget {
               return null;
             },
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.pageHorizontal),
           AuthTextField(
             controller: passwordController,
             label: l10n.loginPasswordLabel,
@@ -93,7 +94,7 @@ class LoginForm extends StatelessWidget {
             },
           ),
           if (errorText != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             AuthFeedbackBanner(message: errorText!),
           ],
           Align(
@@ -106,7 +107,7 @@ class LoginForm extends StatelessWidget {
               expand: false,
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.pageHorizontal),
           SizedBox(
             child: AppButton(
               onPressed: isLoading ? null : onSignIn,
@@ -114,12 +115,12 @@ class LoginForm extends StatelessWidget {
               loading: isLoading,
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: AppSpacing.lg2),
           Row(
             children: [
               Expanded(child: Divider(color: theme.colorScheme.outlineVariant)),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: Text(
                   l10n.loginDivider,
                   style: AppTypography.captionBold.copyWith(
@@ -130,7 +131,7 @@ class LoginForm extends StatelessWidget {
               Expanded(child: Divider(color: theme.colorScheme.outlineVariant)),
             ],
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: AppSpacing.lg2),
           SizedBox(
             child: AppButton(
               onPressed: isLoading ? null : onJoinByInviteCode,
@@ -139,7 +140,7 @@ class LoginForm extends StatelessWidget {
               size: AppActionSize.lg,
             ),
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: AppSpacing.xl2),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -156,7 +157,7 @@ class LoginForm extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md3),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -165,7 +166,7 @@ class LoginForm extends StatelessWidget {
                 size: 14,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.xs2),
               Text(
                 l10n.loginPrivacyNotice,
                 style: AppTypography.micro.copyWith(

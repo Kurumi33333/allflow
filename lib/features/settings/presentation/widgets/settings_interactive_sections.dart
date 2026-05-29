@@ -6,6 +6,7 @@ import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/actions/app_chip.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
 class SettingsExpandableTile extends StatelessWidget {
@@ -44,7 +45,7 @@ class SettingsExpandableTile extends StatelessWidget {
                 : AppIcons.keyboard_arrow_down,
             color:
                 isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-            size: 20,
+            size: AppIconTokens.iconSizeSm,
           ),
         ),
         if (expanded)
@@ -86,7 +87,7 @@ class SettingsActionRow extends StatelessWidget {
       leading: Icon(
         icon,
         color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-        size: 22,
+        size: AppIconTokens.iconSizeMd,
       ),
       title: title,
       subtitle: subtitle,
@@ -154,7 +155,7 @@ class _SettingsRowContent extends StatelessWidget {
         Icon(
           icon,
           color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-          size: 22,
+          size: AppIconTokens.iconSizeMd,
         ),
         const SizedBox(width: AppSpacing.md),
         Expanded(
@@ -169,7 +170,7 @@ class _SettingsRowContent extends StatelessWidget {
                       : AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 subtitle,
                 style: AppTypography.meta.copyWith(
@@ -205,8 +206,8 @@ class SettingsThemeSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
       children: [
         for (final mode in ThemeMode.values)
           AppChip(

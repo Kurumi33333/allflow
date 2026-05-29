@@ -1,11 +1,13 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:intl/intl.dart';
 
@@ -44,7 +46,7 @@ class ReviewDraftCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+        color: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           color: borderColor ??
@@ -54,13 +56,7 @@ class ReviewDraftCard extends StatelessWidget {
         ),
         boxShadow: isDark
             ? null
-            : [
-                BoxShadow(
-                  color: AppColors.textPrimary.withValues(alpha: 0.06),
-                  blurRadius: 20,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+            : AppShadows.surfaceCardInline,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,7 +81,7 @@ class ReviewDraftCard extends StatelessWidget {
                     color: isDark
                         ? AppColors.darkTextTertiary
                         : AppColors.textTertiary,
-                    size: 20,
+                    size: AppIconTokens.iconSizeSm,
                   ),
                 ),
               ),
@@ -156,7 +152,7 @@ class ReviewDraftCard extends StatelessWidget {
             children: [
               Icon(
                 AppIcons.school_outlined,
-                size: 18,
+                size: AppIconTokens.smPlus,
                 color: isDark
                     ? AppColors.darkTextTertiary
                     : AppColors.textTertiary,
@@ -203,7 +199,7 @@ class _InputBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final box = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md3, vertical: AppSpacing.md3),
       decoration: BoxDecoration(
         color: isDark
             ? AppColors.darkSurfaceSecondary
@@ -214,7 +210,7 @@ class _InputBox extends StatelessWidget {
         children: [
           Icon(
             icon,
-            size: 18,
+            size: AppIconTokens.smPlus,
             color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
           ),
           const SizedBox(width: AppSpacing.md3),

@@ -6,6 +6,7 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
 class EditTaskNotesSection extends StatelessWidget {
@@ -42,7 +43,7 @@ class EditTaskNotesSection extends StatelessWidget {
             children: [
               Icon(
                 AppIcons.notes_outlined,
-                size: 20,
+                size: AppIconTokens.iconSizeSm,
                 color: isDark
                     ? AppColors.darkTextSecondary
                     : AppColors.textSecondary,

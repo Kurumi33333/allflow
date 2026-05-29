@@ -86,7 +86,7 @@ class SettingsRemindersPanel extends StatelessWidget {
                   prefixIcon: Icon(AppIcons.search_outlined, size: 18),
                   isDense: true,
                   contentPadding:
-                      EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      EdgeInsets.symmetric(horizontal: AppSpacing.md3, vertical: AppSpacing.md3),
                 ),
               ),
             ),
@@ -114,8 +114,8 @@ class SettingsRemindersPanel extends StatelessWidget {
           )
         else
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: filtered
                 .map(
                   (value) => Chip(
@@ -145,7 +145,7 @@ class SettingsRemindersPanel extends StatelessWidget {
                   hintText: '例如 30',
                   isDense: true,
                   contentPadding:
-                      EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      EdgeInsets.symmetric(horizontal: AppSpacing.md3, vertical: AppSpacing.md3),
                 ),
               ),
             ),

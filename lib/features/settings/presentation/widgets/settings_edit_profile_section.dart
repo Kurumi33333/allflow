@@ -210,8 +210,8 @@ class _StyledTextField extends StatelessWidget {
           focusedBorder: InputBorder.none,
           filled: false,
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.md2,
           ),
         ),
       ),

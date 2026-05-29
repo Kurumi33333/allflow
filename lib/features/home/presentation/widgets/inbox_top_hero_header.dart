@@ -32,7 +32,6 @@ class InboxTopHeroHeader extends StatelessWidget {
                 'Hi,  $safeName',
                 style: AppTypography.headlineMedium.copyWith(
                   color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
                 ),
               ),
               const Gap(AppSpacing.sm),

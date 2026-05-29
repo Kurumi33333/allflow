@@ -4,6 +4,8 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_round_icon_action.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 import 'capture_tokens.dart';
@@ -62,20 +64,13 @@ class CaptureSquareOption extends StatelessWidget {
             onPressed: onTap,
             borderRadius: BorderRadius.circular(AppRadius.xl),
             backgroundColor:
-                isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
             borderSide: BorderSide(
               color: isDark ? AppColors.darkBorder : AppColors.border,
             ),
             boxShadow: isDark
                 ? null
-                : [
-                    BoxShadow(
-                      color: AppColors.textPrimary.withValues(alpha: 0.06),
-                      blurRadius: 20,
-                      offset:
-                          const Offset(0, CaptureTokens.quickActionShadowOffsetY),
-                    ),
-                  ],
+                : AppShadows.surfaceCardInline,
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
             child: Column(
               children: [
@@ -83,7 +78,7 @@ class CaptureSquareOption extends StatelessWidget {
                   padding: const EdgeInsets.all(AppSpacing.md3),
                   decoration:
                       BoxDecoration(color: bgColor, shape: BoxShape.circle),
-                  child: Icon(icon, color: iconColor, size: 22),
+                  child: Icon(icon, color: iconColor, size: AppIconTokens.iconSizeMd),
                 ),
                 if (showLabel) ...[
                   const SizedBox(height: AppSpacing.sm),

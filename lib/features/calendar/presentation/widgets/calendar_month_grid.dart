@@ -123,8 +123,8 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
                   itemCount: visibleDates.length,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 7,
-                    crossAxisSpacing: 4,
-                    mainAxisSpacing: 4,
+                    crossAxisSpacing: AppSpacing.xs,
+                    mainAxisSpacing: AppSpacing.xs,
                     childAspectRatio: 1,
                   ),
                   itemBuilder: (context, index) {

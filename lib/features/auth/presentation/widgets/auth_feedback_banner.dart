@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 
 class AuthFeedbackBanner extends StatelessWidget {
   const AuthFeedbackBanner({
@@ -14,12 +16,12 @@ class AuthFeedbackBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = isSuccess ? theme.colorScheme.primary : Colors.red;
+    final color = isSuccess ? theme.colorScheme.primary : AppColors.error;
     final backgroundColor = color.withValues(alpha: 0.08);
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md3),
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(AppRadius.sm),
