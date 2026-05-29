@@ -53,11 +53,9 @@ class AppIconButton extends StatelessWidget {
         semanticLabel: semanticLabel,
         backgroundColor: backgroundColor ?? style.backgroundColor,
         borderRadius: AppActionTokens.radiusForShape(shape, size),
-        borderSide: BorderSide(
-          color: borderColor ??
-              (style.borderSide?.color ??
-                  (isDark ? AppColors.darkBorder : AppColors.borderSubtle)),
-        ),
+        borderSide: borderColor != null
+            ? BorderSide(color: borderColor!)
+            : style.borderSide,
         boxShadow: shadow ?? style.boxShadow,
         overlayColor: style.overlayColor,
         constraints: BoxConstraints.tight(Size(side, side)),
@@ -110,9 +108,7 @@ class AppIconButton extends StatelessWidget {
           backgroundColor: Colors.transparent,
           foregroundColor:
               isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-          borderSide: BorderSide(
-            color: isDark ? AppColors.darkBorder : AppColors.border,
-          ),
+          boxShadow: AppShadows.cardSoft,
           overlayColor: overlay,
         ),
       AppActionVariant.danger => AppActionStyle(

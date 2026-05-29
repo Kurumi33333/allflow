@@ -121,11 +121,7 @@ abstract final class AppTheme {
         color: surfaceRaised,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          side: BorderSide(
-            color: isDark
-                ? AppColors.darkBorder
-                : AppColors.border.withValues(alpha: 0.7),
-          ),
+          side: BorderSide.none,
         ),
       ),
       appBarTheme: AppBarTheme(

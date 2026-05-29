@@ -34,7 +34,6 @@ class ProfileUserCard extends StatelessWidget {
         vertical: AppSpacing.lg,
       ),
       borderRadius: AppRadius.md,
-      showShadow: false,
       backgroundColor:
           isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
       child: Row(

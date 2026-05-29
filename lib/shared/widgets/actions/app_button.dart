@@ -18,6 +18,7 @@ class AppButton extends StatelessWidget {
     this.trailing,
     this.expand = true,
     this.loading = false,
+    this.backgroundColor,
   });
 
   final String label;
@@ -28,6 +29,7 @@ class AppButton extends StatelessWidget {
   final Widget? trailing;
   final bool expand;
   final bool loading;
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +83,7 @@ class AppButton extends StatelessWidget {
 
     final button = AppPressableSurface(
       onPressed: loading ? null : onPressed,
-      backgroundColor: style.backgroundColor,
+      backgroundColor: backgroundColor ?? style.backgroundColor,
       borderRadius: BorderRadius.circular(AppRadius.button),
       borderSide: style.borderSide,
       boxShadow: style.boxShadow,
@@ -126,9 +128,7 @@ class AppButton extends StatelessWidget {
               : AppColors.surfaceSecondary,
           foregroundColor:
               isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-          borderSide: BorderSide(
-            color: isDark ? AppColors.darkBorder : AppColors.border,
-          ),
+          boxShadow: AppShadows.cardSoft,
           overlayColor: overlay,
         ),
       AppActionVariant.danger => AppActionStyle(
