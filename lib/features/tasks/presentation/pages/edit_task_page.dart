@@ -1,3 +1,4 @@
+import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
@@ -67,35 +68,24 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
           dueAt: _dueAt,
           onSave: _saveTask,
           onToggleImportant: () =>
-              setState(() => _task.isImportant = !_task.isImportant),
+              setState(() => _task = _task.copyWith(isImportant: !_task.isImportant)),
           onToggleCompleted: () =>
-              setState(() => _task.isCompleted = !_task.isCompleted),
+              setState(() => _task = _task.copyWith(isCompleted: !_task.isCompleted)),
           onPickDeadline: _pickDeadline,
           onShowInfo: _showInfo,
           onShowSourceText: _showSourceTextDialog,
           onShowAiRawResponse: () => showAiRawResponseDialog(context, resolvedAiRaw),
           hasSourceText: hasSourceText,
           hasAiRawResponse: hasAiRawResponse,
+          onDelete: widget.task == null ? null : _confirmDelete,
         ),
     );
   }
 
   Future<void> _saveTask() async {
-    final updated = Task(
-      id: _task.id,
-      userId: _task.userId,
+    final updated = _task.copyWith(
       title: _titleController.text.trim(),
       dueAt: _dueAt,
-      courseId: _task.courseId,
-      courseName: _task.courseName,
-      isImportant: _task.isImportant,
-      isCompleted: _task.isCompleted,
-      status: _task.status,
-      completedAt: _task.completedAt,
-      note: _task.note,
-      sourceId: _task.sourceId,
-      sourceText: _task.sourceText,
-      createdAt: _task.createdAt,
       updatedAt: DateTime.now(),
     );
     final actions = ref.read(taskActionsProvider.notifier);
@@ -167,5 +157,34 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         );
       },
     );
+  }
+
+  Future<void> _confirmDelete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(context.l10n.editTaskDeleteTitle),
+        content: Text(context.l10n.editTaskDeleteConfirm),
+        actions: [
+          AppButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            label: context.l10n.commonCancel,
+            variant: AppActionVariant.tertiary,
+            size: AppActionSize.sm,
+            expand: false,
+          ),
+          AppButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            label: context.l10n.commonDelete,
+            variant: AppActionVariant.danger,
+            size: AppActionSize.sm,
+            expand: false,
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await ref.read(taskActionsProvider.notifier).deleteTask(_task.id);
+    if (mounted) Navigator.of(context).maybePop();
   }
 }

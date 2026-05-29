@@ -17,24 +17,10 @@ class TaskActionsNotifier extends Notifier<void> {
   }
 
   Future<void> setComplete(Task task, bool isCompleted) async {
-    final updatedTask = Task(
-      id: task.id,
-      userId: task.userId,
-      title: task.title,
-      dueAt: task.dueAt,
-      courseId: task.courseId,
-      courseName: task.courseName,
-      isImportant: task.isImportant,
+    final updatedTask = task.copyWith(
       isCompleted: isCompleted,
       status: isCompleted ? TaskStatus.completed : TaskStatus.pending,
       completedAt: isCompleted ? DateTime.now() : null,
-      note: task.note,
-      sourceId: task.sourceId,
-      sourceText: task.sourceText,
-      sharedTaskId: task.sharedTaskId,
-      spaceId: task.spaceId,
-      createdAt: task.createdAt,
-      updatedAt: DateTime.now(),
     );
     await ref.read(todayTasksProvider.notifier).updateTask(updatedTask);
     await NotificationScheduler.instance.rebuildForTask(updatedTask);
@@ -55,25 +41,7 @@ class TaskActionsNotifier extends Notifier<void> {
   }
 
   Future<void> toggleImportant(Task task) async {
-    final updatedTask = Task(
-      id: task.id,
-      userId: task.userId,
-      title: task.title,
-      dueAt: task.dueAt,
-      courseId: task.courseId,
-      courseName: task.courseName,
-      isImportant: !task.isImportant,
-      isCompleted: task.isCompleted,
-      status: task.status,
-      completedAt: task.completedAt,
-      note: task.note,
-      sourceId: task.sourceId,
-      sourceText: task.sourceText,
-      sharedTaskId: task.sharedTaskId,
-      spaceId: task.spaceId,
-      createdAt: task.createdAt,
-      updatedAt: DateTime.now(),
-    );
+    final updatedTask = task.copyWith(isImportant: !task.isImportant);
     await ref.read(todayTasksProvider.notifier).updateTask(updatedTask);
     await NotificationScheduler.instance.rebuildForTask(updatedTask);
   }

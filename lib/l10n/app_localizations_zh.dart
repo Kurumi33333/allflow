@@ -658,4 +658,118 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profileMockAction => '当前为演示操作。';
+
+  @override
+  String get permissionGuideTitle => '开启通知提醒';
+
+  @override
+  String get permissionGuideDescription => 'CampusTodo 需要通知权限来提醒你即将到来的任务截止日期。开启后，你将收到：';
+
+  @override
+  String get permissionGuideFeature1 => '截止前 1 天提醒';
+
+  @override
+  String get permissionGuideFeature2 => '截止前 2 小时提醒';
+
+  @override
+  String get permissionGuideFeature3 => '逾期后每日提醒';
+
+  @override
+  String get permissionGuideButton => '开启通知权限';
+
+  @override
+  String get permissionGuideButtonDone => '已开启';
+
+  @override
+  String get permissionGuideSkip => '稍后再说';
+
+  @override
+  String get loginInviteCodeLabel => '邀请码';
+
+  @override
+  String get loginJoinSuccess => '已加入空间，请返回空间页查看。';
+
+  @override
+  String get loginJoinNeedLogin => '请先登录后再加入空间。';
+
+  @override
+  String get loginInviteCodeInvalid => '邀请码无效。';
+
+  @override
+  String get loginPasswordResetSent => '重置邮件已发送，请检查邮箱。';
+
+  @override
+  String get captureSmartCreate => '智能创建任务';
+
+  @override
+  String get captureVoiceTaskCreated => '语音任务已创建，已打开详情。';
+
+  @override
+  String get captureTaskCreated => '任务已创建，已打开详情。';
+
+  @override
+  String get captureRuleFallback => '规则创建失败，已切换到 AI 解析流程。';
+
+  @override
+  String get captureAiNoTaskFallback => 'AI 未识别到可靠任务，已转为手动草稿。';
+
+  @override
+  String get captureAiParseFallback => 'AI 解析失败，已转为手动草稿。';
+
+  @override
+  String get captureVoiceInitFailed => '无法初始化语音识别';
+
+  @override
+  String get captureVoiceListening => '正在聆听，请说话...';
+
+  @override
+  String get captureProcessingTitle => '正在解析任务';
+
+  @override
+  String get captureProcessingSubtitle => '通常只需要几秒钟，请稍候';
+
+  @override
+  String captureTimeRecognized(String time) {
+    return '已识别时间：$time';
+  }
+
+  @override
+  String get captureNoTimeHint => '未识别到明确时间，将交给AI解析';
+
+  @override
+  String get capturePhotoComingSoon => '拍照功能即将上线';
+
+  @override
+  String get captureGalleryComingSoon => '相册功能即将上线';
+
+  @override
+  String taskCompletedMessage(String title) {
+    return '「$title」已完成';
+  }
+
+  @override
+  String get taskUndo => '撤销';
+
+  @override
+  String get editTaskDeleteTitle => '删除任务';
+
+  @override
+  String get editTaskDeleteConfirm => '确定删除此任务？此操作无法撤销。';
+
+  @override
+  String get draftsViewAiResponse => '查看AI返回';
+
+  @override
+  String get draftsLocalFallbackHint => '当前为本地兜底草稿，未记录 AI 原始返回。';
+
+  @override
+  String get draftsJoinSpaceFirst => '请先创建或加入一个空间';
+
+  @override
+  String draftsPostedTo(String spaceName) {
+    return '已发布到 $spaceName';
+  }
+
+  @override
+  String get navBack => '返回';
 }

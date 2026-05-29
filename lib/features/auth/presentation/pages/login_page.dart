@@ -66,7 +66,9 @@ class _LoginPageState extends State<LoginPage> {
     try {
       await Supabase.instance.client.auth.resetPasswordForEmail(email);
       if (!mounted) return;
-      setState(() => _errorText = '重置邮件已发送，请检查邮箱。');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.loginPasswordResetSent)),
+      );
     } catch (_) {
       if (!mounted) return;
       setState(() => _errorText = context.l10n.authUnknownError);
@@ -75,40 +77,47 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _joinByInviteCode() async {
     final codeCtrl = TextEditingController();
-    final submitted = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        final l10n = dialogContext.l10n;
-        return AlertDialog(
-          title: Text(l10n.loginJoinClass),
-          content: TextField(
-            controller: codeCtrl,
-            decoration: const InputDecoration(labelText: '邀请码'),
-          ),
-          actions: [
-            AppButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              label: l10n.commonCancel,
-              variant: AppActionVariant.tertiary,
-              size: AppActionSize.sm,
-              expand: false,
+    bool? submitted;
+    try {
+      submitted = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) {
+          final l10n = dialogContext.l10n;
+          return AlertDialog(
+            title: Text(l10n.loginJoinClass),
+            content: TextField(
+              controller: codeCtrl,
+              decoration: InputDecoration(labelText: l10n.loginInviteCodeLabel),
             ),
-            AppButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              label: l10n.commonSave,
-              variant: AppActionVariant.secondary,
-              size: AppActionSize.sm,
-              expand: false,
-            ),
-          ],
-        );
-      },
-    );
+            actions: [
+              AppButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                label: l10n.commonCancel,
+                variant: AppActionVariant.tertiary,
+                size: AppActionSize.sm,
+                expand: false,
+              ),
+              AppButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                label: l10n.commonSave,
+                variant: AppActionVariant.secondary,
+                size: AppActionSize.sm,
+                expand: false,
+              ),
+            ],
+          );
+        },
+      );
+    } finally {
+      codeCtrl.dispose();
+    }
     if (submitted != true) return;
     final currentUser = Supabase.instance.client.auth.currentUser;
     if (currentUser == null) {
       if (!mounted) return;
-      setState(() => _errorText = '请先登录后再加入空间。');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.loginJoinNeedLogin)),
+      );
       return;
     }
     final inviteCode = codeCtrl.text.trim();
@@ -117,12 +126,14 @@ class _LoginPageState extends State<LoginPage> {
     final spaceId = await client.resolveInviteCode(inviteCode);
     if (spaceId == null) {
       if (!mounted) return;
-      setState(() => _errorText = '邀请码无效。');
+      setState(() => _errorText = context.l10n.loginInviteCodeInvalid);
       return;
     }
     await client.joinSpace(spaceId, currentUser.id, 'member');
     if (!mounted) return;
-    setState(() => _errorText = '已加入空间，请返回空间页查看。');
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.loginJoinSuccess)),
+    );
   }
 
   @override

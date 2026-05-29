@@ -29,20 +29,59 @@ class Task {
 
   final String id;
   final String userId;
-  String title;
-  String courseName;
-  String? courseId;
-  DateTime dueAt;
-  bool isImportant;
-  bool isCompleted;
-  TaskStatus status;
-  DateTime? completedAt;
-  String? note;
-  String? sourceText;
-  String? sourceId;
-  String? sharedTaskId;
-  String? spaceId;
-  DateTime? deletedAt;
-  DateTime createdAt;
-  DateTime updatedAt;
+  final String title;
+  final String courseName;
+  final String? courseId;
+  final DateTime dueAt;
+  final bool isImportant;
+  final bool isCompleted;
+  final TaskStatus status;
+  final DateTime? completedAt;
+  final String? note;
+  final String? sourceText;
+  final String? sourceId;
+  final String? sharedTaskId;
+  final String? spaceId;
+  final DateTime? deletedAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  Task copyWith({
+    String? title,
+    String? courseName,
+    String? courseId,
+    DateTime? dueAt,
+    bool? isImportant,
+    bool? isCompleted,
+    TaskStatus? status,
+    DateTime? completedAt,
+    String? note,
+    String? sourceText,
+    String? sourceId,
+    String? sharedTaskId,
+    String? spaceId,
+    DateTime? deletedAt,
+    DateTime? updatedAt,
+  }) {
+    return Task(
+      id: id,
+      userId: userId,
+      title: title ?? this.title,
+      dueAt: dueAt ?? this.dueAt,
+      courseId: courseId ?? this.courseId,
+      courseName: courseName ?? this.courseName,
+      isImportant: isImportant ?? this.isImportant,
+      isCompleted: isCompleted ?? this.isCompleted,
+      status: status ?? this.status,
+      completedAt: completedAt ?? this.completedAt,
+      note: note ?? this.note,
+      sourceId: sourceId ?? this.sourceId,
+      sourceText: sourceText ?? this.sourceText,
+      sharedTaskId: sharedTaskId ?? this.sharedTaskId,
+      spaceId: spaceId ?? this.spaceId,
+      deletedAt: deletedAt ?? this.deletedAt,
+      createdAt: createdAt,
+      updatedAt: updatedAt ?? DateTime.now(),
+    );
+  }
 }

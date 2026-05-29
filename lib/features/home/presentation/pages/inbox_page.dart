@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -46,7 +47,11 @@ class _InboxPageState extends ConsumerState<InboxPage> {
           .read(taskActionsProvider.notifier)
           .setComplete(currentTask, isCompleted);
     });
-    await _completionQueue[id];
+    try {
+      await _completionQueue[id];
+    } finally {
+      _completionQueue.remove(id);
+    }
   }
 
   void _handleCompleteTap(Task task) {
@@ -57,10 +62,10 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
-        content: Text('「${task.title}」已完成'),
+        content: Text(context.l10n.taskCompletedMessage(task.title)),
         duration: const Duration(seconds: 3),
         action: SnackBarAction(
-          label: '撤销',
+          label: context.l10n.taskUndo,
           onPressed: () => unawaited(_setComplete(task, false)),
         ),
       ),
