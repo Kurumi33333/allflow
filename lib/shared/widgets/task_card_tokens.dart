@@ -11,8 +11,6 @@ abstract final class TaskCardTokens {
   static const double buttonBorderWidth = 1.8;
   static const double buttonDoneBorderWidth = 1.8;
   static const double buttonIconSize = AppSpacing.md3 + AppSpacing.xs;
-  static const double overdueBackgroundAlpha = 0.6;
-  static const double overdueBorderAlpha = 0.45;
   static const double titleSpacing = AppSpacing.sm;
   static const double subtitleSpacing = AppSpacing.xs;
   static const double chevronSpacing = AppSpacing.xs;

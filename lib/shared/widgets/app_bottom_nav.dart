@@ -106,6 +106,7 @@ class _NavButton extends StatelessWidget {
     final inactiveColor = colorScheme.onSurfaceVariant;
     return AppPressableSurface(
       onPressed: onTap,
+      overlayColor: Colors.transparent,
       constraints: const BoxConstraints(minHeight: 72),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

@@ -107,8 +107,15 @@ class _InboxCompletedItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final textTheme = Theme.of(context).textTheme;
     const completedColor = AppColors.taskCompletedFg;
+    final doneButtonBg =
+        isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceRaised;
+    final doneButtonBorder =
+        isDark ? AppColors.darkBorderStrong : AppColors.borderStrong;
+    final doneIconColor =
+        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -126,13 +133,14 @@ class _InboxCompletedItem extends StatelessWidget {
                 child: Container(
                   width: AppSpacing.xl,
                   height: AppSpacing.xl,
-                  decoration: const BoxDecoration(
-                    color: AppColors.successSoft,
+                  decoration: BoxDecoration(
+                    color: doneButtonBg,
                     shape: BoxShape.circle,
+                    border: Border.all(color: doneButtonBorder, width: 1.8),
                   ),
                   child: Icon(
                     AppIcons.check_rounded,
-                    color: AppColors.success,
+                    color: doneIconColor,
                     size: AppSpacing.md3 + AppSpacing.xs,
                   ),
                 ),

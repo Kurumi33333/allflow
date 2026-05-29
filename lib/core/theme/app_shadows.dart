@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 
 abstract final class AppShadows {
   const AppShadows._();
@@ -18,6 +19,21 @@ abstract final class AppShadows {
       offset: Offset(0, 8),
     ),
   ];
+
+  // Focus shadow for pending task cards.
+  static const List<BoxShadow> taskPendingFocus = [
+    BoxShadow(
+      color: Color(0x1F007AFF),
+      blurRadius: 18,
+      offset: Offset(0, 8),
+    ),
+    BoxShadow(
+      color: Color(0x14007AFF),
+      blurRadius: 6,
+      offset: Offset(0, 2),
+    ),
+  ];
+
 
   static const List<BoxShadow> nav = [
     BoxShadow(
@@ -76,4 +92,15 @@ abstract final class AppShadows {
       ),
     ];
   }
+
+  static List<BoxShadow> taskPendingFocusFor(bool isDark) {
+    if (!isDark) return taskPendingFocus;
+    return tinted(
+      AppColors.darkPrimary,
+      blur: 18,
+      y: 8,
+      alpha: 0.22,
+    );
+  }
+
 }
