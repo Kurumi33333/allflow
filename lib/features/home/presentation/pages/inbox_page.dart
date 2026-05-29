@@ -151,7 +151,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                           ),
                         ),
                       ),
-                      const SliverToBoxAdapter(child: Gap(AppSpacing.md)),
+                      const SliverToBoxAdapter(child: Gap(AppSpacing.sm)),
                       SliverToBoxAdapter(
                         child: _SpringEntry(
                           delay: const Duration(milliseconds: 52),
@@ -164,8 +164,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                           ),
                         ),
                       ),
-                      const SliverToBoxAdapter(
-                          child: Gap(AppSpacing.sectionGap)),
+                      const SliverToBoxAdapter(child: Gap(AppSpacing.md)),
                       if (showTodaySegment)
                         InboxTasksSection(
                           pending: pending,

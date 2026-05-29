@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';

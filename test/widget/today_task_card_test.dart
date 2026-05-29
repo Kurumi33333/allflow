@@ -65,7 +65,8 @@ void main() {
     expect(openCount, 0);
   });
 
-  testWidgets('overdue task card uses red tinted background', (tester) async {
+  testWidgets('overdue task card keeps a neutral surface and red time text',
+      (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -89,8 +90,11 @@ void main() {
     final decoration = container.decoration as BoxDecoration;
     expect(
       decoration.color,
-      AppColors.errorSoft.withValues(alpha: 0.6),
+      AppColors.surfaceRaised,
     );
+    expect(find.textContaining('逾期'), findsOneWidget);
+    final overdueText = tester.widget<Text>(find.textContaining('逾期'));
+    expect(overdueText.style?.color, AppColors.error);
   });
 
   testWidgets('completed task title uses completed text token', (tester) async {

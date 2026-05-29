@@ -4,6 +4,7 @@ import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_progress_panel.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
@@ -79,7 +80,7 @@ void main() {
       await tester.pump();
       expect(find.text('待办任务'), findsOneWidget);
       expect(find.text('共享任务'), findsWidgets);
-      expect(find.text('今日待办'), findsOneWidget);
+      expect(find.text('今日没有待办任务'), findsOneWidget);
     });
 
     testWidgets('does not show removed tasks header and ai capture entry',
@@ -97,9 +98,22 @@ void main() {
         _buildTestApp(const InboxPage()),
       );
       await tester.pump();
-      expect(find.text('今日待办'), findsOneWidget);
       expect(find.text('今日没有待办任务'), findsOneWidget);
       expect(find.text('共享任务'), findsWidgets);
+      expect(find.byType(InboxProgressPanel), findsOneWidget);
+      expect(find.text('今日进度'), findsNothing);
+    });
+
+    testWidgets('empty top summary is not rendered as a large progress card',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(const InboxPage()),
+      );
+      await tester.pump();
+
+      expect(find.byType(InboxProgressPanel), findsOneWidget);
+      expect(find.text('今日待办'), findsNothing);
+      expect(find.text('可以休息一下，稍后再回来看看。'), findsOneWidget);
     });
 
     testWidgets('uses one controlled top inset below the glass app bar', (

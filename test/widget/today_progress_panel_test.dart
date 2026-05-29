@@ -20,12 +20,14 @@ void main() {
       ),
     );
 
-    expect(find.text('今日待办'), findsOneWidget);
     expect(find.text('今日没有待办任务'), findsOneWidget);
+    expect(find.text('可以休息一下，稍后再回来看看。'), findsOneWidget);
     expect(find.text('添加任务'), findsNothing);
+    expect(find.byType(AppCard), findsNothing);
   });
 
-  testWidgets('centers the empty-state text vertically', (tester) async {
+  testWidgets('renders empty state as a lightweight hint instead of a card',
+      (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -40,16 +42,16 @@ void main() {
       ),
     );
 
-    final centeredColumn = find.ancestor(
-      of: find.text('今日待办'),
-      matching: find.byWidgetPredicate(
-        (widget) =>
-            widget is Column &&
-            widget.mainAxisAlignment == MainAxisAlignment.center,
-      ),
+    final decoratedContainer = tester.widget<Container>(
+      find
+          .byWidgetPredicate(
+            (widget) =>
+                widget is Container && widget.decoration is BoxDecoration,
+          )
+          .first,
     );
-
-    expect(centeredColumn, findsOneWidget);
+    final decoration = decoratedContainer.decoration as BoxDecoration;
+    expect(decoration.boxShadow, isNull);
   });
 
   testWidgets('shows progress state when pending tasks exist', (tester) async {
@@ -70,30 +72,11 @@ void main() {
     expect(find.text('今日进度'), findsOneWidget);
     expect(find.text('今日待办'), findsOneWidget);
     expect(find.text('今日没有待办任务'), findsNothing);
+    expect(find.byType(AppCard), findsOneWidget);
   });
 
-  testWidgets('keeps the same card height across states', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: SizedBox(
-              width: 420,
-              child: InboxProgressPanel(
-                done: 0,
-                total: 1,
-                progress: 0,
-                todayPending: 0,
-                sharedPending: 0,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    final emptyHeight = tester.getSize(find.byType(AppCard)).height;
-
+  testWidgets('uses a tighter active summary without the old subtitle',
+      (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -102,8 +85,8 @@ void main() {
               width: 420,
               child: InboxProgressPanel(
                 done: 2,
-                total: 3,
-                progress: 0.67,
+                total: 4,
+                progress: 0.5,
                 todayPending: 1,
                 sharedPending: 1,
               ),
@@ -113,7 +96,7 @@ void main() {
       ),
     );
 
-    final activeHeight = tester.getSize(find.byType(AppCard)).height;
-    expect(activeHeight, emptyHeight);
+    expect(find.byType(AppCard), findsOneWidget);
+    expect(find.text('继续加油，保持专注'), findsNothing);
   });
 }
