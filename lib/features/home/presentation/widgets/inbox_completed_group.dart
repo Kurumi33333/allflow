@@ -1,12 +1,12 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
-import 'package:allflow/core/theme/app_icons.dart';
-import 'package:gap/gap.dart';
 
 class InboxCompletedGroup extends StatelessWidget {
   const InboxCompletedGroup({
@@ -55,141 +55,63 @@ class InboxCompletedGroup extends StatelessWidget {
             child: Text(
               key,
               style: (textTheme.labelSmall ?? const TextStyle()).copyWith(
-                color: AppColors.textTertiary,
+                fontSize: AppTypography.bodySmall.fontSize,
+                color: AppColors.textHint.withValues(alpha: 0.85),
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          Container(
-            decoration: BoxDecoration(
-              color: AppColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(
-                  color: AppColors.borderSubtle.withValues(alpha: 0.7)),
-            ),
-            child: Column(
-              children: List.generate(groups[key]!.length, (index) {
+          InboxCard(
+            child: InboxCard.separated(
+              count: groups[key]!.length,
+              builder: (index) {
                 final task = groups[key]![index];
-                final isLast = index == groups[key]!.length - 1;
-                return Column(
-                  children: [
-                    _InboxCompletedItem(
-                      task: task,
-                      onTap: () => onTap(task),
-                      onCompleteTap: () => onCompleteTap(task),
-                    ),
-                    if (!isLast)
-                      Divider(
-                        height: 1,
-                        color: AppColors.borderSubtle.withValues(alpha: 0.5),
+                return InboxTaskRow(
+                  title: task.title,
+                  timeLabel: formatTaskSubtitle(task.dueAt),
+                  onTap: () => onTap(task),
+                  onCheckboxTap: () => onCompleteTap(task),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.md3,
+                  ),
+                  titleStyle: (textTheme.bodyMedium ?? AppTypography.bodyMedium)
+                      .copyWith(
+                    color: AppColors.completedText,
+                    decoration: TextDecoration.lineThrough,
+                    decorationColor: AppColors.completedText.withValues(alpha: 0.7),
+                  ),
+                  timeColor: AppColors.completedMeta,
+                  chevronColor: AppColors.completedArrow,
+                  checkbox: SizedBox(
+                    width: AppSpacing.xl,
+                    height: AppSpacing.xl,
+                    child: Center(
+                      child: Container(
+                        width: AppSpacing.xl,
+                        height: AppSpacing.xl,
+                        decoration: BoxDecoration(
+                          color: Colors.transparent,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.borderStrong,
+                            width: AppSpacing.checkboxStroke,
+                          ),
+                        ),
+                        child: Icon(
+                          AppIcons.check_rounded,
+                          color: AppColors.completedIcon,
+                          size: AppSpacing.md3 + AppSpacing.xs,
+                        ),
                       ),
-                  ],
+                    ),
+                  ),
                 );
-              }),
+              },
             ),
           ),
         ],
       ],
-    );
-  }
-}
-
-class _InboxCompletedItem extends StatelessWidget {
-  const _InboxCompletedItem({
-    required this.task,
-    required this.onTap,
-    required this.onCompleteTap,
-  });
-
-  final Task task;
-  final VoidCallback onTap;
-  final VoidCallback onCompleteTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    const completedTitleColor = AppColors.taskCompletedFg;
-    const completedTimeColor = Color(0xFFB5B5BB);
-    const doneIconColor = Color(0xFF8E8E93);
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.md3,
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: AppSpacing.xl + AppSpacing.md,
-            height: AppSpacing.xl + AppSpacing.md,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onCompleteTap,
-              child: Center(
-                child: Container(
-                  width: AppSpacing.xl,
-                  height: AppSpacing.xl,
-                  decoration: BoxDecoration(
-                    color: Colors.transparent,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                        color: AppColors.borderStrong, width: 1.8),
-                  ),
-                  child: Icon(
-                    AppIcons.check_rounded,
-                    color: doneIconColor,
-                    size: AppSpacing.md3 + AppSpacing.xs,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const Gap(AppSpacing.sm),
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onTap,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    task.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: (textTheme.bodyMedium ?? AppTypography.bodyMedium)
-                        .copyWith(
-                      color: completedTitleColor,
-                      decoration: TextDecoration.lineThrough,
-                      decorationColor: completedTitleColor.withValues(alpha: 0.7),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const Gap(AppSpacing.sm),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: Row(
-              children: [
-                Text(
-                  formatTaskSubtitle(task.dueAt),
-                  style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
-                    color: completedTimeColor,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                const Gap(AppSpacing.xs),
-                Icon(
-                  AppIcons.chevron_right_rounded,
-                  size: AppSpacing.md + AppSpacing.xs,
-                  color: completedTimeColor,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -29,4 +29,5 @@ abstract final class AppSpacing {
   static const double floatingActionBottom = 104;
   static const double todayCapturePillBottom = 96;
   static const double todayCaptureScrollBottom = 140;
+  static const double checkboxStroke = 1.8;
 }

@@ -78,7 +78,7 @@ class InboxProgressPanelActiveState extends StatelessWidget {
                           ? InboxProgressPanelTokens.compactDividerGap
                           : InboxProgressPanelTokens.regularDividerGap,
                     ),
-                    color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+                    color: colorScheme.outlineVariant.withValues(alpha: InboxProgressPanelTokens.dividerOpacity),
                   ),
                   Expanded(
                     child: InboxProgressCountBlock(

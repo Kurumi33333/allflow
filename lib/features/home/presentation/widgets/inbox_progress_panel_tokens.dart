@@ -33,6 +33,8 @@ abstract final class InboxProgressPanelTokens {
   static const double countIconOpacity = 0.78;
   static const double countIconBackgroundOpacity = 0.65;
 
+  static const double dividerOpacity = 0.45;
+
   static const double ringStrokeFactor = 0.085;
   static const double ringTextHeight = 1.0;
 }
