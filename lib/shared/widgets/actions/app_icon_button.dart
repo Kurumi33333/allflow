@@ -98,6 +98,7 @@ class AppIconButton extends StatelessWidget {
     }
 
     final overlay = Colors.black.withValues(alpha: isDark ? 0.14 : 0.06);
+    final surfaceShadow = AppShadows.iconActionSurface(isDark);
 
     return switch (variant) {
       AppActionVariant.primary => AppActionStyle(
@@ -115,19 +116,14 @@ class AppIconButton extends StatelessWidget {
               : AppColors.surfaceSecondary,
           foregroundColor:
               isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-          boxShadow: AppShadows.tinted(
-            Colors.black,
-            alpha: isDark ? 0.24 : 0.08,
-            blur: 14,
-            y: 4,
-          ),
+          boxShadow: surfaceShadow,
           overlayColor: overlay,
         ),
       AppActionVariant.tertiary => AppActionStyle(
           backgroundColor: Colors.transparent,
           foregroundColor:
               isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-          boxShadow: AppShadows.cardSoft,
+          boxShadow: surfaceShadow,
           overlayColor: overlay,
         ),
       AppActionVariant.danger => AppActionStyle(

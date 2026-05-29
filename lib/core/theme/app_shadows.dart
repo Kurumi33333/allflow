@@ -4,14 +4,6 @@ import 'package:allflow/core/theme/app_colors.dart';
 abstract final class AppShadows {
   const AppShadows._();
 
-  static const List<BoxShadow> card = [
-    BoxShadow(
-      color: Color(0x0F1F1F26),
-      blurRadius: 24,
-      offset: Offset(0, 10),
-    ),
-  ];
-
   static const List<BoxShadow> cardSoft = [
     BoxShadow(
       color: Color(0x081F1F26),
@@ -34,22 +26,6 @@ abstract final class AppShadows {
     ),
   ];
 
-
-  static const List<BoxShadow> nav = [
-    BoxShadow(
-      color: Color(0x33000000),
-      blurRadius: 24,
-      offset: Offset(0, 10),
-    ),
-  ];
-
-  static const List<BoxShadow> pillAction = [
-    BoxShadow(
-      color: Color(0x0D1F1F26),
-      blurRadius: 20,
-      offset: Offset(0, 8),
-    ),
-  ];
 
   // Borderless surface spec: use shadow tokens to express edge depth.
   static const List<BoxShadow> surfaceCardLight = [
@@ -91,6 +67,15 @@ abstract final class AppShadows {
         offset: Offset(0, y),
       ),
     ];
+  }
+
+  static List<BoxShadow> iconActionSurface(bool isDark) {
+    return tinted(
+      Colors.black,
+      alpha: isDark ? 0.24 : 0.08,
+      blur: 14,
+      y: 4,
+    );
   }
 
   static List<BoxShadow> taskPendingFocusFor(bool isDark) {

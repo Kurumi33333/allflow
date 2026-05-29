@@ -174,8 +174,6 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                 AppRoundIconAction(
                   icon: AppIcons.search_outlined,
                   tooltip: '搜索',
-                  variant: AppActionVariant.tertiary,
-                  backgroundColor: Colors.white,
                   onPressed: () => _showSearch(context),
                 ),
               ],
