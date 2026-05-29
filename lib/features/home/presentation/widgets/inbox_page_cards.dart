@@ -4,4 +4,3 @@ export 'inbox_section_head.dart';
 export 'inbox_shared_task_card.dart';
 
 export 'inbox_top_hero_header.dart';
-export 'inbox_two_segment_switch.dart';

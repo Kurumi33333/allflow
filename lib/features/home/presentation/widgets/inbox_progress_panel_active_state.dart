@@ -16,8 +16,6 @@ class InboxProgressPanelActiveState extends StatelessWidget {
     required this.done,
     required this.total,
     required this.progress,
-    required this.todayPending,
-    required this.sharedPending,
   });
 
   final bool compact;
@@ -25,8 +23,6 @@ class InboxProgressPanelActiveState extends StatelessWidget {
   final int done;
   final int total;
   final double progress;
-  final int todayPending;
-  final int sharedPending;
 
   @override
   Widget build(BuildContext context) {
@@ -68,8 +64,8 @@ class InboxProgressPanelActiveState extends StatelessWidget {
                       icon: AppIcons.fact_check_rounded,
                       iconTint: colorScheme.primary,
                       iconBg: colorScheme.primaryContainer,
-                      count: todayPending,
-                      label: '今日待办',
+                      count: done,
+                      label: '已完成',
                     ),
                   ),
                   Container(
@@ -87,11 +83,11 @@ class InboxProgressPanelActiveState extends StatelessWidget {
                   Expanded(
                     child: InboxProgressCountBlock(
                       compact: compact,
-                      icon: AppIcons.groups_rounded,
+                      icon: AppIcons.fact_check_rounded,
                       iconTint: colorScheme.tertiary,
                       iconBg: colorScheme.tertiaryContainer,
-                      count: sharedPending,
-                      label: '共享待办',
+                      count: total - done,
+                      label: '待完成',
                     ),
                   ),
                 ],
@@ -133,26 +129,29 @@ class InboxProgressRing extends StatelessWidget {
             size: Size.square(size),
             painter: _RingPainter(progress: progress),
           ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '$percent%',
-                style: (textTheme.titleMedium ?? AppTypography.titleMedium)
-                    .copyWith(
-                  fontWeight: FontWeight.w600,
-                  height: InboxProgressPanelTokens.ringTextHeight,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '$percent%',
+                  style: (textTheme.titleMedium ?? AppTypography.titleMedium)
+                      .copyWith(
+                    fontWeight: FontWeight.w600,
+                    height: InboxProgressPanelTokens.ringTextHeight,
+                  ),
                 ),
-              ),
-              const Gap(AppSpacing.xs),
-              Text(
-                '$done/$total 已完成',
-                style: (textTheme.labelSmall ?? AppTypography.caption).copyWith(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w500,
+                const Gap(AppSpacing.xs),
+                Text(
+                  '$done/$total 已完成',
+                  style: (textTheme.labelSmall ?? AppTypography.caption).copyWith(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
