@@ -129,14 +129,12 @@ class OnboardingHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          TextButton(
+          AppButton(
             onPressed: () => context.go(AppRoutes.login),
-            child: Text(
-              l10n.onboardingSignIn,
-              style: AppTypography.titleMedium.copyWith(
-                color: theme.colorScheme.primary,
-              ),
-            ),
+            label: l10n.onboardingSignIn,
+            variant: AppActionVariant.tertiary,
+            size: AppActionSize.sm,
+            expand: false,
           ),
           const SizedBox(height: 12),
           Text(

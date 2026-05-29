@@ -98,15 +98,12 @@ class LoginForm extends StatelessWidget {
           ],
           Align(
             alignment: Alignment.centerRight,
-            child: TextButton(
+            child: AppButton(
               onPressed: isLoading ? null : onResetPassword,
-              child: Text(
-                l10n.loginForgotPassword,
-                style: TextStyle(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              label: l10n.loginForgotPassword,
+              variant: AppActionVariant.tertiary,
+              size: AppActionSize.sm,
+              expand: false,
             ),
           ),
           const SizedBox(height: 20),
@@ -150,15 +147,12 @@ class LoginForm extends StatelessWidget {
                 '${l10n.loginNoAccount} ',
                 style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
               ),
-              TextButton(
+              AppButton(
                 onPressed: onGoRegister,
-                child: Text(
-                  l10n.loginCreateAccount,
-                  style: TextStyle(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                label: l10n.loginCreateAccount,
+                variant: AppActionVariant.tertiary,
+                size: AppActionSize.sm,
+                expand: false,
               ),
             ],
           ),

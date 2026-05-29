@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
@@ -74,16 +76,12 @@ class AppEmptyState extends StatelessWidget {
           ),
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: AppSpacing.md),
-            TextButton(
+            AppButton(
               onPressed: onAction,
-              style: TextButton.styleFrom(
-                foregroundColor:
-                    isDark ? AppColors.darkPrimary : AppColors.primary,
-                textStyle: AppTypography.bodyMedium.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              child: Text(actionLabel!),
+              label: actionLabel!,
+              variant: AppActionVariant.tertiary,
+              size: AppActionSize.sm,
+              expand: false,
             ),
           ],
         ],

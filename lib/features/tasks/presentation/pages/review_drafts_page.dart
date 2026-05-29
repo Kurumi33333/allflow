@@ -19,6 +19,7 @@ import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -66,11 +67,14 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                       ),
                     ),
                   ),
-                  TextButton.icon(
+                  AppButton(
                     onPressed: () =>
                         _showAiRawResponseDialog(draftsState.aiRawResponse),
-                    icon: Icon(AppIcons.bug_report_outlined, size: 16),
-                    label: const Text('查看AI返回'),
+                    leading: Icon(AppIcons.bug_report_outlined, size: 16),
+                    label: '查看AI返回',
+                    variant: AppActionVariant.tertiary,
+                    size: AppActionSize.sm,
+                    expand: false,
                   ),
                 ],
               ),
@@ -313,9 +317,12 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
             ),
           ),
           actions: [
-            TextButton(
+            AppButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('关闭'),
+              label: '关闭',
+              variant: AppActionVariant.tertiary,
+              size: AppActionSize.sm,
+              expand: false,
             ),
           ],
         );

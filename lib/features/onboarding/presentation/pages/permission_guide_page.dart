@@ -83,12 +83,12 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextButton(
+              AppButton(
                 onPressed: () => Navigator.of(context).maybePop(),
-                child: Text(
-                  '稍后再说',
-                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-                ),
+                label: '稍后再说',
+                variant: AppActionVariant.tertiary,
+                size: AppActionSize.sm,
+                expand: false,
               ),
               const SizedBox(height: 16),
             ],

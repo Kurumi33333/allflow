@@ -73,9 +73,12 @@ class InboxSharedTaskCard extends StatelessWidget {
           const Gap(AppSpacing.md3),
           Row(
             children: [
-              TextButton(
+              AppButton(
                 onPressed: onIgnore,
-                child: const Text('忽略'),
+                label: '忽略',
+                variant: AppActionVariant.tertiary,
+                size: AppActionSize.sm,
+                expand: false,
               ),
               const Gap(AppSpacing.sm),
               AppButton(

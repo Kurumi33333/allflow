@@ -1,11 +1,13 @@
 import 'dart:convert';
 
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_content.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_info_dialog.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -158,9 +160,12 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
             ),
           ),
           actions: [
-            TextButton(
+            AppButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('关闭'),
+              label: '关闭',
+              variant: AppActionVariant.tertiary,
+              size: AppActionSize.sm,
+              expand: false,
             ),
           ],
         );
@@ -190,9 +195,12 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
             ),
           ),
           actions: [
-            TextButton(
+            AppButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('关闭'),
+              label: '关闭',
+              variant: AppActionVariant.tertiary,
+              size: AppActionSize.sm,
+              expand: false,
             ),
           ],
         );

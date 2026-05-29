@@ -1,7 +1,9 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_page_content.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -78,9 +80,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           title: Text(title),
           content: Text(message),
           actions: [
-            TextButton(
+            AppButton(
               onPressed: () => Navigator.of(dialogContext).maybePop(),
-              child: Text(l10n.commonClose),
+              label: l10n.commonClose,
+              variant: AppActionVariant.tertiary,
+              size: AppActionSize.sm,
+              expand: false,
             ),
           ],
         );

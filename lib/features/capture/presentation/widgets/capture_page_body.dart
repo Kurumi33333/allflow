@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_ai_badge.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_square_option.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -74,7 +75,7 @@ class CapturePageBody extends StatelessWidget {
                 title: l10n.capturePhoto,
                 showLabel: false,
                 isCircular: true,
-                size: 60,
+                size: CaptureTokens.quickRoundActionSize,
                 semanticsLabel: l10n.capturePhoto,
                 tooltip: l10n.capturePhoto,
                 onTap: onPhotoTap,
@@ -87,7 +88,7 @@ class CapturePageBody extends StatelessWidget {
                 title: l10n.captureGallery,
                 showLabel: false,
                 isCircular: true,
-                size: 60,
+                size: CaptureTokens.quickRoundActionSize,
                 semanticsLabel: l10n.captureGallery,
                 tooltip: l10n.captureGallery,
                 onTap: onGalleryTap,
