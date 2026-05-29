@@ -43,9 +43,7 @@ class ProfilePage extends StatelessWidget {
           child: AppIconButton(
             icon: AppIcons.settings_outlined,
             tooltip: l10n.settingsTitle,
-            variant: AppActionVariant.tertiary,
             size: AppActionSize.md,
-            backgroundColor: Colors.white,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const SettingsPage()),
             ),

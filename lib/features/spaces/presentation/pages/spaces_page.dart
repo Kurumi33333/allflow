@@ -57,9 +57,7 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
             AppIconButton(
               icon: AppIcons.add,
               tooltip: l10n.spacesCreateSpace,
-              variant: AppActionVariant.secondary,
               size: AppActionSize.md,
-              backgroundColor: Colors.white,
               onPressed: () => createSpace(context: context, ref: ref),
             ),
           ],
