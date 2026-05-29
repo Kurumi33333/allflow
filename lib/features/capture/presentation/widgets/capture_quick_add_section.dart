@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_round_icon_action.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'capture_tokens.dart';
 
@@ -79,7 +80,7 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
-    final backgroundColor = isDark ? AppColors.darkSurfaceRaised : Colors.white;
+    final backgroundColor = isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
     final baseShadowColor = isDark
         ? Colors.black.withValues(alpha: 0.38)
         : AppColors.textPrimary.withValues(alpha: 0.1);
@@ -107,7 +108,7 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
           Icon(
             AppIcons.bolt_outlined,
             color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-            size: 18,
+            size: AppIconTokens.smPlus,
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(

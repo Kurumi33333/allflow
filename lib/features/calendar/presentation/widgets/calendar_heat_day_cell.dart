@@ -56,7 +56,7 @@ class CalendarHeatDayCell extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(AppRadius.xs),
             child: Container(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(AppSpacing.xs2),
               decoration: BoxDecoration(
                 color: colors.background,
                 borderRadius: BorderRadius.circular(AppRadius.xs),

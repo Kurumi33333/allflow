@@ -1,9 +1,11 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
 class EditTaskSectionCard extends StatelessWidget {
@@ -28,7 +30,7 @@ class EditTaskSectionCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: backgroundColor ??
-            (isDark ? AppColors.darkSurfaceRaised : Colors.white),
+            (isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised),
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           color: borderColor ??
@@ -38,13 +40,7 @@ class EditTaskSectionCard extends StatelessWidget {
         ),
         boxShadow: isDark
             ? null
-            : [
-                BoxShadow(
-                  color: AppColors.textPrimary.withValues(alpha: 0.06),
-                  blurRadius: 20,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+            : AppShadows.surfaceCardInline,
       ),
       child: child,
     );
@@ -68,10 +64,10 @@ class EditTaskLeadingIcon extends StatelessWidget {
     final iconColor =
         isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
     if (!withBackground) {
-      return Icon(icon, size: 20, color: iconColor);
+      return Icon(icon, size: AppIconTokens.iconSizeSm, color: iconColor);
     }
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(AppSpacing.sm2),
       decoration: BoxDecoration(
         color: isDark
             ? AppColors.darkSurfaceSecondary
@@ -80,7 +76,7 @@ class EditTaskLeadingIcon extends StatelessWidget {
       ),
       child: Icon(
         icon,
-        size: 20,
+        size: AppIconTokens.iconSizeSm,
         color: iconColor,
       ),
     );
@@ -110,7 +106,7 @@ class EditTaskTagChip extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md3, vertical: AppSpacing.xs2),
           decoration: BoxDecoration(
             color: selected
                 ? (isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight)
@@ -125,7 +121,7 @@ class EditTaskTagChip extends StatelessWidget {
               if (icon != null) ...[
                 Icon(
                   icon,
-                  size: 14,
+                  size: AppIconTokens.xs,
                   color: selected
                       ? (isDark ? AppColors.darkPrimary : AppColors.primary)
                       : (isDark
@@ -195,7 +191,7 @@ class EditTaskRow extends StatelessWidget {
                             : AppColors.textTertiary,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.micro),
                     Text(
                       value,
                       style: AppTypography.bodyMedium.copyWith(
@@ -213,7 +209,7 @@ class EditTaskRow extends StatelessWidget {
                 color: isDark
                     ? AppColors.darkTextTertiary
                     : AppColors.textTertiary,
-                size: 20,
+                size: AppIconTokens.iconSizeSm,
               ),
             ],
           ),

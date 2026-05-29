@@ -6,6 +6,7 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:intl/intl.dart';
 
@@ -109,13 +110,13 @@ class _CalendarViewToggleButton extends StatelessWidget {
         isExpanded
             ? AppIcons.unfold_less_rounded
             : AppIcons.unfold_more_rounded,
-        size: 18,
+        size: AppIconTokens.smPlus,
       ),
       onPressed: onTap,
       variant: AppActionVariant.tertiary,
       size: AppActionSize.md,
       expand: false,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
     );
   }
 }
@@ -140,7 +141,7 @@ class _MonthNavButton extends StatelessWidget {
       variant: AppActionVariant.tertiary,
       shape: AppIconButtonShape.roundedRect,
       size: AppActionSize.md,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
     );
   }
 }

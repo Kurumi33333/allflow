@@ -3,8 +3,10 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 
 class PermissionGuidePage extends StatefulWidget {
   const PermissionGuidePage({super.key});
@@ -30,11 +32,10 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
+    return AppPageScaffold(
+      safeArea: true,
+      body: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             children: [
               const Spacer(),
@@ -43,14 +44,14 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
                 size: 80,
                 color: theme.colorScheme.primary,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.lg),
               Text(
                 '开启通知提醒',
                 style: AppTypography.headlineMedium.copyWith(
                   color: theme.colorScheme.onSurface,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md3),
               Text(
                 'CampusTodo 需要通知权限来提醒你即将到来的任务截止日期。开启后，你将收到：',
                 textAlign: TextAlign.center,
@@ -59,7 +60,7 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
                   height: 1.5,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.lg),
               PermissionGuideFeatureItem(
                 icon: AppIcons.schedule,
                 text: '截止前 1 天提醒',
@@ -82,7 +83,7 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
                   size: AppActionSize.lg,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md3),
               AppButton(
                 onPressed: () => Navigator.of(context).maybePop(),
                 label: '稍后再说',
@@ -90,9 +91,8 @@ class _PermissionGuidePageState extends State<PermissionGuidePage> {
                 size: AppActionSize.sm,
                 expand: false,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
             ],
-          ),
         ),
       ),
     );

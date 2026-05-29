@@ -52,10 +52,7 @@ class InboxProgressPanelActiveState extends StatelessWidget {
             children: [
               Text(
                 '今日进度',
-                style: (textTheme.titleMedium ?? AppTypography.titleMedium)
-                    .copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+                style: (textTheme.titleMedium ?? AppTypography.titleMedium),
               ),
               Gap(
                 compact

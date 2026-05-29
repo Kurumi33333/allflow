@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_feedback_banner.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -42,14 +43,14 @@ class RegisterForm extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 48),
+          const SizedBox(height: AppSpacing.xxl),
           Text(
             l10n.registerTitle,
             style: AppTypography.displaySmall.copyWith(
               color: theme.colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             l10n.registerSubtitle,
             style: AppTypography.titleMedium.copyWith(
@@ -57,7 +58,7 @@ class RegisterForm extends StatelessWidget {
               fontWeight: FontWeight.w400,
             ),
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: AppSpacing.xl2),
           AuthTextField(
             controller: nameController,
             label: l10n.registerNameLabel,
@@ -70,7 +71,7 @@ class RegisterForm extends StatelessWidget {
               return null;
             },
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.pageHorizontal),
           AuthTextField(
             controller: emailController,
             label: l10n.registerEmailLabel,
@@ -86,7 +87,7 @@ class RegisterForm extends StatelessWidget {
               return null;
             },
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.pageHorizontal),
           AuthTextField(
             controller: passwordController,
             label: l10n.registerPasswordLabel,
@@ -104,13 +105,13 @@ class RegisterForm extends StatelessWidget {
             },
           ),
           if (errorText != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             AuthFeedbackBanner(
               message: errorText!,
               isSuccess: isSuccess,
             ),
           ],
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.pageHorizontal),
           SizedBox(
             child: AppButton(
               onPressed: isLoading ? null : onRegister,
@@ -119,7 +120,7 @@ class RegisterForm extends StatelessWidget {
               size: AppActionSize.lg,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
           AppButton(
             onPressed: onGoLogin,
             label: l10n.registerHasAccount,

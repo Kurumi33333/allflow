@@ -1,6 +1,7 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/features/auth/presentation/widgets/onboarding_hero.dart';
+import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -33,11 +34,8 @@ class OnboardingPage extends StatelessWidget {
         subtitle: l10n.onboardingFeatureReminderSubtitle,
       ),
     ];
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: SafeArea(
-        child: OnboardingHero(features: features),
-      ),
+    return AppPageScaffold(
+      body: OnboardingHero(features: features),
     );
   }
 }

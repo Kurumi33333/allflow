@@ -168,7 +168,7 @@ class SettingsPageContent extends StatelessWidget {
                   onResetProfile: onResetProfile,
                   onSaveProfile: onSaveProfile,
                 ),
-                const SizedBox(height: 40),
+                const SizedBox(height: AppSpacing.xl2),
               ],
             ),
             if (isSaving)

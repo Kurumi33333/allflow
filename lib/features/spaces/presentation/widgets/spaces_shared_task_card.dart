@@ -9,6 +9,7 @@ import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
 class SpacesSharedTaskCard extends StatelessWidget {
@@ -66,7 +67,7 @@ class SpacesSharedTaskCard extends StatelessWidget {
                             : AppColors.textTertiary,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.micro),
                     Text(
                       task.title,
                       style: AppTypography.sectionTitle.copyWith(
@@ -82,7 +83,7 @@ class SpacesSharedTaskCard extends StatelessWidget {
                 Icon(
                   AppIcons.star,
                   color: isDark ? AppColors.darkWarning : AppColors.warning,
-                  size: 20,
+                  size: AppIconTokens.iconSizeSm,
                 ),
             ],
           ),
@@ -91,10 +92,10 @@ class SpacesSharedTaskCard extends StatelessWidget {
             children: [
               Icon(
                 AppIcons.calendar_today_outlined,
-                size: 13,
+                size: AppIconTokens.xxs,
                 color: isDark ? AppColors.darkError : AppColors.error,
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 formatSharedDue(task.dueAt),
                 style: AppTypography.meta.copyWith(

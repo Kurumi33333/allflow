@@ -3,8 +3,14 @@ abstract final class AppIconTokens {
 
   static const double badgeSizeSm = 40;
   static const double badgeSizeMd = 44;
+
+  static const double xxs = 13;
+  static const double xs = 14;
   static const double iconSizeSm = 20;
+  static const double smPlus = 18;
   static const double iconSizeMd = 22;
+  static const double lg = 26;
+  static const double xl = 34;
 
   static const double opticalOffsetNone = 0;
 

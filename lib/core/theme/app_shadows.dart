@@ -88,4 +88,29 @@ abstract final class AppShadows {
     );
   }
 
+  // Audit-filling presets for inline shadow replacement.
+  static const List<BoxShadow> surfaceCardInline = [
+    BoxShadow(
+      color: Color(0x0F000000),
+      blurRadius: 20,
+      offset: Offset(0, 6),
+    ),
+  ];
+
+  static const List<BoxShadow> focusCard = [
+    BoxShadow(
+      color: Color(0x1A000000),
+      blurRadius: 20,
+      offset: Offset(0, 10),
+    ),
+  ];
+
+  static const List<BoxShadow> bottomBar = [
+    BoxShadow(
+      color: Color(0x14000000),
+      blurRadius: 16,
+      offset: Offset(0, -4),
+    ),
+  ];
+
 }

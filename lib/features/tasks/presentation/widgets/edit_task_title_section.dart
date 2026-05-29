@@ -50,7 +50,7 @@ class _EditTaskTitleSectionState extends State<EditTaskTitleSection> {
                 isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Material(
           color: Colors.transparent,
           child: InkWell(

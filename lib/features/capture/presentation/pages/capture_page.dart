@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/remote/supabase_task_client.dart';
@@ -737,9 +738,9 @@ class _CaptureBlockingOverlay extends StatelessWidget {
         Center(
           child: Container(
             width: 260,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal, vertical: AppSpacing.md4),
             decoration: BoxDecoration(
-              color: isDark ? colorScheme.surfaceContainerHigh : Colors.white,
+              color: isDark ? colorScheme.surfaceContainerHigh : AppColors.surfaceRaised,
               borderRadius: BorderRadius.circular(AppRadius.card),
             ),
             child: Column(
@@ -750,9 +751,9 @@ class _CaptureBlockingOverlay extends StatelessWidget {
                   height: 24,
                   child: CircularProgressIndicator(strokeWidth: 2.6),
                 ),
-                SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md3),
                 Text('正在解析任务', style: titleStyle, textAlign: TextAlign.center),
-                SizedBox(height: 6),
+                const SizedBox(height: AppSpacing.xs2),
                 Text('通常只需要几秒钟，请稍候',
                     style: subtitleStyle, textAlign: TextAlign.center),
               ],

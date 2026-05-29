@@ -38,8 +38,8 @@ CalendarHeatColors resolveCalendarHeatColors({
     return CalendarHeatColors(
       background: isDark ? AppColors.darkPrimary : AppColors.primary,
       border: Colors.transparent,
-      text: Colors.white,
-      count: Colors.white.withValues(alpha: 0.82),
+      text: AppColors.surfaceOverlay,
+      count: AppColors.surfaceOverlay.withValues(alpha: 0.82),
     );
   }
 

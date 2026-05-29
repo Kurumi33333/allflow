@@ -1,6 +1,7 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -8,6 +9,7 @@ import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
 Future<void> showCalendarSearchDialog({
@@ -45,7 +47,7 @@ Future<void> showCalendarSearchDialog({
                     autofocus: true,
                     decoration: InputDecoration(
                       hintText: l10n.calendarNoTasks,
-                      prefixIcon: Icon(AppIcons.search_outlined, size: 20),
+                      prefixIcon: Icon(AppIcons.search_outlined, size: AppIconTokens.iconSizeSm),
                     ),
                     onChanged: (value) => setDialogState(() => query = value),
                   ),
@@ -79,7 +81,7 @@ Future<void> showCalendarSearchDialog({
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         border: Border.all(
-                                          color: Colors.grey.shade400,
+                                          color: AppColors.border,
                                           width: 2,
                                         ),
                                       ),
@@ -94,7 +96,7 @@ Future<void> showCalendarSearchDialog({
                                             task.title,
                                             style: AppTypography.cardTitle,
                                           ),
-                                          const SizedBox(height: 2),
+                                          const SizedBox(height: AppSpacing.micro),
                                           Text(
                                             task.courseName.isEmpty
                                                 ? formatTimeOnly(task.dueAt)

@@ -3,9 +3,11 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/capture/presentation/widgets/ocr_preview_header.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -38,14 +40,10 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
-      body: SafeArea(
-        child: ListView(
-          padding:
-              const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal),
-          children: [
-            const SizedBox(height: AppSpacing.pageTop),
+    return AppPageScaffold(
+      safeArea: true,
+      children: [
+        const SizedBox(height: AppSpacing.pageTop),
             OcrPreviewHeader(
               isDark: isDark,
               title: 'OCR 文本预览',
@@ -95,7 +93,7 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
             const SizedBox(height: AppSpacing.md),
             Container(
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                color: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
                 borderRadius: BorderRadius.circular(AppRadius.card),
                 border: Border.all(
                   color: isDark
@@ -104,13 +102,7 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
                 ),
                 boxShadow: isDark
                     ? null
-                    : [
-                        BoxShadow(
-                          color: AppColors.textPrimary.withValues(alpha: 0.06),
-                          blurRadius: 20,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
+                    : AppShadows.surfaceCardInline,
               ),
               child: TextField(
                 controller: _textController,
@@ -145,10 +137,8 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
               leading: Icon(AppIcons.auto_awesome, size: 20),
               size: AppActionSize.lg,
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: AppSpacing.xl2),
           ],
-        ),
-      ),
     );
   }
 }

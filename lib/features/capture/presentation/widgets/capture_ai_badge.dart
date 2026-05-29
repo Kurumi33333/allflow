@@ -1,5 +1,7 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -14,7 +16,7 @@ class CaptureAiBadge extends StatelessWidget {
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm2, vertical: 5),
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
             borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -24,10 +26,10 @@ class CaptureAiBadge extends StatelessWidget {
             children: [
               Icon(
                 AppIcons.auto_awesome,
-                size: 14,
+                size: AppIconTokens.xs,
                 color: isDark ? AppColors.darkPrimary : AppColors.primary,
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 'AI POWERED',
                 style: AppTypography.captionBold.copyWith(

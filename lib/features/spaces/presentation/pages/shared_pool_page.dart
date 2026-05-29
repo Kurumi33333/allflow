@@ -13,6 +13,7 @@ import 'package:allflow/features/spaces/presentation/widgets/shared_pool_task_ca
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 
 class SharedPoolPage extends ConsumerStatefulWidget {
   const SharedPoolPage({super.key});
@@ -37,10 +38,9 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
-      body: SafeArea(
-        child: Column(
+    return AppPageScaffold(
+      safeArea: true,
+      body: Column(
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(
@@ -95,7 +95,6 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
             ),
           ],
         ),
-      ),
     );
   }
 }

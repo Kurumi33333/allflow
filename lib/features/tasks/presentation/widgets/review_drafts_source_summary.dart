@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
 class ReviewDraftsSourceSummary extends StatelessWidget {
@@ -31,7 +32,7 @@ class ReviewDraftsSourceSummary extends StatelessWidget {
           Icon(
             AppIcons.description_outlined,
             color: Colors.white.withValues(alpha: 0.8),
-            size: 20,
+            size: AppIconTokens.iconSizeSm,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
