@@ -93,6 +93,7 @@ class _SegmentItem<T> extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       child: AppPressableSurface(
         onPressed: onTap,
+        overlayColor: Colors.transparent,
         backgroundColor: selected
             ? (isDark
                 ? AppColors.darkSurfaceRaised

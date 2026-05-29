@@ -269,15 +269,11 @@ class _SpacesOnboardingCard extends StatelessWidget {
             onPressed: onPrimaryTap,
           ),
           const SizedBox(height: AppSpacing.sm),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: AppButton(
-              label: secondaryLabel,
-              expand: false,
-              variant: AppActionVariant.tertiary,
-              size: AppActionSize.sm,
-              onPressed: onSecondaryTap,
-            ),
+          AppButton(
+            label: secondaryLabel,
+            variant: AppActionVariant.tertiary,
+            size: AppActionSize.md,
+            onPressed: onSecondaryTap,
           ),
         ],
       ),

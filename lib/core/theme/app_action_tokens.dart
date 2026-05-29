@@ -13,9 +13,9 @@ abstract final class AppActionTokens {
 
   static double buttonHeight(AppActionSize size) {
     return switch (size) {
-      AppActionSize.sm => 44,
-      AppActionSize.md => 48,
-      AppActionSize.lg => 52,
+      AppActionSize.sm => 42,
+      AppActionSize.md => 52,
+      AppActionSize.lg => 62,
     };
   }
 
@@ -48,9 +48,9 @@ abstract final class AppActionTokens {
 
   static double segmentedHeight(AppActionSize size) {
     return switch (size) {
-      AppActionSize.sm => 40,
-      AppActionSize.md => 44,
-      AppActionSize.lg => 52,
+      AppActionSize.sm => 44,
+      AppActionSize.md => 56,
+      AppActionSize.lg => 64,
     };
   }
 
