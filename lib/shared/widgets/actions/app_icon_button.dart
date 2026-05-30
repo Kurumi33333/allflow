@@ -16,6 +16,7 @@ class AppIconButton extends StatelessWidget {
     this.variant = AppActionVariant.secondary,
     this.size = AppActionSize.md,
     this.shape = AppIconButtonShape.circle,
+    this.iconWidget,
     this.iconSize,
     this.buttonSize,
     this.backgroundColor,
@@ -31,6 +32,7 @@ class AppIconButton extends StatelessWidget {
   final AppActionVariant variant;
   final AppActionSize size;
   final AppIconButtonShape shape;
+  final Widget? iconWidget;
   final double? iconSize;
   final double? buttonSize;
   final Color? backgroundColor;
@@ -45,6 +47,16 @@ class AppIconButton extends StatelessWidget {
     final style = _resolveStyle(isDark, isEnabled);
     final side = buttonSize ?? AppActionTokens.iconButtonSize(size);
     final resolvedShadow = shadow ?? style.boxShadow;
+    final resolvedIconSize = iconSize ?? AppActionTokens.iconSize(size);
+    final resolvedIconColor = iconColor ?? style.foregroundColor;
+
+    final iconContent = iconWidget != null
+        ? ExcludeSemantics(child: iconWidget!)
+        : Icon(
+            icon,
+            size: resolvedIconSize,
+            color: resolvedIconColor,
+          );
 
     final inner = AppPressableSurface(
       onPressed: onPressed,
@@ -52,15 +64,25 @@ class AppIconButton extends StatelessWidget {
       semanticLabel: semanticLabel,
       backgroundColor: backgroundColor ?? style.backgroundColor,
       borderRadius: AppActionTokens.radiusForShape(shape, size),
-      borderSide:
-          borderColor != null ? BorderSide(color: borderColor!) : style.borderSide,
+      borderSide: borderColor != null
+          ? BorderSide(color: borderColor!)
+          : style.borderSide,
       boxShadow: null,
       overlayColor: style.overlayColor,
       constraints: BoxConstraints.tight(Size(side, side)),
-      child: Icon(
-        icon,
-        size: iconSize ?? AppActionTokens.iconSize(size),
-        color: iconColor ?? style.foregroundColor,
+      child: IconTheme.merge(
+        data: IconThemeData(
+          size: resolvedIconSize,
+          color: resolvedIconColor,
+        ),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(
+            fontSize: resolvedIconSize,
+            height: 1,
+            color: resolvedIconColor,
+          ),
+          child: iconContent,
+        ),
       ),
     );
 
@@ -68,12 +90,15 @@ class AppIconButton extends StatelessWidget {
         ? inner
         : DecoratedBox(
             decoration: BoxDecoration(
-              shape:
-                  shape == AppIconButtonShape.circle ? BoxShape.circle : BoxShape.rectangle,
+              shape: shape == AppIconButtonShape.circle
+                  ? BoxShape.circle
+                  : BoxShape.rectangle,
               borderRadius: shape == AppIconButtonShape.circle
                   ? null
                   : BorderRadius.circular(
-                      size == AppActionSize.sm ? AppRadius.sm : AppRadius.button,
+                      size == AppActionSize.sm
+                          ? AppRadius.sm
+                          : AppRadius.button,
                     ),
               boxShadow: resolvedShadow,
             ),
