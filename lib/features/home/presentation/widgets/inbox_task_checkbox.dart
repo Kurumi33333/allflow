@@ -10,12 +10,14 @@ class InboxTaskCheckbox extends StatelessWidget {
     this.progress,
     this.borderColor = AppColors.borderStrong,
     this.checkColor = AppColors.completedIcon,
+    this.fillColor,
   });
 
   final bool checked;
   final double? progress;
   final Color borderColor;
   final Color checkColor;
+  final Color? fillColor;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +32,7 @@ class InboxTaskCheckbox extends StatelessWidget {
           progress: effectiveProgress,
           borderColor: borderColor,
           checkColor: checkColor,
+          fillColor: fillColor,
         ),
       ),
     );
@@ -41,11 +44,13 @@ class _InboxTaskCheckboxPainter extends CustomPainter {
     required this.progress,
     required this.borderColor,
     required this.checkColor,
+    required this.fillColor,
   });
 
   final double progress;
   final Color borderColor;
   final Color checkColor;
+  final Color? fillColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -59,6 +64,14 @@ class _InboxTaskCheckboxPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..color = borderColor;
+
+    if (progress > 0 && fillColor != null) {
+      final fillPaint = Paint()
+        ..style = PaintingStyle.fill
+        ..color = fillColor!;
+      canvas.drawRRect(rrect, fillPaint);
+    }
+
     canvas.drawRRect(rrect, borderPaint);
 
     if (progress <= 0) return;
@@ -92,6 +105,7 @@ class _InboxTaskCheckboxPainter extends CustomPainter {
   bool shouldRepaint(covariant _InboxTaskCheckboxPainter oldDelegate) {
     return oldDelegate.progress != progress ||
         oldDelegate.borderColor != borderColor ||
-        oldDelegate.checkColor != checkColor;
+        oldDelegate.checkColor != checkColor ||
+        oldDelegate.fillColor != fillColor;
   }
 }

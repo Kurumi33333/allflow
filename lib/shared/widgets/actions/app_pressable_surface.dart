@@ -16,6 +16,7 @@ class AppPressableSurface extends StatelessWidget {
     this.boxShadow,
     this.overlayColor,
     this.customBorder,
+    this.clipBehavior = Clip.antiAlias,
   });
 
   final Widget child;
@@ -31,6 +32,7 @@ class AppPressableSurface extends StatelessWidget {
   final List<BoxShadow>? boxShadow;
   final Color? overlayColor;
   final ShapeBorder? customBorder;
+  final Clip clipBehavior;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +45,7 @@ class AppPressableSurface extends StatelessWidget {
     Widget current = Material(
       color: Colors.transparent,
       shape: shape,
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: clipBehavior,
       child: Ink(
         decoration: ShapeDecoration(
           color: backgroundColor,
