@@ -60,6 +60,26 @@ void main() {
     );
   });
 
+  testWidgets('AppIconButton can render a custom icon widget', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppIconButton(
+            icon: Icons.add,
+            iconWidget: const Text('+', textAlign: TextAlign.center),
+            tooltip: '新增',
+            semanticLabel: '新增按钮',
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('+'), findsOneWidget);
+    expect(find.byTooltip('新增'), findsOneWidget);
+    expect(find.bySemanticsLabel('新增按钮'), findsOneWidget);
+  });
+
   testWidgets('AppActionRow uses whole row tap target', (tester) async {
     var tapCount = 0;
 

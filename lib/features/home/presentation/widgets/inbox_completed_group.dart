@@ -44,6 +44,10 @@ class InboxCompletedGroup extends StatelessWidget {
           onCheckboxTap: () => onCompleteTap(task),
           titleStyle:
               (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(
+            fontSize:
+                ((textTheme.titleLarge ?? AppTypography.titleLarge).fontSize ??
+                        AppTypography.titleLarge.fontSize!) +
+                    1,
             color: AppColors.completedText.withValues(
               alpha: InboxPageTokens.completedTitleAlpha,
             ),
