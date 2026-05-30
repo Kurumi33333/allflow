@@ -6,7 +6,6 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_bottom_nav.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
-import 'package:allflow/core/theme/app_icons.dart';
 
 class MainNavigationShell extends StatefulWidget {
   const MainNavigationShell({
@@ -121,7 +120,11 @@ class _CaptureFab extends StatelessWidget {
       key: const Key('bottom-tab-capture'),
       onPressed: onTap,
       tooltip: 'capture',
-      icon: AppIcons.add,
+      icon: Icons.add,
+      iconWidget: const Text(
+        '+',
+        textAlign: TextAlign.center,
+      ),
       variant: AppActionVariant.primary,
       size: AppActionSize.lg,
       buttonSize: _baseSize * _scale,
