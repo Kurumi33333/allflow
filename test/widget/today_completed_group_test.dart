@@ -1,7 +1,6 @@
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
-import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -27,7 +26,6 @@ void main() {
         home: Scaffold(
           body: InboxCompletedGroup(
             tasks: [task],
-            now: DateTime(2026, 5, 28),
             onTap: (_) => openCount += 1,
             onCompleteTap: (_) => toggleCount += 1,
           ),
@@ -35,14 +33,15 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byIcon(AppIcons.check_rounded));
+    await tester.tap(find.bySemanticsLabel('标记为已完成'));
     await tester.pumpAndSettle();
 
     expect(toggleCount, 1);
     expect(openCount, 0);
   });
 
-  testWidgets('completed task title uses completed text token', (tester) async {
+  testWidgets('completed task title uses compact secondary style',
+      (tester) async {
     final task = Task(
       id: 'done-2',
       userId: 'user-1',
@@ -57,7 +56,6 @@ void main() {
         home: Scaffold(
           body: InboxCompletedGroup(
             tasks: [task],
-            now: DateTime(2026, 5, 28),
             onTap: (_) {},
             onCompleteTap: (_) {},
           ),
@@ -66,8 +64,8 @@ void main() {
     );
 
     final title = tester.widget<Text>(find.text('吃饭'));
-    expect(title.style?.color, const Color(0xFF8A8A90));
-    expect(title.style?.decoration, TextDecoration.lineThrough);
+    expect(title.style?.color, const Color(0xFF6E6E73));
+    expect(title.style?.decoration, TextDecoration.none);
     expect(find.text('任务分类'), findsNothing);
   });
 }

@@ -29,6 +29,7 @@ class InboxCard extends StatelessWidget {
     required int count,
     required Widget Function(int index) builder,
     double dividerIndent = 0,
+    bool showDivider = true,
   }) {
     return Column(
       children: List.generate(count, (index) {
@@ -36,7 +37,7 @@ class InboxCard extends StatelessWidget {
         return Column(
           children: [
             builder(index),
-            if (!isLast)
+            if (showDivider && !isLast)
               Divider(
                 height: 1,
                 indent: dividerIndent,
