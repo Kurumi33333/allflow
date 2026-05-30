@@ -13,6 +13,7 @@ class InboxSectionHead extends StatelessWidget {
     this.trailingIcon,
     this.trailingWidget,
     this.onTrailingTap,
+    this.titleStyle,
   });
 
   final String title;
@@ -20,6 +21,7 @@ class InboxSectionHead extends StatelessWidget {
   final IconData? trailingIcon;
   final Widget? trailingWidget;
   final VoidCallback? onTrailingTap;
+  final TextStyle? titleStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -30,10 +32,10 @@ class InboxSectionHead extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style:
+            style: titleStyle ??
                 (textTheme.titleLarge ?? AppTypography.sectionTitle).copyWith(
-              color: colorScheme.onSurface,
-            ),
+                  color: colorScheme.onSurface,
+                ),
           ),
         ),
         if (trailingWidget != null)

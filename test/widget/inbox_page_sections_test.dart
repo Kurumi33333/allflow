@@ -1,7 +1,6 @@
 import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/models/task.dart';
-import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -47,7 +46,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(AppButton), findsOneWidget);
+    expect(find.text('查看更多'), findsOneWidget);
     expect(find.text('6'), findsOneWidget);
     expect(find.text('查看更多'), findsOneWidget);
     expect(find.text('已完成任务5'), findsNothing);

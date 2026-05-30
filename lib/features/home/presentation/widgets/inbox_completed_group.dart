@@ -2,6 +2,7 @@ import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
@@ -42,12 +43,21 @@ class InboxCompletedGroup extends StatelessWidget {
           onTap: () => onTap(task),
           onCheckboxTap: () => onCompleteTap(task),
           titleStyle:
-              (textTheme.bodyMedium ?? AppTypography.bodyMedium).copyWith(
-            color: AppColors.textSecondary,
+              (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(
+            color: AppColors.completedText.withValues(
+              alpha: InboxPageTokens.completedTitleAlpha,
+            ),
             fontWeight: FontWeight.w600,
           ),
-          timeColor: AppColors.textTertiary,
-          checkbox: const InboxTaskCheckbox(checked: true),
+          timeColor: AppColors.completedMeta.withValues(
+            alpha: InboxPageTokens.completedTimeAlpha,
+          ),
+          checkbox: const InboxTaskCheckbox(
+            checked: true,
+            borderColor: AppColors.completedIcon,
+            fillColor: AppColors.completedIcon,
+            checkColor: Colors.white,
+          ),
         );
       },
     );

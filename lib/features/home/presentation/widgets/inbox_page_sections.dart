@@ -1,9 +1,8 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
@@ -11,7 +10,6 @@ import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.d
 import 'package:allflow/features/home/presentation/widgets/inbox_section_head.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
-import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 
@@ -122,6 +120,12 @@ class _CompletedSectionCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: InboxSectionHead(
                 title: '已完成',
+                titleStyle: (Theme.of(context).textTheme.titleLarge ??
+                        AppTypography.titleLarge)
+                    .copyWith(
+                  color: AppColors.textTertiary,
+                  fontWeight: FontWeight.w700,
+                ),
                 trailingWidget: _CompletedSectionToggle(
                   count: count,
                   isExpanded: isExpanded,
@@ -216,28 +220,29 @@ class _CompletedSectionToggle extends StatelessWidget {
     return AppPressableSurface(
       onPressed: onTap,
       semanticLabel: isExpanded ? '收起已完成任务' : '展开已完成任务',
-      borderRadius: BorderRadius.circular(AppRadius.button),
+      clipBehavior: Clip.none,
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xs,
-        vertical: AppSpacing.xs,
+        horizontal: AppSpacing.none,
+        vertical: AppSpacing.none,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             '$count',
-            style: (textTheme.bodySmall ?? const TextStyle()).copyWith(
-              color: AppColors.textSecondary,
+            style:
+                (textTheme.titleMedium ?? AppTypography.titleMedium).copyWith(
+              color: AppColors.textTertiary,
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(width: AppSpacing.xs),
+          const SizedBox(width: AppSpacing.micro),
           Icon(
             isExpanded
                 ? AppIcons.keyboard_arrow_up
                 : AppIcons.keyboard_arrow_down,
-            size: AppSpacing.md3,
-            color: AppColors.textTertiary,
+            size: AppSpacing.md2,
+            color: AppColors.completedArrow,
           ),
         ],
       ),
@@ -291,16 +296,26 @@ class _LoadMoreButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Center(
-        child: AppButton(
-          label: '查看更多',
+        child: AppPressableSurface(
           onPressed: onTap,
-          variant: AppActionVariant.neutral,
-          size: AppActionSize.sm,
-          trailing: Icon(AppIcons.keyboard_arrow_down),
-          expand: false,
+          semanticLabel: '查看更多已完成任务',
+          clipBehavior: Clip.none,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xs,
+          ),
+          child: Text(
+            '查看更多',
+            style:
+                (textTheme.titleMedium ?? AppTypography.titleMedium).copyWith(
+              color: AppColors.completedMeta,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
       ),
     );

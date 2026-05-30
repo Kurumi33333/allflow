@@ -1,5 +1,5 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// Reusable card container for inbox task groups.
@@ -12,11 +12,14 @@ class InboxCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(AppRadius.card),
+        borderRadius: BorderRadius.circular(InboxPageTokens.cardRadius),
         border: Border.all(
-          color: AppColors.borderSubtle.withValues(alpha: 0.7),
+          color: AppColors.borderSubtle.withValues(
+            alpha: InboxPageTokens.cardBorderAlpha,
+          ),
         ),
       ),
       child: child,
@@ -32,9 +35,11 @@ class InboxCard extends StatelessWidget {
     bool showDivider = true,
   }) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: List.generate(count, (index) {
         final isLast = index == count - 1;
         return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             builder(index),
             if (showDivider && !isLast)

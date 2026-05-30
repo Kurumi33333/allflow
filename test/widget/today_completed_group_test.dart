@@ -1,3 +1,5 @@
+import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
@@ -40,7 +42,7 @@ void main() {
     expect(openCount, 0);
   });
 
-  testWidgets('completed task title uses compact secondary style',
+  testWidgets('completed task title uses muted completed style',
       (tester) async {
     final task = Task(
       id: 'done-2',
@@ -64,7 +66,11 @@ void main() {
     );
 
     final title = tester.widget<Text>(find.text('吃饭'));
-    expect(title.style?.color, const Color(0xFF6E6E73));
+    expect(
+      title.style?.color,
+      AppColors.completedText
+          .withValues(alpha: InboxPageTokens.completedTitleAlpha),
+    );
     expect(title.style?.decoration, TextDecoration.none);
     expect(find.text('任务分类'), findsNothing);
   });

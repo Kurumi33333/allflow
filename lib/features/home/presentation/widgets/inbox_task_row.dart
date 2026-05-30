@@ -40,7 +40,10 @@ class InboxTaskRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Padding(
+    return AppPressableSurface(
+      onPressed: onTap,
+      semanticLabel: '打开任务',
+      clipBehavior: Clip.none,
       padding: padding ??
           const EdgeInsets.symmetric(
             horizontal: AppSpacing.sm + AppSpacing.sm2,
@@ -55,6 +58,7 @@ class InboxTaskRow extends StatelessWidget {
               onPressed: onCheckboxTap,
               semanticLabel: '标记为已完成',
               borderRadius: BorderRadius.circular(AppRadius.button),
+              overlayColor: Colors.transparent,
               constraints: const BoxConstraints(
                 minWidth: InboxTaskRowTokens.checkboxTapTargetSize,
                 minHeight: InboxTaskRowTokens.checkboxTapTargetSize,
@@ -64,54 +68,35 @@ class InboxTaskRow extends StatelessWidget {
           ),
           const SizedBox(width: InboxTaskRowTokens.rowContentGap),
           Expanded(
-            child: AppPressableSurface(
-              onPressed: onTap,
-              semanticLabel: '打开任务',
-              customBorder: const RoundedRectangleBorder(),
+            child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: InboxTaskRowTokens.rowContentHorizontalInset,
                 vertical: AppSpacing.xs,
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: titleStyle ??
-                              (textTheme.titleMedium ??
-                                      AppTypography.titleMedium)
-                                  .copyWith(
-                                color: AppColors.textPrimary,
-                                fontWeight: FontWeight.w600,
-                              ),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: titleStyle ??
+                        (textTheme.titleLarge ?? AppTypography.titleLarge)
+                            .copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w700,
                         ),
-                        const SizedBox(
-                            height: InboxTaskRowTokens.contentVerticalGap),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                timeLabel,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: timeStyle ??
-                                    (textTheme.bodySmall ?? AppTypography.meta)
-                                        .copyWith(
-                                      color:
-                                          timeColor ?? AppColors.textTertiary,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                              ),
-                            ),
-                          ],
+                  ),
+                  const SizedBox(height: InboxTaskRowTokens.contentVerticalGap),
+                  Text(
+                    timeLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: timeStyle ??
+                        (textTheme.bodySmall ?? AppTypography.meta).copyWith(
+                          color: timeColor ?? AppColors.textTertiary,
+                          fontWeight: FontWeight.w600,
                         ),
-                      ],
-                    ),
                   ),
                 ],
               ),
