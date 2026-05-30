@@ -17,4 +17,5 @@ abstract final class InboxTaskRowTokens {
   static const double checkboxCheckEndXFactor = 0.78;
   static const double checkboxCheckEndYFactor = 0.32;
   static const double checkboxLiftOffset = AppSpacing.micro;
+  static const double checkboxVisualLiftDelta = AppSpacing.micro;
 }

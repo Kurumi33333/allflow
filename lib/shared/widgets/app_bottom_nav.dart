@@ -37,8 +37,7 @@ class AppBottomNav extends StatelessWidget {
                 Expanded(
                   child: _NavButton(
                     key: const Key('bottom-tab-today'),
-                    icon: AppIcons.wb_sunny_outlined,
-                    activeIcon: AppIcons.wb_sunny,
+                    icon: AppIcons.inbox_outlined,
                     label: '收集箱',
                     isActive: currentIndex == 0,
                     onTap: () => onTap(0),
@@ -47,8 +46,7 @@ class AppBottomNav extends StatelessWidget {
                 Expanded(
                   child: _NavButton(
                     key: const Key('bottom-tab-calendar'),
-                    icon: AppIcons.calendar_month_outlined,
-                    activeIcon: AppIcons.calendar_month,
+                    icon: AppIcons.calendar_month,
                     label: '日历',
                     isActive: currentIndex == 1,
                     onTap: () => onTap(1),
@@ -57,8 +55,7 @@ class AppBottomNav extends StatelessWidget {
                 Expanded(
                   child: _NavButton(
                     key: const Key('bottom-tab-spaces'),
-                    icon: AppIcons.crop_square_rounded,
-                    activeIcon: AppIcons.crop_square,
+                    icon: AppIcons.groups_outlined,
                     label: '空间',
                     isActive: currentIndex == 2,
                     onTap: () => onTap(2),
@@ -68,7 +65,6 @@ class AppBottomNav extends StatelessWidget {
                   child: _NavButton(
                     key: const Key('bottom-tab-profile'),
                     icon: AppIcons.person_outline,
-                    activeIcon: AppIcons.person,
                     label: '我的',
                     isActive: currentIndex == 3,
                     onTap: () => onTap(3),
@@ -87,14 +83,12 @@ class _NavButton extends StatelessWidget {
   const _NavButton({
     super.key,
     required this.icon,
-    required this.activeIcon,
     required this.label,
     required this.isActive,
     required this.onTap,
   });
 
   final IconData icon;
-  final IconData activeIcon;
   final String label;
   final bool isActive;
   final VoidCallback onTap;
@@ -106,26 +100,13 @@ class _NavButton extends StatelessWidget {
     final inactiveColor = colorScheme.onSurfaceVariant;
     return AppPressableSurface(
       onPressed: onTap,
+      semanticLabel: label,
       overlayColor: Colors.transparent,
       constraints: const BoxConstraints(minHeight: 72),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            isActive ? activeIcon : icon,
-            color: isActive ? activeColor : inactiveColor,
-            size: 22,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-              color: isActive ? activeColor : inactiveColor,
-            ),
-          ),
-        ],
+      child: Icon(
+        icon,
+        color: isActive ? activeColor : inactiveColor,
+        size: 22,
       ),
     );
   }

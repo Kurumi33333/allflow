@@ -29,7 +29,7 @@ dependencies:
   super_sliver_list: # 高性能 Sliver 列表
   flutter_slidable: # 侧滑操作列表项
   gap: ^3.0.1 # 间距组件
-  font_awesome_flutter: 11.0.0 # Font Awesome 图标
+  solar_icons: ^0.1.0 # Solar Icons 图标
 
 dev_dependencies:
   flutter_test: # Flutter 测试框架

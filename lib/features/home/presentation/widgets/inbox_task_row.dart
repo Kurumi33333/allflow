@@ -63,7 +63,11 @@ class InboxTaskRow extends StatelessWidget {
                 minWidth: InboxTaskRowTokens.checkboxTapTargetSize,
                 minHeight: InboxTaskRowTokens.checkboxTapTargetSize,
               ),
-              child: checkbox,
+              child: Transform.translate(
+                offset: const Offset(
+                    0, -InboxTaskRowTokens.checkboxVisualLiftDelta),
+                child: checkbox,
+              ),
             ),
           ),
           const SizedBox(width: InboxTaskRowTokens.rowContentGap),
@@ -83,6 +87,11 @@ class InboxTaskRow extends StatelessWidget {
                     style: titleStyle ??
                         (textTheme.titleLarge ?? AppTypography.titleLarge)
                             .copyWith(
+                          fontSize: ((textTheme.titleLarge ??
+                                          AppTypography.titleLarge)
+                                      .fontSize ??
+                                  AppTypography.titleLarge.fontSize!) +
+                              1,
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.w700,
                         ),
