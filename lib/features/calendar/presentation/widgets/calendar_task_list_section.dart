@@ -46,7 +46,6 @@ class CalendarTaskListSection extends StatelessWidget {
         if (completed.isNotEmpty)
           InboxCompletedGroup(
             tasks: completed,
-            now: DateTime.now(),
             onTap: onTaskTap,
             onCompleteTap: onTaskCompleteTap,
           ),
