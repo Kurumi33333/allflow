@@ -72,7 +72,7 @@ abstract final class AppShadows {
   static List<BoxShadow> iconActionSurface(bool isDark) {
     return tinted(
       Colors.black,
-      alpha: isDark ? 0.24 : 0.08,
+      alpha: isDark ? 0.30 : 0.12,
       blur: 14,
       y: 4,
     );

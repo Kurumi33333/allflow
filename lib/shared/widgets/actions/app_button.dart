@@ -118,8 +118,10 @@ class AppButton extends StatelessWidget {
         ),
       AppActionVariant.secondary => AppActionStyle(
           backgroundColor:
-              isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
-          foregroundColor: isDark ? AppColors.darkPrimary : AppColors.primary,
+              isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
+          foregroundColor:
+              isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+          boxShadow: AppShadows.iconActionSurface(isDark),
           overlayColor: overlay,
         ),
       AppActionVariant.tertiary => AppActionStyle(
@@ -128,7 +130,7 @@ class AppButton extends StatelessWidget {
               : AppColors.surfaceSecondary,
           foregroundColor:
               isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-          boxShadow: AppShadows.cardSoft,
+          boxShadow: AppShadows.iconActionSurface(isDark),
           overlayColor: overlay,
         ),
       AppActionVariant.danger => AppActionStyle(

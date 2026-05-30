@@ -42,15 +42,17 @@ class AppPressableSurface extends StatelessWidget {
           side: borderSide ?? BorderSide.none,
         );
 
+    final hasShadow = boxShadow != null && boxShadow!.isNotEmpty;
+
     Widget current = Material(
       color: Colors.transparent,
       shape: shape,
-      clipBehavior: clipBehavior,
+      clipBehavior: hasShadow ? Clip.none : clipBehavior,
       child: Ink(
         decoration: ShapeDecoration(
           color: backgroundColor,
           shape: shape,
-          shadows: boxShadow,
+          shadows: hasShadow ? null : boxShadow,
         ),
         child: InkWell(
           onTap: onPressed,
@@ -68,6 +70,17 @@ class AppPressableSurface extends StatelessWidget {
         ),
       ),
     );
+
+    if (hasShadow) {
+      current = DecoratedBox(
+        decoration: BoxDecoration(
+          shape: borderRadius != null ? BoxShape.rectangle : BoxShape.circle,
+          borderRadius: borderRadius,
+          boxShadow: boxShadow,
+        ),
+        child: current,
+      );
+    }
 
     if (tooltip != null) {
       current = Tooltip(message: tooltip!, child: current);

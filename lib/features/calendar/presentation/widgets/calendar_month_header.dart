@@ -4,7 +4,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
-import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_round_icon_action.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -38,10 +38,10 @@ class CalendarMonthHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        _MonthNavButton(
+        AppRoundIconAction(
           icon: AppIcons.chevron_left_rounded,
-          isDark: isDark,
-          onTap: onPreviousMonth,
+          tooltip: context.l10n.calendarSwitchMonth,
+          onPressed: onPreviousMonth,
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
@@ -81,10 +81,10 @@ class CalendarMonthHeader extends StatelessWidget {
           onTap: onToggleExpanded,
         ),
         const SizedBox(width: AppSpacing.sm),
-        _MonthNavButton(
+        AppRoundIconAction(
           icon: AppIcons.chevron_right_rounded,
-          isDark: isDark,
-          onTap: onNextMonth,
+          tooltip: context.l10n.calendarSwitchMonth,
+          onPressed: onNextMonth,
         ),
       ],
     );
@@ -117,33 +117,6 @@ class _CalendarViewToggleButton extends StatelessWidget {
       variant: AppActionVariant.tertiary,
       size: AppActionSize.md,
       expand: false,
-      backgroundColor: AppColors.surface,
-    );
-  }
-}
-
-class _MonthNavButton extends StatelessWidget {
-  const _MonthNavButton({
-    required this.icon,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return AppIconButton(
-      icon: icon,
-      tooltip: l10n.calendarSwitchMonth,
-      onPressed: onTap,
-      variant: AppActionVariant.tertiary,
-      shape: AppIconButtonShape.roundedRect,
-      size: AppActionSize.md,
-      backgroundColor: AppColors.surface,
     );
   }
 }
