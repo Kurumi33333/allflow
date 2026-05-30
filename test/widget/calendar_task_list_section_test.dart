@@ -1,6 +1,6 @@
 import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
-import 'package:allflow/shared/widgets/task_card.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,10 +44,10 @@ void main() {
     );
 
     expect(find.byType(InboxCompletedGroup), findsOneWidget);
-    expect(find.byType(TaskCard), findsNothing);
+    expect(find.byType(InboxTaskRow), findsNothing);
   });
 
-  testWidgets('renders pending tasks with today task card style',
+  testWidgets('renders pending tasks with inbox task row style',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -70,7 +70,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(TaskCard), findsOneWidget);
+    expect(find.byType(InboxTaskRow), findsOneWidget);
     expect(find.byType(InboxCompletedGroup), findsNothing);
   });
 }

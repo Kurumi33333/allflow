@@ -1,7 +1,11 @@
+import 'package:allflow/core/formatters/date_formatters.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
-import 'package:allflow/shared/widgets/task_card.dart';
 import 'package:flutter/material.dart';
 
 class CalendarTaskListSection extends StatelessWidget {
@@ -18,12 +22,6 @@ class CalendarTaskListSection extends StatelessWidget {
   final void Function(Task task) onTaskTap;
   final void Function(Task task) onTaskCompleteTap;
 
-  bool _isOverdue(Task task) {
-    final dueDay = DateTime(task.dueAt.year, task.dueAt.month, task.dueAt.day);
-    final today = DateTime(now.year, now.month, now.day);
-    return dueDay.isBefore(today);
-  }
-
   @override
   Widget build(BuildContext context) {
     final pending = tasks.where((task) => !task.isCompleted).toList();
@@ -31,16 +29,25 @@ class CalendarTaskListSection extends StatelessWidget {
 
     return Column(
       children: [
-        ...pending.map(
-          (task) => TaskCard.fromTask(
-            key: ValueKey('calendar_pending_${task.id}'),
-            task: task,
-            isOverdue: _isOverdue(task),
-            onTap: () => onTaskTap(task),
-            onCompleteTap: () => onTaskCompleteTap(task),
-            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+        if (pending.isNotEmpty)
+          InboxCard(
+            child: InboxCard.separated(
+              count: pending.length,
+              showDivider: false,
+              builder: (index) {
+                final task = pending[index];
+                final meta = _buildPendingTimeMeta(task, now);
+                return InboxTaskRow(
+                  title: task.title,
+                  timeLabel: meta.label,
+                  onTap: () => onTaskTap(task),
+                  onCheckboxTap: () => onTaskCompleteTap(task),
+                  timeColor: meta.color,
+                  checkbox: const InboxTaskCheckbox(checked: false),
+                );
+              },
+            ),
           ),
-        ),
         if (pending.isNotEmpty && completed.isNotEmpty)
           const SizedBox(height: AppSpacing.sm),
         if (completed.isNotEmpty)
@@ -52,4 +59,37 @@ class CalendarTaskListSection extends StatelessWidget {
       ],
     );
   }
+}
+
+_PendingTimeMeta _buildPendingTimeMeta(Task task, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  final tomorrow = today.add(const Duration(days: 1));
+  final dueDay = DateTime(task.dueAt.year, task.dueAt.month, task.dueAt.day);
+
+  if (dueDay.isBefore(today)) {
+    return _PendingTimeMeta(
+      label: '已逾期 · ${formatTaskSubtitle(task.dueAt)}',
+      color: AppColors.error,
+    );
+  }
+  if (dueDay == today || dueDay == tomorrow) {
+    return _PendingTimeMeta(
+      label: formatTimeOnly(task.dueAt),
+      color: AppColors.primary,
+    );
+  }
+  return _PendingTimeMeta(
+    label: formatTaskSubtitle(task.dueAt),
+    color: AppColors.primary,
+  );
+}
+
+class _PendingTimeMeta {
+  const _PendingTimeMeta({
+    required this.label,
+    required this.color,
+  });
+
+  final String label;
+  final Color color;
 }
