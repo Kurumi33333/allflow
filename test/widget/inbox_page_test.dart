@@ -90,6 +90,53 @@ void main() {
       expect(find.text('AI 捕获'), findsNothing);
     });
 
+    testWidgets('shows search action and searches task note/source', (
+      tester,
+    ) async {
+      final tasks = [
+        Task(
+          id: 'task-1',
+          userId: 'user-1',
+          title: '考试',
+          dueAt: DateTime(2026, 5, 31, 16),
+          note: '高数重点',
+        ),
+        Task(
+          id: 'task-2',
+          userId: 'user-1',
+          title: '交作业',
+          dueAt: DateTime(2026, 5, 31, 18),
+          sourceText: '英语阅读',
+        ),
+      ];
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          const InboxPage(),
+          overrides: [
+            todayTasksProvider
+                .overrideWith(() => _FakeTodayTasksNotifier(tasks)),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('搜索'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '英语');
+      await tester.pumpAndSettle();
+
+      final dialog = find.byType(AlertDialog);
+      expect(
+        find.descendant(of: dialog, matching: find.text('交作业')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: dialog, matching: find.text('考试')),
+        findsNothing,
+      );
+    });
+
     testWidgets('uses one controlled top inset below the glass app bar', (
       tester,
     ) async {

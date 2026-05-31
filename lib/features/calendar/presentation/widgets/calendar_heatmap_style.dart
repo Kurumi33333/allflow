@@ -53,8 +53,7 @@ CalendarHeatColors resolveCalendarHeatColors({
 
   if (count <= 0) {
     return CalendarHeatColors(
-      background:
-          isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
+      background: Colors.transparent,
       border: isToday
           ? (isDark ? AppColors.darkPrimary : AppColors.primary)
           : Colors.transparent,

@@ -2,15 +2,18 @@ import 'dart:async';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_time_logic.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_search_dialog.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/shared/widgets/actions/app_round_icon_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -76,6 +79,16 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     );
   }
 
+  void _showSearch() {
+    unawaited(
+      showInboxSearchDialog(
+        context: context,
+        tasks: _tasks,
+        onTaskSelected: _openTask,
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _snackBarDismissTimer?.cancel();
@@ -117,6 +130,19 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                   ),
                   sliver: SliverMainAxisGroup(
                     slivers: [
+                      SliverToBoxAdapter(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: AppRoundIconAction(
+                            icon: AppIcons.search_outlined,
+                            tooltip: context.l10n.commonSearch,
+                            onPressed: _showSearch,
+                          ),
+                        ),
+                      ),
+                      const SliverToBoxAdapter(
+                        child: SizedBox(height: AppSpacing.md),
+                      ),
                       InboxTasksSection(
                         pending: pending,
                         completed: completed,

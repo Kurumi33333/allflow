@@ -126,9 +126,12 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final tasksAsync = ref.watch(todayTasksProvider);
-    final topInset =
-        MediaQuery.paddingOf(context).top + kToolbarHeight - AppSpacing.md - _topInsetOverlap;
-    final bottomInset = MediaQuery.paddingOf(context).bottom + _bottomInsetExtra;
+    final topInset = MediaQuery.paddingOf(context).top +
+        kToolbarHeight -
+        AppSpacing.md -
+        _topInsetOverlap;
+    final bottomInset =
+        MediaQuery.paddingOf(context).bottom + _bottomInsetExtra;
     final calendarSectionGap =
         _isCalendarExpanded ? AppSpacing.sectionGap : AppSpacing.xs;
 
@@ -147,40 +150,15 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
             bottomInset,
           ),
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.calendarMonthView,
-                        style: AppTypography.titleMedium.copyWith(
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        _monthYearTitle(context),
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: isDark
-                              ? AppColors.darkTextTertiary
-                              : AppColors.textTertiary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                AppRoundIconAction(
-                  icon: AppIcons.search_outlined,
-                  tooltip: l10n.commonSearch,
-                  onPressed: () => _showSearch(context),
-                ),
-              ],
+            Align(
+              alignment: Alignment.centerRight,
+              child: AppRoundIconAction(
+                icon: AppIcons.search_outlined,
+                tooltip: l10n.commonSearch,
+                onPressed: () => _showSearch(context),
+              ),
             ),
-            const SizedBox(height: AppSpacing.sectionGap),
+            const SizedBox(height: AppSpacing.md),
             ...tasksAsync.when(
               data: (tasks) {
                 final filteredTasks = _filterTasks(tasks);
