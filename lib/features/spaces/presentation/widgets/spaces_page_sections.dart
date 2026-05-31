@@ -170,6 +170,7 @@ class SpacesPageSections extends StatelessWidget {
               isDark: isDark,
               icon: AppIcons.inbox_outlined,
               message: l10n.spacesSharedPoolEmpty,
+              compact: true,
             ),
           ];
         }
@@ -238,7 +239,8 @@ class _SpacesOnboardingCard extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+              color:
+                  isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
               borderRadius: BorderRadius.circular(AppRadius.button),
             ),
             child: Icon(
@@ -287,11 +289,13 @@ class _SpacesHintCard extends StatelessWidget {
     required this.isDark,
     required this.icon,
     required this.message,
+    this.compact = false,
   });
 
   final bool isDark;
   final IconData icon;
   final String message;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -300,18 +304,21 @@ class _SpacesHintCard extends StatelessWidget {
       backgroundColor:
           isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
       borderColor: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
-      padding: const EdgeInsets.symmetric(
+      padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.cardPaddingLarge,
-        vertical: AppSpacing.xl,
+        vertical: compact ? AppSpacing.md : AppSpacing.xl,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width:
+                compact ? AppIconTokens.badgeSizeSm : AppIconTokens.badgeSizeMd,
+            height:
+                compact ? AppIconTokens.badgeSizeSm : AppIconTokens.badgeSizeMd,
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+              color:
+                  isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -320,13 +327,14 @@ class _SpacesHintCard extends StatelessWidget {
               size: AppIconTokens.iconSizeMd,
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: compact ? AppSpacing.xs : AppSpacing.md),
           Text(
             message,
             textAlign: TextAlign.center,
             style: AppTypography.bodyMedium.copyWith(
-              color:
-                  isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.textSecondary,
             ),
           ),
         ],

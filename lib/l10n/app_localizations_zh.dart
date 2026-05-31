@@ -491,6 +491,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get spacesSharedPoolEmpty => '当前没有共享任务';
 
   @override
+  String spacesSummaryNoSharedTasks(Object spacesCount) {
+    return '$spacesCount 个空间 · 当前没有共享任务';
+  }
+
+  @override
+  String spacesSummaryWithSharedTasks(
+      Object spacesCount, Object sharedTaskCount) {
+    return '$spacesCount 个空间 · $sharedTaskCount 条共享任务';
+  }
+
+  @override
   String spacesMembers(Object count) {
     return '$count 位成员';
   }
@@ -669,7 +680,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permissionGuideTitle => '开启通知提醒';
 
   @override
-  String get permissionGuideDescription => 'CampusTodo 需要通知权限来提醒你即将到来的任务截止日期。开启后，你将收到：';
+  String get permissionGuideDescription =>
+      'CampusTodo 需要通知权限来提醒你即将到来的任务截止日期。开启后，你将收到：';
 
   @override
   String get permissionGuideFeature1 => '截止前 1 天提醒';

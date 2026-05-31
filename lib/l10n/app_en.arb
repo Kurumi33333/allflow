@@ -191,6 +191,19 @@
   "spacesEmptyTitle": "You have not joined any spaces yet",
   "spacesEmptySubtitle": "Join a class or study group to start receiving shared tasks",
   "spacesSharedPoolEmpty": "No shared tasks right now",
+  "spacesSummaryNoSharedTasks": "{spacesCount} spaces · No shared tasks right now",
+  "@spacesSummaryNoSharedTasks": {
+    "placeholders": {
+      "spacesCount": {}
+    }
+  },
+  "spacesSummaryWithSharedTasks": "{spacesCount} spaces · {sharedTaskCount} shared tasks",
+  "@spacesSummaryWithSharedTasks": {
+    "placeholders": {
+      "spacesCount": {},
+      "sharedTaskCount": {}
+    }
+  },
   "spacesMembers": "{count} members",
   "@spacesMembers": {
     "placeholders": {
