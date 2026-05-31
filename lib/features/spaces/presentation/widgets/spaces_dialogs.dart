@@ -83,23 +83,13 @@ class _CreateSpaceDialogState extends State<_CreateSpaceDialog> {
         ],
       ),
       actions: [
-        AppButton(
-          onPressed: () => Navigator.of(context).pop(),
-          label: l10n.commonCancel,
-          variant: AppActionVariant.tertiary,
-          size: AppActionSize.sm,
-          expand: false,
-        ),
-        AppButton(
-          onPressed: () {
+        _DialogActionRow(
+          onCancel: () => Navigator.of(context).pop(),
+          onSave: () {
             final name = _nameController.text.trim();
             if (name.isEmpty) return;
             Navigator.of(context).pop((name: name, type: _selectedType));
           },
-          label: l10n.commonSave,
-          variant: AppActionVariant.secondary,
-          size: AppActionSize.sm,
-          expand: false,
         ),
       ],
     );
@@ -141,23 +131,49 @@ class _JoinSpaceDialogState extends State<_JoinSpaceDialog> {
         decoration: InputDecoration(labelText: l10n.spacesJoinCode),
       ),
       actions: [
-        AppButton(
-          onPressed: () => Navigator.of(context).pop(),
-          label: l10n.commonCancel,
-          variant: AppActionVariant.tertiary,
-          size: AppActionSize.sm,
-          expand: false,
-        ),
-        AppButton(
-          onPressed: () {
+        _DialogActionRow(
+          onCancel: () => Navigator.of(context).pop(),
+          onSave: () {
             final code = _codeController.text.trim();
             if (code.isEmpty) return;
             Navigator.of(context).pop(code);
           },
-          label: l10n.commonSave,
-          variant: AppActionVariant.secondary,
-          size: AppActionSize.sm,
-          expand: false,
+        ),
+      ],
+    );
+  }
+}
+
+class _DialogActionRow extends StatelessWidget {
+  const _DialogActionRow({
+    required this.onCancel,
+    required this.onSave,
+  });
+
+  final VoidCallback onCancel;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        Expanded(
+          child: AppButton(
+            onPressed: onCancel,
+            label: l10n.commonCancel,
+            variant: AppActionVariant.tertiary,
+            size: AppActionSize.sm,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: AppButton(
+            onPressed: onSave,
+            label: l10n.commonSave,
+            variant: AppActionVariant.secondary,
+            size: AppActionSize.sm,
+          ),
         ),
       ],
     );

@@ -5,9 +5,12 @@ import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
+import 'package:allflow/features/spaces/presentation/widgets/spaces_dialogs.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
+import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -48,7 +51,8 @@ void main() {
   });
 
   group('SpacesPage', () {
-    testWidgets('shows one join primary action and hides shared pool when empty',
+    testWidgets(
+        'shows one join primary action and hides shared pool when empty',
         (tester) async {
       await tester.pumpWidget(
         _buildTestApp(
@@ -74,7 +78,8 @@ void main() {
       expect(find.text('加入新空间'), findsNothing);
     });
 
-    testWidgets('shows spaces list and shared pool empty state without view all',
+    testWidgets(
+        'shows spaces list and shared pool empty state without view all',
         (tester) async {
       await tester.pumpWidget(
         _buildTestApp(
@@ -93,10 +98,63 @@ void main() {
       await tester.pump();
 
       expect(find.text('高数班'), findsOneWidget);
+      expect(find.text('1 个空间 · 当前没有共享任务'), findsOneWidget);
+      expect(find.text('与同学协作同步任务与截止日期'), findsNothing);
       expect(find.text('共享池'), findsOneWidget);
       expect(find.text('查看全部'), findsNothing);
       expect(find.text('当前没有共享任务'), findsOneWidget);
       expect(find.text('加入空间'), findsOneWidget);
+      expect(find.byTooltip('创建空间'), findsOneWidget);
+      expect(find.byIcon(AppIcons.plus), findsOneWidget);
+    });
+
+    testWidgets('shared pool empty state stays compact', (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '高数班', type: 'class'),
+              ]),
+            ),
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier(const <SharedTask>[]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      final emptyCardSize = tester.getSize(
+        find.ancestor(
+          of: find.text('当前没有共享任务'),
+          matching: find.byType(AppCard),
+        ),
+      );
+      expect(emptyCardSize.height, lessThan(128));
+    });
+
+    testWidgets('join space dialog lays out actions horizontally', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildDialogTestApp(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showJoinSpaceDialog(context),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      final cancelRect = tester.getRect(find.text('取消'));
+      final saveRect = tester.getRect(find.text('保存'));
+      expect((cancelRect.center.dy - saveRect.center.dy).abs(), lessThan(1));
+      expect(cancelRect.right, lessThan(saveRect.left));
     });
 
     testWidgets('shows shared pool preview and view all when tasks exist',
@@ -190,5 +248,23 @@ Widget _buildTestApp({List<Override> overrides = const []}) {
         return child!;
       },
     ),
+  );
+}
+
+Widget _buildDialogTestApp(Widget home) {
+  return MaterialApp(
+    locale: const Locale('zh', 'CN'),
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: Scaffold(body: home),
+    builder: (context, child) {
+      context.l10n;
+      return child!;
+    },
   );
 }

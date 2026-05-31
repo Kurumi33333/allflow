@@ -191,6 +191,19 @@
   "spacesEmptyTitle": "还没有加入任何空间",
   "spacesEmptySubtitle": "加入班级或小组后，就能看到共享任务",
   "spacesSharedPoolEmpty": "当前没有共享任务",
+  "spacesSummaryNoSharedTasks": "{spacesCount} 个空间 · 当前没有共享任务",
+  "@spacesSummaryNoSharedTasks": {
+    "placeholders": {
+      "spacesCount": {}
+    }
+  },
+  "spacesSummaryWithSharedTasks": "{spacesCount} 个空间 · {sharedTaskCount} 条共享任务",
+  "@spacesSummaryWithSharedTasks": {
+    "placeholders": {
+      "spacesCount": {},
+      "sharedTaskCount": {}
+    }
+  },
   "spacesMembers": "{count} 位成员",
   "@spacesMembers": {
     "placeholders": {
