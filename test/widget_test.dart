@@ -4,6 +4,7 @@ import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/features/auth/presentation/pages/register_page.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_heat_day_cell.dart';
+import 'package:allflow/features/calendar/presentation/widgets/calendar_heatmap_style.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
@@ -91,7 +92,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.byType(CalendarPage), findsOneWidget);
-    expect(find.text('月视图'), findsOneWidget);
+    expect(find.text('月视图'), findsNothing);
+    expect(find.byTooltip('搜索'), findsOneWidget);
   });
 
   testWidgets('Collapsed calendar keeps grid stable when selecting day', (
@@ -151,6 +153,22 @@ void main() {
     expect(find.text('展开'), findsOneWidget);
     expect(find.byIcon(AppIcons.keyboard_arrow_down), findsOneWidget);
     expect(find.byIcon(SolarIconsBold.doubleAltArrowDown), findsNothing);
+  });
+
+  testWidgets('Empty calendar days use a quiet transparent surface', (
+    tester,
+  ) async {
+    final colors = resolveCalendarHeatColors(
+      isDark: false,
+      isInVisibleMonth: true,
+      isSelected: false,
+      isToday: false,
+      count: 0,
+      maxCount: 4,
+    );
+
+    expect(colors.background, Colors.transparent);
+    expect(colors.border, Colors.transparent);
   });
 
   testWidgets('Collapsed calendar remains compact after expand-collapse cycle',
