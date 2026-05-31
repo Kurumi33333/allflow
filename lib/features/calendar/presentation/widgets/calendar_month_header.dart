@@ -108,9 +108,7 @@ class _CalendarViewToggleButton extends StatelessWidget {
     return AppButton(
       label: isExpanded ? l10n.commonHide : l10n.commonShow,
       leading: Icon(
-        isExpanded
-            ? AppIcons.unfold_less_rounded
-            : AppIcons.unfold_more_rounded,
+        isExpanded ? AppIcons.keyboard_arrow_up : AppIcons.keyboard_arrow_down,
         size: AppIconTokens.smPlus,
       ),
       onPressed: onTap,

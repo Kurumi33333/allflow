@@ -1,3 +1,4 @@
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/features/auth/presentation/pages/register_page.dart';
@@ -13,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:solar_icons/solar_icons.dart';
 import 'package:allflow/features/auth/presentation/pages/onboarding_page.dart';
 import 'package:allflow/features/auth/presentation/pages/login_page.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
@@ -134,6 +136,21 @@ void main() {
     expect(grid.shrinkWrap, true);
     expect(grid.padding, EdgeInsets.zero);
     expect(grid.physics, isA<NeverScrollableScrollPhysics>());
+  });
+
+  testWidgets('Calendar expand button uses a single down chevron', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        const _CalendarMonthGridHarness(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('展开'), findsOneWidget);
+    expect(find.byIcon(AppIcons.keyboard_arrow_down), findsOneWidget);
+    expect(find.byIcon(SolarIconsBold.doubleAltArrowDown), findsNothing);
   });
 
   testWidgets('Collapsed calendar remains compact after expand-collapse cycle',

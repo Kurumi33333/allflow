@@ -20,6 +20,12 @@ abstract final class AppActionTokens {
   static const double iconBtnIconSizeMd = 20;
   static const double iconBtnIconSizeLg = 24;
 
+  static const double captureFabSize = 66;
+  static const double captureFabIconSize = 36;
+  static const double captureFabShadowAlpha = 0.32;
+  static const double captureFabShadowBlurRadius = 16;
+  static const Offset captureFabShadowOffset = Offset(0, 4);
+
   static double buttonHeight(AppActionSize size) {
     return switch (size) {
       AppActionSize.sm => 42,

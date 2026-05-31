@@ -1,7 +1,10 @@
+import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 void main() {
   testWidgets('shows app bar title and switches tabs', (tester) async {
@@ -64,8 +67,12 @@ void main() {
     );
     expect(
       tester.getSize(find.byKey(const Key('bottom-tab-capture'))),
-      const Size(66, 66),
+      const Size.square(AppActionTokens.captureFabSize),
     );
+    expect(find.text('+'), findsNothing);
+    expect(AppIcons.plus, Icons.add_rounded);
+    expect(AppIcons.plus, isNot(SolarIconsBold.plus));
+    expect(find.byIcon(AppIcons.plus), findsOneWidget);
 
     final tabBar = find.byKey(const Key('bottom-tab-bar'));
     expect(
