@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_bottom_nav.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
@@ -111,29 +112,24 @@ class _CaptureFab extends StatelessWidget {
 
   final VoidCallback onTap;
 
-  static const double _baseSize = 44;
-  static const double _scale = 1.5;
-
   @override
   Widget build(BuildContext context) {
     return AppIconButton(
       key: const Key('bottom-tab-capture'),
       onPressed: onTap,
       tooltip: 'capture',
-      icon: Icons.add,
-      iconWidget: const Text(
-        '+',
-        textAlign: TextAlign.center,
-      ),
+      icon: AppIcons.plus,
       variant: AppActionVariant.primary,
       size: AppActionSize.lg,
-      buttonSize: _baseSize * _scale,
-      iconSize: 24 * _scale,
+      buttonSize: AppActionTokens.captureFabSize,
+      iconSize: AppActionTokens.captureFabIconSize,
       shadow: [
         BoxShadow(
-          color: AppColors.primary.withValues(alpha: 0.32),
-          blurRadius: 16,
-          offset: const Offset(0, 4),
+          color: AppColors.primary.withValues(
+            alpha: AppActionTokens.captureFabShadowAlpha,
+          ),
+          blurRadius: AppActionTokens.captureFabShadowBlurRadius,
+          offset: AppActionTokens.captureFabShadowOffset,
         ),
       ],
       semanticLabel: 'capture',

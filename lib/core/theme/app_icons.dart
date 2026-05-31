@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 // ignore_for_file: non_constant_identifier_names
@@ -15,7 +15,8 @@ abstract final class AppIcons {
   static final IconData bolt_outlined = SolarIconsBold.bolt;
   static final IconData bug_report_outlined = SolarIconsBold.bug;
   static final IconData calendar_month = SolarIconsBold.calendar;
-  static final IconData calendar_month_outlined = SolarIconsBold.calendarMinimalistic;
+  static final IconData calendar_month_outlined =
+      SolarIconsBold.calendarMinimalistic;
   static final IconData calendar_today_outlined = SolarIconsBold.calendarDate;
   static final IconData camera_alt_outlined = SolarIconsBold.camera;
   static final IconData check = SolarIconsBold.checkSquare;
@@ -38,7 +39,8 @@ abstract final class AppIcons {
   static final IconData groups_outlined = SolarIconsBold.usersGroupRounded;
   static final IconData groups_rounded = SolarIconsBold.usersGroupTwoRounded;
   static final IconData help_outline = SolarIconsBold.help;
-  static final IconData image_not_supported_outlined = SolarIconsBold.galleryRemove;
+  static final IconData image_not_supported_outlined =
+      SolarIconsBold.galleryRemove;
   static final IconData image_outlined = SolarIconsBold.gallery;
   static final IconData inbox_outlined = SolarIconsBold.inbox;
   static final IconData info_outline = SolarIconsBold.infoCircle;
@@ -54,6 +56,7 @@ abstract final class AppIcons {
   static final IconData palette_outlined = SolarIconsBold.palette;
   static final IconData person = SolarIconsBold.userCircle;
   static final IconData person_outline = SolarIconsBold.user;
+  static final IconData plus = Icons.add_rounded;
   static final IconData psychology_outlined = SolarIconsBold.meditation;
   static final IconData restart_alt_outlined = SolarIconsBold.refresh;
   static final IconData save_outlined = SolarIconsBold.diskette;
