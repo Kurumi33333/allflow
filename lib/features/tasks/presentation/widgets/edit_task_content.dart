@@ -1,12 +1,16 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
-import 'package:allflow/features/tasks/presentation/widgets/edit_task_header.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_notes_section.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_schedule_section.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_title_section.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class EditTaskContent extends StatelessWidget {
   const EditTaskContent({
@@ -47,11 +51,28 @@ class EditTaskContent extends StatelessWidget {
     final l10n = context.l10n;
     return Column(
       children: [
-        EditTaskHeader(
-          isDark: isDark,
+        AppPageHeader(
+          onBack: () => Navigator.of(context).maybePop(),
           title: l10n.editTaskTitle,
-          onSave: onSave,
-          onDelete: onDelete,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (onDelete != null)
+                AppIconButton(
+                  icon: AppIcons.delete_outline,
+                  tooltip: l10n.commonDelete,
+                  variant: AppActionVariant.tertiary,
+                  onPressed: onDelete,
+                ),
+              AppButton(
+                onPressed: onSave,
+                label: l10n.commonSave,
+                variant: AppActionVariant.secondary,
+                size: AppActionSize.sm,
+                expand: false,
+              ),
+            ],
+          ),
         ),
         Expanded(
           child: ListView(

@@ -136,6 +136,10 @@ class AppButton extends StatelessWidget {
       AppActionVariant.danger => AppActionStyle(
           backgroundColor: isDark ? AppColors.darkError : AppColors.error,
           foregroundColor: Colors.white,
+          boxShadow: AppShadows.tinted(
+            isDark ? AppColors.darkError : AppColors.error,
+            alpha: isDark ? 0.16 : 0.12,
+          ),
           overlayColor: overlay,
         ),
       AppActionVariant.neutral => AppActionStyle(

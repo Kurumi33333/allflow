@@ -2,11 +2,11 @@ import 'dart:io';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/features/capture/presentation/widgets/ocr_preview_header.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -44,11 +44,17 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
       safeArea: true,
       children: [
         const SizedBox(height: AppSpacing.pageTop),
-            OcrPreviewHeader(
-              isDark: isDark,
-              title: 'OCR 文本预览',
+            AppPageHeader(
               onBack: () => Navigator.of(context).maybePop(),
-              onUseText: () => Navigator.of(context).pop(_textController.text),
+              title: 'OCR 文本预览',
+              centerTitle: true,
+              trailing: AppButton(
+                onPressed: () => Navigator.of(context).pop(_textController.text),
+                label: '使用文本',
+                variant: AppActionVariant.secondary,
+                size: AppActionSize.sm,
+                expand: false,
+              ),
             ),
             const SizedBox(height: AppSpacing.sectionGap),
             ClipRRect(
