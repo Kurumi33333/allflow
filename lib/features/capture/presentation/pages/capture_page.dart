@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -20,11 +19,9 @@ import 'package:allflow/features/tasks/presentation/providers/task_actions_provi
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/ai/ai_parsing_service.dart';
 import 'package:allflow/services/speech/speech_service.dart';
-import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
-import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -131,12 +128,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
               child: Column(
                 children: [
                   AppPageHeader(
-                    leading: AppIconButton(
-                      icon: AppIcons.arrow_back_ios_new,
-                      tooltip: l10n.navBack,
-                      variant: AppActionVariant.tertiary,
-                      onPressed: isProcessing ? null : _handleBack,
-                    ),
+                    onBack: isProcessing ? null : _handleBack,
                     title: l10n.captureTitle,
                     subtitle: l10n.captureSubtitle,
                   ),

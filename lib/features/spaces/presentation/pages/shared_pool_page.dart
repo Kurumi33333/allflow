@@ -3,16 +3,13 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
-import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/spaces/presentation/widgets/shared_pool_task_card.dart';
 import 'package:allflow/models/shared_task.dart';
-import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 
 class SharedPoolPage extends ConsumerStatefulWidget {
@@ -45,26 +42,9 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
             Padding(
               padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
-              child: Row(
-                children: [
-                  AppIconButton(
-                    icon: AppIcons.arrow_back_ios_new,
-                    tooltip: '返回',
-                    variant: AppActionVariant.tertiary,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      l10n.spacesSharedPool,
-                      style: AppTypography.navTitle.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ],
+              child: AppPageHeader(
+                onBack: () => Navigator.of(context).maybePop(),
+                title: l10n.spacesSharedPool,
               ),
             ),
             Expanded(

@@ -14,13 +14,15 @@ class ProfileMenuItemData {
     this.icon,
     this.title,
     this.subtitle,
-    this.action,
-  );
+    this.action, {
+    this.iconColor,
+  });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final ProfileMenuAction action;
+  final Color? iconColor;
 }
 
 class ProfileMenuSection extends StatelessWidget {
@@ -113,9 +115,10 @@ class _ProfileMenuItem extends StatelessWidget {
               Icon(
                 item.icon,
                 size: 20,
-                color: isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.textSecondary,
+                color: item.iconColor ??
+                    (isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.textSecondary),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(

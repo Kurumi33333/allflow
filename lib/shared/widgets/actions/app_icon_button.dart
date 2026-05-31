@@ -152,9 +152,11 @@ class AppIconButton extends StatelessWidget {
           overlayColor: overlay,
         ),
       AppActionVariant.danger => AppActionStyle(
-          backgroundColor:
-              isDark ? AppColors.darkErrorSoft : AppColors.errorSoft,
+          backgroundColor: isDark
+              ? AppColors.darkSurfaceSecondary
+              : AppColors.surfaceSecondary,
           foregroundColor: isDark ? AppColors.darkError : AppColors.error,
+          boxShadow: surfaceShadow,
           overlayColor: overlay,
         ),
       AppActionVariant.neutral => AppActionStyle(

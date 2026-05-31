@@ -53,9 +53,7 @@ class ProfilePage extends StatelessWidget {
         ProfileUserCard(
           displayName: displayName,
           email: email,
-          onEdit: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const SettingsPage()),
-          ),
+          onLogout: () => _confirmLogout(context),
         ),
         const SizedBox(height: AppSpacing.sectionGap),
         ProfileMenuSection(
@@ -75,19 +73,6 @@ class ProfilePage extends StatelessWidget {
             ),
           ],
           onAction: _handleMenuAction,
-        ),
-        const SizedBox(height: AppSpacing.sectionGap),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-          child: AppButton(
-            label: l10n.profileLogout,
-            variant: AppActionVariant.danger,
-            onPressed: () async {
-              await Supabase.instance.client.auth.signOut();
-              if (!context.mounted) return;
-              context.go(AppRoutes.login);
-            },
-          ),
         ),
       ],
     );
@@ -139,5 +124,39 @@ class ProfilePage extends StatelessWidget {
         );
         break;
     }
+  }
+
+  void _confirmLogout(BuildContext context) {
+    final l10n = context.l10n;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+        ),
+        title: Text(l10n.profileLogout),
+        actions: [
+          AppButton(
+            onPressed: () => Navigator.of(dialogContext).maybePop(),
+            label: l10n.commonCancel,
+            variant: AppActionVariant.tertiary,
+            size: AppActionSize.sm,
+            expand: false,
+          ),
+          AppButton(
+            onPressed: () async {
+              Navigator.of(dialogContext).maybePop();
+              await Supabase.instance.client.auth.signOut();
+              if (!context.mounted) return;
+              context.go(AppRoutes.login);
+            },
+            label: l10n.profileLogout,
+            variant: AppActionVariant.danger,
+            size: AppActionSize.sm,
+            expand: false,
+          ),
+        ],
+      ),
+    );
   }
 }

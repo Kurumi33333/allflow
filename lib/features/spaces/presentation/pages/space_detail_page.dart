@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -11,8 +10,8 @@ import 'package:allflow/features/spaces/presentation/providers/shared_tasks_prov
 import 'package:allflow/features/spaces/presentation/widgets/space_detail_task_card.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
-import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
@@ -51,26 +50,9 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     return AppPageScaffold(
       children: [
             const SizedBox(height: AppSpacing.pageTop),
-            Row(
-              children: [
-                AppIconButton(
-                  icon: AppIcons.arrow_back_ios_new,
-                  tooltip: '返回',
-                  variant: AppActionVariant.tertiary,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    widget.space.name,
-                    style: AppTypography.navTitle.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-              ],
+            AppPageHeader(
+              onBack: () => Navigator.of(context).maybePop(),
+              title: widget.space.name,
             ),
             const SizedBox(height: AppSpacing.sectionGap),
             AppCard(

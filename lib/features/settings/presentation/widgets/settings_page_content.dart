@@ -1,14 +1,17 @@
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_ai_privacy_section.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_edit_profile_section.dart';
-import 'package:allflow/features/settings/presentation/widgets/settings_page_header.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_preferences_section.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_profile_card.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_section_label.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 
 class SettingsPageContent extends StatelessWidget {
   const SettingsPageContent({
@@ -93,11 +96,15 @@ class SettingsPageContent extends StatelessWidget {
               ),
               children: [
                 const SizedBox(height: AppSpacing.pageTop),
-                SettingsPageHeader(
-                  isDark: isDark,
-                  title: l10n.settingsTitle,
+                AppPageHeader(
                   onBack: onBack,
-                  onClose: onClose,
+                  title: l10n.settingsTitle,
+                  trailing: AppIconButton(
+                    icon: AppIcons.close,
+                    tooltip: '关闭',
+                    variant: AppActionVariant.secondary,
+                    onPressed: onClose,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sectionGap),
                 SettingsProfileCard(

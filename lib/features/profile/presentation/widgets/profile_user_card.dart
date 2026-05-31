@@ -1,8 +1,10 @@
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/shared/widgets/actions/app_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -12,12 +14,12 @@ class ProfileUserCard extends StatelessWidget {
     super.key,
     required this.displayName,
     required this.email,
-    required this.onEdit,
+    required this.onLogout,
   });
 
   final String displayName;
   final String email;
-  final VoidCallback onEdit;
+  final VoidCallback onLogout;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +30,6 @@ class ProfileUserCard extends StatelessWidget {
         : 'U';
 
     return AppCard(
-      onTap: onEdit,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.cardPadding,
         vertical: AppSpacing.lg,
@@ -75,26 +76,13 @@ class ProfileUserCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                l10n.settingsEditProfile,
-                style: AppTypography.captionBold.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Icon(
-                AppIcons.chevron_right,
-                size: 18,
-                color: isDark
-                    ? AppColors.darkTextTertiary
-                    : AppColors.textTertiary,
-              ),
-            ],
+          AppRoundIconAction(
+            icon: AppIcons.logout,
+            tooltip: l10n.profileLogout,
+            variant: AppActionVariant.danger,
+            buttonSize: AppActionTokens.iconBtnSizeMd,
+            iconSize: AppActionTokens.iconBtnIconSizeMd,
+            onPressed: onLogout,
           ),
         ],
       ),
