@@ -1,12 +1,11 @@
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/shared/widgets/actions/app_round_icon_action.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
 import 'capture_tokens.dart';
 
 class CaptureQuickAddSection extends StatefulWidget {
@@ -80,7 +79,8 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
-    final backgroundColor = isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
+    final backgroundColor =
+        isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
     final baseShadowColor = isDark
         ? Colors.black.withValues(alpha: 0.38)
         : AppColors.textPrimary.withValues(alpha: 0.1);
@@ -143,19 +143,17 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          AppRoundIconAction(
+          CaptureRoundIconAction(
             key: const Key('captureQuickAddVoiceButton'),
             tooltip: '语音输入',
             icon: AppIcons.mic_none_outlined,
-            variant: AppActionVariant.secondary,
             onPressed: widget.onVoiceTap,
           ),
           const SizedBox(width: CaptureTokens.quickAddActionGapCompact),
-          AppRoundIconAction(
+          CaptureRoundIconAction(
             key: const Key('captureQuickAddSubmitButton'),
             tooltip: '提交任务',
             icon: AppIcons.arrow_upward,
-            variant: AppActionVariant.secondary,
             onPressed: _canSubmit ? widget.onSubmit : null,
           ),
         ],

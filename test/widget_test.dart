@@ -10,6 +10,7 @@ import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -94,6 +95,7 @@ void main() {
     expect(find.byType(CalendarPage), findsOneWidget);
     expect(find.text('月视图'), findsNothing);
     expect(find.byTooltip('搜索'), findsOneWidget);
+    expect(find.byType(AppHeaderRoundIconAction), findsOneWidget);
   });
 
   testWidgets('Collapsed calendar keeps grid stable when selecting day', (
@@ -105,6 +107,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.byType(AppHeaderRoundIconAction), findsNWidgets(2));
 
     final initialGrid = tester.widget<GridView>(
       find.descendant(

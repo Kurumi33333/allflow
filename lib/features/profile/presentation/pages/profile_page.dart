@@ -7,7 +7,7 @@ import 'package:allflow/features/profile/presentation/widgets/profile_menu_secti
 import 'package:allflow/features/profile/presentation/widgets/profile_user_card.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
-import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -40,10 +40,9 @@ class ProfilePage extends StatelessWidget {
       children: [
         Align(
           alignment: Alignment.centerRight,
-          child: AppIconButton(
+          child: AppHeaderRoundIconAction(
             icon: AppIcons.settings_outlined,
             tooltip: l10n.settingsTitle,
-            size: AppActionSize.md,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const SettingsPage()),
             ),
