@@ -55,9 +55,9 @@ class CalendarHeatDayCell extends StatelessWidget {
         color: Colors.transparent,
         child: AppPressMotion(
           enabled: true,
-          child: InkWell(
+          child: GestureDetector(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(AppRadius.xs),
+            behavior: HitTestBehavior.opaque,
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.xs2),
               decoration: BoxDecoration(
@@ -65,7 +65,9 @@ class CalendarHeatDayCell extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.xs),
                 border: Border.all(
                   color: colors.border,
-                  width: isSelected ? 0 : (isToday ? _borderWidthToday : _borderWidthNormal),
+                  width: isSelected
+                      ? 0
+                      : (isToday ? _borderWidthToday : _borderWidthNormal),
                 ),
               ),
               child: Column(

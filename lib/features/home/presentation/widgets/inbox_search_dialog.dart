@@ -57,12 +57,12 @@ Future<void> showInboxSearchDialog({
                           final task = results[index];
                           return AppPressMotion(
                             enabled: true,
-                            child: InkWell(
+                            child: GestureDetector(
                               onTap: () {
                                 Navigator.of(ctx).maybePop();
                                 onTaskSelected(task);
                               },
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                              behavior: HitTestBehavior.opaque,
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: AppSpacing.sm,

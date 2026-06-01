@@ -38,9 +38,7 @@ class EditTaskSectionCard extends StatelessWidget {
                   ? AppColors.darkBorder
                   : AppColors.border.withValues(alpha: 0.7)),
         ),
-        boxShadow: isDark
-            ? null
-            : AppShadows.surfaceCardInline,
+        boxShadow: isDark ? null : AppShadows.surfaceCardInline,
       ),
       child: child,
     );
@@ -106,7 +104,8 @@ class EditTaskTagChip extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md3, vertical: AppSpacing.xs2),
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md3, vertical: AppSpacing.xs2),
           decoration: BoxDecoration(
             color: selected
                 ? (isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight)
@@ -168,8 +167,9 @@ class EditTaskRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppPressMotion(
       enabled: true,
-      child: InkWell(
+      child: GestureDetector(
         onTap: onTap,
+        behavior: HitTestBehavior.opaque,
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.cardPadding,

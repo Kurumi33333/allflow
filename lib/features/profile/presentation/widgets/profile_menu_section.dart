@@ -103,8 +103,9 @@ class _ProfileMenuItem extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return AppPressMotion(
       enabled: true,
-      child: InkWell(
+      child: GestureDetector(
         onTap: onTap,
+        behavior: HitTestBehavior.opaque,
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.cardPadding,

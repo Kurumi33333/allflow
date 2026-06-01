@@ -14,9 +14,7 @@ class CalendarMonthHeader extends StatelessWidget {
   const CalendarMonthHeader({
     super.key,
     required this.visibleMonth,
-    required this.selectedDate,
     required this.localeTag,
-    required this.monthTaskCount,
     required this.isExpanded,
     required this.isDark,
     required this.onPreviousMonth,
@@ -25,9 +23,7 @@ class CalendarMonthHeader extends StatelessWidget {
   });
 
   final DateTime visibleMonth;
-  final DateTime selectedDate;
   final String localeTag;
-  final int monthTaskCount;
   final bool isExpanded;
   final bool isDark;
   final VoidCallback onPreviousMonth;
@@ -45,33 +41,13 @@ class CalendarMonthHeader extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                DateFormat.yMMMM(localeTag).format(visibleMonth),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.headlineMedium.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextPrimary
-                      : AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                isExpanded
-                    ? context.l10n.calendarTaskCount(monthTaskCount)
-                    : DateFormat.MMMMd(localeTag).format(selectedDate),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.caption.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextTertiary
-                      : AppColors.textTertiary,
-                ),
-              ),
-            ],
+          child: Text(
+            DateFormat.yMMMM(localeTag).format(visibleMonth),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.headlineMedium.copyWith(
+              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+            ),
           ),
         ),
         const SizedBox(width: AppSpacing.sm),

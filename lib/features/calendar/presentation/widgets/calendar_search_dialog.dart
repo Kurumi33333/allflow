@@ -47,7 +47,8 @@ Future<void> showCalendarSearchDialog({
                     autofocus: true,
                     decoration: InputDecoration(
                       hintText: l10n.calendarNoTasks,
-                      prefixIcon: Icon(AppIcons.search_outlined, size: AppIconTokens.iconSizeSm),
+                      prefixIcon: Icon(AppIcons.search_outlined,
+                          size: AppIconTokens.iconSizeSm),
                     ),
                     onChanged: (value) => setDialogState(() => query = value),
                   ),
@@ -62,12 +63,12 @@ Future<void> showCalendarSearchDialog({
                           final task = results[i];
                           return AppPressMotion(
                             enabled: true,
-                            child: InkWell(
+                            child: GestureDetector(
                               onTap: () {
                                 Navigator.of(ctx).maybePop();
                                 onSelectTaskDate(task.dueAt);
                               },
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                              behavior: HitTestBehavior.opaque,
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: AppSpacing.sm,
@@ -96,7 +97,8 @@ Future<void> showCalendarSearchDialog({
                                             task.title,
                                             style: AppTypography.cardTitle,
                                           ),
-                                          const SizedBox(height: AppSpacing.micro),
+                                          const SizedBox(
+                                              height: AppSpacing.micro),
                                           Text(
                                             task.courseName.isEmpty
                                                 ? formatTimeOnly(task.dueAt)

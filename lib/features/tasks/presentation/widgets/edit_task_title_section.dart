@@ -1,6 +1,5 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
@@ -53,13 +52,9 @@ class _EditTaskTitleSectionState extends State<EditTaskTitleSection> {
         const SizedBox(height: AppSpacing.xs),
         Material(
           color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            splashColor: (isDark ? AppColors.darkPrimary : AppColors.primary)
-                .withValues(alpha: 0.08),
-            highlightColor: (isDark ? AppColors.darkPrimary : AppColors.primary)
-                .withValues(alpha: 0.05),
+          child: GestureDetector(
             onTap: _focusNode.requestFocus,
+            behavior: HitTestBehavior.opaque,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 52),
               child: Row(
@@ -160,13 +155,9 @@ class _EditTaskSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: GestureDetector(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        splashColor: (isDark ? AppColors.darkPrimary : AppColors.primary)
-            .withValues(alpha: 0.08),
-        highlightColor: (isDark ? AppColors.darkPrimary : AppColors.primary)
-            .withValues(alpha: 0.05),
+        behavior: HitTestBehavior.opaque,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 52),
           child: Row(

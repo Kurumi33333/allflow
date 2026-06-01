@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
 import 'package:allflow/shared/widgets/actions/app_danger_round_icon_action.dart';
@@ -8,6 +9,8 @@ import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_chip.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
+import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -163,6 +166,25 @@ void main() {
         CaptureTokens.quickRoundActionSize,
       ),
     );
+  });
+
+  testWidgets('AppEmptyState icon uses AppIconBadge token sizes',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AppEmptyState(
+            icon: Icons.inbox_outlined,
+            message: '当前没有任务',
+          ),
+        ),
+      ),
+    );
+
+    final badge = tester.widget<AppIconBadge>(find.byType(AppIconBadge));
+    expect(badge.shape, AppIconBadgeShape.circle);
+    expect(badge.size, AppIconTokens.badgeSizeLg);
+    expect(badge.iconSize, AppIconTokens.iconSizeLg);
   });
 
   testWidgets('AppActionRow uses whole row tap target', (tester) async {

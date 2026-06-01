@@ -54,12 +54,9 @@ class AppPressableSurface extends StatelessWidget {
           shape: shape,
           shadows: hasShadow ? null : boxShadow,
         ),
-        child: InkWell(
+        child: GestureDetector(
           onTap: onPressed,
-          customBorder: shape,
-          overlayColor: overlayColor == null
-              ? null
-              : WidgetStatePropertyAll(overlayColor),
+          behavior: HitTestBehavior.opaque,
           child: ConstrainedBox(
             constraints: constraints ?? const BoxConstraints(),
             child: Padding(
