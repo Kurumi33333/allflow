@@ -4,7 +4,6 @@ import 'package:allflow/features/settings/presentation/providers/settings_provid
 import 'package:allflow/features/settings/presentation/widgets/settings_ai_privacy_section.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_edit_profile_section.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_preferences_section.dart';
-import 'package:allflow/features/settings/presentation/widgets/settings_profile_card.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_section_label.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
@@ -107,20 +106,7 @@ class SettingsPageContent extends StatelessWidget {
                     tooltip: '返回',
                     onPressed: onBack,
                   ),
-                  const Spacer(),
-                  AppHeaderRoundIconAction(
-                    icon: AppIcons.close,
-                    tooltip: '关闭',
-                    onPressed: onClose,
-                  ),
                 ],
-              ),
-              const SizedBox(height: AppSpacing.sectionGap),
-              SettingsProfileCard(
-                isDark: isDark,
-                state: state,
-                initials: _initials(state.displayName),
-                onEdit: onToggleProfile,
               ),
               const SizedBox(height: AppSpacing.sectionGap),
               SettingsSectionLabel(
@@ -200,11 +186,5 @@ class SettingsPageContent extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _initials(String value) {
-    final trimmed = value.trim();
-    if (trimmed.isEmpty) return 'AR';
-    return trimmed.length >= 2 ? trimmed.substring(0, 2) : trimmed;
   }
 }
