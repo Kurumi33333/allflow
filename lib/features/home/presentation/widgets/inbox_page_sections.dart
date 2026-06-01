@@ -124,7 +124,7 @@ class _CompletedSectionCard extends StatelessWidget {
                         AppTypography.titleLarge)
                     .copyWith(
                   color: AppColors.textTertiary,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
                 trailingWidget: _CompletedSectionToggle(
                   count: count,
@@ -233,7 +233,7 @@ class _CompletedSectionToggle extends StatelessWidget {
             style:
                 (textTheme.titleMedium ?? AppTypography.titleMedium).copyWith(
               color: AppColors.textTertiary,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(width: AppSpacing.micro),
@@ -313,7 +313,7 @@ class _LoadMoreButton extends StatelessWidget {
             style:
                 (textTheme.titleMedium ?? AppTypography.titleMedium).copyWith(
               color: AppColors.completedMeta,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),

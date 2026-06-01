@@ -24,6 +24,7 @@ class AppPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hasSubtitle = subtitle != null;
     final titleWidget = Text(
       title,
       textAlign: centerTitle ? TextAlign.center : TextAlign.left,
@@ -32,7 +33,8 @@ class AppPageHeader extends StatelessWidget {
       ),
     );
 
-    return Row(
+    final content = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         if (onBack != null) ...[
           AppHeaderRoundIconAction(
@@ -50,6 +52,7 @@ class AppPageHeader extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 titleWidget,
                 if (subtitle != null) ...[
@@ -73,5 +76,13 @@ class AppPageHeader extends StatelessWidget {
         ],
       ],
     );
+
+    if (!hasSubtitle) {
+      return SizedBox(
+        height: kToolbarHeight,
+        child: content,
+      );
+    }
+    return content;
   }
 }
