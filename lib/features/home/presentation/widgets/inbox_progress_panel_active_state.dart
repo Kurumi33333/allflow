@@ -78,7 +78,8 @@ class InboxProgressPanelActiveState extends StatelessWidget {
                           ? InboxProgressPanelTokens.compactDividerGap
                           : InboxProgressPanelTokens.regularDividerGap,
                     ),
-                    color: colorScheme.outlineVariant.withValues(alpha: InboxProgressPanelTokens.dividerOpacity),
+                    color: colorScheme.outlineVariant.withValues(
+                        alpha: InboxProgressPanelTokens.dividerOpacity),
                   ),
                   Expanded(
                     child: InboxProgressCountBlock(
@@ -138,16 +139,17 @@ class InboxProgressRing extends StatelessWidget {
                   '$percent%',
                   style: (textTheme.titleMedium ?? AppTypography.titleMedium)
                       .copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     height: InboxProgressPanelTokens.ringTextHeight,
                   ),
                 ),
                 const Gap(AppSpacing.xs),
                 Text(
                   '$done/$total 已完成',
-                  style: (textTheme.labelSmall ?? AppTypography.caption).copyWith(
+                  style:
+                      (textTheme.labelSmall ?? AppTypography.caption).copyWith(
                     color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ],
@@ -266,7 +268,7 @@ class InboxProgressCountBlock extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style:
                     (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   height: 1.0,
                 ),
               ),
@@ -280,7 +282,7 @@ class InboxProgressCountBlock extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
             color: colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w400,
           ),
         ),
       ],

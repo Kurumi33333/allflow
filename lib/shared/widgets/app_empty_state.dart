@@ -60,7 +60,7 @@ class AppEmptyState extends StatelessWidget {
               color: isDark
                   ? AppColors.darkTextSecondary
                   : AppColors.textSecondary,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w400,
             ),
           ),
           if (actionLabel != null && onAction != null) ...[

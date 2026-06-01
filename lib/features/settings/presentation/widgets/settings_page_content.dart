@@ -1,4 +1,3 @@
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
@@ -8,8 +7,8 @@ import 'package:allflow/features/settings/presentation/widgets/settings_preferen
 import 'package:allflow/features/settings/presentation/widgets/settings_profile_card.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_section_label.dart';
 import 'package:allflow/l10n/app_localizations.dart';
-import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
-import 'package:allflow/shared/widgets/app_page_header.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -85,111 +84,120 @@ class SettingsPageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppPageScaffold(
+      safeArea: false,
       backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            ListView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.pageHorizontal,
-              ),
-              children: [
-                const SizedBox(height: AppSpacing.pageTop),
-                AppPageHeader(
-                  onBack: onBack,
-                  title: l10n.settingsTitle,
-                  trailing: AppIconButton(
+      appBar: AppBar(
+        title: Text(l10n.settingsTitle),
+        titleSpacing: AppSpacing.pageHorizontal,
+        automaticallyImplyLeading: false,
+      ),
+      body: Stack(
+        children: [
+          ListView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pageHorizontal,
+            ),
+            children: [
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  AppHeaderRoundIconAction(
+                    icon: AppIcons.arrow_back_ios_new,
+                    tooltip: '返回',
+                    onPressed: onBack,
+                  ),
+                  const Spacer(),
+                  AppHeaderRoundIconAction(
                     icon: AppIcons.close,
                     tooltip: '关闭',
-                    variant: AppActionVariant.secondary,
                     onPressed: onClose,
                   ),
-                ),
-                const SizedBox(height: AppSpacing.sectionGap),
-                SettingsProfileCard(
-                  isDark: isDark,
-                  state: state,
-                  initials: _initials(state.displayName),
-                  onEdit: onToggleProfile,
-                ),
-                const SizedBox(height: AppSpacing.sectionGap),
-                SettingsSectionLabel(
-                  isDark: isDark,
-                  title: l10n.settingsPreferences,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                SettingsPreferencesSection(
-                  isDark: isDark,
-                  l10n: l10n,
-                  state: state,
-                  isSaving: isSaving,
-                  themeExpanded: themeExpanded,
-                  remindersExpanded: remindersExpanded,
-                  remindersDescending: remindersDescending,
-                  reminders: reminders,
-                  reminderInputController: reminderInputController,
-                  reminderFilterController: reminderFilterController,
-                  onToggleTheme: onToggleTheme,
-                  onToggleReminders: onToggleReminders,
-                  onThemeModeSelected: onThemeModeSelected,
-                  onDailySummaryEnabledChanged: onDailySummaryEnabledChanged,
-                  onReduceMotionChanged: onReduceMotionChanged,
-                  onReminderFilterChanged: onReminderFilterChanged,
-                  onToggleRemindersDescending: onToggleRemindersDescending,
-                  onAddReminder: onAddReminder,
-                  onRemoveReminder: onRemoveReminder,
-                  onPickSummaryTime: onPickSummaryTime,
-                  onResetReminders: onResetReminders,
-                ),
-                const SizedBox(height: AppSpacing.sectionGap),
-                SettingsSectionLabel(
-                  isDark: isDark,
-                  title: l10n.settingsAiPrivacy,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                SettingsAiPrivacySection(
-                  isDark: isDark,
-                  l10n: l10n,
-                  state: state,
-                  isSaving: isSaving,
-                  onSaveSourceTextChanged: onSaveSourceTextChanged,
-                  onShowMessage: onShowMessage,
-                ),
-                const SizedBox(height: AppSpacing.sectionGap),
-                SettingsSectionLabel(
-                  isDark: isDark,
-                  title: l10n.settingsEditProfile,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                SettingsEditProfileSection(
-                  isDark: isDark,
-                  l10n: l10n,
-                  isSaving: isSaving,
-                  profileExpanded: profileExpanded,
-                  displayName: state.displayName,
-                  profileFormKey: profileSheetFormKey,
-                  displayNameController: displayNameController,
-                  emailController: emailController,
-                  onToggleProfile: onToggleProfile,
-                  onResetProfile: onResetProfile,
-                  onSaveProfile: onSaveProfile,
-                ),
-                const SizedBox(height: AppSpacing.xl2),
-              ],
-            ),
-            if (isSaving)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: Container(
-                    color: Colors.black.withValues(alpha: 0.03),
-                    alignment: Alignment.topCenter,
-                    child: const LinearProgressIndicator(minHeight: 2),
-                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sectionGap),
+              SettingsProfileCard(
+                isDark: isDark,
+                state: state,
+                initials: _initials(state.displayName),
+                onEdit: onToggleProfile,
+              ),
+              const SizedBox(height: AppSpacing.sectionGap),
+              SettingsSectionLabel(
+                isDark: isDark,
+                title: l10n.settingsPreferences,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsPreferencesSection(
+                isDark: isDark,
+                l10n: l10n,
+                state: state,
+                isSaving: isSaving,
+                themeExpanded: themeExpanded,
+                remindersExpanded: remindersExpanded,
+                remindersDescending: remindersDescending,
+                reminders: reminders,
+                reminderInputController: reminderInputController,
+                reminderFilterController: reminderFilterController,
+                onToggleTheme: onToggleTheme,
+                onToggleReminders: onToggleReminders,
+                onThemeModeSelected: onThemeModeSelected,
+                onDailySummaryEnabledChanged: onDailySummaryEnabledChanged,
+                onReduceMotionChanged: onReduceMotionChanged,
+                onReminderFilterChanged: onReminderFilterChanged,
+                onToggleRemindersDescending: onToggleRemindersDescending,
+                onAddReminder: onAddReminder,
+                onRemoveReminder: onRemoveReminder,
+                onPickSummaryTime: onPickSummaryTime,
+                onResetReminders: onResetReminders,
+              ),
+              const SizedBox(height: AppSpacing.sectionGap),
+              SettingsSectionLabel(
+                isDark: isDark,
+                title: l10n.settingsAiPrivacy,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsAiPrivacySection(
+                isDark: isDark,
+                l10n: l10n,
+                state: state,
+                isSaving: isSaving,
+                onSaveSourceTextChanged: onSaveSourceTextChanged,
+                onShowMessage: onShowMessage,
+              ),
+              const SizedBox(height: AppSpacing.sectionGap),
+              SettingsSectionLabel(
+                isDark: isDark,
+                title: l10n.settingsEditProfile,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsEditProfileSection(
+                isDark: isDark,
+                l10n: l10n,
+                isSaving: isSaving,
+                profileExpanded: profileExpanded,
+                displayName: state.displayName,
+                profileFormKey: profileSheetFormKey,
+                displayNameController: displayNameController,
+                emailController: emailController,
+                onToggleProfile: onToggleProfile,
+                onResetProfile: onResetProfile,
+                onSaveProfile: onSaveProfile,
+              ),
+              const SizedBox(height: AppSpacing.xl2),
+            ],
+          ),
+          if (isSaving)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Container(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  alignment: Alignment.topCenter,
+                  child: const LinearProgressIndicator(minHeight: 2),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

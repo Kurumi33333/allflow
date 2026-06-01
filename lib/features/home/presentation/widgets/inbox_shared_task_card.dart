@@ -58,14 +58,14 @@ class InboxSharedTaskCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodySmall
-                      ?.copyWith(fontWeight: FontWeight.w500),
+                      ?.copyWith(fontWeight: FontWeight.w400),
                 ),
               ),
               Text(
                 dueLabel,
                 style: textTheme.bodySmall?.copyWith(
                   color: colorScheme.primary,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],

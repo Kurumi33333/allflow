@@ -50,7 +50,7 @@ class InboxSectionHead extends StatelessWidget {
                   trailing!,
                   style: (textTheme.bodySmall ?? AppTypography.meta).copyWith(
                     color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),

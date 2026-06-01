@@ -114,7 +114,7 @@ class _SegmentItem<T> extends StatelessWidget {
                 item.label,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.button.copyWith(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: foregroundColor,
                 ),
               ),

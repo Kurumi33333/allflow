@@ -51,7 +51,7 @@ class InboxCompletedGroup extends StatelessWidget {
             color: AppColors.completedText.withValues(
               alpha: InboxPageTokens.completedTitleAlpha,
             ),
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
           ),
           timeColor: AppColors.completedMeta.withValues(
             alpha: InboxPageTokens.completedTimeAlpha,
