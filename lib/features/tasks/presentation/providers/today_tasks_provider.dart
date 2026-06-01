@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/core/providers/database_provider.dart';
@@ -13,9 +15,19 @@ final todayTasksProvider =
 );
 
 class TodayTasksNotifier extends AsyncNotifier<List<Task>> {
+  StreamSubscription<List<Task>>? _watchSub;
+
   @override
   Future<List<Task>> build() async {
     final repo = ref.watch(taskRepositoryProvider);
+    _watchSub?.cancel();
+    _watchSub = repo.watchAll().listen((tasks) {
+      state = AsyncValue.data(tasks);
+    });
+    ref.onDispose(() {
+      _watchSub?.cancel();
+      _watchSub = null;
+    });
     return repo.getAll();
   }
 

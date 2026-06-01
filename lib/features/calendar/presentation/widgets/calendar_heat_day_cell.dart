@@ -59,7 +59,7 @@ class CalendarHeatDayCell extends StatelessWidget {
             onTap: onTap,
             behavior: HitTestBehavior.opaque,
             child: Container(
-              padding: const EdgeInsets.all(AppSpacing.xs2),
+              padding: const EdgeInsets.all(AppSpacing.xs),
               decoration: BoxDecoration(
                 color: colors.background,
                 borderRadius: BorderRadius.circular(AppRadius.xs),
@@ -70,17 +70,19 @@ class CalendarHeatDayCell extends StatelessWidget {
                       : (isToday ? _borderWidthToday : _borderWidthNormal),
                 ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Text(
-                    '${date.day}',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: colors.text,
-                      fontWeight: isSelected || isToday
-                          ? FontWeight.w700
-                          : FontWeight.w600,
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: Text(
+                      '${date.day}',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: colors.text,
+                        fontWeight: isSelected || isToday
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                      ),
                     ),
                   ),
                   if (hasCount)
@@ -88,13 +90,12 @@ class CalendarHeatDayCell extends StatelessWidget {
                       alignment: Alignment.bottomLeft,
                       child: Text(
                         '$count',
-                        style: AppTypography.captionBold.copyWith(
+                        style: AppTypography.micro.copyWith(
                           color: colors.count,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     )
-                  else
-                    const SizedBox(height: AppSpacing.xs),
                 ],
               ),
             ),

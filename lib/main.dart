@@ -8,6 +8,7 @@ import 'package:allflow/core/auth/auth_state_notifier.dart';
 import 'package:allflow/core/config/supabase_config.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/core/providers/sync_provider.dart';
 import 'package:allflow/core/router/app_router.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_theme.dart';
@@ -41,6 +42,7 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(syncBootstrapProvider);
     final themeMode =
         ref.watch(settingsProvider.select((value) => value.themeMode));
     final reduceMotion = ref.watch(

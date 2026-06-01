@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,10 +88,33 @@ void main() {
     expect(tabBarContainer.decoration, isNull);
     expect(tabBarContainer.color, isNot(AppColors.navBg));
   });
+
+  testWidgets('shows sync banner while syncing', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: _NavigationHarness(
+          syncStatus: SyncRuntimeStatus(
+            phase: SyncPhase.pushing,
+            completed: 1,
+            total: 4,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('正在上传到 Supabase，请不要退出软件'), findsOneWidget);
+    expect(find.text('25% (1/4)'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
 }
 
 class _NavigationHarness extends StatefulWidget {
-  const _NavigationHarness();
+  const _NavigationHarness({
+    this.syncStatus = const SyncRuntimeStatus.idle(),
+  });
+
+  final SyncRuntimeStatus syncStatus;
 
   @override
   State<_NavigationHarness> createState() => _NavigationHarnessState();
@@ -116,6 +140,7 @@ class _NavigationHarnessState extends State<_NavigationHarness> {
             onTabSelected: (index) => setState(() => _selectedIndex = index),
             onCaptureTap: () => setState(() => _captureTaps += 1),
             onBackToHome: () => setState(() => _selectedIndex = 0),
+            syncStatus: widget.syncStatus,
           ),
         ),
         Text('capture-tapped:$_captureTaps'),

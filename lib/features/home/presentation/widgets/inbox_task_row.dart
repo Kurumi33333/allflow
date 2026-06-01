@@ -38,77 +38,72 @@ class InboxTaskRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return AppPressableSurface(
       onPressed: onTap,
       semanticLabel: '打开任务',
       clipBehavior: Clip.none,
       padding: padding ??
           const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm + AppSpacing.sm2,
+            horizontal: AppSpacing.xs2,
             vertical: AppSpacing.sm2,
           ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Transform.translate(
-            offset: const Offset(0, -InboxTaskRowTokens.checkboxLiftOffset),
-            child: AppPressableSurface(
-              onPressed: onCheckboxTap,
-              semanticLabel: '标记为已完成',
-              borderRadius: BorderRadius.circular(AppRadius.button),
-              overlayColor: Colors.transparent,
-              constraints: const BoxConstraints(
-                minWidth: InboxTaskRowTokens.checkboxTapTargetSize,
-                minHeight: InboxTaskRowTokens.checkboxTapTargetSize,
-              ),
-              child: Transform.translate(
-                offset: const Offset(
-                    0, -InboxTaskRowTokens.checkboxVisualLiftDelta),
-                child: checkbox,
-              ),
+          AppPressableSurface(
+            onPressed: onCheckboxTap,
+            semanticLabel: '标记为已完成',
+            borderRadius: BorderRadius.circular(AppRadius.button),
+            overlayColor: Colors.transparent,
+            constraints: const BoxConstraints(
+              minWidth: InboxTaskRowTokens.checkboxTapTargetSize,
+              minHeight: InboxTaskRowTokens.checkboxTapTargetSize,
             ),
+            child: checkbox,
           ),
           const SizedBox(width: InboxTaskRowTokens.rowContentGap),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: InboxTaskRowTokens.rowContentHorizontalInset,
-                vertical: AppSpacing.xs,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: titleStyle ??
-                        (textTheme.titleLarge ?? AppTypography.titleLarge)
-                            .copyWith(
-                          fontSize: ((textTheme.titleLarge ??
-                                          AppTypography.titleLarge)
-                                      .fontSize ??
-                                  AppTypography.titleLarge.fontSize!) +
-                              1,
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  height: InboxTaskRowTokens.titleCenterBandHeight,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textHeightBehavior: const TextHeightBehavior(
+                        applyHeightToFirstAscent: false,
+                        applyHeightToLastDescent: false,
+                      ),
+                      style: titleStyle ??
+                          AppTypography.inboxTaskTitle.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                    ),
                   ),
-                  const SizedBox(height: InboxTaskRowTokens.contentVerticalGap),
-                  Text(
+                ),
+                const SizedBox(height: InboxTaskRowTokens.contentVerticalGap),
+                Transform.translate(
+                  offset: const Offset(0, -InboxTaskRowTokens.metaTextLift),
+                  child: Text(
                     timeLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    textHeightBehavior: const TextHeightBehavior(
+                      applyHeightToFirstAscent: false,
+                      applyHeightToLastDescent: false,
+                    ),
                     style: timeStyle ??
-                        (textTheme.bodySmall ?? AppTypography.meta).copyWith(
+                        AppTypography.inboxTaskMetaTight.copyWith(
                           color: timeColor ?? AppColors.textTertiary,
-                          fontWeight: FontWeight.w600,
                         ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],

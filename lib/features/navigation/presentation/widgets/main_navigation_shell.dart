@@ -1,10 +1,13 @@
 import 'dart:ui';
 
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/shared/widgets/app_bottom_nav.dart';
+import 'package:allflow/shared/widgets/sync_status_banner.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
 
@@ -16,6 +19,7 @@ class MainNavigationShell extends StatefulWidget {
     required this.onTabSelected,
     required this.onCaptureTap,
     required this.onBackToHome,
+    required this.syncStatus,
   });
 
   final int selectedIndex;
@@ -23,6 +27,7 @@ class MainNavigationShell extends StatefulWidget {
   final ValueChanged<int> onTabSelected;
   final VoidCallback onCaptureTap;
   final VoidCallback onBackToHome;
+  final SyncRuntimeStatus syncStatus;
 
   @override
   State<MainNavigationShell> createState() => _MainNavigationShellState();
@@ -59,6 +64,22 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             IndexedStack(
               index: widget.selectedIndex,
               children: widget.pages,
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: MediaQuery.paddingOf(context).top +
+                  kToolbarHeight +
+                  AppSpacing.xs,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: AnimatedOpacity(
+                  duration: AppMotion.duration(context, AppMotion.fast),
+                  curve: AppMotion.curve(context, AppMotion.standard),
+                  opacity: widget.syncStatus.isSyncing ? 1 : 0,
+                  child: SyncStatusBanner(status: widget.syncStatus),
+                ),
+              ),
             ),
             Positioned(
               right: AppSpacing.pageHorizontal,

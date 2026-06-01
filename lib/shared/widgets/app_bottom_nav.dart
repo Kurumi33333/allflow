@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 
 class AppBottomNav extends StatelessWidget {
@@ -19,19 +18,19 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     final glassColor = isDark
         ? Colors.black.withValues(alpha: 0.28)
         : AppColors.background.withValues(alpha: 0.30);
-    return SafeArea(
-      top: false,
-      child: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: Container(
-            key: const Key('bottom-tab-bar'),
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Container(
+          key: const Key('bottom-tab-bar'),
+          color: glassColor,
+          padding: EdgeInsets.only(bottom: bottomInset),
+          child: SizedBox(
             height: 72,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-            color: glassColor,
             child: Row(
               children: [
                 Expanded(

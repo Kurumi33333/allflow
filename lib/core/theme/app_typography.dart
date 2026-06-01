@@ -105,6 +105,16 @@ abstract final class AppTypography {
     fontWeight: FontWeight.w700,
     height: 16 / 12,
   );
+  static const TextStyle inboxTaskTitle = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+    height: 22 / 18,
+  );
+  static const TextStyle inboxTaskMetaTight = TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    height: 12 / 11,
+  );
   static const TextStyle helperText = caption;
   static const TextStyle captionBold = TextStyle(
     fontSize: 12,

@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:uuid/uuid.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/data/local/daos/task_dao.dart';
 import 'package:allflow/data/local/daos/sync_operation_dao.dart';
+import 'package:allflow/data/sync/sync_log.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/core/mappers/task_mapper.dart';
 import 'package:drift/drift.dart';
@@ -63,10 +66,11 @@ class TaskRepository {
       entityType: const Value('task'),
       entityId: Value(t.id),
       operation: const Value('create'),
-      payloadJson: Value(taskToJson(t).toString()),
+      payloadJson: Value(jsonEncode(taskToJson(t))),
       createdAt: Value(now),
       updatedAt: Value(now),
     ));
+    SyncLog.info('enqueue task create: task_id=${t.id} user_id=${t.userId}');
     return t;
   }
 
@@ -97,10 +101,11 @@ class TaskRepository {
       entityType: const Value('task'),
       entityId: Value(t.id),
       operation: const Value('update'),
-      payloadJson: Value(taskToJson(t).toString()),
+      payloadJson: Value(jsonEncode(taskToJson(t))),
       createdAt: Value(now),
       updatedAt: Value(now),
     ));
+    SyncLog.info('enqueue task update: task_id=${t.id} user_id=${t.userId}');
   }
 
   Future<void> complete(String id) async {
@@ -137,9 +142,10 @@ class TaskRepository {
       entityType: const Value('task'),
       entityId: Value(id),
       operation: const Value('delete'),
-      payloadJson: Value('{"id":""}'),
+      payloadJson: Value(jsonEncode(<String, dynamic>{'id': id})),
       createdAt: Value(now),
       updatedAt: Value(now),
     ));
+    SyncLog.info('enqueue task delete: task_id=$id');
   }
 }
