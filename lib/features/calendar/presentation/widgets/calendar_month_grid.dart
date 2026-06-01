@@ -47,9 +47,6 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
     final visibleDates = widget.isExpanded
         ? monthDates
         : _selectedWeekDates(widget.selectedDate);
-    final monthTaskCount = monthDates
-        .where((date) => _isSameMonth(date, widget.visibleMonth))
-        .fold<int>(0, (sum, date) => sum + (widget.taskCounts[date] ?? 0));
     final maxCount = monthDates
         .where((date) => _isSameMonth(date, widget.visibleMonth))
         .fold<int>(0, (max, date) {
@@ -74,9 +71,7 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
         children: [
           CalendarMonthHeader(
             visibleMonth: widget.visibleMonth,
-            selectedDate: widget.selectedDate,
             localeTag: widget.localeTag,
-            monthTaskCount: monthTaskCount,
             isExpanded: widget.isExpanded,
             isDark: isDark,
             onPreviousMonth: () => widget.onMonthChanged(
@@ -94,30 +89,27 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
               ),
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                    height: widget.isExpanded ? AppSpacing.xs : AppSpacing.sm),
-                if (widget.isExpanded) ...[
-                  Row(
-                    children: labels
-                        .map(
-                          (label) => Expanded(
-                            child: Center(
-                              child: Text(
-                                label,
-                                style: AppTypography.captionBold.copyWith(
-                                  letterSpacing: 0.2,
-                                  color: isDark
-                                      ? AppColors.darkTextTertiary
-                                      : AppColors.textTertiary,
-                                ),
+                const SizedBox(height: AppSpacing.xs),
+                Row(
+                  children: labels
+                      .map(
+                        (label) => Expanded(
+                          child: Center(
+                            child: Text(
+                              label,
+                              style: AppTypography.captionBold.copyWith(
+                                letterSpacing: 0.2,
+                                color: isDark
+                                    ? AppColors.darkTextTertiary
+                                    : AppColors.textTertiary,
                               ),
                             ),
                           ),
-                        )
-                        .toList(),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                ],
+                        ),
+                      )
+                      .toList(),
+                ),
+                const SizedBox(height: AppSpacing.xs),
                 AppEmbeddedGridView(
                   key: ValueKey(
                     '${widget.visibleMonth.year}-${widget.visibleMonth.month}',

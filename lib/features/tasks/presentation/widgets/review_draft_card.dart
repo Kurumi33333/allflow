@@ -54,9 +54,7 @@ class ReviewDraftCard extends StatelessWidget {
                   ? AppColors.darkBorder
                   : AppColors.border.withValues(alpha: 0.7)),
         ),
-        boxShadow: isDark
-            ? null
-            : AppShadows.surfaceCardInline,
+        boxShadow: isDark ? null : AppShadows.surfaceCardInline,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,7 +197,8 @@ class _InputBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final box = Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md3, vertical: AppSpacing.md3),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md3, vertical: AppSpacing.md3),
       decoration: BoxDecoration(
         color: isDark
             ? AppColors.darkSurfaceSecondary
@@ -230,9 +229,9 @@ class _InputBox extends StatelessWidget {
     if (onTap == null) return box;
     return AppPressMotion(
       enabled: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: GestureDetector(
         onTap: onTap,
+        behavior: HitTestBehavior.opaque,
         child: box,
       ),
     );

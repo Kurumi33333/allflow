@@ -126,6 +126,21 @@ void main() {
     );
   });
 
+  testWidgets('Collapsed calendar shows weekdays and no date subtitle', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        const _CalendarMonthGridHarness(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('周一'), findsOneWidget);
+    expect(find.text('周日'), findsOneWidget);
+    expect(find.text('5月20日'), findsNothing);
+  });
+
   testWidgets('Embedded calendar grid opts out of nested scroll defaults', (
     tester,
   ) async {

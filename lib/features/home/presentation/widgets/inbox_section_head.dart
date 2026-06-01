@@ -1,5 +1,4 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
@@ -41,9 +40,9 @@ class InboxSectionHead extends StatelessWidget {
         if (trailingWidget != null)
           trailingWidget!
         else if (trailing != null)
-          InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.button),
+          GestureDetector(
             onTap: onTrailingTap,
+            behavior: HitTestBehavior.opaque,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

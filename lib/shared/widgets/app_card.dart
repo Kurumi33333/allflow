@@ -63,9 +63,9 @@ class AppCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: onTap == null
           ? cardChild
-          : InkWell(
+          : GestureDetector(
               onTap: onTap,
-              customBorder: cardShape,
+              behavior: HitTestBehavior.opaque,
               child: cardChild,
             ),
     );
