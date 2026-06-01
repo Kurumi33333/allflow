@@ -41,7 +41,6 @@ class CalendarMonthHeader extends StatelessWidget {
         AppRoundIconAction(
           icon: AppIcons.chevron_left_rounded,
           tooltip: context.l10n.calendarSwitchMonth,
-          variant: AppActionVariant.tertiary,
           onPressed: onPreviousMonth,
         ),
         const SizedBox(width: AppSpacing.sm),
@@ -85,7 +84,6 @@ class CalendarMonthHeader extends StatelessWidget {
         AppRoundIconAction(
           icon: AppIcons.chevron_right_rounded,
           tooltip: context.l10n.calendarSwitchMonth,
-          variant: AppActionVariant.tertiary,
           onPressed: onNextMonth,
         ),
       ],
