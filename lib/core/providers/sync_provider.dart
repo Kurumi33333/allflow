@@ -53,21 +53,47 @@ final syncBootstrapProvider = Provider<void>((ref) {
     await scheduler.syncNow();
   }
 
+  // 记录最近触发过 fullSync 的 user id，避免 tokenRefreshed/userUpdated 等
+  // 同用户重复事件再次触发全量同步。
+  String? lastSyncedUserId;
+
   final currentUser = Supabase.instance.client.auth.currentUser;
   SyncLog.info('bootstrap current user: ${currentUser?.id ?? "null"}');
   if (currentUser != null) {
     SyncLog.info('bootstrap trigger pull+push');
+    lastSyncedUserId = currentUser.id;
     unawaited(runFullSync());
   }
 
   final sub =
       Supabase.instance.client.auth.onAuthStateChange.listen((authState) {
+    final event = authState.event;
+    final userId = authState.session?.user.id;
     SyncLog.info(
-      'auth state changed: event=${authState.event.name} user=${authState.session?.user.id ?? "null"}',
+      'auth state changed: event=${event.name} user=${userId ?? "null"}',
     );
-    if (authState.session?.user != null) {
-      SyncLog.info('auth trigger pull+push');
+
+    // 登出：清空水位线，不触发同步。
+    if (event == AuthChangeEvent.signedOut || userId == null) {
+      lastSyncedUserId = null;
+      return;
+    }
+
+    // 仅在「真正登录」或「切换用户」时触发 fullSync。
+    // tokenRefreshed / userUpdated / passwordRecovery / mfaChallengeVerified
+    // 都不应该重跑全量。
+    final isLoginEvent = event == AuthChangeEvent.signedIn ||
+        event == AuthChangeEvent.initialSession;
+    final isUserSwitch = userId != lastSyncedUserId;
+
+    if (isLoginEvent && isUserSwitch) {
+      SyncLog.info('auth trigger pull+push: event=${event.name}');
+      lastSyncedUserId = userId;
       unawaited(runFullSync());
+    } else {
+      SyncLog.info(
+        'auth event ignored: event=${event.name} sameUser=${!isUserSwitch}',
+      );
     }
   });
   ref.onDispose(() {
