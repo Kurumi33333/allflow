@@ -96,16 +96,45 @@ class TaskRepository {
       updatedAt: now,
     );
     await _taskDao.updateRow(taskToCompanion(t));
+    await _enqueueOrMerge(
+      entityId: t.id,
+      operation: 'update',
+      payloadJson: jsonEncode(taskToJson(t)),
+      now: now,
+    );
+    SyncLog.info('enqueue task update: task_id=${t.id} user_id=${t.userId}');
+  }
+
+  /// 入队前查同实体同操作的未完成 op，存在则覆盖 payload 而非追加。
+  /// 避免快速连续编辑产生 N 条等价 update。
+  Future<void> _enqueueOrMerge({
+    required String entityId,
+    required String operation,
+    required String payloadJson,
+    required DateTime now,
+  }) async {
+    final existing = await _syncDao.findLatestPendingForEntity(
+      entityType: 'task',
+      entityId: entityId,
+      operation: operation,
+    );
+    if (existing != null) {
+      await _syncDao.updatePayload(
+        id: existing.id,
+        payloadJson: payloadJson,
+        updatedAt: now,
+      );
+      return;
+    }
     await _syncDao.enqueue(SyncOperationsCompanion(
       id: Value(_uuid.v4()),
       entityType: const Value('task'),
-      entityId: Value(t.id),
-      operation: const Value('update'),
-      payloadJson: Value(jsonEncode(taskToJson(t))),
+      entityId: Value(entityId),
+      operation: Value(operation),
+      payloadJson: Value(payloadJson),
       createdAt: Value(now),
       updatedAt: Value(now),
     ));
-    SyncLog.info('enqueue task update: task_id=${t.id} user_id=${t.userId}');
   }
 
   Future<void> complete(String id) async {
