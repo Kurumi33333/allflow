@@ -13,7 +13,7 @@ import 'package:allflow/features/tasks/presentation/providers/task_actions_provi
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
-import 'package:allflow/shared/widgets/actions/app_round_icon_action.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -133,7 +133,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                       SliverToBoxAdapter(
                         child: Align(
                           alignment: Alignment.centerRight,
-                          child: AppRoundIconAction(
+                          child: AppHeaderRoundIconAction(
                             icon: AppIcons.search_outlined,
                             tooltip: context.l10n.commonSearch,
                             onPressed: _showSearch,

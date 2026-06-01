@@ -1,8 +1,7 @@
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -36,10 +35,9 @@ class AppPageHeader extends StatelessWidget {
     return Row(
       children: [
         if (onBack != null) ...[
-          AppIconButton(
+          AppHeaderRoundIconAction(
             icon: AppIcons.arrow_back_ios_new,
             tooltip: '返回',
-            variant: AppActionVariant.secondary,
             onPressed: onBack,
           ),
           const SizedBox(width: AppSpacing.sm),

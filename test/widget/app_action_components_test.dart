@@ -1,3 +1,8 @@
+import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
+import 'package:allflow/shared/widgets/actions/app_danger_round_icon_action.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_chip.dart';
@@ -78,6 +83,86 @@ void main() {
     expect(find.text('+'), findsOneWidget);
     expect(find.byTooltip('新增'), findsOneWidget);
     expect(find.bySemanticsLabel('新增按钮'), findsOneWidget);
+  });
+
+  testWidgets('AppHeaderRoundIconAction enforces standard header style', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppHeaderRoundIconAction(
+            icon: Icons.search,
+            tooltip: '搜索',
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+
+    final button = tester.widget<AppIconButton>(find.byType(AppIconButton));
+    expect(button.variant, AppActionVariant.secondary);
+    expect(button.shape, AppIconButtonShape.circle);
+    expect(button.size, AppActionSize.md);
+    expect(button.buttonSize, AppActionTokens.iconBtnSizeMd);
+    expect(button.iconSize, AppActionTokens.iconBtnIconSizeMd);
+  });
+
+  testWidgets('AppDangerRoundIconAction enforces danger style', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppDangerRoundIconAction(
+            icon: Icons.logout,
+            tooltip: '退出',
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+
+    final button = tester.widget<AppIconButton>(find.byType(AppIconButton));
+    expect(button.variant, AppActionVariant.danger);
+    expect(button.shape, AppIconButtonShape.circle);
+    expect(button.size, AppActionSize.md);
+  });
+
+  testWidgets('CaptureRoundIconAction only uses token sizes', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              CaptureRoundIconAction(
+                key: const Key('capture-round-standard'),
+                icon: Icons.mic,
+                tooltip: '标准',
+                onPressed: () {},
+              ),
+              CaptureRoundIconAction(
+                key: const Key('capture-round-quick'),
+                icon: Icons.camera_alt,
+                tooltip: '快速',
+                size: CaptureRoundIconActionSize.quick,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSize(find.byKey(const Key('capture-round-standard'))),
+      const Size(AppActionTokens.iconBtnSizeMd, AppActionTokens.iconBtnSizeMd),
+    );
+    expect(
+      tester.getSize(find.byKey(const Key('capture-round-quick'))),
+      const Size(
+        CaptureTokens.quickRoundActionSize,
+        CaptureTokens.quickRoundActionSize,
+      ),
+    );
   });
 
   testWidgets('AppActionRow uses whole row tap target', (tester) async {

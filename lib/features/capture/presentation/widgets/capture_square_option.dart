@@ -1,14 +1,12 @@
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/shared/widgets/actions/app_round_icon_action.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
-import 'capture_tokens.dart';
 
 class CaptureSquareOption extends StatelessWidget {
   const CaptureSquareOption({
@@ -20,7 +18,7 @@ class CaptureSquareOption extends StatelessWidget {
     required this.onTap,
     this.showLabel = true,
     this.isCircular = false,
-    this.size = CaptureTokens.quickRoundActionSize,
+    this.roundSize = CaptureRoundIconActionSize.quick,
     this.semanticsLabel,
     this.tooltip,
   });
@@ -32,7 +30,7 @@ class CaptureSquareOption extends StatelessWidget {
   final VoidCallback onTap;
   final bool showLabel;
   final bool isCircular;
-  final double size;
+  final CaptureRoundIconActionSize roundSize;
   final String? semanticsLabel;
   final String? tooltip;
 
@@ -42,14 +40,12 @@ class CaptureSquareOption extends StatelessWidget {
     final semantic = semanticsLabel ?? title;
 
     if (isCircular) {
-      return AppRoundIconAction(
+      return CaptureRoundIconAction(
         icon: icon,
         tooltip: tooltip ?? semantic,
         semanticLabel: semantic,
         onPressed: onTap,
-        variant: AppActionVariant.secondary,
-        buttonSize: size,
-        iconSize: CaptureTokens.quickRoundActionIconSize,
+        size: roundSize,
       );
     }
 
@@ -68,9 +64,7 @@ class CaptureSquareOption extends StatelessWidget {
             borderSide: BorderSide(
               color: isDark ? AppColors.darkBorder : AppColors.border,
             ),
-            boxShadow: isDark
-                ? null
-                : AppShadows.surfaceCardInline,
+            boxShadow: isDark ? null : AppShadows.surfaceCardInline,
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
             child: Column(
               children: [
@@ -78,7 +72,8 @@ class CaptureSquareOption extends StatelessWidget {
                   padding: const EdgeInsets.all(AppSpacing.md3),
                   decoration:
                       BoxDecoration(color: bgColor, shape: BoxShape.circle),
-                  child: Icon(icon, color: iconColor, size: AppIconTokens.iconSizeMd),
+                  child: Icon(icon,
+                      color: iconColor, size: AppIconTokens.iconSizeMd),
                 ),
                 if (showLabel) ...[
                   const SizedBox(height: AppSpacing.sm),

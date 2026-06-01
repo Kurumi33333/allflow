@@ -8,6 +8,7 @@ import 'package:allflow/features/tasks/presentation/providers/task_actions_provi
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,6 +79,7 @@ void main() {
       );
       await tester.pump();
       expect(find.text('共享任务'), findsNothing);
+      expect(find.byType(AppHeaderRoundIconAction), findsOneWidget);
     });
 
     testWidgets('does not show removed tasks header and ai capture entry',

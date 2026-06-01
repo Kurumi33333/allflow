@@ -1,5 +1,4 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/spaces/presentation/pages/shared_pool_page.dart';
@@ -9,7 +8,7 @@ import 'package:allflow/features/spaces/presentation/providers/spaces_provider.d
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_actions.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_sections.dart';
 import 'package:allflow/l10n/app_localizations.dart';
-import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -61,10 +60,9 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
                 ),
               ),
             ),
-            AppIconButton(
+            AppHeaderRoundIconAction(
               icon: AppIcons.plus,
               tooltip: l10n.spacesCreateSpace,
-              size: AppActionSize.md,
               onPressed: () => createSpace(context: context, ref: ref),
             ),
           ],

@@ -1,10 +1,9 @@
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/l10n/app_localizations.dart';
-import 'package:allflow/shared/widgets/actions/app_round_icon_action.dart';
+import 'package:allflow/shared/widgets/actions/app_danger_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -76,12 +75,9 @@ class ProfileUserCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          AppRoundIconAction(
+          AppDangerRoundIconAction(
             icon: AppIcons.logout,
             tooltip: l10n.profileLogout,
-            variant: AppActionVariant.danger,
-            buttonSize: AppActionTokens.iconBtnSizeMd,
-            iconSize: AppActionTokens.iconBtnIconSizeMd,
             onPressed: onLogout,
           ),
         ],

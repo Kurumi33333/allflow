@@ -4,7 +4,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
-import 'package:allflow/shared/widgets/actions/app_round_icon_action.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -38,7 +38,7 @@ class CalendarMonthHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        AppRoundIconAction(
+        AppHeaderRoundIconAction(
           icon: AppIcons.chevron_left_rounded,
           tooltip: context.l10n.calendarSwitchMonth,
           onPressed: onPreviousMonth,
@@ -81,7 +81,7 @@ class CalendarMonthHeader extends StatelessWidget {
           onTap: onToggleExpanded,
         ),
         const SizedBox(width: AppSpacing.sm),
-        AppRoundIconAction(
+        AppHeaderRoundIconAction(
           icon: AppIcons.chevron_right_rounded,
           tooltip: context.l10n.calendarSwitchMonth,
           onPressed: onNextMonth,
