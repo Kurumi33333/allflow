@@ -11,6 +11,7 @@ import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class EditTaskPage extends ConsumerStatefulWidget {
   const EditTaskPage({super.key, this.task, this.aiRawResponse});
@@ -30,15 +31,24 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
   @override
   void initState() {
     super.initState();
+    final currentUserId = _resolveCurrentUserId();
     _task = widget.task ??
         Task(
           id: 'new_${DateTime.now().millisecondsSinceEpoch}',
-          userId: 'local_user',
+          userId: currentUserId,
           title: '',
           dueAt: _dueAt,
         );
     _dueAt = _task.dueAt;
     _titleController = TextEditingController(text: _task.title);
+  }
+
+  String _resolveCurrentUserId() {
+    try {
+      return Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
+    } catch (_) {
+      return 'local_user';
+    }
   }
 
   @override

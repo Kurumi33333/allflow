@@ -3,10 +3,11 @@ import 'package:allflow/core/theme/app_spacing.dart';
 abstract final class InboxTaskRowTokens {
   const InboxTaskRowTokens._();
 
-  static const double contentVerticalGap = AppSpacing.micro;
-  static const double rowContentGap = AppSpacing.sm;
-  static const double rowContentHorizontalInset = AppSpacing.none;
+  static const double contentVerticalGap = AppSpacing.none;
+  static const double metaTextLift = AppSpacing.xs;
+  static const double rowContentGap = AppSpacing.none;
   static const double checkboxTapTargetSize = AppSpacing.xl + AppSpacing.sm;
+  static const double titleCenterBandHeight = checkboxTapTargetSize;
   static const double checkboxVisualSize = AppSpacing.md + AppSpacing.xs;
   static const double checkboxCornerRadius = AppSpacing.xs2;
   static const double checkboxCheckStrokeWidth = AppSpacing.micro;
