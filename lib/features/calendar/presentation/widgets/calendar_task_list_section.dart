@@ -1,7 +1,6 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
@@ -30,23 +29,19 @@ class CalendarTaskListSection extends StatelessWidget {
     return Column(
       children: [
         if (pending.isNotEmpty)
-          InboxCard(
-            child: InboxCard.separated(
-              count: pending.length,
-              showDivider: false,
-              builder: (index) {
-                final task = pending[index];
-                final meta = _buildPendingTimeMeta(task, now);
-                return InboxTaskRow(
-                  title: task.title,
-                  timeLabel: meta.label,
-                  onTap: () => onTaskTap(task),
-                  onCheckboxTap: () => onTaskCompleteTap(task),
-                  timeColor: meta.color,
-                  checkbox: const InboxTaskCheckbox(checked: false),
-                );
-              },
-            ),
+          Column(
+            children: List.generate(pending.length, (index) {
+              final task = pending[index];
+              final meta = _buildPendingTimeMeta(task, now);
+              return InboxTaskRow(
+                title: task.title,
+                timeLabel: meta.label,
+                onTap: () => onTaskTap(task),
+                onCheckboxTap: () => onTaskCompleteTap(task),
+                timeColor: meta.color,
+                checkbox: const InboxTaskCheckbox(checked: false),
+              );
+            }),
           ),
         if (pending.isNotEmpty && completed.isNotEmpty)
           const SizedBox(height: AppSpacing.sm),
@@ -55,6 +50,7 @@ class CalendarTaskListSection extends StatelessWidget {
             tasks: completed,
             onTap: onTaskTap,
             onCompleteTap: onTaskCompleteTap,
+            useGroupCard: false,
           ),
       ],
     );

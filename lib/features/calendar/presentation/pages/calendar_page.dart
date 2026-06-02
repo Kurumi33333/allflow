@@ -194,6 +194,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                     AppEmptyState(
                       icon: AppIcons.event_busy_outlined,
                       message: l10n.calendarNoTasks,
+                      variant: AppEmptyStateVariant.quiet,
                     )
                   else
                     CalendarTaskListSection(

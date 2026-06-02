@@ -38,43 +38,43 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
     return AppPageScaffold(
       safeArea: true,
       body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
-              child: AppPageHeader(
-                onBack: () => Navigator.of(context).maybePop(),
-                title: l10n.spacesSharedPool,
-              ),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+            child: AppPageHeader(
+              onBack: () => Navigator.of(context).maybePop(),
+              title: l10n.spacesSharedPool,
             ),
-            Expanded(
-              child: _tasks.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding:
-                            const EdgeInsets.all(AppSpacing.pageHorizontal),
-                        child: AppEmptyState(
-                          icon: AppIcons.inbox_outlined,
-                          message: l10n.spacesSharedPoolEmpty,
-                        ),
-                      ),
-                    )
-                  : ListView(
+          ),
+          Expanded(
+            child: _tasks.isEmpty
+                ? Center(
+                    child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.pageHorizontal),
-                      children: _tasks
-                          .map(
-                            (task) => SharedPoolTaskCard(
-                              task: task,
-                              isDark: isDark,
-                              onIgnore: () => _ignoreTask(task),
-                              onAdd: () => _pullTask(task),
-                            ),
-                          )
-                          .toList(),
+                      child: AppEmptyState(
+                        icon: AppIcons.inbox_outlined,
+                        message: l10n.spacesSharedPoolEmpty,
+                        variant: AppEmptyStateVariant.quiet,
+                      ),
                     ),
-            ),
-          ],
-        ),
+                  )
+                : ListView(
+                    padding: const EdgeInsets.all(AppSpacing.pageHorizontal),
+                    children: _tasks
+                        .map(
+                          (task) => SharedPoolTaskCard(
+                            task: task,
+                            isDark: isDark,
+                            onIgnore: () => _ignoreTask(task),
+                            onAdd: () => _pullTask(task),
+                          ),
+                        )
+                        .toList(),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }

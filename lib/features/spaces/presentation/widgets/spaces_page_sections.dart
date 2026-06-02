@@ -4,12 +4,11 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/features/spaces/presentation/widgets/spaces_shared_task_card.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_space_card.dart';
-import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
@@ -23,32 +22,22 @@ class SpacesPageSections extends StatelessWidget {
     super.key,
     required this.isDark,
     required this.spacesAsync,
-    required this.tasksAsync,
     required this.onCreateSpace,
     required this.onJoinSpaceByCode,
     required this.onOpenSpace,
-    required this.onViewAllSharedPool,
-    required this.onIgnoreTask,
-    required this.onAddTask,
   });
 
   final bool isDark;
   final AsyncValue<List<Space>> spacesAsync;
-  final AsyncValue<List<SharedTask>> tasksAsync;
   final VoidCallback onCreateSpace;
   final VoidCallback onJoinSpaceByCode;
   final void Function(Space space) onOpenSpace;
-  final VoidCallback onViewAllSharedPool;
-  final void Function(SharedTask task) onIgnoreTask;
-  final Future<void> Function(SharedTask task) onAddTask;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final spaces = spacesAsync.valueOrNull ?? const <Space>[];
-    final sharedTasks = tasksAsync.valueOrNull ?? const <SharedTask>[];
     final hasSpaces = spaces.isNotEmpty;
-    final hasSharedTasks = sharedTasks.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,49 +56,6 @@ class SpacesPageSections extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.blockGap),
         ..._buildSpacesBody(context),
-        if (hasSpaces) ...[
-          const SizedBox(height: AppSpacing.sectionGap),
-          AppSectionHeader(
-            title: l10n.spacesSharedPool,
-            trailing: hasSharedTasks
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: AppSpacing.xs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? AppColors.darkPrimaryLight
-                              : AppColors.primaryLight,
-                          borderRadius: BorderRadius.circular(AppRadius.xs),
-                        ),
-                        child: Text(
-                          '${sharedTasks.length} ${l10n.spacesNewBadge}',
-                          style: AppTypography.captionBold.copyWith(
-                            color: isDark
-                                ? AppColors.darkPrimary
-                                : AppColors.primary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      AppButton(
-                        label: l10n.spacesViewAll,
-                        expand: false,
-                        variant: AppActionVariant.tertiary,
-                        size: AppActionSize.sm,
-                        onPressed: onViewAllSharedPool,
-                      ),
-                    ],
-                  )
-                : null,
-          ),
-          const SizedBox(height: AppSpacing.blockGap),
-          ..._buildSharedTaskBody(context),
-        ],
       ],
     );
   }
@@ -151,52 +97,7 @@ class SpacesPageSections extends StatelessWidget {
         ),
       ],
       error: (_, __) => [
-        _SpacesHintCard(
-          isDark: isDark,
-          icon: AppIcons.error_outline,
-          message: l10n.authUnknownError,
-        ),
-      ],
-    );
-  }
-
-  List<Widget> _buildSharedTaskBody(BuildContext context) {
-    final l10n = context.l10n;
-    return tasksAsync.when(
-      data: (tasks) {
-        if (tasks.isEmpty) {
-          return [
-            _SpacesHintCard(
-              isDark: isDark,
-              icon: AppIcons.inbox_outlined,
-              message: l10n.spacesSharedPoolEmpty,
-              compact: true,
-            ),
-          ];
-        }
-
-        return tasks
-            .map(
-              (task) => SpacesSharedTaskCard(
-                task: task,
-                isDark: isDark,
-                postedByLabel: postedByLabel(context, task.postedBy),
-                postedByInitial: postedByInitial(task.postedBy),
-                onIgnore: () => onIgnoreTask(task),
-                onAdd: () => onAddTask(task),
-              ),
-            )
-            .toList();
-      },
-      loading: () => [
-        const Padding(
-          padding: EdgeInsets.only(top: AppSpacing.xl),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      ],
-      error: (_, __) => [
-        _SpacesHintCard(
-          isDark: isDark,
+        AppEmptyState(
           icon: AppIcons.error_outline,
           message: l10n.authUnknownError,
         ),
@@ -277,65 +178,6 @@ class _SpacesOnboardingCard extends StatelessWidget {
             variant: AppActionVariant.tertiary,
             size: AppActionSize.md,
             onPressed: onSecondaryTap,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SpacesHintCard extends StatelessWidget {
-  const _SpacesHintCard({
-    required this.isDark,
-    required this.icon,
-    required this.message,
-    this.compact = false,
-  });
-
-  final bool isDark;
-  final IconData icon;
-  final String message;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      showShadow: false,
-      backgroundColor:
-          isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
-      borderColor: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.cardPaddingLarge,
-        vertical: compact ? AppSpacing.md : AppSpacing.xl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width:
-                compact ? AppIconTokens.badgeSizeSm : AppIconTokens.badgeSizeMd,
-            height:
-                compact ? AppIconTokens.badgeSizeSm : AppIconTokens.badgeSizeMd,
-            decoration: BoxDecoration(
-              color:
-                  isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              color: isDark ? AppColors.darkPrimary : AppColors.primary,
-              size: AppIconTokens.iconSizeMd,
-            ),
-          ),
-          SizedBox(height: compact ? AppSpacing.xs : AppSpacing.md),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: AppTypography.bodyMedium.copyWith(
-              color: isDark
-                  ? AppColors.darkTextSecondary
-                  : AppColors.textSecondary,
-            ),
           ),
         ],
       ),

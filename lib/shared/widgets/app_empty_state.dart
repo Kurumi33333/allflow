@@ -9,24 +9,87 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
 
+enum AppEmptyStateVariant { standard, quiet }
+
 class AppEmptyState extends StatelessWidget {
+  static const quietShellKey = ValueKey('app-empty-state-shell-quiet');
+  static const standardShellKey = ValueKey('app-empty-state-shell-standard');
+
   const AppEmptyState({
     super.key,
     required this.icon,
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.variant = AppEmptyStateVariant.standard,
   });
 
   final IconData icon;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final AppEmptyStateVariant variant;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isQuiet = variant == AppEmptyStateVariant.quiet;
+    final badgeBackgroundColor = isQuiet
+        ? (isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted)
+        : (isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight);
+    final badgeIconColor = isQuiet
+        ? (isDark ? AppColors.darkTextTertiary : AppColors.iconTertiary)
+        : (isDark ? AppColors.darkPrimary : AppColors.primary);
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppIconBadge(
+          icon: icon,
+          backgroundColor: badgeBackgroundColor,
+          iconColor: badgeIconColor,
+          shape: AppIconBadgeShape.circle,
+          size: AppIconTokens.badgeSizeLg,
+          iconSize: AppIconTokens.iconSizeLg,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: AppTypography.bodyMedium.copyWith(
+            color:
+                isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+        if (actionLabel != null && onAction != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            onPressed: onAction,
+            label: actionLabel!,
+            variant: AppActionVariant.tertiary,
+            size: AppActionSize.sm,
+            expand: false,
+          ),
+        ],
+      ],
+    );
+
+    if (isQuiet) {
+      return SizedBox(
+        key: quietShellKey,
+        width: double.infinity,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.cardPadding,
+            vertical: AppSpacing.lg,
+          ),
+          child: content,
+        ),
+      );
+    }
+
     return Container(
+      key: standardShellKey,
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.cardPadding,
@@ -40,41 +103,7 @@ class AppEmptyState extends StatelessWidget {
         ),
         boxShadow: isDark ? null : AppShadows.surfaceCardInline,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppIconBadge(
-            icon: icon,
-            backgroundColor:
-                isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
-            iconColor: isDark ? AppColors.darkPrimary : AppColors.primary,
-            shape: AppIconBadgeShape.circle,
-            size: AppIconTokens.badgeSizeLg,
-            iconSize: AppIconTokens.iconSizeLg,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: AppTypography.bodyMedium.copyWith(
-              color: isDark
-                  ? AppColors.darkTextSecondary
-                  : AppColors.textSecondary,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-          if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            AppButton(
-              onPressed: onAction,
-              label: actionLabel!,
-              variant: AppActionVariant.tertiary,
-              size: AppActionSize.sm,
-              expand: false,
-            ),
-          ],
-        ],
-      ),
+      child: content,
     );
   }
 }
