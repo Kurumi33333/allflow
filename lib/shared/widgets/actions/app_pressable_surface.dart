@@ -16,7 +16,7 @@ class AppPressableSurface extends StatelessWidget {
     this.boxShadow,
     this.overlayColor,
     this.customBorder,
-    this.clipBehavior = Clip.antiAlias,
+    this.clipBehavior = Clip.none,
   });
 
   final Widget child;
@@ -36,47 +36,75 @@ class AppPressableSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = customBorder ??
-        RoundedRectangleBorder(
-          borderRadius: borderRadius ?? BorderRadius.zero,
-          side: borderSide ?? BorderSide.none,
-        );
-
     final hasShadow = boxShadow != null && boxShadow!.isNotEmpty;
+    final hasBorder = borderSide != null;
+    final hasCustomBorder = customBorder != null;
+    final hasBackground = backgroundColor != Colors.transparent;
+    final hasOverlay = overlayColor != null && overlayColor != Colors.transparent;
 
-    Widget current = Material(
-      color: Colors.transparent,
-      shape: shape,
-      clipBehavior: hasShadow ? Clip.none : clipBehavior,
-      child: Ink(
-        decoration: ShapeDecoration(
-          color: backgroundColor,
-          shape: shape,
-          shadows: hasShadow ? null : boxShadow,
+    // Lite 快路径：当本组件仅作为命中目标（无可见装饰）时，
+    // 跳过 Material + Ink 双层，省去 _RenderInkFeatures 层和每帧 Ink 重绘。
+    // 列表中大量"透明背景行点击"场景可借此把 widget 深度从 ~28 降到 ~21。
+    final isLite = !hasShadow &&
+        !hasBorder &&
+        !hasCustomBorder &&
+        !hasBackground &&
+        !hasOverlay;
+
+    Widget current;
+    if (isLite) {
+      current = GestureDetector(
+        onTap: onPressed,
+        behavior: HitTestBehavior.opaque,
+        child: ConstrainedBox(
+          constraints: constraints ?? const BoxConstraints(),
+          child: Padding(
+            padding: padding ?? EdgeInsets.zero,
+            child: Align(alignment: alignment, child: child),
+          ),
         ),
-        child: GestureDetector(
-          onTap: onPressed,
-          behavior: HitTestBehavior.opaque,
-          child: ConstrainedBox(
-            constraints: constraints ?? const BoxConstraints(),
-            child: Padding(
-              padding: padding ?? EdgeInsets.zero,
-              child: Align(alignment: alignment, child: child),
+      );
+    } else {
+      final shape = customBorder ??
+          RoundedRectangleBorder(
+            borderRadius: borderRadius ?? BorderRadius.zero,
+            side: borderSide ?? BorderSide.none,
+          );
+
+      current = Material(
+        color: Colors.transparent,
+        shape: shape,
+        clipBehavior: hasShadow ? Clip.none : clipBehavior,
+        child: Ink(
+          decoration: ShapeDecoration(
+            color: backgroundColor,
+            shape: shape,
+            shadows: hasShadow ? null : boxShadow,
+          ),
+          child: GestureDetector(
+            onTap: onPressed,
+            behavior: HitTestBehavior.opaque,
+            child: ConstrainedBox(
+              constraints: constraints ?? const BoxConstraints(),
+              child: Padding(
+                padding: padding ?? EdgeInsets.zero,
+                child: Align(alignment: alignment, child: child),
+              ),
             ),
           ),
         ),
-      ),
-    );
-
-    if (hasShadow) {
-      current = DecoratedBox(
-        decoration: BoxDecoration(
-          shape: borderRadius != null ? BoxShape.rectangle : BoxShape.circle,
-          borderRadius: borderRadius,
-          boxShadow: boxShadow,
-        ),
-        child: current,
       );
+
+      if (hasShadow) {
+        current = DecoratedBox(
+          decoration: BoxDecoration(
+            shape: borderRadius != null ? BoxShape.rectangle : BoxShape.circle,
+            borderRadius: borderRadius,
+            boxShadow: boxShadow,
+          ),
+          child: current,
+        );
+      }
     }
 
     if (tooltip != null) {

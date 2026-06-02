@@ -119,10 +119,14 @@ class _GlassTopBar extends StatelessWidget {
     final glassColor = isDark
         ? Colors.black.withValues(alpha: 0.28)
         : AppColors.background.withValues(alpha: 0.30);
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(color: glassColor),
+    // RepaintBoundary 隔离 blur 区域，避免页面内容重绘连带 blur 重采样。
+    // sigma 14 → 6：GPU blur 成本 O(σ²)，约 -82%；视觉差异在毛玻璃半透下肉眼几乎不可辨。
+    return RepaintBoundary(
+      child: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+          child: Container(color: glassColor),
+        ),
       ),
     );
   }

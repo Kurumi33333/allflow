@@ -22,54 +22,56 @@ class AppBottomNav extends StatelessWidget {
     final glassColor = isDark
         ? Colors.black.withValues(alpha: 0.28)
         : AppColors.background.withValues(alpha: 0.30);
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(
-          key: const Key('bottom-tab-bar'),
-          color: glassColor,
-          padding: EdgeInsets.only(bottom: bottomInset),
-          child: SizedBox(
-            height: 72,
-            child: Row(
-              children: [
-                Expanded(
-                  child: _NavButton(
-                    key: const Key('bottom-tab-today'),
-                    icon: AppIcons.inbox_outlined,
-                    label: '收集箱',
-                    isActive: currentIndex == 0,
-                    onTap: () => onTap(0),
+    return RepaintBoundary(
+      child: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+          child: Container(
+            key: const Key('bottom-tab-bar'),
+            color: glassColor,
+            padding: EdgeInsets.only(bottom: bottomInset),
+            child: SizedBox(
+              height: 72,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _NavButton(
+                      key: const Key('bottom-tab-today'),
+                      icon: AppIcons.inbox_outlined,
+                      label: '收集箱',
+                      isActive: currentIndex == 0,
+                      onTap: () => onTap(0),
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: _NavButton(
-                    key: const Key('bottom-tab-calendar'),
-                    icon: AppIcons.calendar_month,
-                    label: '日历',
-                    isActive: currentIndex == 1,
-                    onTap: () => onTap(1),
+                  Expanded(
+                    child: _NavButton(
+                      key: const Key('bottom-tab-calendar'),
+                      icon: AppIcons.calendar_month,
+                      label: '日历',
+                      isActive: currentIndex == 1,
+                      onTap: () => onTap(1),
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: _NavButton(
-                    key: const Key('bottom-tab-spaces'),
-                    icon: AppIcons.groups_outlined,
-                    label: '空间',
-                    isActive: currentIndex == 2,
-                    onTap: () => onTap(2),
+                  Expanded(
+                    child: _NavButton(
+                      key: const Key('bottom-tab-spaces'),
+                      icon: AppIcons.groups_outlined,
+                      label: '空间',
+                      isActive: currentIndex == 2,
+                      onTap: () => onTap(2),
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: _NavButton(
-                    key: const Key('bottom-tab-profile'),
-                    icon: AppIcons.person_outline,
-                    label: '我的',
-                    isActive: currentIndex == 3,
-                    onTap: () => onTap(3),
+                  Expanded(
+                    child: _NavButton(
+                      key: const Key('bottom-tab-profile'),
+                      icon: AppIcons.person_outline,
+                      label: '我的',
+                      isActive: currentIndex == 3,
+                      onTap: () => onTap(3),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
