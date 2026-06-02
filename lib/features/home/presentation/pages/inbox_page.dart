@@ -17,6 +17,22 @@ import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// 把 partition + completed 排序结果缓存到 provider 层。
+/// 任务列表不变时 build() 不再重复 O(n log n) 排序分组。
+final inboxBucketsProvider = Provider<InboxTaskBuckets>((ref) {
+  final tasks = ref.watch(todayTasksProvider).value ?? const <Task>[];
+  final raw = partitionInboxTasks(tasks, DateTime.now());
+  final completed = [...raw.completed];
+  sortCompletedTasksByLatestAction(completed);
+  return InboxTaskBuckets(
+    pending: raw.pending,
+    completed: completed,
+    todayPendingCount: raw.todayPendingCount,
+    overduePendingCount: raw.overduePendingCount,
+    pendingGroups: raw.pendingGroups,
+  );
+});
+
 class InboxPage extends ConsumerStatefulWidget {
   const InboxPage({super.key});
 
@@ -98,10 +114,9 @@ class _InboxPageState extends ConsumerState<InboxPage> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final buckets = partitionInboxTasks(_tasks, now);
+    final buckets = ref.watch(inboxBucketsProvider);
     final pending = buckets.pending;
-    final completed = [...buckets.completed];
-    sortCompletedTasksByLatestAction(completed);
+    final completed = buckets.completed;
 
     final topInset = MediaQuery.paddingOf(context).top +
         kToolbarHeight -
@@ -113,50 +128,50 @@ class _InboxPageState extends ConsumerState<InboxPage> {
       safeArea: false,
       padding: EdgeInsets.zero,
       backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          MediaQuery.removePadding(
-            context: context,
-            removeTop: true,
-            child: CustomScrollView(
-              physics: const BouncingScrollPhysics(),
-              slivers: [
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.pageHorizontal,
-                    topInset,
-                    AppSpacing.pageHorizontal,
-                    bottomPadding,
-                  ),
-                  sliver: SliverMainAxisGroup(
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: AppHeaderRoundIconAction(
-                            icon: AppIcons.search_outlined,
-                            tooltip: context.l10n.commonSearch,
-                            onPressed: _showSearch,
-                          ),
+      // Stack 仅有单 child，且 scaffold 已是渲染边界——直接去掉 Stack 并加
+      // RepaintBoundary 隔离滚动重绘，避免溢出到外部装饰层。
+      body: RepaintBoundary(
+        child: MediaQuery.removePadding(
+          context: context,
+          removeTop: true,
+          child: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.pageHorizontal,
+                  topInset,
+                  AppSpacing.pageHorizontal,
+                  bottomPadding,
+                ),
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: AppHeaderRoundIconAction(
+                          icon: AppIcons.search_outlined,
+                          tooltip: context.l10n.commonSearch,
+                          onPressed: _showSearch,
                         ),
                       ),
-                      const SliverToBoxAdapter(
-                        child: SizedBox(height: AppSpacing.md),
-                      ),
-                      InboxTasksSection(
-                        pending: pending,
-                        completed: completed,
-                        now: now,
-                        onTaskOpen: _openTask,
-                        onTaskComplete: _handleCompleteTap,
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: AppSpacing.md),
+                    ),
+                    InboxTasksSection(
+                      pending: pending,
+                      completed: completed,
+                      now: now,
+                      onTaskOpen: _openTask,
+                      onTaskComplete: _handleCompleteTap,
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

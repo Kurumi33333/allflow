@@ -20,6 +20,15 @@ class MainNavigationHolder extends ConsumerStatefulWidget {
 class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
   int _selectedIndex = 0;
 
+  /// 静态 page 列表，避免每次 setState 重新分配 widget 实例。
+  /// IndexedStack 通过 element 复用保留 state，但减少不必要的 widget tree diff。
+  static const List<Widget> _pages = <Widget>[
+    InboxPage(),
+    CalendarPage(),
+    SpacesPage(),
+    ProfilePage(),
+  ];
+
   void _goToTab(int index) {
     if (index == _selectedIndex) return;
     setState(() => _selectedIndex = index);
@@ -43,15 +52,9 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
   Widget build(BuildContext context) {
     final syncStatus = ref.watch(syncStatusProvider).valueOrNull ??
         const SyncRuntimeStatus.idle();
-    final pages = <Widget>[
-      const InboxPage(),
-      const CalendarPage(),
-      const SpacesPage(),
-      const ProfilePage(),
-    ];
     return MainNavigationShell(
       selectedIndex: _selectedIndex,
-      pages: pages,
+      pages: _pages,
       onTabSelected: _goToTab,
       onCaptureTap: _openCapture,
       onBackToHome: _goHome,

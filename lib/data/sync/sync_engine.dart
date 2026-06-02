@@ -155,6 +155,12 @@ class SyncEngine {
 
   /// Pull remote changes into local DB.
   /// Called on login, pull-to-refresh, or after network recovery.
+  ///
+  /// 性能要点：
+  /// - 每个实体的写库循环包在 `transaction` 内，Drift 仅在事务结束发一次 stream emit；
+  ///   避免逐条写触发 N 次 UI rebuild。
+  /// - 进度状态只在阶段切换时 emit（开始拉、完成 tasks、完成 courses、idle），
+  ///   不再每条数据都打一次 banner。
   Future<void> pullFromRemote({DateTime? since}) async {
     if (_isPulling) {
       SyncLog.info('pull skipped: already pulling');
@@ -164,35 +170,19 @@ class SyncEngine {
     final sinceDate =
         since ?? DateTime.now().subtract(const Duration(days: 30));
     SyncLog.info('pull start: since=${sinceDate.toIso8601String()}');
-    _setStatus(
-      const SyncRuntimeStatus(
-        phase: SyncPhase.pulling,
-      ),
-    );
-    var total = 0;
-    var completed = 0;
+    _setStatus(const SyncRuntimeStatus(phase: SyncPhase.pulling));
     try {
-      // Pull tasks
+      // Tasks: 网络拉取在事务外，写库在事务内。
       final remoteTasks = await _taskClient.fetchSince(sinceDate);
-      total += remoteTasks.length;
-      _setStatus(
-        SyncRuntimeStatus(
-          phase: SyncPhase.pulling,
-          completed: completed,
-          total: total > 0 ? total : null,
-        ),
-      );
       var insertedTasks = 0;
       var updatedTasks = 0;
-      for (final remote in remoteTasks) {
-        final local = await _db.taskDao.getById(remote['id'] as String);
-        if (local == null) {
-          // Remote only: insert locally
-          await _db.taskDao.insert(_taskFromRemote(remote));
-          insertedTasks += 1;
-        } else {
-          // Both exist: resolve conflict
-          if (_conflictResolver.remoteWins(
+      await _db.transaction(() async {
+        for (final remote in remoteTasks) {
+          final local = await _db.taskDao.getById(remote['id'] as String);
+          if (local == null) {
+            await _db.taskDao.insert(_taskFromRemote(remote));
+            insertedTasks += 1;
+          } else if (_conflictResolver.remoteWins(
             local: {'updated_at': local.updatedAt.toIso8601String()},
             remote: {'updated_at': remote['updated_at'] as String},
           )) {
@@ -200,42 +190,37 @@ class SyncEngine {
             updatedTasks += 1;
           }
         }
-        completed += 1;
-        _setStatus(
-          runtimeStatus.value.copyWith(completed: completed),
-        );
-      }
+      });
       SyncLog.info(
         'pull tasks done: fetched=${remoteTasks.length} inserted=$insertedTasks updated=$updatedTasks',
       );
-
-      // Pull courses
-      final remoteCourses = await _courseClient.fetchSince(sinceDate);
-      total += remoteCourses.length;
       _setStatus(
-        runtimeStatus.value.copyWith(
-          total: total > 0 ? total : null,
+        SyncRuntimeStatus(
+          phase: SyncPhase.pulling,
+          completed: remoteTasks.length,
+          total: remoteTasks.length,
         ),
       );
+
+      // Courses: 同上。
+      final remoteCourses = await _courseClient.fetchSince(sinceDate);
       var insertedCourses = 0;
       var updatedCourses = 0;
-      for (final remote in remoteCourses) {
-        final local = await _db.courseDao.getById(remote['id'] as String);
-        if (local == null) {
-          await _db.courseDao.insert(_courseFromRemote(remote));
-          insertedCourses += 1;
-        } else if (_conflictResolver.remoteWins(
-          local: {'updated_at': local.updatedAt.toIso8601String()},
-          remote: {'updated_at': remote['updated_at'] as String},
-        )) {
-          await _db.courseDao.updateRow(_courseFromRemote(remote));
-          updatedCourses += 1;
+      await _db.transaction(() async {
+        for (final remote in remoteCourses) {
+          final local = await _db.courseDao.getById(remote['id'] as String);
+          if (local == null) {
+            await _db.courseDao.insert(_courseFromRemote(remote));
+            insertedCourses += 1;
+          } else if (_conflictResolver.remoteWins(
+            local: {'updated_at': local.updatedAt.toIso8601String()},
+            remote: {'updated_at': remote['updated_at'] as String},
+          )) {
+            await _db.courseDao.updateRow(_courseFromRemote(remote));
+            updatedCourses += 1;
+          }
         }
-        completed += 1;
-        _setStatus(
-          runtimeStatus.value.copyWith(completed: completed),
-        );
-      }
+      });
       SyncLog.info(
         'pull courses done: fetched=${remoteCourses.length} inserted=$insertedCourses updated=$updatedCourses',
       );

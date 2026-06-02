@@ -52,6 +52,9 @@ class AppCard extends StatelessWidget {
       child: child,
     );
 
+    // 不使用 Clip.antiAlias：卡内 padding 内容不会画到圆角外，
+    // 省掉每个卡片的 saveLayer。如果未来 child 含 InkWell splash 或溢出
+    // 需要裁剪的内容，再单独包 ClipRRect。
     final materialCard = Material(
       color: backgroundColor ??
           (isDark ? AppColors.darkSurfaceRaised : AppColors.card),
@@ -60,7 +63,7 @@ class AppCard extends StatelessWidget {
       shadowColor:
           shadowColor ?? const Color(0xFF1F1F26).withValues(alpha: 0.12),
       surfaceTintColor: Colors.transparent,
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: Clip.none,
       child: onTap == null
           ? cardChild
           : GestureDetector(
