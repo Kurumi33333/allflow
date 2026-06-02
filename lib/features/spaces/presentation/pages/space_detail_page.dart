@@ -49,78 +49,77 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
 
     return AppPageScaffold(
       children: [
-            const SizedBox(height: AppSpacing.pageTop),
-            AppPageHeader(
-              onBack: () => Navigator.of(context).maybePop(),
-              title: widget.space.name,
-            ),
-            const SizedBox(height: AppSpacing.sectionGap),
-            AppCard(
-              padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
-              child: Row(
-                children: [
-                  AppIconBadge(
-                    icon: widget.space.type == 'class'
-                        ? AppIcons.school_outlined
-                        : AppIcons.groups_outlined,
-                    backgroundColor: accent,
-                    iconColor: Colors.white,
-                    shape: AppIconBadgeShape.circle,
-                    size: AppIconTokens.badgeSizeMd,
-                    iconSize: AppIconTokens.iconSizeMd,
-                    opticalOffsetX: widget.space.type == 'class'
-                        ? AppIconTokens.opticalOffsetNone
-                        : AppIconTokens.peopleBadgeOpticalOffsetX,
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(widget.space.name,
-                            style: AppTypography.titleLarge.copyWith(
-                              color: isDark
-                                  ? AppColors.darkTextPrimary
-                                  : AppColors.textPrimary,
-                            )),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                            '${l10n.spacesMembers(widget.space.memberCount)} · ${widget.space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
-                            style: AppTypography.meta.copyWith(
-                              color: isDark
-                                  ? AppColors.darkTextTertiary
-                                  : AppColors.textTertiary,
-                            )),
-                      ],
-                    ),
-                  ),
-                ],
+        const SizedBox(height: AppSpacing.pageTop),
+        AppPageHeader(
+          onBack: () => Navigator.of(context).maybePop(),
+          title: widget.space.name,
+        ),
+        const SizedBox(height: AppSpacing.sectionGap),
+        AppCard(
+          padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
+          child: Row(
+            children: [
+              AppIconBadge(
+                icon: widget.space.type == 'class'
+                    ? AppIcons.school_outlined
+                    : AppIcons.groups_outlined,
+                backgroundColor: accent,
+                iconColor: Colors.white,
+                shape: AppIconBadgeShape.circle,
+                size: AppIconTokens.badgeSizeMd,
+                iconSize: AppIconTokens.iconSizeMd,
+                opticalOffsetX: widget.space.type == 'class'
+                    ? AppIconTokens.opticalOffsetNone
+                    : AppIconTokens.peopleBadgeOpticalOffsetX,
               ),
-            ),
-            const SizedBox(height: AppSpacing.sectionGap),
-            Text(l10n.spacesDetailSharedTasks,
-                style: AppTypography.sectionTitle.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextPrimary
-                      : AppColors.textPrimary,
-                )),
-            const SizedBox(height: AppSpacing.blockGap),
-            if (_tasks.isEmpty)
-              AppEmptyState(
-                icon: AppIcons.inbox_outlined,
-                message: l10n.spacesSharedPoolEmpty,
-              )
-            else
-              ..._tasks.map(
-                (task) => SpaceDetailTaskCard(
-                  task: task,
-                  isDark: isDark,
-                  onIgnore: () => _ignoreTask(task),
-                  onAdd: () => _pullTask(task),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(widget.space.name,
+                        style: AppTypography.titleLarge.copyWith(
+                          color: isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.textPrimary,
+                        )),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                        '${l10n.spacesMembers(widget.space.memberCount)} · ${widget.space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
+                        style: AppTypography.meta.copyWith(
+                          color: isDark
+                              ? AppColors.darkTextTertiary
+                              : AppColors.textTertiary,
+                        )),
+                  ],
                 ),
               ),
-            const SizedBox(height: AppSpacing.xl2),
-          ],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sectionGap),
+        Text(l10n.spacesDetailSharedTasks,
+            style: AppTypography.sectionTitle.copyWith(
+              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+            )),
+        const SizedBox(height: AppSpacing.blockGap),
+        if (_tasks.isEmpty)
+          AppEmptyState(
+            icon: AppIcons.inbox_outlined,
+            message: l10n.spacesSharedPoolEmpty,
+            variant: AppEmptyStateVariant.quiet,
+          )
+        else
+          ..._tasks.map(
+            (task) => SpaceDetailTaskCard(
+              task: task,
+              isDark: isDark,
+              onIgnore: () => _ignoreTask(task),
+              onAdd: () => _pullTask(task),
+            ),
+          ),
+        const SizedBox(height: AppSpacing.xl2),
+      ],
     );
   }
 }

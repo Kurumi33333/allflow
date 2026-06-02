@@ -1,0 +1,105 @@
+import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
+import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
+import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_icon_badge.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _FakeTodayTasksNotifier extends TodayTasksNotifier {
+  _FakeTodayTasksNotifier(this._initialTasks);
+
+  final List<Task> _initialTasks;
+
+  @override
+  Future<List<Task>> build() async => _initialTasks;
+}
+
+late SharedPreferences _prefs;
+
+void main() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    _prefs = await SharedPreferences.getInstance();
+  });
+
+  testWidgets('calendar empty state uses quiet grey icon', (tester) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        const CalendarPage(),
+        overrides: [
+          todayTasksProvider.overrideWith(() => _FakeTodayTasksNotifier([])),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('当天没有任务'), findsOneWidget);
+
+    final badge = tester.widget<AppIconBadge>(find.byType(AppIconBadge));
+    expect(badge.backgroundColor, AppColors.surfaceMuted);
+    expect(badge.iconColor, AppColors.iconTertiary);
+    expect(find.byKey(AppEmptyState.quietShellKey), findsOneWidget);
+    expect(find.byKey(AppEmptyState.standardShellKey), findsNothing);
+  });
+
+  testWidgets('calendar task list removes raised card background',
+      (tester) async {
+    final now = DateTime.now();
+    final tasks = [
+      Task(
+        id: 'task-1',
+        userId: 'user-1',
+        title: '今天的任务',
+        dueAt: DateTime(now.year, now.month, now.day, 9),
+      ),
+    ];
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        const CalendarPage(),
+        overrides: [
+          todayTasksProvider.overrideWith(() => _FakeTodayTasksNotifier(tasks)),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('今天的任务'), findsOneWidget);
+    expect(find.byType(InboxCard), findsNothing);
+  });
+}
+
+Widget _buildTestApp(Widget home, {List<Override> overrides = const []}) {
+  return ProviderScope(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(_prefs),
+      ...overrides,
+    ],
+    child: MaterialApp(
+      locale: const Locale('zh', 'CN'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: home,
+      builder: (context, child) {
+        context.l10n;
+        return child!;
+      },
+    ),
+  );
+}

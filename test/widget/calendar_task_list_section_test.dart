@@ -1,4 +1,5 @@
 import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
@@ -44,7 +45,8 @@ void main() {
     );
 
     expect(find.byType(InboxCompletedGroup), findsOneWidget);
-    expect(find.byType(InboxTaskRow), findsNothing);
+    expect(find.byType(InboxCard), findsNothing);
+    expect(find.byType(InboxTaskRow), findsNWidgets(2));
   });
 
   testWidgets('renders pending tasks with inbox task row style',
@@ -71,6 +73,7 @@ void main() {
     );
 
     expect(find.byType(InboxTaskRow), findsOneWidget);
+    expect(find.byType(InboxCard), findsNothing);
     expect(find.byType(InboxCompletedGroup), findsNothing);
   });
 }

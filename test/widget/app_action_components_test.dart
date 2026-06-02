@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
@@ -185,6 +186,27 @@ void main() {
     expect(badge.shape, AppIconBadgeShape.circle);
     expect(badge.size, AppIconTokens.badgeSizeLg);
     expect(badge.iconSize, AppIconTokens.iconSizeLg);
+  });
+
+  testWidgets('AppEmptyState quiet variant uses muted grey icon styling',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AppEmptyState(
+            icon: Icons.inbox_outlined,
+            message: '当前没有任务',
+            variant: AppEmptyStateVariant.quiet,
+          ),
+        ),
+      ),
+    );
+
+    final badge = tester.widget<AppIconBadge>(find.byType(AppIconBadge));
+    expect(badge.backgroundColor, AppColors.surfaceMuted);
+    expect(badge.iconColor, AppColors.iconTertiary);
+    expect(find.byKey(AppEmptyState.quietShellKey), findsOneWidget);
+    expect(find.byKey(AppEmptyState.standardShellKey), findsNothing);
   });
 
   testWidgets('AppActionRow uses whole row tap target', (tester) async {

@@ -10,7 +10,7 @@ import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -78,8 +78,7 @@ void main() {
       expect(find.text('加入新空间'), findsNothing);
     });
 
-    testWidgets(
-        'shows spaces list and shared pool empty state without view all',
+    testWidgets('shows spaces list without shared pool section',
         (tester) async {
       await tester.pumpWidget(
         _buildTestApp(
@@ -98,17 +97,17 @@ void main() {
       await tester.pump();
 
       expect(find.text('高数班'), findsOneWidget);
-      expect(find.text('1 个空间 · 当前没有共享任务'), findsOneWidget);
-      expect(find.text('与同学协作同步任务与截止日期'), findsNothing);
-      expect(find.text('共享池'), findsOneWidget);
+      expect(find.text('与同学协作同步任务与截止日期'), findsOneWidget);
+      expect(find.text('共享池'), findsNothing);
       expect(find.text('查看全部'), findsNothing);
-      expect(find.text('当前没有共享任务'), findsOneWidget);
+      expect(find.text('当前没有共享任务'), findsNothing);
       expect(find.text('加入空间'), findsOneWidget);
       expect(find.byTooltip('创建空间'), findsOneWidget);
       expect(find.byIcon(AppIcons.plus), findsOneWidget);
     });
 
-    testWidgets('shared pool empty state stays compact', (tester) async {
+    testWidgets('does not render shared pool empty state on spaces page',
+        (tester) async {
       await tester.pumpWidget(
         _buildTestApp(
           overrides: [
@@ -125,13 +124,9 @@ void main() {
       );
       await tester.pump();
 
-      final emptyCardSize = tester.getSize(
-        find.ancestor(
-          of: find.text('当前没有共享任务'),
-          matching: find.byType(AppCard),
-        ),
-      );
-      expect(emptyCardSize.height, lessThan(128));
+      expect(find.byKey(AppEmptyState.quietShellKey), findsNothing);
+      expect(find.byKey(AppEmptyState.standardShellKey), findsNothing);
+      expect(find.text('当前没有共享任务'), findsNothing);
     });
 
     testWidgets('join space dialog lays out actions horizontally', (
@@ -157,7 +152,7 @@ void main() {
       expect(cancelRect.right, lessThan(saveRect.left));
     });
 
-    testWidgets('shows shared pool preview and view all when tasks exist',
+    testWidgets('does not show shared pool preview when tasks exist',
         (tester) async {
       await tester.pumpWidget(
         _buildTestApp(
@@ -184,13 +179,13 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('共享池'), findsOneWidget);
-      expect(find.text('查看全部'), findsOneWidget);
-      expect(find.text('交实验报告'), findsOneWidget);
+      expect(find.text('共享池'), findsNothing);
+      expect(find.text('查看全部'), findsNothing);
+      expect(find.text('交实验报告'), findsNothing);
       expect(find.text('当前没有共享任务'), findsNothing);
     });
 
-    testWidgets('uses shared action components for shared task actions',
+    testWidgets('does not render shared task actions on spaces page',
         (tester) async {
       await tester.pumpWidget(
         _buildTestApp(
@@ -217,11 +212,11 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('加入我的待办'), findsOneWidget);
-      expect(find.byTooltip('忽略'), findsOneWidget);
+      expect(find.text('加入我的待办'), findsNothing);
+      expect(find.byTooltip('忽略'), findsNothing);
       expect(find.text('忽略'), findsNothing);
-      expect(find.byType(AppIconButton), findsNWidgets(2));
-      expect(find.byType(AppButton), findsNWidgets(3));
+      expect(find.byType(AppIconButton), findsOneWidget);
+      expect(find.byType(AppButton), findsOneWidget);
     });
   });
 }
