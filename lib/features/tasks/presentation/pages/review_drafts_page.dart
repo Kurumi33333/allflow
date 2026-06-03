@@ -21,6 +21,7 @@ import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -149,7 +150,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                       },
                       onOpen: () {
                         Navigator.of(context).push(
-                          MaterialPageRoute(
+                          appSecondaryPageRoute(
                             builder: (_) => EditTaskPage(
                               task: task,
                               aiRawResponse: draftsState.aiRawResponse,

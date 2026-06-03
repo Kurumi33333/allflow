@@ -1,6 +1,9 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
+import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
 import 'package:flutter/material.dart';
@@ -26,6 +29,49 @@ void main() {
 
     expect(find.text('空间'), findsWidgets);
     expect(find.text('page-2'), findsOneWidget);
+  });
+
+  testWidgets('tab page switching uses shared motor page transition', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: _NavigationHarness()));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppMotionIndexedStack), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
+    await tester.pump();
+
+    expect(find.text('page-0'), findsOneWidget);
+    expect(find.text('page-1'), findsOneWidget);
+
+    final incomingOpacity = tester
+        .widgetList<Opacity>(
+          find.ancestor(
+            of: find.text('page-1'),
+            matching: find.byType(Opacity),
+          ),
+        )
+        .first;
+    expect(incomingOpacity.opacity, lessThan(1));
+    expect(
+      AppMotion.pageSwitchOpacity(AppMotion.pageSwitchMidProgress),
+      lessThan(AppMotion.pageSwitchMidProgress),
+    );
+  });
+
+  testWidgets('tab title switches with shared blur transition', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: _NavigationHarness()));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppMotionBlurredTransition), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
+    await tester.pump();
+
+    expect(find.text('收集箱'), findsOneWidget);
+    expect(find.text('日历'), findsOneWidget);
+    expect(find.byType(ImageFiltered), findsWidgets);
   });
 
   testWidgets('capture button does not change current tab', (tester) async {

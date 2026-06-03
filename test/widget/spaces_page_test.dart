@@ -132,7 +132,9 @@ void main() {
       );
       await tester.pump();
 
-      await tester.tap(_popupMenuButtonFinder());
+      expect(find.byType(PopupMenuButton), findsNothing);
+
+      await tester.tap(find.byTooltip('加入空间 / 创建空间'));
       await tester.pumpAndSettle();
 
       expect(find.text('加入空间'), findsOneWidget);
@@ -295,13 +297,6 @@ Widget _buildTestApp({List<Override> overrides = const []}) {
         return child!;
       },
     ),
-  );
-}
-
-Finder _popupMenuButtonFinder() {
-  return find.byWidgetPredicate(
-    (widget) => widget is PopupMenuButton,
-    description: 'PopupMenuButton',
   );
 }
 

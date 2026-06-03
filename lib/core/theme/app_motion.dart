@@ -1,8 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:motor/motor.dart';
+
+enum AppMotionPreset {
+  effect,
+  spatial,
+  interactive,
+  route,
+  none,
+}
 
 abstract final class AppMotion {
   const AppMotion._();
 
+  static const double restScale = 1;
+  static const double pressScale = 0.96;
+  static const double hiddenProgress = 0;
+  static const double visibleProgress = 1;
+  static const double pageSwitchMidProgress = 0.5;
+  static const double titleBlurSigma = 6;
   static const Duration fast = Duration(milliseconds: 180);
   static const Duration normal = Duration(milliseconds: 250);
   static const Duration checkComplete = Duration(milliseconds: 240);
@@ -15,6 +30,67 @@ abstract final class AppMotion {
   static const Curve emphasized = Curves.easeOutBack;
   static const Curve standard = Curves.easeInOut;
 
+  static Motion motion(BuildContext context, AppMotionPreset preset) {
+    if (reduced(context) || preset == AppMotionPreset.none) {
+      return const Motion.none();
+    }
+
+    return switch (preset) {
+      AppMotionPreset.effect => const CupertinoMotion.smooth(),
+      AppMotionPreset.spatial => const CupertinoMotion.smooth(),
+      AppMotionPreset.interactive => const CupertinoMotion.interactive(),
+      AppMotionPreset.route => const CupertinoMotion.snappy(),
+      AppMotionPreset.none => const Motion.none(),
+    };
+  }
+
+  static Curve motionCurve(BuildContext context, AppMotionPreset preset) {
+    return motion(context, preset).toCurve;
+  }
+
+  static Motion revealMotion(BuildContext context) {
+    return subtleMotion(context, AppMotionPreset.spatial);
+  }
+
+  static Motion subtleMotion(BuildContext context, AppMotionPreset preset) {
+    if (systemReduced(context) || preset == AppMotionPreset.none) {
+      return const Motion.none();
+    }
+
+    return switch (preset) {
+      AppMotionPreset.effect => const CupertinoMotion.smooth(),
+      AppMotionPreset.spatial => const CupertinoMotion.smooth(),
+      AppMotionPreset.interactive => const CupertinoMotion.interactive(),
+      AppMotionPreset.route => const CupertinoMotion.snappy(),
+      AppMotionPreset.none => const Motion.none(),
+    };
+  }
+
+  static double revealOpacity(double progress) {
+    return pageSwitchOpacity(progress);
+  }
+
+  static Curve routeFadeCurve(
+    BuildContext context, {
+    Duration duration = normal,
+  }) {
+    if (systemReduced(context)) return Curves.linear;
+    return _EndpointSafeCurve(
+      CupertinoMotion.smooth(duration: duration, snapToEnd: true).toCurve,
+      duration: duration,
+    );
+  }
+
+  static double pageSwitchOpacity(double progress) {
+    final clamped = progress
+        .clamp(
+          hiddenProgress,
+          visibleProgress,
+        )
+        .toDouble();
+    return clamped * clamped;
+  }
+
   static bool enabled(
     BuildContext context, {
     int itemCount = 0,
@@ -26,12 +102,18 @@ abstract final class AppMotion {
     BuildContext context, {
     int itemCount = 0,
   }) {
+    return userReduced(context) || systemReduced(context);
+  }
+
+  static bool userReduced(BuildContext context) {
     final scope = AppMotionScope.maybeOf(context);
+    return scope?.reduceMotion ?? false;
+  }
+
+  static bool systemReduced(BuildContext context) {
     final mediaQuery = MediaQuery.maybeOf(context);
-    final userReduced = scope?.reduceMotion ?? false;
-    final systemReduced = mediaQuery?.disableAnimations == true ||
+    return mediaQuery?.disableAnimations == true ||
         mediaQuery?.accessibleNavigation == true;
-    return userReduced || systemReduced;
   }
 
   static bool shouldStagger(
@@ -57,6 +139,28 @@ abstract final class AppMotion {
     int itemCount = 0,
   }) {
     return reduced(context, itemCount: itemCount) ? reducedValue : value;
+  }
+}
+
+class _EndpointSafeCurve extends Curve {
+  const _EndpointSafeCurve(
+    this.parent, {
+    required this.duration,
+  });
+
+  final Curve parent;
+  final Duration duration;
+
+  @override
+  double transformInternal(double t) {
+    if (t <= AppMotion.hiddenProgress) return AppMotion.hiddenProgress;
+    if (t >= AppMotion.visibleProgress) return AppMotion.visibleProgress;
+    final motionTime =
+        t * duration.inMicroseconds / Duration.microsecondsPerSecond;
+    return parent
+        .transform(motionTime)
+        .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
+        .toDouble();
   }
 }
 

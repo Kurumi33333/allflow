@@ -1,4 +1,3 @@
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -6,6 +5,8 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/shared/widgets/app_bottom_nav.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
+import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
+import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -50,7 +51,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            IndexedStack(
+            AppMotionIndexedStack(
               index: widget.selectedIndex,
               children: widget.pages,
             ),
@@ -62,10 +63,8 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                   AppSpacing.xs,
               child: Align(
                 alignment: Alignment.topCenter,
-                child: AnimatedOpacity(
-                  duration: AppMotion.duration(context, AppMotion.fast),
-                  curve: AppMotion.curve(context, AppMotion.standard),
-                  opacity: widget.syncStatus.isSyncing ? 1 : 0,
+                child: AppMotionOpacity(
+                  visible: widget.syncStatus.isSyncing,
                   child: SyncStatusBanner(status: widget.syncStatus),
                 ),
               ),

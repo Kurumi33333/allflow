@@ -1,3 +1,4 @@
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:flutter/material.dart';
 
 class AppPressableSurface extends StatelessWidget {
@@ -40,7 +41,8 @@ class AppPressableSurface extends StatelessWidget {
     final hasBorder = borderSide != null;
     final hasCustomBorder = customBorder != null;
     final hasBackground = backgroundColor != Colors.transparent;
-    final hasOverlay = overlayColor != null && overlayColor != Colors.transparent;
+    final hasOverlay =
+        overlayColor != null && overlayColor != Colors.transparent;
 
     // Lite 快路径：当本组件仅作为命中目标（无可见装饰）时，
     // 跳过 Material + Ink 双层，省去 _RenderInkFeatures 层和每帧 Ink 重绘。
@@ -105,6 +107,10 @@ class AppPressableSurface extends StatelessWidget {
           child: current,
         );
       }
+    }
+
+    if (onPressed != null) {
+      current = AppPressMotion(child: current);
     }
 
     if (tooltip != null) {

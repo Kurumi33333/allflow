@@ -7,6 +7,7 @@ import 'package:allflow/features/spaces/presentation/providers/spaces_provider.d
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_actions.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_sections.dart';
 import 'package:allflow/models/space.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
@@ -40,7 +41,7 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
     );
     void openSpace(Space space) {
       Navigator.of(context).push(
-        MaterialPageRoute(
+        appSecondaryPageRoute(
           builder: (_) => SpaceDetailPage(space: space),
         ),
       );

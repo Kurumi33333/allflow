@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/actions/app_chip.dart';
+import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -48,8 +49,9 @@ class SettingsExpandableTile extends StatelessWidget {
             size: AppIconTokens.iconSizeSm,
           ),
         ),
-        if (expanded)
-          Padding(
+        AppMotionReveal(
+          visible: expanded,
+          child: Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.cardPadding,
               0,
@@ -58,6 +60,7 @@ class SettingsExpandableTile extends StatelessWidget {
             ),
             child: child,
           ),
+        ),
       ],
     );
   }

@@ -7,6 +7,7 @@ import 'package:allflow/features/settings/presentation/widgets/settings_interact
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -63,8 +64,9 @@ class SettingsEditProfileSection extends StatelessWidget {
               size: 20,
             ),
           ),
-          if (profileExpanded)
-            Padding(
+          AppMotionReveal(
+            visible: profileExpanded,
+            child: Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.cardPadding,
                 0,
@@ -162,6 +164,7 @@ class SettingsEditProfileSection extends StatelessWidget {
                 ),
               ),
             ),
+          ),
         ],
       ),
     );

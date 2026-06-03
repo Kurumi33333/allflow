@@ -33,12 +33,23 @@ class AppHeaderRoundMenuAction<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<T>(
-      tooltip: null,
-      position: PopupMenuPosition.under,
-      offset: const Offset(0, AppSpacing.sm),
-      onSelected: onSelected,
-      itemBuilder: (context) => [
+    return Builder(
+      builder: (buttonContext) => AppHeaderRoundIconAction(
+        icon: icon,
+        tooltip: tooltip,
+        semanticLabel: semanticLabel ?? tooltip,
+        onPressed: () {
+          _showMenu(buttonContext);
+        },
+      ),
+    );
+  }
+
+  Future<void> _showMenu(BuildContext context) async {
+    final selected = await showMenu<T>(
+      context: context,
+      position: _menuPosition(context),
+      items: [
         for (final item in items)
           PopupMenuItem<T>(
             value: item.value,
@@ -54,14 +65,26 @@ class AppHeaderRoundMenuAction<T> extends StatelessWidget {
             ),
           ),
       ],
-      child: AbsorbPointer(
-        child: AppHeaderRoundIconAction(
-          icon: icon,
-          tooltip: tooltip,
-          semanticLabel: semanticLabel ?? tooltip,
-          onPressed: () {},
-        ),
-      ),
+    );
+    if (selected != null) {
+      onSelected(selected);
+    }
+  }
+
+  RelativeRect _menuPosition(BuildContext context) {
+    final button = context.findRenderObject()! as RenderBox;
+    final overlay =
+        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+    final topLeft = button.localToGlobal(Offset.zero, ancestor: overlay);
+    final bottomRight = button.localToGlobal(
+      button.size.bottomRight(Offset.zero),
+      ancestor: overlay,
+    );
+    return RelativeRect.fromLTRB(
+      topLeft.dx,
+      bottomRight.dy + AppSpacing.sm,
+      overlay.size.width - bottomRight.dx,
+      overlay.size.height - bottomRight.dy,
     );
   }
 }

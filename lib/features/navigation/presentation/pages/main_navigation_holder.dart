@@ -5,6 +5,7 @@ import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
 import 'package:allflow/features/profile/presentation/pages/profile_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
@@ -42,7 +43,7 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
 
   void _openCapture() {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      appSecondaryPageRoute(
         builder: (_) => const CapturePage(),
       ),
     );

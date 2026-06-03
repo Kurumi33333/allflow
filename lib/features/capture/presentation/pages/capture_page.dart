@@ -21,6 +21,7 @@ import 'package:allflow/features/tasks/presentation/providers/task_actions_provi
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/ai/ai_parsing_service.dart';
 import 'package:allflow/services/speech/speech_service.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
@@ -67,20 +68,24 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   Future<void>? _stopListeningFuture;
   Timer? _highlightEntryTimer;
   final FocusNode _inputFocusNode = FocusNode();
+  Animation<double>? _routeAnimation;
 
   @override
   void initState() {
     super.initState();
     _quickAddController.setHighlightOpacity(1);
     _refreshSmartDecision(rebuild: false);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _ensureInputFocus());
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _focusAfterRouteEntry());
   }
 
   @override
   void didUpdateWidget(covariant CapturePage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!oldWidget.isActive && widget.isActive) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _ensureInputFocus());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _focusAfterRouteEntry(),
+      );
     } else if (oldWidget.isActive && !widget.isActive) {
       _inputFocusNode.unfocus();
     }
@@ -90,10 +95,31 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   void dispose() {
     _isDisposing = true;
     _acceptSpeechResults = false;
+    _routeAnimation?.removeStatusListener(_handleRouteAnimationStatus);
     _highlightEntryTimer?.cancel();
     _inputFocusNode.dispose();
     _quickAddController.dispose();
     super.dispose();
+  }
+
+  void _focusAfterRouteEntry() {
+    if (!mounted || _isDisposing || !widget.isActive) return;
+    final animation = ModalRoute.of(context)?.animation;
+    if (animation == null || animation.status == AnimationStatus.completed) {
+      _ensureInputFocus();
+      return;
+    }
+
+    _routeAnimation?.removeStatusListener(_handleRouteAnimationStatus);
+    _routeAnimation = animation;
+    animation.addStatusListener(_handleRouteAnimationStatus);
+  }
+
+  void _handleRouteAnimationStatus(AnimationStatus status) {
+    if (status != AnimationStatus.completed) return;
+    _routeAnimation?.removeStatusListener(_handleRouteAnimationStatus);
+    _routeAnimation = null;
+    _ensureInputFocus();
   }
 
   void _ensureInputFocus() {
@@ -359,7 +385,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         ),
       );
       await Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => EditTaskPage(task: created)),
+        appSecondaryPageRoute(builder: (_) => EditTaskPage(task: created)),
       );
     } finally {
       final current = ref.read(captureDraftsProvider).isProcessing;
@@ -420,7 +446,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       );
       if (!mounted || _isDisposing) return;
       await Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const ReviewDraftsPage()),
+        appSecondaryPageRoute(builder: (_) => const ReviewDraftsPage()),
       );
     } finally {
       final current = ref.read(captureDraftsProvider).isProcessing;
