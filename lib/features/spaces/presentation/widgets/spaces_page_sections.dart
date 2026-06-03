@@ -94,6 +94,51 @@ class SpacesPageSections extends StatelessWidget {
   }
 }
 
+class SpacesPageSpacesList extends StatelessWidget {
+  const SpacesPageSpacesList({
+    super.key,
+    required this.isDark,
+    required this.spaces,
+    required this.padding,
+    required this.onOpenSpace,
+  });
+
+  final bool isDark;
+  final List<Space> spaces;
+  final EdgeInsetsGeometry padding;
+  final void Function(Space space) onOpenSpace;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ListView.separated(
+      padding: padding,
+      itemCount: spaces.length,
+      itemBuilder: (context, index) {
+        final space = spaces[index];
+        return SpacesSpaceCard(
+          space: space,
+          isDark: isDark,
+          subtitle:
+              '${l10n.spacesMembers(space.memberCount)} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
+          onTap: () => onOpenSpace(space),
+        );
+      },
+      separatorBuilder: (context, index) {
+        return Padding(
+          padding: const EdgeInsets.only(
+            left: AppIconTokens.badgeSizeLg + AppSpacing.lg,
+          ),
+          child: Divider(
+            height: 1,
+            color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _SpacesOnboardingCard extends StatelessWidget {
   const _SpacesOnboardingCard({
     required this.isDark,
