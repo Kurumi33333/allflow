@@ -4,23 +4,36 @@ import 'package:drift/drift.dart';
 import 'package:allflow/core/mappers/task_mapper.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/data/sync/sync_queue.dart';
+import 'package:allflow/data/sync/sync_cursor_store.dart';
 import 'package:allflow/data/sync/conflict_resolver.dart';
 import 'package:allflow/data/sync/sync_log.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/data/remote/supabase_task_crud_client.dart';
 import 'package:allflow/data/remote/supabase_course_client.dart';
 import 'package:allflow/data/remote/supabase_shared_task_client.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SyncEngine {
   SyncEngine({
     required AppDatabase db,
-    required SupabaseClient supabase,
+    SupabaseClient? supabase,
+    SupabaseTaskCrudClient? taskClient,
+    SupabaseCourseClient? courseClient,
+    SupabaseSharedTaskClient? sharedTaskClient,
+    SyncCursorStore? cursorStore,
+    SharedPreferences? sharedPreferences,
+    String? Function()? currentUserIdProvider,
   })  : _queue = SyncQueue(db),
         _conflictResolver = ConflictResolver(),
-        _taskClient = SupabaseTaskCrudClient(supabase),
-        _courseClient = SupabaseCourseClient(supabase),
-        _sharedTaskClient = SupabaseSharedTaskClient(supabase),
+        _taskClient = taskClient ?? SupabaseTaskCrudClient(supabase!),
+        _courseClient = courseClient ?? SupabaseCourseClient(supabase!),
+        _sharedTaskClient =
+            sharedTaskClient ?? SupabaseSharedTaskClient(supabase!),
+        _cursorStore =
+            cursorStore ?? SyncCursorStore(sharedPreferences!),
+        _currentUserIdProvider =
+            currentUserIdProvider ?? (() => supabase?.auth.currentUser?.id),
         _db = db;
 
   final AppDatabase _db;
@@ -29,13 +42,29 @@ class SyncEngine {
   final SupabaseTaskCrudClient _taskClient;
   final SupabaseCourseClient _courseClient;
   final SupabaseSharedTaskClient _sharedTaskClient;
+  final SyncCursorStore _cursorStore;
+  final String? Function() _currentUserIdProvider;
 
   static const _maxRetries = 5;
+  static const _epoch = 0;
 
   bool _isSyncing = false;
   bool _isPulling = false;
   final ValueNotifier<SyncRuntimeStatus> runtimeStatus =
       ValueNotifier(const SyncRuntimeStatus.idle());
+
+  Future<void> pushIfNeeded() async {
+    if (_isSyncing) {
+      SyncLog.info('push skipped: already syncing');
+      return;
+    }
+    final pendingCount = await _queue.pendingCount;
+    if (pendingCount == 0) {
+      SyncLog.info('push skipped: queue empty');
+      return;
+    }
+    await push();
+  }
 
   /// Process all pending sync operations.
   Future<void> push() async {
@@ -104,6 +133,12 @@ class SyncEngine {
 
   Future<void> clearQueue() => _queue.clearAll();
 
+  Future<void> forceFullSync() {
+    return pullFromRemote(
+      since: DateTime.fromMillisecondsSinceEpoch(_epoch),
+    );
+  }
+
   Future<void> _processOp(SyncOperation op) async {
     final payload = await _resolvePayload(op);
 
@@ -167,13 +202,25 @@ class SyncEngine {
       return;
     }
     _isPulling = true;
-    final sinceDate =
-        since ?? DateTime.now().subtract(const Duration(days: 30));
-    SyncLog.info('pull start: since=${sinceDate.toIso8601String()}');
+    final pullStartedAt = DateTime.now().toUtc();
+    final userId = _currentUserIdProvider();
+    final taskSinceDate = _resolveSince(
+      explicitSince: since,
+      userId: userId,
+      entityType: 'task',
+    );
+    final courseSinceDate = _resolveSince(
+      explicitSince: since,
+      userId: userId,
+      entityType: 'course',
+    );
+    SyncLog.info(
+      'pull start: taskSince=${taskSinceDate.toIso8601String()} courseSince=${courseSinceDate.toIso8601String()}',
+    );
     _setStatus(const SyncRuntimeStatus(phase: SyncPhase.pulling));
     try {
       // Tasks: 网络拉取在事务外，写库在事务内。
-      final remoteTasks = await _taskClient.fetchSince(sinceDate);
+      final remoteTasks = await _taskClient.fetchSince(taskSinceDate);
       var insertedTasks = 0;
       var updatedTasks = 0;
       await _db.transaction(() async {
@@ -191,6 +238,12 @@ class SyncEngine {
           }
         }
       });
+      await _writeCursorIfPossible(
+        userId: userId,
+        entityType: 'task',
+        remoteRows: remoteTasks,
+        fallback: pullStartedAt,
+      );
       SyncLog.info(
         'pull tasks done: fetched=${remoteTasks.length} inserted=$insertedTasks updated=$updatedTasks',
       );
@@ -203,7 +256,7 @@ class SyncEngine {
       );
 
       // Courses: 同上。
-      final remoteCourses = await _courseClient.fetchSince(sinceDate);
+      final remoteCourses = await _courseClient.fetchSince(courseSinceDate);
       var insertedCourses = 0;
       var updatedCourses = 0;
       await _db.transaction(() async {
@@ -221,6 +274,12 @@ class SyncEngine {
           }
         }
       });
+      await _writeCursorIfPossible(
+        userId: userId,
+        entityType: 'course',
+        remoteRows: remoteCourses,
+        fallback: pullStartedAt,
+      );
       SyncLog.info(
         'pull courses done: fetched=${remoteCourses.length} inserted=$insertedCourses updated=$updatedCourses',
       );
@@ -237,6 +296,53 @@ class SyncEngine {
 
   void dispose() {
     runtimeStatus.dispose();
+  }
+
+  DateTime _resolveSince({
+    required DateTime? explicitSince,
+    required String? userId,
+    required String entityType,
+  }) {
+    if (explicitSince != null) {
+      return explicitSince;
+    }
+    if (userId != null) {
+      final stored = _cursorStore.readCursor(
+        userId: userId,
+        entityType: entityType,
+      );
+      if (stored != null) {
+        return stored;
+      }
+    }
+    return DateTime.fromMillisecondsSinceEpoch(_epoch);
+  }
+
+  Future<void> _writeCursorIfPossible({
+    required String? userId,
+    required String entityType,
+    required List<Map<String, dynamic>> remoteRows,
+    required DateTime fallback,
+  }) async {
+    if (userId == null) {
+      return;
+    }
+    DateTime? maxUpdatedAt;
+    for (final row in remoteRows) {
+      final raw = row['updated_at'];
+      if (raw is! String) {
+        continue;
+      }
+      final parsed = DateTime.parse(raw);
+      if (maxUpdatedAt == null || parsed.isAfter(maxUpdatedAt)) {
+        maxUpdatedAt = parsed;
+      }
+    }
+    await _cursorStore.writeCursor(
+      userId: userId,
+      entityType: entityType,
+      value: maxUpdatedAt ?? fallback,
+    );
   }
 
   LocalTasksCompanion _taskFromRemote(Map<String, dynamic> r) {

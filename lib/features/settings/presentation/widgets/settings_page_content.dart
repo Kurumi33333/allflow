@@ -1,4 +1,6 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_ai_privacy_section.dart';
@@ -7,9 +9,9 @@ import 'package:allflow/features/settings/presentation/widgets/settings_preferen
 import 'package:allflow/features/settings/presentation/widgets/settings_section_label.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
-import 'package:allflow/core/theme/app_icons.dart';
 
 class SettingsPageContent extends StatelessWidget {
   const SettingsPageContent({
@@ -86,29 +88,27 @@ class SettingsPageContent extends StatelessWidget {
     return AppPageScaffold(
       safeArea: false,
       backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
-      appBar: AppBar(
-        title: Text(l10n.settingsTitle),
-        titleSpacing: AppSpacing.pageHorizontal,
-        automaticallyImplyLeading: false,
+      extendBodyBehindAppBar: true,
+      appBar: AppGlassAppBar(
+        title: l10n.settingsTitle,
+      ),
+      topOverlayAlignment: Alignment.topLeft,
+      topOverlayPadding: AppPageLayoutTokens.appBarTopOverlayPadding(context),
+      topOverlay: AppHeaderRoundIconAction(
+        icon: AppIcons.arrow_back_ios_new,
+        tooltip: '返回',
+        onPressed: onBack,
       ),
       body: Stack(
         children: [
           ListView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pageHorizontal,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.pageHorizontal,
+              AppPageLayoutTokens.appBarHeaderActionContentInset(context),
+              AppSpacing.pageHorizontal,
+              AppSpacing.xl2,
             ),
             children: [
-              const SizedBox(height: AppSpacing.sm),
-              Row(
-                children: [
-                  AppHeaderRoundIconAction(
-                    icon: AppIcons.arrow_back_ios_new,
-                    tooltip: '返回',
-                    onPressed: onBack,
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sectionGap),
               SettingsSectionLabel(
                 isDark: isDark,
                 title: l10n.settingsPreferences,
@@ -170,7 +170,6 @@ class SettingsPageContent extends StatelessWidget {
                 onResetProfile: onResetProfile,
                 onSaveProfile: onSaveProfile,
               ),
-              const SizedBox(height: AppSpacing.xl2),
             ],
           ),
           if (isSaving)

@@ -22,7 +22,7 @@ class SyncScheduler {
       if (!wasOnline && _isOnline) {
         // Network recovered: push pending ops immediately
         SyncLog.info('network recovered: trigger push');
-        _engine.push();
+        _engine.pushIfNeeded();
       }
     });
 
@@ -31,13 +31,13 @@ class SyncScheduler {
       const Duration(minutes: 5),
       (_) {
         SyncLog.info('periodic trigger: push');
-        _engine.push();
+        _engine.pushIfNeeded();
       },
     );
 
     // Initial push
     SyncLog.info('initial trigger: push');
-    _engine.push();
+    _engine.pushIfNeeded();
   }
 
   void stop() {
@@ -50,7 +50,7 @@ class SyncScheduler {
 
   Future<void> syncNow() {
     SyncLog.info('manual trigger: push');
-    return _engine.push();
+    return _engine.pushIfNeeded();
   }
 
   Future<void> pullNow({DateTime? since}) {

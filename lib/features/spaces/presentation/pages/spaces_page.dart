@@ -1,15 +1,17 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/spaces/presentation/pages/space_detail_page.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_actions.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_sections.dart';
-import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
-import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+enum _SpacesPageMenuAction { join, create }
 
 class SpacesPage extends ConsumerStatefulWidget {
   const SpacesPage({super.key});
@@ -21,45 +23,54 @@ class SpacesPage extends ConsumerStatefulWidget {
 class _SpacesPageState extends ConsumerState<SpacesPage> {
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final spacesAsync = ref.watch(spacesProvider);
-    final topInset =
-        MediaQuery.paddingOf(context).top + kToolbarHeight - AppSpacing.md - 30;
-    final bottomInset = MediaQuery.paddingOf(context).bottom + 136;
+    final spaces = spacesAsync.valueOrNull ?? const [];
+    final hasSpaces = spaces.isNotEmpty;
+    final topInset = AppPageLayoutTokens.topOverlayInset(context);
+    final bottomInset = AppPageLayoutTokens.bottomInset(context);
 
     return AppPageScaffold(
-      title: l10n.spacesTitle,
       safeArea: false,
       padding: EdgeInsets.fromLTRB(
         AppSpacing.pageHorizontal,
-        topInset,
+        hasSpaces
+            ? AppPageLayoutTokens.headerActionContentInset(context)
+            : topInset,
         AppSpacing.pageHorizontal,
         bottomInset,
       ),
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.spacesSubtitle,
-                style: TextStyle(
-                  color: isDark
-                      ? AppColors.darkTextTertiary
-                      : AppColors.textTertiary,
-                ),
-              ),
-            ),
-            AppHeaderRoundIconAction(
+      topOverlayPadding:
+          hasSpaces ? AppPageLayoutTokens.topOverlayPadding(context) : null,
+      topOverlay: hasSpaces
+          ? AppHeaderRoundMenuAction<_SpacesPageMenuAction>(
               icon: AppIcons.plus,
-              tooltip: l10n.spacesCreateSpace,
-              onPressed: () => createSpace(context: context, ref: ref),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sectionGap),
+              tooltip: '${l10n.spacesJoinSpace} / ${l10n.spacesCreateSpace}',
+              items: [
+                AppHeaderRoundMenuActionItem(
+                  value: _SpacesPageMenuAction.join,
+                  label: l10n.spacesJoinSpace,
+                  icon: AppIcons.groups_outlined,
+                ),
+                AppHeaderRoundMenuActionItem(
+                  value: _SpacesPageMenuAction.create,
+                  label: l10n.spacesCreateSpace,
+                  icon: AppIcons.add_rounded,
+                ),
+              ],
+              onSelected: (value) {
+                switch (value) {
+                  case _SpacesPageMenuAction.join:
+                    joinSpaceByCode(context: context, ref: ref);
+                  case _SpacesPageMenuAction.create:
+                    createSpace(context: context, ref: ref);
+                }
+              },
+            )
+          : null,
+      children: [
         SpacesPageSections(
-          isDark: isDark,
+          isDark: Theme.of(context).brightness == Brightness.dark,
           spacesAsync: spacesAsync,
           onCreateSpace: () => createSpace(context: context, ref: ref),
           onJoinSpaceByCode: () => joinSpaceByCode(context: context, ref: ref),

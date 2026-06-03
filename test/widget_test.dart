@@ -10,6 +10,7 @@ import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
+import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
@@ -265,7 +266,8 @@ void main() {
     expect(find.text('截止时间'), findsOneWidget);
     expect(find.text('提醒'), findsOneWidget);
     expect(find.text('输入任务标题'), findsOneWidget);
-    expect(find.text('保存'), findsOneWidget);
+    expect(find.byType(AppGlassAppBar), findsOneWidget);
+    expect(find.byTooltip('保存'), findsOneWidget);
     expect(find.byType(ElevatedButton), findsNothing);
     expect(find.text('查看返回值'), findsNothing);
     expect(find.text('查看识别结果'), findsOneWidget);
@@ -365,6 +367,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ReviewDraftsPage), findsOneWidget);
+    expect(find.byType(AppGlassAppBar), findsOneWidget);
     expect(find.text('确认草稿'), findsOneWidget);
     expect(find.text('加入我的待办'), findsOneWidget);
     expect(find.text('发布到空间'), findsOneWidget);

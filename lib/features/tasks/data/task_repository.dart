@@ -61,15 +61,11 @@ class TaskRepository {
       updatedAt: now,
     );
     await _taskDao.insert(taskToCompanion(t));
-    await _syncDao.enqueue(SyncOperationsCompanion(
-      id: Value(_uuid.v4()),
-      entityType: const Value('task'),
-      entityId: Value(t.id),
-      operation: const Value('create'),
-      payloadJson: Value(jsonEncode(taskToJson(t))),
-      createdAt: Value(now),
-      updatedAt: Value(now),
-    ));
+    await _enqueueCreate(
+      entityId: t.id,
+      payloadJson: jsonEncode(taskToJson(t)),
+      now: now,
+    );
     SyncLog.info('enqueue task create: task_id=${t.id} user_id=${t.userId}');
     return t;
   }
@@ -105,36 +101,82 @@ class TaskRepository {
     SyncLog.info('enqueue task update: task_id=${t.id} user_id=${t.userId}');
   }
 
-  /// 入队前查同实体同操作的未完成 op，存在则覆盖 payload 而非追加。
-  /// 避免快速连续编辑产生 N 条等价 update。
   Future<void> _enqueueOrMerge({
     required String entityId,
     required String operation,
     required String payloadJson,
     required DateTime now,
   }) async {
-    final existing = await _syncDao.findLatestPendingForEntity(
-      entityType: 'task',
+    final pending = await _syncDao.getPendingForEntity(
+      entityType: _taskEntityType,
       entityId: entityId,
-      operation: operation,
     );
-    if (existing != null) {
-      await _syncDao.updatePayload(
-        id: existing.id,
-        payloadJson: payloadJson,
-        updatedAt: now,
-      );
-      return;
+    final createOp = _findOp(pending, _createOperation);
+    final updateOp = _findOp(pending, _updateOperation);
+    final deleteOp = _findOp(pending, _deleteOperation);
+
+    switch (operation) {
+      case _createOperation:
+        if (deleteOp != null) {
+          return;
+        }
+        if (createOp != null) {
+          await _syncDao.updatePayload(
+            id: createOp.id,
+            payloadJson: payloadJson,
+            updatedAt: now,
+          );
+          return;
+        }
+        await _enqueuePending(
+          entityId: entityId,
+          operation: operation,
+          payloadJson: payloadJson,
+          now: now,
+        );
+        return;
+      case _updateOperation:
+        if (deleteOp != null) {
+          return;
+        }
+        final target = createOp ?? updateOp;
+        if (target != null) {
+          await _syncDao.updatePayload(
+            id: target.id,
+            payloadJson: payloadJson,
+            updatedAt: now,
+          );
+          return;
+        }
+        await _enqueuePending(
+          entityId: entityId,
+          operation: operation,
+          payloadJson: payloadJson,
+          now: now,
+        );
+        return;
+      case _deleteOperation:
+        if (createOp != null) {
+          await _syncDao.deleteById(createOp.id);
+          if (updateOp != null) {
+            await _syncDao.deleteById(updateOp.id);
+          }
+          return;
+        }
+        if (deleteOp != null) {
+          return;
+        }
+        if (updateOp != null) {
+          await _syncDao.deleteById(updateOp.id);
+        }
+        await _enqueuePending(
+          entityId: entityId,
+          operation: operation,
+          payloadJson: payloadJson,
+          now: now,
+        );
+        return;
     }
-    await _syncDao.enqueue(SyncOperationsCompanion(
-      id: Value(_uuid.v4()),
-      entityType: const Value('task'),
-      entityId: Value(entityId),
-      operation: Value(operation),
-      payloadJson: Value(payloadJson),
-      createdAt: Value(now),
-      updatedAt: Value(now),
-    ));
   }
 
   Future<void> complete(String id) async {
@@ -166,15 +208,56 @@ class TaskRepository {
   Future<void> softDelete(String id) async {
     await _taskDao.softDelete(id);
     final now = DateTime.now();
-    await _syncDao.enqueue(SyncOperationsCompanion(
+    await _enqueueOrMerge(
+      entityId: id,
+      operation: _deleteOperation,
+      payloadJson: jsonEncode(<String, dynamic>{'id': id}),
+      now: now,
+    );
+    SyncLog.info('enqueue task delete: task_id=$id');
+  }
+
+  Future<void> _enqueueCreate({
+    required String entityId,
+    required String payloadJson,
+    required DateTime now,
+  }) {
+    return _enqueueOrMerge(
+      entityId: entityId,
+      operation: _createOperation,
+      payloadJson: payloadJson,
+      now: now,
+    );
+  }
+
+  Future<void> _enqueuePending({
+    required String entityId,
+    required String operation,
+    required String payloadJson,
+    required DateTime now,
+  }) {
+    return _syncDao.enqueue(SyncOperationsCompanion(
       id: Value(_uuid.v4()),
-      entityType: const Value('task'),
-      entityId: Value(id),
-      operation: const Value('delete'),
-      payloadJson: Value(jsonEncode(<String, dynamic>{'id': id})),
+      entityType: const Value(_taskEntityType),
+      entityId: Value(entityId),
+      operation: Value(operation),
+      payloadJson: Value(payloadJson),
       createdAt: Value(now),
       updatedAt: Value(now),
     ));
-    SyncLog.info('enqueue task delete: task_id=$id');
   }
+
+  SyncOperation? _findOp(List<SyncOperation> ops, String operation) {
+    for (final op in ops) {
+      if (op.operation == operation) {
+        return op;
+      }
+    }
+    return null;
+  }
+
+  static const _taskEntityType = 'task';
+  static const _createOperation = 'create';
+  static const _updateOperation = 'update';
+  static const _deleteOperation = 'delete';
 }

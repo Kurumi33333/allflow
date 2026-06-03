@@ -51,6 +51,19 @@ class SyncOperationDao extends DatabaseAccessor<AppDatabase>
         .getSingleOrNull();
   }
 
+  Future<List<SyncOperation>> getPendingForEntity({
+    required String entityType,
+    required String entityId,
+  }) {
+    return (select(syncOperations)
+          ..where((t) =>
+              t.entityType.equals(entityType) &
+              t.entityId.equals(entityId) &
+              (t.status.equals('pending') | t.status.equals('failed')))
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+        .get();
+  }
+
   /// 合并写入：覆盖 payload，重置 retry 状态。
   Future<int> updatePayload({
     required String id,

@@ -35,24 +35,17 @@ Future<void> joinSpaceByCode({
   if (inviteCode == null) return;
 
   final client = SupabaseSpaceClient(Supabase.instance.client);
-  final spaceId = await client.resolveInviteCode(inviteCode);
-  if (spaceId == null) {
+  final row = await resolveJoinSpaceByInviteCode(
+    inviteCode: inviteCode,
+    client: client,
+  );
+  if (row == null) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('邀请码无效')),
     );
     return;
   }
-
-  final remoteSpaces = await client.fetchAll();
-  final row = remoteSpaces.cast<Map<String, dynamic>>().firstWhere(
-        (entry) => entry['id'] == spaceId,
-        orElse: () => <String, dynamic>{
-          'id': spaceId,
-          'name': inviteCode,
-          'type': 'class',
-        },
-      );
   final currentUser = Supabase.instance.client.auth.currentUser;
   if (currentUser == null) {
     if (!context.mounted) return;
@@ -62,6 +55,7 @@ Future<void> joinSpaceByCode({
     return;
   }
 
+  final spaceId = row['id'] as String;
   await client.joinSpace(spaceId, currentUser.id, 'member');
   await ref.read(spacesProvider.notifier).addSpace(
         Space(
@@ -73,6 +67,22 @@ Future<void> joinSpaceByCode({
           memberCount: (row['space_members'] as List?)?.length ?? 0,
         ),
       );
+}
+
+Future<Map<String, dynamic>?> resolveJoinSpaceByInviteCode({
+  required String inviteCode,
+  required SpaceJoinRemoteClient client,
+}) async {
+  final spaceId = await client.resolveInviteCode(inviteCode);
+  if (spaceId == null) {
+    return null;
+  }
+  return await client.fetchById(spaceId) ??
+      <String, dynamic>{
+        'id': spaceId,
+        'name': inviteCode,
+        'type': 'class',
+      };
 }
 
 void ignoreSharedTask(WidgetRef ref, SharedTask task) {

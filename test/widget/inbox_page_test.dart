@@ -1,4 +1,5 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -65,11 +66,17 @@ class _FakeTaskActionsNotifier extends TaskActionsNotifier {
 }
 
 late SharedPreferences _prefs;
+late AppDatabase _database;
 
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
     _prefs = await SharedPreferences.getInstance();
+    _database = _FakeAppDatabase();
+  });
+
+  tearDownAll(() async {
+    await _database.close();
   });
 
   group('InboxPage', () {
@@ -146,15 +153,16 @@ void main() {
         _buildTestApp(const InboxPage()),
       );
       await tester.pump();
+      final pageContext = tester.element(find.byType(InboxPage));
 
       final contentPadding = tester.widget<SliverPadding>(
         find.byWidgetPredicate(
           (widget) =>
               widget is SliverPadding &&
               widget.padding ==
-                  const EdgeInsets.fromLTRB(
+                  EdgeInsets.fromLTRB(
                     AppSpacing.pageHorizontal,
-                    kToolbarHeight - AppSpacing.todayTopContentOverlap,
+                    AppPageLayoutTokens.headerActionContentInset(pageContext),
                     AppSpacing.pageHorizontal,
                     AppSpacing.todayCaptureScrollBottom,
                   ),
@@ -178,6 +186,7 @@ void main() {
       await tester.pump();
 
       final scrollContext = tester.element(find.byType(CustomScrollView));
+      final pageContext = tester.element(find.byType(InboxPage));
       expect(MediaQuery.paddingOf(scrollContext).top, 0);
 
       final contentPadding = tester.widget<SliverPadding>(
@@ -185,9 +194,9 @@ void main() {
           (widget) =>
               widget is SliverPadding &&
               widget.padding ==
-                  const EdgeInsets.fromLTRB(
+                  EdgeInsets.fromLTRB(
                     AppSpacing.pageHorizontal,
-                    24 + kToolbarHeight - AppSpacing.todayTopContentOverlap,
+                    AppPageLayoutTokens.headerActionContentInset(pageContext),
                     AppSpacing.pageHorizontal,
                     AppSpacing.todayCaptureScrollBottom,
                   ),
@@ -238,7 +247,8 @@ Widget _buildTestApp(Widget home, {List<Override> overrides = const []}) {
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(_prefs),
-      appDatabaseProvider.overrideWithValue(_FakeAppDatabase()),
+      appDatabaseProvider.overrideWithValue(_database),
+      todayTasksProvider.overrideWith(() => _FakeTodayTasksNotifier(const [])),
       ...overrides,
     ],
     child: MaterialApp(

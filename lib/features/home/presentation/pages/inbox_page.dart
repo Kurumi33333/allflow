@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_time_logic.dart';
@@ -117,10 +118,6 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     final buckets = ref.watch(inboxBucketsProvider);
     final pending = buckets.pending;
     final completed = buckets.completed;
-
-    final topInset = MediaQuery.paddingOf(context).top +
-        kToolbarHeight -
-        AppSpacing.todayTopContentOverlap;
     final bottomPadding = MediaQuery.paddingOf(context).bottom +
         AppSpacing.todayCaptureScrollBottom;
 
@@ -140,25 +137,12 @@ class _InboxPageState extends ConsumerState<InboxPage> {
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
                   AppSpacing.pageHorizontal,
-                  topInset,
+                  AppPageLayoutTokens.headerActionContentInset(context),
                   AppSpacing.pageHorizontal,
                   bottomPadding,
                 ),
                 sliver: SliverMainAxisGroup(
                   slivers: [
-                    SliverToBoxAdapter(
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: AppHeaderRoundIconAction(
-                          icon: AppIcons.search_outlined,
-                          tooltip: context.l10n.commonSearch,
-                          onPressed: _showSearch,
-                        ),
-                      ),
-                    ),
-                    const SliverToBoxAdapter(
-                      child: SizedBox(height: AppSpacing.md),
-                    ),
                     InboxTasksSection(
                       pending: pending,
                       completed: completed,
@@ -172,6 +156,12 @@ class _InboxPageState extends ConsumerState<InboxPage> {
             ],
           ),
         ),
+      ),
+      topOverlayPadding: AppPageLayoutTokens.topOverlayPadding(context),
+      topOverlay: AppHeaderRoundIconAction(
+        icon: AppIcons.search_outlined,
+        tooltip: context.l10n.commonSearch,
+        onPressed: _showSearch,
       ),
     );
   }
