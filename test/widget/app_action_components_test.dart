@@ -14,6 +14,7 @@ import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
+import 'package:allflow/shared/widgets/app_header_action_slot.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
@@ -234,6 +235,44 @@ void main() {
     );
     expect(find.byTooltip('返回'), findsOneWidget);
     expect(find.byTooltip('保存'), findsOneWidget);
+  });
+
+  testWidgets('AppHeaderActionSlot fixes leading and actions positions', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppHeaderActionSlot(
+            leading: AppHeaderRoundIconAction(
+              icon: Icons.close,
+              tooltip: '关闭',
+              onPressed: () {},
+            ),
+            actions: [
+              AppHeaderRoundIconAction(
+                icon: Icons.delete_outline,
+                tooltip: '删除',
+                onPressed: () {},
+              ),
+              AppHeaderRoundIconAction(
+                icon: Icons.save_outlined,
+                tooltip: '保存',
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final closeRect = tester.getRect(find.byTooltip('关闭'));
+    final deleteRect = tester.getRect(find.byTooltip('删除'));
+    final saveRect = tester.getRect(find.byTooltip('保存'));
+
+    expect(closeRect.left, 0);
+    expect(deleteRect.left, greaterThan(closeRect.right));
+    expect(saveRect.left - deleteRect.right, AppSpacing.sm);
   });
 
   testWidgets('CaptureRoundIconAction only uses token sizes', (tester) async {

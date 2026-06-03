@@ -40,33 +40,33 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
         AppSpacing.pageHorizontal,
         bottomInset,
       ),
-      topOverlayPadding:
-          hasSpaces ? AppPageLayoutTokens.topOverlayPadding(context) : null,
-      topOverlay: hasSpaces
-          ? AppHeaderRoundMenuAction<_SpacesPageMenuAction>(
-              icon: AppIcons.plus,
-              tooltip: '${l10n.spacesJoinSpace} / ${l10n.spacesCreateSpace}',
-              items: [
-                AppHeaderRoundMenuActionItem(
-                  value: _SpacesPageMenuAction.join,
-                  label: l10n.spacesJoinSpace,
-                  icon: AppIcons.groups_outlined,
-                ),
-                AppHeaderRoundMenuActionItem(
-                  value: _SpacesPageMenuAction.create,
-                  label: l10n.spacesCreateSpace,
-                  icon: AppIcons.add_rounded,
-                ),
-              ],
-              onSelected: (value) {
-                switch (value) {
-                  case _SpacesPageMenuAction.join:
-                    joinSpaceByCode(context: context, ref: ref);
-                  case _SpacesPageMenuAction.create:
-                    createSpace(context: context, ref: ref);
-                }
-              },
-            )
+      actions: hasSpaces
+          ? [
+              AppHeaderRoundMenuAction<_SpacesPageMenuAction>(
+                icon: AppIcons.plus,
+                tooltip: '${l10n.spacesJoinSpace} / ${l10n.spacesCreateSpace}',
+                items: [
+                  AppHeaderRoundMenuActionItem(
+                    value: _SpacesPageMenuAction.join,
+                    label: l10n.spacesJoinSpace,
+                    icon: AppIcons.groups_outlined,
+                  ),
+                  AppHeaderRoundMenuActionItem(
+                    value: _SpacesPageMenuAction.create,
+                    label: l10n.spacesCreateSpace,
+                    icon: AppIcons.add_rounded,
+                  ),
+                ],
+                onSelected: (value) {
+                  switch (value) {
+                    case _SpacesPageMenuAction.join:
+                      joinSpaceByCode(context: context, ref: ref);
+                    case _SpacesPageMenuAction.create:
+                      createSpace(context: context, ref: ref);
+                  }
+                },
+              ),
+            ]
           : null,
       children: [
         SpacesPageSections(

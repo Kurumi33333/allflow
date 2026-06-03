@@ -38,14 +38,15 @@ class ProfilePage extends StatelessWidget {
         AppSpacing.pageHorizontal,
         bottomInset,
       ),
-      topOverlayPadding: AppPageLayoutTokens.topOverlayPadding(context),
-      topOverlay: AppHeaderRoundIconAction(
-        icon: AppIcons.settings_outlined,
-        tooltip: l10n.settingsTitle,
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const SettingsPage()),
+      actions: [
+        AppHeaderRoundIconAction(
+          icon: AppIcons.settings_outlined,
+          tooltip: l10n.settingsTitle,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const SettingsPage()),
+          ),
         ),
-      ),
+      ],
       children: [
         ProfileUserCard(
           displayName: displayName,
