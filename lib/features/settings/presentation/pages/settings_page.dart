@@ -93,6 +93,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
   }
 
+  void _popPage() {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    }
+  }
+
   Future<void> _pickSummaryTime() async {
     final current = ref.read(settingsProvider).dailySummaryTime;
     final picked = await showTimePicker(context: context, initialTime: current);
@@ -147,8 +154,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       reminderInputController: _reminderInputController,
       reminderFilterController: _reminderFilterController,
       reminders: reminders,
-      onBack: () => Navigator.of(context).maybePop(),
-      onClose: () => Navigator.of(context).maybePop(),
+      onBack: _popPage,
+      onClose: _popPage,
       onToggleTheme: () => setState(() => _themeExpanded = !_themeExpanded),
       onToggleReminders: () =>
           setState(() => _remindersExpanded = !_remindersExpanded),

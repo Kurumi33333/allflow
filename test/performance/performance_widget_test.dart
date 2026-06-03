@@ -1,6 +1,8 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_page_body.dart';
@@ -12,6 +14,7 @@ import 'package:allflow/features/tasks/presentation/providers/today_tasks_provid
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -139,6 +142,22 @@ void main() {
     expect(result.elapsed, lessThan(PerformanceBudget.widgetHardLimit));
   });
 
+  testWidgets('settings back route exits within fast motion budget', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildTestApp(const _SettingsRouteHost()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(AppIcons.settings_outlined));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+
+    await tester.tap(find.byIcon(AppIcons.arrow_back_ios_new));
+    await tester.pump(AppMotion.fast);
+
+    expect(find.byType(SettingsPage), findsNothing);
+  });
+
   testWidgets('capture input change stays within pump budget', (tester) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
@@ -173,6 +192,24 @@ void main() {
 
     expect(result.elapsed, lessThan(PerformanceBudget.widgetHardLimit));
   });
+}
+
+class _SettingsRouteHost extends StatelessWidget {
+  const _SettingsRouteHost();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: IconButton(
+          icon: Icon(AppIcons.settings_outlined),
+          onPressed: () => Navigator.of(context).push(
+            appSecondaryPageRoute(builder: (_) => const SettingsPage()),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 Widget _buildTestApp(Widget home, {List<Override> overrides = const []}) {
