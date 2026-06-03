@@ -6,6 +6,8 @@ import 'package:allflow/features/auth/presentation/pages/register_page.dart';
 import 'package:allflow/features/navigation/presentation/pages/main_navigation_holder.dart';
 import 'package:allflow/features/onboarding/presentation/pages/permission_guide_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -62,9 +64,20 @@ GoRouter createAppRouter(AuthStateNotifier authNotifier) {
   );
 }
 
-NoTransitionPage<void> _buildPage(GoRouterState state, Widget child) {
-  return NoTransitionPage<void>(
+CustomTransitionPage<void> _buildPage(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
     key: state.pageKey,
+    opaque: false,
+    transitionDuration: AppMotion.normal,
+    reverseTransitionDuration: AppMotion.normal,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return appPageRouteTransition(
+        context,
+        animation,
+        secondaryAnimation,
+        child,
+      );
+    },
     child: child,
   );
 }

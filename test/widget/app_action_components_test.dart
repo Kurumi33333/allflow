@@ -1,9 +1,11 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_danger_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
@@ -11,16 +13,317 @@ import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_chip.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_header_action_slot.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
+import 'package:allflow/shared/widgets/app_motion_opacity.dart';
+import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motor/motor.dart';
 
 void main() {
+  testWidgets('AppMotion exposes iOS-like motor presets and reduced motion', (
+    tester,
+  ) async {
+    late BuildContext capturedContext;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            capturedContext = context;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(
+      AppMotion.motion(capturedContext, AppMotionPreset.effect),
+      isA<CupertinoMotion>(),
+    );
+    expect(
+      AppMotion.motion(capturedContext, AppMotionPreset.spatial),
+      isA<CupertinoMotion>(),
+    );
+    expect(
+      AppMotion.motion(capturedContext, AppMotionPreset.interactive),
+      isA<CupertinoMotion>(),
+    );
+    expect(AppMotion.pressScale, lessThanOrEqualTo(0.96));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AppMotionScope(
+          reduceMotion: true,
+          child: Builder(
+            builder: (context) {
+              capturedContext = context;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      AppMotion.motion(capturedContext, AppMotionPreset.interactive),
+      isA<NoMotion>(),
+    );
+  });
+
+  testWidgets('appSecondaryPageRoute uses shared page switch motion tokens', (
+    tester,
+  ) async {
+    final route = appSecondaryPageRoute<void>(
+      builder: (_) => const Text('目标页面'),
+    ) as PageRoute<void>;
+
+    expect(route.transitionDuration, AppMotion.normal);
+    expect(route.reverseTransitionDuration, AppMotion.fast);
+    expect(route.opaque, isFalse);
+  });
+
+  testWidgets('appPageRouteTransition fades only the incoming page', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Builder(
+          builder: (context) => appPageRouteTransition(
+            context,
+            const AlwaysStoppedAnimation<double>(
+              AppMotion.pageSwitchMidProgress,
+            ),
+            const AlwaysStoppedAnimation<double>(
+              AppMotion.pageSwitchMidProgress,
+            ),
+            const Text('底层页面'),
+          ),
+        ),
+      ),
+    );
+
+    final fadeTransitions =
+        tester.widgetList<FadeTransition>(find.byType(FadeTransition)).toList();
+
+    expect(fadeTransitions.length, 1);
+    expect(find.byType(SlideTransition), findsNothing);
+    expect(find.byType(FractionalTranslation), findsNothing);
+    expect(fadeTransitions.single.opacity.value, lessThan(1));
+  });
+
+  testWidgets('app route fade curve has stable Flutter tween endpoints', (
+    tester,
+  ) async {
+    late BuildContext capturedContext;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            capturedContext = context;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    final curve = AppMotion.routeFadeCurve(capturedContext);
+    expect(curve.transform(0), 0);
+    expect(curve.transform(1), 1);
+    expect(curve.transform(AppMotion.pageSwitchMidProgress), greaterThan(0));
+    expect(curve.transform(AppMotion.pageSwitchMidProgress), lessThan(1));
+  });
+
+  testWidgets('AppPressableSurface drives press feedback with motor', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppPressableSurface(
+            onPressed: () {},
+            child: const SizedBox(width: 80, height: 40),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(SingleMotionBuilder), findsOneWidget);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(AppPressableSurface)),
+    );
+    await tester.pump();
+
+    final pressBuilder = tester.widget<SingleMotionBuilder>(
+      find.byType(SingleMotionBuilder),
+    );
+    expect(pressBuilder.value, AppMotion.pressScale);
+
+    await gesture.up();
+    await tester.pump();
+
+    final releaseBuilder = tester.widget<SingleMotionBuilder>(
+      find.byType(SingleMotionBuilder),
+    );
+    expect(releaseBuilder.value, AppMotion.restScale);
+  });
+
+  testWidgets('AppPressableSurface disables scale when reduceMotion is enabled',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AppMotionScope(
+          reduceMotion: true,
+          child: Scaffold(
+            body: AppPressableSurface(
+              onPressed: () {},
+              child: const SizedBox(width: 80, height: 40),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(SingleMotionBuilder), findsNothing);
+  });
+
+  testWidgets('AppMotionReveal renders visible content through motor', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AppMotionReveal(
+            visible: true,
+            child: Text('展开内容'),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(SingleMotionBuilder), findsOneWidget);
+    expect(find.text('展开内容'), findsOneWidget);
+  });
+
+  testWidgets('AppMotionReveal has a visible expand midpoint', (
+    tester,
+  ) async {
+    var visible = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              return Column(
+                children: [
+                  AppButton(
+                    label: '展开',
+                    onPressed: () => setState(() => visible = !visible),
+                  ),
+                  AppMotionReveal(
+                    visible: visible,
+                    child: const SizedBox(
+                      key: Key('reveal-content'),
+                      height: 80,
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('reveal-content')), findsNothing);
+
+    await tester.tap(find.text('展开'));
+    await tester.pump();
+    await tester.pump(AppMotion.fast);
+
+    final align = tester.widget<Align>(
+      find.byWidgetPredicate(
+        (widget) => widget is Align && widget.heightFactor != null,
+      ),
+    );
+    final opacity = tester.widget<Opacity>(find.byType(Opacity));
+
+    expect(align.heightFactor, greaterThan(AppMotion.hiddenProgress));
+    expect(align.heightFactor, lessThan(AppMotion.visibleProgress));
+    expect(opacity.opacity, greaterThan(AppMotion.hiddenProgress));
+    expect(opacity.opacity, lessThan(AppMotion.visibleProgress));
+    expect(opacity.opacity, lessThan(align.heightFactor!));
+  });
+
+  testWidgets(
+      'AppMotionReveal keeps subtle motion when user reduceMotion is on',
+      (tester) async {
+    var visible = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AppMotionScope(
+          reduceMotion: true,
+          child: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                return Column(
+                  children: [
+                    AppButton(
+                      label: '展开',
+                      onPressed: () => setState(() => visible = !visible),
+                    ),
+                    AppMotionReveal(
+                      visible: visible,
+                      child: const SizedBox(height: 80),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('展开'));
+    await tester.pump();
+
+    expect(find.byType(SingleMotionBuilder), findsOneWidget);
+  });
+
+  testWidgets(
+      'AppMotionOpacity uses direct opacity when reduceMotion is enabled',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AppMotionScope(
+          reduceMotion: true,
+          child: Scaffold(
+            body: AppMotionOpacity(
+              visible: false,
+              child: Text('同步中'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(SingleMotionBuilder), findsNothing);
+    final opacity = tester.widget<Opacity>(find.byType(Opacity));
+    expect(opacity.opacity, AppMotion.hiddenProgress);
+  });
+
   testWidgets('AppButton renders loading and leading content correctly', (
     tester,
   ) async {
@@ -166,15 +469,12 @@ void main() {
     );
 
     final button = tester.widget<AppIconButton>(find.byType(AppIconButton));
-    final menuButton =
-        tester.widget<PopupMenuButton<String>>(_popupMenuButtonFinder());
     expect(button.variant, AppActionVariant.secondary);
     expect(button.shape, AppIconButtonShape.circle);
     expect(button.size, AppActionSize.md);
-    expect(menuButton.position, PopupMenuPosition.under);
-    expect(menuButton.offset, const Offset(0, AppSpacing.sm));
+    expect(find.byType(PopupMenuButton<String>), findsNothing);
 
-    await tester.tap(_popupMenuButtonFinder());
+    await tester.tap(find.byTooltip('空间操作'));
     await tester.pumpAndSettle();
 
     expect(find.text('加入空间'), findsOneWidget);
@@ -437,11 +737,4 @@ void main() {
 
     expect(selected, 1);
   });
-}
-
-Finder _popupMenuButtonFinder() {
-  return find.byWidgetPredicate(
-    (widget) => widget is PopupMenuButton,
-    description: 'PopupMenuButton',
-  );
 }

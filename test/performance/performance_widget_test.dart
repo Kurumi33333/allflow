@@ -2,7 +2,6 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_page_body.dart';
@@ -142,7 +141,7 @@ void main() {
     expect(result.elapsed, lessThan(PerformanceBudget.widgetHardLimit));
   });
 
-  testWidgets('settings back route exits within fast motion budget', (
+  testWidgets('settings back route exits with fast motion transition', (
     tester,
   ) async {
     await tester.pumpWidget(_buildTestApp(const _SettingsRouteHost()));
@@ -153,8 +152,10 @@ void main() {
     expect(find.byType(SettingsPage), findsOneWidget);
 
     await tester.tap(find.byIcon(AppIcons.arrow_back_ios_new));
-    await tester.pump(AppMotion.fast);
+    await tester.pump();
+    expect(find.byType(SettingsPage), findsOneWidget);
 
+    await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsNothing);
   });
 

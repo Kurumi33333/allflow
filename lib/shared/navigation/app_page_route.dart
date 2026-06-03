@@ -7,18 +7,45 @@ Route<T> appSecondaryPageRoute<T>({
 }) {
   return PageRouteBuilder<T>(
     settings: settings,
-    transitionDuration: AppMotion.fast,
-    reverseTransitionDuration: Duration.zero,
+    opaque: false,
+    transitionDuration: AppMotion.normal,
+    reverseTransitionDuration: AppMotion.fast,
     pageBuilder: (context, animation, secondaryAnimation) => builder(context),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      final curvedAnimation = CurvedAnimation(
-        parent: animation,
-        curve: AppMotion.standard,
-      );
-      return FadeTransition(
-        opacity: curvedAnimation,
-        child: child,
+      return appPageRouteTransition(
+        context,
+        animation,
+        secondaryAnimation,
+        child,
       );
     },
   );
+}
+
+Widget appPageRouteTransition(
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> secondaryAnimation,
+  Widget child,
+) {
+  final routeCurve = AppMotion.routeFadeCurve(context);
+  final curvedAnimation = animation.drive(CurveTween(curve: routeCurve));
+  final opacityAnimation = curvedAnimation.drive(
+    Tween<double>(
+      begin: AppMotion.hiddenProgress,
+      end: AppMotion.visibleProgress,
+    ).chain(CurveTween(curve: _AppPageRouteOpacityCurve())),
+  );
+
+  return FadeTransition(
+    opacity: opacityAnimation,
+    child: child,
+  );
+}
+
+class _AppPageRouteOpacityCurve extends Curve {
+  @override
+  double transformInternal(double t) {
+    return AppMotion.pageSwitchOpacity(t);
+  }
 }

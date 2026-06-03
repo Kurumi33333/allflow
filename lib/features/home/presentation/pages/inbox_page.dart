@@ -13,6 +13,7 @@ import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter/material.dart';
@@ -92,7 +93,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
 
   void _openTask(Task task) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => EditTaskPage(task: task)),
+      appSecondaryPageRoute(builder: (_) => EditTaskPage(task: task)),
     );
   }
 

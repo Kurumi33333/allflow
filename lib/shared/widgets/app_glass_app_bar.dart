@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:allflow/core/theme/app_glass_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
 import 'package:flutter/material.dart';
 
 class AppGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -53,7 +54,7 @@ class _AppGlassAppBarTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleWidget = subtitle == null
+    final titleContent = subtitle == null
         ? Text(title)
         : Column(
             crossAxisAlignment: centerTitle
@@ -68,6 +69,10 @@ class _AppGlassAppBarTitle extends StatelessWidget {
               ),
             ],
           );
+    final titleWidget = AppMotionBlurredTransition(
+      transitionKey: Object.hash(title, subtitle, centerTitle),
+      child: titleContent,
+    );
 
     if (centerTitle) {
       return Stack(
