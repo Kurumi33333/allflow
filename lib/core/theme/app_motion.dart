@@ -14,6 +14,7 @@ abstract final class AppMotion {
 
   static const double restScale = 1;
   static const double pressScale = 0.96;
+  static const double taskCompleteScale = 0.985;
   static const double hiddenProgress = 0;
   static const double visibleProgress = 1;
   static const double pageSwitchMidProgress = 0.5;
@@ -50,6 +51,21 @@ abstract final class AppMotion {
 
   static Motion revealMotion(BuildContext context) {
     return subtleMotion(context, AppMotionPreset.spatial);
+  }
+
+  static Motion taskRevealMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion.smooth(snapToEnd: true);
+  }
+
+  static Motion taskCompleteMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion.snappy(snapToEnd: true);
+  }
+
+  static Motion taskInteractiveMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion.interactive(snapToEnd: true);
   }
 
   static Motion subtleMotion(BuildContext context, AppMotionPreset preset) {

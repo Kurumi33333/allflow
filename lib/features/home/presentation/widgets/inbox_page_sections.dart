@@ -9,6 +9,8 @@ import 'package:allflow/features/home/presentation/widgets/inbox_section_head.da
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:allflow/shared/widgets/app_motion_reveal.dart';
+import 'package:allflow/shared/widgets/app_task_list_motion_item.dart';
 import 'package:flutter/material.dart';
 
 class InboxTasksSection extends StatefulWidget {
@@ -72,11 +74,13 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
               itemBuilder: (context, index) {
                 final task = widget.pending[index];
                 return RepaintBoundary(
-                  child: _InboxPendingRow(
-                    task: task,
-                    now: widget.now,
-                    onTap: () => widget.onTaskOpen(task),
-                    onCompleteTap: () => widget.onTaskComplete(task),
+                  child: AppTaskListMotionItem(
+                    child: _InboxPendingRow(
+                      task: task,
+                      now: widget.now,
+                      onTap: () => widget.onTaskOpen(task),
+                      onCompleteTap: () => widget.onTaskComplete(task),
+                    ),
                   ),
                 );
               },
@@ -113,24 +117,31 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                     ),
                   ),
                 ),
-                if (_showCompleted) ...[
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.sm),
+                SliverToBoxAdapter(
+                  child: AppMotionReveal(
+                    visible: _showCompleted,
+                    child: const SizedBox(height: AppSpacing.sm),
                   ),
-                  SliverList.builder(
-                    itemCount: visibleEnd,
-                    itemBuilder: (context, index) {
-                      final task = completedAll[index];
-                      return RepaintBoundary(
-                        child: _InboxCompletedRow(
-                          task: task,
-                          onTap: () => widget.onTaskOpen(task),
-                          onCompleteTap: () => widget.onTaskComplete(task),
-                        ),
-                      );
-                    },
+                ),
+                SliverToBoxAdapter(
+                  child: AppMotionReveal(
+                    visible: _showCompleted,
+                    child: Column(
+                      children: List.generate(visibleEnd, (index) {
+                        final task = completedAll[index];
+                        return RepaintBoundary(
+                          child: AppTaskListMotionItem(
+                            child: _InboxCompletedRow(
+                              task: task,
+                              onTap: () => widget.onTaskOpen(task),
+                              onCompleteTap: () => widget.onTaskComplete(task),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
                   ),
-                ],
+                ),
                 const SliverToBoxAdapter(
                   child: SizedBox(height: AppSpacing.sm),
                 ),
@@ -198,8 +209,7 @@ class _InboxCompletedRow extends StatelessWidget {
       timeLabel: formatTaskSubtitle(task.dueAt),
       onTap: onTap,
       onCheckboxTap: onCompleteTap,
-      titleStyle:
-          (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(
+      titleStyle: (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(
         fontSize:
             ((textTheme.titleLarge ?? AppTypography.titleLarge).fontSize ??
                     AppTypography.titleLarge.fontSize!) +
