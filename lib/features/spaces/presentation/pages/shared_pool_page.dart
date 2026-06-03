@@ -43,9 +43,7 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
       appBar: AppGlassAppBar(
         title: l10n.spacesSharedPool,
       ),
-      topOverlayAlignment: Alignment.topLeft,
-      topOverlayPadding: AppPageLayoutTokens.appBarTopOverlayPadding(context),
-      topOverlay: AppHeaderRoundIconAction(
+      leading: AppHeaderRoundIconAction(
         icon: AppIcons.arrow_back_ios_new,
         tooltip: '返回',
         onPressed: () => Navigator.of(context).maybePop(),

@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
+import 'package:allflow/shared/widgets/app_header_action_slot.dart';
 
 class AppPageScaffold extends StatelessWidget {
   const AppPageScaffold({
@@ -20,8 +21,11 @@ class AppPageScaffold extends StatelessWidget {
     this.backgroundColor,
     this.extendBody = false,
     this.extendBodyBehindAppBar = false,
+    @Deprecated('Use leading/actions so buttons stay in AppHeaderActionSlot.')
     this.topOverlay,
+    @Deprecated('Use AppPageLayoutTokens through AppPageScaffold defaults.')
     this.topOverlayPadding,
+    @Deprecated('Use leading/actions so slot alignment stays fixed.')
     this.topOverlayAlignment = Alignment.topRight,
   }) : assert(body != null || children != null);
 
@@ -50,7 +54,7 @@ class AppPageScaffold extends StatelessWidget {
             : AppGlassAppBar(
                 title: title!,
               ));
-    final headerOverlay = _buildHeaderOverlay();
+    final headerOverlay = _buildHeaderActionSlot();
     final content = body ??
         ListView(
           padding: padding ??
@@ -74,7 +78,7 @@ class AppPageScaffold extends StatelessWidget {
                   child: Padding(
                     padding: topOverlayPadding ??
                         (effectiveAppBar == null
-                            ? EdgeInsets.zero
+                            ? AppPageLayoutTokens.topOverlayPadding(context)
                             : extendBodyBehindAppBar
                                 ? AppPageLayoutTokens.appBarTopOverlayPadding(
                                     context,
@@ -102,30 +106,15 @@ class AppPageScaffold extends StatelessWidget {
     );
   }
 
-  Widget? _buildHeaderOverlay() {
+  Widget? _buildHeaderActionSlot() {
     final overlayActions = [
       if (topOverlay != null) topOverlay!,
       ...?actions,
     ];
     if (leading == null && overlayActions.isEmpty) return null;
-    if (leading == null && overlayActions.length == 1) {
-      return overlayActions.single;
-    }
-    return Row(
-      children: [
-        if (leading != null) leading! else const Spacer(),
-        const Spacer(),
-        if (overlayActions.isNotEmpty)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var index = 0; index < overlayActions.length; index++) ...[
-                if (index > 0) const SizedBox(width: AppSpacing.sm),
-                overlayActions[index],
-              ],
-            ],
-          ),
-      ],
+    return AppHeaderActionSlot(
+      leading: leading,
+      actions: overlayActions,
     );
   }
 }

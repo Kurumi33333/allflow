@@ -55,9 +55,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
       appBar: AppGlassAppBar(
         title: widget.space.name,
       ),
-      topOverlayAlignment: Alignment.topLeft,
-      topOverlayPadding: AppPageLayoutTokens.appBarTopOverlayPadding(context),
-      topOverlay: AppHeaderRoundIconAction(
+      leading: AppHeaderRoundIconAction(
         icon: AppIcons.arrow_back_ios_new,
         tooltip: '返回',
         onPressed: () => Navigator.of(context).maybePop(),

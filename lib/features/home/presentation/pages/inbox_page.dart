@@ -157,12 +157,13 @@ class _InboxPageState extends ConsumerState<InboxPage> {
           ),
         ),
       ),
-      topOverlayPadding: AppPageLayoutTokens.topOverlayPadding(context),
-      topOverlay: AppHeaderRoundIconAction(
-        icon: AppIcons.search_outlined,
-        tooltip: context.l10n.commonSearch,
-        onPressed: _showSearch,
-      ),
+      actions: [
+        AppHeaderRoundIconAction(
+          icon: AppIcons.search_outlined,
+          tooltip: context.l10n.commonSearch,
+          onPressed: _showSearch,
+        ),
+      ],
     );
   }
 }

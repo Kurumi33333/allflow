@@ -92,9 +92,7 @@ class SettingsPageContent extends StatelessWidget {
       appBar: AppGlassAppBar(
         title: l10n.settingsTitle,
       ),
-      topOverlayAlignment: Alignment.topLeft,
-      topOverlayPadding: AppPageLayoutTokens.appBarTopOverlayPadding(context),
-      topOverlay: AppHeaderRoundIconAction(
+      leading: AppHeaderRoundIconAction(
         icon: AppIcons.arrow_back_ios_new,
         tooltip: '返回',
         onPressed: onBack,

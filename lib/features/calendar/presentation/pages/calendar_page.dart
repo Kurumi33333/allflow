@@ -205,12 +205,13 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           ],
         ),
       ),
-      topOverlayPadding: AppPageLayoutTokens.topOverlayPadding(context),
-      topOverlay: AppHeaderRoundIconAction(
-        icon: AppIcons.search_outlined,
-        tooltip: l10n.commonSearch,
-        onPressed: () => _showSearch(context),
-      ),
+      actions: [
+        AppHeaderRoundIconAction(
+          icon: AppIcons.search_outlined,
+          tooltip: l10n.commonSearch,
+          onPressed: () => _showSearch(context),
+        ),
+      ],
     );
   }
 
