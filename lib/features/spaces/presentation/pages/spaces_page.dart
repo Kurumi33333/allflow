@@ -6,6 +6,7 @@ import 'package:allflow/features/spaces/presentation/pages/space_detail_page.dar
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_actions.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_sections.dart';
+import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
@@ -29,17 +30,33 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
     final hasSpaces = spaces.isNotEmpty;
     final topInset = AppPageLayoutTokens.topOverlayInset(context);
     final bottomInset = AppPageLayoutTokens.bottomInset(context);
+    final contentPadding = EdgeInsets.fromLTRB(
+      AppSpacing.pageHorizontal,
+      hasSpaces
+          ? AppPageLayoutTokens.headerActionContentInset(context)
+          : topInset,
+      AppSpacing.pageHorizontal,
+      bottomInset,
+    );
+    void openSpace(Space space) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => SpaceDetailPage(space: space),
+        ),
+      );
+    }
 
     return AppPageScaffold(
       safeArea: false,
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.pageHorizontal,
-        hasSpaces
-            ? AppPageLayoutTokens.headerActionContentInset(context)
-            : topInset,
-        AppSpacing.pageHorizontal,
-        bottomInset,
-      ),
+      padding: contentPadding,
+      body: hasSpaces
+          ? SpacesPageSpacesList(
+              isDark: Theme.of(context).brightness == Brightness.dark,
+              spaces: spaces,
+              padding: contentPadding,
+              onOpenSpace: openSpace,
+            )
+          : null,
       actions: hasSpaces
           ? [
               AppHeaderRoundMenuAction<_SpacesPageMenuAction>(
@@ -68,19 +85,18 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
               ),
             ]
           : null,
-      children: [
-        SpacesPageSections(
-          isDark: Theme.of(context).brightness == Brightness.dark,
-          spacesAsync: spacesAsync,
-          onCreateSpace: () => createSpace(context: context, ref: ref),
-          onJoinSpaceByCode: () => joinSpaceByCode(context: context, ref: ref),
-          onOpenSpace: (space) => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => SpaceDetailPage(space: space),
-            ),
-          ),
-        ),
-      ],
+      children: hasSpaces
+          ? null
+          : [
+              SpacesPageSections(
+                isDark: Theme.of(context).brightness == Brightness.dark,
+                spacesAsync: spacesAsync,
+                onCreateSpace: () => createSpace(context: context, ref: ref),
+                onJoinSpaceByCode: () =>
+                    joinSpaceByCode(context: context, ref: ref),
+                onOpenSpace: openSpace,
+              ),
+            ],
     );
   }
 }
