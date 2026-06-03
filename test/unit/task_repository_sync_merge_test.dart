@@ -1,0 +1,93 @@
+import 'dart:convert';
+
+import 'package:allflow/data/local/app_database.dart';
+import 'package:allflow/features/tasks/data/task_repository.dart';
+import 'package:allflow/models/task.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late AppDatabase db;
+  late TaskRepository repository;
+
+  setUp(() {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    repository = TaskRepository(db);
+  });
+
+  tearDown(() async {
+    await db.close();
+  });
+
+  test('create then repeated update keeps a single pending create op', () async {
+    final created = await repository.create(
+      Task(
+        id: '',
+        userId: 'user-1',
+        title: '原始任务',
+        dueAt: DateTime(2026, 6, 2, 18),
+      ),
+    );
+
+    await repository.update(created.copyWith(title: '第二版'));
+    await repository.update(created.copyWith(title: '最终版'));
+
+    final ops = await db.syncOperationDao.getPending();
+    expect(ops, hasLength(1));
+    expect(ops.single.operation, 'create');
+    expect(
+      jsonDecode(ops.single.payloadJson)['title'],
+      '最终版',
+    );
+  });
+
+  test('create then delete removes the pending remote op entirely', () async {
+    final created = await repository.create(
+      Task(
+        id: '',
+        userId: 'user-1',
+        title: '临时任务',
+        dueAt: DateTime(2026, 6, 2, 18),
+      ),
+    );
+
+    await repository.softDelete(created.id);
+
+    final ops = await db.syncOperationDao.getPending();
+    expect(ops, isEmpty);
+  });
+
+  test('update then delete keeps a single pending delete op', () async {
+    final now = DateTime(2026, 6, 2, 10);
+    await db.taskDao.insert(
+      LocalTasksCompanion.insert(
+        id: 'task-1',
+        userId: 'user-1',
+        title: '已同步任务',
+        dueAt: now,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    await repository.update(
+      Task(
+        id: 'task-1',
+        userId: 'user-1',
+        title: '更新后任务',
+        dueAt: now,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await repository.softDelete('task-1');
+
+    final ops = await db.syncOperationDao.getPending();
+    expect(ops, hasLength(1));
+    expect(ops.single.operation, 'delete');
+    expect(
+      jsonDecode(ops.single.payloadJson),
+      <String, dynamic>{'id': 'task-1'},
+    );
+  });
+}

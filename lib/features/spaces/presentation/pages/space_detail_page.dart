@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,8 +12,9 @@ import 'package:allflow/features/spaces/presentation/widgets/space_detail_task_c
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
-import 'package:allflow/shared/widgets/app_page_header.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 
@@ -48,13 +50,25 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
         : (isDark ? AppColors.darkSuccess : AppColors.success);
 
     return AppPageScaffold(
+      safeArea: false,
+      extendBodyBehindAppBar: true,
+      appBar: AppGlassAppBar(
+        title: widget.space.name,
+      ),
+      topOverlayAlignment: Alignment.topLeft,
+      topOverlayPadding: AppPageLayoutTokens.appBarTopOverlayPadding(context),
+      topOverlay: AppHeaderRoundIconAction(
+        icon: AppIcons.arrow_back_ios_new,
+        tooltip: '返回',
+        onPressed: () => Navigator.of(context).maybePop(),
+      ),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.pageHorizontal,
+        AppPageLayoutTokens.appBarHeaderActionContentInset(context),
+        AppSpacing.pageHorizontal,
+        AppSpacing.xl2,
+      ),
       children: [
-        const SizedBox(height: AppSpacing.pageTop),
-        AppPageHeader(
-          onBack: () => Navigator.of(context).maybePop(),
-          title: widget.space.name,
-        ),
-        const SizedBox(height: AppSpacing.sectionGap),
         AppCard(
           padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
           child: Row(

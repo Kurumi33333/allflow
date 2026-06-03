@@ -2,6 +2,7 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
@@ -19,7 +20,7 @@ import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
-import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -47,156 +48,140 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     final draftsState = ref.watch(captureDraftsProvider);
 
     return AppPageScaffold(
+      title: l10n.draftsTitle,
+      safeArea: false,
+      actions: [
+        AppHeaderRoundIconAction(
+          icon: AppIcons.close,
+          tooltip: '关闭',
+          onPressed: _closeAndReturn,
+        ),
+      ],
       body: Column(
-          children: [
-            _buildTopBar(isDark, l10n),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageHorizontal),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.draftsDetectedCount(_drafts.length),
-                      style: AppTypography.meta.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextTertiary
-                            : AppColors.textTertiary,
-                      ),
-                    ),
-                  ),
-                  AppButton(
-                    onPressed: () =>
-                        showAiRawResponseDialog(context, draftsState.aiRawResponse),
-                    leading: Icon(AppIcons.bug_report_outlined, size: 16),
-                    label: l10n.draftsViewAiResponse,
-                    variant: AppActionVariant.tertiary,
-                    size: AppActionSize.sm,
-                    expand: false,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (draftsState.aiRawResponse == null ||
-                draftsState.aiRawResponse!.trim().isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.pageHorizontal),
-                child: Align(
-                  alignment: Alignment.centerLeft,
+        children: [
+          SizedBox(
+            height: AppPageLayoutTokens.appBarBodyHeaderActionContentInset(),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pageHorizontal),
+            child: Row(
+              children: [
+                Expanded(
                   child: Text(
-                    l10n.draftsLocalFallbackHint,
-                    style: AppTypography.caption.copyWith(
+                    l10n.draftsDetectedCount(_drafts.length),
+                    style: AppTypography.meta.copyWith(
                       color: isDark
                           ? AppColors.darkTextTertiary
                           : AppColors.textTertiary,
                     ),
                   ),
                 ),
-              ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.pageHorizontal),
-                children: [
-                  _buildSourceSummary(isDark, l10n, draftsState.sourceText),
-                  const SizedBox(height: AppSpacing.sectionGap),
-                  ..._drafts.asMap().entries.map((entry) {
-                    final index = entry.key;
-                    final task = entry.value;
-                    final needsConfirm = task.title.trim().length < 2 ||
-                        task.dueAt.isBefore(DateTime.now());
-                    return Padding(
-                      key: ValueKey(task.id),
-                      padding:
-                          const EdgeInsets.only(bottom: AppSpacing.sectionGap),
-                      child: ReviewDraftCard(
-                        task: task,
-                        isDark: isDark,
-                        confidence: needsConfirm
-                            ? l10n.draftsNeedsConfirmation
-                            : l10n.draftsHighConfidence,
-                        confidenceColor: needsConfirm
-                            ? (isDark ? AppColors.darkError : AppColors.error)
-                            : (isDark
-                                ? AppColors.darkPrimary
-                                : AppColors.primary),
-                        borderColor: needsConfirm
-                            ? (isDark ? AppColors.darkError : AppColors.error)
-                                .withValues(alpha: 0.3)
-                            : null,
-                        onDelete: () {
-                          ref
-                              .read(captureDraftsProvider.notifier)
-                              .removeDraft(index);
-                        },
-                        onToggleImportant: (value) {
-                          ref
-                              .read(captureDraftsProvider.notifier)
-                              .updateDraft(index, task.copyWith(isImportant: value));
-                        },
-                        onOpen: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => EditTaskPage(
-                                task: task,
-                                aiRawResponse: draftsState.aiRawResponse,
-                              ),
-                            ),
-                          );
-                        },
-                        onPickDate: () => _pickDraftDate(index, task),
-                        onPickTime: () => _pickDraftTime(index, task),
-                      ),
-                    );
-                  }),
-                  const SizedBox(height: AppSpacing.xxl),
-                ],
-              ),
-            ),
-            ReviewDraftsActions(
-              isDark: isDark,
-              draftCount: _drafts.length,
-              l10n: l10n,
-              onAddToTodo: _drafts.isEmpty
-                  ? () {}
-                  : () async {
-                      final task = _drafts.first;
-                      await ref
-                          .read(taskActionsProvider.notifier)
-                          .createTask(task);
-                      ref.read(captureDraftsProvider.notifier).removeDraft(0);
-                    },
-              onPostToSpace: _drafts.isEmpty
-                  ? () {}
-                  : () => _selectSpaceAndPost(_drafts.first),
-            ),
-          ],
-        ),
-    );
-  }
-
-  Widget _buildTopBar(bool isDark, AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
-      child: Row(
-        children: [
-          const SizedBox(width: 48),
-          const Spacer(),
-          Text(
-            l10n.draftsTitle,
-            style: AppTypography.navTitle.copyWith(
-              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                AppButton(
+                  onPressed: () => showAiRawResponseDialog(
+                      context, draftsState.aiRawResponse),
+                  leading: Icon(AppIcons.bug_report_outlined, size: 16),
+                  label: l10n.draftsViewAiResponse,
+                  variant: AppActionVariant.tertiary,
+                  size: AppActionSize.sm,
+                  expand: false,
+                ),
+              ],
             ),
           ),
-          const Spacer(),
-          AppIconButton(
-            icon: AppIcons.close,
-            tooltip: '关闭',
-            variant: AppActionVariant.tertiary,
-            onPressed: _closeAndReturn,
+          const SizedBox(height: AppSpacing.md),
+          if (draftsState.aiRawResponse == null ||
+              draftsState.aiRawResponse!.trim().isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pageHorizontal),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l10n.draftsLocalFallbackHint,
+                  style: AppTypography.caption.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary,
+                  ),
+                ),
+              ),
+            ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pageHorizontal),
+              children: [
+                _buildSourceSummary(isDark, l10n, draftsState.sourceText),
+                const SizedBox(height: AppSpacing.sectionGap),
+                ..._drafts.asMap().entries.map((entry) {
+                  final index = entry.key;
+                  final task = entry.value;
+                  final needsConfirm = task.title.trim().length < 2 ||
+                      task.dueAt.isBefore(DateTime.now());
+                  return Padding(
+                    key: ValueKey(task.id),
+                    padding:
+                        const EdgeInsets.only(bottom: AppSpacing.sectionGap),
+                    child: ReviewDraftCard(
+                      task: task,
+                      isDark: isDark,
+                      confidence: needsConfirm
+                          ? l10n.draftsNeedsConfirmation
+                          : l10n.draftsHighConfidence,
+                      confidenceColor: needsConfirm
+                          ? (isDark ? AppColors.darkError : AppColors.error)
+                          : (isDark
+                              ? AppColors.darkPrimary
+                              : AppColors.primary),
+                      borderColor: needsConfirm
+                          ? (isDark ? AppColors.darkError : AppColors.error)
+                              .withValues(alpha: 0.3)
+                          : null,
+                      onDelete: () {
+                        ref
+                            .read(captureDraftsProvider.notifier)
+                            .removeDraft(index);
+                      },
+                      onToggleImportant: (value) {
+                        ref.read(captureDraftsProvider.notifier).updateDraft(
+                            index, task.copyWith(isImportant: value));
+                      },
+                      onOpen: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => EditTaskPage(
+                              task: task,
+                              aiRawResponse: draftsState.aiRawResponse,
+                            ),
+                          ),
+                        );
+                      },
+                      onPickDate: () => _pickDraftDate(index, task),
+                      onPickTime: () => _pickDraftTime(index, task),
+                    ),
+                  );
+                }),
+                const SizedBox(height: AppSpacing.xxl),
+              ],
+            ),
+          ),
+          ReviewDraftsActions(
+            isDark: isDark,
+            draftCount: _drafts.length,
+            l10n: l10n,
+            onAddToTodo: _drafts.isEmpty
+                ? () {}
+                : () async {
+                    final task = _drafts.first;
+                    await ref
+                        .read(taskActionsProvider.notifier)
+                        .createTask(task);
+                    ref.read(captureDraftsProvider.notifier).removeDraft(0);
+                  },
+            onPostToSpace: _drafts.isEmpty
+                ? () {}
+                : () => _selectSpaceAndPost(_drafts.first),
           ),
         ],
       ),

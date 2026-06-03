@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
@@ -7,6 +5,7 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/shared/widgets/app_bottom_nav.dart';
+import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -47,17 +46,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         backgroundColor: AppColors.background,
         extendBody: true,
         extendBodyBehindAppBar: true,
-        appBar: AppBar(
-          title: Text(_titleForIndex(widget.selectedIndex)),
-          centerTitle: false,
-          titleSpacing: AppSpacing.pageHorizontal,
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          shadowColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
-          flexibleSpace: const _GlassTopBar(),
-        ),
+        appBar: AppGlassAppBar(title: _titleForIndex(widget.selectedIndex)),
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -107,28 +96,6 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
       3 => '我的',
       _ => '收集箱',
     };
-  }
-}
-
-class _GlassTopBar extends StatelessWidget {
-  const _GlassTopBar();
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final glassColor = isDark
-        ? Colors.black.withValues(alpha: 0.28)
-        : AppColors.background.withValues(alpha: 0.30);
-    // RepaintBoundary 隔离 blur 区域，避免页面内容重绘连带 blur 重采样。
-    // sigma 14 → 6：GPU blur 成本 O(σ²)，约 -82%；视觉差异在毛玻璃半透下肉眼几乎不可辨。
-    return RepaintBoundary(
-      child: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-          child: Container(color: glassColor),
-        ),
-      ),
-    );
   }
 }
 

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:allflow/core/providers/database_provider.dart';
+import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/data/sync/sync_cursor_store.dart';
 import 'package:allflow/data/sync/sync_engine.dart';
 import 'package:allflow/data/sync/sync_log.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
@@ -10,9 +12,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 final syncEngineProvider = Provider<SyncEngine>((ref) {
   final db = ref.watch(appDatabaseProvider);
+  final prefs = ref.watch(sharedPreferencesProvider);
   final engine = SyncEngine(
     db: db,
     supabase: Supabase.instance.client,
+    sharedPreferences: prefs,
   );
   ref.onDispose(engine.dispose);
   return engine;
@@ -48,8 +52,17 @@ final syncSchedulerProvider = Provider<SyncScheduler>((ref) {
 final syncBootstrapProvider = Provider<void>((ref) {
   SyncLog.info('syncBootstrapProvider init');
   final scheduler = ref.watch(syncSchedulerProvider);
-  Future<void> runFullSync() async {
-    await scheduler.pullNow(since: DateTime.fromMillisecondsSinceEpoch(0));
+  final cursorStore = SyncCursorStore(ref.watch(sharedPreferencesProvider));
+
+  Future<void> runSyncForUser(String userId) async {
+    final hasCursor = cursorStore.hasAnyCursorForUser(userId);
+    if (hasCursor) {
+      await scheduler.pullNow();
+    } else {
+      await scheduler.pullNow(
+        since: DateTime.fromMillisecondsSinceEpoch(0),
+      );
+    }
     await scheduler.syncNow();
   }
 
@@ -62,7 +75,7 @@ final syncBootstrapProvider = Provider<void>((ref) {
   if (currentUser != null) {
     SyncLog.info('bootstrap trigger pull+push');
     lastSyncedUserId = currentUser.id;
-    unawaited(runFullSync());
+    unawaited(runSyncForUser(currentUser.id));
   }
 
   final sub =
@@ -89,7 +102,7 @@ final syncBootstrapProvider = Provider<void>((ref) {
     if (isLoginEvent && isUserSwitch) {
       SyncLog.info('auth trigger pull+push: event=${event.name}');
       lastSyncedUserId = userId;
-      unawaited(runFullSync());
+      unawaited(runSyncForUser(userId));
     } else {
       SyncLog.info(
         'auth event ignored: event=${event.name} sameUser=${!isUserSwitch}',

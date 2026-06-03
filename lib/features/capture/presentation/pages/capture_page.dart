@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/remote/supabase_task_client.dart';
@@ -19,7 +21,8 @@ import 'package:allflow/features/tasks/presentation/providers/task_actions_provi
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/ai/ai_parsing_service.dart';
 import 'package:allflow/services/speech/speech_service.dart';
-import 'package:allflow/shared/widgets/app_page_header.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -117,22 +120,31 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       child: Stack(
         children: [
           AppPageScaffold(
-            title: l10n.captureTitle,
+            safeArea: false,
+            extendBodyBehindAppBar: true,
+            appBar: AppGlassAppBar(
+              title: l10n.captureTitle,
+              subtitle: l10n.captureSubtitle,
+            ),
+            topOverlayAlignment: Alignment.topLeft,
+            topOverlayPadding:
+                AppPageLayoutTokens.appBarTopOverlayPadding(context),
+            topOverlay: AppHeaderRoundIconAction(
+              icon: AppIcons.arrow_back_ios_new,
+              tooltip: '返回',
+              onPressed: isProcessing ? null : _handleBack,
+            ),
             body: Padding(
-              padding: const EdgeInsets.only(
+              padding: EdgeInsets.only(
                 left: AppSpacing.pageHorizontal,
                 right: AppSpacing.pageHorizontal,
-                top: AppSpacing.pageTop,
+                top: AppPageLayoutTokens.appBarHeaderActionContentInset(
+                  context,
+                ),
                 bottom: 100,
               ),
               child: Column(
                 children: [
-                  AppPageHeader(
-                    onBack: isProcessing ? null : _handleBack,
-                    title: l10n.captureTitle,
-                    subtitle: l10n.captureSubtitle,
-                  ),
-                  const SizedBox(height: AppSpacing.sectionGap),
                   Expanded(
                     child: AbsorbPointer(
                       absorbing: isProcessing,
@@ -151,8 +163,10 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                           ),
                         ),
                         onVoiceInputTap: () => unawaited(_startVoiceCapture()),
-                        onPhotoTap: () => _showComingSoon(l10n.capturePhotoComingSoon),
-                        onGalleryTap: () => _showComingSoon(l10n.captureGalleryComingSoon),
+                        onPhotoTap: () =>
+                            _showComingSoon(l10n.capturePhotoComingSoon),
+                        onGalleryTap: () =>
+                            _showComingSoon(l10n.captureGalleryComingSoon),
                       ),
                     ),
                   ),
@@ -455,9 +469,13 @@ class _CaptureBlockingOverlay extends StatelessWidget {
         Center(
           child: Container(
             width: 260,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal, vertical: AppSpacing.md4),
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pageHorizontal,
+                vertical: AppSpacing.md4),
             decoration: BoxDecoration(
-              color: isDark ? colorScheme.surfaceContainerHigh : AppColors.surfaceRaised,
+              color: isDark
+                  ? colorScheme.surfaceContainerHigh
+                  : AppColors.surfaceRaised,
               borderRadius: BorderRadius.circular(AppRadius.card),
             ),
             child: Column(
@@ -469,7 +487,8 @@ class _CaptureBlockingOverlay extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2.6),
                 ),
                 const SizedBox(height: AppSpacing.md3),
-                Text(l10n.captureProcessingTitle, style: titleStyle, textAlign: TextAlign.center),
+                Text(l10n.captureProcessingTitle,
+                    style: titleStyle, textAlign: TextAlign.center),
                 const SizedBox(height: AppSpacing.xs2),
                 Text(l10n.captureProcessingSubtitle,
                     style: subtitleStyle, textAlign: TextAlign.center),

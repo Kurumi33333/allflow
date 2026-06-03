@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
@@ -31,9 +32,6 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   late DateTime _selectedDate;
   late DateTime _visibleMonth;
   var _isCalendarExpanded = false;
-
-  static const _topInsetOverlap = 30.0;
-  static const _bottomInsetExtra = 136.0;
 
   @override
   void initState() {
@@ -126,17 +124,11 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final tasksAsync = ref.watch(todayTasksProvider);
-    final topInset = MediaQuery.paddingOf(context).top +
-        kToolbarHeight -
-        AppSpacing.md -
-        _topInsetOverlap;
-    final bottomInset =
-        MediaQuery.paddingOf(context).bottom + _bottomInsetExtra;
+    final bottomInset = AppPageLayoutTokens.bottomInset(context);
     final calendarSectionGap =
         _isCalendarExpanded ? AppSpacing.sectionGap : AppSpacing.xs;
 
     return AppPageScaffold(
-      title: _monthYearTitle(context),
       safeArea: false,
       padding: EdgeInsets.zero,
       body: MediaQuery.removePadding(
@@ -145,20 +137,11 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         child: ListView(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.pageHorizontal,
-            topInset,
+            AppPageLayoutTokens.headerActionContentInset(context),
             AppSpacing.pageHorizontal,
             bottomInset,
           ),
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: AppHeaderRoundIconAction(
-                icon: AppIcons.search_outlined,
-                tooltip: l10n.commonSearch,
-                onPressed: () => _showSearch(context),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
             ...tasksAsync.when(
               data: (tasks) {
                 final filteredTasks = _filterTasks(tasks);
@@ -221,6 +204,12 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
             ),
           ],
         ),
+      ),
+      topOverlayPadding: AppPageLayoutTokens.topOverlayPadding(context),
+      topOverlay: AppHeaderRoundIconAction(
+        icon: AppIcons.search_outlined,
+        tooltip: l10n.commonSearch,
+        onPressed: () => _showSearch(context),
       ),
     );
   }

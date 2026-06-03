@@ -1,8 +1,9 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_menu_section.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_user_card.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
@@ -24,31 +25,28 @@ class ProfilePage extends StatelessWidget {
     final displayName = user?.userMetadata?['display_name'] as String? ??
         l10n.settingsProfileName;
     final email = user?.email ?? l10n.settingsProfileEmail;
-    final topInset =
-        MediaQuery.paddingOf(context).top + kToolbarHeight - AppSpacing.md - 30;
-    final bottomInset = MediaQuery.paddingOf(context).bottom + 136;
+    final bottomInset = AppPageLayoutTokens.bottomInset(context);
 
     return AppPageScaffold(
-      title: l10n.profileTitle,
       safeArea: false,
       padding: EdgeInsets.fromLTRB(
         AppSpacing.pageHorizontal,
-        topInset,
+        AppPageLayoutTokens.headerActionContentInset(
+          context,
+          gap: AppPageLayoutTokens.headerSectionContentGap,
+        ),
         AppSpacing.pageHorizontal,
         bottomInset,
       ),
-      children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: AppHeaderRoundIconAction(
-            icon: AppIcons.settings_outlined,
-            tooltip: l10n.settingsTitle,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SettingsPage()),
-            ),
-          ),
+      topOverlayPadding: AppPageLayoutTokens.topOverlayPadding(context),
+      topOverlay: AppHeaderRoundIconAction(
+        icon: AppIcons.settings_outlined,
+        tooltip: l10n.settingsTitle,
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const SettingsPage()),
         ),
-        const SizedBox(height: AppSpacing.sectionGap),
+      ),
+      children: [
         ProfileUserCard(
           displayName: displayName,
           email: email,

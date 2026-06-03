@@ -1,13 +1,16 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/widgets/ai_raw_response_dialog.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_content.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_info_dialog.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,24 +74,47 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     final hasAiRawResponse =
         resolvedAiRaw != null && resolvedAiRaw.trim().isNotEmpty;
     return AppPageScaffold(
-      body: EditTaskContent(
-          task: _task,
-          isDark: isDark,
-          titleController: _titleController,
-          dueAt: _dueAt,
-          onSave: _saveTask,
-          onToggleImportant: () =>
-              setState(() => _task = _task.copyWith(isImportant: !_task.isImportant)),
-          onToggleCompleted: () =>
-              setState(() => _task = _task.copyWith(isCompleted: !_task.isCompleted)),
-          onPickDeadline: _pickDeadline,
-          onShowInfo: _showInfo,
-          onShowSourceText: _showSourceTextDialog,
-          onShowAiRawResponse: () => showAiRawResponseDialog(context, resolvedAiRaw),
-          hasSourceText: hasSourceText,
-          hasAiRawResponse: hasAiRawResponse,
-          onDelete: widget.task == null ? null : _confirmDelete,
+      safeArea: false,
+      extendBodyBehindAppBar: true,
+      appBar: AppGlassAppBar(
+        title: context.l10n.editTaskTitle,
+      ),
+      leading: AppHeaderRoundIconAction(
+        icon: AppIcons.arrow_back_ios_new,
+        tooltip: '返回',
+        onPressed: () => Navigator.of(context).maybePop(),
+      ),
+      actions: [
+        if (widget.task != null)
+          AppHeaderRoundIconAction(
+            icon: AppIcons.delete_outline,
+            tooltip: context.l10n.commonDelete,
+            onPressed: _confirmDelete,
+          ),
+        AppHeaderRoundIconAction(
+          icon: AppIcons.save_outlined,
+          tooltip: context.l10n.commonSave,
+          onPressed: _saveTask,
         ),
+      ],
+      body: EditTaskContent(
+        task: _task,
+        isDark: isDark,
+        titleController: _titleController,
+        dueAt: _dueAt,
+        onSave: _saveTask,
+        onToggleImportant: () => setState(
+            () => _task = _task.copyWith(isImportant: !_task.isImportant)),
+        onToggleCompleted: () => setState(
+            () => _task = _task.copyWith(isCompleted: !_task.isCompleted)),
+        onPickDeadline: _pickDeadline,
+        onShowInfo: _showInfo,
+        onShowSourceText: _showSourceTextDialog,
+        onShowAiRawResponse: () =>
+            showAiRawResponseDialog(context, resolvedAiRaw),
+        hasSourceText: hasSourceText,
+        hasAiRawResponse: hasAiRawResponse,
+      ),
     );
   }
 
@@ -144,7 +170,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
       builder: (ctx) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return AlertDialog(
-          backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+          backgroundColor:
+              isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
           title: const Text('原文'),
           content: SizedBox(
             width: 520,

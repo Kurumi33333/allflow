@@ -1,17 +1,21 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
 import 'package:allflow/shared/widgets/actions/app_danger_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_chip.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
+import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -129,6 +133,107 @@ void main() {
     expect(button.variant, AppActionVariant.danger);
     expect(button.shape, AppIconButtonShape.circle);
     expect(button.size, AppActionSize.md);
+  });
+
+  testWidgets(
+      'AppHeaderRoundMenuAction uses standard header trigger and opens menu',
+      (tester) async {
+    String? selected;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppHeaderRoundMenuAction<String>(
+            icon: Icons.add,
+            tooltip: '空间操作',
+            items: const [
+              AppHeaderRoundMenuActionItem(
+                value: 'join',
+                label: '加入空间',
+                icon: Icons.group_outlined,
+              ),
+              AppHeaderRoundMenuActionItem(
+                value: 'create',
+                label: '创建空间',
+                icon: Icons.add_box_outlined,
+              ),
+            ],
+            onSelected: (value) => selected = value,
+          ),
+        ),
+      ),
+    );
+
+    final button = tester.widget<AppIconButton>(find.byType(AppIconButton));
+    final menuButton =
+        tester.widget<PopupMenuButton<String>>(_popupMenuButtonFinder());
+    expect(button.variant, AppActionVariant.secondary);
+    expect(button.shape, AppIconButtonShape.circle);
+    expect(button.size, AppActionSize.md);
+    expect(menuButton.position, PopupMenuPosition.under);
+    expect(menuButton.offset, const Offset(0, AppSpacing.sm));
+
+    await tester.tap(_popupMenuButtonFinder());
+    await tester.pumpAndSettle();
+
+    expect(find.text('加入空间'), findsOneWidget);
+    expect(find.text('创建空间'), findsOneWidget);
+
+    await tester.tap(find.text('加入空间'));
+    await tester.pumpAndSettle();
+
+    expect(selected, 'join');
+  });
+
+  testWidgets('AppGlassAppBar only renders title chrome', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          appBar: const AppGlassAppBar(title: '设置'),
+        ),
+      ),
+    );
+
+    expect(find.text('设置'), findsOneWidget);
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsOneWidget);
+    expect(tester.getSize(find.byType(AppBar)).height, kToolbarHeight);
+  });
+
+  testWidgets('AppPageScaffold keeps header actions below the top bar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AppPageScaffold(
+          title: '编辑任务',
+          leading: AppHeaderRoundIconAction(
+            icon: Icons.arrow_back_ios_new,
+            tooltip: '返回',
+            onPressed: () {},
+          ),
+          actions: [
+            AppHeaderRoundIconAction(
+              icon: Icons.save_outlined,
+              tooltip: '保存',
+              onPressed: () {},
+            ),
+          ],
+          body: const SizedBox.shrink(),
+        ),
+      ),
+    );
+
+    expect(find.byType(AppGlassAppBar), findsOneWidget);
+    expect(find.text('编辑任务'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.byTooltip('保存')),
+      findsNothing,
+    );
+    expect(find.byTooltip('返回'), findsOneWidget);
+    expect(find.byTooltip('保存'), findsOneWidget);
   });
 
   testWidgets('CaptureRoundIconAction only uses token sizes', (tester) async {
@@ -293,4 +398,11 @@ void main() {
 
     expect(selected, 1);
   });
+}
+
+Finder _popupMenuButtonFinder() {
+  return find.byWidgetPredicate(
+    (widget) => widget is PopupMenuButton,
+    description: 'PopupMenuButton',
+  );
 }

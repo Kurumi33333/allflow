@@ -9,13 +9,10 @@ import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
-import 'package:allflow/shared/widgets/app_section_header.dart';
-import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'spaces_page_actions.dart';
 
 class SpacesPageSections extends StatelessWidget {
   const SpacesPageSections({
@@ -35,28 +32,9 @@ class SpacesPageSections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final spaces = spacesAsync.valueOrNull ?? const <Space>[];
-    final hasSpaces = spaces.isNotEmpty;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppSectionHeader(
-          title: l10n.spacesYourSpaces,
-          trailing: hasSpaces
-              ? AppButton(
-                  label: l10n.spacesJoinSpace,
-                  expand: false,
-                  variant: AppActionVariant.secondary,
-                  size: AppActionSize.sm,
-                  onPressed: onJoinSpaceByCode,
-                )
-              : null,
-        ),
-        const SizedBox(height: AppSpacing.blockGap),
-        ..._buildSpacesBody(context),
-      ],
+      children: _buildSpacesBody(context),
     );
   }
 
@@ -78,17 +56,27 @@ class SpacesPageSections extends StatelessWidget {
           ];
         }
 
-        return spaces
-            .map(
-              (space) => SpacesSpaceCard(
-                space: space,
-                isDark: isDark,
-                subtitle:
-                    '${l10n.spacesMembers(space.memberCount)} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
-                onTap: () => onOpenSpace(space),
+        return [
+          for (var index = 0; index < spaces.length; index++) ...[
+            SpacesSpaceCard(
+              space: spaces[index],
+              isDark: isDark,
+              subtitle:
+                  '${l10n.spacesMembers(spaces[index].memberCount)} · ${spaces[index].type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
+              onTap: () => onOpenSpace(spaces[index]),
+            ),
+            if (index != spaces.length - 1)
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: AppIconTokens.badgeSizeLg + AppSpacing.lg,
+                ),
+                child: Divider(
+                  height: 1,
+                  color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+                ),
               ),
-            )
-            .toList();
+          ],
+        ];
       },
       loading: () => [
         const Padding(
