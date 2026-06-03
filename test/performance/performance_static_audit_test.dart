@@ -58,6 +58,7 @@ void main() {
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_motion_indexed_stack.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_motion_blurred_transition.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_motion_reveal.dart',
+        'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_task_list_motion_item.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_press_motion.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}navigation${Platform.pathSeparator}app_page_route.dart',
       };

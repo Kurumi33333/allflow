@@ -1,7 +1,9 @@
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:motor/motor.dart';
 
 class InboxTaskCheckbox extends StatelessWidget {
   const InboxTaskCheckbox({
@@ -21,8 +23,47 @@ class InboxTaskCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (progress != null || AppMotion.systemReduced(context)) {
+      return _InboxTaskCheckboxPaint(
+        progress: progress ?? (checked ? 1.0 : 0.0),
+        borderColor: borderColor,
+        checkColor: checkColor,
+        fillColor: fillColor,
+      );
+    }
+
+    return SingleMotionBuilder(
+      motion: AppMotion.taskInteractiveMotion(context),
+      value: checked ? AppMotion.visibleProgress : AppMotion.hiddenProgress,
+      builder: (context, progress, child) {
+        return _InboxTaskCheckboxPaint(
+          progress: progress,
+          borderColor: borderColor,
+          checkColor: checkColor,
+          fillColor: fillColor,
+        );
+      },
+    );
+  }
+}
+
+class _InboxTaskCheckboxPaint extends StatelessWidget {
+  const _InboxTaskCheckboxPaint({
+    required this.progress,
+    required this.borderColor,
+    required this.checkColor,
+    required this.fillColor,
+  });
+
+  final double progress;
+  final Color borderColor;
+  final Color checkColor;
+  final Color? fillColor;
+
+  @override
+  Widget build(BuildContext context) {
     final effectiveProgress =
-        (progress ?? (checked ? 1.0 : 0.0)).clamp(0.0, 1.0).toDouble();
+        progress.clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress);
 
     return SizedBox(
       width: InboxTaskRowTokens.checkboxVisualSize,

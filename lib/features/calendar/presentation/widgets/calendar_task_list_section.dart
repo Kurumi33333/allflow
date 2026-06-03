@@ -5,6 +5,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_completed_group
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/app_task_list_motion_item.dart';
 import 'package:flutter/material.dart';
 
 class CalendarTaskListSection extends StatelessWidget {
@@ -33,13 +34,15 @@ class CalendarTaskListSection extends StatelessWidget {
             children: List.generate(pending.length, (index) {
               final task = pending[index];
               final meta = _buildPendingTimeMeta(task, now);
-              return InboxTaskRow(
-                title: task.title,
-                timeLabel: meta.label,
-                onTap: () => onTaskTap(task),
-                onCheckboxTap: () => onTaskCompleteTap(task),
-                timeColor: meta.color,
-                checkbox: const InboxTaskCheckbox(checked: false),
+              return AppTaskListMotionItem(
+                child: InboxTaskRow(
+                  title: task.title,
+                  timeLabel: meta.label,
+                  onTap: () => onTaskTap(task),
+                  onCheckboxTap: () => onTaskCompleteTap(task),
+                  timeColor: meta.color,
+                  checkbox: const InboxTaskCheckbox(checked: false),
+                ),
               );
             }),
           ),

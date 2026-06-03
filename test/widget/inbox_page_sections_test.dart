@@ -1,9 +1,12 @@
 import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/app_motion_reveal.dart';
+import 'package:allflow/shared/widgets/app_task_list_motion_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:motor/motor.dart';
 
 void main() {
   setUpAll(() async {
@@ -46,19 +49,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byType(AppMotionReveal), findsWidgets);
+    expect(find.byType(AppTaskListMotionItem), findsWidgets);
     expect(find.text('查看更多'), findsOneWidget);
     expect(find.text('6'), findsOneWidget);
     expect(find.text('查看更多'), findsOneWidget);
     expect(find.text('已完成任务5'), findsNothing);
     expect(find.text('更早'), findsNothing);
-    expect(
-      find.ancestor(of: find.text('已完成'), matching: find.byType(InboxCard)),
-      findsOneWidget,
-    );
-    expect(
-      find.ancestor(of: find.text('已完成任务0'), matching: find.byType(InboxCard)),
-      findsOneWidget,
-    );
+    expect(find.byType(DecoratedSliver), findsOneWidget);
 
     await tester.tap(find.text('查看更多'));
     await tester.pumpAndSettle();
@@ -128,5 +126,30 @@ void main() {
     expect(overdueIndex, greaterThanOrEqualTo(0));
     expect(todayIndex, greaterThan(overdueIndex));
     expect(laterIndex, greaterThan(todayIndex));
+    expect(find.byType(AppTaskListMotionItem), findsNWidgets(3));
+  });
+
+  testWidgets('checkbox checkmark animates through motor progress',
+      (tester) async {
+    var checked = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            return TextButton(
+              onPressed: () => setState(() => checked = !checked),
+              child: InboxTaskCheckbox(checked: checked),
+            );
+          },
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(TextButton));
+    await tester.pump();
+
+    expect(find.byType(InboxTaskCheckbox), findsOneWidget);
+    expect(find.byType(SingleMotionBuilder), findsOneWidget);
   });
 }
