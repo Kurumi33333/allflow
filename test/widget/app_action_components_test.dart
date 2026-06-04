@@ -55,7 +55,14 @@ void main() {
       AppMotion.motion(capturedContext, AppMotionPreset.interactive),
       isA<CupertinoMotion>(),
     );
-    expect(AppMotion.pressScale, lessThanOrEqualTo(0.96));
+    expect(AppMotion.pressScale, lessThanOrEqualTo(0.94));
+
+    final buttonPressMotion = AppMotion.buttonPressMotion(capturedContext);
+    expect(buttonPressMotion, isA<CupertinoMotion>());
+    final cupertinoPressMotion = buttonPressMotion as CupertinoMotion;
+    expect(cupertinoPressMotion.duration, AppMotion.pressSpring);
+    expect(cupertinoPressMotion.bounce, AppMotion.pressBounce);
+    expect(cupertinoPressMotion.snapToEnd, isTrue);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -167,6 +174,11 @@ void main() {
       find.byType(SingleMotionBuilder),
     );
     expect(pressBuilder.value, AppMotion.pressScale);
+    expect(pressBuilder.motion, isA<CupertinoMotion>());
+    final pressMotion = pressBuilder.motion as CupertinoMotion;
+    expect(pressMotion.duration, AppMotion.pressSpring);
+    expect(pressMotion.bounce, AppMotion.pressBounce);
+    expect(pressMotion.snapToEnd, isTrue);
 
     await gesture.up();
     await tester.pump();
@@ -177,12 +189,32 @@ void main() {
     expect(releaseBuilder.value, AppMotion.restScale);
   });
 
-  testWidgets('AppPressableSurface disables scale when reduceMotion is enabled',
+  testWidgets(
+      'AppPressableSurface keeps light press when reduceMotion is enabled',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: AppMotionScope(
           reduceMotion: true,
+          child: Scaffold(
+            body: AppPressableSurface(
+              onPressed: () {},
+              child: const SizedBox(width: 80, height: 40),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(SingleMotionBuilder), findsOneWidget);
+  });
+
+  testWidgets('AppPressableSurface disables scale for system reduced motion',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
           child: Scaffold(
             body: AppPressableSurface(
               onPressed: () {},
@@ -256,7 +288,12 @@ void main() {
         (widget) => widget is Align && widget.heightFactor != null,
       ),
     );
-    final opacity = tester.widget<Opacity>(find.byType(Opacity));
+    final opacity = tester.widget<Opacity>(
+      find.descendant(
+        of: find.byType(AppMotionReveal),
+        matching: find.byType(Opacity),
+      ),
+    );
 
     expect(align.heightFactor, greaterThan(AppMotion.hiddenProgress));
     expect(align.heightFactor, lessThan(AppMotion.visibleProgress));
@@ -299,7 +336,13 @@ void main() {
     await tester.tap(find.text('展开'));
     await tester.pump();
 
-    expect(find.byType(SingleMotionBuilder), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppMotionReveal),
+        matching: find.byType(SingleMotionBuilder),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets(

@@ -27,7 +27,7 @@ class _AppPressMotionState extends State<AppPressMotion> {
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.enabled || AppMotion.reduced(context)) {
+    if (!widget.enabled || AppMotion.systemReduced(context)) {
       return widget.child;
     }
 
@@ -36,13 +36,27 @@ class _AppPressMotionState extends State<AppPressMotion> {
       onPointerUp: (_) => _setPressed(false),
       onPointerCancel: (_) => _setPressed(false),
       child: SingleMotionBuilder(
-        motion: AppMotion.motion(context, AppMotionPreset.interactive),
+        motion: AppMotion.buttonPressMotion(context),
         value: _pressed ? AppMotion.pressScale : AppMotion.restScale,
         child: widget.child,
         builder: (context, scale, child) {
+          final pressRange = AppMotion.restScale - AppMotion.pressScale;
+          final progress = pressRange == 0
+              ? AppMotion.hiddenProgress
+              : ((AppMotion.restScale - scale) / pressRange)
+                  .clamp(
+                    AppMotion.hiddenProgress,
+                    AppMotion.visibleProgress,
+                  )
+                  .toDouble();
+          final opacity = AppMotion.restOpacity -
+              (AppMotion.restOpacity - AppMotion.pressOpacity) * progress;
           return Transform.scale(
             scale: scale,
-            child: child,
+            child: Opacity(
+              opacity: opacity,
+              child: child,
+            ),
           );
         },
       ),

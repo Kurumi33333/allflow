@@ -27,7 +27,7 @@ class EditTaskPage extends ConsumerStatefulWidget {
 }
 
 class _EditTaskPageState extends ConsumerState<EditTaskPage> {
-  late final Task _task;
+  late Task _task;
   late final TextEditingController _titleController;
   DateTime _dueAt = DateTime.now().add(const Duration(days: 1));
 
@@ -105,8 +105,14 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         onSave: _saveTask,
         onToggleImportant: () => setState(
             () => _task = _task.copyWith(isImportant: !_task.isImportant)),
-        onToggleCompleted: () => setState(
-            () => _task = _task.copyWith(isCompleted: !_task.isCompleted)),
+        onToggleCompleted: () => setState(() {
+              final nextCompleted = !_task.isCompleted;
+              _task = _task.copyWith(
+                isCompleted: nextCompleted,
+                status: nextCompleted ? TaskStatus.completed : TaskStatus.pending,
+                completedAt: nextCompleted ? DateTime.now() : null,
+              );
+            }),
         onPickDeadline: _pickDeadline,
         onShowInfo: _showInfo,
         onShowSourceText: _showSourceTextDialog,

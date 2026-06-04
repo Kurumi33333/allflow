@@ -13,14 +13,18 @@ abstract final class AppMotion {
   const AppMotion._();
 
   static const double restScale = 1;
-  static const double pressScale = 0.96;
+  static const double pressScale = 0.93;
+  static const double restOpacity = 1;
+  static const double pressOpacity = 0.82;
   static const double taskCompleteScale = 0.985;
+  static const double pressBounce = 0.22;
   static const double hiddenProgress = 0;
   static const double visibleProgress = 1;
   static const double pageSwitchMidProgress = 0.5;
   static const double titleBlurSigma = 6;
   static const Duration fast = Duration(milliseconds: 180);
   static const Duration normal = Duration(milliseconds: 250);
+  static const Duration pressSpring = fast;
   static const Duration checkComplete = Duration(milliseconds: 240);
   static const Duration taskEnter = Duration(milliseconds: 240);
   static const Duration taskExit = Duration(milliseconds: 220);
@@ -66,6 +70,15 @@ abstract final class AppMotion {
   static Motion taskInteractiveMotion(BuildContext context) {
     if (systemReduced(context)) return const Motion.none();
     return const CupertinoMotion.interactive(snapToEnd: true);
+  }
+
+  static Motion buttonPressMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion(
+      duration: pressSpring,
+      bounce: pressBounce,
+      snapToEnd: true,
+    );
   }
 
   static Motion subtleMotion(BuildContext context, AppMotionPreset preset) {
