@@ -50,8 +50,8 @@ class _InboxPageState extends ConsumerState<InboxPage> {
 
   Future<void> _setComplete(Task task, bool isCompleted) async {
     final id = task.id;
-    final previous = _completionQueue[id] ?? Future.value();
-    _completionQueue[id] = previous.then((_) async {
+    if (_completionQueue.containsKey(id)) return;
+    final pending = Future<void>(() async {
       final currentTask = ref.read(todayTasksProvider).value?.firstWhere(
                 (item) => item.id == id,
                 orElse: () => task,
@@ -61,8 +61,9 @@ class _InboxPageState extends ConsumerState<InboxPage> {
           .read(taskActionsProvider.notifier)
           .setComplete(currentTask, isCompleted);
     });
+    _completionQueue[id] = pending;
     try {
-      await _completionQueue[id];
+      await pending;
     } finally {
       _completionQueue.remove(id);
     }

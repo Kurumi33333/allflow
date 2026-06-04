@@ -6,13 +6,15 @@ class AppTaskListMotionItem extends StatelessWidget {
   const AppTaskListMotionItem({
     super.key,
     required this.child,
+    this.animate = true,
   });
 
   final Widget child;
+  final bool animate;
 
   @override
   Widget build(BuildContext context) {
-    if (AppMotion.systemReduced(context)) {
+    if (!animate || AppMotion.systemReduced(context)) {
       return child;
     }
 

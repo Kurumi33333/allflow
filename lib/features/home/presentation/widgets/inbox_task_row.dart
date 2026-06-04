@@ -20,6 +20,7 @@ class InboxTaskRow extends StatelessWidget {
     this.titleStyle,
     this.timeStyle,
     this.timeColor,
+    this.checkboxSemanticLabel = '标记为已完成',
   });
 
   final String title;
@@ -35,6 +36,7 @@ class InboxTaskRow extends StatelessWidget {
   final TextStyle? titleStyle;
   final TextStyle? timeStyle;
   final Color? timeColor;
+  final String checkboxSemanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +54,7 @@ class InboxTaskRow extends StatelessWidget {
         children: [
           AppPressableSurface(
             onPressed: onCheckboxTap,
-            semanticLabel: '标记为已完成',
+            semanticLabel: checkboxSemanticLabel,
             borderRadius: BorderRadius.circular(AppRadius.button),
             overlayColor: Colors.transparent,
             constraints: const BoxConstraints(

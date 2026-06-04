@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
@@ -9,6 +12,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_section_head.da
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_task_list_motion_item.dart';
 import 'package:flutter/material.dart';
@@ -36,6 +40,16 @@ class InboxTasksSection extends StatefulWidget {
 class _InboxTasksSectionState extends State<InboxTasksSection> {
   bool _showCompleted = true;
   int _visibleCount = InboxPageTokens.completedPageSize;
+  final _fadingTaskIds = <String>{};
+  final _fadeTimers = <String, Timer>{};
+
+  @override
+  void dispose() {
+    for (final timer in _fadeTimers.values) {
+      timer.cancel();
+    }
+    super.dispose();
+  }
 
   void _toggleCompleted() {
     setState(() {
@@ -43,6 +57,27 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
       if (!_showCompleted) {
         _visibleCount = InboxPageTokens.completedPageSize;
       }
+    });
+  }
+
+  void _handleCompleteTap(Task task) {
+    if (_fadingTaskIds.contains(task.id)) return;
+
+    final delay = AppMotion.duration(context, AppMotion.taskStateFade);
+    if (delay == Duration.zero) {
+      widget.onTaskComplete(task);
+      return;
+    }
+
+    setState(() => _fadingTaskIds.add(task.id));
+    _fadeTimers[task.id]?.cancel();
+    _fadeTimers[task.id] = Timer(delay, () {
+      if (!mounted) return;
+      widget.onTaskComplete(task);
+      setState(() {
+        _fadingTaskIds.remove(task.id);
+        _fadeTimers.remove(task.id);
+      });
     });
   }
 
@@ -75,11 +110,14 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                 final task = widget.pending[index];
                 return RepaintBoundary(
                   child: AppTaskListMotionItem(
-                    child: _InboxPendingRow(
-                      task: task,
-                      now: widget.now,
-                      onTap: () => widget.onTaskOpen(task),
-                      onCompleteTap: () => widget.onTaskComplete(task),
+                    child: AppMotionOpacity(
+                      visible: !_fadingTaskIds.contains(task.id),
+                      child: _InboxPendingRow(
+                        task: task,
+                        now: widget.now,
+                        onTap: () => widget.onTaskOpen(task),
+                        onCompleteTap: () => _handleCompleteTap(task),
+                      ),
                     ),
                   ),
                 );
@@ -131,10 +169,13 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                         final task = completedAll[index];
                         return RepaintBoundary(
                           child: AppTaskListMotionItem(
-                            child: _InboxCompletedRow(
-                              task: task,
-                              onTap: () => widget.onTaskOpen(task),
-                              onCompleteTap: () => widget.onTaskComplete(task),
+                            child: AppMotionOpacity(
+                              visible: !_fadingTaskIds.contains(task.id),
+                              child: _InboxCompletedRow(
+                                task: task,
+                                onTap: () => widget.onTaskOpen(task),
+                                onCompleteTap: () => _handleCompleteTap(task),
+                              ),
                             ),
                           ),
                         );
@@ -209,6 +250,7 @@ class _InboxCompletedRow extends StatelessWidget {
       timeLabel: formatTaskSubtitle(task.dueAt),
       onTap: onTap,
       onCheckboxTap: onCompleteTap,
+      checkboxSemanticLabel: '标记为未完成',
       titleStyle: (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(
         fontSize:
             ((textTheme.titleLarge ?? AppTypography.titleLarge).fontSize ??
