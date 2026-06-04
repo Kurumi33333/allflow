@@ -60,7 +60,7 @@ void main() {
     for (final item in tester.widgetList<AppTaskListMotionItem>(
       find.byType(AppTaskListMotionItem),
     )) {
-      expect(item.animate, true);
+      expect(item.animate, false);
     }
 
     await tester.tap(find.text('查看更多'));
@@ -136,7 +136,7 @@ void main() {
     );
     expect(motionItems.length, 3);
     for (final item in motionItems) {
-      expect(item.animate, true);
+      expect(item.animate, false);
     }
   });
 
@@ -164,53 +164,19 @@ void main() {
     expect(find.byType(SingleMotionBuilder), findsOneWidget);
   });
 
-  testWidgets('complete tap fades out before moving to completed',
+  testWidgets('complete tap animates only moved task, not existing completed',
       (tester) async {
     final now = DateTime(2026, 5, 29, 12);
-    var completeTapCount = 0;
     final task = Task(
       id: 'pending-transition',
       userId: 'user-1',
       title: '提交实验报告',
       dueAt: now,
     );
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: CustomScrollView(
-            slivers: [
-              InboxTasksSection(
-                pending: [task],
-                completed: const [],
-                now: now,
-                onTaskOpen: (_) {},
-                onTaskComplete: (_) => completeTapCount += 1,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.bySemanticsLabel('标记为已完成'));
-    await tester.pump();
-
-    expect(completeTapCount, 0);
-    await tester.pumpAndSettle();
-
-    expect(completeTapCount, 1);
-  });
-
-  testWidgets('undo complete fades out before moving to pending',
-      (tester) async {
-    final now = DateTime(2026, 5, 29, 12);
-    var completeTapCount = 0;
-    final task = Task(
-      id: 'completed-transition',
+    final existingCompleted = Task(
+      id: 'existing-completed',
       userId: 'user-1',
-      title: '复盘错题',
+      title: '已完成旧任务',
       dueAt: now,
       isCompleted: true,
       status: TaskStatus.completed,
@@ -220,16 +186,57 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: CustomScrollView(
-            slivers: [
-              InboxTasksSection(
-                pending: const [],
-                completed: [task],
-                now: now,
-                onTaskOpen: (_) {},
-                onTaskComplete: (_) => completeTapCount += 1,
-              ),
-            ],
+          body: _InboxTasksSectionToggleHarness(
+            initialPending: [task],
+            initialCompleted: [existingCompleted],
+            now: now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('标记为已完成'));
+    await tester.pump();
+
+    final items = tester.widgetList<AppTaskListMotionItem>(
+      find.byType(AppTaskListMotionItem),
+    );
+    expect(items.any((item) => !item.visible && !item.fade), true);
+    expect(find.byKey(const ValueKey('diff-pending-transition-true')),
+        findsOneWidget);
+    final existingCompletedMotion = tester.widget<AppTaskListMotionItem>(
+      find.byKey(const ValueKey('diff-existing-completed-false')),
+    );
+    expect(existingCompletedMotion.animate, false);
+  });
+
+  testWidgets('undo complete animates only moved task, not existing pending',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final task = Task(
+      id: 'completed-transition',
+      userId: 'user-1',
+      title: '复盘错题',
+      dueAt: now,
+      isCompleted: true,
+      status: TaskStatus.completed,
+      completedAt: now,
+    );
+    final existingPending = Task(
+      id: 'existing-pending',
+      userId: 'user-1',
+      title: '未完成旧任务',
+      dueAt: now,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: _InboxTasksSectionToggleHarness(
+            initialPending: [existingPending],
+            initialCompleted: [task],
+            now: now,
           ),
         ),
       ),
@@ -239,10 +246,49 @@ void main() {
     await tester.tap(find.bySemanticsLabel('标记为未完成'));
     await tester.pump();
 
-    expect(completeTapCount, 0);
+    final items = tester.widgetList<AppTaskListMotionItem>(
+      find.byType(AppTaskListMotionItem),
+    );
+    expect(items.any((item) => !item.visible && !item.fade), true);
+    expect(find.byKey(const ValueKey('diff-completed-transition-true')),
+        findsOneWidget);
+    final existingPendingMotion = tester.widget<AppTaskListMotionItem>(
+      find.byKey(const ValueKey('diff-existing-pending-false')),
+    );
+    expect(existingPendingMotion.animate, false);
+  });
+
+  testWidgets('undo last completed task does not set state during build',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final task = Task(
+      id: 'last-completed',
+      userId: 'user-1',
+      title: '最后一条',
+      dueAt: now,
+      isCompleted: true,
+      status: TaskStatus.completed,
+      completedAt: now,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: _InboxTasksSectionToggleHarness(
+            initialPending: const [],
+            initialCompleted: [task],
+            now: now,
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    expect(completeTapCount, 1);
+    await tester.tap(find.bySemanticsLabel('标记为未完成'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('reduced motion commits complete tap without transition delay',
@@ -283,4 +329,72 @@ void main() {
 
     expect(completeTapCount, 1);
   });
+}
+
+class _InboxTasksSectionToggleHarness extends StatefulWidget {
+  const _InboxTasksSectionToggleHarness({
+    required this.initialPending,
+    required this.initialCompleted,
+    required this.now,
+  });
+
+  final List<Task> initialPending;
+  final List<Task> initialCompleted;
+  final DateTime now;
+
+  @override
+  State<_InboxTasksSectionToggleHarness> createState() =>
+      _InboxTasksSectionToggleHarnessState();
+}
+
+class _InboxTasksSectionToggleHarnessState
+    extends State<_InboxTasksSectionToggleHarness> {
+  late List<Task> _pending;
+  late List<Task> _completed;
+
+  @override
+  void initState() {
+    super.initState();
+    _pending = [...widget.initialPending];
+    _completed = [...widget.initialCompleted];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      slivers: [
+        InboxTasksSection(
+          pending: _pending,
+          completed: _completed,
+          now: widget.now,
+          onTaskOpen: (_) {},
+          onTaskComplete: _toggleComplete,
+        ),
+      ],
+    );
+  }
+
+  void _toggleComplete(Task task) {
+    setState(() {
+      if (task.isCompleted) {
+        _completed = [
+          for (final item in _completed)
+            if (item.id != task.id) item,
+        ];
+        _pending = [
+          task.copyWith(isCompleted: false, status: TaskStatus.pending),
+          ..._pending,
+        ];
+      } else {
+        _pending = [
+          for (final item in _pending)
+            if (item.id != task.id) item,
+        ];
+        _completed = [
+          task.copyWith(isCompleted: true, status: TaskStatus.completed),
+          ..._completed,
+        ];
+      }
+    });
+  }
 }

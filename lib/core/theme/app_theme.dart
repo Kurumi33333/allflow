@@ -184,6 +184,7 @@ abstract final class AppTheme {
         contentTextStyle: AppTypography.bodyMedium.copyWith(
           color: textPrimary,
         ),
+        actionTextColor: primary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),

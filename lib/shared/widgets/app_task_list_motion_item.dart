@@ -7,33 +7,42 @@ class AppTaskListMotionItem extends StatelessWidget {
     super.key,
     required this.child,
     this.animate = true,
+    this.visible = true,
+    this.fade = true,
   });
 
   final Widget child;
   final bool animate;
+  final bool visible;
+  final bool fade;
 
   @override
   Widget build(BuildContext context) {
     if (!animate || AppMotion.systemReduced(context)) {
-      return child;
+      return visible ? child : const SizedBox.shrink();
     }
 
     return SingleMotionBuilder(
-      motion: AppMotion.taskRevealMotion(context),
-      from: AppMotion.hiddenProgress,
-      value: AppMotion.visibleProgress,
-      builder: (context, scale, child) {
-        final progress = scale
+      motion: AppMotion.taskListTransitionMotion(context),
+      from: visible ? AppMotion.hiddenProgress : AppMotion.visibleProgress,
+      value: visible ? AppMotion.visibleProgress : AppMotion.hiddenProgress,
+      builder: (context, value, child) {
+        final progress = value
             .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
             .toDouble();
-        final itemScale = AppMotion.taskCompleteScale +
-            (AppMotion.restScale - AppMotion.taskCompleteScale) * progress;
-        return Opacity(
-          opacity: AppMotion.pageSwitchOpacity(progress),
-          child: Transform.scale(
-            scale: itemScale,
-            alignment: Alignment.center,
-            child: child,
+        if (progress <= AppMotion.hiddenProgress) {
+          return const SizedBox.shrink();
+        }
+        return ClipRect(
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: progress,
+            child: Opacity(
+              opacity: fade
+                  ? AppMotion.pageSwitchOpacity(progress)
+                  : AppMotion.visibleProgress,
+              child: child,
+            ),
           ),
         );
       },
