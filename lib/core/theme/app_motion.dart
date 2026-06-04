@@ -17,6 +17,7 @@ abstract final class AppMotion {
   static const double restOpacity = 1;
   static const double pressOpacity = 0.82;
   static const double taskCompleteScale = 0.985;
+  static const double taskListTransitionBounce = 0;
   static const double pressBounce = 0.22;
   static const double hiddenProgress = 0;
   static const double visibleProgress = 1;
@@ -61,6 +62,15 @@ abstract final class AppMotion {
   static Motion taskRevealMotion(BuildContext context) {
     if (systemReduced(context)) return const Motion.none();
     return const CupertinoMotion.smooth(snapToEnd: true);
+  }
+
+  static Motion taskListTransitionMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion(
+      duration: taskStateFade,
+      bounce: taskListTransitionBounce,
+      snapToEnd: true,
+    );
   }
 
   static Motion taskCompleteMotion(BuildContext context) {

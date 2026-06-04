@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -12,9 +10,8 @@ import 'package:allflow/features/home/presentation/widgets/inbox_section_head.da
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
-import 'package:allflow/shared/widgets/app_motion_opacity.dart';
+import 'package:allflow/shared/widgets/app_diff_task_list_motion.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
-import 'package:allflow/shared/widgets/app_task_list_motion_item.dart';
 import 'package:flutter/material.dart';
 
 class InboxTasksSection extends StatefulWidget {
@@ -39,17 +36,11 @@ class InboxTasksSection extends StatefulWidget {
 
 class _InboxTasksSectionState extends State<InboxTasksSection> {
   bool _showCompleted = true;
+  bool _pendingHasOutgoing = false;
+  bool _completedHasOutgoing = false;
   int _visibleCount = InboxPageTokens.completedPageSize;
-  final _fadingTaskIds = <String>{};
-  final _fadeTimers = <String, Timer>{};
-
-  @override
-  void dispose() {
-    for (final timer in _fadeTimers.values) {
-      timer.cancel();
-    }
-    super.dispose();
-  }
+  final _pendingOutgoingTasks = <Task>[];
+  final _completedOutgoingTasks = <Task>[];
 
   void _toggleCompleted() {
     setState(() {
@@ -61,23 +52,29 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
   }
 
   void _handleCompleteTap(Task task) {
-    if (_fadingTaskIds.contains(task.id)) return;
-
-    final delay = AppMotion.duration(context, AppMotion.taskStateFade);
-    if (delay == Duration.zero) {
-      widget.onTaskComplete(task);
-      return;
-    }
-
-    setState(() => _fadingTaskIds.add(task.id));
-    _fadeTimers[task.id]?.cancel();
-    _fadeTimers[task.id] = Timer(delay, () {
-      if (!mounted) return;
-      widget.onTaskComplete(task);
+    if (!AppMotion.reduced(context)) {
       setState(() {
-        _fadingTaskIds.remove(task.id);
-        _fadeTimers.remove(task.id);
+        final outgoingTasks =
+            task.isCompleted ? _completedOutgoingTasks : _pendingOutgoingTasks;
+        if (outgoingTasks.every((item) => item.id != task.id)) {
+          outgoingTasks.add(task);
+        }
       });
+    }
+    widget.onTaskComplete(task);
+  }
+
+  void _removePendingOutgoing(Task task) {
+    if (_pendingOutgoingTasks.every((item) => item.id != task.id)) return;
+    setState(() {
+      _pendingOutgoingTasks.removeWhere((item) => item.id == task.id);
+    });
+  }
+
+  void _removeCompletedOutgoing(Task task) {
+    if (_completedOutgoingTasks.every((item) => item.id != task.id)) return;
+    setState(() {
+      _completedOutgoingTasks.removeWhere((item) => item.id == task.id);
     });
   }
 
@@ -97,37 +94,48 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
     final completedAll = widget.completed;
     final visibleEnd = _visibleCount.clamp(0, completedAll.length);
     final hasMore = completedAll.length > visibleEnd;
+    final completedVisible = completedAll.take(visibleEnd).toList();
+    final showPendingSection = widget.pending.isNotEmpty ||
+        _pendingHasOutgoing ||
+        _pendingOutgoingTasks.isNotEmpty;
+    final showCompletedSection = completedAll.isNotEmpty ||
+        _completedHasOutgoing ||
+        _completedOutgoingTasks.isNotEmpty;
 
     return SliverMainAxisGroup(
       slivers: [
-        if (widget.pending.isNotEmpty) ...[
+        if (showPendingSection) ...[
           // 整卡圆角描边由 DecoratedSliver 负责，行使用 SliverList.builder 虚拟化。
           DecoratedSliver(
             decoration: _cardDecoration,
-            sliver: SliverList.builder(
-              itemCount: widget.pending.length,
-              itemBuilder: (context, index) {
-                final task = widget.pending[index];
-                return RepaintBoundary(
-                  child: AppTaskListMotionItem(
-                    child: AppMotionOpacity(
-                      visible: !_fadingTaskIds.contains(task.id),
-                      child: _InboxPendingRow(
-                        task: task,
-                        now: widget.now,
-                        onTap: () => widget.onTaskOpen(task),
-                        onCompleteTap: () => _handleCompleteTap(task),
-                      ),
+            sliver: SliverToBoxAdapter(
+              child: AppDiffTaskListMotion<Task>(
+                key: const ValueKey('pending-diff-list'),
+                items: widget.pending,
+                outgoingItems: _pendingOutgoingTasks,
+                itemKey: (task) => task.id,
+                onOutgoingChanged: (hasOutgoing) {
+                  if (_pendingHasOutgoing == hasOutgoing) return;
+                  setState(() => _pendingHasOutgoing = hasOutgoing);
+                },
+                onOutgoingComplete: _removePendingOutgoing,
+                builder: (context, task) {
+                  return RepaintBoundary(
+                    child: _InboxPendingRow(
+                      task: task,
+                      now: widget.now,
+                      onTap: () => widget.onTaskOpen(task),
+                      onCompleteTap: () => _handleCompleteTap(task),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
-          if (completedAll.isNotEmpty)
+          if (showCompletedSection)
             const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md3)),
         ],
-        if (completedAll.isNotEmpty) ...[
+        if (showCompletedSection) ...[
           DecoratedSliver(
             decoration: _cardDecoration,
             sliver: SliverMainAxisGroup(
@@ -164,22 +172,25 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                 SliverToBoxAdapter(
                   child: AppMotionReveal(
                     visible: _showCompleted,
-                    child: Column(
-                      children: List.generate(visibleEnd, (index) {
-                        final task = completedAll[index];
+                    child: AppDiffTaskListMotion<Task>(
+                      key: const ValueKey('completed-diff-list'),
+                      items: completedVisible,
+                      outgoingItems: _completedOutgoingTasks,
+                      itemKey: (task) => task.id,
+                      onOutgoingChanged: (hasOutgoing) {
+                        if (_completedHasOutgoing == hasOutgoing) return;
+                        setState(() => _completedHasOutgoing = hasOutgoing);
+                      },
+                      onOutgoingComplete: _removeCompletedOutgoing,
+                      builder: (context, task) {
                         return RepaintBoundary(
-                          child: AppTaskListMotionItem(
-                            child: AppMotionOpacity(
-                              visible: !_fadingTaskIds.contains(task.id),
-                              child: _InboxCompletedRow(
-                                task: task,
-                                onTap: () => widget.onTaskOpen(task),
-                                onCompleteTap: () => _handleCompleteTap(task),
-                              ),
-                            ),
+                          child: _InboxCompletedRow(
+                            task: task,
+                            onTap: () => widget.onTaskOpen(task),
+                            onCompleteTap: () => _handleCompleteTap(task),
                           ),
                         );
-                      }),
+                      },
                     ),
                   ),
                 ),

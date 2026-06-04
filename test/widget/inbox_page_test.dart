@@ -1,8 +1,10 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
@@ -248,6 +250,40 @@ void main() {
       expect(find.text('「完成报告」已完成'), findsNothing);
     });
 
+    testWidgets('completion undo action uses vivid primary color', (
+      tester,
+    ) async {
+      final task = Task(
+        id: 'task-undo-color',
+        userId: 'user-1',
+        title: '撤销颜色',
+        dueAt: DateTime(2026, 5, 28, 10),
+      );
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          const InboxPage(),
+          overrides: [
+            todayTasksProvider
+                .overrideWith(() => _FakeTodayTasksNotifier([task])),
+            taskActionsProvider.overrideWith(_FakeTaskActionsNotifier.new),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.bySemanticsLabel('标记为已完成'));
+      await tester.pump();
+
+      final actionContext = tester.element(find.text('撤销'));
+      expect(
+        Theme.of(actionContext).snackBarTheme.actionTextColor,
+        AppColors.primary,
+      );
+
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('ignores repeated complete taps while update is pending',
         (tester) async {
       final task = Task(
@@ -290,6 +326,7 @@ Widget _buildTestApp(Widget home, {List<Override> overrides = const []}) {
       ...overrides,
     ],
     child: MaterialApp(
+      theme: AppTheme.light,
       locale: const Locale('zh', 'CN'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
