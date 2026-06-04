@@ -84,7 +84,7 @@ class CaptureTimeRuleParser {
             type: 'time',
           ),
         );
-        hour = _to24Hour(timeMatch.hour, normalized);
+        hour = _to24Hour(timeMatch.hour, timeMatch.raw);
         minute = timeMatch.minute;
       }
       dueAt = DateTime(
@@ -111,7 +111,7 @@ class CaptureTimeRuleParser {
         date.year,
         date.month,
         date.day,
-        _to24Hour(timeMatch.hour, normalized),
+        _to24Hour(timeMatch.hour, timeMatch.raw),
         timeMatch.minute,
       );
       if (candidate.isBefore(reference)) {
@@ -147,7 +147,6 @@ class CaptureTimeRuleParser {
   }
 
   bool _isSingleTaskCandidate(String text) {
-    if (text.contains('\n')) return false;
     if (RegExp(r'[，、;]|并且|然后').hasMatch(text)) {
       return false;
     }
@@ -191,7 +190,7 @@ class CaptureTimeRuleParser {
       final weekday = _weekdayFromCn(week.group(1)!);
       final nowDate = DateTime(now.year, now.month, now.day);
       final current = nowDate.weekday;
-      final delta = (7 - current + weekday) % 7 + 7;
+      final delta = 7 - current + weekday;
       final date = nowDate.add(Duration(days: delta));
       return _DateMatch(
         date: date,
@@ -308,55 +307,6 @@ class CaptureTimeRuleParser {
         return _TimeMatch(
           hour: h.clamp(0, 23),
           minute: m.clamp(0, 59),
-          start: span.start,
-          end: span.end,
-          raw: span.raw,
-        );
-      }
-    }
-
-    final half = RegExp(r'(\d{1,2})\s*点半').firstMatch(text);
-    if (half != null) {
-      final h = int.tryParse(half.group(1)!);
-      if (h != null) {
-        final span = _expandTimeSpanWithPeriod(text, half.start, half.end);
-        return _TimeMatch(
-          hour: h.clamp(0, 23),
-          minute: 30,
-          start: span.start,
-          end: span.end,
-          raw: span.raw,
-        );
-      }
-    }
-
-    final dotMinute =
-        RegExp(r'(\d{1,2})\s*点\s*(\d{1,2})\s*分?').firstMatch(text);
-    if (dotMinute != null) {
-      final h = int.tryParse(dotMinute.group(1)!);
-      final m = int.tryParse(dotMinute.group(2)!);
-      if (h != null && m != null) {
-        final span =
-            _expandTimeSpanWithPeriod(text, dotMinute.start, dotMinute.end);
-        return _TimeMatch(
-          hour: h.clamp(0, 23),
-          minute: m.clamp(0, 59),
-          start: span.start,
-          end: span.end,
-          raw: span.raw,
-        );
-      }
-    }
-
-    final dotOnly = RegExp(r'(\d{1,2})\s*点').firstMatch(text);
-    if (dotOnly != null) {
-      final h = int.tryParse(dotOnly.group(1)!);
-      if (h != null) {
-        final span =
-            _expandTimeSpanWithPeriod(text, dotOnly.start, dotOnly.end);
-        return _TimeMatch(
-          hour: h.clamp(0, 23),
-          minute: 0,
           start: span.start,
           end: span.end,
           raw: span.raw,

@@ -35,12 +35,16 @@ class TodayTasksNotifier extends AsyncNotifier<List<Task>> {
     final repo = ref.read(taskRepositoryProvider);
     final created = await repo.create(task);
     final current = state.value ?? [];
+    // watchAll() 流可能在 await 期间已把 created 推入 state，
+    // 不去重会导致同一 id 在列表中出现两次（Column ValueKey 撞）。
+    if (current.any((t) => t.id == created.id)) return created;
     state = AsyncValue.data([...current, created]);
     return created;
   }
 
   Future<void> addLoadedTask(Task task) async {
     final current = state.value ?? [];
+    if (current.any((t) => t.id == task.id)) return;
     state = AsyncValue.data([...current, task]);
   }
 
