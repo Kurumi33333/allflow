@@ -23,6 +23,9 @@ abstract final class AppMotion {
   static const double visibleProgress = 1;
   static const double pageSwitchMidProgress = 0.5;
   static const double titleBlurSigma = 6;
+  static const double taskCompleteFxSize = 48;
+  // Lottie 资源 anchor 偏右，向左反向补偿对齐 checkbox 视觉中心。
+  static const Offset taskCompleteFxAnchorOffset = Offset(-9, 0);
   static const Duration fast = Duration(milliseconds: 180);
   static const Duration normal = Duration(milliseconds: 250);
   static const Duration pressSpring = fast;

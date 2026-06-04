@@ -20,7 +20,7 @@ class CalendarTaskListSection extends StatelessWidget {
   final List<Task> tasks;
   final DateTime now;
   final void Function(Task task) onTaskTap;
-  final void Function(Task task) onTaskCompleteTap;
+  final void Function(Task task, Offset checkboxCenter) onTaskCompleteTap;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +39,7 @@ class CalendarTaskListSection extends StatelessWidget {
                   title: task.title,
                   timeLabel: meta.label,
                   onTap: () => onTaskTap(task),
-                  onCheckboxTap: () => onTaskCompleteTap(task),
+                  onCheckboxTap: (center) => onTaskCompleteTap(task, center),
                   timeColor: meta.color,
                   checkbox: const InboxTaskCheckbox(checked: false),
                 ),

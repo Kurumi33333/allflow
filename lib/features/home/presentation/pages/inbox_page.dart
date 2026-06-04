@@ -69,7 +69,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     }
   }
 
-  void _handleCompleteTap(Task task) {
+  void _handleCompleteTap(Task task, Offset checkboxCenter) {
     final newState = !task.isCompleted;
     unawaited(_setComplete(task, newState));
     if (!newState) return;
