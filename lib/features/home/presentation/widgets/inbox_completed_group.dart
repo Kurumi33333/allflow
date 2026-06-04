@@ -20,7 +20,7 @@ class InboxCompletedGroup extends StatelessWidget {
 
   final List<Task> tasks;
   final void Function(Task task) onTap;
-  final void Function(Task task) onCompleteTap;
+  final void Function(Task task, Offset checkboxCenter) onCompleteTap;
   final bool useGroupCard;
 
   @override
@@ -43,7 +43,7 @@ class InboxCompletedGroup extends StatelessWidget {
             title: task.title,
             timeLabel: formatTaskSubtitle(task.dueAt),
             onTap: () => onTap(task),
-            onCheckboxTap: () => onCompleteTap(task),
+            onCheckboxTap: (center) => onCompleteTap(task, center),
             titleStyle:
                 (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(
               fontSize: ((textTheme.titleLarge ?? AppTypography.titleLarge)

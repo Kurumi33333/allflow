@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 
 /// Reusable row for inbox tasks (pending and completed).
 /// Layout: [checkbox] [gap] [title/time stack]
-class InboxTaskRow extends StatelessWidget {
+class InboxTaskRow extends StatefulWidget {
   const InboxTaskRow({
     super.key,
     required this.title,
@@ -26,7 +26,10 @@ class InboxTaskRow extends StatelessWidget {
   final String title;
   final String timeLabel;
   final VoidCallback onTap;
-  final VoidCallback onCheckboxTap;
+
+  /// 触发完成切换。回调入参为 checkbox 视觉区域的全局中心点，
+  /// 用于在最近 Overlay 上对齐播放成功反馈动效。
+  final void Function(Offset globalCenter) onCheckboxTap;
 
   /// The checkbox widget (circle, checked circle, etc).
   final Widget checkbox;
@@ -39,12 +42,30 @@ class InboxTaskRow extends StatelessWidget {
   final String checkboxSemanticLabel;
 
   @override
+  State<InboxTaskRow> createState() => _InboxTaskRowState();
+}
+
+class _InboxTaskRowState extends State<InboxTaskRow> {
+  final GlobalKey _checkboxKey = GlobalKey();
+
+  void _handleCheckboxTap() {
+    final renderObject = _checkboxKey.currentContext?.findRenderObject();
+    Offset center = Offset.zero;
+    if (renderObject is RenderBox && renderObject.hasSize) {
+      center = renderObject.localToGlobal(
+        renderObject.size.center(Offset.zero),
+      );
+    }
+    widget.onCheckboxTap(center);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AppPressableSurface(
-      onPressed: onTap,
+      onPressed: widget.onTap,
       semanticLabel: '打开任务',
       clipBehavior: Clip.none,
-      padding: padding ??
+      padding: widget.padding ??
           const EdgeInsets.symmetric(
             horizontal: AppSpacing.xs2,
             vertical: AppSpacing.sm2,
@@ -52,16 +73,23 @@ class InboxTaskRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppPressableSurface(
-            onPressed: onCheckboxTap,
-            semanticLabel: checkboxSemanticLabel,
-            borderRadius: BorderRadius.circular(AppRadius.button),
-            overlayColor: Colors.transparent,
-            constraints: const BoxConstraints(
-              minWidth: InboxTaskRowTokens.checkboxTapTargetSize,
-              minHeight: InboxTaskRowTokens.checkboxTapTargetSize,
+          // GlobalKey 必须挂在 PressMotion **外层**的稳定盒子上：
+          // AppPressableSurface 内部用 AppPressMotion 包了 Transform.scale，
+          // 把 key 放进去会让 localToGlobal 受按压 spring 影响，
+          // 同一 checkbox 测量值在不同按压状态下漂移 1-2px → 动画位置抖动。
+          KeyedSubtree(
+            key: _checkboxKey,
+            child: AppPressableSurface(
+              onPressed: _handleCheckboxTap,
+              semanticLabel: widget.checkboxSemanticLabel,
+              borderRadius: BorderRadius.circular(AppRadius.button),
+              overlayColor: Colors.transparent,
+              constraints: const BoxConstraints(
+                minWidth: InboxTaskRowTokens.checkboxTapTargetSize,
+                minHeight: InboxTaskRowTokens.checkboxTapTargetSize,
+              ),
+              child: widget.checkbox,
             ),
-            child: checkbox,
           ),
           const SizedBox(width: InboxTaskRowTokens.rowContentGap),
           Expanded(
@@ -74,14 +102,14 @@ class InboxTaskRow extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      title,
+                      widget.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textHeightBehavior: const TextHeightBehavior(
                         applyHeightToFirstAscent: false,
                         applyHeightToLastDescent: false,
                       ),
-                      style: titleStyle ??
+                      style: widget.titleStyle ??
                           AppTypography.inboxTaskTitle.copyWith(
                             color: AppColors.textPrimary,
                           ),
@@ -92,16 +120,16 @@ class InboxTaskRow extends StatelessWidget {
                 Transform.translate(
                   offset: const Offset(0, -InboxTaskRowTokens.metaTextLift),
                   child: Text(
-                    timeLabel,
+                    widget.timeLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textHeightBehavior: const TextHeightBehavior(
                       applyHeightToFirstAscent: false,
                       applyHeightToLastDescent: false,
                     ),
-                    style: timeStyle ??
+                    style: widget.timeStyle ??
                         AppTypography.inboxTaskMetaTight.copyWith(
-                          color: timeColor ?? AppColors.textTertiary,
+                          color: widget.timeColor ?? AppColors.textTertiary,
                         ),
                   ),
                 ),

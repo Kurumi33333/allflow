@@ -29,7 +29,7 @@ void main() {
           body: InboxCompletedGroup(
             tasks: [task],
             onTap: (_) => openCount += 1,
-            onCompleteTap: (_) => toggleCount += 1,
+            onCompleteTap: (_, __) => toggleCount += 1,
           ),
         ),
       ),
@@ -59,7 +59,7 @@ void main() {
           body: InboxCompletedGroup(
             tasks: [task],
             onTap: (_) {},
-            onCompleteTap: (_) {},
+            onCompleteTap: (_, __) {},
           ),
         ),
       ),

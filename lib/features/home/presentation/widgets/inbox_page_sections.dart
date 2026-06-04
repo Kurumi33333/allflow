@@ -10,6 +10,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_section_head.da
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:allflow/shared/widgets/animations/app_task_complete_fx.dart';
 import 'package:allflow/shared/widgets/app_diff_task_list_motion.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +29,7 @@ class InboxTasksSection extends StatefulWidget {
   final List<Task> completed;
   final DateTime now;
   final void Function(Task task) onTaskOpen;
-  final void Function(Task task) onTaskComplete;
+  final void Function(Task task, Offset checkboxCenter) onTaskComplete;
 
   @override
   State<InboxTasksSection> createState() => _InboxTasksSectionState();
@@ -41,6 +42,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
   int _visibleCount = InboxPageTokens.completedPageSize;
   final _pendingOutgoingTasks = <Task>[];
   final _completedOutgoingTasks = <Task>[];
+  final _celebratingIds = <String>{};
 
   void _toggleCompleted() {
     setState(() {
@@ -51,17 +53,39 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
     });
   }
 
-  void _handleCompleteTap(Task task) {
-    if (!AppMotion.reduced(context)) {
-      setState(() {
-        final outgoingTasks =
-            task.isCompleted ? _completedOutgoingTasks : _pendingOutgoingTasks;
-        if (outgoingTasks.every((item) => item.id != task.id)) {
-          outgoingTasks.add(task);
-        }
-      });
+  Future<void> _handleCompleteTap(Task task, Offset checkboxCenter) async {
+    // 已完成 → 取消勾选：保持立即生效，无庆祝。
+    if (task.isCompleted) {
+      if (!AppMotion.reduced(context)) {
+        setState(() {
+          if (_completedOutgoingTasks.every((item) => item.id != task.id)) {
+            _completedOutgoingTasks.add(task);
+          }
+        });
+      }
+      widget.onTaskComplete(task, checkboxCenter);
+      return;
     }
-    widget.onTaskComplete(task);
+
+    // 同一 task 庆祝中 → 忽略重复点击。
+    if (_celebratingIds.contains(task.id)) return;
+    _celebratingIds.add(task.id);
+    try {
+      // 先播庆祝动画，再让卡片退场 + 通知父级写库；
+      // 这样动画播放期间卡片仍在原位，避免视觉孤儿。
+      await AppTaskCompleteFx.celebrateAt(context, checkboxCenter);
+      if (!mounted) return;
+      if (!AppMotion.reduced(context)) {
+        setState(() {
+          if (_pendingOutgoingTasks.every((item) => item.id != task.id)) {
+            _pendingOutgoingTasks.add(task);
+          }
+        });
+      }
+      widget.onTaskComplete(task, checkboxCenter);
+    } finally {
+      _celebratingIds.remove(task.id);
+    }
   }
 
   void _removePendingOutgoing(Task task) {
@@ -125,7 +149,8 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                       task: task,
                       now: widget.now,
                       onTap: () => widget.onTaskOpen(task),
-                      onCompleteTap: () => _handleCompleteTap(task),
+                      onCompleteTap: (center) =>
+                          _handleCompleteTap(task, center),
                     ),
                   );
                 },
@@ -187,7 +212,8 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                           child: _InboxCompletedRow(
                             task: task,
                             onTap: () => widget.onTaskOpen(task),
-                            onCompleteTap: () => _handleCompleteTap(task),
+                            onCompleteTap: (center) =>
+                                _handleCompleteTap(task, center),
                           ),
                         );
                       },
@@ -225,7 +251,7 @@ class _InboxPendingRow extends StatelessWidget {
   final Task task;
   final DateTime now;
   final VoidCallback onTap;
-  final VoidCallback onCompleteTap;
+  final void Function(Offset checkboxCenter) onCompleteTap;
 
   @override
   Widget build(BuildContext context) {
@@ -251,7 +277,7 @@ class _InboxCompletedRow extends StatelessWidget {
 
   final Task task;
   final VoidCallback onTap;
-  final VoidCallback onCompleteTap;
+  final void Function(Offset checkboxCenter) onCompleteTap;
 
   @override
   Widget build(BuildContext context) {

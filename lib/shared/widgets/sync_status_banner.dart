@@ -1,9 +1,9 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
+import 'package:allflow/shared/widgets/animations/app_lottie_loader.dart';
 import 'package:flutter/material.dart';
 
 class SyncStatusBanner extends StatelessWidget {
@@ -37,7 +37,6 @@ class SyncStatusBanner extends StatelessWidget {
         isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
     final secondaryTextColor =
         isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
-    final iconColor = isDark ? AppColors.darkInfo : AppColors.info;
 
     return IgnorePointer(
       child: ConstrainedBox(
@@ -55,23 +54,7 @@ class SyncStatusBanner extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  SizedBox.square(
-                    dimension: AppSpacing.lg,
-                    child: CircularProgressIndicator(
-                      value: progress,
-                      strokeWidth: AppSpacing.micro,
-                    ),
-                  ),
-                  Icon(
-                    AppIcons.restart_alt_outlined,
-                    size: AppSpacing.sm2,
-                    color: iconColor,
-                  ),
-                ],
-              ),
+              const AppLottieLoader(size: AppSpacing.xl),
               const SizedBox(width: AppSpacing.sm),
               Flexible(
                 child: Column(
