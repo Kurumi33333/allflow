@@ -57,6 +57,11 @@ void main() {
     expect(find.text('已完成任务5'), findsNothing);
     expect(find.text('更早'), findsNothing);
     expect(find.byType(DecoratedSliver), findsOneWidget);
+    for (final item in tester.widgetList<AppTaskListMotionItem>(
+      find.byType(AppTaskListMotionItem),
+    )) {
+      expect(item.animate, true);
+    }
 
     await tester.tap(find.text('查看更多'));
     await tester.pumpAndSettle();
@@ -126,7 +131,13 @@ void main() {
     expect(overdueIndex, greaterThanOrEqualTo(0));
     expect(todayIndex, greaterThan(overdueIndex));
     expect(laterIndex, greaterThan(todayIndex));
-    expect(find.byType(AppTaskListMotionItem), findsNWidgets(3));
+    final motionItems = tester.widgetList<AppTaskListMotionItem>(
+      find.byType(AppTaskListMotionItem),
+    );
+    expect(motionItems.length, 3);
+    for (final item in motionItems) {
+      expect(item.animate, true);
+    }
   });
 
   testWidgets('checkbox checkmark animates through motor progress',
@@ -151,5 +162,125 @@ void main() {
 
     expect(find.byType(InboxTaskCheckbox), findsOneWidget);
     expect(find.byType(SingleMotionBuilder), findsOneWidget);
+  });
+
+  testWidgets('complete tap fades out before moving to completed',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    var completeTapCount = 0;
+    final task = Task(
+      id: 'pending-transition',
+      userId: 'user-1',
+      title: '提交实验报告',
+      dueAt: now,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              InboxTasksSection(
+                pending: [task],
+                completed: const [],
+                now: now,
+                onTaskOpen: (_) {},
+                onTaskComplete: (_) => completeTapCount += 1,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('标记为已完成'));
+    await tester.pump();
+
+    expect(completeTapCount, 0);
+    await tester.pumpAndSettle();
+
+    expect(completeTapCount, 1);
+  });
+
+  testWidgets('undo complete fades out before moving to pending',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    var completeTapCount = 0;
+    final task = Task(
+      id: 'completed-transition',
+      userId: 'user-1',
+      title: '复盘错题',
+      dueAt: now,
+      isCompleted: true,
+      status: TaskStatus.completed,
+      completedAt: now,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              InboxTasksSection(
+                pending: const [],
+                completed: [task],
+                now: now,
+                onTaskOpen: (_) {},
+                onTaskComplete: (_) => completeTapCount += 1,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('标记为未完成'));
+    await tester.pump();
+
+    expect(completeTapCount, 0);
+    await tester.pumpAndSettle();
+
+    expect(completeTapCount, 1);
+  });
+
+  testWidgets('reduced motion commits complete tap without transition delay',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    var completeTapCount = 0;
+    final task = Task(
+      id: 'reduced-transition',
+      userId: 'user-1',
+      title: '无障碍动效',
+      dueAt: now,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(accessibleNavigation: true),
+          child: Scaffold(
+            body: CustomScrollView(
+              slivers: [
+                InboxTasksSection(
+                  pending: [task],
+                  completed: const [],
+                  now: now,
+                  onTaskOpen: (_) {},
+                  onTaskComplete: (_) => completeTapCount += 1,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('标记为已完成'));
+    await tester.pump();
+
+    expect(completeTapCount, 1);
   });
 }

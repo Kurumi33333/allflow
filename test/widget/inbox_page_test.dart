@@ -40,8 +40,11 @@ class _FakeTodayTasksNotifier extends TodayTasksNotifier {
 }
 
 class _FakeTaskActionsNotifier extends TaskActionsNotifier {
+  static int setCompleteCallCount = 0;
+
   @override
   Future<void> setComplete(Task task, bool isCompleted) async {
+    setCompleteCallCount += 1;
     final updatedTask = Task(
       id: task.id,
       userId: task.userId,
@@ -80,6 +83,10 @@ void main() {
   });
 
   group('InboxPage', () {
+    setUp(() {
+      _FakeTaskActionsNotifier.setCompleteCallCount = 0;
+    });
+
     testWidgets('shows shared tasks removed', (tester) async {
       await tester.pumpWidget(
         _buildTestApp(const InboxPage()),
@@ -239,6 +246,37 @@ void main() {
       await tester.pump(const Duration(seconds: 4));
 
       expect(find.text('「完成报告」已完成'), findsNothing);
+    });
+
+    testWidgets('ignores repeated complete taps while update is pending',
+        (tester) async {
+      final task = Task(
+        id: 'task-repeat',
+        userId: 'user-1',
+        title: '重复点击',
+        dueAt: DateTime(2026, 5, 28, 10),
+      );
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          const InboxPage(),
+          overrides: [
+            todayTasksProvider
+                .overrideWith(() => _FakeTodayTasksNotifier([task])),
+            taskActionsProvider.overrideWith(_FakeTaskActionsNotifier.new),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final completeFinder = find.bySemanticsLabel('标记为已完成');
+      final tapPoint = tester.getCenter(completeFinder);
+      await tester.tapAt(tapPoint);
+      await tester.tapAt(tapPoint);
+      await tester.tapAt(tapPoint);
+      await tester.pumpAndSettle();
+
+      expect(_FakeTaskActionsNotifier.setCompleteCallCount, 1);
     });
   });
 }

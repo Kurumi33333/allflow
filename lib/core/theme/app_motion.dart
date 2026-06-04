@@ -28,6 +28,7 @@ abstract final class AppMotion {
   static const Duration checkComplete = Duration(milliseconds: 240);
   static const Duration taskEnter = Duration(milliseconds: 240);
   static const Duration taskExit = Duration(milliseconds: 220);
+  static const Duration taskStateFade = Duration(milliseconds: 160);
   static const Duration sectionExpand = Duration(milliseconds: 240);
   static const int maxStaggerItems = 12;
 
