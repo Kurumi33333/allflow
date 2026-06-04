@@ -333,6 +333,40 @@ void main() {
     expect(find.text('查看识别结果'), findsNothing);
   });
 
+  testWidgets('Edit task page toggles important and completed without crash', (
+    tester,
+  ) async {
+    final task = Task(
+      id: 'toggle_task',
+      userId: 'user_1',
+      title: '开关测试',
+      dueAt: DateTime(2026, 5, 27, 17),
+    );
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        EditTaskPage(
+          key: const ValueKey('toggle_edit_page'),
+          task: task,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Switch>(find.byType(Switch).at(0)).value, false);
+    expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, false);
+
+    await tester.tap(find.byType(Switch).at(0));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(tester.widget<Switch>(find.byType(Switch).at(0)).value, true);
+
+    await tester.tap(find.byType(Switch).at(1));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, true);
+  });
+
   testWidgets('EditTaskRow taps work across left center and right',
       (tester) async {
     var tapCount = 0;
