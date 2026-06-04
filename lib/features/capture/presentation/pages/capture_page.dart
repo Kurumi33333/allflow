@@ -17,7 +17,6 @@ import 'package:allflow/features/capture/presentation/widgets/capture_highlight_
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
-import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/ai/ai_parsing_service.dart';
 import 'package:allflow/services/speech/speech_service.dart';
@@ -360,7 +359,8 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     try {
       final userId =
           Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
-      final task = Task(
+      // 仅作为编辑页预填草稿，不入库；用户点保存才 createTask。
+      final draft = Task(
         id: const Uuid().v4(),
         userId: userId,
         title: resolvedTitle.trim().isEmpty
@@ -370,22 +370,13 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         status: TaskStatus.pending,
         sourceText: originalText,
       );
-      final created =
-          await ref.read(taskActionsProvider.notifier).createTask(task);
       if (!mounted || _isDisposing) return;
       _quickAddController.clear();
       _refreshSmartDecision();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            source == CaptureInputSource.voice
-                ? context.l10n.captureVoiceTaskCreated
-                : context.l10n.captureTaskCreated,
-          ),
-        ),
-      );
       await Navigator.of(context).push(
-        appSecondaryPageRoute(builder: (_) => EditTaskPage(task: created)),
+        appSecondaryPageRoute(
+          builder: (_) => EditTaskPage(initialDraft: draft),
+        ),
       );
     } finally {
       final current = ref.read(captureDraftsProvider).isProcessing;

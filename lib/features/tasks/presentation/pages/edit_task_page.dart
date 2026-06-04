@@ -17,9 +17,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class EditTaskPage extends ConsumerStatefulWidget {
-  const EditTaskPage({super.key, this.task, this.aiRawResponse});
+  const EditTaskPage({
+    super.key,
+    this.task,
+    this.initialDraft,
+    this.aiRawResponse,
+  }) : assert(task == null || initialDraft == null,
+            'task 与 initialDraft 互斥：task 已入库，initialDraft 仅预填');
 
+  /// 已入库任务，进入"编辑模式"。
   final Task? task;
+
+  /// 仅用于预填字段的草稿，不视为已入库；点击保存才会 createTask。
+  final Task? initialDraft;
   final String? aiRawResponse;
 
   @override
@@ -36,6 +46,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     super.initState();
     final currentUserId = _resolveCurrentUserId();
     _task = widget.task ??
+        widget.initialDraft ??
         Task(
           id: 'new_${DateTime.now().millisecondsSinceEpoch}',
           userId: currentUserId,
