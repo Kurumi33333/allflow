@@ -101,7 +101,7 @@ void main() {
     expect(find.text('我的'), findsWidgets);
   });
 
-  testWidgets('glass bars have no border and capture is outside tab bar', (
+  testWidgets('solid bars use page background and capture is outside tab bar', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -118,15 +118,13 @@ void main() {
     expect(scaffold.backgroundColor, AppColors.background);
     expect(appBar.elevation, 0);
     expect(appBar.scrolledUnderElevation, 0);
-    expect(appBar.backgroundColor, Colors.transparent);
-    expect(find.byType(BackdropFilter), findsNWidgets(2));
+    expect(appBar.backgroundColor, AppColors.background);
+    expect(find.byType(BackdropFilter), findsNothing);
     expect(
       find.byWidgetPredicate(
-        (widget) =>
-            widget is Container &&
-            widget.color == AppColors.background.withValues(alpha: 0.30),
+        (widget) => widget is Container && widget.color == AppColors.background,
       ),
-      findsNWidgets(2),
+      findsWidgets,
     );
     expect(
       tester.getSize(find.byKey(const Key('bottom-tab-capture'))),
@@ -148,7 +146,7 @@ void main() {
 
     final tabBarContainer = tester.widget<Container>(tabBar);
     expect(tabBarContainer.decoration, isNull);
-    expect(tabBarContainer.color, isNot(AppColors.navBg));
+    expect(tabBarContainer.color, AppColors.background);
   });
 
   testWidgets('android navigation reduces expensive visual effects', (

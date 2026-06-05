@@ -568,7 +568,13 @@ void main() {
 
     expect(find.text('设置'), findsOneWidget);
     expect(find.byType(AppBar), findsOneWidget);
-    expect(find.byType(BackdropFilter), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Container && widget.color == AppColors.background,
+      ),
+      findsOneWidget,
+    );
     expect(tester.getSize(find.byType(AppBar)).height, kToolbarHeight);
   });
 

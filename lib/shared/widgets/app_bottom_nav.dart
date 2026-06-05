@@ -1,9 +1,6 @@
-import 'dart:ui';
-
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/core/theme/app_glass_tokens.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 
 class AppBottomNav extends StatelessWidget {
@@ -19,9 +16,9 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    final content = Container(
+    return Container(
       key: const Key('bottom-tab-bar'),
-      color: AppGlassTokens.backdropColor(context),
+      color: AppColors.background,
       padding: EdgeInsets.only(bottom: bottomInset),
       child: SizedBox(
         height: 72,
@@ -64,22 +61,6 @@ class AppBottomNav extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-
-    if (AppMotion.reduceExpensiveEffects(context)) {
-      return content;
-    }
-
-    return RepaintBoundary(
-      child: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: AppGlassTokens.blurSigma,
-            sigmaY: AppGlassTokens.blurSigma,
-          ),
-          child: content,
         ),
       ),
     );

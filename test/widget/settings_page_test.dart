@@ -1,4 +1,5 @@
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
@@ -69,7 +70,13 @@ void main() {
     expect(find.byType(AppGlassAppBar), findsOneWidget);
     expect(find.byType(AppBar), findsOneWidget);
     expect(find.byType(AppHeaderRoundIconAction), findsOneWidget);
-    expect(find.byType(BackdropFilter), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Container && widget.color == AppColors.background,
+      ),
+      findsOneWidget,
+    );
     expect(tester.getSize(find.byType(AppBar)).height, kToolbarHeight);
     expect(
       padding.top,
