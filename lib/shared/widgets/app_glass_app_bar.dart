@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:allflow/core/theme/app_glass_tokens.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
 import 'package:flutter/material.dart';
@@ -95,6 +96,10 @@ class _AppGlassAppBarBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AppMotion.reduceExpensiveEffects(context)) {
+      return Container(color: AppGlassTokens.backdropColor(context));
+    }
+
     return RepaintBoundary(
       child: ClipRect(
         child: BackdropFilter(

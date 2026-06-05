@@ -796,6 +796,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureGalleryComingSoon => 'Gallery feature coming soon';
 
   @override
+  String get captureImagePickFailed => 'Could not read the image. Try again.';
+
+  @override
+  String get captureImagePluginMissing =>
+      'Image picker is not ready. Restart the app.';
+
+  @override
+  String get captureCameraUnsupported =>
+      'This device does not support camera capture. Use Gallery instead.';
+
+  @override
+  String get captureGalleryUnsupported =>
+      'This device does not support gallery selection.';
+
+  @override
+  String get captureOcrEmpty => 'No text recognized';
+
+  @override
+  String get captureOcrFailed => 'Image recognition failed. Try again.';
+
+  @override
   String taskCompletedMessage(String title) {
     return '\"$title\" completed';
   }

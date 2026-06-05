@@ -14,7 +14,6 @@ import 'package:allflow/features/tasks/presentation/providers/today_tasks_provid
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
-import 'package:allflow/shared/widgets/animations/app_task_complete_fx.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
@@ -34,7 +33,6 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   late DateTime _selectedDate;
   late DateTime _visibleMonth;
   var _isCalendarExpanded = false;
-  final _celebratingIds = <String>{};
 
   @override
   void initState() {
@@ -113,28 +111,11 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     );
   }
 
-  Future<void> _toggleTaskComplete(Task task, Offset checkboxCenter) async {
+  void _toggleTaskComplete(Task task, Offset _) {
     final newState = !task.isCompleted;
-    // 取消勾选：立即生效，无庆祝。
-    if (!newState) {
-      unawaited(
-        ref.read(taskActionsProvider.notifier).setComplete(task, newState),
-      );
-      return;
-    }
-    // 同一 task 庆祝中 → 忽略重复点击。
-    if (_celebratingIds.contains(task.id)) return;
-    _celebratingIds.add(task.id);
-    try {
-      // 先播庆祝动画，再写库 → 卡片在动画期间仍在原位，避免视觉孤儿。
-      await AppTaskCompleteFx.celebrateAt(context, checkboxCenter);
-      if (!mounted) return;
-      unawaited(
-        ref.read(taskActionsProvider.notifier).setComplete(task, newState),
-      );
-    } finally {
-      _celebratingIds.remove(task.id);
-    }
+    unawaited(
+      ref.read(taskActionsProvider.notifier).setComplete(task, newState),
+    );
   }
 
   @override

@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_glass_tokens.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 
 class AppBottomNav extends StatelessWidget {
@@ -18,6 +19,59 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final content = Container(
+      key: const Key('bottom-tab-bar'),
+      color: AppGlassTokens.backdropColor(context),
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: SizedBox(
+        height: 72,
+        child: Row(
+          children: [
+            Expanded(
+              child: _NavButton(
+                key: const Key('bottom-tab-today'),
+                icon: AppIcons.inbox_outlined,
+                label: '收集箱',
+                isActive: currentIndex == 0,
+                onTap: () => onTap(0),
+              ),
+            ),
+            Expanded(
+              child: _NavButton(
+                key: const Key('bottom-tab-calendar'),
+                icon: AppIcons.calendar_month,
+                label: '日历',
+                isActive: currentIndex == 1,
+                onTap: () => onTap(1),
+              ),
+            ),
+            Expanded(
+              child: _NavButton(
+                key: const Key('bottom-tab-spaces'),
+                icon: AppIcons.groups_outlined,
+                label: '空间',
+                isActive: currentIndex == 2,
+                onTap: () => onTap(2),
+              ),
+            ),
+            Expanded(
+              child: _NavButton(
+                key: const Key('bottom-tab-profile'),
+                icon: AppIcons.person_outline,
+                label: '我的',
+                isActive: currentIndex == 3,
+                onTap: () => onTap(3),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (AppMotion.reduceExpensiveEffects(context)) {
+      return content;
+    }
+
     return RepaintBoundary(
       child: ClipRect(
         child: BackdropFilter(
@@ -25,54 +79,7 @@ class AppBottomNav extends StatelessWidget {
             sigmaX: AppGlassTokens.blurSigma,
             sigmaY: AppGlassTokens.blurSigma,
           ),
-          child: Container(
-            key: const Key('bottom-tab-bar'),
-            color: AppGlassTokens.backdropColor(context),
-            padding: EdgeInsets.only(bottom: bottomInset),
-            child: SizedBox(
-              height: 72,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _NavButton(
-                      key: const Key('bottom-tab-today'),
-                      icon: AppIcons.inbox_outlined,
-                      label: '收集箱',
-                      isActive: currentIndex == 0,
-                      onTap: () => onTap(0),
-                    ),
-                  ),
-                  Expanded(
-                    child: _NavButton(
-                      key: const Key('bottom-tab-calendar'),
-                      icon: AppIcons.calendar_month,
-                      label: '日历',
-                      isActive: currentIndex == 1,
-                      onTap: () => onTap(1),
-                    ),
-                  ),
-                  Expanded(
-                    child: _NavButton(
-                      key: const Key('bottom-tab-spaces'),
-                      icon: AppIcons.groups_outlined,
-                      label: '空间',
-                      isActive: currentIndex == 2,
-                      onTap: () => onTap(2),
-                    ),
-                  ),
-                  Expanded(
-                    child: _NavButton(
-                      key: const Key('bottom-tab-profile'),
-                      icon: AppIcons.person_outline,
-                      label: '我的',
-                      isActive: currentIndex == 3,
-                      onTap: () => onTap(3),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          child: content,
         ),
       ),
     );

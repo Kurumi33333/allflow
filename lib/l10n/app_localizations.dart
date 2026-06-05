@@ -1551,6 +1551,42 @@ abstract class AppLocalizations {
   /// **'Gallery feature coming soon'**
   String get captureGalleryComingSoon;
 
+  /// No description provided for @captureImagePickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the image. Try again.'**
+  String get captureImagePickFailed;
+
+  /// No description provided for @captureImagePluginMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Image picker is not ready. Restart the app.'**
+  String get captureImagePluginMissing;
+
+  /// No description provided for @captureCameraUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This device does not support camera capture. Use Gallery instead.'**
+  String get captureCameraUnsupported;
+
+  /// No description provided for @captureGalleryUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This device does not support gallery selection.'**
+  String get captureGalleryUnsupported;
+
+  /// No description provided for @captureOcrEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No text recognized'**
+  String get captureOcrEmpty;
+
+  /// No description provided for @captureOcrFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Image recognition failed. Try again.'**
+  String get captureOcrFailed;
+
   /// No description provided for @taskCompletedMessage.
   ///
   /// In en, this message translates to:

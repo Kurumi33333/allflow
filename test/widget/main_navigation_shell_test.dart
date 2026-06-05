@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
 import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
+import 'package:allflow/shared/widgets/animations/app_lottie_loader.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
 import 'package:flutter/material.dart';
@@ -34,7 +35,12 @@ void main() {
   testWidgets('tab page switching uses shared motor page transition', (
     tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: _NavigationHarness()));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: const _NavigationHarness(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(AppMotionIndexedStack), findsOneWidget);
@@ -61,7 +67,12 @@ void main() {
   });
 
   testWidgets('tab title switches with shared blur transition', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: _NavigationHarness()));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: const _NavigationHarness(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(AppMotionBlurredTransition), findsOneWidget);
@@ -93,7 +104,12 @@ void main() {
   testWidgets('glass bars have no border and capture is outside tab bar', (
     tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: _NavigationHarness()));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: const _NavigationHarness(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     final appBar = tester.widget<AppBar>(find.byType(AppBar));
@@ -135,6 +151,27 @@ void main() {
     expect(tabBarContainer.color, isNot(AppColors.navBg));
   });
 
+  testWidgets('android navigation reduces expensive visual effects', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        home: const _NavigationHarness(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.byType(IndexedStack), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
+    await tester.pump();
+
+    expect(find.byType(ImageFiltered), findsNothing);
+    expect(find.text('page-1'), findsOneWidget);
+  });
+
   testWidgets('shows sync banner while syncing', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -147,11 +184,11 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('正在上传到 Supabase，请不要退出软件'), findsOneWidget);
     expect(find.text('25% (1/4)'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppLottieLoader), findsOneWidget);
   });
 }
 

@@ -1,3 +1,4 @@
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
@@ -43,6 +44,7 @@ void main() {
         ),
       ),
     );
+    await tester.pump(AppMotion.taskStateFade);
 
     expect(find.byType(InboxCompletedGroup), findsOneWidget);
     expect(find.byType(InboxCard), findsNothing);
@@ -71,6 +73,7 @@ void main() {
         ),
       ),
     );
+    await tester.pump(AppMotion.taskStateFade);
 
     expect(find.byType(InboxTaskRow), findsOneWidget);
     expect(find.byType(InboxCard), findsNothing);

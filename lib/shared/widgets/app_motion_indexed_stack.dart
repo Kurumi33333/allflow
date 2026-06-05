@@ -14,7 +14,8 @@ class AppMotionIndexedStack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (AppMotion.systemReduced(context)) {
+    if (AppMotion.systemReduced(context) ||
+        AppMotion.reduceExpensiveEffects(context)) {
       return IndexedStack(index: index, children: children);
     }
 

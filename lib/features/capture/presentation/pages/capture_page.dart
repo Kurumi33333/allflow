@@ -10,6 +10,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/remote/supabase_task_client.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/capture/presentation/services/capture_draft_builder.dart';
+import 'package:allflow/features/capture/presentation/services/capture_image_recognition_service.dart';
 import 'package:allflow/features/capture/presentation/services/capture_submission_service.dart';
 import 'package:allflow/features/capture/presentation/services/capture_time_rule_parser.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_page_body.dart';
@@ -22,8 +23,10 @@ import 'package:allflow/services/ai/ai_parsing_service.dart';
 import 'package:allflow/services/speech/speech_service.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -34,10 +37,18 @@ class CapturePage extends ConsumerStatefulWidget {
     super.key,
     this.onBackToHome,
     this.isActive = true,
-  });
+    CaptureImagePicker? imagePicker,
+    CaptureImageRecognitionService? imageRecognitionService,
+    this.recognizedImageTextSubmitter,
+  })  : imagePicker = imagePicker ?? const _DefaultCaptureImagePicker(),
+        imageRecognitionService = imageRecognitionService ??
+            const MlKitCaptureImageRecognitionService();
 
   final VoidCallback? onBackToHome;
   final bool isActive;
+  final CaptureImagePicker imagePicker;
+  final CaptureImageRecognitionService imageRecognitionService;
+  final Future<void> Function(String text)? recognizedImageTextSubmitter;
 
   @override
   ConsumerState<CapturePage> createState() => _CapturePageState();
@@ -185,10 +196,9 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                           ),
                         ),
                         onVoiceInputTap: () => unawaited(_startVoiceCapture()),
-                        onPhotoTap: () =>
-                            _showComingSoon(l10n.capturePhotoComingSoon),
+                        onPhotoTap: () => unawaited(_captureImageFromCamera()),
                         onGalleryTap: () =>
-                            _showComingSoon(l10n.captureGalleryComingSoon),
+                            unawaited(_captureImageFromGallery()),
                       ),
                     ),
                   ),
@@ -252,13 +262,77 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     widget.onBackToHome?.call();
   }
 
-  void _showComingSoon(String message) {
-    if (!mounted) {
+  Future<void> _captureImageFromCamera() async {
+    if (!widget.imagePicker.supportsCamera()) {
+      showAppFeedbackSnackBar(context, context.l10n.captureCameraUnsupported);
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    await _captureImage(widget.imagePicker.pickFromCamera);
+  }
+
+  Future<void> _captureImageFromGallery() async {
+    if (!widget.imagePicker.supportsGallery()) {
+      showAppFeedbackSnackBar(context, context.l10n.captureGalleryUnsupported);
+      return;
+    }
+    await _captureImage(widget.imagePicker.pickFromGallery);
+  }
+
+  Future<void> _captureImage(Future<String?> Function() pickImage) async {
+    if (ref.read(captureDraftsProvider).isProcessing) return;
+    _acceptSpeechResults = false;
+    await _stopListening();
+    if (!mounted || _isDisposing) return;
+
+    String? imagePath;
+    try {
+      imagePath = await pickImage();
+    } on MissingPluginException {
+      if (mounted && !_isDisposing) {
+        showAppFeedbackSnackBar(
+            context, context.l10n.captureImagePluginMissing);
+      }
+      return;
+    } catch (_) {
+      if (mounted && !_isDisposing) {
+        showAppFeedbackSnackBar(context, context.l10n.captureImagePickFailed);
+      }
+      return;
+    }
+    if (imagePath == null || imagePath.trim().isEmpty) return;
+    final selectedImagePath = imagePath.trim();
+    if (!mounted || _isDisposing) return;
+
+    final notifier = ref.read(captureDraftsProvider.notifier);
+    notifier.setProcessing(true);
+    String recognizedText;
+    try {
+      recognizedText =
+          await widget.imageRecognitionService.recognizeText(selectedImagePath);
+    } catch (_) {
+      if (mounted && !_isDisposing) {
+        showAppFeedbackSnackBar(context, context.l10n.captureOcrFailed);
+      }
+      return;
+    } finally {
+      final current = ref.read(captureDraftsProvider).isProcessing;
+      if (current) {
+        notifier.setProcessing(false);
+      }
+    }
+    if (!mounted || _isDisposing) return;
+    if (recognizedText.trim().isEmpty) {
+      showAppFeedbackSnackBar(context, context.l10n.captureOcrEmpty);
+      return;
+    }
+
+    final resolvedText = recognizedText.trim();
+    final submitter = widget.recognizedImageTextSubmitter;
+    if (submitter != null) {
+      await submitter(resolvedText);
+      return;
+    }
+    await _submitSmartCreate(resolvedText, source: CaptureInputSource.typed);
   }
 
   Future<void> _startVoiceCapture() async {
@@ -274,15 +348,11 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       final ok = await service.initialize();
       if (!mounted || _isDisposing) return;
       if (!ok) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.captureVoiceInitFailed)),
-        );
+        showAppFeedbackSnackBar(context, context.l10n.captureVoiceInitFailed);
         return;
       }
       _acceptSpeechResults = true;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.captureVoiceListening)),
-      );
+      showAppFeedbackSnackBar(context, context.l10n.captureVoiceListening);
       await service.startListening(
         onResult: (text) {
           if (!mounted || _isDisposing || !_acceptSpeechResults) return;
@@ -334,9 +404,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         return;
       } catch (_) {
         if (mounted && !_isDisposing) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.captureRuleFallback)),
-          );
+          showAppFeedbackSnackBar(context, context.l10n.captureRuleFallback);
         }
       }
     }
@@ -416,17 +484,16 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         if (drafts.isEmpty) {
           drafts = _draftBuilder.buildFromText(text: text, userId: userId);
           if (mounted && !_isDisposing) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(context.l10n.captureAiNoTaskFallback)),
+            showAppFeedbackSnackBar(
+              context,
+              context.l10n.captureAiNoTaskFallback,
             );
           }
         }
       } catch (_) {
         drafts = _draftBuilder.buildFromText(text: text, userId: userId);
         if (mounted && !_isDisposing) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.captureAiParseFallback)),
-          );
+          showAppFeedbackSnackBar(context, context.l10n.captureAiParseFallback);
         }
       }
 
@@ -453,6 +520,30 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     final hour = dueAt.hour.toString().padLeft(2, '0');
     final minute = dueAt.minute.toString().padLeft(2, '0');
     return '$month-$day $hour:$minute';
+  }
+}
+
+class _DefaultCaptureImagePicker implements CaptureImagePicker {
+  const _DefaultCaptureImagePicker();
+
+  @override
+  bool supportsCamera() {
+    return ImagePickerCaptureImagePicker().supportsCamera();
+  }
+
+  @override
+  bool supportsGallery() {
+    return ImagePickerCaptureImagePicker().supportsGallery();
+  }
+
+  @override
+  Future<String?> pickFromCamera() {
+    return ImagePickerCaptureImagePicker().pickFromCamera();
+  }
+
+  @override
+  Future<String?> pickFromGallery() {
+    return ImagePickerCaptureImagePicker().pickFromGallery();
   }
 }
 
