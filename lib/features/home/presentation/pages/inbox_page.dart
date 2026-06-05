@@ -14,6 +14,7 @@ import 'package:allflow/features/tasks/presentation/providers/task_actions_provi
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
+import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter/material.dart';
@@ -129,33 +130,35 @@ class _InboxPageState extends ConsumerState<InboxPage> {
       backgroundColor: AppColors.background,
       // Stack 仅有单 child，且 scaffold 已是渲染边界——直接去掉 Stack 并加
       // RepaintBoundary 隔离滚动重绘，避免溢出到外部装饰层。
-      body: RepaintBoundary(
-        child: MediaQuery.removePadding(
-          context: context,
-          removeTop: true,
-          child: CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.pageHorizontal,
-                  AppPageLayoutTokens.headerActionContentInset(context),
-                  AppSpacing.pageHorizontal,
-                  bottomPadding,
+      body: AppSlidableActionScope(
+        child: RepaintBoundary(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.pageHorizontal,
+                    AppPageLayoutTokens.headerActionContentInset(context),
+                    AppSpacing.pageHorizontal,
+                    bottomPadding,
+                  ),
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      InboxTasksSection(
+                        pending: pending,
+                        completed: completed,
+                        now: now,
+                        onTaskOpen: _openTask,
+                        onTaskComplete: _handleCompleteTap,
+                      ),
+                    ],
+                  ),
                 ),
-                sliver: SliverMainAxisGroup(
-                  slivers: [
-                    InboxTasksSection(
-                      pending: pending,
-                      completed: completed,
-                      now: now,
-                      onTaskOpen: _openTask,
-                      onTaskComplete: _handleCompleteTap,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
