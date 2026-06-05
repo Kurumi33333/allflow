@@ -60,7 +60,7 @@ void main() {
   });
 
   group('SpacesPage', () {
-    testWidgets('shows onboarding without your spaces title when empty',
+    testWidgets('shows quiet empty hint and add menu trigger when empty',
         (tester) async {
       await tester.pumpWidget(
         _buildTestApp(
@@ -73,15 +73,20 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('加入空间'), findsOneWidget);
-      expect(find.text('创建空间'), findsOneWidget);
+      expect(find.text('加入空间'), findsNothing);
+      expect(find.text('创建空间'), findsNothing);
       expect(find.text('我的空间'), findsNothing);
       expect(find.text('共享池'), findsNothing);
       expect(find.text('还没有加入任何空间'), findsOneWidget);
+      expect(find.byType(AppEmptyState), findsOneWidget);
+      expect(find.byKey(AppEmptyState.quietShellKey), findsOneWidget);
+      expect(find.byKey(AppEmptyState.standardShellKey), findsNothing);
       expect(find.text('暂时没有共享任务'), findsNothing);
       expect(find.text('加入邀请码'), findsNothing);
       expect(find.text('加入新空间'), findsNothing);
-      expect(find.byIcon(AppIcons.plus), findsNothing);
+      expect(find.byTooltip('加入空间 / 创建空间'), findsOneWidget);
+      expect(find.byIcon(AppIcons.plus), findsOneWidget);
+      expect(find.byType(AppButton), findsNothing);
     });
 
     testWidgets('shows add menu without your spaces title when spaces exist',
@@ -133,6 +138,26 @@ void main() {
       await tester.pump();
 
       expect(find.byType(PopupMenuButton), findsNothing);
+
+      await tester.tap(find.byTooltip('加入空间 / 创建空间'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('加入空间'), findsOneWidget);
+      expect(find.text('创建空间'), findsOneWidget);
+    });
+
+    testWidgets('empty page add menu shows join and create actions',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier(const <Space>[]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
 
       await tester.tap(find.byTooltip('加入空间 / 创建空间'));
       await tester.pumpAndSettle();

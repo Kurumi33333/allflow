@@ -1,7 +1,6 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_action_style.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
@@ -86,7 +85,6 @@ class AppButton extends StatelessWidget {
       backgroundColor: backgroundColor ?? style.backgroundColor,
       borderRadius: BorderRadius.circular(AppRadius.button),
       borderSide: style.borderSide,
-      boxShadow: style.boxShadow,
       overlayColor: style.overlayColor,
       constraints: BoxConstraints(minHeight: height),
       padding: AppActionTokens.buttonPadding(size),
@@ -110,10 +108,6 @@ class AppButton extends StatelessWidget {
       AppActionVariant.primary => AppActionStyle(
           backgroundColor: isDark ? AppColors.darkPrimary : AppColors.primary,
           foregroundColor: Colors.white,
-          boxShadow: AppShadows.tinted(
-            isDark ? AppColors.darkPrimary : AppColors.primary,
-            alpha: isDark ? 0.16 : 0.12,
-          ),
           overlayColor: overlay,
         ),
       AppActionVariant.secondary => AppActionStyle(
@@ -121,7 +115,6 @@ class AppButton extends StatelessWidget {
               isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
           foregroundColor:
               isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-          boxShadow: AppShadows.iconActionSurface(isDark),
           overlayColor: overlay,
         ),
       AppActionVariant.tertiary => AppActionStyle(
@@ -130,16 +123,11 @@ class AppButton extends StatelessWidget {
               : AppColors.surfaceSecondary,
           foregroundColor:
               isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-          boxShadow: AppShadows.iconActionSurface(isDark),
           overlayColor: overlay,
         ),
       AppActionVariant.danger => AppActionStyle(
           backgroundColor: isDark ? AppColors.darkError : AppColors.error,
           foregroundColor: Colors.white,
-          boxShadow: AppShadows.tinted(
-            isDark ? AppColors.darkError : AppColors.error,
-            alpha: isDark ? 0.16 : 0.12,
-          ),
           overlayColor: overlay,
         ),
       AppActionVariant.neutral => AppActionStyle(

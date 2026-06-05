@@ -29,6 +29,7 @@ class ProfileUserCard extends StatelessWidget {
         : 'U';
 
     return AppCard(
+      showShadow: false,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.cardPadding,
         vertical: AppSpacing.lg,

@@ -465,6 +465,56 @@ void main() {
     expect(find.bySemanticsLabel('新增按钮'), findsOneWidget);
   });
 
+  testWidgets('shared action components render without default shadows',
+      (tester) async {
+    Future<bool> hasShadowFor(AppActionVariant variant) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Column(
+              children: [
+                AppButton(
+                  label: '操作',
+                  variant: variant,
+                  onPressed: () {},
+                ),
+                AppIconButton(
+                  icon: Icons.search,
+                  tooltip: '搜索',
+                  variant: variant,
+                  onPressed: () {},
+                ),
+                AppSegmentedControl<int>(
+                  items: const [
+                    AppSegmentedControlItem(value: 0, label: '待办'),
+                    AppSegmentedControlItem(value: 1, label: '共享'),
+                  ],
+                  value: 0,
+                  onChanged: (_) {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      return tester.widgetList<DecoratedBox>(find.byType(DecoratedBox)).any(
+        (box) {
+          final decoration = box.decoration;
+          return decoration is BoxDecoration &&
+              decoration.boxShadow != null &&
+              decoration.boxShadow!.isNotEmpty;
+        },
+      );
+    }
+
+    expect(await hasShadowFor(AppActionVariant.primary), isFalse);
+    expect(await hasShadowFor(AppActionVariant.secondary), isFalse);
+    expect(await hasShadowFor(AppActionVariant.tertiary), isFalse);
+    expect(await hasShadowFor(AppActionVariant.danger), isFalse);
+    expect(await hasShadowFor(AppActionVariant.neutral), isFalse);
+  });
+
   testWidgets('AppHeaderRoundIconAction enforces standard header style', (
     tester,
   ) async {
