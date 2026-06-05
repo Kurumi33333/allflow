@@ -10,6 +10,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_section_head.da
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_diff_task_list_motion.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:flutter/material.dart';
@@ -89,17 +90,6 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
     });
   }
 
-  /// 共享的卡片描边装饰，避免每次 build 重新分配 BoxDecoration。
-  static final BoxDecoration _cardDecoration = BoxDecoration(
-    color: AppColors.surfaceRaised,
-    borderRadius: BorderRadius.circular(InboxPageTokens.cardRadius),
-    border: Border.all(
-      color: AppColors.borderSubtle.withValues(
-        alpha: InboxPageTokens.cardBorderAlpha,
-      ),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final completedAll = widget.completed;
@@ -116,25 +106,76 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
     return SliverMainAxisGroup(
       slivers: [
         if (showPendingSection) ...[
-          // 整卡圆角描边由 DecoratedSliver 负责，行使用 SliverList.builder 虚拟化。
-          DecoratedSliver(
-            decoration: _cardDecoration,
-            sliver: SliverToBoxAdapter(
+          SliverToBoxAdapter(
+            child: AppDiffTaskListMotion<Task>(
+              key: const ValueKey('pending-diff-list'),
+              items: widget.pending,
+              outgoingItems: _pendingOutgoingTasks,
+              itemKey: (task) => task.id,
+              onOutgoingChanged: (hasOutgoing) {
+                if (_pendingHasOutgoing == hasOutgoing) return;
+                setState(() => _pendingHasOutgoing = hasOutgoing);
+              },
+              onOutgoingComplete: _removePendingOutgoing,
+              builder: (context, task) {
+                return RepaintBoundary(
+                  child: _InboxPendingRow(
+                    task: task,
+                    now: widget.now,
+                    onTap: () => widget.onTaskOpen(task),
+                    onCompleteTap: (center) =>
+                        _handleCompleteTap(task, center),
+                  ),
+                );
+              },
+            ),
+          ),
+          if (showCompletedSection)
+            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md3)),
+        ],
+        if (showCompletedSection) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs2),
+              child: InboxSectionHead(
+                title: '已完成',
+                titleStyle: (Theme.of(context).textTheme.titleLarge ??
+                        AppTypography.titleLarge)
+                    .copyWith(
+                  color: AppColors.textTertiary,
+                  fontWeight: FontWeight.w600,
+                ),
+                trailingWidget: _CompletedSectionToggle(
+                  count: completedAll.length,
+                  isExpanded: _showCompleted,
+                  onTap: _toggleCompleted,
+                ),
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: AppMotionReveal(
+              visible: _showCompleted,
+              child: const SizedBox(height: AppSpacing.sm),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: AppMotionReveal(
+              visible: _showCompleted,
               child: AppDiffTaskListMotion<Task>(
-                key: const ValueKey('pending-diff-list'),
-                items: widget.pending,
-                outgoingItems: _pendingOutgoingTasks,
+                key: const ValueKey('completed-diff-list'),
+                items: completedVisible,
+                outgoingItems: _completedOutgoingTasks,
                 itemKey: (task) => task.id,
                 onOutgoingChanged: (hasOutgoing) {
-                  if (_pendingHasOutgoing == hasOutgoing) return;
-                  setState(() => _pendingHasOutgoing = hasOutgoing);
+                  if (_completedHasOutgoing == hasOutgoing) return;
+                  setState(() => _completedHasOutgoing = hasOutgoing);
                 },
-                onOutgoingComplete: _removePendingOutgoing,
+                onOutgoingComplete: _removeCompletedOutgoing,
                 builder: (context, task) {
                   return RepaintBoundary(
-                    child: _InboxPendingRow(
+                    child: _InboxCompletedRow(
                       task: task,
-                      now: widget.now,
                       onTap: () => widget.onTaskOpen(task),
                       onCompleteTap: (center) =>
                           _handleCompleteTap(task, center),
@@ -142,75 +183,6 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                   );
                 },
               ),
-            ),
-          ),
-          if (showCompletedSection)
-            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md3)),
-        ],
-        if (showCompletedSection) ...[
-          DecoratedSliver(
-            decoration: _cardDecoration,
-            sliver: SliverMainAxisGroup(
-              slivers: [
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: AppSpacing.sm),
-                ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                    child: InboxSectionHead(
-                      title: '已完成',
-                      titleStyle: (Theme.of(context).textTheme.titleLarge ??
-                              AppTypography.titleLarge)
-                          .copyWith(
-                        color: AppColors.textTertiary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      trailingWidget: _CompletedSectionToggle(
-                        count: completedAll.length,
-                        isExpanded: _showCompleted,
-                        onTap: _toggleCompleted,
-                      ),
-                    ),
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: AppMotionReveal(
-                    visible: _showCompleted,
-                    child: const SizedBox(height: AppSpacing.sm),
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: AppMotionReveal(
-                    visible: _showCompleted,
-                    child: AppDiffTaskListMotion<Task>(
-                      key: const ValueKey('completed-diff-list'),
-                      items: completedVisible,
-                      outgoingItems: _completedOutgoingTasks,
-                      itemKey: (task) => task.id,
-                      onOutgoingChanged: (hasOutgoing) {
-                        if (_completedHasOutgoing == hasOutgoing) return;
-                        setState(() => _completedHasOutgoing = hasOutgoing);
-                      },
-                      onOutgoingComplete: _removeCompletedOutgoing,
-                      builder: (context, task) {
-                        return RepaintBoundary(
-                          child: _InboxCompletedRow(
-                            task: task,
-                            onTap: () => widget.onTaskOpen(task),
-                            onCompleteTap: (center) =>
-                                _handleCompleteTap(task, center),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: AppSpacing.sm),
-                ),
-              ],
             ),
           ),
           if (_showCompleted && hasMore)
@@ -244,13 +216,19 @@ class _InboxPendingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final timeMeta = _buildPendingTimeMeta(task, now);
 
-    return InboxTaskRow(
-      title: task.title,
-      timeLabel: timeMeta.label,
-      onTap: onTap,
-      onCheckboxTap: onCompleteTap,
-      timeColor: timeMeta.color,
-      checkbox: const InboxTaskCheckbox(checked: false),
+    return AppSlidableTaskRow(
+      taskId: task.id,
+      completed: false,
+      onCompleteToggle: () => onCompleteTap(Offset.zero),
+      onEdit: onTap,
+      child: InboxTaskRow(
+        title: task.title,
+        timeLabel: timeMeta.label,
+        onTap: onTap,
+        onCheckboxTap: onCompleteTap,
+        timeColor: timeMeta.color,
+        checkbox: const InboxTaskCheckbox(checked: false),
+      ),
     );
   }
 }
@@ -269,30 +247,36 @@ class _InboxCompletedRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return InboxTaskRow(
-      title: task.title,
-      timeLabel: formatTaskSubtitle(task.dueAt),
-      onTap: onTap,
-      onCheckboxTap: onCompleteTap,
-      checkboxSemanticLabel: '标记为未完成',
-      titleStyle: (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(
-        fontSize:
-            ((textTheme.titleLarge ?? AppTypography.titleLarge).fontSize ??
-                    AppTypography.titleLarge.fontSize!) +
-                1,
-        color: AppColors.completedText.withValues(
-          alpha: InboxPageTokens.completedTitleAlpha,
+    return AppSlidableTaskRow(
+      taskId: task.id,
+      completed: true,
+      onCompleteToggle: () => onCompleteTap(Offset.zero),
+      onEdit: onTap,
+      child: InboxTaskRow(
+        title: task.title,
+        timeLabel: formatTaskSubtitle(task.dueAt),
+        onTap: onTap,
+        onCheckboxTap: onCompleteTap,
+        checkboxSemanticLabel: '标记为未完成',
+        titleStyle: (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(
+          fontSize:
+              ((textTheme.titleLarge ?? AppTypography.titleLarge).fontSize ??
+                      AppTypography.titleLarge.fontSize!) +
+                  1,
+          color: AppColors.completedText.withValues(
+            alpha: InboxPageTokens.completedTitleAlpha,
+          ),
+          fontWeight: FontWeight.w500,
         ),
-        fontWeight: FontWeight.w500,
-      ),
-      timeColor: AppColors.completedMeta.withValues(
-        alpha: InboxPageTokens.completedTimeAlpha,
-      ),
-      checkbox: const InboxTaskCheckbox(
-        checked: true,
-        borderColor: AppColors.completedIcon,
-        fillColor: AppColors.completedIcon,
-        checkColor: Colors.white,
+        timeColor: AppColors.completedMeta.withValues(
+          alpha: InboxPageTokens.completedTimeAlpha,
+        ),
+        checkbox: const InboxTaskCheckbox(
+          checked: true,
+          borderColor: AppColors.completedIcon,
+          fillColor: AppColors.completedIcon,
+          checkColor: Colors.white,
+        ),
       ),
     );
   }

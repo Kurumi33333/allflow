@@ -5,6 +5,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_completed_group
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_task_list_motion_item.dart';
 import 'package:flutter/material.dart';
 
@@ -27,35 +28,45 @@ class CalendarTaskListSection extends StatelessWidget {
     final pending = tasks.where((task) => !task.isCompleted).toList();
     final completed = tasks.where((task) => task.isCompleted).toList();
 
-    return Column(
-      children: [
-        if (pending.isNotEmpty)
-          Column(
-            children: List.generate(pending.length, (index) {
-              final task = pending[index];
-              final meta = _buildPendingTimeMeta(task, now);
-              return AppTaskListMotionItem(
-                child: InboxTaskRow(
-                  title: task.title,
-                  timeLabel: meta.label,
-                  onTap: () => onTaskTap(task),
-                  onCheckboxTap: (center) => onTaskCompleteTap(task, center),
-                  timeColor: meta.color,
-                  checkbox: const InboxTaskCheckbox(checked: false),
-                ),
-              );
-            }),
-          ),
-        if (pending.isNotEmpty && completed.isNotEmpty)
-          const SizedBox(height: AppSpacing.sm),
-        if (completed.isNotEmpty)
-          InboxCompletedGroup(
-            tasks: completed,
-            onTap: onTaskTap,
-            onCompleteTap: onTaskCompleteTap,
-            useGroupCard: false,
-          ),
-      ],
+    return AppSlidableActionScope(
+      child: Column(
+        children: [
+          if (pending.isNotEmpty)
+            Column(
+              children: List.generate(pending.length, (index) {
+                final task = pending[index];
+                final meta = _buildPendingTimeMeta(task, now);
+                return AppTaskListMotionItem(
+                  child: AppSlidableTaskRow(
+                    taskId: task.id,
+                    completed: false,
+                    onCompleteToggle: () =>
+                        onTaskCompleteTap(task, Offset.zero),
+                    onEdit: () => onTaskTap(task),
+                    child: InboxTaskRow(
+                      title: task.title,
+                      timeLabel: meta.label,
+                      onTap: () => onTaskTap(task),
+                      onCheckboxTap: (center) =>
+                          onTaskCompleteTap(task, center),
+                      timeColor: meta.color,
+                      checkbox: const InboxTaskCheckbox(checked: false),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          if (pending.isNotEmpty && completed.isNotEmpty)
+            const SizedBox(height: AppSpacing.sm),
+          if (completed.isNotEmpty)
+            InboxCompletedGroup(
+              tasks: completed,
+              onTap: onTaskTap,
+              onCompleteTap: onTaskCompleteTap,
+              useGroupCard: false,
+            ),
+        ],
+      ),
     );
   }
 }
