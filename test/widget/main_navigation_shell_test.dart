@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
 import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
 import 'package:allflow/shared/widgets/animations/app_lottie_loader.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
 import 'package:flutter/material.dart';
@@ -130,6 +131,11 @@ void main() {
       tester.getSize(find.byKey(const Key('bottom-tab-capture'))),
       const Size.square(AppActionTokens.captureFabSize),
     );
+    final captureButton = tester.widget<AppIconButton>(
+      find.byKey(const Key('bottom-tab-capture')),
+    );
+    expect(captureButton.shadow, isNotNull);
+    expect(captureButton.shadow, isNotEmpty);
     expect(find.text('+'), findsNothing);
     expect(AppIcons.plus, Icons.add_rounded);
     expect(AppIcons.plus, isNot(SolarIconsBold.plus));

@@ -1,7 +1,6 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/shared/widgets/actions/app_action_style.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
@@ -123,16 +122,11 @@ class AppIconButton extends StatelessWidget {
     }
 
     final overlay = Colors.black.withValues(alpha: isDark ? 0.14 : 0.06);
-    final surfaceShadow = AppShadows.iconActionSurface(isDark);
 
     return switch (variant) {
       AppActionVariant.primary => AppActionStyle(
           backgroundColor: isDark ? AppColors.darkPrimary : AppColors.primary,
           foregroundColor: Colors.white,
-          boxShadow: AppShadows.tinted(
-            isDark ? Colors.black : AppColors.primary,
-            alpha: isDark ? 0.28 : 0.14,
-          ),
           overlayColor: overlay,
         ),
       AppActionVariant.secondary => AppActionStyle(
@@ -141,14 +135,12 @@ class AppIconButton extends StatelessWidget {
               : AppColors.surfaceSecondary,
           foregroundColor:
               isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-          boxShadow: surfaceShadow,
           overlayColor: overlay,
         ),
       AppActionVariant.tertiary => AppActionStyle(
           backgroundColor: Colors.transparent,
           foregroundColor:
               isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-          boxShadow: surfaceShadow,
           overlayColor: overlay,
         ),
       AppActionVariant.danger => AppActionStyle(
@@ -156,7 +148,6 @@ class AppIconButton extends StatelessWidget {
               ? AppColors.darkSurfaceSecondary
               : AppColors.surfaceSecondary,
           foregroundColor: isDark ? AppColors.darkError : AppColors.error,
-          boxShadow: surfaceShadow,
           overlayColor: overlay,
         ),
       AppActionVariant.neutral => AppActionStyle(

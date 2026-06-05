@@ -1,7 +1,6 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
@@ -100,7 +99,6 @@ class _SegmentItem<T> extends StatelessWidget {
                 : AppColors.surfaceRaised.withValues(alpha: 0.96))
             : Colors.transparent,
         borderRadius: BorderRadius.circular(AppRadius.button),
-        boxShadow: selected ? AppShadows.cardSoft : null,
         constraints: BoxConstraints(
           minHeight:
               AppActionTokens.segmentedHeight(size) - (AppSpacing.xs * 2),

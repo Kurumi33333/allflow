@@ -29,13 +29,10 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
     final spacesAsync = ref.watch(spacesProvider);
     final spaces = spacesAsync.valueOrNull ?? const [];
     final hasSpaces = spaces.isNotEmpty;
-    final topInset = AppPageLayoutTokens.topOverlayInset(context);
     final bottomInset = AppPageLayoutTokens.bottomInset(context);
     final contentPadding = EdgeInsets.fromLTRB(
       AppSpacing.pageHorizontal,
-      hasSpaces
-          ? AppPageLayoutTokens.headerActionContentInset(context)
-          : topInset,
+      AppPageLayoutTokens.headerActionContentInset(context),
       AppSpacing.pageHorizontal,
       bottomInset,
     );
@@ -58,43 +55,38 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
               onOpenSpace: openSpace,
             )
           : null,
-      actions: hasSpaces
-          ? [
-              AppHeaderRoundMenuAction<_SpacesPageMenuAction>(
-                icon: AppIcons.plus,
-                tooltip: '${l10n.spacesJoinSpace} / ${l10n.spacesCreateSpace}',
-                items: [
-                  AppHeaderRoundMenuActionItem(
-                    value: _SpacesPageMenuAction.join,
-                    label: l10n.spacesJoinSpace,
-                    icon: AppIcons.groups_outlined,
-                  ),
-                  AppHeaderRoundMenuActionItem(
-                    value: _SpacesPageMenuAction.create,
-                    label: l10n.spacesCreateSpace,
-                    icon: AppIcons.add_rounded,
-                  ),
-                ],
-                onSelected: (value) {
-                  switch (value) {
-                    case _SpacesPageMenuAction.join:
-                      joinSpaceByCode(context: context, ref: ref);
-                    case _SpacesPageMenuAction.create:
-                      createSpace(context: context, ref: ref);
-                  }
-                },
-              ),
-            ]
-          : null,
+      actions: [
+        AppHeaderRoundMenuAction<_SpacesPageMenuAction>(
+          icon: AppIcons.plus,
+          tooltip: '${l10n.spacesJoinSpace} / ${l10n.spacesCreateSpace}',
+          items: [
+            AppHeaderRoundMenuActionItem(
+              value: _SpacesPageMenuAction.join,
+              label: l10n.spacesJoinSpace,
+              icon: AppIcons.groups_outlined,
+            ),
+            AppHeaderRoundMenuActionItem(
+              value: _SpacesPageMenuAction.create,
+              label: l10n.spacesCreateSpace,
+              icon: AppIcons.add_rounded,
+            ),
+          ],
+          onSelected: (value) {
+            switch (value) {
+              case _SpacesPageMenuAction.join:
+                joinSpaceByCode(context: context, ref: ref);
+              case _SpacesPageMenuAction.create:
+                createSpace(context: context, ref: ref);
+            }
+          },
+        ),
+      ],
       children: hasSpaces
           ? null
           : [
               SpacesPageSections(
                 isDark: Theme.of(context).brightness == Brightness.dark,
                 spacesAsync: spacesAsync,
-                onCreateSpace: () => createSpace(context: context, ref: ref),
-                onJoinSpaceByCode: () =>
-                    joinSpaceByCode(context: context, ref: ref),
                 onOpenSpace: openSpace,
               ),
             ],
