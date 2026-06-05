@@ -5,6 +5,7 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   app_links
   connectivity_plus
+  file_selector_windows
   rive_native
   speech_to_text_windows
   sqlite3_flutter_libs

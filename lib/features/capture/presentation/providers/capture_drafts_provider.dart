@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
@@ -47,9 +48,11 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
   @override
   CaptureDraftState build() {
     final prefs = ref.watch(sharedPreferencesProvider);
+    if (prefs.containsKey(_captureProcessingKey)) {
+      unawaited(prefs.remove(_captureProcessingKey));
+    }
     return CaptureDraftState(
       drafts: _readDrafts(prefs),
-      isProcessing: prefs.getBool(_captureProcessingKey) ?? false,
       sourceText: prefs.getString(_captureSourceTextKey),
       aiRawResponse: prefs.getString(_captureAiRawResponseKey),
     );
@@ -72,7 +75,6 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
 
   void setProcessing(bool value) {
     state = state.copyWith(isProcessing: value);
-    _prefs.setBool(_captureProcessingKey, value);
   }
 
   void clearDrafts() {
@@ -112,7 +114,6 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
     } else {
       _prefs.setString(_captureAiRawResponseKey, state.aiRawResponse!.trim());
     }
-    _prefs.setBool(_captureProcessingKey, state.isProcessing);
   }
 
   List<Task> _readDrafts(SharedPreferences prefs) {

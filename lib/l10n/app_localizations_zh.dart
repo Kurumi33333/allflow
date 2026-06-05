@@ -761,6 +761,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureGalleryComingSoon => '相册功能即将上线';
 
   @override
+  String get captureImagePickFailed => '无法读取图片，请重试';
+
+  @override
+  String get captureImagePluginMissing => '图片选择器未就绪，请重启应用';
+
+  @override
+  String get captureCameraUnsupported => '当前设备不支持拍照，请改用相册';
+
+  @override
+  String get captureGalleryUnsupported => '当前设备不支持相册选择';
+
+  @override
+  String get captureOcrEmpty => '未识别到文字';
+
+  @override
+  String get captureOcrFailed => '图片识别失败，请重试';
+
+  @override
   String taskCompletedMessage(String title) {
     return '「$title」已完成';
   }

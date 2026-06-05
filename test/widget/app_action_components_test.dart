@@ -228,6 +228,31 @@ void main() {
     expect(find.byType(SingleMotionBuilder), findsNothing);
   });
 
+  testWidgets('AppMotion keeps motion for accessible navigation only',
+      (tester) async {
+    late BuildContext capturedContext;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(accessibleNavigation: true),
+          child: Builder(
+            builder: (context) {
+              capturedContext = context;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(AppMotion.systemReduced(capturedContext), isFalse);
+    expect(
+      AppMotion.motion(capturedContext, AppMotionPreset.interactive),
+      isA<CupertinoMotion>(),
+    );
+  });
+
   testWidgets('AppMotionReveal renders visible content through motor', (
     tester,
   ) async {
@@ -534,6 +559,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
         home: Scaffold(
           appBar: const AppGlassAppBar(title: '设置'),
         ),

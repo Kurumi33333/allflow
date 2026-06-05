@@ -42,7 +42,9 @@ class _AppMotionBlurredTransitionState
 
   @override
   Widget build(BuildContext context) {
-    if (AppMotion.reduced(context) || _previousTransitionKey == null) {
+    if (AppMotion.reduced(context) ||
+        AppMotion.reduceExpensiveEffects(context) ||
+        _previousTransitionKey == null) {
       return widget.child;
     }
 

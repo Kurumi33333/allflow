@@ -27,8 +27,7 @@ class InboxTaskRow extends StatefulWidget {
   final String timeLabel;
   final VoidCallback onTap;
 
-  /// 触发完成切换。回调入参为 checkbox 视觉区域的全局中心点，
-  /// 用于在最近 Overlay 上对齐播放成功反馈动效。
+  /// 触发完成切换。回调入参为 checkbox 视觉区域的全局中心点。
   final void Function(Offset globalCenter) onCheckboxTap;
 
   /// The checkbox widget (circle, checked circle, etc).

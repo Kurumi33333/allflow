@@ -23,9 +23,6 @@ abstract final class AppMotion {
   static const double visibleProgress = 1;
   static const double pageSwitchMidProgress = 0.5;
   static const double titleBlurSigma = 6;
-  static const double taskCompleteFxSize = 48;
-  // Lottie 资源 anchor 偏右，向左反向补偿对齐 checkbox 视觉中心。
-  static const Offset taskCompleteFxAnchorOffset = Offset(-9, 0);
   static const Duration fast = Duration(milliseconds: 180);
   static const Duration normal = Duration(milliseconds: 250);
   static const Duration pressSpring = fast;
@@ -34,6 +31,7 @@ abstract final class AppMotion {
   static const Duration taskExit = Duration(milliseconds: 220);
   static const Duration taskStateFade = Duration(milliseconds: 160);
   static const Duration sectionExpand = Duration(milliseconds: 240);
+  static const Duration feedbackSnackBarDuration = Duration(seconds: 2);
   static const int maxStaggerItems = 12;
 
   static const Curve enter = Curves.easeOutCubic;
@@ -148,6 +146,10 @@ abstract final class AppMotion {
     return userReduced(context) || systemReduced(context);
   }
 
+  static bool reduceExpensiveEffects(BuildContext context) {
+    return Theme.of(context).platform == TargetPlatform.android;
+  }
+
   static bool userReduced(BuildContext context) {
     final scope = AppMotionScope.maybeOf(context);
     return scope?.reduceMotion ?? false;
@@ -155,8 +157,7 @@ abstract final class AppMotion {
 
   static bool systemReduced(BuildContext context) {
     final mediaQuery = MediaQuery.maybeOf(context);
-    return mediaQuery?.disableAnimations == true ||
-        mediaQuery?.accessibleNavigation == true;
+    return mediaQuery?.disableAnimations == true;
   }
 
   static bool shouldStagger(
