@@ -165,4 +165,59 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('double capsule actions keep token width on narrow rows',
+      (tester) async {
+    final requiredPaneWidth = AppSlidableTokens.capsuleMinWidth +
+        AppSlidableTokens.capsuleMinWidth +
+        AppSlidableTokens.capsuleSideGap +
+        AppSlidableTokens.capsuleGap;
+    final narrowWidth =
+        requiredPaneWidth / AppSlidableTokens.doubleActionExtentRatio -
+            AppSlidableTokens.capsuleSideGap;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: narrowWidth,
+              child: SlidableAutoCloseBehavior(
+                child: AppSlidableActionRow(
+                  endActions: [
+                    AppSlidableAction(
+                      icon: AppIcons.edit_outlined,
+                      label: '编辑',
+                      backgroundColor: AppColors.primary,
+                      onPressed: () {},
+                    ),
+                    AppSlidableAction(
+                      icon: AppIcons.delete_outline,
+                      label: '删除',
+                      backgroundColor: AppColors.error,
+                      onPressed: () {},
+                    ),
+                  ],
+                  child: const ListTile(title: Text('任务')),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.drag(find.byType(Slidable), Offset(-narrowWidth, 0));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSize(find.bySemanticsLabel('编辑')).width,
+      greaterThanOrEqualTo(AppSlidableTokens.capsuleMinWidth),
+    );
+    expect(
+      tester.getSize(find.bySemanticsLabel('删除')).width,
+      greaterThanOrEqualTo(AppSlidableTokens.capsuleMinWidth),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

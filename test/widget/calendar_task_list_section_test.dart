@@ -123,7 +123,7 @@ void main() {
     expect((decoration! as BoxDecoration).color, AppColors.surfaceRaised);
   });
 
-  testWidgets('keeps slidable full width with inset task surfaces',
+  testWidgets('keeps task surfaces inset while slidable stays full width',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
