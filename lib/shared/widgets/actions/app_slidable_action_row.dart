@@ -221,16 +221,26 @@ class _AppSlidableMovingSurface extends StatelessWidget {
 }
 
 /// 露出区不再铺底色——透明让页面灰底透出，胶囊浮于其上。
+/// 胶囊位置贴着卡片边缘动态滑入（非固定位置），与卡片边同速跟随。
 class _AppSlidableActionLaneMotion extends StatelessWidget {
   const _AppSlidableActionLaneMotion();
 
   @override
   Widget build(BuildContext context) {
     final paneData = ActionPane.of(context)!;
-    return Flex(
-      key: AppSlideCapsuleAction.laneKey,
-      direction: paneData.direction,
-      children: paneData.children,
+    final controller = Slidable.of(context)!;
+    final startOffset = Offset(paneData.alignment.x, paneData.alignment.y);
+    final animation = controller.animation
+        .drive(CurveTween(curve: Interval(0, paneData.extentRatio)))
+        .drive(Tween(begin: startOffset, end: Offset.zero));
+
+    return SlideTransition(
+      position: animation,
+      child: Flex(
+        key: AppSlideCapsuleAction.laneKey,
+        direction: paneData.direction,
+        children: paneData.children,
+      ),
     );
   }
 }

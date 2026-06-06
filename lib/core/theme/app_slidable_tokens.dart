@@ -11,7 +11,7 @@ abstract final class AppSlidableTokens {
   static const double capsuleGap = 8;
   static const double capsuleSideGap = capsuleGap / 2;
   static const double capsuleIconSize = 18;
-  static const double capsuleRevealScale = 0.9;
+  static const double capsuleRevealScale = 0.0;
   static const double singleActionExtentRatio = 0.26;
   static const double doubleActionExtentRatio = 0.44;
 }
