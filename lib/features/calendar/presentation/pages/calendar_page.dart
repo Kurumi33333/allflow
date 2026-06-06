@@ -14,6 +14,7 @@ import 'package:allflow/features/tasks/presentation/providers/today_tasks_provid
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
@@ -118,6 +119,18 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     );
   }
 
+  Future<void> _handleDeleteTap(Task task) async {
+    final l10n = context.l10n;
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: l10n.editTaskDeleteTitle,
+      message: l10n.editTaskDeleteConfirm,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    await ref.read(taskActionsProvider.notifier).deleteTask(task.id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -135,9 +148,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         removeTop: true,
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.pageHorizontal,
+            AppSpacing.none,
             AppPageLayoutTokens.headerActionContentInset(context),
-            AppSpacing.pageHorizontal,
+            AppSpacing.none,
             bottomInset,
           ),
           children: [
@@ -146,37 +159,52 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                 final filteredTasks = _filterTasks(tasks);
                 final taskCounts = _buildTaskCounts(tasks);
                 return [
-                  CalendarMonthGrid(
-                    visibleMonth: _visibleMonth,
-                    selectedDate: _selectedDate,
-                    today: _normalizeDate(DateTime.now()),
-                    localeTag: _localeTag(context),
-                    taskCounts: taskCounts,
-                    isExpanded: _isCalendarExpanded,
-                    onSelectDate: _selectDate,
-                    onMonthChanged: _changeMonth,
-                    onToggleExpanded: () => setState(
-                      () => _isCalendarExpanded = !_isCalendarExpanded,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.pageHorizontal,
+                    ),
+                    child: CalendarMonthGrid(
+                      visibleMonth: _visibleMonth,
+                      selectedDate: _selectedDate,
+                      today: _normalizeDate(DateTime.now()),
+                      localeTag: _localeTag(context),
+                      taskCounts: taskCounts,
+                      isExpanded: _isCalendarExpanded,
+                      onSelectDate: _selectDate,
+                      onMonthChanged: _changeMonth,
+                      onToggleExpanded: () => setState(
+                        () => _isCalendarExpanded = !_isCalendarExpanded,
+                      ),
                     ),
                   ),
                   SizedBox(height: calendarSectionGap),
-                  AppSectionHeader(
-                    title: _dayHeader(context),
-                    trailing: Text(
-                      l10n.calendarTaskCount(filteredTasks.length),
-                      style: AppTypography.captionBold.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextTertiary
-                            : AppColors.textTertiary,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.pageHorizontal,
+                    ),
+                    child: AppSectionHeader(
+                      title: _dayHeader(context),
+                      trailing: Text(
+                        l10n.calendarTaskCount(filteredTasks.length),
+                        style: AppTypography.captionBold.copyWith(
+                          color: isDark
+                              ? AppColors.darkTextTertiary
+                              : AppColors.textTertiary,
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.blockGap),
                   if (filteredTasks.isEmpty)
-                    AppEmptyState(
-                      icon: AppIcons.event_busy_outlined,
-                      message: l10n.calendarNoTasks,
-                      variant: AppEmptyStateVariant.quiet,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.pageHorizontal,
+                      ),
+                      child: AppEmptyState(
+                        icon: AppIcons.event_busy_outlined,
+                        message: l10n.calendarNoTasks,
+                        variant: AppEmptyStateVariant.quiet,
+                      ),
                     )
                   else
                     CalendarTaskListSection(
@@ -184,6 +212,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                       now: DateTime.now(),
                       onTaskTap: _openTask,
                       onTaskCompleteTap: _toggleTaskComplete,
+                      onTaskDelete: _handleDeleteTap,
+                      horizontalInset: AppSpacing.pageHorizontal,
                     ),
                   const SizedBox(height: AppSpacing.xl),
                 ];
