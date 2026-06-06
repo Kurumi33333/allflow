@@ -2,6 +2,7 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/task.dart';
@@ -45,16 +46,18 @@ class ReviewDraftCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: borderColor ??
-              (isDark
-                  ? AppColors.darkBorder
-                  : AppColors.border.withValues(alpha: 0.7)),
+        shape: AppShapes.smoothRect(
+          AppRadius.card,
+          side: BorderSide(
+            color: borderColor ??
+                (isDark
+                    ? AppColors.darkBorder
+                    : AppColors.border.withValues(alpha: 0.7)),
+          ),
         ),
-        boxShadow: isDark ? null : AppShadows.surfaceCardInline,
+        shadows: isDark ? null : AppShadows.surfaceCardInline,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,11 +202,11 @@ class _InputBox extends StatelessWidget {
     final box = Container(
       padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md3, vertical: AppSpacing.md3),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: isDark
             ? AppColors.darkSurfaceSecondary
             : AppColors.surfaceSecondary,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        shape: AppShapes.smoothRect(AppRadius.sm),
       ),
       child: Row(
         children: [

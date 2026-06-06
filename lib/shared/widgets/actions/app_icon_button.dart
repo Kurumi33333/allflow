@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/shared/widgets/actions/app_action_style.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
@@ -48,6 +49,9 @@ class AppIconButton extends StatelessWidget {
     final resolvedShadow = shadow ?? style.boxShadow;
     final resolvedIconSize = iconSize ?? AppActionTokens.iconSize(size);
     final resolvedIconColor = iconColor ?? style.foregroundColor;
+    final resolvedBorderSide = borderColor != null
+        ? BorderSide(color: borderColor!)
+        : style.borderSide ?? BorderSide.none;
 
     final iconContent = iconWidget != null
         ? ExcludeSemantics(child: iconWidget!)
@@ -62,10 +66,11 @@ class AppIconButton extends StatelessWidget {
       tooltip: tooltip,
       semanticLabel: semanticLabel,
       backgroundColor: backgroundColor ?? style.backgroundColor,
-      borderRadius: AppActionTokens.radiusForShape(shape, size),
-      borderSide: borderColor != null
-          ? BorderSide(color: borderColor!)
-          : style.borderSide,
+      customBorder: AppActionTokens.borderForShape(
+        shape,
+        size,
+        side: resolvedBorderSide,
+      ),
       boxShadow: null,
       overlayColor: style.overlayColor,
       constraints: BoxConstraints.tight(Size(side, side)),
@@ -88,18 +93,15 @@ class AppIconButton extends StatelessWidget {
     final decorated = resolvedShadow == null
         ? inner
         : DecoratedBox(
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               shape: shape == AppIconButtonShape.circle
-                  ? BoxShape.circle
-                  : BoxShape.rectangle,
-              borderRadius: shape == AppIconButtonShape.circle
-                  ? null
-                  : BorderRadius.circular(
+                  ? AppShapes.circle()
+                  : AppShapes.smoothRect(
                       size == AppActionSize.sm
                           ? AppRadius.sm
                           : AppRadius.button,
                     ),
-              boxShadow: resolvedShadow,
+              shadows: resolvedShadow,
             ),
             child: inner,
           );

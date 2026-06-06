@@ -1,5 +1,6 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
@@ -42,10 +43,12 @@ class SyncStatusBanner extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 260),
         child: Container(
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: backgroundColor,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(color: borderColor),
+            shape: AppShapes.smoothRect(
+              AppRadius.card,
+              side: BorderSide(color: borderColor),
+            ),
           ),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
@@ -40,10 +41,7 @@ class AppCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardRadius = borderRadius ?? radius ?? AppRadius.card;
     final shadowOn = shadowEnabled ?? showShadow;
-    final cardShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(cardRadius),
-      side: BorderSide.none,
-    );
+    final cardShape = AppShapes.smoothRect(cardRadius);
     // Card spec: no border; use shadow token for edge separation.
     final resolvedShadow =
         shadow ?? (shadowOn ? AppShadows.surfaceCard(isDark) : null);
@@ -83,9 +81,9 @@ class AppCard extends StatelessWidget {
     if (resolvedShadow != null) {
       return Container(
         margin: margin,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(cardRadius),
-          boxShadow: resolvedShadow,
+        decoration: ShapeDecoration(
+          shape: AppShapes.smoothRect(cardRadius),
+          shadows: resolvedShadow,
         ),
         child: wrappedCard,
       );

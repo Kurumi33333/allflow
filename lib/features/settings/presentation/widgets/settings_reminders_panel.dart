@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
@@ -85,8 +86,8 @@ class SettingsRemindersPanel extends StatelessWidget {
                   labelText: '筛选提醒',
                   prefixIcon: Icon(AppIcons.search_outlined, size: 18),
                   isDense: true,
-                  contentPadding:
-                      EdgeInsets.symmetric(horizontal: AppSpacing.md3, vertical: AppSpacing.md3),
+                  contentPadding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md3, vertical: AppSpacing.md3),
                 ),
               ),
             ),
@@ -97,11 +98,11 @@ class SettingsRemindersPanel extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: isDark
                   ? AppColors.darkSurfaceSecondary
                   : AppColors.surfaceSecondary,
-              borderRadius: BorderRadius.circular(AppRadius.xs),
+              shape: AppShapes.smoothRect(AppRadius.xs),
             ),
             child: Text(
               '没有匹配项',
@@ -144,8 +145,8 @@ class SettingsRemindersPanel extends StatelessWidget {
                   labelText: '新增提醒(分钟)',
                   hintText: '例如 30',
                   isDense: true,
-                  contentPadding:
-                      EdgeInsets.symmetric(horizontal: AppSpacing.md3, vertical: AppSpacing.md3),
+                  contentPadding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md3, vertical: AppSpacing.md3),
                 ),
               ),
             ),

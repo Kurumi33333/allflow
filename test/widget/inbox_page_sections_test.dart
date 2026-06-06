@@ -9,6 +9,7 @@ import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_task_list_motion_item.dart';
+import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -227,7 +228,8 @@ void main() {
     expect(
       tester.getTopLeft(find.bySemanticsLabel('编辑')).dx,
       closeTo(
-        tester.getTopRight(find.byKey(AppSlidableTaskRow.surfaceKey)).dx,
+        tester.getTopRight(find.byKey(AppSlidableTaskRow.surfaceKey)).dx +
+            AppSlidableTokens.capsuleGap,
         0.1,
       ),
     );
@@ -274,13 +276,14 @@ void main() {
     expect(
       tester.getTopRight(find.bySemanticsLabel('完成')).dx,
       closeTo(
-        tester.getTopLeft(find.byKey(AppSlidableTaskRow.surfaceKey)).dx,
+        tester.getTopLeft(find.byKey(AppSlidableTaskRow.surfaceKey)).dx -
+            AppSlidableTokens.capsuleGap,
         0.1,
       ),
     );
     expect(
       tester.getSize(find.bySemanticsLabel('完成')).width,
-      greaterThanOrEqualTo(AppSlidableTokens.capsuleMinWidth),
+      AppSlidableTokens.capsuleHeight,
     );
   });
 
@@ -358,9 +361,10 @@ void main() {
       find.byKey(AppSlidableTaskRow.surfaceKey).first,
     );
     final pendingDecoration = pendingSurface.decoration;
-    expect(pendingDecoration, isA<BoxDecoration>());
-    expect(
-        (pendingDecoration! as BoxDecoration).color, AppColors.surfaceRaised);
+    expect(pendingDecoration, isA<ShapeDecoration>());
+    final shapeDecoration = pendingDecoration! as ShapeDecoration;
+    expect(shapeDecoration.color, AppColors.surfaceRaised);
+    expect(shapeDecoration.shape, isA<SmoothRectangleBorder>());
   });
 
   testWidgets('checkbox checkmark animates through motor progress',

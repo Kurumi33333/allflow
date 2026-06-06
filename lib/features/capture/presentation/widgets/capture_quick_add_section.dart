@@ -1,5 +1,6 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
@@ -91,10 +92,10 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
     return Container(
       height: CaptureTokens.quickAddHeight,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md3),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        boxShadow: [
+        shape: AppShapes.smoothRect(AppRadius.pill),
+        shadows: [
           BoxShadow(
             color: _hasFocus ? focusShadowColor : baseShadowColor,
             blurRadius: _hasFocus ? 22 : 16,

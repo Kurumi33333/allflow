@@ -4,6 +4,7 @@ import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -38,7 +39,8 @@ class OnboardingHero extends StatelessWidget {
     final l10n = context.l10n;
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -46,7 +48,7 @@ class OnboardingHero extends StatelessWidget {
           Container(
             width: 88,
             height: 88,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -55,8 +57,8 @@ class OnboardingHero extends StatelessWidget {
                   theme.colorScheme.primary.withValues(alpha: 0.72),
                 ],
               ),
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              boxShadow: AppShadows.tinted(
+              shape: AppShapes.smoothRect(AppRadius.sm),
+              shadows: AppShadows.tinted(
                 theme.colorScheme.primary,
                 blur: 20,
                 y: 10,
@@ -69,9 +71,9 @@ class OnboardingHero extends StatelessWidget {
                 Container(
                   width: 54,
                   height: 54,
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    shape: AppShapes.smoothRect(AppRadius.sm),
                   ),
                 ),
                 Icon(
@@ -174,9 +176,9 @@ class _FeatureItem extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(AppSpacing.md3),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
+              shape: AppShapes.smoothRect(AppRadius.sm),
             ),
             child: Icon(icon, color: iconColor),
           ),

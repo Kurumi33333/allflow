@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_interactive_sections.dart';
@@ -192,11 +193,13 @@ class _StyledTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
-        borderRadius: BorderRadius.circular(AppRadius.input),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.border,
+        shape: AppShapes.smoothRect(
+          AppRadius.input,
+          side: BorderSide(
+            color: isDark ? AppColors.darkBorder : AppColors.border,
+          ),
         ),
       ),
       child: TextFormField(

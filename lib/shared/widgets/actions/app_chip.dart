@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
@@ -34,7 +35,7 @@ class AppChip extends StatelessWidget {
     return AppPressableSurface(
       onPressed: onTap,
       backgroundColor: style.$1,
-      borderRadius: BorderRadius.circular(AppRadius.chip),
+      customBorder: AppShapes.smoothRect(AppRadius.chip),
       padding: EdgeInsets.symmetric(
         horizontal: size == AppActionSize.sm ? AppSpacing.md : AppSpacing.md3,
         vertical: size == AppActionSize.lg ? AppSpacing.sm : 6,

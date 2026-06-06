@@ -5,11 +5,8 @@ abstract final class AppSlidableTokens {
 
   static const double rowRadius = AppSpacing.md4;
   static const double cardBorderAlpha = 0.55;
-  static const double capsuleHeight = 44;
-  static const double capsuleMinWidth = 76;
-  static const double capsuleHorizontalPadding = 14;
-  static const double capsuleGap = 8;
-  static const double capsuleSideGap = capsuleGap / 2;
+  static const double capsuleHeight = AppSpacing.xxl;
+  static const double capsuleGap = AppSpacing.sm2;
   static const double capsuleIconSize = 18;
   static const double capsuleRevealScale = 0.0;
   static const double singleActionExtentRatio = 0.26;

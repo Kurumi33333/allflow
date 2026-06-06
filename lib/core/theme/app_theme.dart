@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_radius.dart';
+import 'app_shapes.dart';
 import 'app_typography.dart';
 
 abstract final class AppTheme {
@@ -85,9 +86,7 @@ abstract final class AppTheme {
       minimumSize: const Size(0, 52),
       backgroundColor: primary,
       foregroundColor: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.button),
-      ),
+      shape: AppShapes.smoothRect(AppRadius.button),
       elevation: 0,
       textStyle: AppTypography.button,
     );
@@ -96,8 +95,9 @@ abstract final class AppTheme {
       minimumSize: const Size(0, 44),
       foregroundColor: textPrimary,
       side: BorderSide(color: border),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.button),
+      shape: AppShapes.smoothRect(
+        AppRadius.button,
+        side: BorderSide(color: border),
       ),
       textStyle: AppTypography.button,
     );
@@ -119,10 +119,7 @@ abstract final class AppTheme {
       cardTheme: CardThemeData(
         elevation: 0,
         color: surfaceRaised,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          side: BorderSide.none,
-        ),
+        shape: AppShapes.smoothRect(AppRadius.card),
       ),
       appBarTheme: AppBarTheme(
         centerTitle: false,
@@ -160,18 +157,17 @@ abstract final class AppTheme {
         fillColor: surfaceSecondary,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.input),
-          borderSide: BorderSide(color: border),
+        border: AppShapes.smoothInputBorder(
+          AppRadius.input,
+          side: BorderSide(color: border),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.input),
-          borderSide: BorderSide(color: border),
+        enabledBorder: AppShapes.smoothInputBorder(
+          AppRadius.input,
+          side: BorderSide(color: border),
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.input),
-          borderSide:
-              const BorderSide(color: AppColors.borderFocus, width: 1.5),
+        focusedBorder: AppShapes.smoothInputBorder(
+          AppRadius.input,
+          side: const BorderSide(color: AppColors.borderFocus, width: 1.5),
         ),
         hintStyle: AppTypography.bodyLarge.copyWith(color: textTertiary),
       ),
@@ -186,9 +182,7 @@ abstract final class AppTheme {
         ),
         actionTextColor: primary,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
+        shape: AppShapes.smoothRect(AppRadius.md),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
@@ -208,9 +202,7 @@ abstract final class AppTheme {
         backgroundColor: surfaceSecondary,
         selectedColor: primaryLight,
         labelStyle: AppTypography.chipText.copyWith(color: textSecondary),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.chip),
-        ),
+        shape: AppShapes.smoothRect(AppRadius.chip),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         side: BorderSide.none,
       ),

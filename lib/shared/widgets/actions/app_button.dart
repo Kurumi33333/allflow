@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_action_style.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
@@ -83,8 +84,10 @@ class AppButton extends StatelessWidget {
     final button = AppPressableSurface(
       onPressed: loading ? null : onPressed,
       backgroundColor: backgroundColor ?? style.backgroundColor,
-      borderRadius: BorderRadius.circular(AppRadius.button),
-      borderSide: style.borderSide,
+      customBorder: AppShapes.smoothRect(
+        AppRadius.button,
+        side: style.borderSide ?? BorderSide.none,
+      ),
       overlayColor: style.overlayColor,
       constraints: BoxConstraints(minHeight: height),
       padding: AppActionTokens.buttonPadding(size),
@@ -111,8 +114,9 @@ class AppButton extends StatelessWidget {
           overlayColor: overlay,
         ),
       AppActionVariant.secondary => AppActionStyle(
-          backgroundColor:
-              isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
+          backgroundColor: isDark
+              ? AppColors.darkSurfaceSecondary
+              : AppColors.surfaceSecondary,
           foregroundColor:
               isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
           overlayColor: overlay,

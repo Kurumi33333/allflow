@@ -3,6 +3,7 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/task.dart';
@@ -34,9 +35,7 @@ Future<void> showCalendarSearchDialog({
                   )
                   .toList();
           return AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-            ),
+            shape: AppShapes.smoothRect(AppRadius.xl),
             title: Text(title),
             content: SizedBox(
               width: double.maxFinite,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 
@@ -50,13 +51,16 @@ class AppSectionHeader extends StatelessWidget {
                 horizontal: prominent ? AppSpacing.md3 : AppSpacing.sm,
                 vertical: prominent ? 4 : 2,
               ),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: isDark
                     ? AppColors.darkSurfaceSecondary
                     : AppColors.surfaceSecondary,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+                shape: AppShapes.smoothRect(
+                  AppRadius.sm,
+                  side: BorderSide(
+                    color:
+                        isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+                  ),
                 ),
               ),
               child: Text(

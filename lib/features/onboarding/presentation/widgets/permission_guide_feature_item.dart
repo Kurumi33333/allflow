@@ -1,5 +1,6 @@
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
@@ -23,11 +24,13 @@ class PermissionGuideFeatureItem extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(AppSpacing.sm),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(AppRadius.sm),
+              shape: AppShapes.smoothRect(AppRadius.sm),
             ),
-            child: Icon(icon, size: AppIconTokens.iconSizeSm, color: theme.colorScheme.primary),
+            child: Icon(icon,
+                size: AppIconTokens.iconSizeSm,
+                color: theme.colorScheme.primary),
           ),
           const SizedBox(width: AppSpacing.md),
           Text(

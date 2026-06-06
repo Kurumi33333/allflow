@@ -33,6 +33,7 @@ dependencies:
   image_picker: ^1.2.2 # 图片选择器
   google_mlkit_text_recognition: ^0.15.1 # Google ML Kit 文本识别
   file_picker: ^11.0.2 # 文件选择器
+  figma_squircle: ^0.6.3
 
 dev_dependencies:
   flutter_test: # Flutter 测试框架

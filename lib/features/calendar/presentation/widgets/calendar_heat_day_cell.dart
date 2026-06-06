@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_heatmap_style.dart';
@@ -62,14 +63,16 @@ class CalendarHeatDayCell extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.xs),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: colors.background,
-                borderRadius: BorderRadius.circular(AppRadius.xs),
-                border: Border.all(
-                  color: colors.border,
-                  width: isSelected
-                      ? 0
-                      : (isToday ? _borderWidthToday : _borderWidthNormal),
+                shape: AppShapes.smoothRect(
+                  AppRadius.xs,
+                  side: BorderSide(
+                    color: colors.border,
+                    width: isSelected
+                        ? 0
+                        : (isToday ? _borderWidthToday : _borderWidthNormal),
+                  ),
                 ),
               ),
               child: Stack(

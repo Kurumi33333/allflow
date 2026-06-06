@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
@@ -95,13 +96,15 @@ class AppEmptyState extends StatelessWidget {
         horizontal: AppSpacing.cardPadding,
         vertical: AppSpacing.lg,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+        shape: AppShapes.smoothRect(
+          AppRadius.card,
+          side: BorderSide(
+            color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+          ),
         ),
-        boxShadow: isDark ? null : AppShadows.surfaceCardInline,
+        shadows: isDark ? null : AppShadows.surfaceCardInline,
       ),
       child: content,
     );

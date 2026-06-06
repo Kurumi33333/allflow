@@ -2,9 +2,18 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_theme.dart';
+import 'package:allflow/data/sync/sync_runtime_status.dart';
+import 'package:allflow/features/auth/presentation/widgets/auth_text_field.dart';
+import 'package:allflow/features/calendar/presentation/widgets/calendar_search_dialog.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_search_dialog.dart';
+import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_danger_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
@@ -15,6 +24,7 @@ import 'package:allflow/shared/widgets/actions/app_chip.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
+import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_header_action_slot.dart';
@@ -22,11 +32,327 @@ import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_section_header.dart';
+import 'package:allflow/shared/widgets/sync_status_banner.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:figma_squircle/figma_squircle.dart';
 import 'package:motor/motor.dart';
 
 void main() {
+  testWidgets('AppShapes exposes shared Figma smooth corner tokens',
+      (tester) async {
+    final shape = AppShapes.smoothRect(AppRadius.card);
+
+    expect(AppRadius.sm, 20);
+    expect(AppShapeTokens.cornerSmoothing, 0.65);
+    expect(shape, isA<SmoothRectangleBorder>());
+    expect(shape.borderRadius, isA<SmoothBorderRadius>());
+  });
+
+  testWidgets('AppCard renders with Figma smooth rectangle shape',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AppCard(
+            child: Text('卡片'),
+          ),
+        ),
+      ),
+    );
+
+    final material = tester.widget<Material>(
+      find.descendant(
+          of: find.byType(AppCard), matching: find.byType(Material)),
+    );
+    expect(material.shape, isA<SmoothRectangleBorder>());
+  });
+
+  testWidgets('AppPressableSurface uses smooth shape unless customBorder wins',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              AppPressableSurface(
+                backgroundColor: AppColors.surfaceRaised,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                child: const Text('smooth'),
+              ),
+              AppPressableSurface(
+                backgroundColor: AppColors.surfaceRaised,
+                customBorder: const StadiumBorder(),
+                child: const Text('custom'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final smoothMaterial = tester
+        .widgetList<Material>(
+          find.ancestor(
+              of: find.text('smooth'), matching: find.byType(Material)),
+        )
+        .firstWhere((material) => material.shape is SmoothRectangleBorder);
+    final customMaterial = tester
+        .widgetList<Material>(
+          find.ancestor(
+              of: find.text('custom'), matching: find.byType(Material)),
+        )
+        .firstWhere((material) => material.shape is StadiumBorder);
+    expect(smoothMaterial.shape, isA<SmoothRectangleBorder>());
+    expect(customMaterial.shape, isA<StadiumBorder>());
+  });
+
+  testWidgets('circle icon buttons remain true circles', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppIconButton(
+            icon: Icons.search,
+            tooltip: '搜索',
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+
+    final material = tester.widget<Material>(
+      find.descendant(
+        of: find.byType(AppIconButton),
+        matching: find.byType(Material),
+      ),
+    );
+    expect(material.shape, isA<CircleBorder>());
+  });
+
+  testWidgets('AppTheme core shapes use Figma smooth corners', (tester) async {
+    final theme = AppTheme.light;
+
+    expect(theme.cardTheme.shape, isA<SmoothRectangleBorder>());
+    expect(theme.snackBarTheme.shape, isA<SmoothRectangleBorder>());
+    expect(theme.chipTheme.shape, isA<SmoothRectangleBorder>());
+    expect(theme.inputDecorationTheme.border, isA<AppSmoothInputBorder>());
+    expect(
+      theme.inputDecorationTheme.enabledBorder,
+      isA<AppSmoothInputBorder>(),
+    );
+    expect(
+      theme.inputDecorationTheme.focusedBorder,
+      isA<AppSmoothInputBorder>(),
+    );
+  });
+
+  testWidgets('AppShapes supports non-uniform smooth rectangle corners',
+      (tester) async {
+    final shape = AppShapes.smoothRectOnly(topLeft: AppRadius.sheet);
+
+    expect(shape, isA<SmoothRectangleBorder>());
+    expect(shape.borderRadius, isA<SmoothBorderRadius>());
+    expect(shape.borderRadius.topLeft.x, AppRadius.sheet);
+    expect(shape.borderRadius.topRight.x, 0);
+    expect(shape.borderRadius.bottomLeft.x, 0);
+    expect(shape.borderRadius.bottomRight.x, 0);
+  });
+
+  testWidgets('shared rounded surfaces use smooth rectangle decorations',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              AppEmptyState(
+                icon: Icons.inbox_outlined,
+                message: '无任务',
+              ),
+              AppIconBadge(
+                icon: Icons.star,
+                backgroundColor: AppColors.surfaceMuted,
+                iconColor: AppColors.textPrimary,
+              ),
+              AppSectionHeader(title: '任务', count: 3),
+              SyncStatusBanner(
+                status: SyncRuntimeStatus(
+                  phase: SyncPhase.pulling,
+                  completed: 1,
+                  total: 2,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final emptyShell = tester.widget<Container>(
+      find.byKey(AppEmptyState.standardShellKey),
+    );
+    expect(emptyShell.decoration, isA<ShapeDecoration>());
+    expect(
+      (emptyShell.decoration! as ShapeDecoration).shape,
+      isA<SmoothRectangleBorder>(),
+    );
+
+    final roundedBadge = tester
+        .widgetList<Container>(
+          find.descendant(
+            of: find.byType(AppIconBadge),
+            matching: find.byType(Container),
+          ),
+        )
+        .firstWhere((container) => container.decoration is ShapeDecoration);
+    expect(roundedBadge.decoration, isA<ShapeDecoration>());
+    expect(
+      (roundedBadge.decoration! as ShapeDecoration).shape,
+      isA<SmoothRectangleBorder>(),
+    );
+
+    final sectionBadge = tester
+        .widgetList<Container>(
+          find.descendant(
+            of: find.byType(AppSectionHeader),
+            matching: find.byType(Container),
+          ),
+        )
+        .firstWhere((container) => container.decoration != null);
+    expect(sectionBadge.decoration, isA<ShapeDecoration>());
+    expect(
+      (sectionBadge.decoration! as ShapeDecoration).shape,
+      isA<SmoothRectangleBorder>(),
+    );
+
+    final syncBanner = tester
+        .widgetList<Container>(
+          find.descendant(
+            of: find.byType(SyncStatusBanner),
+            matching: find.byType(Container),
+          ),
+        )
+        .firstWhere((container) => container.decoration != null);
+    expect(syncBanner.decoration, isA<ShapeDecoration>());
+    expect(
+      (syncBanner.decoration! as ShapeDecoration).shape,
+      isA<SmoothRectangleBorder>(),
+    );
+  });
+
+  testWidgets('shared circle badges remain true circles', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AppIconBadge(
+            icon: Icons.star,
+            backgroundColor: AppColors.surfaceMuted,
+            iconColor: AppColors.textPrimary,
+            shape: AppIconBadgeShape.circle,
+          ),
+        ),
+      ),
+    );
+
+    final badge = tester.widget<Container>(
+      find.descendant(
+        of: find.byType(AppIconBadge),
+        matching: find.byType(Container),
+      ),
+    );
+    expect(badge.decoration, isA<BoxDecoration>());
+    expect((badge.decoration! as BoxDecoration).shape, BoxShape.circle);
+  });
+
+  testWidgets('feature text fields use smooth input borders', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AuthTextField(
+            controller: controller,
+            label: '邮箱',
+            hint: '请输入邮箱',
+            icon: Icons.email_outlined,
+          ),
+        ),
+      ),
+    );
+
+    final field = tester.widget<TextField>(
+      find.descendant(
+        of: find.byType(TextFormField),
+        matching: find.byType(TextField),
+      ),
+    );
+    expect(field.decoration!.focusedBorder, isA<AppSmoothInputBorder>());
+  });
+
+  testWidgets('search dialogs use smooth rectangle shapes', (tester) async {
+    final task = Task(
+      id: 'task-1',
+      userId: 'user-1',
+      title: '搜索任务',
+      dueAt: DateTime(2026, 5, 27, 9),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh', 'CN'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: Scaffold(
+          body: Column(
+            children: [
+              Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showInboxSearchDialog(
+                    context: context,
+                    tasks: [task],
+                    onTaskSelected: (_) {},
+                  ),
+                  child: const Text('Inbox'),
+                ),
+              ),
+              Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showCalendarSearchDialog(
+                    context: context,
+                    title: '搜索',
+                    tasks: [task],
+                    onSelectTaskDate: (_) {},
+                  ),
+                  child: const Text('Calendar'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Inbox'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<AlertDialog>(find.byType(AlertDialog)).shape,
+        isA<SmoothRectangleBorder>());
+    await tester.tap(find.text('关闭'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Calendar'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<AlertDialog>(find.byType(AlertDialog)).shape,
+        isA<SmoothRectangleBorder>());
+  });
+
   testWidgets('AppMotion exposes iOS-like motor presets and reduced motion', (
     tester,
   ) async {
