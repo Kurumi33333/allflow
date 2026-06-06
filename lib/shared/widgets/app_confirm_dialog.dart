@@ -1,5 +1,6 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
 
@@ -20,21 +21,28 @@ Future<bool> showAppConfirmDialog({
       title: Text(title),
       content: Text(message),
       actions: [
-        AppButton(
-          onPressed: () => Navigator.of(ctx).pop(false),
-          label: cancelLabel ?? l10n.commonCancel,
-          variant: AppActionVariant.tertiary,
-          size: AppActionSize.sm,
-          expand: false,
-        ),
-        AppButton(
-          onPressed: () => Navigator.of(ctx).pop(true),
-          label: confirmLabel ?? l10n.commonDelete,
-          variant: destructive
-              ? AppActionVariant.danger
-              : AppActionVariant.primary,
-          size: AppActionSize.sm,
-          expand: false,
+        Row(
+          children: [
+            Expanded(
+              child: AppButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                label: cancelLabel ?? l10n.commonCancel,
+                variant: AppActionVariant.tertiary,
+                size: AppActionSize.sm,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: AppButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                label: confirmLabel ?? l10n.commonDelete,
+                variant: destructive
+                    ? AppActionVariant.danger
+                    : AppActionVariant.primary,
+                size: AppActionSize.sm,
+              ),
+            ),
+          ],
         ),
       ],
     ),
