@@ -187,6 +187,103 @@ void main() {
     );
   });
 
+  testWidgets('slide actions align to inset task surface edge', (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final task = Task(
+      id: 'pending-action-edge',
+      userId: 'user-1',
+      title: '贴边侧滑',
+      dueAt: now,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              InboxTasksSection(
+                pending: [task],
+                completed: const [],
+                now: now,
+                horizontalInset: AppSpacing.pageHorizontal,
+                onTaskOpen: (_) {},
+                onTaskComplete: (_, __) {},
+                onTaskDelete: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final rowWidth = tester.getSize(find.byType(Slidable)).width;
+    await tester.drag(
+      find.byType(Slidable),
+      Offset(-rowWidth * AppSlidableTokens.doubleActionExtentRatio, 0),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.bySemanticsLabel('编辑')).dx,
+      closeTo(
+        tester.getTopRight(find.byKey(AppSlidableTaskRow.surfaceKey)).dx,
+        0.1,
+      ),
+    );
+  });
+
+  testWidgets('start slide action aligns to inset task surface edge',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final task = Task(
+      id: 'pending-start-action-edge',
+      userId: 'user-1',
+      title: '左侧贴边',
+      dueAt: now,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              InboxTasksSection(
+                pending: [task],
+                completed: const [],
+                now: now,
+                horizontalInset: AppSpacing.pageHorizontal,
+                onTaskOpen: (_) {},
+                onTaskComplete: (_, __) {},
+                onTaskDelete: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final rowWidth = tester.getSize(find.byType(Slidable)).width;
+    await tester.drag(
+      find.byType(Slidable),
+      Offset(rowWidth * AppSlidableTokens.singleActionExtentRatio, 0),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopRight(find.bySemanticsLabel('完成')).dx,
+      closeTo(
+        tester.getTopLeft(find.byKey(AppSlidableTaskRow.surfaceKey)).dx,
+        0.1,
+      ),
+    );
+    expect(
+      tester.getSize(find.bySemanticsLabel('完成')).width,
+      greaterThanOrEqualTo(AppSlidableTokens.capsuleMinWidth),
+    );
+  });
+
   testWidgets('pending tasks render as one flat list without bucket headings',
       (tester) async {
     final now = DateTime(2026, 5, 29, 12);

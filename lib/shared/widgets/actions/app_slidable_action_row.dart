@@ -54,19 +54,6 @@ class AppSlidableActionRow extends StatelessWidget {
       child: child,
     );
 
-    final Widget row;
-    if (startActions.isEmpty && endActions.isEmpty) {
-      row = movingSurface;
-    } else {
-      row = Slidable(
-        key: key,
-        groupTag: groupTag,
-        startActionPane: _buildPane(startActions),
-        endActionPane: _buildPane(endActions),
-        child: movingSurface,
-      );
-    }
-
     final bottomGap = switch (surfaceStyle) {
       AppSlidableSurfaceStyle.card => AppSpacing.sm,
       AppSlidableSurfaceStyle.divider => AppSpacing.none,
@@ -74,24 +61,53 @@ class AppSlidableActionRow extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.only(bottom: bottomGap),
-      child: row,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (startActions.isEmpty && endActions.isEmpty) {
+            return movingSurface;
+          }
+          final rowWidth = constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : AppSpacing.none;
+          return Slidable(
+            key: key,
+            groupTag: groupTag,
+            startActionPane: _buildPane(startActions, rowWidth),
+            endActionPane: _buildPane(endActions, rowWidth),
+            child: movingSurface,
+          );
+        },
+      ),
     );
   }
 
-  ActionPane? _buildPane(List<AppSlidableAction> actions) {
+  ActionPane? _buildPane(List<AppSlidableAction> actions, double rowWidth) {
     if (actions.isEmpty) return null;
+    final baseRatio = actions.length > 1
+        ? AppSlidableTokens.doubleActionExtentRatio
+        : AppSlidableTokens.singleActionExtentRatio;
+    final minRatio = rowWidth <= AppSpacing.none
+        ? baseRatio
+        : _minActionPaneWidth(actions.length) / rowWidth;
     return ActionPane(
       motion: const _AppSlidableActionLaneMotion(),
-      extentRatio: actions.length > 1
-          ? AppSlidableTokens.doubleActionExtentRatio
-          : AppSlidableTokens.singleActionExtentRatio,
+      extentRatio: baseRatio > minRatio ? baseRatio : minRatio.clamp(0, 1),
       children: [
-        for (final action in actions)
+        for (var index = 0; index < actions.length; index += 1)
           Expanded(
-            child: AppSlideCapsuleAction(action: action),
+            child: AppSlideCapsuleAction(
+              action: actions[index],
+              actionIndex: index,
+              actionCount: actions.length,
+            ),
           ),
       ],
     );
+  }
+
+  double _minActionPaneWidth(int actionCount) {
+    return actionCount *
+        (AppSlidableTokens.capsuleMinWidth + AppSlidableTokens.capsuleGap);
   }
 }
 
@@ -175,9 +191,13 @@ class AppSlideCapsuleAction extends StatelessWidget {
   const AppSlideCapsuleAction({
     super.key,
     required this.action,
+    required this.actionIndex,
+    required this.actionCount,
   });
 
   final AppSlidableAction action;
+  final int actionIndex;
+  final int actionCount;
 
   @override
   Widget build(BuildContext context) {
@@ -187,10 +207,17 @@ class AppSlideCapsuleAction extends StatelessWidget {
     final edge = paneData == null
         ? Alignment.center
         : Alignment(-paneData.alignment.x, 0);
+    final isCardSideAction = edge.x > 0
+        ? actionIndex == actionCount - 1
+        : edge.x < 0 && actionIndex == 0;
+    final leftGap = isCardSideAction && edge.x < 0
+        ? AppSpacing.none
+        : AppSlidableTokens.capsuleSideGap;
+    final rightGap = isCardSideAction && edge.x > 0
+        ? AppSpacing.none
+        : AppSlidableTokens.capsuleSideGap;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSlidableTokens.capsuleSideGap,
-      ),
+      padding: EdgeInsets.only(left: leftGap, right: rightGap),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final maxWidth = constraints.maxWidth.isFinite
@@ -251,6 +278,36 @@ class _AppSlidableMovingSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surface = _buildSurface(context, isDark);
+    if (horizontalInset <= AppSpacing.none) return surface;
+
+    final controller = Slidable.of(context);
+    if (controller == null) return surface;
+
+    return AnimatedBuilder(
+      animation: controller.animation,
+      child: surface,
+      builder: (context, child) {
+        final direction = controller.direction.value;
+        final extentRatio = direction > 0
+            ? controller.startActionPaneExtentRatio
+            : direction < 0
+                ? controller.endActionPaneExtentRatio
+                : AppSpacing.none;
+        final progress = extentRatio <= AppSpacing.none
+            ? AppSpacing.none
+            : (controller.animation.value / extentRatio)
+                .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
+                .toDouble();
+        return Transform.translate(
+          offset: Offset(-direction * horizontalInset * progress, 0),
+          child: child,
+        );
+      },
+    );
+  }
+
+  Widget _buildSurface(BuildContext context, bool isDark) {
     if (surfaceStyle == AppSlidableSurfaceStyle.divider) {
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: horizontalInset),
