@@ -108,7 +108,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(AppHeaderRoundIconAction), findsNWidgets(2));
+    expect(find.byType(AppHeaderRoundIconAction), findsNWidgets(3));
 
     final initialGrid = tester.widget<GridView>(
       find.descendant(
@@ -169,7 +169,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('展开'), findsOneWidget);
+    expect(find.byTooltip('展开'), findsOneWidget);
     expect(find.byIcon(AppIcons.keyboard_arrow_down), findsOneWidget);
     expect(find.byIcon(SolarIconsBold.doubleAltArrowDown), findsNothing);
   });

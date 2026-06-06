@@ -1,15 +1,14 @@
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
-import 'package:allflow/features/settings/presentation/widgets/settings_edit_profile_section.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
-import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,7 +83,7 @@ void main() {
     );
   });
 
-  testWidgets('settings expandable sections use shared reveal motion',
+  testWidgets('settings rows use fixed compact height and no descriptions',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -104,61 +103,88 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(AppMotionReveal), findsNWidgets(2));
+    for (final entry in [
+      ('应用主题', '跟随系统'),
+      ('默认提醒', '2 个提醒'),
+      ('减少动态效果', null),
+      ('每日摘要', null),
+      ('保存原始文本', null),
+      ('AI 解析隐私', null),
+      ('个人资料', '校园先行者'),
+    ]) {
+      await tester.scrollUntilVisible(find.text(entry.$1), 120);
+      await tester.pump();
 
-    await tester.scrollUntilVisible(
-      find.byType(SettingsEditProfileSection),
-      300,
-    );
-    await tester.pump();
+      final row = find.ancestor(
+        of: find.text(entry.$1),
+        matching: find.byType(AppActionRow),
+      );
+      expect(
+        tester.getSize(row.first).height,
+        AppActionTokens.settingsRowHeight,
+      );
 
-    expect(find.byType(AppMotionReveal), findsNWidgets(3));
+      if (entry.$2 != null) {
+        expect(find.text(entry.$2!), findsOneWidget);
+      }
+    }
+
+    expect(find.text('保留捕获时的原始内容'), findsNothing);
+    expect(find.text('数据会发送给 DeepSeek 进行分析'), findsNothing);
+    expect(find.text('保存后会同步到当前账号资料与本地缓存'), findsNothing);
   });
 
-  testWidgets('settings edit profile expands through shared reveal motion',
+  testWidgets('settings navigates all disclosure rows to detail pages',
       (tester) async {
-    var expanded = false;
-    final formKey = GlobalKey<FormState>();
-    final displayNameController = TextEditingController(text: 'Theo');
-    final emailController = TextEditingController(text: 'theo@example.com');
-    addTearDown(displayNameController.dispose);
-    addTearDown(emailController.dispose);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
 
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: Scaffold(
-          body: StatefulBuilder(
-            builder: (context, setState) {
-              return SettingsEditProfileSection(
-                isDark: false,
-                l10n: AppLocalizations.of(context)!,
-                isSaving: false,
-                profileExpanded: expanded,
-                displayName: 'Theo',
-                profileFormKey: formKey,
-                displayNameController: displayNameController,
-                emailController: emailController,
-                onToggleProfile: () => setState(() => expanded = !expanded),
-                onResetProfile: () async {},
-                onSaveProfile: () async {},
-              );
-            },
-          ),
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const SettingsPage(),
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
-    expect(find.byType(AppMotionReveal), findsOneWidget);
-    expect(find.text('账号资料'), findsNothing);
+    await tester.tap(find.text('应用主题'));
+    await tester.pumpAndSettle();
 
-    await tester.tap(find.text('编辑资料'));
-    await tester.pump();
-    await tester.pump(AppMotion.fast);
+    expect(find.text('浅色模式'), findsOneWidget);
+    expect(find.text('深色模式'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('返回').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('默认提醒'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('已有提醒'), findsOneWidget);
+    expect(find.text('新增与摘要'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('返回').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('AI 解析隐私'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('服务提供方'), findsOneWidget);
+    expect(find.text('DeepSeek'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('返回').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('个人资料'));
+    await tester.pumpAndSettle();
 
     expect(find.text('账号资料'), findsOneWidget);
-    expect(find.byType(AppMotionReveal), findsOneWidget);
+    expect(find.text('保存'), findsOneWidget);
   });
 }

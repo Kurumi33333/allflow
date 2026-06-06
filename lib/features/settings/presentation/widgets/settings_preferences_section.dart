@@ -1,9 +1,12 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_interactive_sections.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_reminders_panel.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -15,14 +18,10 @@ class SettingsPreferencesSection extends StatelessWidget {
     required this.l10n,
     required this.state,
     required this.isSaving,
-    required this.themeExpanded,
-    required this.remindersExpanded,
     required this.remindersDescending,
     required this.reminders,
     required this.reminderInputController,
     required this.reminderFilterController,
-    required this.onToggleTheme,
-    required this.onToggleReminders,
     required this.onThemeModeSelected,
     required this.onDailySummaryEnabledChanged,
     required this.onReduceMotionChanged,
@@ -38,14 +37,10 @@ class SettingsPreferencesSection extends StatelessWidget {
   final AppLocalizations l10n;
   final SettingsState state;
   final bool isSaving;
-  final bool themeExpanded;
-  final bool remindersExpanded;
   final bool remindersDescending;
   final List<int> reminders;
   final TextEditingController reminderInputController;
   final TextEditingController reminderFilterController;
-  final VoidCallback onToggleTheme;
-  final VoidCallback onToggleReminders;
   final ValueChanged<ThemeMode> onThemeModeSelected;
   final ValueChanged<bool>? onDailySummaryEnabledChanged;
   final ValueChanged<bool>? onReduceMotionChanged;
@@ -67,63 +62,118 @@ class SettingsPreferencesSection extends StatelessWidget {
       backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
       child: Column(
         children: [
-          SettingsExpandableTile(
+          SettingsActionRow(
             isDark: isDark,
             icon: AppIcons.palette_outlined,
             title: l10n.settingsAppTheme,
-            subtitle: state.themeLabel,
-            expanded: themeExpanded,
-            onToggle: onToggleTheme,
-            child: SettingsThemeSelector(
-              isDark: isDark,
-              l10n: l10n,
-              selectedMode: state.themeMode,
-              onModeSelected: onThemeModeSelected,
+            trailingValue: _themeLabel(state.themeMode),
+            onTap: () => _openDetail(
+              context,
+              title: l10n.settingsAppTheme,
+              child: SettingsThemeSelector(
+                isDark: isDark,
+                l10n: l10n,
+                selectedMode: state.themeMode,
+                onModeSelected: onThemeModeSelected,
+              ),
             ),
+            trailing: SettingsChevron(isDark: isDark),
+            dense: true,
           ),
-          Divider(height: 1, indent: 56, color: dividerColor),
-          SettingsExpandableTile(
+          Divider(
+            height: 1,
+            indent: AppActionTokens.settingsDividerIndent,
+            color: dividerColor,
+          ),
+          SettingsActionRow(
             isDark: isDark,
             icon: AppIcons.notifications_outlined,
             title: l10n.settingsDefaultReminders,
-            subtitle: state.reminderSummary,
-            expanded: remindersExpanded,
-            onToggle: onToggleReminders,
-            child: SettingsRemindersPanel(
-              isDark: isDark,
-              reminders: reminders,
-              remindersDescending: remindersDescending,
-              isSaving: isSaving,
-              dailySummaryTimeLabel: state.dailySummaryTimeLabel,
-              reminderInputController: reminderInputController,
-              reminderFilterController: reminderFilterController,
-              onReminderFilterChanged: onReminderFilterChanged,
-              onToggleRemindersDescending: onToggleRemindersDescending,
-              onAddReminder: onAddReminder,
-              onRemoveReminder: onRemoveReminder,
-              onPickSummaryTime: onPickSummaryTime,
-              onResetReminders: onResetReminders,
+            trailingValue: _reminderCountLabel(state),
+            onTap: () => _openDetail(
+              context,
+              title: l10n.settingsDefaultReminders,
+              child: SettingsRemindersPanel(
+                isDark: isDark,
+                reminders: reminders,
+                remindersDescending: remindersDescending,
+                isSaving: isSaving,
+                dailySummaryTimeLabel: state.dailySummaryTimeLabel,
+                reminderInputController: reminderInputController,
+                reminderFilterController: reminderFilterController,
+                onReminderFilterChanged: onReminderFilterChanged,
+                onToggleRemindersDescending: onToggleRemindersDescending,
+                onAddReminder: onAddReminder,
+                onRemoveReminder: onRemoveReminder,
+                onPickSummaryTime: onPickSummaryTime,
+                onResetReminders: onResetReminders,
+              ),
             ),
+            trailing: SettingsChevron(isDark: isDark),
+            dense: true,
           ),
-          Divider(height: 1, indent: 56, color: dividerColor),
+          Divider(
+            height: 1,
+            indent: AppActionTokens.settingsDividerIndent,
+            color: dividerColor,
+          ),
           SettingsSwitchRow(
             isDark: isDark,
             icon: AppIcons.motion_photos_off_outlined,
-            title: '减少动态效果',
-            subtitle: '低端机、列表过长或用户偏好时降低动画',
+            title: l10n.settingsReduceMotion,
             value: state.reduceMotion,
             onChanged: onReduceMotionChanged,
+            dense: true,
           ),
-          Divider(height: 1, indent: 56, color: dividerColor),
+          Divider(
+            height: 1,
+            indent: AppActionTokens.settingsDividerIndent,
+            color: dividerColor,
+          ),
           SettingsSwitchRow(
             isDark: isDark,
             icon: AppIcons.summarize_outlined,
             title: l10n.settingsDailySummary,
-            subtitle: state.dailySummaryTimeLabel,
             value: state.dailySummaryEnabled,
             onChanged: onDailySummaryEnabledChanged,
+            dense: true,
           ),
         ],
+      ),
+    );
+  }
+
+  String _reminderCountLabel(SettingsState state) {
+    return l10n.settingsReminderCount(state.reminderLeadMinutes.length);
+  }
+
+  String _themeLabel(ThemeMode mode) {
+    return switch (mode) {
+      ThemeMode.system => l10n.settingsFollowSystem,
+      ThemeMode.light => l10n.settingsThemeLight,
+      ThemeMode.dark => l10n.settingsThemeDark,
+    };
+  }
+
+  void _openDetail(
+    BuildContext context, {
+    required String title,
+    required Widget child,
+  }) {
+    Navigator.of(context).push(
+      appSecondaryPageRoute(
+        builder: (_) => SettingsDetailPage(
+          isDark: isDark,
+          title: title,
+          child: AppCard(
+            padding: const EdgeInsets.all(AppSpacing.cardPadding),
+            borderRadius: AppRadius.sm,
+            showShadow: false,
+            backgroundColor:
+                isDark ? AppColors.darkSurfaceRaised : AppColors.card,
+            child: child,
+          ),
+        ),
       ),
     );
   }

@@ -1,12 +1,9 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter/material.dart';
-import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:intl/intl.dart';
 
@@ -45,7 +42,7 @@ class CalendarMonthHeader extends StatelessWidget {
             DateFormat.yMMMM(localeTag).format(visibleMonth),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.headlineMedium.copyWith(
+            style: AppTypography.navTitle.copyWith(
               color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
             ),
           ),
@@ -81,16 +78,11 @@ class _CalendarViewToggleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AppButton(
-      label: isExpanded ? l10n.commonHide : l10n.commonShow,
-      leading: Icon(
-        isExpanded ? AppIcons.keyboard_arrow_up : AppIcons.keyboard_arrow_down,
-        size: AppIconTokens.smPlus,
-      ),
+    return AppHeaderRoundIconAction(
+      icon:
+          isExpanded ? AppIcons.keyboard_arrow_up : AppIcons.keyboard_arrow_down,
+      tooltip: isExpanded ? l10n.commonHide : l10n.commonShow,
       onPressed: onTap,
-      variant: AppActionVariant.tertiary,
-      size: AppActionSize.md,
-      expand: false,
     );
   }
 }

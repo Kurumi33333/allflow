@@ -20,9 +20,6 @@ class SettingsPageContent extends StatelessWidget {
     required this.l10n,
     required this.state,
     required this.isSaving,
-    required this.themeExpanded,
-    required this.remindersExpanded,
-    required this.profileExpanded,
     required this.remindersDescending,
     required this.profileSheetFormKey,
     required this.displayNameController,
@@ -32,9 +29,6 @@ class SettingsPageContent extends StatelessWidget {
     required this.reminders,
     required this.onBack,
     required this.onClose,
-    required this.onToggleTheme,
-    required this.onToggleReminders,
-    required this.onToggleProfile,
     required this.onThemeModeSelected,
     required this.onDailySummaryEnabledChanged,
     required this.onReduceMotionChanged,
@@ -45,7 +39,6 @@ class SettingsPageContent extends StatelessWidget {
     required this.onResetReminders,
     required this.onResetProfile,
     required this.onSaveProfile,
-    required this.onShowMessage,
     required this.onReminderFilterChanged,
     required this.onToggleRemindersDescending,
   });
@@ -54,9 +47,6 @@ class SettingsPageContent extends StatelessWidget {
   final AppLocalizations l10n;
   final SettingsState state;
   final bool isSaving;
-  final bool themeExpanded;
-  final bool remindersExpanded;
-  final bool profileExpanded;
   final bool remindersDescending;
   final GlobalKey<FormState> profileSheetFormKey;
   final TextEditingController displayNameController;
@@ -66,9 +56,6 @@ class SettingsPageContent extends StatelessWidget {
   final List<int> reminders;
   final VoidCallback onBack;
   final VoidCallback onClose;
-  final VoidCallback onToggleTheme;
-  final VoidCallback onToggleReminders;
-  final VoidCallback onToggleProfile;
   final ValueChanged<ThemeMode> onThemeModeSelected;
   final ValueChanged<bool>? onDailySummaryEnabledChanged;
   final ValueChanged<bool>? onReduceMotionChanged;
@@ -79,7 +66,6 @@ class SettingsPageContent extends StatelessWidget {
   final Future<void> Function() onResetReminders;
   final Future<void> Function() onResetProfile;
   final Future<void> Function() onSaveProfile;
-  final void Function(String title, String message) onShowMessage;
   final ValueChanged<String> onReminderFilterChanged;
   final VoidCallback onToggleRemindersDescending;
 
@@ -94,7 +80,7 @@ class SettingsPageContent extends StatelessWidget {
       ),
       leading: AppHeaderRoundIconAction(
         icon: AppIcons.arrow_back_ios_new,
-        tooltip: '返回',
+        tooltip: l10n.navBack,
         onPressed: onBack,
       ),
       body: Stack(
@@ -117,14 +103,10 @@ class SettingsPageContent extends StatelessWidget {
                 l10n: l10n,
                 state: state,
                 isSaving: isSaving,
-                themeExpanded: themeExpanded,
-                remindersExpanded: remindersExpanded,
                 remindersDescending: remindersDescending,
                 reminders: reminders,
                 reminderInputController: reminderInputController,
                 reminderFilterController: reminderFilterController,
-                onToggleTheme: onToggleTheme,
-                onToggleReminders: onToggleReminders,
                 onThemeModeSelected: onThemeModeSelected,
                 onDailySummaryEnabledChanged: onDailySummaryEnabledChanged,
                 onReduceMotionChanged: onReduceMotionChanged,
@@ -147,24 +129,21 @@ class SettingsPageContent extends StatelessWidget {
                 state: state,
                 isSaving: isSaving,
                 onSaveSourceTextChanged: onSaveSourceTextChanged,
-                onShowMessage: onShowMessage,
               ),
               const SizedBox(height: AppSpacing.sectionGap),
               SettingsSectionLabel(
                 isDark: isDark,
-                title: l10n.settingsEditProfile,
+                title: l10n.settingsAccount,
               ),
               const SizedBox(height: AppSpacing.sm),
               SettingsEditProfileSection(
                 isDark: isDark,
                 l10n: l10n,
                 isSaving: isSaving,
-                profileExpanded: profileExpanded,
                 displayName: state.displayName,
                 profileFormKey: profileSheetFormKey,
                 displayNameController: displayNameController,
                 emailController: emailController,
-                onToggleProfile: onToggleProfile,
                 onResetProfile: onResetProfile,
                 onSaveProfile: onSaveProfile,
               ),

@@ -20,6 +20,9 @@ abstract final class AppActionTokens {
   static const double iconBtnIconSizeMd = 20;
   static const double iconBtnIconSizeLg = 24;
 
+  static const double settingsRowHeight = 56;
+  static const double settingsDividerIndent = 56;
+
   static const double captureFabSize = 66;
   static const double captureFabIconSize = 36;
   static const double captureFabShadowAlpha = 0.32;

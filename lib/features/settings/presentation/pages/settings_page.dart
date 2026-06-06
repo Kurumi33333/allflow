@@ -1,9 +1,7 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_page_content.dart';
-import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,9 +21,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   final TextEditingController _reminderFilterController =
       TextEditingController();
 
-  bool _themeExpanded = false;
-  bool _remindersExpanded = false;
-  bool _profileExpanded = false;
   bool _remindersDescending = false;
   bool _isSaving = false;
   String _reminderFilter = '';
@@ -69,28 +64,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         selection: TextSelection.collapsed(offset: state.email.length),
       );
     }
-  }
-
-  void _showMessage(String title, String message) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        final l10n = dialogContext.l10n;
-        return AlertDialog(
-          title: Text(title),
-          content: Text(message),
-          actions: [
-            AppButton(
-              onPressed: () => Navigator.of(dialogContext).maybePop(),
-              label: l10n.commonClose,
-              variant: AppActionVariant.tertiary,
-              size: AppActionSize.sm,
-              expand: false,
-            ),
-          ],
-        );
-      },
-    );
   }
 
   void _popPage() {
@@ -144,9 +117,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       l10n: l10n,
       state: state,
       isSaving: _isSaving,
-      themeExpanded: _themeExpanded,
-      remindersExpanded: _remindersExpanded,
-      profileExpanded: _profileExpanded,
       remindersDescending: _remindersDescending,
       profileSheetFormKey: _profileSheetFormKey,
       displayNameController: _displayNameController,
@@ -156,11 +126,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       reminders: reminders,
       onBack: _popPage,
       onClose: _popPage,
-      onToggleTheme: () => setState(() => _themeExpanded = !_themeExpanded),
-      onToggleReminders: () =>
-          setState(() => _remindersExpanded = !_remindersExpanded),
-      onToggleProfile: () =>
-          setState(() => _profileExpanded = !_profileExpanded),
       onThemeModeSelected: (mode) => _runSaving(
           () => ref.read(settingsProvider.notifier).setThemeMode(mode)),
       onDailySummaryEnabledChanged: _isSaving
@@ -194,7 +159,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               email: _emailController.text.trim(),
             ));
       },
-      onShowMessage: _showMessage,
       onReminderFilterChanged: (value) =>
           setState(() => _reminderFilter = value),
       onToggleRemindersDescending: () =>

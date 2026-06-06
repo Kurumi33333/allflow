@@ -1,70 +1,16 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/actions/app_chip.dart';
-import 'package:allflow/shared/widgets/app_motion_reveal.dart';
+import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
+import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-
-class SettingsExpandableTile extends StatelessWidget {
-  const SettingsExpandableTile({
-    super.key,
-    required this.isDark,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.expanded,
-    required this.onToggle,
-    required this.child,
-  });
-
-  final bool isDark;
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool expanded;
-  final VoidCallback onToggle;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        SettingsActionRow(
-          isDark: isDark,
-          icon: icon,
-          title: title,
-          subtitle: subtitle,
-          onTap: onToggle,
-          trailing: Icon(
-            expanded
-                ? AppIcons.keyboard_arrow_up
-                : AppIcons.keyboard_arrow_down,
-            color:
-                isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-            size: AppIconTokens.iconSizeSm,
-          ),
-        ),
-        AppMotionReveal(
-          visible: expanded,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.cardPadding,
-              0,
-              AppSpacing.cardPadding,
-              AppSpacing.md,
-            ),
-            child: child,
-          ),
-        ),
-      ],
-    );
-  }
-}
 
 class SettingsActionRow extends StatelessWidget {
   const SettingsActionRow({
@@ -72,17 +18,21 @@ class SettingsActionRow extends StatelessWidget {
     required this.isDark,
     required this.icon,
     required this.title,
-    required this.subtitle,
-    required this.onTap,
+    this.subtitle,
+    this.trailingValue,
+    this.onTap,
     required this.trailing,
+    this.dense = false,
   });
 
   final bool isDark;
   final IconData icon;
   final String title;
-  final String subtitle;
-  final VoidCallback onTap;
+  final String? subtitle;
+  final String? trailingValue;
+  final VoidCallback? onTap;
   final Widget trailing;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -94,8 +44,11 @@ class SettingsActionRow extends StatelessWidget {
       ),
       title: title,
       subtitle: subtitle,
+      trailingValue: trailingValue,
       trailing: trailing,
       onTap: onTap,
+      dense: dense,
+      fixedHeight: AppActionTokens.settingsRowHeight,
     );
   }
 }
@@ -106,88 +59,89 @@ class SettingsSwitchRow extends StatelessWidget {
     required this.isDark,
     required this.icon,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.value,
     required this.onChanged,
+    this.dense = false,
   });
 
   final bool isDark;
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final bool value;
   final ValueChanged<bool>? onChanged;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.cardPadding,
-        vertical: AppSpacing.md,
-      ),
-      child: _SettingsRowContent(
-        isDark: isDark,
-        icon: icon,
-        title: title,
-        subtitle: subtitle,
-        trailing: Switch(value: value, onChanged: onChanged),
-      ),
+    return SettingsActionRow(
+      isDark: isDark,
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      onTap: onChanged == null ? null : () => onChanged!(!value),
+      trailing: Switch(value: value, onChanged: onChanged),
+      dense: dense,
     );
   }
 }
 
-class _SettingsRowContent extends StatelessWidget {
-  const _SettingsRowContent({
+class SettingsChevron extends StatelessWidget {
+  const SettingsChevron({
+    super.key,
     required this.isDark,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.trailing,
   });
 
   final bool isDark;
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Widget trailing;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(
-          icon,
-          color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-          size: AppIconTokens.iconSizeMd,
+    final color = isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
+
+    return Icon(
+      AppIcons.chevron_right,
+      color: color,
+      size: AppIconTokens.iconSizeSm,
+    );
+  }
+}
+
+class SettingsDetailPage extends StatelessWidget {
+  const SettingsDetailPage({
+    super.key,
+    required this.isDark,
+    required this.title,
+    required this.child,
+  });
+
+  final bool isDark;
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return AppPageScaffold(
+      safeArea: false,
+      backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
+      extendBodyBehindAppBar: true,
+      appBar: AppGlassAppBar(title: title),
+      leading: AppHeaderRoundIconAction(
+        icon: AppIcons.arrow_back_ios_new,
+        tooltip: l10n?.navBack ?? 'Back',
+        onPressed: () => Navigator.of(context).maybePop(),
+      ),
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.pageHorizontal,
+          AppPageLayoutTokens.appBarHeaderActionContentInset(context),
+          AppSpacing.pageHorizontal,
+          AppSpacing.xl2,
         ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: AppTypography.cardTitle.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextPrimary
-                      : AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                subtitle,
-                style: AppTypography.meta.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextTertiary
-                      : AppColors.textTertiary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        trailing,
-      ],
+        children: [child],
+      ),
     );
   }
 }
@@ -216,8 +170,8 @@ class SettingsThemeSelector extends StatelessWidget {
           AppChip(
             label: switch (mode) {
               ThemeMode.system => l10n.settingsFollowSystem,
-              ThemeMode.light => '浅色模式',
-              ThemeMode.dark => '深色模式',
+              ThemeMode.light => l10n.settingsThemeLight,
+              ThemeMode.dark => l10n.settingsThemeDark,
             },
             selected: selectedMode == mode,
             onTap: () => onModeSelected(mode),

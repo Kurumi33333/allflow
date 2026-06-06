@@ -124,16 +124,27 @@ void main() {
     );
   });
 
-  testWidgets('settings expands sections within pump budget', (tester) async {
+  testWidgets('settings opens preference detail pages within pump budget',
+      (tester) async {
     await tester.pumpWidget(_buildTestApp(const SettingsPage()));
     await tester.pumpAndSettle();
 
     final result = await measureWidget(
-      'settings expand sections',
+      'settings preference detail pages',
       () async {
         await tester.tap(find.text('应用主题'));
         await tester.pump();
+        await tester.tap(find.byTooltip('返回').last);
+        await tester.pump();
         await tester.tap(find.text('默认提醒'));
+        await tester.pump();
+        await tester.tap(find.byTooltip('返回').last);
+        await tester.pump();
+        await tester.tap(find.text('AI 解析隐私'));
+        await tester.pump();
+        await tester.tap(find.byTooltip('返回').last);
+        await tester.pump();
+        await tester.tap(find.text('个人资料'));
         await tester.pump();
       },
     );
