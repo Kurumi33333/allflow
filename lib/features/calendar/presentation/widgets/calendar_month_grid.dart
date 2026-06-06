@@ -1,10 +1,8 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_heat_day_cell.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_header.dart';
-import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -61,11 +59,8 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
       AppSpacing.md,
     );
 
-    return AppCard(
+    return Padding(
       padding: cardPadding,
-      borderRadius: AppRadius.xxl,
-      borderColor: Colors.transparent,
-      showShadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

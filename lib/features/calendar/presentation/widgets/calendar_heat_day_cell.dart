@@ -24,6 +24,8 @@ class CalendarHeatDayCell extends StatelessWidget {
     required this.onTap,
   });
 
+  static const taskIndicatorDotKey = Key('calendar-task-indicator-dot');
+
   final DateTime date;
   final String localeTag;
   final int count;
@@ -87,12 +89,15 @@ class CalendarHeatDayCell extends StatelessWidget {
                   ),
                   if (hasCount)
                     Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Text(
-                        '$count',
-                        style: AppTypography.micro.copyWith(
-                          color: colors.count,
-                          fontWeight: FontWeight.w700,
+                      alignment: Alignment.bottomCenter,
+                      child: SizedBox.square(
+                        key: taskIndicatorDotKey,
+                        dimension: AppSpacing.xs,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: colors.count,
+                            shape: BoxShape.circle,
+                          ),
                         ),
                       ),
                     )

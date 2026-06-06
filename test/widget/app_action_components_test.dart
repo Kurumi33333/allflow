@@ -617,6 +617,8 @@ void main() {
     );
 
     expect(find.text('设置'), findsOneWidget);
+    final appBar = tester.widget<AppBar>(find.byType(AppBar));
+    expect(appBar.centerTitle, isTrue);
     expect(find.byType(AppBar), findsOneWidget);
     expect(find.byType(BackdropFilter), findsNothing);
     expect(
@@ -626,6 +628,13 @@ void main() {
       findsOneWidget,
     );
     expect(tester.getSize(find.byType(AppBar)).height, kToolbarHeight);
+
+    final appBarRect = tester.getRect(find.byType(AppBar));
+    final titleRect = tester.getRect(find.text('设置'));
+    expect(
+      (titleRect.center.dx - appBarRect.center.dx).abs(),
+      lessThan(AppSpacing.micro),
+    );
   });
 
   testWidgets('AppPageScaffold keeps header actions below the top bar', (
@@ -833,7 +842,8 @@ void main() {
 
     final rows = find.byType(AppActionRow);
 
-    expect(tester.getSize(rows.first).height, AppActionTokens.settingsRowHeight);
+    expect(
+        tester.getSize(rows.first).height, AppActionTokens.settingsRowHeight);
     expect(tester.getSize(rows.last).height, AppActionTokens.settingsRowHeight);
     expect(find.text('跟随系统'), findsOneWidget);
   });

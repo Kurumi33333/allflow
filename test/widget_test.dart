@@ -9,6 +9,7 @@ import 'package:allflow/features/calendar/presentation/widgets/calendar_month_gr
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
@@ -140,6 +141,25 @@ void main() {
     expect(find.text('周一'), findsOneWidget);
     expect(find.text('周日'), findsOneWidget);
     expect(find.text('5月20日'), findsNothing);
+  });
+
+  testWidgets('Calendar grid floats without a raised card shell', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        const _CalendarMonthGridHarness(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(CalendarMonthGrid),
+        matching: find.byType(AppCard),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('Embedded calendar grid opts out of nested scroll defaults', (

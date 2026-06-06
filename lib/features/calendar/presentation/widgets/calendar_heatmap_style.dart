@@ -72,7 +72,7 @@ CalendarHeatColors resolveCalendarHeatColors({
         ? (isDark ? AppColors.darkPrimary : AppColors.primaryStrong)
         : Colors.transparent,
     text: isDark ? AppColors.darkPrimary : AppColors.primaryStrong,
-    count: isDark ? AppColors.darkPrimary : AppColors.primaryStrong,
+    count: isDark ? AppColors.darkPrimary : AppColors.primarySoft2,
   );
 }
 

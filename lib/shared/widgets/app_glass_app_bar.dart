@@ -8,7 +8,7 @@ class AppGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     required this.title,
     this.subtitle,
-    this.centerTitle = false,
+    this.centerTitle = true,
   });
 
   final String title;
