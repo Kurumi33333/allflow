@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_slidable_tokens.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -8,7 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
 
 void main() {
-  testWidgets('slidable action row uses custom capsule actions with motor',
+  testWidgets('slidable circular action size and gap use larger spacing tokens',
+      (tester) async {
+    expect(AppSlidableTokens.capsuleHeight, AppSpacing.xxl);
+    expect(AppSlidableTokens.capsuleGap, AppSpacing.sm2);
+  });
+
+  testWidgets('slidable action row uses custom circular actions with motor',
       (tester) async {
     var completeTapCount = 0;
     var editTapCount = 0;
@@ -54,6 +61,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AppSlideCapsuleAction), findsOneWidget);
     expect(find.byType(SingleMotionBuilder), findsWidgets);
+    final completeSize = tester.getSize(find.bySemanticsLabel('完成'));
+    expect(completeSize.width, AppSlidableTokens.capsuleHeight);
+    expect(completeSize.height, AppSlidableTokens.capsuleHeight);
     await tester.tap(find.bySemanticsLabel('完成'), warnIfMissed: false);
     await tester.pumpAndSettle();
 
@@ -63,6 +73,9 @@ void main() {
     await tester.drag(find.byType(Slidable), const Offset(-220, 0));
     await tester.pumpAndSettle();
     expect(find.byType(AppSlideCapsuleAction), findsOneWidget);
+    final editSize = tester.getSize(find.bySemanticsLabel('编辑'));
+    expect(editSize.width, AppSlidableTokens.capsuleHeight);
+    expect(editSize.height, AppSlidableTokens.capsuleHeight);
     await tester.tap(find.bySemanticsLabel('编辑'), warnIfMissed: false);
     await tester.pumpAndSettle();
 
@@ -128,12 +141,12 @@ void main() {
     expect(find.byKey(AppSlideCapsuleAction.laneKey), findsOneWidget);
   });
 
-  testWidgets('capsule action fits narrow action lane without overflow',
+  testWidgets('circular action fits narrow action lane without overflow',
       (tester) async {
     final narrowWidth =
-        (AppSlidableTokens.capsuleMinWidth + AppSlidableTokens.capsuleGap) /
+        (AppSlidableTokens.capsuleHeight + AppSlidableTokens.capsuleGap) /
                 AppSlidableTokens.singleActionExtentRatio -
-            AppSlidableTokens.capsuleSideGap;
+            AppSlidableTokens.capsuleGap;
 
     await tester.pumpWidget(
       MaterialApp(
@@ -166,15 +179,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('double capsule actions keep token width on narrow rows',
+  testWidgets('double circular actions keep token size on narrow rows',
       (tester) async {
-    final requiredPaneWidth = AppSlidableTokens.capsuleMinWidth +
-        AppSlidableTokens.capsuleMinWidth +
-        AppSlidableTokens.capsuleSideGap +
+    final requiredPaneWidth = AppSlidableTokens.capsuleHeight +
+        AppSlidableTokens.capsuleHeight +
         AppSlidableTokens.capsuleGap;
     final narrowWidth =
         requiredPaneWidth / AppSlidableTokens.doubleActionExtentRatio -
-            AppSlidableTokens.capsuleSideGap;
+            AppSlidableTokens.capsuleGap;
 
     await tester.pumpWidget(
       MaterialApp(
@@ -212,12 +224,85 @@ void main() {
 
     expect(
       tester.getSize(find.bySemanticsLabel('编辑')).width,
-      greaterThanOrEqualTo(AppSlidableTokens.capsuleMinWidth),
+      AppSlidableTokens.capsuleHeight,
     );
     expect(
       tester.getSize(find.bySemanticsLabel('删除')).width,
-      greaterThanOrEqualTo(AppSlidableTokens.capsuleMinWidth),
+      AppSlidableTokens.capsuleHeight,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('double circular actions use the same compact internal gap',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SlidableAutoCloseBehavior(
+            child: AppSlidableActionRow(
+              endActions: [
+                AppSlidableAction(
+                  icon: AppIcons.edit_outlined,
+                  label: '编辑',
+                  backgroundColor: AppColors.primary,
+                  onPressed: () {},
+                ),
+                AppSlidableAction(
+                  icon: AppIcons.delete_outline,
+                  label: '删除',
+                  backgroundColor: AppColors.error,
+                  onPressed: () {},
+                ),
+              ],
+              child: const ListTile(title: Text('任务')),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.drag(find.byType(Slidable), const Offset(-220, 0));
+    await tester.pumpAndSettle();
+
+    final editRect = tester.getRect(find.bySemanticsLabel('编辑'));
+    final deleteRect = tester.getRect(find.bySemanticsLabel('删除'));
+    expect(
+      deleteRect.left - editRect.right,
+      AppSlidableTokens.capsuleGap,
+    );
+  });
+
+  testWidgets('start circular action keeps the same compact card gap',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SlidableAutoCloseBehavior(
+            child: AppSlidableActionRow(
+              startActions: [
+                AppSlidableAction(
+                  icon: AppIcons.check_rounded,
+                  label: '完成',
+                  backgroundColor: AppColors.success,
+                  onPressed: () {},
+                ),
+              ],
+              child: const ListTile(title: Text('任务')),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.drag(find.byType(Slidable), const Offset(220, 0));
+    await tester.pumpAndSettle();
+
+    final actionRect = tester.getRect(find.bySemanticsLabel('完成'));
+    final surfaceRect =
+        tester.getRect(find.byKey(AppSlidableTaskRow.surfaceKey));
+    expect(
+      surfaceRect.left - actionRect.right,
+      AppSlidableTokens.capsuleGap,
+    );
   });
 }

@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:flutter/material.dart';
 
@@ -12,12 +13,14 @@ class InboxCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(InboxPageTokens.cardRadius),
-        border: Border.all(
-          color: AppColors.borderSubtle.withValues(
-            alpha: InboxPageTokens.cardBorderAlpha,
+        shape: AppShapes.smoothRect(
+          InboxPageTokens.cardRadius,
+          side: BorderSide(
+            color: AppColors.borderSubtle.withValues(
+              alpha: InboxPageTokens.cardBorderAlpha,
+            ),
           ),
         ),
       ),

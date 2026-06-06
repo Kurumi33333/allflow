@@ -1,7 +1,7 @@
 abstract final class AppRadius {
   const AppRadius._();
 
-  static const double sm = 16;
+  static const double sm = 20;
   static const double xs = sm;
   static const double md = sm;
   static const double lg = sm;

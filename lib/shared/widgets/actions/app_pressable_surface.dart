@@ -1,4 +1,5 @@
 import 'package:allflow/shared/widgets/app_press_motion.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:flutter/material.dart';
 
 class AppPressableSurface extends StatelessWidget {
@@ -68,9 +69,9 @@ class AppPressableSurface extends StatelessWidget {
       );
     } else {
       final shape = customBorder ??
-          RoundedRectangleBorder(
-            borderRadius: borderRadius ?? BorderRadius.zero,
-            side: borderSide ?? BorderSide.none,
+          _shapeFromRadius(
+            borderRadius ?? BorderRadius.zero,
+            borderSide ?? BorderSide.none,
           );
 
       current = Material(
@@ -99,10 +100,13 @@ class AppPressableSurface extends StatelessWidget {
 
       if (hasShadow) {
         current = DecoratedBox(
-          decoration: BoxDecoration(
-            shape: borderRadius != null ? BoxShape.rectangle : BoxShape.circle,
-            borderRadius: borderRadius,
-            boxShadow: boxShadow,
+          decoration: ShapeDecoration(
+            shape: customBorder ??
+                _shapeFromRadius(
+                  borderRadius ?? BorderRadius.zero,
+                  BorderSide.none,
+                ),
+            shadows: boxShadow,
           ),
           child: current,
         );
@@ -122,6 +126,25 @@ class AppPressableSurface extends StatelessWidget {
       enabled: onPressed != null,
       label: semanticLabel ?? tooltip,
       child: current,
+    );
+  }
+
+  ShapeBorder _shapeFromRadius(
+    BorderRadiusGeometry radius,
+    BorderSide side,
+  ) {
+    if (radius is BorderRadius) {
+      final topLeft = radius.topLeft;
+      if (topLeft == radius.topRight &&
+          topLeft == radius.bottomLeft &&
+          topLeft == radius.bottomRight) {
+        return AppShapes.smoothRect(topLeft.x, side: side);
+      }
+    }
+
+    return RoundedRectangleBorder(
+      borderRadius: radius,
+      side: side,
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_menu_section.dart';
@@ -84,9 +85,7 @@ class ProfilePage extends StatelessWidget {
         showDialog<void>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-            ),
+            shape: AppShapes.smoothRect(AppRadius.xl),
             title: Text(l10n.profileHelpTitle),
             content: Text(l10n.profileHelpMessage),
             actions: [
@@ -105,9 +104,7 @@ class ProfilePage extends StatelessWidget {
         showDialog<void>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-            ),
+            shape: AppShapes.smoothRect(AppRadius.xl),
             title: Text(l10n.profileAboutTitle),
             content: Text(l10n.profileAboutMessage),
             actions: [
@@ -130,9 +127,7 @@ class ProfilePage extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-        ),
+        shape: AppShapes.smoothRect(AppRadius.xl),
         title: Text(l10n.profileLogout),
         actions: [
           AppButton(

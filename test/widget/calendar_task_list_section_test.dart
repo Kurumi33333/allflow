@@ -8,6 +8,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_completed_group
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
+import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -119,8 +120,10 @@ void main() {
       find.byKey(AppSlidableTaskRow.surfaceKey),
     );
     final decoration = surface.decoration;
-    expect(decoration, isA<BoxDecoration>());
-    expect((decoration! as BoxDecoration).color, AppColors.surfaceRaised);
+    expect(decoration, isA<ShapeDecoration>());
+    final shapeDecoration = decoration! as ShapeDecoration;
+    expect(shapeDecoration.color, AppColors.surfaceRaised);
+    expect(shapeDecoration.shape, isA<SmoothRectangleBorder>());
   });
 
   testWidgets('keeps task surfaces inset while slidable stays full width',

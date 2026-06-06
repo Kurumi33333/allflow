@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/task.dart';
@@ -26,9 +27,7 @@ Future<void> showInboxSearchDialog({
         builder: (ctx, setDialogState) {
           final results = _searchTasks(tasks, query);
           return AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-            ),
+            shape: AppShapes.smoothRect(AppRadius.xl),
             title: Text(l10n.commonSearch),
             content: SizedBox(
               width: double.maxFinite,

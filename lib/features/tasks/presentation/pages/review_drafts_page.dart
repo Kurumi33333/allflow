@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
@@ -211,9 +212,9 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     }
     final selected = await showModalBottomSheet<Space>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
+      shape: AppShapes.smoothRectOnly(
+        topLeft: AppRadius.sheet,
+        topRight: AppRadius.sheet,
       ),
       builder: (_) => ReviewDraftsSpacePickerSheet(spaces: spaces),
     );

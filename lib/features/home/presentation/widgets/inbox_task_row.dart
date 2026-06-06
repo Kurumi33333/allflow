@@ -1,5 +1,6 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
@@ -81,7 +82,7 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
             child: AppPressableSurface(
               onPressed: _handleCheckboxTap,
               semanticLabel: widget.checkboxSemanticLabel,
-              borderRadius: BorderRadius.circular(AppRadius.button),
+              customBorder: AppShapes.smoothRect(AppRadius.button),
               overlayColor: Colors.transparent,
               constraints: const BoxConstraints(
                 minWidth: InboxTaskRowTokens.checkboxTapTargetSize,

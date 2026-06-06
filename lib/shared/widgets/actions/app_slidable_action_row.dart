@@ -1,7 +1,7 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_motion.dart';
-import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
@@ -94,20 +94,18 @@ class AppSlidableActionRow extends StatelessWidget {
       extentRatio: baseRatio > minRatio ? baseRatio : minRatio.clamp(0, 1),
       children: [
         for (var index = 0; index < actions.length; index += 1)
-          Expanded(
-            child: AppSlideCapsuleAction(
-              action: actions[index],
-              actionIndex: index,
-              actionCount: actions.length,
-            ),
+          AppSlideCapsuleAction(
+            action: actions[index],
+            actionIndex: index,
+            actionCount: actions.length,
           ),
       ],
     );
   }
 
   double _minActionPaneWidth(int actionCount) {
-    return actionCount *
-        (AppSlidableTokens.capsuleMinWidth + AppSlidableTokens.capsuleGap);
+    return actionCount * AppSlidableTokens.capsuleHeight +
+        actionCount * AppSlidableTokens.capsuleGap;
   }
 }
 
@@ -207,37 +205,29 @@ class AppSlideCapsuleAction extends StatelessWidget {
     final edge = paneData == null
         ? Alignment.center
         : Alignment(-paneData.alignment.x, 0);
-    final isCardSideAction = edge.x > 0
-        ? actionIndex == actionCount - 1
-        : edge.x < 0 && actionIndex == 0;
-    final leftGap = isCardSideAction && edge.x < 0
-        ? AppSpacing.none
-        : AppSlidableTokens.capsuleSideGap;
-    final rightGap = isCardSideAction && edge.x > 0
-        ? AppSpacing.none
-        : AppSlidableTokens.capsuleSideGap;
+    final leftGap = edge.x < 0 ? AppSlidableTokens.capsuleGap : AppSpacing.none;
+    final rightGap =
+        edge.x > 0 ? AppSlidableTokens.capsuleGap : AppSpacing.none;
     return Padding(
       padding: EdgeInsets.only(left: leftGap, right: rightGap),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final maxWidth = constraints.maxWidth.isFinite
               ? constraints.maxWidth
-              : AppSlidableTokens.capsuleMinWidth;
-          final minWidth = maxWidth < AppSlidableTokens.capsuleMinWidth
+              : AppSlidableTokens.capsuleHeight;
+          final buttonSize = maxWidth < AppSlidableTokens.capsuleHeight
               ? maxWidth
-              : AppSlidableTokens.capsuleMinWidth;
+              : AppSlidableTokens.capsuleHeight;
           final content = AppPressableSurface(
             onPressed: action.onPressed,
             semanticLabel: action.label,
             backgroundColor: action.backgroundColor,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
+            customBorder: AppShapes.circle(),
             constraints: BoxConstraints(
-              minWidth: minWidth,
-              maxWidth: maxWidth,
-              minHeight: AppSlidableTokens.capsuleHeight,
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSlidableTokens.capsuleHorizontalPadding,
+              minWidth: buttonSize,
+              maxWidth: buttonSize,
+              minHeight: buttonSize,
+              maxHeight: buttonSize,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.max,
@@ -252,10 +242,7 @@ class AppSlideCapsuleAction extends StatelessWidget {
             ),
           );
 
-          return Align(
-            alignment: edge,
-            child: _SlideCapsuleReveal(child: content),
-          );
+          return _SlideCapsuleReveal(child: content);
         },
       ),
     );
@@ -329,12 +316,14 @@ class _AppSlidableMovingSurface extends StatelessWidget {
       child: Container(
         key: AppSlidableTaskRow.surfaceKey,
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
-          borderRadius: BorderRadius.circular(AppSlidableTokens.rowRadius),
-          border: Border.all(
-            color: (isDark ? AppColors.darkBorder : AppColors.borderSubtle)
-                .withValues(alpha: AppSlidableTokens.cardBorderAlpha),
+          shape: AppShapes.smoothRect(
+            AppSlidableTokens.rowRadius,
+            side: BorderSide(
+              color: (isDark ? AppColors.darkBorder : AppColors.borderSubtle)
+                  .withValues(alpha: AppSlidableTokens.cardBorderAlpha),
+            ),
           ),
         ),
         child: child,
@@ -362,6 +351,9 @@ class _AppSlidableActionLaneMotion extends StatelessWidget {
       child: Flex(
         key: AppSlideCapsuleAction.laneKey,
         direction: paneData.direction,
+        mainAxisAlignment: paneData.alignment.x > 0
+            ? MainAxisAlignment.start
+            : MainAxisAlignment.end,
         children: paneData.children,
       ),
     );

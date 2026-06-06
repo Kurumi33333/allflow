@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
@@ -40,13 +41,15 @@ class AppSegmentedControl<T> extends StatelessWidget {
     return Container(
       height: AppActionTokens.segmentedHeight(size),
       padding: const EdgeInsets.all(AppSpacing.xs),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: isDark
             ? AppColors.darkSurfaceSecondary
             : AppColors.surfaceOverlay.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(AppRadius.button),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+        shape: AppShapes.smoothRect(
+          AppRadius.button,
+          side: BorderSide(
+            color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+          ),
         ),
       ),
       child: Row(
@@ -98,7 +101,7 @@ class _SegmentItem<T> extends StatelessWidget {
                 ? AppColors.darkSurfaceRaised
                 : AppColors.surfaceRaised.withValues(alpha: 0.96))
             : Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadius.button),
+        customBorder: AppShapes.smoothRect(AppRadius.button),
         constraints: BoxConstraints(
           minHeight:
               AppActionTokens.segmentedHeight(size) - (AppSpacing.xs * 2),

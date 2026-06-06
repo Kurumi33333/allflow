@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
@@ -72,14 +73,14 @@ abstract final class AppActionTokens {
     };
   }
 
-  static BorderRadiusGeometry radiusForShape(
-    AppIconButtonShape shape,
-    AppActionSize size,
-  ) {
+  static ShapeBorder borderForShape(
+      AppIconButtonShape shape, AppActionSize size,
+      {BorderSide side = BorderSide.none}) {
     return switch (shape) {
-      AppIconButtonShape.circle => BorderRadius.circular(AppRadius.pill),
-      AppIconButtonShape.roundedRect => BorderRadius.circular(
+      AppIconButtonShape.circle => AppShapes.circle(side: side),
+      AppIconButtonShape.roundedRect => AppShapes.smoothRect(
           size == AppActionSize.sm ? AppRadius.sm : AppRadius.button,
+          side: side,
         ),
     };
   }

@@ -6,6 +6,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/remote/supabase_task_client.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
@@ -577,11 +578,11 @@ class _CaptureBlockingOverlay extends StatelessWidget {
             padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.pageHorizontal,
                 vertical: AppSpacing.md4),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: isDark
                   ? colorScheme.surfaceContainerHigh
                   : AppColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(AppRadius.card),
+              shape: AppShapes.smoothRect(AppRadius.card),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,

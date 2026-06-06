@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
@@ -58,11 +59,13 @@ class CaptureSquareOption extends StatelessWidget {
           color: Colors.transparent,
           child: AppPressableSurface(
             onPressed: onTap,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
             backgroundColor:
                 isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
-            borderSide: BorderSide(
-              color: isDark ? AppColors.darkBorder : AppColors.border,
+            customBorder: AppShapes.smoothRect(
+              AppRadius.xl,
+              side: BorderSide(
+                color: isDark ? AppColors.darkBorder : AppColors.border,
+              ),
             ),
             boxShadow: isDark ? null : AppShadows.surfaceCardInline,
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),

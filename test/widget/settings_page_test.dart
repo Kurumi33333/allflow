@@ -181,6 +181,8 @@ void main() {
     await tester.tap(find.byTooltip('返回').last);
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('个人资料'), 120);
+    await tester.pump();
     await tester.tap(find.text('个人资料'));
     await tester.pumpAndSettle();
 

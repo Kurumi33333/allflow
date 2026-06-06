@@ -1,6 +1,7 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
@@ -49,9 +50,7 @@ class _CreateSpaceDialogState extends State<_CreateSpaceDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-      ),
+      shape: AppShapes.smoothRect(AppRadius.xl),
       title: Text(l10n.spacesCreateSpace),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -122,9 +121,7 @@ class _JoinSpaceDialogState extends State<_JoinSpaceDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-      ),
+      shape: AppShapes.smoothRect(AppRadius.xl),
       title: Text(l10n.spacesJoinSpace),
       content: TextField(
         controller: _codeController,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
@@ -183,12 +184,14 @@ class _DoneButton extends StatelessWidget {
                 child: Container(
                   width: size,
                   height: size,
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: done ? doneBackground : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    border: Border.all(
-                      color: done ? doneBorderColor : color,
-                      width: done ? 1.5 : 1.8,
+                    shape: AppShapes.smoothRect(
+                      AppRadius.sm,
+                      side: BorderSide(
+                        color: done ? doneBorderColor : color,
+                        width: done ? 1.5 : 1.8,
+                      ),
                     ),
                   ),
                   child: done
@@ -229,9 +232,9 @@ class _ImportantChip extends StatelessWidget {
         horizontal: AppSpacing.sm,
         vertical: AppSpacing.xs,
       ),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        shape: AppShapes.smoothRect(AppRadius.sm),
       ),
       child: Text(
         '重要',

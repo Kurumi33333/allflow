@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 
@@ -49,9 +50,9 @@ class AuthTextField extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
               size: AppIconTokens.iconSizeSm,
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              borderSide: BorderSide(color: theme.colorScheme.primary),
+            focusedBorder: AppShapes.smoothInputBorder(
+              AppRadius.sm,
+              side: BorderSide(color: theme.colorScheme.primary),
             ),
             filled: true,
             fillColor: theme.colorScheme.surfaceContainerHighest
