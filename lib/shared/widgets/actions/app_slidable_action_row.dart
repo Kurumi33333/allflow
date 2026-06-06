@@ -4,7 +4,6 @@ import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -24,6 +23,11 @@ class AppSlidableAction {
   final VoidCallback onPressed;
 }
 
+enum AppSlidableSurfaceStyle {
+  card,
+  divider,
+}
+
 class AppSlidableActionRow extends StatelessWidget {
   const AppSlidableActionRow({
     super.key,
@@ -31,16 +35,24 @@ class AppSlidableActionRow extends StatelessWidget {
     this.startActions = const [],
     this.endActions = const [],
     this.groupTag,
+    this.surfaceStyle = AppSlidableSurfaceStyle.card,
+    this.horizontalSurfaceInset = AppSpacing.none,
   });
 
   final Widget child;
   final List<AppSlidableAction> startActions;
   final List<AppSlidableAction> endActions;
   final Object? groupTag;
+  final AppSlidableSurfaceStyle surfaceStyle;
+  final double horizontalSurfaceInset;
 
   @override
   Widget build(BuildContext context) {
-    final movingSurface = _AppSlidableMovingSurface(child: child);
+    final movingSurface = _AppSlidableMovingSurface(
+      surfaceStyle: surfaceStyle,
+      horizontalInset: horizontalSurfaceInset,
+      child: child,
+    );
 
     final Widget row;
     if (startActions.isEmpty && endActions.isEmpty) {
@@ -55,10 +67,13 @@ class AppSlidableActionRow extends StatelessWidget {
       );
     }
 
-    // 卡间距放在 Slidable 之外：滑动时间距不动、露出页面灰底，
-    // 每张卡作为独立实体滑出。单一来源，所有调用方自动获得一致间距。
+    final bottomGap = switch (surfaceStyle) {
+      AppSlidableSurfaceStyle.card => AppSpacing.sm,
+      AppSlidableSurfaceStyle.divider => AppSpacing.none,
+    };
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: EdgeInsets.only(bottom: bottomGap),
       child: row,
     );
   }
@@ -103,20 +118,28 @@ class AppSlidableTaskRow extends StatelessWidget {
     required this.completed,
     required this.onCompleteToggle,
     required this.onEdit,
+    required this.onDelete,
     required this.child,
+    this.surfaceStyle = AppSlidableSurfaceStyle.card,
+    this.horizontalSurfaceInset = AppSpacing.none,
   });
 
   final String taskId;
   final bool completed;
   final VoidCallback onCompleteToggle;
   final VoidCallback onEdit;
+  final VoidCallback onDelete;
   final Widget child;
+  final AppSlidableSurfaceStyle surfaceStyle;
+  final double horizontalSurfaceInset;
 
   @override
   Widget build(BuildContext context) {
     return AppSlidableActionRow(
       key: ValueKey('slidable-task-$taskId'),
       groupTag: 'task-actions',
+      surfaceStyle: surfaceStyle,
+      horizontalSurfaceInset: horizontalSurfaceInset,
       startActions: [
         AppSlidableAction(
           icon: completed
@@ -133,6 +156,12 @@ class AppSlidableTaskRow extends StatelessWidget {
           label: '编辑',
           backgroundColor: AppColors.primary,
           onPressed: onEdit,
+        ),
+        AppSlidableAction(
+          icon: AppIcons.delete_outline,
+          label: '删除',
+          backgroundColor: AppColors.error,
+          onPressed: onDelete,
         ),
       ],
       child: child,
@@ -152,43 +181,55 @@ class AppSlideCapsuleAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = AppPressableSurface(
-      onPressed: action.onPressed,
-      semanticLabel: action.label,
-      backgroundColor: action.backgroundColor,
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      constraints: const BoxConstraints(
-        minWidth: AppSlidableTokens.capsuleMinWidth,
-        minHeight: AppSlidableTokens.capsuleHeight,
-      ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSlidableTokens.capsuleHorizontalPadding,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            action.icon,
-            size: AppSlidableTokens.capsuleIconSize,
-            color: Colors.white,
-          ),
-          const SizedBox(width: AppSpacing.xs2),
-          Text(
-            action.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.button.copyWith(color: Colors.white),
-          ),
-        ],
-      ),
-    );
-
+    final paneData = ActionPane.of(context);
+    // startPane(alignment.x = -1) → 胶囊贴 lane 右沿（=卡片左沿）
+    // endPane  (alignment.x =  1) → 胶囊贴 lane 左沿（=卡片右沿）
+    final edge = paneData == null
+        ? Alignment.center
+        : Alignment(-paneData.alignment.x, 0);
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSlidableTokens.capsuleSideGap,
       ),
-      child: Center(
-        child: _SlideCapsuleReveal(child: content),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final maxWidth = constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : AppSlidableTokens.capsuleMinWidth;
+          final minWidth = maxWidth < AppSlidableTokens.capsuleMinWidth
+              ? maxWidth
+              : AppSlidableTokens.capsuleMinWidth;
+          final content = AppPressableSurface(
+            onPressed: action.onPressed,
+            semanticLabel: action.label,
+            backgroundColor: action.backgroundColor,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            constraints: BoxConstraints(
+              minWidth: minWidth,
+              maxWidth: maxWidth,
+              minHeight: AppSlidableTokens.capsuleHeight,
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSlidableTokens.capsuleHorizontalPadding,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.max,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  action.icon,
+                  size: AppSlidableTokens.capsuleIconSize,
+                  color: Colors.white,
+                ),
+              ],
+            ),
+          );
+
+          return Align(
+            alignment: edge,
+            child: _SlideCapsuleReveal(child: content),
+          );
+        },
       ),
     );
   }
@@ -197,25 +238,50 @@ class AppSlideCapsuleAction extends StatelessWidget {
 /// 滑动面 = 完整任务卡：白底 + 恒定四角圆角 + 细描边，作为实体整体滑出。
 /// 不再依赖外层「大卡」分组，露出区直接是页面灰底 + 浮动胶囊。
 class _AppSlidableMovingSurface extends StatelessWidget {
-  const _AppSlidableMovingSurface({required this.child});
+  const _AppSlidableMovingSurface({
+    required this.surfaceStyle,
+    required this.horizontalInset,
+    required this.child,
+  });
 
+  final AppSlidableSurfaceStyle surfaceStyle;
+  final double horizontalInset;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      key: AppSlidableTaskRow.surfaceKey,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(AppSlidableTokens.rowRadius),
-        border: Border.all(
-          color: (isDark ? AppColors.darkBorder : AppColors.borderSubtle)
-              .withValues(alpha: AppSlidableTokens.cardBorderAlpha),
+    if (surfaceStyle == AppSlidableSurfaceStyle.divider) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: horizontalInset),
+        child: Container(
+          key: AppSlidableTaskRow.surfaceKey,
+          decoration: const BoxDecoration(
+            color: Colors.transparent,
+            border: Border(
+              bottom: BorderSide(color: AppColors.divider),
+            ),
+          ),
+          child: child,
         ),
+      );
+    }
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: horizontalInset),
+      child: Container(
+        key: AppSlidableTaskRow.surfaceKey,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+          borderRadius: BorderRadius.circular(AppSlidableTokens.rowRadius),
+          border: Border.all(
+            color: (isDark ? AppColors.darkBorder : AppColors.borderSubtle)
+                .withValues(alpha: AppSlidableTokens.cardBorderAlpha),
+          ),
+        ),
+        child: child,
       ),
-      child: child,
     );
   }
 }
@@ -281,6 +347,7 @@ class _SlideCapsuleReveal extends StatelessWidget {
                     clampedValue;
             return Transform.scale(
               scale: scale,
+              alignment: Alignment(-paneData.alignment.x, 0),
               child: Opacity(
                 opacity: clampedValue,
                 child: child,

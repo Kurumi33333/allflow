@@ -16,12 +16,16 @@ class CalendarTaskListSection extends StatelessWidget {
     required this.now,
     required this.onTaskTap,
     required this.onTaskCompleteTap,
+    required this.onTaskDelete,
+    this.horizontalInset = AppSpacing.none,
   });
 
   final List<Task> tasks;
   final DateTime now;
   final void Function(Task task) onTaskTap;
   final void Function(Task task, Offset checkboxCenter) onTaskCompleteTap;
+  final void Function(Task task) onTaskDelete;
+  final double horizontalInset;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +47,8 @@ class CalendarTaskListSection extends StatelessWidget {
                     onCompleteToggle: () =>
                         onTaskCompleteTap(task, Offset.zero),
                     onEdit: () => onTaskTap(task),
+                    onDelete: () => onTaskDelete(task),
+                    horizontalSurfaceInset: horizontalInset,
                     child: InboxTaskRow(
                       title: task.title,
                       timeLabel: meta.label,
@@ -63,7 +69,9 @@ class CalendarTaskListSection extends StatelessWidget {
               tasks: completed,
               onTap: onTaskTap,
               onCompleteTap: onTaskCompleteTap,
+              onDelete: onTaskDelete,
               useGroupCard: false,
+              horizontalInset: horizontalInset,
             ),
         ],
       ),

@@ -1,9 +1,16 @@
+import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_slidable_tokens.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_task_list_motion_item.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:motor/motor.dart';
@@ -41,6 +48,7 @@ void main() {
                 now: now,
                 onTaskOpen: (_) {},
                 onTaskComplete: (_, __) {},
+                onTaskDelete: (_) {},
               ),
             ],
           ),
@@ -56,7 +64,7 @@ void main() {
     expect(find.text('查看更多'), findsOneWidget);
     expect(find.text('已完成任务5'), findsNothing);
     expect(find.text('更早'), findsNothing);
-    expect(find.byType(DecoratedSliver), findsOneWidget);
+    expect(find.byType(SliverMainAxisGroup), findsOneWidget);
     for (final item in tester.widgetList<AppTaskListMotionItem>(
       find.byType(AppTaskListMotionItem),
     )) {
@@ -67,6 +75,116 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('已完成任务5'), findsOneWidget);
+  });
+
+  testWidgets('completed list uses divider rows while keeping slide actions',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final task = Task(
+      id: 'completed-contained',
+      userId: 'user-1',
+      title: '容器里的任务',
+      dueAt: now,
+      isCompleted: true,
+      status: TaskStatus.completed,
+      completedAt: now,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              InboxTasksSection(
+                pending: const [],
+                completed: [task],
+                now: now,
+                onTaskOpen: (_) {},
+                onTaskComplete: (_, __) {},
+                onTaskDelete: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(InboxCard), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('completed-diff-list')),
+        matching: find.byType(Slidable),
+      ),
+      findsOneWidget,
+    );
+    final surface = tester.widget<Container>(
+      find.byKey(AppSlidableTaskRow.surfaceKey),
+    );
+    final decoration = surface.decoration;
+    expect(decoration, isA<BoxDecoration>());
+    final boxDecoration = decoration! as BoxDecoration;
+    expect(boxDecoration.color, Colors.transparent);
+    expect(boxDecoration.border?.bottom.color, AppColors.divider);
+    expect(boxDecoration.border?.top, BorderSide.none);
+    final row = tester.widget<InboxTaskRow>(find.byType(InboxTaskRow));
+    expect(
+      row.padding,
+      const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs2,
+        vertical: AppSpacing.sm,
+      ),
+    );
+
+    final rowWidth = tester.getSize(find.byType(Slidable)).width;
+    await tester.drag(
+      find.byType(Slidable),
+      Offset(-rowWidth * AppSlidableTokens.doubleActionExtentRatio, 0),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppSlideCapsuleAction), findsWidgets);
+    expect(find.bySemanticsLabel('编辑'), findsOneWidget);
+    expect(find.bySemanticsLabel('删除'), findsOneWidget);
+  });
+
+  testWidgets('task rows keep surfaces inset while slidable stays full width',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final task = Task(
+      id: 'pending-full-width',
+      userId: 'user-1',
+      title: '全宽侧滑',
+      dueAt: now,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              InboxTasksSection(
+                pending: [task],
+                completed: const [],
+                now: now,
+                horizontalInset: AppSpacing.pageHorizontal,
+                onTaskOpen: (_) {},
+                onTaskComplete: (_, __) {},
+                onTaskDelete: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final screenWidth = tester.getSize(find.byType(Scaffold)).width;
+    expect(tester.getSize(find.byType(Slidable)).width, screenWidth);
+    expect(
+      tester.getTopLeft(find.byKey(AppSlidableTaskRow.surfaceKey)).dx,
+      AppSpacing.pageHorizontal,
+    );
   });
 
   testWidgets('pending tasks render as one flat list without bucket headings',
@@ -104,6 +222,7 @@ void main() {
                 now: now,
                 onTaskOpen: (_) {},
                 onTaskComplete: (_, __) {},
+                onTaskDelete: (_) {},
               ),
             ],
           ),
@@ -138,6 +257,13 @@ void main() {
     for (final item in motionItems) {
       expect(item.animate, false);
     }
+    final pendingSurface = tester.widget<Container>(
+      find.byKey(AppSlidableTaskRow.surfaceKey).first,
+    );
+    final pendingDecoration = pendingSurface.decoration;
+    expect(pendingDecoration, isA<BoxDecoration>());
+    expect(
+        (pendingDecoration! as BoxDecoration).color, AppColors.surfaceRaised);
   });
 
   testWidgets('checkbox checkmark animates through motor progress',
@@ -315,6 +441,7 @@ void main() {
                   now: now,
                   onTaskOpen: (_) {},
                   onTaskComplete: (_, __) => completeTapCount += 1,
+                  onTaskDelete: (_) {},
                 ),
               ],
             ),
@@ -369,6 +496,7 @@ class _InboxTasksSectionToggleHarnessState
           now: widget.now,
           onTaskOpen: (_) {},
           onTaskComplete: (task, _) => _toggleComplete(task),
+          onTaskDelete: (_) {},
         ),
       ],
     );

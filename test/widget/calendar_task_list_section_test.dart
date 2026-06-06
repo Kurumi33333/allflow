@@ -1,10 +1,15 @@
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/core/theme/app_slidable_tokens.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -40,6 +45,7 @@ void main() {
             ],
             onTaskTap: (_) {},
             onTaskCompleteTap: (_, __) {},
+            onTaskDelete: (_) {},
           ),
         ),
       ),
@@ -49,6 +55,36 @@ void main() {
     expect(find.byType(InboxCompletedGroup), findsOneWidget);
     expect(find.byType(InboxCard), findsNothing);
     expect(find.byType(InboxTaskRow), findsNWidgets(2));
+    for (final row in tester.widgetList<InboxTaskRow>(
+      find.byType(InboxTaskRow),
+    )) {
+      expect(
+        row.padding,
+        const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs2,
+          vertical: AppSpacing.sm,
+        ),
+      );
+    }
+    for (final surface in tester.widgetList<Container>(
+      find.byKey(AppSlidableTaskRow.surfaceKey),
+    )) {
+      final decoration = surface.decoration;
+      expect(decoration, isA<BoxDecoration>());
+      final boxDecoration = decoration! as BoxDecoration;
+      expect(boxDecoration.color, Colors.transparent);
+      expect(boxDecoration.border?.bottom.color, AppColors.divider);
+    }
+
+    final rowWidth = tester.getSize(find.byType(Slidable).first).width;
+    await tester.drag(
+      find.byType(Slidable).first,
+      Offset(-rowWidth * AppSlidableTokens.doubleActionExtentRatio, 0),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('编辑'), findsOneWidget);
+    expect(find.bySemanticsLabel('删除'), findsOneWidget);
   });
 
   testWidgets('renders pending tasks with inbox task row style',
@@ -69,6 +105,7 @@ void main() {
             ],
             onTaskTap: (_) {},
             onTaskCompleteTap: (_, __) {},
+            onTaskDelete: (_) {},
           ),
         ),
       ),
@@ -78,5 +115,44 @@ void main() {
     expect(find.byType(InboxTaskRow), findsOneWidget);
     expect(find.byType(InboxCard), findsNothing);
     expect(find.byType(InboxCompletedGroup), findsNothing);
+    final surface = tester.widget<Container>(
+      find.byKey(AppSlidableTaskRow.surfaceKey),
+    );
+    final decoration = surface.decoration;
+    expect(decoration, isA<BoxDecoration>());
+    expect((decoration! as BoxDecoration).color, AppColors.surfaceRaised);
+  });
+
+  testWidgets('keeps slidable full width with inset task surfaces',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CalendarTaskListSection(
+            now: DateTime(2026, 5, 27),
+            horizontalInset: AppSpacing.pageHorizontal,
+            tasks: [
+              Task(
+                id: 'pending-full-width',
+                userId: 'user-1',
+                title: '考试',
+                dueAt: DateTime(2026, 5, 27, 16),
+              ),
+            ],
+            onTaskTap: (_) {},
+            onTaskCompleteTap: (_, __) {},
+            onTaskDelete: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump(AppMotion.taskStateFade);
+
+    final screenWidth = tester.getSize(find.byType(Scaffold)).width;
+    expect(tester.getSize(find.byType(Slidable)).width, screenWidth);
+    expect(
+      tester.getTopLeft(find.byKey(AppSlidableTaskRow.surfaceKey)).dx,
+      AppSpacing.pageHorizontal,
+    );
   });
 }

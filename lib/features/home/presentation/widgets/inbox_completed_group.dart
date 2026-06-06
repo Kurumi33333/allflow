@@ -1,5 +1,6 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
@@ -16,13 +17,17 @@ class InboxCompletedGroup extends StatelessWidget {
     required this.tasks,
     required this.onTap,
     required this.onCompleteTap,
+    required this.onDelete,
     this.useGroupCard = true,
+    this.horizontalInset = AppSpacing.none,
   });
 
   final List<Task> tasks;
   final void Function(Task task) onTap;
   final void Function(Task task, Offset checkboxCenter) onCompleteTap;
+  final void Function(Task task) onDelete;
   final bool useGroupCard;
+  final double horizontalInset;
 
   @override
   Widget build(BuildContext context) {
@@ -30,10 +35,18 @@ class InboxCompletedGroup extends StatelessWidget {
     if (useGroupCard) {
       return InboxCard(child: _buildRows(tasks, textTheme));
     }
-    return _buildRows(tasks, textTheme);
+    return _buildRows(
+      tasks,
+      textTheme,
+      surfaceStyle: AppSlidableSurfaceStyle.divider,
+    );
   }
 
-  Widget _buildRows(List<Task> rows, TextTheme textTheme) {
+  Widget _buildRows(
+    List<Task> rows,
+    TextTheme textTheme, {
+    AppSlidableSurfaceStyle surfaceStyle = AppSlidableSurfaceStyle.card,
+  }) {
     return InboxCard.separated(
       count: rows.length,
       showDivider: false,
@@ -45,11 +58,18 @@ class InboxCompletedGroup extends StatelessWidget {
             completed: true,
             onCompleteToggle: () => onCompleteTap(task, Offset.zero),
             onEdit: () => onTap(task),
+            onDelete: () => onDelete(task),
+            surfaceStyle: surfaceStyle,
+            horizontalSurfaceInset: horizontalInset,
             child: InboxTaskRow(
               title: task.title,
               timeLabel: formatTaskSubtitle(task.dueAt),
               onTap: () => onTap(task),
               onCheckboxTap: (center) => onCompleteTap(task, center),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xs2,
+                vertical: AppSpacing.sm,
+              ),
               titleStyle:
                   (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(
                 fontSize: ((textTheme.titleLarge ?? AppTypography.titleLarge)

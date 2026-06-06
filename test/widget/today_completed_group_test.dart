@@ -30,10 +30,12 @@ void main() {
             tasks: [task],
             onTap: (_) => openCount += 1,
             onCompleteTap: (_, __) => toggleCount += 1,
+            onDelete: (_) {},
           ),
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     await tester.tap(find.bySemanticsLabel('标记为已完成'));
     await tester.pumpAndSettle();
@@ -60,10 +62,12 @@ void main() {
             tasks: [task],
             onTap: (_) {},
             onCompleteTap: (_, __) {},
+            onDelete: (_) {},
           ),
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     final title = tester.widget<Text>(find.text('吃饭'));
     expect(

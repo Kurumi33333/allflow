@@ -10,6 +10,7 @@ import 'package:allflow/features/tasks/presentation/widgets/edit_task_info_dialo
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
@@ -214,30 +215,13 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
   }
 
   Future<void> _confirmDelete() async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppConfirmDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(context.l10n.editTaskDeleteTitle),
-        content: Text(context.l10n.editTaskDeleteConfirm),
-        actions: [
-          AppButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            label: context.l10n.commonCancel,
-            variant: AppActionVariant.tertiary,
-            size: AppActionSize.sm,
-            expand: false,
-          ),
-          AppButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            label: context.l10n.commonDelete,
-            variant: AppActionVariant.danger,
-            size: AppActionSize.sm,
-            expand: false,
-          ),
-        ],
-      ),
+      title: context.l10n.editTaskDeleteTitle,
+      message: context.l10n.editTaskDeleteConfirm,
+      destructive: true,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     await ref.read(taskActionsProvider.notifier).deleteTask(_task.id);
     if (mounted) Navigator.of(context).maybePop();
   }

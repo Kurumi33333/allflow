@@ -23,6 +23,8 @@ class InboxTasksSection extends StatefulWidget {
     required this.now,
     required this.onTaskOpen,
     required this.onTaskComplete,
+    required this.onTaskDelete,
+    this.horizontalInset = AppSpacing.none,
   });
 
   final List<Task> pending;
@@ -30,6 +32,8 @@ class InboxTasksSection extends StatefulWidget {
   final DateTime now;
   final void Function(Task task) onTaskOpen;
   final void Function(Task task, Offset checkboxCenter) onTaskComplete;
+  final void Function(Task task) onTaskDelete;
+  final double horizontalInset;
 
   @override
   State<InboxTasksSection> createState() => _InboxTasksSectionState();
@@ -123,8 +127,9 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                     task: task,
                     now: widget.now,
                     onTap: () => widget.onTaskOpen(task),
-                    onCompleteTap: (center) =>
-                        _handleCompleteTap(task, center),
+                    onCompleteTap: (center) => _handleCompleteTap(task, center),
+                    onDelete: () => widget.onTaskDelete(task),
+                    horizontalInset: widget.horizontalInset,
                   ),
                 );
               },
@@ -136,7 +141,9 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
         if (showCompletedSection) ...[
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs2),
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.horizontalInset + AppSpacing.xs2,
+              ),
               child: InboxSectionHead(
                 title: '已完成',
                 titleStyle: (Theme.of(context).textTheme.titleLarge ??
@@ -179,6 +186,8 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                       onTap: () => widget.onTaskOpen(task),
                       onCompleteTap: (center) =>
                           _handleCompleteTap(task, center),
+                      onDelete: () => widget.onTaskDelete(task),
+                      horizontalInset: widget.horizontalInset,
                     ),
                   );
                 },
@@ -205,12 +214,16 @@ class _InboxPendingRow extends StatelessWidget {
     required this.now,
     required this.onTap,
     required this.onCompleteTap,
+    required this.onDelete,
+    required this.horizontalInset,
   });
 
   final Task task;
   final DateTime now;
   final VoidCallback onTap;
   final void Function(Offset checkboxCenter) onCompleteTap;
+  final VoidCallback onDelete;
+  final double horizontalInset;
 
   @override
   Widget build(BuildContext context) {
@@ -221,6 +234,8 @@ class _InboxPendingRow extends StatelessWidget {
       completed: false,
       onCompleteToggle: () => onCompleteTap(Offset.zero),
       onEdit: onTap,
+      onDelete: onDelete,
+      horizontalSurfaceInset: horizontalInset,
       child: InboxTaskRow(
         title: task.title,
         timeLabel: timeMeta.label,
@@ -238,11 +253,15 @@ class _InboxCompletedRow extends StatelessWidget {
     required this.task,
     required this.onTap,
     required this.onCompleteTap,
+    required this.onDelete,
+    required this.horizontalInset,
   });
 
   final Task task;
   final VoidCallback onTap;
   final void Function(Offset checkboxCenter) onCompleteTap;
+  final VoidCallback onDelete;
+  final double horizontalInset;
 
   @override
   Widget build(BuildContext context) {
@@ -252,11 +271,18 @@ class _InboxCompletedRow extends StatelessWidget {
       completed: true,
       onCompleteToggle: () => onCompleteTap(Offset.zero),
       onEdit: onTap,
+      onDelete: onDelete,
+      surfaceStyle: AppSlidableSurfaceStyle.divider,
+      horizontalSurfaceInset: horizontalInset,
       child: InboxTaskRow(
         title: task.title,
         timeLabel: formatTaskSubtitle(task.dueAt),
         onTap: onTap,
         onCheckboxTap: onCompleteTap,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs2,
+          vertical: AppSpacing.sm,
+        ),
         checkboxSemanticLabel: '标记为未完成',
         titleStyle: (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(
           fontSize:

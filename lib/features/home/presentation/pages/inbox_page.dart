@@ -15,6 +15,7 @@ import 'package:allflow/features/tasks/presentation/providers/today_tasks_provid
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
+import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter/material.dart';
@@ -99,6 +100,18 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     );
   }
 
+  Future<void> _handleDeleteTap(Task task) async {
+    final l10n = context.l10n;
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: l10n.editTaskDeleteTitle,
+      message: l10n.editTaskDeleteConfirm,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    await ref.read(taskActionsProvider.notifier).deleteTask(task.id);
+  }
+
   void _showSearch() {
     unawaited(
       showInboxSearchDialog(
@@ -140,9 +153,9 @@ class _InboxPageState extends ConsumerState<InboxPage> {
               slivers: [
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(
-                    AppSpacing.pageHorizontal,
+                    AppSpacing.none,
                     AppPageLayoutTokens.headerActionContentInset(context),
-                    AppSpacing.pageHorizontal,
+                    AppSpacing.none,
                     bottomPadding,
                   ),
                   sliver: SliverMainAxisGroup(
@@ -153,6 +166,8 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                         now: now,
                         onTaskOpen: _openTask,
                         onTaskComplete: _handleCompleteTap,
+                        onTaskDelete: _handleDeleteTap,
+                        horizontalInset: AppSpacing.pageHorizontal,
                       ),
                     ],
                   ),
