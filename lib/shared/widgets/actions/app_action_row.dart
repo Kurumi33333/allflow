@@ -9,20 +9,24 @@ class AppActionRow extends StatelessWidget {
     super.key,
     required this.leading,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
+    this.trailingValue,
     required this.trailing,
     this.onTap,
     this.dense = false,
     this.danger = false,
+    this.fixedHeight,
   });
 
   final Widget leading;
   final String title;
-  final String subtitle;
+  final String? subtitle;
+  final String? trailingValue;
   final Widget trailing;
   final VoidCallback? onTap;
   final bool dense;
   final bool danger;
+  final double? fixedHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -30,15 +34,26 @@ class AppActionRow extends StatelessWidget {
     final titleColor = danger
         ? (isDark ? AppColors.darkError : AppColors.error)
         : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary);
+    final subtitle = this.subtitle;
+    final hasSubtitle = subtitle != null && subtitle.isNotEmpty;
+    final trailingValue = this.trailingValue;
+    final hasTrailingValue =
+        trailingValue != null && trailingValue.isNotEmpty;
     final subtitleColor =
         isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
+    final fixedHeight = this.fixedHeight;
+    final verticalPadding = fixedHeight == null
+        ? (dense ? AppSpacing.sm : AppSpacing.md)
+        : AppSpacing.none;
 
-    return AppPressableSurface(
+    final row = AppPressableSurface(
       onPressed: onTap,
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.cardPadding,
-        vertical: dense ? AppSpacing.sm : AppSpacing.md,
+        vertical: verticalPadding,
       ),
+      constraints:
+          fixedHeight == null ? null : BoxConstraints(minHeight: fixedHeight),
       alignment: Alignment.centerLeft,
       child: Row(
         children: [
@@ -46,24 +61,58 @@ class AppActionRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.cardTitle.copyWith(color: titleColor),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: AppTypography.meta.copyWith(color: subtitleColor),
-                ),
+                if (hasSubtitle) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    subtitle,
+                    style: AppTypography.meta.copyWith(color: subtitleColor),
+                  ),
+                ],
               ],
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          trailing,
+          Flexible(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (hasTrailingValue) ...[
+                    Flexible(
+                      child: Text(
+                        trailingValue,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style:
+                            AppTypography.meta.copyWith(color: subtitleColor),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                  ],
+                  trailing,
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
+
+    if (fixedHeight == null) {
+      return row;
+    }
+
+    return SizedBox(width: double.infinity, height: fixedHeight, child: row);
   }
 }

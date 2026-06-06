@@ -561,13 +561,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsFollowSystem => 'Follow system';
 
   @override
+  String get settingsThemeLight => 'Light Mode';
+
+  @override
+  String get settingsThemeDark => 'Dark Mode';
+
+  @override
   String get settingsChange => 'Change';
 
   @override
   String get settingsDefaultReminders => 'Default Reminders';
 
   @override
+  String settingsReminderCount(Object count) {
+    return '$count reminders';
+  }
+
+  @override
   String get settingsDefaultReminderValue => '1 day before, 2 hours before';
+
+  @override
+  String get settingsReduceMotion => 'Reduce Motion';
 
   @override
   String get settingsDailySummary => 'Daily Summary';
@@ -582,17 +596,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSaveSourceText => 'Save Source Text';
 
   @override
-  String get settingsSaveSourceTextHint => 'Keep original text from captures';
-
-  @override
   String get settingsAiParsingPrivacy => 'AI Parsing Privacy';
 
   @override
-  String get settingsAiParsingPrivacyHint =>
-      'Data sent to DeepSeek for analysis';
+  String get settingsPrivacyProvider => 'Provider';
 
   @override
   String get settingsSpaces => 'Spaces';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsAccountDetails => 'Account Details';
+
+  @override
+  String get settingsProfileDetails => 'Profile Details';
 
   @override
   String get settingsEditProfile => 'Edit Profile';
@@ -608,34 +627,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileMajor => 'Class of 2024, Computer Science';
-
-  @override
-  String get settingsDialogThemeTitle => 'App Theme';
-
-  @override
-  String get settingsDialogThemeMessage =>
-      'Demo setting only. Theme changes are not persisted yet.';
-
-  @override
-  String get settingsDialogReminderTitle => 'Default Reminders';
-
-  @override
-  String get settingsDialogReminderMessage =>
-      'Demo setting only. Reminder presets will be configured here later.';
-
-  @override
-  String get settingsDialogPrivacyTitle => 'AI Parsing Privacy';
-
-  @override
-  String get settingsDialogPrivacyMessage =>
-      'Demo content only. Privacy details and switches will be shown here later.';
-
-  @override
-  String get settingsDialogEditProfileTitle => 'Edit Profile';
-
-  @override
-  String get settingsDialogEditProfileMessage =>
-      'Demo setting only. Profile edits are not persisted yet.';
 
   @override
   String get profileSectionSpaces => 'Spaces & Collaboration';

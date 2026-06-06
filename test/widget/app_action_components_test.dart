@@ -804,6 +804,40 @@ void main() {
     expect(tapCount, 2);
   });
 
+  testWidgets('AppActionRow supports fixed settings row height',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              AppActionRow(
+                leading: const Icon(Icons.settings_outlined),
+                title: '应用主题',
+                trailingValue: '跟随系统',
+                trailing: const Icon(Icons.chevron_right),
+                fixedHeight: AppActionTokens.settingsRowHeight,
+                onTap: () {},
+              ),
+              AppActionRow(
+                leading: const Icon(Icons.notifications_outlined),
+                title: '每日摘要',
+                trailing: const Switch(value: true, onChanged: null),
+                fixedHeight: AppActionTokens.settingsRowHeight,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final rows = find.byType(AppActionRow);
+
+    expect(tester.getSize(rows.first).height, AppActionTokens.settingsRowHeight);
+    expect(tester.getSize(rows.last).height, AppActionTokens.settingsRowHeight);
+    expect(find.text('跟随系统'), findsOneWidget);
+  });
+
   testWidgets('AppChip reflects selected state and handles taps',
       (tester) async {
     var selected = false;

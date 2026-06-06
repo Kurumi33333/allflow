@@ -61,20 +61,7 @@ class SettingsState {
     );
   }
 
-  String get themeLabel => switch (themeMode) {
-        ThemeMode.system => '跟随系统',
-        ThemeMode.light => '浅色模式',
-        ThemeMode.dark => '深色模式',
-      };
-
   String get dailySummaryTimeLabel => formatTimeOfDayLabel(dailySummaryTime);
-
-  String get reminderSummary {
-    if (reminderLeadMinutes.isEmpty) {
-      return '暂无默认提醒';
-    }
-    return reminderLeadMinutes.map(formatReminderLead).join('、');
-  }
 }
 
 final class SettingsNotifier extends Notifier<SettingsState> {

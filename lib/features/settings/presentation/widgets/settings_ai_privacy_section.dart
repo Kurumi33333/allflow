@@ -1,8 +1,10 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_interactive_sections.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -15,7 +17,6 @@ class SettingsAiPrivacySection extends StatelessWidget {
     required this.state,
     required this.isSaving,
     required this.onSaveSourceTextChanged,
-    required this.onShowMessage,
   });
 
   final bool isDark;
@@ -23,10 +24,11 @@ class SettingsAiPrivacySection extends StatelessWidget {
   final SettingsState state;
   final bool isSaving;
   final ValueChanged<bool> onSaveSourceTextChanged;
-  final void Function(String title, String message) onShowMessage;
 
   @override
   Widget build(BuildContext context) {
+    final dividerColor = isDark ? AppColors.darkBorder : AppColors.borderSubtle;
+
     return AppCard(
       padding: EdgeInsets.zero,
       borderRadius: AppRadius.sm,
@@ -38,32 +40,47 @@ class SettingsAiPrivacySection extends StatelessWidget {
             isDark: isDark,
             icon: AppIcons.save_outlined,
             title: l10n.settingsSaveSourceText,
-            subtitle: l10n.settingsSaveSourceTextHint,
             value: state.saveSourceText,
             onChanged: isSaving ? null : onSaveSourceTextChanged,
           ),
           Divider(
             height: 1,
-            indent: 56,
-            color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+            indent: AppActionTokens.settingsDividerIndent,
+            color: dividerColor,
           ),
           SettingsActionRow(
             isDark: isDark,
             icon: AppIcons.psychology_outlined,
             title: l10n.settingsAiParsingPrivacy,
-            subtitle: l10n.settingsAiParsingPrivacyHint,
-            onTap: () => onShowMessage(
-              l10n.settingsDialogPrivacyTitle,
-              l10n.settingsDialogPrivacyMessage,
-            ),
-            trailing: Icon(
-              AppIcons.chevron_right,
-              size: 20,
-              color:
-                  isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-            ),
+            onTap: () => _openPrivacyDetail(context),
+            trailing: SettingsChevron(isDark: isDark),
           ),
         ],
+      ),
+    );
+  }
+
+  void _openPrivacyDetail(BuildContext context) {
+    Navigator.of(context).push(
+      appSecondaryPageRoute(
+        builder: (_) => SettingsDetailPage(
+          isDark: isDark,
+          title: l10n.settingsAiParsingPrivacy,
+          child: AppCard(
+            padding: EdgeInsets.zero,
+            borderRadius: AppRadius.sm,
+            showShadow: false,
+            backgroundColor:
+                isDark ? AppColors.darkSurfaceRaised : AppColors.card,
+            child: SettingsActionRow(
+              isDark: isDark,
+              icon: AppIcons.shield_outlined,
+              title: l10n.settingsPrivacyProvider,
+              trailingValue: 'DeepSeek',
+              trailing: const SizedBox.shrink(),
+            ),
+          ),
+        ),
       ),
     );
   }

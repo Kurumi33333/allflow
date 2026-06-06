@@ -1113,6 +1113,18 @@ abstract class AppLocalizations {
   /// **'Follow system'**
   String get settingsFollowSystem;
 
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light Mode'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Mode'**
+  String get settingsThemeDark;
+
   /// No description provided for @settingsChange.
   ///
   /// In en, this message translates to:
@@ -1125,11 +1137,23 @@ abstract class AppLocalizations {
   /// **'Default Reminders'**
   String get settingsDefaultReminders;
 
+  /// No description provided for @settingsReminderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reminders'**
+  String settingsReminderCount(Object count);
+
   /// No description provided for @settingsDefaultReminderValue.
   ///
   /// In en, this message translates to:
   /// **'1 day before, 2 hours before'**
   String get settingsDefaultReminderValue;
+
+  /// No description provided for @settingsReduceMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce Motion'**
+  String get settingsReduceMotion;
 
   /// No description provided for @settingsDailySummary.
   ///
@@ -1155,29 +1179,41 @@ abstract class AppLocalizations {
   /// **'Save Source Text'**
   String get settingsSaveSourceText;
 
-  /// No description provided for @settingsSaveSourceTextHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep original text from captures'**
-  String get settingsSaveSourceTextHint;
-
   /// No description provided for @settingsAiParsingPrivacy.
   ///
   /// In en, this message translates to:
   /// **'AI Parsing Privacy'**
   String get settingsAiParsingPrivacy;
 
-  /// No description provided for @settingsAiParsingPrivacyHint.
+  /// No description provided for @settingsPrivacyProvider.
   ///
   /// In en, this message translates to:
-  /// **'Data sent to DeepSeek for analysis'**
-  String get settingsAiParsingPrivacyHint;
+  /// **'Provider'**
+  String get settingsPrivacyProvider;
 
   /// No description provided for @settingsSpaces.
   ///
   /// In en, this message translates to:
   /// **'Spaces'**
   String get settingsSpaces;
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsAccount;
+
+  /// No description provided for @settingsAccountDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Details'**
+  String get settingsAccountDetails;
+
+  /// No description provided for @settingsProfileDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Details'**
+  String get settingsProfileDetails;
 
   /// No description provided for @settingsEditProfile.
   ///
@@ -1208,54 +1244,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Class of 2024, Computer Science'**
   String get profileMajor;
-
-  /// No description provided for @settingsDialogThemeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'App Theme'**
-  String get settingsDialogThemeTitle;
-
-  /// No description provided for @settingsDialogThemeMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo setting only. Theme changes are not persisted yet.'**
-  String get settingsDialogThemeMessage;
-
-  /// No description provided for @settingsDialogReminderTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Default Reminders'**
-  String get settingsDialogReminderTitle;
-
-  /// No description provided for @settingsDialogReminderMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo setting only. Reminder presets will be configured here later.'**
-  String get settingsDialogReminderMessage;
-
-  /// No description provided for @settingsDialogPrivacyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'AI Parsing Privacy'**
-  String get settingsDialogPrivacyTitle;
-
-  /// No description provided for @settingsDialogPrivacyMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo content only. Privacy details and switches will be shown here later.'**
-  String get settingsDialogPrivacyMessage;
-
-  /// No description provided for @settingsDialogEditProfileTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit Profile'**
-  String get settingsDialogEditProfileTitle;
-
-  /// No description provided for @settingsDialogEditProfileMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo setting only. Profile edits are not persisted yet.'**
-  String get settingsDialogEditProfileMessage;
 
   /// No description provided for @profileSectionSpaces.
   ///

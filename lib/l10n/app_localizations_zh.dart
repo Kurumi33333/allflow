@@ -539,13 +539,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsFollowSystem => '跟随系统';
 
   @override
+  String get settingsThemeLight => '浅色模式';
+
+  @override
+  String get settingsThemeDark => '深色模式';
+
+  @override
   String get settingsChange => '修改';
 
   @override
   String get settingsDefaultReminders => '默认提醒';
 
   @override
+  String settingsReminderCount(Object count) {
+    return '$count 个提醒';
+  }
+
+  @override
   String get settingsDefaultReminderValue => '提前 1 天、提前 2 小时';
+
+  @override
+  String get settingsReduceMotion => '减少动态效果';
 
   @override
   String get settingsDailySummary => '每日摘要';
@@ -560,16 +574,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSaveSourceText => '保存原始文本';
 
   @override
-  String get settingsSaveSourceTextHint => '保留捕获时的原始内容';
-
-  @override
   String get settingsAiParsingPrivacy => 'AI 解析隐私';
 
   @override
-  String get settingsAiParsingPrivacyHint => '数据会发送给 DeepSeek 进行分析';
+  String get settingsPrivacyProvider => '服务提供方';
 
   @override
   String get settingsSpaces => '空间';
+
+  @override
+  String get settingsAccount => '账号';
+
+  @override
+  String get settingsAccountDetails => '账号资料';
+
+  @override
+  String get settingsProfileDetails => '个人资料';
 
   @override
   String get settingsEditProfile => '编辑资料';
@@ -585,30 +605,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profileMajor => '2024级 计算机科学与技术';
-
-  @override
-  String get settingsDialogThemeTitle => '应用主题';
-
-  @override
-  String get settingsDialogThemeMessage => '当前为演示设置，主题切换结果暂不会持久化。';
-
-  @override
-  String get settingsDialogReminderTitle => '默认提醒';
-
-  @override
-  String get settingsDialogReminderMessage => '当前为演示设置，后续会在这里配置提醒预设。';
-
-  @override
-  String get settingsDialogPrivacyTitle => 'AI 解析隐私';
-
-  @override
-  String get settingsDialogPrivacyMessage => '当前为演示说明，后续会在这里展示隐私详情与开关。';
-
-  @override
-  String get settingsDialogEditProfileTitle => '编辑资料';
-
-  @override
-  String get settingsDialogEditProfileMessage => '当前为演示设置，资料修改结果暂不会持久化。';
 
   @override
   String get profileSectionSpaces => '空间与协作';

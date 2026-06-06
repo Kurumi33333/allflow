@@ -5,9 +5,9 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_interactive_sections.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
-import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -17,12 +17,10 @@ class SettingsEditProfileSection extends StatelessWidget {
     required this.isDark,
     required this.l10n,
     required this.isSaving,
-    required this.profileExpanded,
     required this.displayName,
     required this.profileFormKey,
     required this.displayNameController,
     required this.emailController,
-    required this.onToggleProfile,
     required this.onResetProfile,
     required this.onSaveProfile,
   });
@@ -30,12 +28,10 @@ class SettingsEditProfileSection extends StatelessWidget {
   final bool isDark;
   final AppLocalizations l10n;
   final bool isSaving;
-  final bool profileExpanded;
   final String displayName;
   final GlobalKey<FormState> profileFormKey;
   final TextEditingController displayNameController;
   final TextEditingController emailController;
-  final VoidCallback onToggleProfile;
   final Future<void> Function() onResetProfile;
   final Future<void> Function() onSaveProfile;
 
@@ -46,124 +42,131 @@ class SettingsEditProfileSection extends StatelessWidget {
       borderRadius: AppRadius.sm,
       showShadow: false,
       backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
+      child: SettingsActionRow(
+        isDark: isDark,
+        icon: AppIcons.person_outline,
+        title: l10n.settingsProfileDetails,
+        trailingValue: displayName,
+        onTap: () => _openProfileDetail(context),
+        trailing: SettingsChevron(isDark: isDark),
+      ),
+    );
+  }
+
+  void _openProfileDetail(BuildContext context) {
+    Navigator.of(context).push(
+      appSecondaryPageRoute(
+        builder: (_) => SettingsDetailPage(
+          isDark: isDark,
+          title: l10n.settingsProfileDetails,
+          child: AppCard(
+            padding: const EdgeInsets.all(AppSpacing.cardPadding),
+            borderRadius: AppRadius.sm,
+            showShadow: false,
+            backgroundColor:
+                isDark ? AppColors.darkSurfaceRaised : AppColors.card,
+            child: _ProfileForm(
+              isDark: isDark,
+              l10n: l10n,
+              isSaving: isSaving,
+              profileFormKey: profileFormKey,
+              displayNameController: displayNameController,
+              emailController: emailController,
+              onResetProfile: onResetProfile,
+              onSaveProfile: onSaveProfile,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileForm extends StatelessWidget {
+  const _ProfileForm({
+    required this.isDark,
+    required this.l10n,
+    required this.isSaving,
+    required this.profileFormKey,
+    required this.displayNameController,
+    required this.emailController,
+    required this.onResetProfile,
+    required this.onSaveProfile,
+  });
+
+  final bool isDark;
+  final AppLocalizations l10n;
+  final bool isSaving;
+  final GlobalKey<FormState> profileFormKey;
+  final TextEditingController displayNameController;
+  final TextEditingController emailController;
+  final Future<void> Function() onResetProfile;
+  final Future<void> Function() onSaveProfile;
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: profileFormKey,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SettingsActionRow(
-            isDark: isDark,
-            icon: AppIcons.person_outline,
-            title: l10n.settingsEditProfile,
-            subtitle: displayName,
-            onTap: onToggleProfile,
-            trailing: Icon(
-              profileExpanded
-                  ? AppIcons.keyboard_arrow_up
-                  : AppIcons.keyboard_arrow_down,
+          Text(
+            l10n.settingsAccountDetails,
+            style: AppTypography.captionBold.copyWith(
               color: isDark
                   ? AppColors.darkTextSecondary
                   : AppColors.textSecondary,
-              size: 20,
             ),
           ),
-          AppMotionReveal(
-            visible: profileExpanded,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.cardPadding,
-                0,
-                AppSpacing.cardPadding,
-                AppSpacing.md,
-              ),
-              child: Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.darkSurfaceSecondary
-                      : AppColors.surfaceSecondary,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  border: Border.all(
-                    color:
-                        isDark ? AppColors.darkBorder : AppColors.borderSubtle,
-                  ),
-                ),
-                child: Form(
-                  key: profileFormKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '账号资料',
-                        style: AppTypography.captionBold.copyWith(
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      _StyledTextField(
-                        isDark: isDark,
-                        controller: displayNameController,
-                        label: l10n.registerNameLabel,
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return l10n.registerNameRequired;
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      _StyledTextField(
-                        isDark: isDark,
-                        controller: emailController,
-                        label: l10n.registerEmailLabel,
-                        keyboardType: TextInputType.emailAddress,
-                        validator: (value) {
-                          final text = value?.trim() ?? '';
-                          if (text.isEmpty) {
-                            return l10n.registerEmailRequired;
-                          }
-                          if (!text.contains('@')) {
-                            return l10n.registerEmailInvalid;
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: AppButton(
-                              onPressed:
-                                  isSaving ? null : () => onResetProfile(),
-                              label: l10n.commonCancel,
-                              variant: AppActionVariant.tertiary,
-                              size: AppActionSize.sm,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: AppButton(
-                              onPressed:
-                                  isSaving ? null : () => onSaveProfile(),
-                              label: l10n.commonSave,
-                              size: AppActionSize.sm,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        '保存后会同步到当前账号资料与本地缓存',
-                        style: AppTypography.caption.copyWith(
-                          color: isDark
-                              ? AppColors.darkTextTertiary
-                              : AppColors.textTertiary,
-                        ),
-                      ),
-                    ],
-                  ),
+          const SizedBox(height: AppSpacing.sm),
+          _StyledTextField(
+            isDark: isDark,
+            controller: displayNameController,
+            label: l10n.registerNameLabel,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return l10n.registerNameRequired;
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _StyledTextField(
+            isDark: isDark,
+            controller: emailController,
+            label: l10n.registerEmailLabel,
+            keyboardType: TextInputType.emailAddress,
+            validator: (value) {
+              final text = value?.trim() ?? '';
+              if (text.isEmpty) {
+                return l10n.registerEmailRequired;
+              }
+              if (!text.contains('@')) {
+                return l10n.registerEmailInvalid;
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  onPressed: isSaving ? null : () => onResetProfile(),
+                  label: l10n.commonCancel,
+                  variant: AppActionVariant.tertiary,
+                  size: AppActionSize.sm,
                 ),
               ),
-            ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: AppButton(
+                  onPressed: isSaving ? null : () => onSaveProfile(),
+                  label: l10n.commonSave,
+                  size: AppActionSize.sm,
+                ),
+              ),
+            ],
           ),
         ],
       ),
