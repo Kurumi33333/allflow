@@ -28,6 +28,7 @@ class SpaceDetailTaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final publisher = task.postedBy.trim().isEmpty ? '未知' : task.postedBy.trim();
     return AppCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
@@ -82,9 +83,7 @@ class SpaceDetailTaskCard extends StatelessWidget {
                     ? AppColors.darkSurfaceMuted
                     : AppColors.surfaceMuted,
                 child: Text(
-                  task.postedBy.isNotEmpty
-                      ? task.postedBy.substring(0, 1)
-                      : '?',
+                  publisher.substring(0, 1),
                   style: AppTypography.captionBold.copyWith(
                     color: isDark
                         ? AppColors.darkTextPrimary
@@ -93,28 +92,38 @@ class SpaceDetailTaskCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Text(
-                l10n.spacesPostedBy(task.postedBy),
-                style: AppTypography.meta.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextTertiary
-                      : AppColors.textTertiary,
+              Expanded(
+                child: Text(
+                  l10n.spacesPostedBy(publisher),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.meta.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary,
+                  ),
                 ),
               ),
-              const Spacer(),
-              AppButton(
-                label: l10n.spacesIgnore,
-                expand: false,
-                size: AppActionSize.sm,
-                variant: AppActionVariant.tertiary,
-                onPressed: onIgnore,
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: l10n.spacesIgnore,
+                  size: AppActionSize.sm,
+                  variant: AppActionVariant.tertiary,
+                  onPressed: onIgnore,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              AppButton(
-                label: l10n.spacesAddToMyTodo,
-                expand: false,
-                size: AppActionSize.sm,
-                onPressed: onAdd,
+              Expanded(
+                child: AppButton(
+                  label: l10n.spacesAddToMyTodo,
+                  size: AppActionSize.sm,
+                  onPressed: onAdd,
+                ),
               ),
             ],
           ),

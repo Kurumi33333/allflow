@@ -64,6 +64,7 @@ void main() {
       taskClient: taskClient,
       courseClient: courseClient,
       sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
       cursorStore: store,
       currentUserIdProvider: () => 'user-1',
     );
@@ -93,6 +94,7 @@ void main() {
       taskClient: taskClient,
       courseClient: courseClient,
       sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
       cursorStore: SyncCursorStore(prefs),
       currentUserIdProvider: () => 'user-1',
     );
@@ -140,6 +142,7 @@ void main() {
       taskClient: taskClient,
       courseClient: courseClient,
       sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
       cursorStore: store,
       currentUserIdProvider: () => 'user-1',
     );
@@ -163,6 +166,7 @@ void main() {
       taskClient: taskClient,
       courseClient: _FakeCourseClient(const []),
       sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
       cursorStore: SyncCursorStore(prefs),
       currentUserIdProvider: () => 'user-1',
     );
@@ -186,6 +190,179 @@ void main() {
     );
 
     expect(store.hasAnyCursorForUser('user-1'), isTrue);
+  });
+
+  test('push sends collaboration entities in dependency order', () async {
+    final calls = <String>[];
+    final now = DateTime(2026, 6, 1, 10);
+    await db.syncOperationDao.enqueue(
+      SyncOperationsCompanion.insert(
+        id: 'op-space',
+        entityType: 'space',
+        entityId: 'space-1',
+        operation: 'create',
+        payloadJson: '{"id":"space-1"}',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await db.syncOperationDao.enqueue(
+      SyncOperationsCompanion.insert(
+        id: 'op-member',
+        entityType: 'space_member',
+        entityId: 'member-1',
+        operation: 'create',
+        payloadJson: '{"id":"member-1"}',
+        createdAt: now.add(const Duration(seconds: 1)),
+        updatedAt: now,
+      ),
+    );
+    await db.syncOperationDao.enqueue(
+      SyncOperationsCompanion.insert(
+        id: 'op-shared',
+        entityType: 'shared_task',
+        entityId: 'shared-1',
+        operation: 'create',
+        payloadJson: '{"id":"shared-1"}',
+        createdAt: now.add(const Duration(seconds: 2)),
+        updatedAt: now,
+      ),
+    );
+    await db.syncOperationDao.enqueue(
+      SyncOperationsCompanion.insert(
+        id: 'op-receipt',
+        entityType: 'shared_task_receipt',
+        entityId: 'receipt-1',
+        operation: 'update',
+        payloadJson: '{"id":"receipt-1"}',
+        createdAt: now.add(const Duration(seconds: 3)),
+        updatedAt: now,
+      ),
+    );
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: _FakeTaskCrudClient(const []),
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: _FakeSharedTaskClient(calls: calls),
+      spaceClient: _FakeSpaceSyncClient(calls: calls),
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+
+    await engine.push();
+
+    expect(calls, [
+      'space:upsert',
+      'space_member:upsert',
+      'shared_task:upsert',
+      'shared_task_receipt:upsert',
+    ]);
+  });
+
+  test('pull writes spaces members shared tasks receipts and update events',
+      () async {
+    final spaceClient = _FakeSpaceSyncClient(
+      spaces: [
+        {
+          'id': 'space-1',
+          'name': '高数班',
+          'type': 'class',
+          'owner_id': 'owner-1',
+          'invite_code': 'INVITE001',
+          'deleted_at': null,
+          'created_at': '2026-06-01T08:00:00.000Z',
+          'updated_at': '2026-06-01T09:00:00.000Z',
+          'space_members': const [
+            {
+              'id': 'member-1',
+              'space_id': 'space-1',
+              'user_id': 'owner-1',
+              'role': 'owner',
+              'joined_at': '2026-06-01T08:00:00.000Z',
+            },
+          ],
+        },
+      ],
+      members: const [
+        {
+          'id': 'member-2',
+          'space_id': 'space-1',
+          'user_id': 'user-1',
+          'role': 'member',
+          'joined_at': '2026-06-01T10:00:00.000Z',
+        },
+      ],
+    );
+    final sharedTaskClient = _FakeSharedTaskClient(
+      sharedTasks: const [
+        {
+          'id': 'shared-1',
+          'space_id': 'space-1',
+          'title': '阅读论文',
+          'due_at': '2026-06-08T18:00:00.000Z',
+          'is_important': false,
+          'note': null,
+          'source_text': null,
+          'source_visible': true,
+          'created_by': 'owner-1',
+          'created_by_display_name': '张三',
+          'updated_by': null,
+          'deleted_at': null,
+          'created_at': '2026-06-01T11:00:00.000Z',
+          'updated_at': '2026-06-01T11:30:00.000Z',
+        },
+      ],
+      receipts: const [
+        {
+          'id': 'receipt-1',
+          'shared_task_id': 'shared-1',
+          'user_id': 'user-1',
+          'status': 'ignored',
+          'personal_task_id': null,
+          'pulled_at': null,
+          'ignored_at': '2026-06-01T12:00:00.000Z',
+        },
+      ],
+      updateEvents: const [
+        {
+          'id': 'event-1',
+          'shared_task_id': 'shared-1',
+          'updated_by': 'owner-1',
+          'changed_fields': {'title': true},
+          'old_snapshot': null,
+          'new_snapshot': {'title': '阅读论文'},
+          'created_at': '2026-06-01T12:30:00.000Z',
+        },
+      ],
+    );
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: _FakeTaskCrudClient(const []),
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: sharedTaskClient,
+      spaceClient: spaceClient,
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+
+    await engine.pullFromRemote();
+
+    expect((await db.spaceDao.getById('space-1'))?.inviteCode, 'INVITE001');
+    expect(await db.spaceDao.getMembersBySpaceId('space-1'), hasLength(2));
+    final pulledSharedTask = (await db.sharedTaskDao.getAll()).single;
+    expect(pulledSharedTask.id, 'shared-1');
+    expect(pulledSharedTask.postedBy, '张三');
+    expect(
+      (await db.sharedTaskDao.getReceiptsByUser('user-1')).single.status,
+      'ignored',
+    );
+    final events = await db.customSelect(
+      'SELECT id FROM local_shared_task_update_events',
+      readsFrom: {db.localSharedTaskUpdateEvents},
+    ).get();
+    expect(events.single.data['id'], 'event-1');
   });
 
   test('space join lookup fetches only the targeted space', () async {
@@ -246,7 +423,94 @@ class _FakeCourseClient extends SupabaseCourseClient {
 }
 
 class _FakeSharedTaskClient extends SupabaseSharedTaskClient {
-  _FakeSharedTaskClient() : super.forTesting();
+  _FakeSharedTaskClient({
+    this.calls,
+    this.sharedTasks = const [],
+    this.receipts = const [],
+    this.updateEvents = const [],
+  }) : super.forTesting();
+
+  final List<String>? calls;
+  final List<Map<String, dynamic>> sharedTasks;
+  final List<Map<String, dynamic>> receipts;
+  final List<Map<String, dynamic>> updateEvents;
+  DateTime? lastSince;
+  DateTime? lastUpdateEventSince;
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchSince(DateTime since) async {
+    lastSince = since;
+    return sharedTasks;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchReceiptsForUser(String userId) async {
+    return receipts;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchUpdateEventsSince(
+    DateTime since,
+  ) async {
+    lastUpdateEventSince = since;
+    return updateEvents;
+  }
+
+  @override
+  Future<void> upsert(Map<String, dynamic> data) async {
+    calls?.add('shared_task:upsert');
+  }
+
+  @override
+  Future<void> upsertReceipt(Map<String, dynamic> data) async {
+    calls?.add('shared_task_receipt:upsert');
+  }
+
+  @override
+  Future<void> softDelete(String id) async {
+    calls?.add('shared_task:delete');
+  }
+}
+
+class _FakeSpaceSyncClient extends SupabaseSpaceClient {
+  _FakeSpaceSyncClient({
+    this.calls,
+    this.spaces = const [],
+    this.members = const [],
+  }) : super.forTesting();
+
+  final List<String>? calls;
+  final List<Map<String, dynamic>> spaces;
+  final List<Map<String, dynamic>> members;
+  DateTime? lastSince;
+  DateTime? lastMembersSince;
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchSince(DateTime since) async {
+    lastSince = since;
+    return spaces;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchMembersSince(DateTime since) async {
+    lastMembersSince = since;
+    return members;
+  }
+
+  @override
+  Future<void> upsert(Map<String, dynamic> data) async {
+    calls?.add('space:upsert');
+  }
+
+  @override
+  Future<void> upsertMember(Map<String, dynamic> data) async {
+    calls?.add('space_member:upsert');
+  }
+
+  @override
+  Future<void> softDelete(String id) async {
+    calls?.add('space:delete');
+  }
 }
 
 class _FakeSpaceClient implements SpaceJoinRemoteClient {

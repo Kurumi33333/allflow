@@ -56,6 +56,7 @@ class CalendarTaskListSection extends StatelessWidget {
                       onCheckboxTap: (center) =>
                           onTaskCompleteTap(task, center),
                       timeColor: meta.color,
+                      isCollaborative: task.isCollaborative,
                       checkbox: const InboxTaskCheckbox(checked: false),
                     ),
                   ),

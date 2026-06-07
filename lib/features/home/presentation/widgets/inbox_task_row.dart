@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:flutter/material.dart';
 
 /// Reusable row for inbox tasks (pending and completed).
@@ -21,6 +22,7 @@ class InboxTaskRow extends StatefulWidget {
     this.titleStyle,
     this.timeStyle,
     this.timeColor,
+    this.isCollaborative = false,
     this.checkboxSemanticLabel = '标记为已完成',
   });
 
@@ -39,6 +41,7 @@ class InboxTaskRow extends StatefulWidget {
   final TextStyle? titleStyle;
   final TextStyle? timeStyle;
   final Color? timeColor;
+  final bool isCollaborative;
   final String checkboxSemanticLabel;
 
   @override
@@ -119,18 +122,29 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
                 const SizedBox(height: InboxTaskRowTokens.contentVerticalGap),
                 Transform.translate(
                   offset: const Offset(0, -InboxTaskRowTokens.metaTextLift),
-                  child: Text(
-                    widget.timeLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textHeightBehavior: const TextHeightBehavior(
-                      applyHeightToFirstAscent: false,
-                      applyHeightToLastDescent: false,
-                    ),
-                    style: widget.timeStyle ??
-                        AppTypography.inboxTaskMetaTight.copyWith(
-                          color: widget.timeColor ?? AppColors.textTertiary,
+                  child: Row(
+                    children: [
+                      if (widget.isCollaborative) ...[
+                        AppMetaBadge.collaborative(),
+                        const SizedBox(width: AppSpacing.xs2),
+                      ],
+                      Flexible(
+                        child: Text(
+                          widget.timeLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textHeightBehavior: const TextHeightBehavior(
+                            applyHeightToFirstAscent: false,
+                            applyHeightToLastDescent: false,
+                          ),
+                          style: widget.timeStyle ??
+                              AppTypography.inboxTaskMetaTight.copyWith(
+                                color:
+                                    widget.timeColor ?? AppColors.textTertiary,
+                              ),
                         ),
+                      ),
+                    ],
                   ),
                 ),
               ],

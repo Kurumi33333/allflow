@@ -13,5 +13,10 @@ class LocalSharedTaskReceipts extends Table {
   Set<Column> get primaryKey => {id};
 
   @override
+  List<Set<Column>> get uniqueKeys => [
+        {sharedTaskId, userId}
+      ];
+
+  @override
   String get tableName => 'local_shared_task_receipts';
 }

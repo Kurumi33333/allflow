@@ -17,8 +17,10 @@ import 'package:allflow/features/capture/presentation/services/capture_time_rule
 import 'package:allflow/features/capture/presentation/widgets/capture_page_body.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_highlight_text_controller.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
+import 'package:allflow/features/spaces/presentation/pages/shared_task_edit_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
+import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/ai/ai_parsing_service.dart';
 import 'package:allflow/services/speech/speech_service.dart';
@@ -41,6 +43,7 @@ class CapturePage extends ConsumerStatefulWidget {
     CaptureImagePicker? imagePicker,
     CaptureImageRecognitionService? imageRecognitionService,
     this.recognizedImageTextSubmitter,
+    this.targetSpace,
   })  : imagePicker = imagePicker ?? const _DefaultCaptureImagePicker(),
         imageRecognitionService = imageRecognitionService ??
             const MlKitCaptureImageRecognitionService();
@@ -50,6 +53,7 @@ class CapturePage extends ConsumerStatefulWidget {
   final CaptureImagePicker imagePicker;
   final CaptureImageRecognitionService imageRecognitionService;
   final Future<void> Function(String text)? recognizedImageTextSubmitter;
+  final Space? targetSpace;
 
   @override
   ConsumerState<CapturePage> createState() => _CapturePageState();
@@ -444,7 +448,12 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       _refreshSmartDecision();
       await Navigator.of(context).push(
         appSecondaryPageRoute(
-          builder: (_) => EditTaskPage(initialDraft: draft),
+          builder: (_) => widget.targetSpace == null
+              ? EditTaskPage(initialDraft: draft)
+              : SharedTaskEditPage(
+                  space: widget.targetSpace!,
+                  initialDraft: draft,
+                ),
         ),
       );
     } finally {
@@ -505,7 +514,9 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       );
       if (!mounted || _isDisposing) return;
       await Navigator.of(context).push(
-        appSecondaryPageRoute(builder: (_) => const ReviewDraftsPage()),
+        appSecondaryPageRoute(
+          builder: (_) => ReviewDraftsPage(targetSpace: widget.targetSpace),
+        ),
       );
     } finally {
       final current = ref.read(captureDraftsProvider).isProcessing;

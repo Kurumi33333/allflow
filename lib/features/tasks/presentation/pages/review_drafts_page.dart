@@ -9,6 +9,8 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
+import 'package:allflow/features/spaces/presentation/pages/shared_task_edit_page.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/widgets/ai_raw_response_dialog.dart';
@@ -30,7 +32,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ReviewDraftsPage extends ConsumerStatefulWidget {
-  const ReviewDraftsPage({super.key});
+  const ReviewDraftsPage({super.key, this.targetSpace});
+
+  final Space? targetSpace;
 
   @override
   ConsumerState<ReviewDraftsPage> createState() => _ReviewDraftsPageState();
@@ -150,14 +154,27 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                             index, task.copyWith(isImportant: value));
                       },
                       onOpen: () {
-                        Navigator.of(context).push(
-                          appSecondaryPageRoute(
-                            builder: (_) => EditTaskPage(
-                              task: task,
-                              aiRawResponse: draftsState.aiRawResponse,
-                            ),
-                          ),
-                        );
+                        final route = widget.targetSpace == null
+                            ? appSecondaryPageRoute(
+                                builder: (_) => EditTaskPage(
+                                  task: task,
+                                  aiRawResponse: draftsState.aiRawResponse,
+                                ),
+                              )
+                            : appSecondaryPageRoute<bool>(
+                                builder: (_) => SharedTaskEditPage(
+                                  space: widget.targetSpace!,
+                                  initialDraft: task,
+                                  aiRawResponse: draftsState.aiRawResponse,
+                                ),
+                              );
+                        Navigator.of(context).push(route).then((posted) {
+                          if (posted == true && mounted) {
+                            ref
+                                .read(captureDraftsProvider.notifier)
+                                .removeDraft(index);
+                          }
+                        });
                       },
                       onPickDate: () => _pickDraftDate(index, task),
                       onPickTime: () => _pickDraftTime(index, task),
@@ -184,6 +201,11 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
             onPostToSpace: _drafts.isEmpty
                 ? () {}
                 : () => _selectSpaceAndPost(_drafts.first),
+            primaryLabel: widget.targetSpace == null
+                ? null
+                : context.l10n
+                    .draftsPostToTargetSpace(widget.targetSpace!.name),
+            showAddToTodo: widget.targetSpace == null,
           ),
         ],
       ),
@@ -203,10 +225,29 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
   }
 
   Future<void> _selectSpaceAndPost(Task draft) async {
+    if (widget.targetSpace != null) {
+      await _postDraftToSpace(draft, widget.targetSpace!);
+      return;
+    }
     final spaces = ref.read(spacesProvider).value ?? [];
     if (spaces.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.draftsJoinSpaceFirst)),
+      );
+      return;
+    }
+    final userId = _currentUserId();
+    final sharedTaskRepo = ref.read(sharedTaskRepositoryProvider);
+    final publishableSpaces = <Space>[];
+    for (final space in spaces) {
+      if (await sharedTaskRepo.canPublish(spaceId: space.id, userId: userId)) {
+        publishableSpaces.add(space);
+      }
+    }
+    if (!mounted) return;
+    if (publishableSpaces.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.draftsNoPublishPermission)),
       );
       return;
     }
@@ -216,11 +257,14 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
         topLeft: AppRadius.sheet,
         topRight: AppRadius.sheet,
       ),
-      builder: (_) => ReviewDraftsSpacePickerSheet(spaces: spaces),
+      builder: (_) => ReviewDraftsSpacePickerSheet(spaces: publishableSpaces),
     );
     if (selected == null) return;
-    final userId =
-        Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
+    await _postDraftToSpace(draft, selected);
+  }
+
+  Future<void> _postDraftToSpace(Task draft, Space selected) async {
+    final userId = _currentUserId();
     final sharedTask = SharedTask(
       id: '',
       title: draft.title,
@@ -231,7 +275,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
       note: draft.note,
       sourceText: draft.sourceText,
       createdBy: userId,
-      postedBy: userId,
+      postedBy: _publisherName(),
     );
     await ref.read(sharedTasksProvider.notifier).addSharedTask(sharedTask);
     if (mounted) {
@@ -240,6 +284,19 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
         SnackBar(content: Text(context.l10n.draftsPostedTo(selected.name))),
       );
     }
+  }
+
+  String _currentUserId() {
+    try {
+      return Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
+    } catch (_) {
+      return 'local_user';
+    }
+  }
+
+  String _publisherName() {
+    final name = ref.read(settingsProvider).displayName.trim();
+    return name.isEmpty ? _currentUserId() : name;
   }
 
   Future<void> _pickDraftDate(int index, Task task) async {

@@ -154,7 +154,36 @@ class AppSmoothInputBorder extends InputBorder {
     double gapPercentage = 0.0,
     TextDirection? textDirection,
   }) {
-    _shape.paint(canvas, rect, textDirection: textDirection);
+    if (gapStart == null || gapExtent <= 0 || gapPercentage <= 0) {
+      _shape.paint(canvas, rect, textDirection: textDirection);
+      return;
+    }
+
+    final gapWidth = gapExtent * gapPercentage;
+    final effectiveGapStart = textDirection == TextDirection.rtl
+        ? rect.width - gapStart - gapWidth
+        : gapStart;
+    final gapRect = Rect.fromLTWH(
+      rect.left + effectiveGapStart,
+      rect.top - borderSide.width,
+      gapWidth,
+      borderSide.width * 2,
+    );
+    final outerPath = _shape.getOuterPath(rect, textDirection: textDirection);
+    final borderPath = Path.combine(
+      PathOperation.difference,
+      outerPath,
+      _shape.getInnerPath(rect, textDirection: textDirection),
+    );
+    final visiblePath = Path.combine(
+      PathOperation.difference,
+      borderPath,
+      Path()..addRect(gapRect),
+    );
+    final paint = Paint()
+      ..style = PaintingStyle.fill
+      ..color = borderSide.color;
+    canvas.drawPath(visiblePath, paint);
   }
 
   double _lerpDouble(double a, double b, double t) {

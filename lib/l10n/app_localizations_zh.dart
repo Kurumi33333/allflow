@@ -352,6 +352,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get draftsPostToSpace => '发布到空间';
 
   @override
+  String draftsPostToTargetSpace(String spaceName) {
+    return '发布到 $spaceName';
+  }
+
+  @override
   String get draftsConfirmAll => '确认并全部保存';
 
   @override
@@ -525,6 +530,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get spacesDetailSharedTasks => '共享任务';
+
+  @override
+  String get sharedTaskCreateTitle => '新建协同任务';
 
   @override
   String get settingsTitle => '设置';
@@ -796,6 +804,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get draftsJoinSpaceFirst => '请先创建或加入一个空间';
+
+  @override
+  String get draftsNoPublishPermission => '当前没有可发布的空间';
 
   @override
   String draftsPostedTo(String spaceName) {

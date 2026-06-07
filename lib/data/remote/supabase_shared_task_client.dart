@@ -15,6 +15,15 @@ class SupabaseSharedTaskClient {
     return List<Map<String, dynamic>>.from(rows);
   }
 
+  Future<List<Map<String, dynamic>>> fetchSince(DateTime since) async {
+    final rows = await _client!
+        .from('shared_tasks')
+        .select()
+        .gt('updated_at', since.toIso8601String())
+        .order('updated_at', ascending: true);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
   Future<void> upsert(Map<String, dynamic> data) async {
     await _client!.from('shared_tasks').upsert(data);
   }
@@ -35,6 +44,14 @@ class SupabaseSharedTaskClient {
     return List<Map<String, dynamic>>.from(rows);
   }
 
+  Future<List<Map<String, dynamic>>> fetchReceiptsForUser(String userId) async {
+    final rows = await _client!
+        .from('shared_task_receipts')
+        .select()
+        .eq('user_id', userId);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
   Future<void> updateReceipt(
       String receiptId, Map<String, dynamic> data) async {
     await _client!
@@ -47,12 +64,28 @@ class SupabaseSharedTaskClient {
     await _client!.from('shared_task_receipts').insert(data);
   }
 
+  Future<void> upsertReceipt(Map<String, dynamic> data) async {
+    await _client!
+        .from('shared_task_receipts')
+        .upsert(data, onConflict: 'shared_task_id,user_id');
+  }
+
   Future<List<Map<String, dynamic>>> fetchUpdateEvents(
       String sharedTaskId, DateTime since) async {
     final rows = await _client!
         .from('shared_task_update_events')
         .select()
         .eq('shared_task_id', sharedTaskId)
+        .gte('created_at', since.toIso8601String())
+        .order('created_at', ascending: true);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<List<Map<String, dynamic>>> fetchUpdateEventsSince(
+      DateTime since) async {
+    final rows = await _client!
+        .from('shared_task_update_events')
+        .select()
         .gte('created_at', since.toIso8601String())
         .order('created_at', ascending: true);
     return List<Map<String, dynamic>>.from(rows);

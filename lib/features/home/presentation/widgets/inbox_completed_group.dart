@@ -66,6 +66,7 @@ class InboxCompletedGroup extends StatelessWidget {
               timeLabel: formatTaskSubtitle(task.dueAt),
               onTap: () => onTap(task),
               onCheckboxTap: (center) => onCompleteTap(task, center),
+              isCollaborative: task.isCollaborative,
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.xs2,
                 vertical: AppSpacing.sm,

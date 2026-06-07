@@ -242,6 +242,7 @@ class _InboxPendingRow extends StatelessWidget {
         onTap: onTap,
         onCheckboxTap: onCompleteTap,
         timeColor: timeMeta.color,
+        isCollaborative: task.isCollaborative,
         checkbox: const InboxTaskCheckbox(checked: false),
       ),
     );
@@ -279,6 +280,7 @@ class _InboxCompletedRow extends StatelessWidget {
         timeLabel: formatTaskSubtitle(task.dueAt),
         onTap: onTap,
         onCheckboxTap: onCompleteTap,
+        isCollaborative: task.isCollaborative,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xs2,
           vertical: AppSpacing.sm,

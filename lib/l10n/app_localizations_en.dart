@@ -371,6 +371,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get draftsPostToSpace => 'Post to Space';
 
   @override
+  String draftsPostToTargetSpace(String spaceName) {
+    return 'Post to $spaceName';
+  }
+
+  @override
   String get draftsConfirmAll => 'Confirm & Save All';
 
   @override
@@ -547,6 +552,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spacesDetailSharedTasks => 'Shared Tasks';
+
+  @override
+  String get sharedTaskCreateTitle => 'New Shared Task';
 
   @override
   String get settingsTitle => 'Settings';
@@ -831,6 +839,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get draftsJoinSpaceFirst => 'Please create or join a space first';
+
+  @override
+  String get draftsNoPublishPermission =>
+      'No space is available for publishing';
 
   @override
   String draftsPostedTo(String spaceName) {

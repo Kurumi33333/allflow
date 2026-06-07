@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart';
 import 'package:allflow/core/mappers/task_mapper.dart';
+import 'package:allflow/core/mappers/space_mapper.dart';
+import 'package:allflow/core/mappers/shared_task_mapper.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/data/sync/sync_queue.dart';
 import 'package:allflow/data/sync/sync_cursor_store.dart';
@@ -11,6 +13,7 @@ import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/data/remote/supabase_task_crud_client.dart';
 import 'package:allflow/data/remote/supabase_course_client.dart';
 import 'package:allflow/data/remote/supabase_shared_task_client.dart';
+import 'package:allflow/data/remote/supabase_space_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -21,6 +24,7 @@ class SyncEngine {
     SupabaseTaskCrudClient? taskClient,
     SupabaseCourseClient? courseClient,
     SupabaseSharedTaskClient? sharedTaskClient,
+    SupabaseSpaceClient? spaceClient,
     SyncCursorStore? cursorStore,
     SharedPreferences? sharedPreferences,
     String? Function()? currentUserIdProvider,
@@ -30,8 +34,8 @@ class SyncEngine {
         _courseClient = courseClient ?? SupabaseCourseClient(supabase!),
         _sharedTaskClient =
             sharedTaskClient ?? SupabaseSharedTaskClient(supabase!),
-        _cursorStore =
-            cursorStore ?? SyncCursorStore(sharedPreferences!),
+        _spaceClient = spaceClient ?? SupabaseSpaceClient(supabase!),
+        _cursorStore = cursorStore ?? SyncCursorStore(sharedPreferences!),
         _currentUserIdProvider =
             currentUserIdProvider ?? (() => supabase?.auth.currentUser?.id),
         _db = db;
@@ -42,6 +46,7 @@ class SyncEngine {
   final SupabaseTaskCrudClient _taskClient;
   final SupabaseCourseClient _courseClient;
   final SupabaseSharedTaskClient _sharedTaskClient;
+  final SupabaseSpaceClient _spaceClient;
   final SyncCursorStore _cursorStore;
   final String? Function() _currentUserIdProvider;
 
@@ -164,6 +169,19 @@ class SyncEngine {
           await _sharedTaskClient.upsert(payload);
         }
         break;
+      case 'space':
+        if (op.operation == 'delete') {
+          await _spaceClient.softDelete(op.entityId);
+        } else {
+          await _spaceClient.upsert(payload);
+        }
+        break;
+      case 'space_member':
+        await _spaceClient.upsertMember(payload);
+        break;
+      case 'shared_task_receipt':
+        await _sharedTaskClient.upsertReceipt(payload);
+        break;
     }
   }
 
@@ -213,6 +231,26 @@ class SyncEngine {
       explicitSince: since,
       userId: userId,
       entityType: 'course',
+    );
+    final spaceSinceDate = _resolveSince(
+      explicitSince: since,
+      userId: userId,
+      entityType: 'space',
+    );
+    final spaceMemberSinceDate = _resolveSince(
+      explicitSince: since,
+      userId: userId,
+      entityType: 'space_member',
+    );
+    final sharedTaskSinceDate = _resolveSince(
+      explicitSince: since,
+      userId: userId,
+      entityType: 'shared_task',
+    );
+    final updateEventSinceDate = _resolveSince(
+      explicitSince: since,
+      userId: userId,
+      entityType: 'shared_task_update_event',
     );
     SyncLog.info(
       'pull start: taskSince=${taskSinceDate.toIso8601String()} courseSince=${courseSinceDate.toIso8601String()}',
@@ -283,6 +321,85 @@ class SyncEngine {
       SyncLog.info(
         'pull courses done: fetched=${remoteCourses.length} inserted=$insertedCourses updated=$updatedCourses',
       );
+
+      final remoteSpaces = await _spaceClient.fetchSince(spaceSinceDate);
+      await _db.transaction(() async {
+        for (final remote in remoteSpaces) {
+          await _db.spaceDao.insert(spaceFromRemote(remote));
+          final members = remote['space_members'];
+          if (members is List) {
+            for (final member in members) {
+              await _db.spaceDao.upsertMember(
+                spaceMemberFromRemote(Map<String, dynamic>.from(member as Map)),
+              );
+            }
+          }
+        }
+      });
+      await _writeCursorIfPossible(
+        userId: userId,
+        entityType: 'space',
+        remoteRows: remoteSpaces,
+        fallback: pullStartedAt,
+      );
+
+      final remoteMembers =
+          await _spaceClient.fetchMembersSince(spaceMemberSinceDate);
+      await _db.transaction(() async {
+        for (final remote in remoteMembers) {
+          await _db.spaceDao.upsertMember(spaceMemberFromRemote(remote));
+        }
+      });
+      await _writeCursorIfPossible(
+        userId: userId,
+        entityType: 'space_member',
+        remoteRows: remoteMembers,
+        fallback: pullStartedAt,
+        updatedAtField: 'joined_at',
+      );
+
+      final remoteSharedTasks =
+          await _sharedTaskClient.fetchSince(sharedTaskSinceDate);
+      await _db.transaction(() async {
+        for (final remote in remoteSharedTasks) {
+          await _db.sharedTaskDao.insert(sharedTaskFromRemote(remote));
+        }
+      });
+      await _writeCursorIfPossible(
+        userId: userId,
+        entityType: 'shared_task',
+        remoteRows: remoteSharedTasks,
+        fallback: pullStartedAt,
+      );
+
+      if (userId != null) {
+        final remoteReceipts =
+            await _sharedTaskClient.fetchReceiptsForUser(userId);
+        await _db.transaction(() async {
+          for (final remote in remoteReceipts) {
+            await _db.sharedTaskDao.insertReceipt(
+              sharedTaskReceiptFromRemote(remote),
+            );
+          }
+        });
+      }
+
+      final remoteUpdateEvents =
+          await _sharedTaskClient.fetchUpdateEventsSince(updateEventSinceDate);
+      await _db.transaction(() async {
+        for (final remote in remoteUpdateEvents) {
+          await _db.sharedTaskDao.upsertUpdateEvent(
+            sharedTaskUpdateEventFromRemote(remote),
+          );
+        }
+      });
+      await _writeCursorIfPossible(
+        userId: userId,
+        entityType: 'shared_task_update_event',
+        remoteRows: remoteUpdateEvents,
+        fallback: pullStartedAt,
+        updatedAtField: 'created_at',
+      );
     } finally {
       _isPulling = false;
       _setStatus(const SyncRuntimeStatus.idle());
@@ -323,13 +440,14 @@ class SyncEngine {
     required String entityType,
     required List<Map<String, dynamic>> remoteRows,
     required DateTime fallback,
+    String updatedAtField = 'updated_at',
   }) async {
     if (userId == null) {
       return;
     }
     DateTime? maxUpdatedAt;
     for (final row in remoteRows) {
-      final raw = row['updated_at'];
+      final raw = row[updatedAtField];
       if (raw is! String) {
         continue;
       }

@@ -14,6 +14,8 @@ class ReviewDraftsActions extends StatelessWidget {
     required this.l10n,
     required this.onAddToTodo,
     required this.onPostToSpace,
+    this.primaryLabel,
+    this.showAddToTodo = true,
   });
 
   final bool isDark;
@@ -21,6 +23,8 @@ class ReviewDraftsActions extends StatelessWidget {
   final AppLocalizations l10n;
   final VoidCallback onAddToTodo;
   final VoidCallback onPostToSpace;
+  final String? primaryLabel;
+  final bool showAddToTodo;
 
   @override
   Widget build(BuildContext context) {
@@ -38,21 +42,25 @@ class ReviewDraftsActions extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            child: AppButton(
-              expand: true,
-              onPressed: draftCount == 0 ? null : onAddToTodo,
-              label: l10n.draftsAddToMyTodo,
+          if (showAddToTodo) ...[
+            SizedBox(
+              child: AppButton(
+                expand: true,
+                onPressed: draftCount == 0 ? null : onAddToTodo,
+                label: l10n.draftsAddToMyTodo,
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.md),
+          ],
           Row(
             children: [
               Expanded(
                 child: AppButton(
                   onPressed: draftCount == 0 ? null : onPostToSpace,
-                  label: l10n.draftsPostToSpace,
-                  variant: AppActionVariant.tertiary,
+                  label: primaryLabel ?? l10n.draftsPostToSpace,
+                  variant: showAddToTodo
+                      ? AppActionVariant.tertiary
+                      : AppActionVariant.primary,
                   size: AppActionSize.lg,
                 ),
               ),

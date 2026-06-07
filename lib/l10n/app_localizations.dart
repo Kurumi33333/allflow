@@ -764,6 +764,12 @@ abstract class AppLocalizations {
   /// **'Post to Space'**
   String get draftsPostToSpace;
 
+  /// No description provided for @draftsPostToTargetSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Post to {spaceName}'**
+  String draftsPostToTargetSpace(String spaceName);
+
   /// No description provided for @draftsConfirmAll.
   ///
   /// In en, this message translates to:
@@ -1088,6 +1094,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shared Tasks'**
   String get spacesDetailSharedTasks;
+
+  /// No description provided for @sharedTaskCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Shared Task'**
+  String get sharedTaskCreateTitle;
 
   /// No description provided for @settingsTitle.
   ///
@@ -1616,6 +1628,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please create or join a space first'**
   String get draftsJoinSpaceFirst;
+
+  /// No description provided for @draftsNoPublishPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'No space is available for publishing'**
+  String get draftsNoPublishPermission;
 
   /// No description provided for @draftsPostedTo.
   ///
