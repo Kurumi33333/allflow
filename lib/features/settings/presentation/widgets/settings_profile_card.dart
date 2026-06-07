@@ -32,7 +32,7 @@ class SettingsProfileCard extends StatelessWidget {
         horizontal: AppSpacing.cardPadding,
         vertical: AppSpacing.lg,
       ),
-      borderRadius: AppRadius.md,
+      borderRadius: AppRadius.pageOptionCard,
       showShadow: false,
       backgroundColor:
           isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,

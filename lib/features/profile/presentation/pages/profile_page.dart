@@ -85,7 +85,7 @@ class ProfilePage extends StatelessWidget {
         showDialog<void>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            shape: AppShapes.smoothRect(AppRadius.xl),
+            shape: AppShapes.smoothRect(AppRadius.dialog),
             title: Text(l10n.profileHelpTitle),
             content: Text(l10n.profileHelpMessage),
             actions: [
@@ -104,7 +104,7 @@ class ProfilePage extends StatelessWidget {
         showDialog<void>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            shape: AppShapes.smoothRect(AppRadius.xl),
+            shape: AppShapes.smoothRect(AppRadius.dialog),
             title: Text(l10n.profileAboutTitle),
             content: Text(l10n.profileAboutMessage),
             actions: [
@@ -127,7 +127,7 @@ class ProfilePage extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        shape: AppShapes.smoothRect(AppRadius.xl),
+        shape: AppShapes.smoothRect(AppRadius.dialog),
         title: Text(l10n.profileLogout),
         actions: [
           AppButton(

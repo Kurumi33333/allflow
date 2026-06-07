@@ -35,7 +35,7 @@ Future<void> showCalendarSearchDialog({
                   )
                   .toList();
           return AlertDialog(
-            shape: AppShapes.smoothRect(AppRadius.xl),
+            shape: AppShapes.smoothRect(AppRadius.dialog),
             title: Text(title),
             content: SizedBox(
               width: double.maxFinite,

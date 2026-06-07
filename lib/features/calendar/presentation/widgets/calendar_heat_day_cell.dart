@@ -66,7 +66,7 @@ class CalendarHeatDayCell extends StatelessWidget {
               decoration: ShapeDecoration(
                 color: colors.background,
                 shape: AppShapes.smoothRect(
-                  AppRadius.xs,
+                  AppRadius.dayCell,
                   side: BorderSide(
                     color: colors.border,
                     width: isSelected

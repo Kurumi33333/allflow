@@ -45,7 +45,13 @@ void main() {
       (tester) async {
     final shape = AppShapes.smoothRect(AppRadius.card);
 
-    expect(AppRadius.sm, 20);
+    expect(AppRadius.sm, 18);
+    expect(AppRadius.dayCell, 18);
+    expect(AppRadius.taskCard, 26);
+    expect(AppRadius.card, 26);
+    expect(AppRadius.pageOptionCard, 26);
+    expect(AppRadius.dialog, 26);
+    expect(AppRadius.sheet, 26);
     expect(AppShapeTokens.cornerSmoothing, 0.65);
     expect(shape, isA<SmoothRectangleBorder>());
     expect(shape.borderRadius, isA<SmoothBorderRadius>());

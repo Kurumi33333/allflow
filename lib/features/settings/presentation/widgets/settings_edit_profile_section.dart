@@ -40,7 +40,7 @@ class SettingsEditProfileSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: EdgeInsets.zero,
-      borderRadius: AppRadius.sm,
+      borderRadius: AppRadius.pageOptionCard,
       showShadow: false,
       backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
       child: SettingsActionRow(
@@ -62,7 +62,7 @@ class SettingsEditProfileSection extends StatelessWidget {
           title: l10n.settingsProfileDetails,
           child: AppCard(
             padding: const EdgeInsets.all(AppSpacing.cardPadding),
-            borderRadius: AppRadius.sm,
+            borderRadius: AppRadius.pageOptionCard,
             showShadow: false,
             backgroundColor:
                 isDark ? AppColors.darkSurfaceRaised : AppColors.card,

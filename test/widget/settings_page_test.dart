@@ -38,8 +38,14 @@ void main() {
     final appCards = tester.widgetList<AppCard>(find.byType(AppCard)).toList();
 
     expect(appCards, isNotEmpty);
-    expect(appCards.first.borderRadius ?? AppRadius.card, AppRadius.sm);
-    expect(appCards.skip(1).first.borderRadius ?? AppRadius.card, AppRadius.sm);
+    expect(
+      appCards.first.borderRadius ?? AppRadius.card,
+      AppRadius.pageOptionCard,
+    );
+    expect(
+      appCards.skip(1).first.borderRadius ?? AppRadius.card,
+      AppRadius.pageOptionCard,
+    );
   });
 
   testWidgets('settings page uses top bar and unified top gap', (tester) async {

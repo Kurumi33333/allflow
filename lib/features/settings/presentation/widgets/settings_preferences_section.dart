@@ -57,7 +57,7 @@ class SettingsPreferencesSection extends StatelessWidget {
 
     return AppCard(
       padding: EdgeInsets.zero,
-      borderRadius: AppRadius.sm,
+      borderRadius: AppRadius.pageOptionCard,
       showShadow: false,
       backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
       child: Column(
@@ -167,7 +167,7 @@ class SettingsPreferencesSection extends StatelessWidget {
           title: title,
           child: AppCard(
             padding: const EdgeInsets.all(AppSpacing.cardPadding),
-            borderRadius: AppRadius.sm,
+            borderRadius: AppRadius.pageOptionCard,
             showShadow: false,
             backgroundColor:
                 isDark ? AppColors.darkSurfaceRaised : AppColors.card,
