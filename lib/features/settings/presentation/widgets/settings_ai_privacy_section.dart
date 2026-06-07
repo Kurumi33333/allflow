@@ -31,7 +31,7 @@ class SettingsAiPrivacySection extends StatelessWidget {
 
     return AppCard(
       padding: EdgeInsets.zero,
-      borderRadius: AppRadius.sm,
+      borderRadius: AppRadius.pageOptionCard,
       showShadow: false,
       backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
       child: Column(
@@ -68,7 +68,7 @@ class SettingsAiPrivacySection extends StatelessWidget {
           title: l10n.settingsAiParsingPrivacy,
           child: AppCard(
             padding: EdgeInsets.zero,
-            borderRadius: AppRadius.sm,
+            borderRadius: AppRadius.pageOptionCard,
             showShadow: false,
             backgroundColor:
                 isDark ? AppColors.darkSurfaceRaised : AppColors.card,

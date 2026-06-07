@@ -50,7 +50,7 @@ class _CreateSpaceDialogState extends State<_CreateSpaceDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AlertDialog(
-      shape: AppShapes.smoothRect(AppRadius.xl),
+      shape: AppShapes.smoothRect(AppRadius.dialog),
       title: Text(l10n.spacesCreateSpace),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -121,7 +121,7 @@ class _JoinSpaceDialogState extends State<_JoinSpaceDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AlertDialog(
-      shape: AppShapes.smoothRect(AppRadius.xl),
+      shape: AppShapes.smoothRect(AppRadius.dialog),
       title: Text(l10n.spacesJoinSpace),
       content: TextField(
         controller: _codeController,

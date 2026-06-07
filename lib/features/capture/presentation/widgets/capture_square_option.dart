@@ -62,7 +62,7 @@ class CaptureSquareOption extends StatelessWidget {
             backgroundColor:
                 isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
             customBorder: AppShapes.smoothRect(
-              AppRadius.xl,
+              AppRadius.pageOptionCard,
               side: BorderSide(
                 color: isDark ? AppColors.darkBorder : AppColors.border,
               ),

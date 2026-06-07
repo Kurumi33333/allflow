@@ -27,7 +27,7 @@ Future<void> showInboxSearchDialog({
         builder: (ctx, setDialogState) {
           final results = _searchTasks(tasks, query);
           return AlertDialog(
-            shape: AppShapes.smoothRect(AppRadius.xl),
+            shape: AppShapes.smoothRect(AppRadius.dialog),
             title: Text(l10n.commonSearch),
             content: SizedBox(
               width: double.maxFinite,

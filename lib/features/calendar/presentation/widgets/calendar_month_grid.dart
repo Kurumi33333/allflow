@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_heat_day_cell.dart';
@@ -6,6 +7,7 @@ import 'package:allflow/features/calendar/presentation/widgets/calendar_month_he
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:motor/motor.dart';
 
 class CalendarMonthGrid extends StatefulWidget {
   const CalendarMonthGrid({
@@ -31,6 +33,8 @@ class CalendarMonthGrid extends StatefulWidget {
   final ValueChanged<DateTime> onMonthChanged;
   final VoidCallback onToggleExpanded;
 
+  static const dropdownMotionKey = Key('calendar-dropdown-motion');
+
   @override
   State<CalendarMonthGrid> createState() => _CalendarMonthGridState();
 }
@@ -38,13 +42,29 @@ class CalendarMonthGrid extends StatefulWidget {
 class _CalendarMonthGridState extends State<CalendarMonthGrid> {
   static const _daysPerWeek = 7;
   static final _referenceMonday = DateTime(2024, 1, 1);
+  var _showExpandedBody = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _showExpandedBody = widget.isExpanded;
+  }
+
+  @override
+  void didUpdateWidget(covariant CalendarMonthGrid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isExpanded && !oldWidget.isExpanded) {
+      _showExpandedBody = true;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final monthDates = _visibleDates(widget.visibleMonth);
-    final visibleDates = widget.isExpanded
-        ? monthDates
-        : _selectedWeekDates(widget.selectedDate);
+    final selectedWeekDates = _selectedWeekDates(widget.selectedDate);
+    final visibleDates = _showExpandedBody ? monthDates : selectedWeekDates;
+    final monthWeekCount = monthDates.length ~/ _daysPerWeek;
     final maxCount = monthDates
         .where((date) => _isSameMonth(date, widget.visibleMonth))
         .fold<int>(0, (max, date) {
@@ -77,35 +97,79 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
             ),
             onToggleExpanded: widget.onToggleExpanded,
           ),
-          ClipRect(
-            child: Column(
-              key: ValueKey(
-                '${widget.visibleMonth.year}-${widget.visibleMonth.month}',
-              ),
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: AppSpacing.xs),
-                Row(
-                  children: labels
-                      .map(
-                        (label) => Expanded(
-                          child: Center(
-                            child: Text(
-                              label,
-                              style: AppTypography.captionBold.copyWith(
-                                letterSpacing: 0.2,
-                                color: isDark
-                                    ? AppColors.darkTextTertiary
-                                    : AppColors.textTertiary,
-                              ),
-                            ),
-                          ),
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            children: labels
+                .map(
+                  (label) => Expanded(
+                    child: Center(
+                      child: Text(
+                        label,
+                        style: AppTypography.captionBold.copyWith(
+                          letterSpacing: 0.2,
+                          color: isDark
+                              ? AppColors.darkTextTertiary
+                              : AppColors.textTertiary,
                         ),
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final selectedWeekIndex = _selectedWeekIndex(
+                monthDates,
+                widget.selectedDate,
+              );
+              final rowStride = _calendarRowStride(constraints.maxWidth);
+
+              return SingleMotionBuilder(
+                key: CalendarMonthGrid.dropdownMotionKey,
+                motion: AppMotion.revealMotion(context),
+                value: widget.isExpanded
+                    ? AppMotion.visibleProgress
+                    : AppMotion.hiddenProgress,
+                onAnimationStatusChanged: (status) {
+                  if (widget.isExpanded ||
+                      status != AnimationStatus.dismissed) {
+                    return;
+                  }
+                  setState(() => _showExpandedBody = false);
+                },
+                builder: (context, progress, child) {
+                  final clamped = progress
+                      .clamp(
+                        AppMotion.hiddenProgress,
+                        AppMotion.visibleProgress,
                       )
-                      .toList(),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                AppEmbeddedGridView(
+                      .toDouble();
+                  final collapsedFactor = 1 / monthWeekCount;
+                  final heightFactor = _showExpandedBody
+                      ? collapsedFactor +
+                          (AppMotion.visibleProgress - collapsedFactor) *
+                              clamped
+                      : AppMotion.visibleProgress;
+                  final yOffset = _showExpandedBody
+                      ? -selectedWeekIndex *
+                          rowStride *
+                          (AppMotion.visibleProgress - clamped)
+                      : AppMotion.hiddenProgress;
+
+                  return ClipRect(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      heightFactor: heightFactor,
+                      child: Transform.translate(
+                        offset: Offset(0, yOffset),
+                        child: child,
+                      ),
+                    ),
+                  );
+                },
+                child: AppEmbeddedGridView(
                   key: ValueKey(
                     '${widget.visibleMonth.year}-${widget.visibleMonth.month}',
                   ),
@@ -133,8 +197,8 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
                     );
                   },
                 ),
-              ],
-            ),
+              );
+            },
           ),
         ],
       ),
@@ -191,5 +255,20 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
 
   bool _isSameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  int _selectedWeekIndex(List<DateTime> monthDates, DateTime selectedDate) {
+    final index = monthDates.indexWhere(
+      (date) => _isSameDay(date, selectedDate),
+    );
+    if (index < 0) return 0;
+    return index ~/ _daysPerWeek;
+  }
+
+  double _calendarRowStride(double width) {
+    if (!width.isFinite || width <= 0) return 0;
+    final gridGap = AppSpacing.xs * (_daysPerWeek - 1);
+    final cellExtent = (width - gridGap) / _daysPerWeek;
+    return cellExtent + AppSpacing.xs;
   }
 }
