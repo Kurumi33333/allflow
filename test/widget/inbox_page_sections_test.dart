@@ -137,10 +137,9 @@ void main() {
       ),
     );
 
-    final rowWidth = tester.getSize(find.byType(Slidable)).width;
     await tester.drag(
       find.byType(Slidable),
-      Offset(-rowWidth * AppSlidableTokens.doubleActionExtentRatio, 0),
+      Offset(-AppSlidableTokens.actionPaneWidth(2), 0),
     );
     await tester.pumpAndSettle();
 
@@ -218,10 +217,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final rowWidth = tester.getSize(find.byType(Slidable)).width;
     await tester.drag(
       find.byType(Slidable),
-      Offset(-rowWidth * AppSlidableTokens.doubleActionExtentRatio, 0),
+      Offset(-AppSlidableTokens.actionPaneWidth(2), 0),
     );
     await tester.pumpAndSettle();
 
@@ -266,10 +264,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final rowWidth = tester.getSize(find.byType(Slidable)).width;
     await tester.drag(
       find.byType(Slidable),
-      Offset(rowWidth * AppSlidableTokens.singleActionExtentRatio, 0),
+      Offset(AppSlidableTokens.actionPaneWidth(1), 0),
     );
     await tester.pumpAndSettle();
 

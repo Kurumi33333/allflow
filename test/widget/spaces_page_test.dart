@@ -1,6 +1,7 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
@@ -166,6 +167,30 @@ void main() {
       expect(find.text('创建空间'), findsOneWidget);
     });
 
+    testWidgets('create action opens create space dialog', (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier(const <Space>[]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('加入空间 / 创建空间'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('创建空间'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('空间名称'), findsOneWidget);
+      expect(find.text('班级'), findsOneWidget);
+      expect(find.text('小组'), findsOneWidget);
+      expect(find.text('保存'), findsOneWidget);
+    });
+
     testWidgets('spaces list uses flat rows without task cards or arrows',
         (tester) async {
       await tester.pumpWidget(
@@ -229,6 +254,11 @@ void main() {
       final saveRect = tester.getRect(find.text('保存'));
       expect((cancelRect.center.dy - saveRect.center.dy).abs(), lessThan(1));
       expect(cancelRect.right, lessThan(saveRect.left));
+
+      final saveButton = tester
+          .widgetList<AppButton>(find.byType(AppButton))
+          .singleWhere((button) => button.label == '保存');
+      expect(saveButton.variant, AppActionVariant.primary);
     });
 
     testWidgets('does not show shared pool preview when tasks exist',

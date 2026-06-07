@@ -69,6 +69,9 @@ class _AppGlassAppBarTitle extends StatelessWidget {
           );
     final titleWidget = AppMotionBlurredTransition(
       transitionKey: Object.hash(title, subtitle, centerTitle),
+      alignment: centerTitle
+          ? AlignmentDirectional.center
+          : AlignmentDirectional.topStart,
       child: titleContent,
     );
 
