@@ -46,6 +46,8 @@ class Task {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  bool get isCollaborative => sharedTaskId?.trim().isNotEmpty ?? false;
+
   Task copyWith({
     String? title,
     String? courseName,

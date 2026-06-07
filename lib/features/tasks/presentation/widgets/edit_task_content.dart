@@ -24,6 +24,7 @@ class EditTaskContent extends StatelessWidget {
     required this.onShowAiRawResponse,
     required this.hasSourceText,
     required this.hasAiRawResponse,
+    this.showCompletedToggle = true,
   });
 
   final Task task;
@@ -39,6 +40,7 @@ class EditTaskContent extends StatelessWidget {
   final VoidCallback onShowAiRawResponse;
   final bool hasSourceText;
   final bool hasAiRawResponse;
+  final bool showCompletedToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +73,7 @@ class EditTaskContent extends StatelessWidget {
                 task: task,
                 onToggleImportant: onToggleImportant,
                 onToggleCompleted: onToggleCompleted,
+                showCompletedToggle: showCompletedToggle,
               ),
             ],
           ),

@@ -8,10 +8,11 @@ abstract class SpaceJoinRemoteClient {
 
 class SupabaseSpaceClient implements SpaceJoinRemoteClient {
   SupabaseSpaceClient(this._client);
-  final SupabaseClient _client;
+  SupabaseSpaceClient.forTesting() : _client = null;
+  final SupabaseClient? _client;
 
   Future<List<Map<String, dynamic>>> fetchAll() async {
-    final rows = await _client
+    final rows = await _client!
         .from('spaces')
         .select('*, space_members(*)')
         .isFilter('deleted_at', null)
@@ -19,13 +20,28 @@ class SupabaseSpaceClient implements SpaceJoinRemoteClient {
     return List<Map<String, dynamic>>.from(rows);
   }
 
+  Future<List<Map<String, dynamic>>> fetchSince(DateTime since) async {
+    final rows = await _client!
+        .from('spaces')
+        .select('*, space_members(*)')
+        .gt('updated_at', since.toIso8601String())
+        .order('updated_at', ascending: true);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
   Future<void> upsert(Map<String, dynamic> data) async {
-    await _client.from('spaces').upsert(data);
+    await _client!.from('spaces').upsert(data);
+  }
+
+  Future<void> softDelete(String id) async {
+    await _client!.from('spaces').update({
+      'deleted_at': DateTime.now().toIso8601String(),
+    }).eq('id', id);
   }
 
   @override
   Future<Map<String, dynamic>?> fetchById(String id) async {
-    final rows = await _client
+    final rows = await _client!
         .from('spaces')
         .select('*, space_members(*)')
         .eq('id', id)
@@ -37,22 +53,37 @@ class SupabaseSpaceClient implements SpaceJoinRemoteClient {
 
   @override
   Future<void> joinSpace(String spaceId, String userId, String role) async {
-    await _client.from('space_members').upsert({
+    await _client!.from('space_members').upsert({
       'space_id': spaceId,
       'user_id': userId,
       'role': role,
-    });
+    }, onConflict: 'space_id,user_id');
   }
 
   Future<List<Map<String, dynamic>>> fetchMembers(String spaceId) async {
     final rows =
-        await _client.from('space_members').select().eq('space_id', spaceId);
+        await _client!.from('space_members').select().eq('space_id', spaceId);
     return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<List<Map<String, dynamic>>> fetchMembersSince(DateTime since) async {
+    final rows = await _client!
+        .from('space_members')
+        .select()
+        .gt('joined_at', since.toIso8601String())
+        .order('joined_at', ascending: true);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
+  Future<void> upsertMember(Map<String, dynamic> data) async {
+    await _client!
+        .from('space_members')
+        .upsert(data, onConflict: 'space_id,user_id');
   }
 
   @override
   Future<String?> resolveInviteCode(String inviteCode) async {
-    final rows = await _client
+    final rows = await _client!
         .from('spaces')
         .select('id')
         .eq('invite_code', inviteCode)

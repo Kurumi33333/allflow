@@ -1,0 +1,194 @@
+import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
+import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
+import 'package:allflow/features/tasks/presentation/widgets/edit_task_content.dart';
+import 'package:allflow/features/tasks/presentation/widgets/edit_task_info_dialog.dart';
+import 'package:allflow/models/shared_task.dart';
+import 'package:allflow/models/space.dart';
+import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
+import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class SharedTaskEditPage extends ConsumerStatefulWidget {
+  const SharedTaskEditPage({
+    super.key,
+    required this.space,
+    this.initialDraft,
+    this.aiRawResponse,
+  });
+
+  final Space space;
+  final Task? initialDraft;
+  final String? aiRawResponse;
+
+  @override
+  ConsumerState<SharedTaskEditPage> createState() => _SharedTaskEditPageState();
+}
+
+class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
+  late Task _draft;
+  late final TextEditingController _titleController;
+  DateTime _dueAt = DateTime.now().add(const Duration(days: 1));
+
+  @override
+  void initState() {
+    super.initState();
+    _draft = widget.initialDraft ??
+        Task(
+          id: 'new_shared_${DateTime.now().millisecondsSinceEpoch}',
+          userId: _currentUserId(),
+          title: '',
+          dueAt: _dueAt,
+          courseName: widget.space.name,
+          spaceId: widget.space.id,
+        );
+    _dueAt = _draft.dueAt;
+    _titleController = TextEditingController(text: _draft.title);
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    super.dispose();
+  }
+
+  String _currentUserId() {
+    try {
+      return Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
+    } catch (_) {
+      return 'local_user';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hasSourceText =
+        _draft.sourceText != null && _draft.sourceText!.trim().isNotEmpty;
+    final hasAiRawResponse =
+        widget.aiRawResponse != null && widget.aiRawResponse!.trim().isNotEmpty;
+    return AppPageScaffold(
+      safeArea: false,
+      extendBodyBehindAppBar: true,
+      appBar: AppGlassAppBar(title: context.l10n.sharedTaskCreateTitle),
+      leading: AppHeaderRoundIconAction(
+        icon: AppIcons.arrow_back_ios_new,
+        tooltip: '返回',
+        onPressed: () => Navigator.of(context).maybePop(),
+      ),
+      actions: [
+        AppHeaderRoundIconAction(
+          icon: AppIcons.save_outlined,
+          tooltip: context.l10n.commonSave,
+          onPressed: _save,
+        ),
+      ],
+      body: EditTaskContent(
+        task: _draft,
+        isDark: isDark,
+        titleController: _titleController,
+        dueAt: _dueAt,
+        onSave: _save,
+        onToggleImportant: () => setState(
+          () => _draft = _draft.copyWith(isImportant: !_draft.isImportant),
+        ),
+        onToggleCompleted: () {},
+        onPickDeadline: _pickDeadline,
+        onShowInfo: _showInfo,
+        onShowSourceText: _showSourceTextDialog,
+        onShowAiRawResponse: _showAiRawResponseDialog,
+        hasSourceText: hasSourceText,
+        hasAiRawResponse: hasAiRawResponse,
+        showCompletedToggle: false,
+      ),
+    );
+  }
+
+  Future<void> _save() async {
+    final title = _titleController.text.trim();
+    if (title.isEmpty) return;
+    final userId = _currentUserId();
+    final sharedTask = SharedTask(
+      id: '',
+      title: title,
+      spaceId: widget.space.id,
+      spaceName: widget.space.name,
+      dueAt: _dueAt,
+      isImportant: _draft.isImportant,
+      note: _draft.note,
+      sourceText: _draft.sourceText,
+      createdBy: userId,
+      postedBy: _publisherName(userId),
+    );
+    await ref.read(sharedTasksProvider.notifier).addSharedTask(sharedTask);
+    if (mounted) Navigator.of(context).maybePop(true);
+  }
+
+  Future<void> _pickDeadline() async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _dueAt,
+      firstDate: DateTime.now().subtract(const Duration(days: 365)),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_dueAt),
+    );
+    if (time == null) return;
+    setState(() {
+      _dueAt = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time.hour,
+        time.minute,
+      );
+      _draft = _draft.copyWith(dueAt: _dueAt);
+    });
+  }
+
+  void _showInfo(String message) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => EditTaskInfoDialog(message: message),
+    );
+  }
+
+  String _publisherName(String fallbackUserId) {
+    final name = ref.read(settingsProvider).displayName.trim();
+    return name.isEmpty ? fallbackUserId : name;
+  }
+
+  Future<void> _showSourceTextDialog() async {
+    await _showTextDialog(title: '原文', text: _draft.sourceText ?? '暂无原文。');
+  }
+
+  Future<void> _showAiRawResponseDialog() async {
+    await _showTextDialog(
+      title: '识别结果',
+      text: widget.aiRawResponse ?? '暂无识别结果。',
+    );
+  }
+
+  Future<void> _showTextDialog({required String title, required String text}) {
+    return showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: SizedBox(
+          width: 520,
+          child: SingleChildScrollView(
+            child: SelectableText(text),
+          ),
+        ),
+      ),
+    );
+  }
+}

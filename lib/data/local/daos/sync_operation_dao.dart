@@ -16,7 +16,8 @@ class SyncOperationDao extends DatabaseAccessor<AppDatabase>
     final rows = await (select(syncOperations)
           ..where(
             (t) => t.status.equals('pending') | t.status.equals('failed'),
-          ))
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
         .get();
     final now = DateTime.now();
     return rows.where((op) {

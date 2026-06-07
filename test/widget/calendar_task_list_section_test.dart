@@ -125,6 +125,41 @@ void main() {
     expect(shapeDecoration.shape, isA<SmoothRectangleBorder>());
   });
 
+  testWidgets('marks pulled shared tasks in calendar task rows',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CalendarTaskListSection(
+            now: DateTime(2026, 5, 27),
+            tasks: [
+              Task(
+                id: 'calendar-shared-task',
+                userId: 'user-1',
+                title: '协同作业',
+                dueAt: DateTime(2026, 5, 27, 9),
+                sharedTaskId: 'shared-task-1',
+                spaceId: 'space-1',
+              ),
+              Task(
+                id: 'calendar-normal-task',
+                userId: 'user-1',
+                title: '个人作业',
+                dueAt: DateTime(2026, 5, 27, 10),
+              ),
+            ],
+            onTaskTap: (_) {},
+            onTaskCompleteTap: (_, __) {},
+            onTaskDelete: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump(AppMotion.taskStateFade);
+
+    expect(find.text('协同任务'), findsOneWidget);
+  });
+
   testWidgets('keeps task surfaces inset while slidable stays full width',
       (tester) async {
     await tester.pumpWidget(

@@ -2,9 +2,14 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
+import 'package:allflow/features/spaces/presentation/pages/space_detail_page.dart';
+import 'package:allflow/features/spaces/data/shared_task_repository.dart';
+import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_space_card.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
@@ -12,8 +17,11 @@ import 'package:allflow/features/spaces/presentation/widgets/spaces_dialogs.dart
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
+import 'package:allflow/models/task.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
@@ -38,12 +46,52 @@ class _FakeSpacesNotifier extends SpacesNotifier {
 }
 
 class _FakeSharedTasksNotifier extends SharedTasksNotifier {
-  _FakeSharedTasksNotifier(this._tasks);
+  _FakeSharedTasksNotifier(this._tasks, {List<SharedTask>? added})
+      : _added = added;
 
   final List<SharedTask> _tasks;
+  final List<SharedTask>? _added;
 
   @override
   Future<List<SharedTask>> build() async => _tasks;
+
+  @override
+  Future<void> addSharedTask(SharedTask task) async {
+    _added?.add(task);
+    state = AsyncValue.data([task, ..._tasks]);
+  }
+}
+
+class _FakeSharedTaskRepository extends SharedTaskRepository {
+  _FakeSharedTaskRepository({
+    required AppDatabase db,
+    required this.canPublishResult,
+  }) : super(db);
+
+  final bool canPublishResult;
+
+  @override
+  Future<bool> canPublish({
+    required String spaceId,
+    required String userId,
+  }) async {
+    return canPublishResult;
+  }
+}
+
+class _FakeCaptureDraftsNotifier extends CaptureDraftsNotifier {
+  _FakeCaptureDraftsNotifier(this._drafts);
+
+  final List<Task> _drafts;
+
+  @override
+  CaptureDraftState build() => CaptureDraftState(drafts: _drafts);
+
+  @override
+  void removeDraft(int index) {
+    final updated = List<Task>.from(state.drafts)..removeAt(index);
+    state = state.copyWith(drafts: updated);
+  }
 }
 
 late SharedPreferences _prefs;
@@ -212,6 +260,50 @@ void main() {
       expect(find.byIcon(AppIcons.chevron_right), findsNothing);
     });
 
+    testWidgets('spaces list counts owner as a member', (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(
+                  id: 'space-1',
+                  name: 'theo',
+                  type: 'group',
+                  ownerId: 'owner-1',
+                  memberCount: 1,
+                ),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('1 位成员 · 小组'), findsOneWidget);
+      expect(find.text('0 位成员 · 小组'), findsNothing);
+    });
+
+    testWidgets('group space icon uses high contrast badge colors',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: 'theo', type: 'group'),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      final badge = tester.widget<AppIconBadge>(find.byType(AppIconBadge));
+      expect(badge.backgroundColor, AppColors.success);
+      expect(badge.iconColor, Colors.white);
+    });
+
     testWidgets('tapping a space row opens the detail page', (tester) async {
       await tester.pumpWidget(
         _buildTestApp(
@@ -231,6 +323,145 @@ void main() {
 
       expect(find.text('共享任务'), findsOneWidget);
       expect(find.text('当前没有共享任务'), findsOneWidget);
+    });
+
+    testWidgets('space detail opens without top summary card', (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: 'theo', type: 'group'),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('theo').first);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppCard), findsNothing);
+      expect(find.text('共享任务'), findsOneWidget);
+    });
+
+    testWidgets(
+        'space detail shows add shared task action when publish allowed',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-1', name: 'theo', type: 'group'),
+          overrides: [
+            sharedTaskRepositoryProvider.overrideWithValue(
+              _FakeSharedTaskRepository(
+                db: _database,
+                canPublishResult: true,
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byTooltip('新建协同任务'), findsOneWidget);
+      expect(find.byIcon(AppIcons.plus), findsOneWidget);
+    });
+
+    testWidgets('space detail hides add shared task action when publish denied',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-1', name: '高数班', type: 'class'),
+          overrides: [
+            sharedTaskRepositoryProvider.overrideWithValue(
+              _FakeSharedTaskRepository(
+                db: _database,
+                canPublishResult: false,
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byTooltip('新建协同任务'), findsNothing);
+    });
+
+    testWidgets('space detail add action opens full capture flow',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-1', name: 'theo', type: 'group'),
+          overrides: [
+            sharedTaskRepositoryProvider.overrideWithValue(
+              _FakeSharedTaskRepository(
+                db: _database,
+                canPublishResult: true,
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.byIcon(AppIcons.plus));
+      await tester.pumpAndSettle();
+
+      expect(find.text('捕获任务'), findsOneWidget);
+      expect(
+          find.byKey(const Key('captureQuickAddSubmitButton')), findsOneWidget);
+    });
+
+    testWidgets('targeted draft review posts to shared task only',
+        (tester) async {
+      final added = <SharedTask>[];
+      await tester.pumpWidget(
+        _buildReviewDraftsTargetTestApp(
+          Space(id: 'space-1', name: 'theo', type: 'group'),
+          added: added,
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('加入我的待办'), findsNothing);
+      await tester.tap(find.text('发布到 theo'));
+      await tester.pumpAndSettle();
+
+      expect(added, hasLength(1));
+      expect(added.single.title, '整理汇报材料');
+      expect(added.single.spaceId, 'space-1');
+      expect(added.single.spaceName, 'theo');
+    });
+
+    testWidgets('space detail task card does not overflow with long publisher',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(503, 281));
+      addTearDown(() {
+        tester.binding.setSurfaceSize(null);
+      });
+
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-1', name: 'theo', type: 'group'),
+          overrides: [
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier([
+                SharedTask(
+                  id: 'shared-1',
+                  title: '交ppt',
+                  spaceId: 'space-1',
+                  dueAt: DateTime(2026, 6, 8, 22),
+                  createdBy: '3a74600d-c414-4a38-bfd8-f7bcdd48e0f9',
+                  postedBy: '3a74600d-c414-4a38-bfd8-f7bcdd48e0f9',
+                ),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+      expect(find.text('交ppt'), findsOneWidget);
     });
 
     testWidgets('join space dialog lays out actions horizontally', (
@@ -347,6 +578,77 @@ Widget _buildTestApp({List<Override> overrides = const []}) {
         GlobalCupertinoLocalizations.delegate,
       ],
       home: const SpacesPage(),
+      builder: (context, child) {
+        context.l10n;
+        return child!;
+      },
+    ),
+  );
+}
+
+Widget _buildSpaceDetailTestApp(
+  Space space, {
+  List<Override> overrides = const [],
+}) {
+  return ProviderScope(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(_prefs),
+      appDatabaseProvider.overrideWithValue(_database),
+      sharedTasksProvider.overrideWith(
+        () => _FakeSharedTasksNotifier(const <SharedTask>[]),
+      ),
+      ...overrides,
+    ],
+    child: MaterialApp(
+      locale: const Locale('zh', 'CN'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: SpaceDetailPage(space: space),
+      builder: (context, child) {
+        context.l10n;
+        return child!;
+      },
+    ),
+  );
+}
+
+Widget _buildReviewDraftsTargetTestApp(
+  Space space, {
+  required List<SharedTask> added,
+}) {
+  return ProviderScope(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(_prefs),
+      appDatabaseProvider.overrideWithValue(_database),
+      captureDraftsProvider.overrideWith(
+        () => _FakeCaptureDraftsNotifier([
+          Task(
+            id: 'draft-1',
+            userId: 'user-1',
+            title: '整理汇报材料',
+            dueAt: DateTime(2026, 6, 8, 18),
+          ),
+        ]),
+      ),
+      sharedTasksProvider.overrideWith(
+        () => _FakeSharedTasksNotifier(const [], added: added),
+      ),
+    ],
+    child: MaterialApp(
+      locale: const Locale('zh', 'CN'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: ReviewDraftsPage(targetSpace: space),
       builder: (context, child) {
         context.l10n;
         return child!;

@@ -1,19 +1,35 @@
+import 'dart:convert';
+
 import 'package:allflow/core/mappers/shared_task_mapper.dart';
-import 'package:allflow/core/mappers/task_mapper.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/data/local/daos/shared_task_dao.dart';
+import 'package:allflow/data/sync/sync_operation_writer.dart';
+import 'package:allflow/features/tasks/data/task_repository.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/task.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
+
+class SharedTaskPermissionException implements Exception {
+  const SharedTaskPermissionException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
 
 class SharedTaskRepository {
   SharedTaskRepository(this._db);
 
   final AppDatabase _db;
   static const _uuid = Uuid();
+  static const _sharedTaskEntityType = 'shared_task';
+  static const _receiptEntityType = 'shared_task_receipt';
 
   SharedTaskDao get _dao => _db.sharedTaskDao;
+  SyncOperationWriter get _syncWriter =>
+      SyncOperationWriter(_db.syncOperationDao);
 
   Future<List<SharedTask>> getVisible({required String userId}) async {
     final tasks = await _dao.getAll();
@@ -46,57 +62,70 @@ class SharedTaskRepository {
       updatedAt: now,
     );
 
-    await _db.taskDao.insert(taskToCompanion(personalTask));
-    await _dao.insertReceipt(
-      LocalSharedTaskReceiptsCompanion.insert(
-        id: _uuid.v4(),
-        sharedTaskId: task.id,
-        userId: userId,
-        status: const Value('pulled'),
-        personalTaskId: Value(personalTask.id),
-        pulledAt: Value(now),
-      ),
+    final createdTask = await TaskRepository(_db).create(personalTask);
+    await _upsertReceipt(
+      sharedTaskId: task.id,
+      userId: userId,
+      status: 'pulled',
+      personalTaskId: createdTask.id,
+      pulledAt: now,
     );
-    return personalTask;
+    return createdTask;
   }
 
   Future<void> ignoreTask(SharedTask task, {required String userId}) async {
     final now = DateTime.now();
-    await _dao.insertReceipt(
-      LocalSharedTaskReceiptsCompanion.insert(
-        id: _uuid.v4(),
-        sharedTaskId: task.id,
-        userId: userId,
-        status: const Value('ignored'),
-        ignoredAt: Value(now),
-      ),
+    await _upsertReceipt(
+      sharedTaskId: task.id,
+      userId: userId,
+      status: 'ignored',
+      ignoredAt: now,
     );
   }
 
-  Future<SharedTask> create(SharedTask task) async {
-    final id = task.id.isEmpty ? _uuid.v4() : task.id;
-    final entry = sharedTaskToCompanion(
-      SharedTask(
-        id: id,
-        title: task.title,
-        spaceId: task.spaceId,
-        spaceName: task.spaceName,
-        dueAt: task.dueAt,
-        isImportant: task.isImportant,
-        note: task.note,
-        sourceText: task.sourceText,
-        sourceVisible: task.sourceVisible,
-        createdBy: task.createdBy,
-        updatedBy: task.updatedBy,
-        pulledCount: task.pulledCount,
-        postedBy: task.postedBy,
-        deletedAt: task.deletedAt,
-        createdAt: task.createdAt,
-        updatedAt: task.updatedAt,
-      ),
+  Future<bool> canPublish({
+    required String spaceId,
+    required String userId,
+  }) async {
+    final space = await _db.spaceDao.getById(spaceId);
+    if (space == null || space.deletedAt != null) return false;
+    final member = await _db.spaceDao.getMemberBySpaceAndUser(
+      spaceId: spaceId,
+      userId: userId,
     );
-    await _dao.insert(entry);
-    return SharedTask(
+    final ownsSpace = space.ownerId == userId;
+    final isMember = member != null || ownsSpace;
+    if (space.type == 'group') return isMember;
+    return ownsSpace || _isAdminRole(member?.role);
+  }
+
+  Future<bool> canManage({
+    required SharedTask task,
+    required String userId,
+  }) async {
+    final space = await _db.spaceDao.getById(task.spaceId);
+    if (space == null || space.deletedAt != null) return false;
+    if (task.createdBy == userId) return true;
+    final member = await _db.spaceDao.getMemberBySpaceAndUser(
+      spaceId: task.spaceId,
+      userId: userId,
+    );
+    final ownsSpace = space.ownerId == userId;
+    if (space.type == 'group') return member != null || ownsSpace;
+    return ownsSpace || _isAdminRole(member?.role);
+  }
+
+  Future<SharedTask> create(SharedTask task, {required String userId}) async {
+    if (task.createdBy != userId) {
+      throw const SharedTaskPermissionException('不能代替其他用户发布协同任务');
+    }
+    final allowed = await canPublish(spaceId: task.spaceId, userId: userId);
+    if (!allowed) {
+      throw const SharedTaskPermissionException('没有权限向该空间发布协同任务');
+    }
+    final id = task.id.isEmpty ? _uuid.v4() : task.id;
+    final now = DateTime.now();
+    final created = SharedTask(
       id: id,
       title: task.title,
       spaceId: task.spaceId,
@@ -114,5 +143,123 @@ class SharedTaskRepository {
       createdAt: task.createdAt,
       updatedAt: task.updatedAt,
     );
+    final entry = sharedTaskToCompanion(created);
+    await _dao.insert(entry);
+    await _syncWriter.enqueueOrMerge(
+      entityType: _sharedTaskEntityType,
+      entityId: created.id,
+      operation: 'create',
+      payloadJson: jsonEncode(sharedTaskToJson(created)),
+      now: now,
+    );
+    return created;
   }
+
+  Future<SharedTask> update(SharedTask task, {required String userId}) async {
+    final allowed = await canManage(task: task, userId: userId);
+    if (!allowed) {
+      throw const SharedTaskPermissionException('没有权限管理该协同任务');
+    }
+    final now = DateTime.now();
+    final updated = SharedTask(
+      id: task.id,
+      title: task.title,
+      spaceId: task.spaceId,
+      spaceName: task.spaceName,
+      dueAt: task.dueAt,
+      isImportant: task.isImportant,
+      note: task.note,
+      sourceText: task.sourceText,
+      sourceVisible: task.sourceVisible,
+      createdBy: task.createdBy,
+      updatedBy: userId,
+      pulledCount: task.pulledCount,
+      postedBy: task.postedBy,
+      deletedAt: task.deletedAt,
+      createdAt: task.createdAt,
+      updatedAt: now,
+    );
+    await _dao.insert(sharedTaskToCompanion(updated));
+    await _syncWriter.enqueueOrMerge(
+      entityType: _sharedTaskEntityType,
+      entityId: updated.id,
+      operation: 'upsert',
+      payloadJson: jsonEncode(sharedTaskToJson(updated)),
+      now: now,
+    );
+    return updated;
+  }
+
+  Future<void> softDelete(SharedTask task, {required String userId}) async {
+    final allowed = await canManage(task: task, userId: userId);
+    if (!allowed) {
+      throw const SharedTaskPermissionException('没有权限管理该协同任务');
+    }
+    final now = DateTime.now();
+    final deleted = SharedTask(
+      id: task.id,
+      title: task.title,
+      spaceId: task.spaceId,
+      spaceName: task.spaceName,
+      dueAt: task.dueAt,
+      isImportant: task.isImportant,
+      note: task.note,
+      sourceText: task.sourceText,
+      sourceVisible: task.sourceVisible,
+      createdBy: task.createdBy,
+      updatedBy: userId,
+      pulledCount: task.pulledCount,
+      postedBy: task.postedBy,
+      deletedAt: now,
+      createdAt: task.createdAt,
+      updatedAt: now,
+    );
+    await _dao.insert(sharedTaskToCompanion(deleted));
+    await _syncWriter.enqueueOrMerge(
+      entityType: _sharedTaskEntityType,
+      entityId: task.id,
+      operation: 'delete',
+      payloadJson: jsonEncode(<String, dynamic>{'id': task.id}),
+      now: now,
+    );
+  }
+
+  Future<void> _upsertReceipt({
+    required String sharedTaskId,
+    required String userId,
+    required String status,
+    String? personalTaskId,
+    DateTime? pulledAt,
+    DateTime? ignoredAt,
+  }) async {
+    final now = DateTime.now();
+    final existing = await _dao.getReceiptByTaskAndUser(
+      sharedTaskId: sharedTaskId,
+      userId: userId,
+    );
+    final receipt = LocalSharedTaskReceiptsCompanion.insert(
+      id: existing?.id ?? _uuid.v4(),
+      sharedTaskId: sharedTaskId,
+      userId: userId,
+      status: Value(status),
+      personalTaskId: Value(personalTaskId ?? existing?.personalTaskId),
+      pulledAt: Value(pulledAt ?? existing?.pulledAt),
+      ignoredAt: Value(ignoredAt ?? existing?.ignoredAt),
+    );
+    await _dao.insertReceipt(receipt);
+    final saved = await _dao.getReceiptByTaskAndUser(
+      sharedTaskId: sharedTaskId,
+      userId: userId,
+    );
+    if (saved == null) return;
+    await _syncWriter.enqueueOrMerge(
+      entityType: _receiptEntityType,
+      entityId: saved.id,
+      operation: 'upsert',
+      payloadJson: jsonEncode(sharedTaskReceiptToJson(saved)),
+      now: now,
+    );
+  }
+
+  bool _isAdminRole(String? role) => role == 'owner' || role == 'admin';
 }

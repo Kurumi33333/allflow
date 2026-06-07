@@ -2,10 +2,15 @@ import 'package:drift/drift.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/data/local/tables/local_shared_tasks.dart';
 import 'package:allflow/data/local/tables/local_shared_task_receipts.dart';
+import 'package:allflow/data/local/tables/local_shared_task_update_events.dart';
 
 part 'shared_task_dao.g.dart';
 
-@DriftAccessor(tables: [LocalSharedTasks, LocalSharedTaskReceipts])
+@DriftAccessor(tables: [
+  LocalSharedTasks,
+  LocalSharedTaskReceipts,
+  LocalSharedTaskUpdateEvents,
+])
 class SharedTaskDao extends DatabaseAccessor<AppDatabase>
     with _$SharedTaskDaoMixin {
   SharedTaskDao(super.db);
@@ -23,7 +28,7 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase>
           .get();
 
   Future<int> insert(LocalSharedTasksCompanion entry) =>
-      into(localSharedTasks).insert(entry);
+      into(localSharedTasks).insertOnConflictUpdate(entry);
 
   Future<List<LocalSharedTaskReceipt>> getPendingReceipts(String userId) =>
       (select(localSharedTaskReceipts)
@@ -36,5 +41,19 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase>
           .get();
 
   Future<int> insertReceipt(LocalSharedTaskReceiptsCompanion entry) =>
-      into(localSharedTaskReceipts).insert(entry);
+      into(localSharedTaskReceipts).insertOnConflictUpdate(entry);
+
+  Future<LocalSharedTaskReceipt?> getReceiptByTaskAndUser({
+    required String sharedTaskId,
+    required String userId,
+  }) {
+    return (select(localSharedTaskReceipts)
+          ..where((r) =>
+              r.sharedTaskId.equals(sharedTaskId) & r.userId.equals(userId))
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  Future<int> upsertUpdateEvent(LocalSharedTaskUpdateEventsCompanion entry) =>
+      into(localSharedTaskUpdateEvents).insertOnConflictUpdate(entry);
 }

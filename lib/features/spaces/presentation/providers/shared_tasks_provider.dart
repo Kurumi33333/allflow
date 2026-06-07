@@ -52,7 +52,7 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
 
   Future<void> addSharedTask(SharedTask task) async {
     final repo = ref.read(sharedTaskRepositoryProvider);
-    final created = await repo.create(task);
+    final created = await repo.create(task, userId: _currentUserId());
     final current = state.value ?? [];
     state = AsyncValue.data([created, ...current]);
   }

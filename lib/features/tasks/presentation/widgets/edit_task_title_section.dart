@@ -104,12 +104,14 @@ class EditTaskPropertiesSection extends StatelessWidget {
     required this.task,
     required this.onToggleImportant,
     required this.onToggleCompleted,
+    this.showCompletedToggle = true,
   });
 
   final bool isDark;
   final Task task;
   final VoidCallback onToggleImportant;
   final VoidCallback onToggleCompleted;
+  final bool showCompletedToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -123,14 +125,16 @@ class EditTaskPropertiesSection extends StatelessWidget {
           value: task.isImportant,
           onTap: onToggleImportant,
         ),
-        EditTaskDivider(isDark: isDark),
-        _EditTaskSwitchRow(
-          isDark: isDark,
-          icon: AppIcons.check_circle_outline,
-          title: l10n.editTaskCompleted,
-          value: task.isCompleted,
-          onTap: onToggleCompleted,
-        ),
+        if (showCompletedToggle) ...[
+          EditTaskDivider(isDark: isDark),
+          _EditTaskSwitchRow(
+            isDark: isDark,
+            icon: AppIcons.check_circle_outline,
+            title: l10n.editTaskCompleted,
+            value: task.isCompleted,
+            onTap: onToggleCompleted,
+          ),
+        ],
       ],
     );
   }

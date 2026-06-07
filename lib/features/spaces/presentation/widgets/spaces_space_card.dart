@@ -24,12 +24,13 @@ class SpacesSpaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = space.type == 'class'
+    final isClass = space.type == 'class';
+    final accent = isClass
         ? (isDark ? AppColors.darkPrimary : AppColors.primary)
-        : (isDark ? AppColors.darkSuccess : AppColors.success);
-    final background = space.type == 'class'
+        : Colors.white;
+    final background = isClass
         ? (isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight)
-        : (isDark ? AppColors.darkSuccessSoft : AppColors.successSoft);
+        : (isDark ? AppColors.darkSuccess : AppColors.success);
     final titleColor =
         isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
     final subtitleColor =
@@ -42,15 +43,13 @@ class SpacesSpaceCard extends StatelessWidget {
       child: Row(
         children: [
           AppIconBadge(
-            icon: space.type == 'class'
-                ? AppIcons.school_outlined
-                : AppIcons.groups_outlined,
+            icon: isClass ? AppIcons.school_outlined : AppIcons.groups_outlined,
             backgroundColor: background,
             iconColor: accent,
             shape: AppIconBadgeShape.circle,
             size: AppIconTokens.badgeSizeLg,
             iconSize: AppIconTokens.iconSizeMd,
-            opticalOffsetX: space.type == 'class'
+            opticalOffsetX: isClass
                 ? AppIconTokens.opticalOffsetNone
                 : AppIconTokens.peopleBadgeOpticalOffsetX,
           ),

@@ -25,6 +25,18 @@ class SpacesNotifier extends AsyncNotifier<List<Space>> {
     state = AsyncValue.data([created, ...current]);
   }
 
+  Future<void> saveJoinedSpace(Space space) async {
+    final repo = ref.read(spaceRepositoryProvider);
+    final saved = await repo.saveJoinedSpace(space);
+    final current = state.value ?? [];
+    final next = [
+      saved,
+      for (final item in current)
+        if (item.id != saved.id) item,
+    ];
+    state = AsyncValue.data(next);
+  }
+
   Future<void> removeSpace(String id) async {
     final repo = ref.read(spaceRepositoryProvider);
     await repo.softDelete(id);

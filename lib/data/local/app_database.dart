@@ -12,6 +12,7 @@ import 'package:allflow/data/local/tables/local_spaces.dart';
 import 'package:allflow/data/local/tables/local_space_members.dart';
 import 'package:allflow/data/local/tables/local_shared_tasks.dart';
 import 'package:allflow/data/local/tables/local_shared_task_receipts.dart';
+import 'package:allflow/data/local/tables/local_shared_task_update_events.dart';
 import 'package:allflow/data/local/tables/sync_operations.dart';
 
 import 'package:allflow/data/local/daos/task_dao.dart';
@@ -34,6 +35,7 @@ part 'app_database.g.dart';
     LocalSpaceMembers,
     LocalSharedTasks,
     LocalSharedTaskReceipts,
+    LocalSharedTaskUpdateEvents,
     SyncOperations,
   ],
   daos: [
@@ -51,7 +53,34 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 4;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(localSharedTaskUpdateEvents);
+          }
+          if (from < 3) {
+            await customStatement(
+              'DELETE FROM local_shared_task_receipts '
+              'WHERE rowid NOT IN ('
+              'SELECT MIN(rowid) FROM local_shared_task_receipts '
+              'GROUP BY shared_task_id, user_id'
+              ')',
+            );
+            await customStatement(
+              'CREATE UNIQUE INDEX IF NOT EXISTS '
+              'local_shared_task_receipts_shared_task_user_idx '
+              'ON local_shared_task_receipts (shared_task_id, user_id)',
+            );
+          }
+          if (from < 4) {
+            await m.addColumn(localSharedTasks, localSharedTasks.postedBy);
+          }
+        },
+      );
 }
 
 LazyDatabase _openConnection() {

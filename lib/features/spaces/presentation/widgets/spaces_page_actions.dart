@@ -8,6 +8,9 @@ import 'package:allflow/models/space.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
+
+const _uuid = Uuid();
 
 Future<void> createSpace({
   required BuildContext context,
@@ -57,7 +60,14 @@ Future<void> joinSpaceByCode({
 
   final spaceId = row['id'] as String;
   await client.joinSpace(spaceId, currentUser.id, 'member');
-  await ref.read(spacesProvider.notifier).addSpace(
+  await ref.read(spaceRepositoryProvider).saveJoinedMember(
+        id: _uuid.v4(),
+        spaceId: spaceId,
+        userId: currentUser.id,
+        role: 'member',
+        joinedAt: DateTime.now(),
+      );
+  await ref.read(spacesProvider.notifier).saveJoinedSpace(
         Space(
           id: row['id'] as String,
           name: row['name'] as String? ?? inviteCode,

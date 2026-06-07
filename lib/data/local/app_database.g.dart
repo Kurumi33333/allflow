@@ -2920,6 +2920,12 @@ class $LocalSharedTasksTable extends LocalSharedTasks
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
       'created_by', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _postedByMeta =
+      const VerificationMeta('postedBy');
+  @override
+  late final GeneratedColumn<String> postedBy = GeneratedColumn<String>(
+      'posted_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _updatedByMeta =
       const VerificationMeta('updatedBy');
   @override
@@ -2955,6 +2961,7 @@ class $LocalSharedTasksTable extends LocalSharedTasks
         sourceText,
         sourceVisible,
         createdBy,
+        postedBy,
         updatedBy,
         deletedAt,
         createdAt,
@@ -3021,6 +3028,10 @@ class $LocalSharedTasksTable extends LocalSharedTasks
     } else if (isInserting) {
       context.missing(_createdByMeta);
     }
+    if (data.containsKey('posted_by')) {
+      context.handle(_postedByMeta,
+          postedBy.isAcceptableOrUnknown(data['posted_by']!, _postedByMeta));
+    }
     if (data.containsKey('updated_by')) {
       context.handle(_updatedByMeta,
           updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta));
@@ -3068,6 +3079,8 @@ class $LocalSharedTasksTable extends LocalSharedTasks
           .read(DriftSqlType.bool, data['${effectivePrefix}source_visible'])!,
       createdBy: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}created_by'])!,
+      postedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}posted_by']),
       updatedBy: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}updated_by']),
       deletedAt: attachedDatabase.typeMapping
@@ -3095,6 +3108,7 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
   final String? sourceText;
   final bool sourceVisible;
   final String createdBy;
+  final String? postedBy;
   final String? updatedBy;
   final DateTime? deletedAt;
   final DateTime createdAt;
@@ -3109,6 +3123,7 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
       this.sourceText,
       required this.sourceVisible,
       required this.createdBy,
+      this.postedBy,
       this.updatedBy,
       this.deletedAt,
       required this.createdAt,
@@ -3129,6 +3144,9 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
     }
     map['source_visible'] = Variable<bool>(sourceVisible);
     map['created_by'] = Variable<String>(createdBy);
+    if (!nullToAbsent || postedBy != null) {
+      map['posted_by'] = Variable<String>(postedBy);
+    }
     if (!nullToAbsent || updatedBy != null) {
       map['updated_by'] = Variable<String>(updatedBy);
     }
@@ -3153,6 +3171,9 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
           : Value(sourceText),
       sourceVisible: Value(sourceVisible),
       createdBy: Value(createdBy),
+      postedBy: postedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(postedBy),
       updatedBy: updatedBy == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedBy),
@@ -3177,6 +3198,7 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
       sourceText: serializer.fromJson<String?>(json['sourceText']),
       sourceVisible: serializer.fromJson<bool>(json['sourceVisible']),
       createdBy: serializer.fromJson<String>(json['createdBy']),
+      postedBy: serializer.fromJson<String?>(json['postedBy']),
       updatedBy: serializer.fromJson<String?>(json['updatedBy']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -3196,6 +3218,7 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
       'sourceText': serializer.toJson<String?>(sourceText),
       'sourceVisible': serializer.toJson<bool>(sourceVisible),
       'createdBy': serializer.toJson<String>(createdBy),
+      'postedBy': serializer.toJson<String?>(postedBy),
       'updatedBy': serializer.toJson<String?>(updatedBy),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -3213,6 +3236,7 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
           Value<String?> sourceText = const Value.absent(),
           bool? sourceVisible,
           String? createdBy,
+          Value<String?> postedBy = const Value.absent(),
           Value<String?> updatedBy = const Value.absent(),
           Value<DateTime?> deletedAt = const Value.absent(),
           DateTime? createdAt,
@@ -3227,6 +3251,7 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
         sourceText: sourceText.present ? sourceText.value : this.sourceText,
         sourceVisible: sourceVisible ?? this.sourceVisible,
         createdBy: createdBy ?? this.createdBy,
+        postedBy: postedBy.present ? postedBy.value : this.postedBy,
         updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
         deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
         createdAt: createdAt ?? this.createdAt,
@@ -3247,6 +3272,7 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
           ? data.sourceVisible.value
           : this.sourceVisible,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      postedBy: data.postedBy.present ? data.postedBy.value : this.postedBy,
       updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -3266,6 +3292,7 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
           ..write('sourceText: $sourceText, ')
           ..write('sourceVisible: $sourceVisible, ')
           ..write('createdBy: $createdBy, ')
+          ..write('postedBy: $postedBy, ')
           ..write('updatedBy: $updatedBy, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('createdAt: $createdAt, ')
@@ -3285,6 +3312,7 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
       sourceText,
       sourceVisible,
       createdBy,
+      postedBy,
       updatedBy,
       deletedAt,
       createdAt,
@@ -3302,6 +3330,7 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
           other.sourceText == this.sourceText &&
           other.sourceVisible == this.sourceVisible &&
           other.createdBy == this.createdBy &&
+          other.postedBy == this.postedBy &&
           other.updatedBy == this.updatedBy &&
           other.deletedAt == this.deletedAt &&
           other.createdAt == this.createdAt &&
@@ -3318,6 +3347,7 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
   final Value<String?> sourceText;
   final Value<bool> sourceVisible;
   final Value<String> createdBy;
+  final Value<String?> postedBy;
   final Value<String?> updatedBy;
   final Value<DateTime?> deletedAt;
   final Value<DateTime> createdAt;
@@ -3333,6 +3363,7 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
     this.sourceText = const Value.absent(),
     this.sourceVisible = const Value.absent(),
     this.createdBy = const Value.absent(),
+    this.postedBy = const Value.absent(),
     this.updatedBy = const Value.absent(),
     this.deletedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -3349,6 +3380,7 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
     this.sourceText = const Value.absent(),
     this.sourceVisible = const Value.absent(),
     required String createdBy,
+    this.postedBy = const Value.absent(),
     this.updatedBy = const Value.absent(),
     this.deletedAt = const Value.absent(),
     required DateTime createdAt,
@@ -3371,6 +3403,7 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
     Expression<String>? sourceText,
     Expression<bool>? sourceVisible,
     Expression<String>? createdBy,
+    Expression<String>? postedBy,
     Expression<String>? updatedBy,
     Expression<DateTime>? deletedAt,
     Expression<DateTime>? createdAt,
@@ -3387,6 +3420,7 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
       if (sourceText != null) 'source_text': sourceText,
       if (sourceVisible != null) 'source_visible': sourceVisible,
       if (createdBy != null) 'created_by': createdBy,
+      if (postedBy != null) 'posted_by': postedBy,
       if (updatedBy != null) 'updated_by': updatedBy,
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (createdAt != null) 'created_at': createdAt,
@@ -3405,6 +3439,7 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
       Value<String?>? sourceText,
       Value<bool>? sourceVisible,
       Value<String>? createdBy,
+      Value<String?>? postedBy,
       Value<String?>? updatedBy,
       Value<DateTime?>? deletedAt,
       Value<DateTime>? createdAt,
@@ -3420,6 +3455,7 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
       sourceText: sourceText ?? this.sourceText,
       sourceVisible: sourceVisible ?? this.sourceVisible,
       createdBy: createdBy ?? this.createdBy,
+      postedBy: postedBy ?? this.postedBy,
       updatedBy: updatedBy ?? this.updatedBy,
       deletedAt: deletedAt ?? this.deletedAt,
       createdAt: createdAt ?? this.createdAt,
@@ -3458,6 +3494,9 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
     if (createdBy.present) {
       map['created_by'] = Variable<String>(createdBy.value);
     }
+    if (postedBy.present) {
+      map['posted_by'] = Variable<String>(postedBy.value);
+    }
     if (updatedBy.present) {
       map['updated_by'] = Variable<String>(updatedBy.value);
     }
@@ -3488,6 +3527,7 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
           ..write('sourceText: $sourceText, ')
           ..write('sourceVisible: $sourceVisible, ')
           ..write('createdBy: $createdBy, ')
+          ..write('postedBy: $postedBy, ')
           ..write('updatedBy: $updatedBy, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('createdAt: $createdAt, ')
@@ -3601,6 +3641,10 @@ class $LocalSharedTaskReceiptsTable extends LocalSharedTaskReceipts
 
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+        {sharedTaskId, userId},
+      ];
   @override
   LocalSharedTaskReceipt map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -3889,6 +3933,426 @@ class LocalSharedTaskReceiptsCompanion
           ..write('personalTaskId: $personalTaskId, ')
           ..write('pulledAt: $pulledAt, ')
           ..write('ignoredAt: $ignoredAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalSharedTaskUpdateEventsTable extends LocalSharedTaskUpdateEvents
+    with
+        TableInfo<$LocalSharedTaskUpdateEventsTable,
+            LocalSharedTaskUpdateEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalSharedTaskUpdateEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _sharedTaskIdMeta =
+      const VerificationMeta('sharedTaskId');
+  @override
+  late final GeneratedColumn<String> sharedTaskId = GeneratedColumn<String>(
+      'shared_task_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _updatedByMeta =
+      const VerificationMeta('updatedBy');
+  @override
+  late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
+      'updated_by', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _changedFieldsJsonMeta =
+      const VerificationMeta('changedFieldsJson');
+  @override
+  late final GeneratedColumn<String> changedFieldsJson =
+      GeneratedColumn<String>('changed_fields_json', aliasedName, false,
+          type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _oldSnapshotJsonMeta =
+      const VerificationMeta('oldSnapshotJson');
+  @override
+  late final GeneratedColumn<String> oldSnapshotJson = GeneratedColumn<String>(
+      'old_snapshot_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _newSnapshotJsonMeta =
+      const VerificationMeta('newSnapshotJson');
+  @override
+  late final GeneratedColumn<String> newSnapshotJson = GeneratedColumn<String>(
+      'new_snapshot_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        sharedTaskId,
+        updatedBy,
+        changedFieldsJson,
+        oldSnapshotJson,
+        newSnapshotJson,
+        createdAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_shared_task_update_events';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<LocalSharedTaskUpdateEvent> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('shared_task_id')) {
+      context.handle(
+          _sharedTaskIdMeta,
+          sharedTaskId.isAcceptableOrUnknown(
+              data['shared_task_id']!, _sharedTaskIdMeta));
+    } else if (isInserting) {
+      context.missing(_sharedTaskIdMeta);
+    }
+    if (data.containsKey('updated_by')) {
+      context.handle(_updatedByMeta,
+          updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta));
+    } else if (isInserting) {
+      context.missing(_updatedByMeta);
+    }
+    if (data.containsKey('changed_fields_json')) {
+      context.handle(
+          _changedFieldsJsonMeta,
+          changedFieldsJson.isAcceptableOrUnknown(
+              data['changed_fields_json']!, _changedFieldsJsonMeta));
+    } else if (isInserting) {
+      context.missing(_changedFieldsJsonMeta);
+    }
+    if (data.containsKey('old_snapshot_json')) {
+      context.handle(
+          _oldSnapshotJsonMeta,
+          oldSnapshotJson.isAcceptableOrUnknown(
+              data['old_snapshot_json']!, _oldSnapshotJsonMeta));
+    }
+    if (data.containsKey('new_snapshot_json')) {
+      context.handle(
+          _newSnapshotJsonMeta,
+          newSnapshotJson.isAcceptableOrUnknown(
+              data['new_snapshot_json']!, _newSnapshotJsonMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalSharedTaskUpdateEvent map(Map<String, dynamic> data,
+      {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalSharedTaskUpdateEvent(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      sharedTaskId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}shared_task_id'])!,
+      updatedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}updated_by'])!,
+      changedFieldsJson: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}changed_fields_json'])!,
+      oldSnapshotJson: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}old_snapshot_json']),
+      newSnapshotJson: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}new_snapshot_json']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $LocalSharedTaskUpdateEventsTable createAlias(String alias) {
+    return $LocalSharedTaskUpdateEventsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalSharedTaskUpdateEvent extends DataClass
+    implements Insertable<LocalSharedTaskUpdateEvent> {
+  final String id;
+  final String sharedTaskId;
+  final String updatedBy;
+  final String changedFieldsJson;
+  final String? oldSnapshotJson;
+  final String? newSnapshotJson;
+  final DateTime createdAt;
+  const LocalSharedTaskUpdateEvent(
+      {required this.id,
+      required this.sharedTaskId,
+      required this.updatedBy,
+      required this.changedFieldsJson,
+      this.oldSnapshotJson,
+      this.newSnapshotJson,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['shared_task_id'] = Variable<String>(sharedTaskId);
+    map['updated_by'] = Variable<String>(updatedBy);
+    map['changed_fields_json'] = Variable<String>(changedFieldsJson);
+    if (!nullToAbsent || oldSnapshotJson != null) {
+      map['old_snapshot_json'] = Variable<String>(oldSnapshotJson);
+    }
+    if (!nullToAbsent || newSnapshotJson != null) {
+      map['new_snapshot_json'] = Variable<String>(newSnapshotJson);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  LocalSharedTaskUpdateEventsCompanion toCompanion(bool nullToAbsent) {
+    return LocalSharedTaskUpdateEventsCompanion(
+      id: Value(id),
+      sharedTaskId: Value(sharedTaskId),
+      updatedBy: Value(updatedBy),
+      changedFieldsJson: Value(changedFieldsJson),
+      oldSnapshotJson: oldSnapshotJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oldSnapshotJson),
+      newSnapshotJson: newSnapshotJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(newSnapshotJson),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory LocalSharedTaskUpdateEvent.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalSharedTaskUpdateEvent(
+      id: serializer.fromJson<String>(json['id']),
+      sharedTaskId: serializer.fromJson<String>(json['sharedTaskId']),
+      updatedBy: serializer.fromJson<String>(json['updatedBy']),
+      changedFieldsJson: serializer.fromJson<String>(json['changedFieldsJson']),
+      oldSnapshotJson: serializer.fromJson<String?>(json['oldSnapshotJson']),
+      newSnapshotJson: serializer.fromJson<String?>(json['newSnapshotJson']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'sharedTaskId': serializer.toJson<String>(sharedTaskId),
+      'updatedBy': serializer.toJson<String>(updatedBy),
+      'changedFieldsJson': serializer.toJson<String>(changedFieldsJson),
+      'oldSnapshotJson': serializer.toJson<String?>(oldSnapshotJson),
+      'newSnapshotJson': serializer.toJson<String?>(newSnapshotJson),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  LocalSharedTaskUpdateEvent copyWith(
+          {String? id,
+          String? sharedTaskId,
+          String? updatedBy,
+          String? changedFieldsJson,
+          Value<String?> oldSnapshotJson = const Value.absent(),
+          Value<String?> newSnapshotJson = const Value.absent(),
+          DateTime? createdAt}) =>
+      LocalSharedTaskUpdateEvent(
+        id: id ?? this.id,
+        sharedTaskId: sharedTaskId ?? this.sharedTaskId,
+        updatedBy: updatedBy ?? this.updatedBy,
+        changedFieldsJson: changedFieldsJson ?? this.changedFieldsJson,
+        oldSnapshotJson: oldSnapshotJson.present
+            ? oldSnapshotJson.value
+            : this.oldSnapshotJson,
+        newSnapshotJson: newSnapshotJson.present
+            ? newSnapshotJson.value
+            : this.newSnapshotJson,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  LocalSharedTaskUpdateEvent copyWithCompanion(
+      LocalSharedTaskUpdateEventsCompanion data) {
+    return LocalSharedTaskUpdateEvent(
+      id: data.id.present ? data.id.value : this.id,
+      sharedTaskId: data.sharedTaskId.present
+          ? data.sharedTaskId.value
+          : this.sharedTaskId,
+      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
+      changedFieldsJson: data.changedFieldsJson.present
+          ? data.changedFieldsJson.value
+          : this.changedFieldsJson,
+      oldSnapshotJson: data.oldSnapshotJson.present
+          ? data.oldSnapshotJson.value
+          : this.oldSnapshotJson,
+      newSnapshotJson: data.newSnapshotJson.present
+          ? data.newSnapshotJson.value
+          : this.newSnapshotJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSharedTaskUpdateEvent(')
+          ..write('id: $id, ')
+          ..write('sharedTaskId: $sharedTaskId, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('changedFieldsJson: $changedFieldsJson, ')
+          ..write('oldSnapshotJson: $oldSnapshotJson, ')
+          ..write('newSnapshotJson: $newSnapshotJson, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, sharedTaskId, updatedBy,
+      changedFieldsJson, oldSnapshotJson, newSnapshotJson, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalSharedTaskUpdateEvent &&
+          other.id == this.id &&
+          other.sharedTaskId == this.sharedTaskId &&
+          other.updatedBy == this.updatedBy &&
+          other.changedFieldsJson == this.changedFieldsJson &&
+          other.oldSnapshotJson == this.oldSnapshotJson &&
+          other.newSnapshotJson == this.newSnapshotJson &&
+          other.createdAt == this.createdAt);
+}
+
+class LocalSharedTaskUpdateEventsCompanion
+    extends UpdateCompanion<LocalSharedTaskUpdateEvent> {
+  final Value<String> id;
+  final Value<String> sharedTaskId;
+  final Value<String> updatedBy;
+  final Value<String> changedFieldsJson;
+  final Value<String?> oldSnapshotJson;
+  final Value<String?> newSnapshotJson;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const LocalSharedTaskUpdateEventsCompanion({
+    this.id = const Value.absent(),
+    this.sharedTaskId = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.changedFieldsJson = const Value.absent(),
+    this.oldSnapshotJson = const Value.absent(),
+    this.newSnapshotJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalSharedTaskUpdateEventsCompanion.insert({
+    required String id,
+    required String sharedTaskId,
+    required String updatedBy,
+    required String changedFieldsJson,
+    this.oldSnapshotJson = const Value.absent(),
+    this.newSnapshotJson = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        sharedTaskId = Value(sharedTaskId),
+        updatedBy = Value(updatedBy),
+        changedFieldsJson = Value(changedFieldsJson),
+        createdAt = Value(createdAt);
+  static Insertable<LocalSharedTaskUpdateEvent> custom({
+    Expression<String>? id,
+    Expression<String>? sharedTaskId,
+    Expression<String>? updatedBy,
+    Expression<String>? changedFieldsJson,
+    Expression<String>? oldSnapshotJson,
+    Expression<String>? newSnapshotJson,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sharedTaskId != null) 'shared_task_id': sharedTaskId,
+      if (updatedBy != null) 'updated_by': updatedBy,
+      if (changedFieldsJson != null) 'changed_fields_json': changedFieldsJson,
+      if (oldSnapshotJson != null) 'old_snapshot_json': oldSnapshotJson,
+      if (newSnapshotJson != null) 'new_snapshot_json': newSnapshotJson,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalSharedTaskUpdateEventsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? sharedTaskId,
+      Value<String>? updatedBy,
+      Value<String>? changedFieldsJson,
+      Value<String?>? oldSnapshotJson,
+      Value<String?>? newSnapshotJson,
+      Value<DateTime>? createdAt,
+      Value<int>? rowid}) {
+    return LocalSharedTaskUpdateEventsCompanion(
+      id: id ?? this.id,
+      sharedTaskId: sharedTaskId ?? this.sharedTaskId,
+      updatedBy: updatedBy ?? this.updatedBy,
+      changedFieldsJson: changedFieldsJson ?? this.changedFieldsJson,
+      oldSnapshotJson: oldSnapshotJson ?? this.oldSnapshotJson,
+      newSnapshotJson: newSnapshotJson ?? this.newSnapshotJson,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (sharedTaskId.present) {
+      map['shared_task_id'] = Variable<String>(sharedTaskId.value);
+    }
+    if (updatedBy.present) {
+      map['updated_by'] = Variable<String>(updatedBy.value);
+    }
+    if (changedFieldsJson.present) {
+      map['changed_fields_json'] = Variable<String>(changedFieldsJson.value);
+    }
+    if (oldSnapshotJson.present) {
+      map['old_snapshot_json'] = Variable<String>(oldSnapshotJson.value);
+    }
+    if (newSnapshotJson.present) {
+      map['new_snapshot_json'] = Variable<String>(newSnapshotJson.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSharedTaskUpdateEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('sharedTaskId: $sharedTaskId, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('changedFieldsJson: $changedFieldsJson, ')
+          ..write('oldSnapshotJson: $oldSnapshotJson, ')
+          ..write('newSnapshotJson: $newSnapshotJson, ')
+          ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4421,6 +4885,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $LocalSharedTasksTable(this);
   late final $LocalSharedTaskReceiptsTable localSharedTaskReceipts =
       $LocalSharedTaskReceiptsTable(this);
+  late final $LocalSharedTaskUpdateEventsTable localSharedTaskUpdateEvents =
+      $LocalSharedTaskUpdateEventsTable(this);
   late final $SyncOperationsTable syncOperations = $SyncOperationsTable(this);
   late final TaskDao taskDao = TaskDao(this as AppDatabase);
   late final CourseDao courseDao = CourseDao(this as AppDatabase);
@@ -4443,6 +4909,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         localSpaceMembers,
         localSharedTasks,
         localSharedTaskReceipts,
+        localSharedTaskUpdateEvents,
         syncOperations
       ];
 }
@@ -5852,6 +6319,7 @@ typedef $$LocalSharedTasksTableCreateCompanionBuilder
   Value<String?> sourceText,
   Value<bool> sourceVisible,
   required String createdBy,
+  Value<String?> postedBy,
   Value<String?> updatedBy,
   Value<DateTime?> deletedAt,
   required DateTime createdAt,
@@ -5869,6 +6337,7 @@ typedef $$LocalSharedTasksTableUpdateCompanionBuilder
   Value<String?> sourceText,
   Value<bool> sourceVisible,
   Value<String> createdBy,
+  Value<String?> postedBy,
   Value<String?> updatedBy,
   Value<DateTime?> deletedAt,
   Value<DateTime> createdAt,
@@ -5911,6 +6380,9 @@ class $$LocalSharedTasksTableFilterComposer
 
   ColumnFilters<String> get createdBy => $composableBuilder(
       column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get postedBy => $composableBuilder(
+      column: $table.postedBy, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get updatedBy => $composableBuilder(
       column: $table.updatedBy, builder: (column) => ColumnFilters(column));
@@ -5962,6 +6434,9 @@ class $$LocalSharedTasksTableOrderingComposer
   ColumnOrderings<String> get createdBy => $composableBuilder(
       column: $table.createdBy, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get postedBy => $composableBuilder(
+      column: $table.postedBy, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get updatedBy => $composableBuilder(
       column: $table.updatedBy, builder: (column) => ColumnOrderings(column));
 
@@ -6010,6 +6485,9 @@ class $$LocalSharedTasksTableAnnotationComposer
 
   GeneratedColumn<String> get createdBy =>
       $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get postedBy =>
+      $composableBuilder(column: $table.postedBy, builder: (column) => column);
 
   GeneratedColumn<String> get updatedBy =>
       $composableBuilder(column: $table.updatedBy, builder: (column) => column);
@@ -6060,6 +6538,7 @@ class $$LocalSharedTasksTableTableManager extends RootTableManager<
             Value<String?> sourceText = const Value.absent(),
             Value<bool> sourceVisible = const Value.absent(),
             Value<String> createdBy = const Value.absent(),
+            Value<String?> postedBy = const Value.absent(),
             Value<String?> updatedBy = const Value.absent(),
             Value<DateTime?> deletedAt = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
@@ -6076,6 +6555,7 @@ class $$LocalSharedTasksTableTableManager extends RootTableManager<
             sourceText: sourceText,
             sourceVisible: sourceVisible,
             createdBy: createdBy,
+            postedBy: postedBy,
             updatedBy: updatedBy,
             deletedAt: deletedAt,
             createdAt: createdAt,
@@ -6092,6 +6572,7 @@ class $$LocalSharedTasksTableTableManager extends RootTableManager<
             Value<String?> sourceText = const Value.absent(),
             Value<bool> sourceVisible = const Value.absent(),
             required String createdBy,
+            Value<String?> postedBy = const Value.absent(),
             Value<String?> updatedBy = const Value.absent(),
             Value<DateTime?> deletedAt = const Value.absent(),
             required DateTime createdAt,
@@ -6108,6 +6589,7 @@ class $$LocalSharedTasksTableTableManager extends RootTableManager<
             sourceText: sourceText,
             sourceVisible: sourceVisible,
             createdBy: createdBy,
+            postedBy: postedBy,
             updatedBy: updatedBy,
             deletedAt: deletedAt,
             createdAt: createdAt,
@@ -6348,6 +6830,223 @@ typedef $$LocalSharedTaskReceiptsTableProcessedTableManager
               LocalSharedTaskReceipt>
         ),
         LocalSharedTaskReceipt,
+        PrefetchHooks Function()>;
+typedef $$LocalSharedTaskUpdateEventsTableCreateCompanionBuilder
+    = LocalSharedTaskUpdateEventsCompanion Function({
+  required String id,
+  required String sharedTaskId,
+  required String updatedBy,
+  required String changedFieldsJson,
+  Value<String?> oldSnapshotJson,
+  Value<String?> newSnapshotJson,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$LocalSharedTaskUpdateEventsTableUpdateCompanionBuilder
+    = LocalSharedTaskUpdateEventsCompanion Function({
+  Value<String> id,
+  Value<String> sharedTaskId,
+  Value<String> updatedBy,
+  Value<String> changedFieldsJson,
+  Value<String?> oldSnapshotJson,
+  Value<String?> newSnapshotJson,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+class $$LocalSharedTaskUpdateEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalSharedTaskUpdateEventsTable> {
+  $$LocalSharedTaskUpdateEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sharedTaskId => $composableBuilder(
+      column: $table.sharedTaskId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get updatedBy => $composableBuilder(
+      column: $table.updatedBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get changedFieldsJson => $composableBuilder(
+      column: $table.changedFieldsJson,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get oldSnapshotJson => $composableBuilder(
+      column: $table.oldSnapshotJson,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get newSnapshotJson => $composableBuilder(
+      column: $table.newSnapshotJson,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalSharedTaskUpdateEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalSharedTaskUpdateEventsTable> {
+  $$LocalSharedTaskUpdateEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sharedTaskId => $composableBuilder(
+      column: $table.sharedTaskId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get updatedBy => $composableBuilder(
+      column: $table.updatedBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get changedFieldsJson => $composableBuilder(
+      column: $table.changedFieldsJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get oldSnapshotJson => $composableBuilder(
+      column: $table.oldSnapshotJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get newSnapshotJson => $composableBuilder(
+      column: $table.newSnapshotJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalSharedTaskUpdateEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalSharedTaskUpdateEventsTable> {
+  $$LocalSharedTaskUpdateEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get sharedTaskId => $composableBuilder(
+      column: $table.sharedTaskId, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedBy =>
+      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get changedFieldsJson => $composableBuilder(
+      column: $table.changedFieldsJson, builder: (column) => column);
+
+  GeneratedColumn<String> get oldSnapshotJson => $composableBuilder(
+      column: $table.oldSnapshotJson, builder: (column) => column);
+
+  GeneratedColumn<String> get newSnapshotJson => $composableBuilder(
+      column: $table.newSnapshotJson, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$LocalSharedTaskUpdateEventsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $LocalSharedTaskUpdateEventsTable,
+    LocalSharedTaskUpdateEvent,
+    $$LocalSharedTaskUpdateEventsTableFilterComposer,
+    $$LocalSharedTaskUpdateEventsTableOrderingComposer,
+    $$LocalSharedTaskUpdateEventsTableAnnotationComposer,
+    $$LocalSharedTaskUpdateEventsTableCreateCompanionBuilder,
+    $$LocalSharedTaskUpdateEventsTableUpdateCompanionBuilder,
+    (
+      LocalSharedTaskUpdateEvent,
+      BaseReferences<_$AppDatabase, $LocalSharedTaskUpdateEventsTable,
+          LocalSharedTaskUpdateEvent>
+    ),
+    LocalSharedTaskUpdateEvent,
+    PrefetchHooks Function()> {
+  $$LocalSharedTaskUpdateEventsTableTableManager(
+      _$AppDatabase db, $LocalSharedTaskUpdateEventsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalSharedTaskUpdateEventsTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalSharedTaskUpdateEventsTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalSharedTaskUpdateEventsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> sharedTaskId = const Value.absent(),
+            Value<String> updatedBy = const Value.absent(),
+            Value<String> changedFieldsJson = const Value.absent(),
+            Value<String?> oldSnapshotJson = const Value.absent(),
+            Value<String?> newSnapshotJson = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LocalSharedTaskUpdateEventsCompanion(
+            id: id,
+            sharedTaskId: sharedTaskId,
+            updatedBy: updatedBy,
+            changedFieldsJson: changedFieldsJson,
+            oldSnapshotJson: oldSnapshotJson,
+            newSnapshotJson: newSnapshotJson,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String sharedTaskId,
+            required String updatedBy,
+            required String changedFieldsJson,
+            Value<String?> oldSnapshotJson = const Value.absent(),
+            Value<String?> newSnapshotJson = const Value.absent(),
+            required DateTime createdAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LocalSharedTaskUpdateEventsCompanion.insert(
+            id: id,
+            sharedTaskId: sharedTaskId,
+            updatedBy: updatedBy,
+            changedFieldsJson: changedFieldsJson,
+            oldSnapshotJson: oldSnapshotJson,
+            newSnapshotJson: newSnapshotJson,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$LocalSharedTaskUpdateEventsTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $LocalSharedTaskUpdateEventsTable,
+        LocalSharedTaskUpdateEvent,
+        $$LocalSharedTaskUpdateEventsTableFilterComposer,
+        $$LocalSharedTaskUpdateEventsTableOrderingComposer,
+        $$LocalSharedTaskUpdateEventsTableAnnotationComposer,
+        $$LocalSharedTaskUpdateEventsTableCreateCompanionBuilder,
+        $$LocalSharedTaskUpdateEventsTableUpdateCompanionBuilder,
+        (
+          LocalSharedTaskUpdateEvent,
+          BaseReferences<_$AppDatabase, $LocalSharedTaskUpdateEventsTable,
+              LocalSharedTaskUpdateEvent>
+        ),
+        LocalSharedTaskUpdateEvent,
         PrefetchHooks Function()>;
 typedef $$SyncOperationsTableCreateCompanionBuilder = SyncOperationsCompanion
     Function({
@@ -6619,6 +7318,10 @@ class $AppDatabaseManager {
   $$LocalSharedTaskReceiptsTableTableManager get localSharedTaskReceipts =>
       $$LocalSharedTaskReceiptsTableTableManager(
           _db, _db.localSharedTaskReceipts);
+  $$LocalSharedTaskUpdateEventsTableTableManager
+      get localSharedTaskUpdateEvents =>
+          $$LocalSharedTaskUpdateEventsTableTableManager(
+              _db, _db.localSharedTaskUpdateEvents);
   $$SyncOperationsTableTableManager get syncOperations =>
       $$SyncOperationsTableTableManager(_db, _db.syncOperations);
 }
