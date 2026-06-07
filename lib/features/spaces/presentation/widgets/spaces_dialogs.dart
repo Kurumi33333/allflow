@@ -168,7 +168,7 @@ class _DialogActionRow extends StatelessWidget {
           child: AppButton(
             onPressed: onSave,
             label: l10n.commonSave,
-            variant: AppActionVariant.secondary,
+            variant: AppActionVariant.primary,
             size: AppActionSize.sm,
           ),
         ),

@@ -25,6 +25,7 @@ abstract final class AppMotion {
   static const double titleBlurSigma = 6;
   static const Duration fast = Duration(milliseconds: 180);
   static const Duration normal = Duration(milliseconds: 250);
+  static const Duration segmentedControlIndicator = fast;
   static const Duration pressSpring = fast;
   static const Duration checkComplete = Duration(milliseconds: 240);
   static const Duration taskEnter = Duration(milliseconds: 240);
@@ -90,6 +91,13 @@ abstract final class AppMotion {
       duration: pressSpring,
       bounce: pressBounce,
       snapToEnd: true,
+    );
+  }
+
+  static Motion segmentedControlIndicatorMotion(BuildContext context) {
+    if (reduced(context)) return const Motion.none();
+    return const CupertinoMotion.bouncy(
+      duration: segmentedControlIndicator,
     );
   }
 

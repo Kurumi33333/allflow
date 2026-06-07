@@ -77,10 +77,9 @@ void main() {
       expect(boxDecoration.border?.bottom.color, AppColors.divider);
     }
 
-    final rowWidth = tester.getSize(find.byType(Slidable).first).width;
     await tester.drag(
       find.byType(Slidable).first,
-      Offset(-rowWidth * AppSlidableTokens.doubleActionExtentRatio, 0),
+      Offset(-AppSlidableTokens.actionPaneWidth(2), 0),
     );
     await tester.pumpAndSettle();
 

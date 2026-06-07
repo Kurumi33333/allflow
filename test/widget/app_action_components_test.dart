@@ -1206,7 +1206,7 @@ void main() {
     expect(selected, isTrue);
   });
 
-  testWidgets('AppSegmentedControl switches selection without animation', (
+  testWidgets('AppSegmentedControl switches selection with motor pill motion', (
     tester,
   ) async {
     var selected = 0;
@@ -1232,10 +1232,31 @@ void main() {
 
     expect(find.text('待办任务'), findsOneWidget);
     expect(find.text('共享任务'), findsOneWidget);
+    expect(
+      find.byKey(AppSegmentedControl.selectedIndicatorMotionKey),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('共享任务'));
     await tester.pump();
 
     expect(selected, 1);
+    final indicatorMotion = tester.widget<SingleMotionBuilder>(
+      find.byKey(AppSegmentedControl.selectedIndicatorMotionKey),
+    );
+    expect(indicatorMotion.motion, isA<CupertinoMotion>());
+    final indicatorSpring = indicatorMotion.motion as CupertinoMotion;
+    expect(indicatorSpring.bounce, greaterThan(0));
+    expect(indicatorSpring.duration, AppMotion.segmentedControlIndicator);
+
+    await tester.pump(AppMotion.fast);
+    final movingPill = tester.widget<FractionalTranslation>(
+      find.descendant(
+        of: find.byKey(AppSegmentedControl.selectedIndicatorMotionKey),
+        matching: find.byType(FractionalTranslation),
+      ),
+    );
+    expect(movingPill.translation.dx, greaterThan(0));
+    expect(movingPill.translation.dx, lessThan(1.2));
   });
 }

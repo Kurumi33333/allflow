@@ -86,6 +86,25 @@ void main() {
     expect(find.byType(ImageFiltered), findsWidgets);
   });
 
+  testWidgets('tab title remains centered during page switch animation', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: const _NavigationHarness(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
+    await tester.pump();
+
+    final appBarCenterX = tester.getCenter(find.byType(AppBar)).dx;
+    final calendarTitleCenterX = tester.getCenter(find.text('日历')).dx;
+    expect(calendarTitleCenterX, appBarCenterX);
+  });
+
   testWidgets('capture button does not change current tab', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: _NavigationHarness()));
     await tester.pumpAndSettle();
@@ -155,7 +174,7 @@ void main() {
     expect(tabBarContainer.color, AppColors.background);
   });
 
-  testWidgets('android navigation reduces expensive visual effects', (
+  testWidgets('android navigation keeps unified fade without expensive blur', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -167,13 +186,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(BackdropFilter), findsNothing);
-    expect(find.byType(IndexedStack), findsOneWidget);
+    expect(find.byType(AppMotionIndexedStack), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
     await tester.pump();
 
     expect(find.byType(ImageFiltered), findsNothing);
+    expect(find.text('page-0'), findsOneWidget);
     expect(find.text('page-1'), findsOneWidget);
+    expect(find.text('收集箱'), findsOneWidget);
+    expect(find.text('日历'), findsOneWidget);
   });
 
   testWidgets('shows sync banner while syncing', (tester) async {

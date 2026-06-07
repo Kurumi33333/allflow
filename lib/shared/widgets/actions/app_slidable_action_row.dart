@@ -83,15 +83,14 @@ class AppSlidableActionRow extends StatelessWidget {
 
   ActionPane? _buildPane(List<AppSlidableAction> actions, double rowWidth) {
     if (actions.isEmpty) return null;
-    final baseRatio = actions.length > 1
-        ? AppSlidableTokens.doubleActionExtentRatio
-        : AppSlidableTokens.singleActionExtentRatio;
-    final minRatio = rowWidth <= AppSpacing.none
-        ? baseRatio
-        : _minActionPaneWidth(actions.length) / rowWidth;
+    final extentRatio = rowWidth <= AppSpacing.none
+        ? AppMotion.visibleProgress
+        : (AppSlidableTokens.actionPaneWidth(actions.length) / rowWidth)
+            .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
+            .toDouble();
     return ActionPane(
       motion: const _AppSlidableActionLaneMotion(),
-      extentRatio: baseRatio > minRatio ? baseRatio : minRatio.clamp(0, 1),
+      extentRatio: extentRatio,
       children: [
         for (var index = 0; index < actions.length; index += 1)
           AppSlideCapsuleAction(
@@ -101,11 +100,6 @@ class AppSlidableActionRow extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  double _minActionPaneWidth(int actionCount) {
-    return actionCount * AppSlidableTokens.capsuleHeight +
-        actionCount * AppSlidableTokens.capsuleGap;
   }
 }
 
@@ -348,13 +342,23 @@ class _AppSlidableActionLaneMotion extends StatelessWidget {
 
     return SlideTransition(
       position: animation,
-      child: Flex(
-        key: AppSlideCapsuleAction.laneKey,
-        direction: paneData.direction,
-        mainAxisAlignment: paneData.alignment.x > 0
-            ? MainAxisAlignment.start
-            : MainAxisAlignment.end,
-        children: paneData.children,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: paneData.alignment.x < 0
+              ? AppSlidableTokens.outerEdgeGap
+              : AppSpacing.none,
+          end: paneData.alignment.x > 0
+              ? AppSlidableTokens.outerEdgeGap
+              : AppSpacing.none,
+        ),
+        child: Flex(
+          key: AppSlideCapsuleAction.laneKey,
+          direction: paneData.direction,
+          mainAxisAlignment: paneData.alignment.x > 0
+              ? MainAxisAlignment.start
+              : MainAxisAlignment.end,
+          children: paneData.children,
+        ),
       ),
     );
   }

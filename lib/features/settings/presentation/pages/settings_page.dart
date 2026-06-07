@@ -51,6 +51,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     }
   }
 
+  Future<void> _runPreferenceWrite(Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    }
+  }
+
   void _syncProfileControllers(SettingsState state) {
     if (_displayNameController.text != state.displayName) {
       _displayNameController.value = TextEditingValue(
@@ -130,14 +141,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           () => ref.read(settingsProvider.notifier).setThemeMode(mode)),
       onDailySummaryEnabledChanged: _isSaving
           ? null
-          : (value) => _runSaving(() => ref
+          : (value) => _runPreferenceWrite(() => ref
               .read(settingsProvider.notifier)
               .setDailySummaryEnabled(value)),
       onReduceMotionChanged: _isSaving
           ? null
-          : (value) => _runSaving(
+          : (value) => _runPreferenceWrite(
               () => ref.read(settingsProvider.notifier).setReduceMotion(value)),
-      onSaveSourceTextChanged: (value) => _runSaving(
+      onSaveSourceTextChanged: (value) => _runPreferenceWrite(
           () => ref.read(settingsProvider.notifier).setSaveSourceText(value)),
       onPickSummaryTime: _pickSummaryTime,
       onAddReminder: _addReminder,

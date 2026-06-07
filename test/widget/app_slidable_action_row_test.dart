@@ -13,6 +13,7 @@ void main() {
       (tester) async {
     expect(AppSlidableTokens.capsuleHeight, AppSpacing.xxl);
     expect(AppSlidableTokens.capsuleGap, AppSpacing.sm2);
+    expect(AppSlidableTokens.outerEdgeGap, AppSlidableTokens.capsuleGap);
   });
 
   testWidgets('slidable action row uses custom circular actions with motor',
@@ -143,10 +144,7 @@ void main() {
 
   testWidgets('circular action fits narrow action lane without overflow',
       (tester) async {
-    final narrowWidth =
-        (AppSlidableTokens.capsuleHeight + AppSlidableTokens.capsuleGap) /
-                AppSlidableTokens.singleActionExtentRatio -
-            AppSlidableTokens.capsuleGap;
+    final narrowWidth = AppSlidableTokens.actionPaneWidth(1);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -181,12 +179,7 @@ void main() {
 
   testWidgets('double circular actions keep token size on narrow rows',
       (tester) async {
-    final requiredPaneWidth = AppSlidableTokens.capsuleHeight +
-        AppSlidableTokens.capsuleHeight +
-        AppSlidableTokens.capsuleGap;
-    final narrowWidth =
-        requiredPaneWidth / AppSlidableTokens.doubleActionExtentRatio -
-            AppSlidableTokens.capsuleGap;
+    final narrowWidth = AppSlidableTokens.actionPaneWidth(2);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -272,6 +265,98 @@ void main() {
     );
   });
 
+  testWidgets('action pane width matches circular action space', (
+    tester,
+  ) async {
+    final expectedPaneWidth = AppSlidableTokens.actionPaneWidth(2);
+    final rowWidth = expectedPaneWidth + expectedPaneWidth;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: rowWidth,
+            child: SlidableAutoCloseBehavior(
+              child: AppSlidableActionRow(
+                endActions: [
+                  AppSlidableAction(
+                    icon: AppIcons.edit_outlined,
+                    label: '编辑',
+                    backgroundColor: AppColors.primary,
+                    onPressed: () {},
+                  ),
+                  AppSlidableAction(
+                    icon: AppIcons.delete_outline,
+                    label: '删除',
+                    backgroundColor: AppColors.error,
+                    onPressed: () {},
+                  ),
+                ],
+                child: const ListTile(title: Text('任务')),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.drag(find.byType(Slidable), Offset(-expectedPaneWidth, 0));
+    await tester.pumpAndSettle();
+
+    final pane = tester.widget<ActionPane>(
+      find.byType(ActionPane, skipOffstage: false),
+    );
+    expect(
+      pane.extentRatio,
+      expectedPaneWidth / rowWidth,
+    );
+  });
+
+  testWidgets('end pane keeps outer action away from page edge', (
+    tester,
+  ) async {
+    final expectedPaneWidth = AppSlidableTokens.actionPaneWidth(2);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: expectedPaneWidth,
+            child: SlidableAutoCloseBehavior(
+              child: AppSlidableActionRow(
+                endActions: [
+                  AppSlidableAction(
+                    icon: AppIcons.edit_outlined,
+                    label: '编辑',
+                    backgroundColor: AppColors.primary,
+                    onPressed: () {},
+                  ),
+                  AppSlidableAction(
+                    icon: AppIcons.delete_outline,
+                    label: '删除',
+                    backgroundColor: AppColors.error,
+                    onPressed: () {},
+                  ),
+                ],
+                child: const ListTile(title: Text('任务')),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.drag(find.byType(Slidable), Offset(-expectedPaneWidth, 0));
+    await tester.pumpAndSettle();
+
+    final rowRect = tester.getRect(find.byType(Slidable));
+    final deleteRect = tester.getRect(find.bySemanticsLabel('删除'));
+    expect(
+      rowRect.right - deleteRect.right,
+      closeTo(AppSlidableTokens.outerEdgeGap, 0.1),
+    );
+  });
+
   testWidgets('start circular action keeps the same compact card gap',
       (tester) async {
     await tester.pumpWidget(
@@ -302,7 +387,7 @@ void main() {
         tester.getRect(find.byKey(AppSlidableTaskRow.surfaceKey));
     expect(
       surfaceRect.left - actionRect.right,
-      AppSlidableTokens.capsuleGap,
+      closeTo(AppSlidableTokens.capsuleGap, 0.1),
     );
   });
 }

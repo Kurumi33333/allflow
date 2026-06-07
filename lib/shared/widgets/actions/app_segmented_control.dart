@@ -1,11 +1,13 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
+import 'package:motor/motor.dart';
 
 class AppSegmentedControlItem<T> {
   const AppSegmentedControlItem({
@@ -26,7 +28,10 @@ class AppSegmentedControl<T> extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.size = AppActionSize.md,
-  });
+  }) : assert(items.length > 0);
+
+  static const selectedIndicatorMotionKey =
+      Key('app-segmented-control-selected-indicator-motion');
 
   final List<AppSegmentedControlItem<T>> items;
   final T value;
@@ -52,21 +57,57 @@ class AppSegmentedControl<T> extends StatelessWidget {
           ),
         ),
       ),
-      child: Row(
+      child: Stack(
         children: [
-          for (final item in items)
-            Expanded(
-              child: _SegmentItem<T>(
-                item: item,
-                selected: item.value == value,
-                size: size,
-                onTap: () => onChanged(item.value),
-                activeColor: colorScheme.primary,
+          SingleMotionBuilder(
+            key: selectedIndicatorMotionKey,
+            motion: AppMotion.segmentedControlIndicatorMotion(context),
+            value: _selectedIndex.toDouble(),
+            builder: (context, progress, child) {
+              return FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: 1 / items.length,
+                heightFactor: 1,
+                child: FractionalTranslation(
+                  translation: Offset(progress, 0),
+                  child: child,
+                ),
+              );
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: isDark
+                      ? AppColors.darkSurfaceRaised
+                      : AppColors.surfaceRaised.withValues(alpha: 0.96),
+                  shape: AppShapes.smoothRect(AppRadius.button),
+                ),
               ),
             ),
+          ),
+          Row(
+            children: [
+              for (final item in items)
+                Expanded(
+                  child: _SegmentItem<T>(
+                    item: item,
+                    selected: item.value == value,
+                    size: size,
+                    onTap: () => onChanged(item.value),
+                    activeColor: colorScheme.primary,
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );
+  }
+
+  int get _selectedIndex {
+    final selectedIndex = items.indexWhere((item) => item.value == value);
+    return selectedIndex < 0 ? 0 : selectedIndex;
   }
 }
 
@@ -87,7 +128,6 @@ class _SegmentItem<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final foregroundColor =
         selected ? activeColor : Theme.of(context).colorScheme.onSurfaceVariant;
 
@@ -96,11 +136,7 @@ class _SegmentItem<T> extends StatelessWidget {
       child: AppPressableSurface(
         onPressed: onTap,
         overlayColor: Colors.transparent,
-        backgroundColor: selected
-            ? (isDark
-                ? AppColors.darkSurfaceRaised
-                : AppColors.surfaceRaised.withValues(alpha: 0.96))
-            : Colors.transparent,
+        backgroundColor: Colors.transparent,
         customBorder: AppShapes.smoothRect(AppRadius.button),
         constraints: BoxConstraints(
           minHeight:

@@ -9,10 +9,12 @@ class AppMotionBlurredTransition extends StatefulWidget {
     super.key,
     required this.transitionKey,
     required this.child,
+    this.alignment = AlignmentDirectional.topStart,
   });
 
   final Object transitionKey;
   final Widget child;
+  final AlignmentGeometry alignment;
 
   @override
   State<AppMotionBlurredTransition> createState() =>
@@ -42,11 +44,11 @@ class _AppMotionBlurredTransitionState
 
   @override
   Widget build(BuildContext context) {
-    if (AppMotion.reduced(context) ||
-        AppMotion.reduceExpensiveEffects(context) ||
-        _previousTransitionKey == null) {
+    if (AppMotion.reduced(context) || _previousTransitionKey == null) {
       return widget.child;
     }
+
+    final fadeOnly = AppMotion.reduceExpensiveEffects(context);
 
     return SingleMotionBuilder(
       key: ValueKey(_transitionVersion),
@@ -75,6 +77,9 @@ class _AppMotionBlurredTransitionState
         final previousChild = _previousChild;
 
         if (previousChild == null) {
+          if (fadeOnly) {
+            return Opacity(opacity: clamped, child: widget.child);
+          }
           return _BlurredOpacity(
             blurSigma: incomingBlur,
             opacity: clamped,
@@ -84,19 +89,27 @@ class _AppMotionBlurredTransitionState
 
         return Stack(
           fit: StackFit.passthrough,
+          alignment: widget.alignment,
           children: [
             ExcludeSemantics(
-              child: _BlurredOpacity(
-                blurSigma: outgoingBlur,
-                opacity: AppMotion.visibleProgress - clamped,
-                child: previousChild,
-              ),
+              child: fadeOnly
+                  ? Opacity(
+                      opacity: AppMotion.visibleProgress - clamped,
+                      child: previousChild,
+                    )
+                  : _BlurredOpacity(
+                      blurSigma: outgoingBlur,
+                      opacity: AppMotion.visibleProgress - clamped,
+                      child: previousChild,
+                    ),
             ),
-            _BlurredOpacity(
-              blurSigma: incomingBlur,
-              opacity: clamped,
-              child: widget.child,
-            ),
+            fadeOnly
+                ? Opacity(opacity: clamped, child: widget.child)
+                : _BlurredOpacity(
+                    blurSigma: incomingBlur,
+                    opacity: clamped,
+                    child: widget.child,
+                  ),
           ],
         );
       },

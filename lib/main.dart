@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,21 +37,53 @@ void main() async {
   );
 }
 
-class MyApp extends ConsumerWidget {
+class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key, required this.routerConfig});
 
   final GoRouter routerConfig;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends ConsumerState<MyApp> {
+  late bool _appliedReduceMotion;
+  Timer? _reduceMotionTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _appliedReduceMotion = ref.read(settingsProvider).reduceMotion;
+  }
+
+  @override
+  void dispose() {
+    _reduceMotionTimer?.cancel();
+    super.dispose();
+  }
+
+  void _scheduleReduceMotion(bool value) {
+    _reduceMotionTimer?.cancel();
+    if (value == _appliedReduceMotion) {
+      return;
+    }
+    _reduceMotionTimer = Timer(AppMotion.fast, () {
+      if (!mounted) return;
+      setState(() => _appliedReduceMotion = value);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     ref.watch(syncBootstrapProvider);
+    ref.listen<bool>(
+      settingsProvider.select((value) => value.reduceMotion),
+      (previous, next) => _scheduleReduceMotion(next),
+    );
     final themeMode =
         ref.watch(settingsProvider.select((value) => value.themeMode));
-    final reduceMotion = ref.watch(
-      settingsProvider.select((value) => value.reduceMotion),
-    );
     return AppMotionScope(
-      reduceMotion: reduceMotion,
+      reduceMotion: _appliedReduceMotion,
       child: MaterialApp.router(
         onGenerateTitle: (context) => context.l10n.appTitle,
         debugShowCheckedModeBanner: false,
@@ -64,7 +98,7 @@ class MyApp extends ConsumerWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        routerConfig: routerConfig,
+        routerConfig: widget.routerConfig,
       ),
     );
   }

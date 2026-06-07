@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
@@ -13,6 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 void main() {
   testWidgets('settings profile and groups use lighter hierarchy radii',
@@ -140,6 +144,36 @@ void main() {
     expect(find.text('保存后会同步到当前账号资料与本地缓存'), findsNothing);
   });
 
+  testWidgets('settings switches do not flash fullscreen saving scrim',
+      (tester) async {
+    final store = _SlowBoolPreferencesStore();
+    addTearDown(store.completeBoolWrites);
+    SharedPreferencesStorePlatform.instance = store;
+    SharedPreferences.resetStatic();
+    final prefs = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const SettingsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('每日摘要'));
+    await tester.pump();
+
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    store.completeBoolWrites();
+  });
+
   testWidgets('settings navigates all disclosure rows to detail pages',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -195,4 +229,24 @@ void main() {
     expect(find.text('账号资料'), findsOneWidget);
     expect(find.text('保存'), findsOneWidget);
   });
+}
+
+class _SlowBoolPreferencesStore extends InMemorySharedPreferencesStore {
+  _SlowBoolPreferencesStore() : super.empty();
+
+  final Completer<void> _boolWrites = Completer<void>();
+
+  void completeBoolWrites() {
+    if (!_boolWrites.isCompleted) {
+      _boolWrites.complete();
+    }
+  }
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async {
+    if (valueType == 'Bool') {
+      await _boolWrites.future;
+    }
+    return super.setValue(valueType, key, value);
+  }
 }
