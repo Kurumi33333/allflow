@@ -41,7 +41,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(OnboardingPage), findsOneWidget);
-    expect(find.text('掌控你的校园节奏'), findsOneWidget);
+    expect(find.text('掌控你的工作与生活节奏'), findsOneWidget);
     expect(find.text('开始使用'), findsOneWidget);
   });
 
@@ -64,7 +64,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('创建账号'), findsNWidgets(2));
-    expect(find.text('设置你的 CampusTodo 资料'), findsOneWidget);
+    expect(find.text('设置你的 allflow 资料'), findsOneWidget);
     expect(find.text('已有账号？去登录'), findsOneWidget);
   });
 

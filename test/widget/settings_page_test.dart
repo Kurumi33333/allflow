@@ -120,7 +120,7 @@ void main() {
       ('每日摘要', null),
       ('保存原始文本', null),
       ('AI 解析隐私', null),
-      ('个人资料', '校园先行者'),
+      ('个人资料', 'allflow 用户'),
     ]) {
       await tester.scrollUntilVisible(find.text(entry.$1), 120);
       await tester.pump();

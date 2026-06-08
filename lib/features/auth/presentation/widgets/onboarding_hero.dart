@@ -2,6 +2,7 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
@@ -44,7 +45,7 @@ class OnboardingHero extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.xl),
           Container(
             width: 88,
             height: 88,
@@ -68,18 +69,10 @@ class OnboardingHero extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Container(
-                  width: 54,
-                  height: 54,
-                  decoration: ShapeDecoration(
-                    color: theme.colorScheme.surface,
-                    shape: AppShapes.smoothRect(AppRadius.sm),
-                  ),
-                ),
                 Icon(
-                  AppIcons.check_rounded,
-                  color: Colors.black87,
-                  size: 34,
+                  AppIcons.fact_check_rounded,
+                  color: Colors.white,
+                  size: AppIconTokens.onboardingHeroIconSize,
                 ),
                 Positioned(
                   top: 14,
@@ -124,20 +117,19 @@ class OnboardingHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          SizedBox(
-            child: AppButton(
-              onPressed: () => context.go(AppRoutes.register),
-              label: l10n.onboardingGetStarted,
-              size: AppActionSize.lg,
-            ),
+          AppButton(
+            onPressed: () => context.go(AppRoutes.register),
+            label: l10n.onboardingGetStarted,
+            size: AppActionSize.lg,
+            radius: AppRadius.onboardingAction,
           ),
           const SizedBox(height: AppSpacing.md3),
           AppButton(
             onPressed: () => context.go(AppRoutes.login),
             label: l10n.onboardingSignIn,
             variant: AppActionVariant.tertiary,
-            size: AppActionSize.sm,
-            expand: false,
+            size: AppActionSize.lg,
+            radius: AppRadius.onboardingAction,
           ),
           const SizedBox(height: AppSpacing.md3),
           Text(

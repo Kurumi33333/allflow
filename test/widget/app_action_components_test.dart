@@ -34,6 +34,7 @@ import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -439,7 +440,32 @@ void main() {
     expect(route.opaque, isFalse);
   });
 
-  testWidgets('appPageRouteTransition fades only the incoming page', (
+  testWidgets('appSecondaryPageRouteTransition uses iOS-like slide', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Builder(
+          builder: (context) => appSecondaryPageRouteTransition(
+            context,
+            const AlwaysStoppedAnimation<double>(
+              AppMotion.pageSwitchMidProgress,
+            ),
+            const AlwaysStoppedAnimation<double>(
+              AppMotion.pageSwitchMidProgress,
+            ),
+            const Text('二级页面'),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(CupertinoPageTransition), findsOneWidget);
+    expect(find.byType(FadeTransition), findsNothing);
+  });
+
+  testWidgets('appPageRouteTransition keeps top-level fade only', (
     tester,
   ) async {
     await tester.pumpWidget(

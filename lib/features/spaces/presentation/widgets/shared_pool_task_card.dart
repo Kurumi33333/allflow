@@ -124,7 +124,7 @@ class SharedPoolTaskCard extends StatelessWidget {
           if (task.pulledCount > 0) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
-              '${task.pulledCount} 位同学已添加',
+              '${task.pulledCount} 位成员已添加',
               style: AppTypography.caption.copyWith(
                 color: isDark
                     ? AppColors.darkTextTertiary

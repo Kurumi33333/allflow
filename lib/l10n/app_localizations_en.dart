@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'CampusTodo';
+  String get appTitle => 'allflow';
 
   @override
   String get commonSave => 'Save';
@@ -57,39 +57,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonYesterday => 'Yesterday';
 
   @override
-  String get authUnknownError =>
-      'Something went wrong. Please try again later.';
+  String get authUnknownError => 'Something went wrong. Please try again later.';
 
   @override
   String get authInvalidCredentials => 'Incorrect email or password.';
 
   @override
-  String get authEmailNotConfirmed =>
-      'Your email is not confirmed yet. Please check your inbox.';
+  String get authEmailNotConfirmed => 'Your email is not confirmed yet. Please check your inbox.';
 
   @override
-  String get authUserAlreadyRegistered =>
-      'This email is already registered. Please sign in instead.';
+  String get authUserAlreadyRegistered => 'This email is already registered. Please sign in instead.';
 
   @override
-  String get authWeakPassword =>
-      'Password is too weak. Please use at least 6 characters.';
+  String get authWeakPassword => 'Password is too weak. Please use at least 6 characters.';
 
   @override
   String get authInvalidEmail => 'Please enter a valid email address.';
 
   @override
-  String get authNetworkError =>
-      'Network error. Please check your connection and try again.';
+  String get authNetworkError => 'Network error. Please check your connection and try again.';
 
   @override
-  String get loginTagline => 'Master your campus deadlines with AI';
+  String get loginTagline => 'Use AI to stay on top of every deadline';
 
   @override
   String get loginEmailLabel => 'Email';
 
   @override
-  String get loginEmailHint => 'your.name@university.edu';
+  String get loginEmailHint => 'name@example.com';
 
   @override
   String get loginEmailRequired => 'Email is required.';
@@ -119,7 +114,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginDivider => 'OR';
 
   @override
-  String get loginJoinClass => 'Join Class';
+  String get loginJoinClass => 'Join Space';
 
   @override
   String get loginNoAccount => 'Don\'t have an account?';
@@ -128,14 +123,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginCreateAccount => 'Create Account';
 
   @override
-  String get loginPrivacyNotice =>
-      'By continuing, you agree to our AI Privacy Policy';
+  String get loginPrivacyNotice => 'By continuing, you agree to our AI Privacy Policy';
 
   @override
   String get registerTitle => 'Create Account';
 
   @override
-  String get registerSubtitle => 'Set up your CampusTodo profile';
+  String get registerSubtitle => 'Set up your allflow profile';
 
   @override
   String get registerNameLabel => 'Name';
@@ -150,7 +144,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerEmailLabel => 'Email';
 
   @override
-  String get registerEmailHint => 'your.name@university.edu';
+  String get registerEmailHint => 'name@example.com';
 
   @override
   String get registerEmailRequired => 'Email is required.';
@@ -168,8 +162,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerPasswordRequired => 'Password is required.';
 
   @override
-  String get registerPasswordTooShort =>
-      'Password must be at least 6 characters.';
+  String get registerPasswordTooShort => 'Password must be at least 6 characters.';
 
   @override
   String get registerSubmit => 'Create Account';
@@ -178,15 +171,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerHasAccount => 'Already have an account? Sign In';
 
   @override
-  String get registerSuccessPendingConfirmation =>
-      'Registration succeeded. Please confirm your email before signing in.';
+  String get registerSuccessPendingConfirmation => 'Registration succeeded. Please confirm your email before signing in.';
 
   @override
-  String get onboardingTitle => 'Master Your Campus Life';
+  String get onboardingTitle => 'Master Your Work and Life Flow';
 
   @override
-  String get onboardingSubtitle =>
-      'The smartest way to capture, organize, and sync your university tasks.';
+  String get onboardingSubtitle => 'The smarter way to capture, organize, and sync every task.';
 
   @override
   String get onboardingGetStarted => 'Get Started';
@@ -195,29 +186,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSignIn => 'Sign In';
 
   @override
-  String get onboardingTermsNotice =>
-      'By continuing, you agree to our Terms of Service';
+  String get onboardingTermsNotice => 'By continuing, you agree to our Terms of Service';
 
   @override
   String get onboardingFeatureCaptureTitle => 'AI Task Capture';
 
   @override
-  String get onboardingFeatureCaptureSubtitle =>
-      'Turn group chats, screenshots, and syllabi into todo items instantly.';
+  String get onboardingFeatureCaptureSubtitle => 'Turn messages, screenshots, and notices into todo items instantly.';
 
   @override
   String get onboardingFeatureSpacesTitle => 'Shared Spaces';
 
   @override
-  String get onboardingFeatureSpacesSubtitle =>
-      'Join your class or study group to sync deadlines with classmates.';
+  String get onboardingFeatureSpacesSubtitle => 'Join teams or groups to sync deadlines with members.';
 
   @override
   String get onboardingFeatureReminderTitle => 'Never Miss a Deadline';
 
   @override
-  String get onboardingFeatureReminderSubtitle =>
-      'Smart reminders and overdue alerts keep you on track for every exam.';
+  String get onboardingFeatureReminderSubtitle => 'Smart reminders and overdue alerts keep every key moment on track.';
 
   @override
   String get todayOverdue => 'Overdue';
@@ -251,8 +238,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get todaySharedPendingSubtitle =>
-      'New items from class and design group';
+  String get todaySharedPendingSubtitle => 'New items from teams and groups';
 
   @override
   String get todayPending => 'pending';
@@ -278,8 +264,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get capturePasteText => 'Paste Text';
 
   @override
-  String get capturePasteTextSubtitle =>
-      'Extract tasks from QQ, WeChat, or web content';
+  String get capturePasteTextSubtitle => 'Extract tasks from QQ, WeChat, or web content';
 
   @override
   String get captureVoiceInput => 'Voice Input';
@@ -294,12 +279,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureManualEntrySubtitle => 'Fill in the details yourself';
 
   @override
-  String get capturePrivacyNotice =>
-      'Your input is processed by AI to identify titles and deadlines. Nothing is stored without your confirmation.';
+  String get capturePrivacyNotice => 'Your input is processed by AI to identify titles and deadlines. Nothing is stored without your confirmation.';
 
   @override
-  String get captureQuickAddHint =>
-      'Quick add, for example: math homework due tomorrow';
+  String get captureQuickAddHint => 'Quick add, for example: submit proposal tomorrow';
 
   @override
   String get captureEmptyQuickAdd => 'Please enter a task first.';
@@ -311,17 +294,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureMockVoiceStarted => 'Mock voice input started';
 
   @override
-  String get captureTagExam => 'Exam';
+  String get captureTagExam => 'Milestone';
 
   @override
-  String get captureTagAssignment => 'Assignment';
+  String get captureTagAssignment => 'Deliverable';
 
   @override
   String get captureTagMeeting => 'Meeting';
 
   @override
-  String get captureSourceTextDisabled =>
-      'Raw source text saving is off. Only structured results will be kept.';
+  String get captureSourceTextDisabled => 'Raw source text saving is off. Only structured results will be kept.';
 
   @override
   String get captureQuickAddSubmit => 'Create Task';
@@ -338,8 +320,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarPickAnotherDay => 'Pick another day';
 
   @override
-  String get calendarRescheduleHint =>
-      'Long press a task to move it to another date';
+  String get calendarRescheduleHint => 'Long press a task to move it to another date';
 
   @override
   String get calendarMonthView => 'Month View';
@@ -397,7 +378,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editTaskTitle => 'Edit Task';
 
   @override
-  String get editTaskCourse => 'Course';
+  String get editTaskCourse => 'Category';
 
   @override
   String get editTaskImportant => 'Important';
@@ -433,28 +414,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editTaskNoSourceText => 'No source text available.';
 
   @override
-  String get coursesTitle => 'Courses';
+  String get coursesTitle => 'Categories';
 
   @override
-  String get coursesAddNew => 'Add New Course';
+  String get coursesAddNew => 'Add New Category';
 
   @override
-  String get coursesEdit => 'Edit Course';
+  String get coursesEdit => 'Edit Category';
 
   @override
-  String get coursesNameLabel => 'Course Name';
+  String get coursesNameLabel => 'Category Name';
 
   @override
-  String get coursesNameHint => 'Enter course name';
+  String get coursesNameHint => 'Enter category name';
 
   @override
-  String get coursesCreate => 'Create Course';
+  String get coursesCreate => 'Create Category';
 
   @override
   String get coursesSaveChanges => 'Save Changes';
 
   @override
-  String get coursesDeleteTitle => 'Delete Course';
+  String get coursesDeleteTitle => 'Delete Category';
 
   @override
   String coursesDeleteConfirm(Object courseName) {
@@ -462,14 +443,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get coursesIntro =>
-      'Courses help you categorize tasks, and AI can suggest them from your input.';
+  String get coursesIntro => 'Categories help organize tasks, and AI can suggest them from your input.';
 
   @override
-  String get coursesYourCourses => 'Your Courses';
+  String get coursesYourCourses => 'Your Categories';
 
   @override
-  String get coursesEmpty => 'No courses yet';
+  String get coursesEmpty => 'No categories yet';
 
   @override
   String get coursesCreateCategory => 'Create New Category';
@@ -483,8 +463,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spacesTitle => 'Spaces';
 
   @override
-  String get spacesSubtitle =>
-      'Collaborate with classmates to stay aligned on deadlines';
+  String get spacesSubtitle => 'Collaborate with members to stay aligned on deadlines';
 
   @override
   String get spacesYourSpaces => 'Your Spaces';
@@ -511,8 +490,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spacesEmptyTitle => 'You have not joined any spaces yet';
 
   @override
-  String get spacesEmptySubtitle =>
-      'Join a class or study group to start receiving shared tasks';
+  String get spacesEmptySubtitle => 'Join a team or group to start receiving shared tasks';
 
   @override
   String get spacesSharedPoolEmpty => 'No shared tasks right now';
@@ -523,8 +501,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String spacesSummaryWithSharedTasks(
-      Object spacesCount, Object sharedTaskCount) {
+  String spacesSummaryWithSharedTasks(Object spacesCount, Object sharedTaskCount) {
     return '$spacesCount spaces · $sharedTaskCount shared tasks';
   }
 
@@ -534,7 +511,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get spacesTypeClass => 'Class';
+  String get spacesTypeClass => 'Team';
 
   @override
   String get spacesTypeGroup => 'Group';
@@ -572,8 +549,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharedTaskDeleteTitle => 'Delete Shared Task';
 
   @override
-  String get sharedTaskDeleteConfirm =>
-      'Delete this shared task? This will sync to all members.';
+  String get sharedTaskDeleteConfirm => 'Delete this shared task? This will sync to all members.';
 
   @override
   String get settingsTitle => 'Settings';
@@ -644,16 +620,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsEditProfile => 'Edit Profile';
 
   @override
-  String get settingsProfileName => 'Campus Pioneer';
+  String get settingsProfileName => 'allflow User';
 
   @override
-  String get settingsProfileEmail => 'campus.todo@university.edu';
+  String get settingsProfileEmail => 'hello@allflow.app';
 
   @override
   String get profileTitle => 'Profile';
 
   @override
-  String get profileMajor => 'Class of 2024, Computer Science';
+  String get profileMajor => 'Focused task manager';
 
   @override
   String get profileSectionSpaces => 'Spaces & Collaboration';
@@ -665,7 +641,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSectionOther => 'Other';
 
   @override
-  String get profileMenuMySpaces => 'My Classes / Groups';
+  String get profileMenuMySpaces => 'My Spaces';
 
   @override
   String get profileMenuMySpacesSubtitle => 'View joined collaboration spaces';
@@ -674,7 +650,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileMenuJoinSpace => 'Create or Join Space';
 
   @override
-  String get profileMenuJoinSpaceSubtitle => 'Join a class with an invite code';
+  String get profileMenuJoinSpaceSubtitle => 'Join a space with an invite code';
 
   @override
   String get profileMenuCalendar => 'Calendar View';
@@ -683,7 +659,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileMenuCalendarSubtitle => 'Browse tasks by week or month';
 
   @override
-  String get profileMenuCourses => 'Course & Category Management';
+  String get profileMenuCourses => 'Category Management';
 
   @override
   String get profileMenuCoursesSubtitle => 'Customize your task categories';
@@ -695,7 +671,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileMenuHelpSubtitle => 'FAQ and suggestions';
 
   @override
-  String get profileMenuAbout => 'About CampusTodo';
+  String get profileMenuAbout => 'About allflow';
 
   @override
   String get profileMenuAboutSubtitle => 'Version v2.0';
@@ -704,18 +680,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileLogout => 'Sign Out';
 
   @override
-  String get profileLogoutMessage =>
-      'Demo logout only. No real auth action is performed.';
+  String get profileLogoutMessage => 'Demo logout only. No real auth action is performed.';
 
   @override
   String get profileHelpTitle => 'Help & Feedback';
 
   @override
-  String get profileHelpMessage =>
-      'Demo help center. FAQ and feedback entry can be connected later.';
+  String get profileHelpMessage => 'Demo help center. FAQ and feedback entry can be connected later.';
 
   @override
-  String get profileAboutTitle => 'About CampusTodo';
+  String get profileAboutTitle => 'About allflow';
 
   @override
   String get profileAboutMessage => 'Demo about dialog. Version v2.0.';
@@ -727,8 +701,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionGuideTitle => 'Enable Notifications';
 
   @override
-  String get permissionGuideDescription =>
-      'CampusTodo needs notification permission to remind you of upcoming task deadlines. Once enabled, you will receive:';
+  String get permissionGuideDescription => 'allflow needs notification permission to remind you of upcoming task deadlines. Once enabled, you will receive:';
 
   @override
   String get permissionGuideFeature1 => '1 day before deadline';
@@ -755,15 +728,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginJoinSuccess => 'Joined space. Check your Spaces tab.';
 
   @override
-  String get loginJoinNeedLogin =>
-      'Please sign in first before joining a space.';
+  String get loginJoinNeedLogin => 'Please sign in first before joining a space.';
 
   @override
   String get loginInviteCodeInvalid => 'Invalid invite code.';
 
   @override
-  String get loginPasswordResetSent =>
-      'Password reset email sent. Check your inbox.';
+  String get loginPasswordResetSent => 'Password reset email sent. Check your inbox.';
 
   @override
   String get captureSmartCreate => 'Smart Create Task';
@@ -775,16 +746,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureTaskCreated => 'Task created. Opening details.';
 
   @override
-  String get captureRuleFallback =>
-      'Rule-based creation failed, switching to AI parsing.';
+  String get captureRuleFallback => 'Rule-based creation failed, switching to AI parsing.';
 
   @override
-  String get captureAiNoTaskFallback =>
-      'AI detected no reliable tasks, converted to manual drafts.';
+  String get captureAiNoTaskFallback => 'AI detected no reliable tasks, converted to manual drafts.';
 
   @override
-  String get captureAiParseFallback =>
-      'AI parsing failed, converted to manual drafts.';
+  String get captureAiParseFallback => 'AI parsing failed, converted to manual drafts.';
 
   @override
   String get captureVoiceInitFailed => 'Failed to initialize voice recognition';
@@ -804,8 +772,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get captureNoTimeHint =>
-      'No clear time detected, will send to AI for parsing';
+  String get captureNoTimeHint => 'No clear time detected, will send to AI for parsing';
 
   @override
   String get capturePhotoComingSoon => 'Photo capture coming soon';
@@ -817,16 +784,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureImagePickFailed => 'Could not read the image. Try again.';
 
   @override
-  String get captureImagePluginMissing =>
-      'Image picker is not ready. Restart the app.';
+  String get captureImagePluginMissing => 'Image picker is not ready. Restart the app.';
 
   @override
-  String get captureCameraUnsupported =>
-      'This device does not support camera capture. Use Gallery instead.';
+  String get captureCameraUnsupported => 'This device does not support camera capture. Use Gallery instead.';
 
   @override
-  String get captureGalleryUnsupported =>
-      'This device does not support gallery selection.';
+  String get captureGalleryUnsupported => 'This device does not support gallery selection.';
 
   @override
   String get captureOcrEmpty => 'No text recognized';
@@ -846,22 +810,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editTaskDeleteTitle => 'Delete Task';
 
   @override
-  String get editTaskDeleteConfirm =>
-      'Are you sure you want to delete this task? This cannot be undone.';
+  String get editTaskDeleteConfirm => 'Are you sure you want to delete this task? This cannot be undone.';
 
   @override
   String get draftsViewAiResponse => 'View AI Response';
 
   @override
-  String get draftsLocalFallbackHint =>
-      'Local fallback draft — no AI raw response recorded.';
+  String get draftsLocalFallbackHint => 'Local fallback draft — no AI raw response recorded.';
 
   @override
   String get draftsJoinSpaceFirst => 'Please create or join a space first';
 
   @override
-  String get draftsNoPublishPermission =>
-      'No space is available for publishing';
+  String get draftsNoPublishPermission => 'No space is available for publishing';
 
   @override
   String draftsPostedTo(String spaceName) {

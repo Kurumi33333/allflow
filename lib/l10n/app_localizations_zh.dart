@@ -9,7 +9,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appTitle => 'CampusTodo';
+  String get appTitle => 'allflow';
 
   @override
   String get commonSave => '保存';
@@ -78,13 +78,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authNetworkError => '网络异常，请检查连接后重试。';
 
   @override
-  String get loginTagline => '用 AI 帮你掌控校园截止日期';
+  String get loginTagline => '用 AI 帮你掌控所有截止事项';
 
   @override
   String get loginEmailLabel => '邮箱';
 
   @override
-  String get loginEmailHint => 'your.name@university.edu';
+  String get loginEmailHint => 'name@example.com';
 
   @override
   String get loginEmailRequired => '请输入邮箱。';
@@ -114,7 +114,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loginDivider => '或';
 
   @override
-  String get loginJoinClass => '加入班级';
+  String get loginJoinClass => '加入空间';
 
   @override
   String get loginNoAccount => '还没有账号？';
@@ -129,7 +129,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get registerTitle => '创建账号';
 
   @override
-  String get registerSubtitle => '设置你的 CampusTodo 资料';
+  String get registerSubtitle => '设置你的 allflow 资料';
 
   @override
   String get registerNameLabel => '姓名';
@@ -144,7 +144,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get registerEmailLabel => '邮箱';
 
   @override
-  String get registerEmailHint => 'your.name@university.edu';
+  String get registerEmailHint => 'name@example.com';
 
   @override
   String get registerEmailRequired => '请输入邮箱。';
@@ -174,10 +174,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get registerSuccessPendingConfirmation => '注册成功，请先完成邮箱验证后再登录。';
 
   @override
-  String get onboardingTitle => '掌控你的校园节奏';
+  String get onboardingTitle => '掌控你的工作与生活节奏';
 
   @override
-  String get onboardingSubtitle => '更聪明地捕获、整理并同步你的校园任务。';
+  String get onboardingSubtitle => '更聪明地捕获、整理并同步你的所有任务。';
 
   @override
   String get onboardingGetStarted => '开始使用';
@@ -192,19 +192,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingFeatureCaptureTitle => 'AI 任务捕获';
 
   @override
-  String get onboardingFeatureCaptureSubtitle => '把群消息、截图和课程通知快速转成待办。';
+  String get onboardingFeatureCaptureSubtitle => '把消息、截图和通知快速转成待办。';
 
   @override
   String get onboardingFeatureSpacesTitle => '共享空间';
 
   @override
-  String get onboardingFeatureSpacesSubtitle => '加入班级或学习小组，与同学同步截止日期。';
+  String get onboardingFeatureSpacesSubtitle => '加入团队或小组，与成员同步截止事项。';
 
   @override
   String get onboardingFeatureReminderTitle => '不错过任何截止日期';
 
   @override
-  String get onboardingFeatureReminderSubtitle => '智能提醒和逾期预警帮你盯住每场考试与作业。';
+  String get onboardingFeatureReminderSubtitle => '智能提醒和逾期预警帮你盯住每个关键节点。';
 
   @override
   String get todayOverdue => '逾期';
@@ -238,7 +238,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get todaySharedPendingSubtitle => '来自班级与设计小组的新任务';
+  String get todaySharedPendingSubtitle => '来自团队与小组的新任务';
 
   @override
   String get todayPending => '待完成';
@@ -282,7 +282,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get capturePrivacyNotice => '你的输入会交由 AI 提取标题与截止时间，未经确认不会保存个人内容。';
 
   @override
-  String get captureQuickAddHint => '快速添加，例如：明天交数学作业';
+  String get captureQuickAddHint => '快速添加，例如：明天提交方案';
 
   @override
   String get captureEmptyQuickAdd => '请先输入任务内容。';
@@ -294,10 +294,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureMockVoiceStarted => '已开始模拟语音识别';
 
   @override
-  String get captureTagExam => '考试';
+  String get captureTagExam => '节点';
 
   @override
-  String get captureTagAssignment => '作业';
+  String get captureTagAssignment => '交付';
 
   @override
   String get captureTagMeeting => '会议';
@@ -378,7 +378,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editTaskTitle => '编辑任务';
 
   @override
-  String get editTaskCourse => '课程';
+  String get editTaskCourse => '分类';
 
   @override
   String get editTaskImportant => '重要';
@@ -414,28 +414,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editTaskNoSourceText => '暂无原始文本。';
 
   @override
-  String get coursesTitle => '课程';
+  String get coursesTitle => '分类';
 
   @override
-  String get coursesAddNew => '新增课程';
+  String get coursesAddNew => '新增分类';
 
   @override
-  String get coursesEdit => '编辑课程';
+  String get coursesEdit => '编辑分类';
 
   @override
-  String get coursesNameLabel => '课程名称';
+  String get coursesNameLabel => '分类名称';
 
   @override
-  String get coursesNameHint => '输入课程名称';
+  String get coursesNameHint => '输入分类名称';
 
   @override
-  String get coursesCreate => '创建课程';
+  String get coursesCreate => '创建分类';
 
   @override
   String get coursesSaveChanges => '保存修改';
 
   @override
-  String get coursesDeleteTitle => '删除课程';
+  String get coursesDeleteTitle => '删除分类';
 
   @override
   String coursesDeleteConfirm(Object courseName) {
@@ -443,13 +443,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get coursesIntro => '课程可以帮助你整理任务分类，AI 也会根据输入内容自动推荐对应课程。';
+  String get coursesIntro => '分类可以帮助你整理任务，AI 也会根据输入内容自动推荐对应分类。';
 
   @override
-  String get coursesYourCourses => '我的课程';
+  String get coursesYourCourses => '我的分类';
 
   @override
-  String get coursesEmpty => '还没有课程';
+  String get coursesEmpty => '还没有分类';
 
   @override
   String get coursesCreateCategory => '创建新分类';
@@ -463,7 +463,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get spacesTitle => '空间';
 
   @override
-  String get spacesSubtitle => '与同学协作同步任务与截止日期';
+  String get spacesSubtitle => '与成员协作同步任务与截止事项';
 
   @override
   String get spacesYourSpaces => '我的空间';
@@ -490,7 +490,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get spacesEmptyTitle => '还没有加入任何空间';
 
   @override
-  String get spacesEmptySubtitle => '加入班级或小组后，就能看到共享任务';
+  String get spacesEmptySubtitle => '加入团队或小组后，就能看到共享任务';
 
   @override
   String get spacesSharedPoolEmpty => '当前没有共享任务';
@@ -501,8 +501,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String spacesSummaryWithSharedTasks(
-      Object spacesCount, Object sharedTaskCount) {
+  String spacesSummaryWithSharedTasks(Object spacesCount, Object sharedTaskCount) {
     return '$spacesCount 个空间 · $sharedTaskCount 条共享任务';
   }
 
@@ -512,7 +511,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get spacesTypeClass => '班级';
+  String get spacesTypeClass => '团队';
 
   @override
   String get spacesTypeGroup => '小组';
@@ -621,16 +620,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsEditProfile => '编辑资料';
 
   @override
-  String get settingsProfileName => '校园先行者';
+  String get settingsProfileName => 'allflow 用户';
 
   @override
-  String get settingsProfileEmail => 'campus.todo@university.edu';
+  String get settingsProfileEmail => 'hello@allflow.app';
 
   @override
   String get profileTitle => '我的';
 
   @override
-  String get profileMajor => '2024级 计算机科学与技术';
+  String get profileMajor => '高效任务管理者';
 
   @override
   String get profileSectionSpaces => '空间与协作';
@@ -642,7 +641,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileSectionOther => '其他';
 
   @override
-  String get profileMenuMySpaces => '我的班级/小组';
+  String get profileMenuMySpaces => '我的空间';
 
   @override
   String get profileMenuMySpacesSubtitle => '查看已加入的协同空间';
@@ -651,7 +650,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileMenuJoinSpace => '创建或加入空间';
 
   @override
-  String get profileMenuJoinSpaceSubtitle => '使用邀请码加入班级';
+  String get profileMenuJoinSpaceSubtitle => '使用邀请码加入空间';
 
   @override
   String get profileMenuCalendar => '日历视图';
@@ -660,7 +659,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileMenuCalendarSubtitle => '按月/周查看任务分布';
 
   @override
-  String get profileMenuCourses => '课程与分类管理';
+  String get profileMenuCourses => '分类管理';
 
   @override
   String get profileMenuCoursesSubtitle => '自定义你的任务分类';
@@ -672,7 +671,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileMenuHelpSubtitle => '常见问题及建议';
 
   @override
-  String get profileMenuAbout => '关于 CampusTodo';
+  String get profileMenuAbout => '关于 allflow';
 
   @override
   String get profileMenuAboutSubtitle => '版本 v2.0';
@@ -690,7 +689,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileHelpMessage => '当前为演示帮助中心，后续会接入常见问题与反馈入口。';
 
   @override
-  String get profileAboutTitle => '关于 CampusTodo';
+  String get profileAboutTitle => '关于 allflow';
 
   @override
   String get profileAboutMessage => '当前为演示关于页，版本 v2.0。';
@@ -702,8 +701,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permissionGuideTitle => '开启通知提醒';
 
   @override
-  String get permissionGuideDescription =>
-      'CampusTodo 需要通知权限来提醒你即将到来的任务截止日期。开启后，你将收到：';
+  String get permissionGuideDescription => 'allflow 需要通知权限来提醒你即将到来的任务截止事项。开启后，你将收到：';
 
   @override
   String get permissionGuideFeature1 => '截止前 1 天提醒';

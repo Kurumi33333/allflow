@@ -46,10 +46,10 @@ class LoginForm extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxl),
           const SizedBox(height: AppSpacing.lg),
           Text(
-            'CampusTodo',
+            l10n.appTitle,
             style: AppTypography.displayLarge.copyWith(
               color: theme.colorScheme.onSurface,
-              letterSpacing: -0.5,
+              letterSpacing: 0,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),

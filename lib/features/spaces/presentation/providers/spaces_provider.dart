@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/core/providers/database_provider.dart';
@@ -12,9 +14,19 @@ final spacesProvider = AsyncNotifierProvider<SpacesNotifier, List<Space>>(
 );
 
 class SpacesNotifier extends AsyncNotifier<List<Space>> {
+  StreamSubscription<List<Space>>? _watchSub;
+
   @override
   Future<List<Space>> build() async {
     final repo = ref.watch(spaceRepositoryProvider);
+    _watchSub?.cancel();
+    _watchSub = repo.watchAll().listen((spaces) {
+      state = AsyncValue.data(spaces);
+    });
+    ref.onDispose(() {
+      _watchSub?.cancel();
+      _watchSub = null;
+    });
     return repo.getAll();
   }
 
@@ -22,6 +34,7 @@ class SpacesNotifier extends AsyncNotifier<List<Space>> {
     final repo = ref.read(spaceRepositoryProvider);
     final created = await repo.create(space);
     final current = state.value ?? [];
+    if (current.any((item) => item.id == created.id)) return;
     state = AsyncValue.data([created, ...current]);
   }
 
