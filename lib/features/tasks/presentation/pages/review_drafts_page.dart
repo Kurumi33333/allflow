@@ -154,6 +154,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                             index, task.copyWith(isImportant: value));
                       },
                       onOpen: () {
+                        final navigator = Navigator.of(context);
                         final route = widget.targetSpace == null
                             ? appSecondaryPageRoute(
                                 builder: (_) => EditTaskPage(
@@ -168,11 +169,14 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                                   aiRawResponse: draftsState.aiRawResponse,
                                 ),
                               );
-                        Navigator.of(context).push(route).then((posted) {
+                        navigator.push(route).then((posted) {
                           if (posted == true && mounted) {
                             ref
                                 .read(captureDraftsProvider.notifier)
                                 .removeDraft(index);
+                            if (widget.targetSpace != null) {
+                              navigator.maybePop(true);
+                            }
                           }
                         });
                       },
@@ -265,6 +269,9 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
 
   Future<void> _postDraftToSpace(Task draft, Space selected) async {
     final userId = _currentUserId();
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
     final sharedTask = SharedTask(
       id: '',
       title: draft.title,
@@ -280,9 +287,12 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     await ref.read(sharedTasksProvider.notifier).addSharedTask(sharedTask);
     if (mounted) {
       ref.read(captureDraftsProvider.notifier).removeDraft(0);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.draftsPostedTo(selected.name))),
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.draftsPostedTo(selected.name))),
       );
+      if (widget.targetSpace != null) {
+        navigator.maybePop(true);
+      }
     }
   }
 

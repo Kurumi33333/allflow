@@ -15,7 +15,7 @@ abstract final class AppIconTokens {
   static const double xl = 34;
 
   static const double opticalOffsetNone = 0;
-  static const double notificationDotSize = 8;
+  static const double notificationDotSize = 10;
   static const double notificationDotBorderWidth = 2;
   static const double notificationDotInset = 2;
 

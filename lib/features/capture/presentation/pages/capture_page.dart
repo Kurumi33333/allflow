@@ -430,8 +430,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     final notifier = ref.read(captureDraftsProvider.notifier);
     notifier.setProcessing(true);
     try {
-      final userId =
-          Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
+      final userId = _currentUserId();
       // 仅作为编辑页预填草稿，不入库；用户点保存才 createTask。
       final draft = Task(
         id: const Uuid().v4(),
@@ -446,7 +445,8 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       if (!mounted || _isDisposing) return;
       _quickAddController.clear();
       _refreshSmartDecision();
-      await Navigator.of(context).push(
+      final navigator = Navigator.of(context);
+      final saved = await navigator.push<bool>(
         appSecondaryPageRoute(
           builder: (_) => widget.targetSpace == null
               ? EditTaskPage(initialDraft: draft)
@@ -456,6 +456,11 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                 ),
         ),
       );
+      if (saved == true && widget.targetSpace != null && mounted) {
+        notifier.setProcessing(false);
+        navigator.pop(true);
+        return;
+      }
     } finally {
       final current = ref.read(captureDraftsProvider).isProcessing;
       if (current) {
@@ -476,8 +481,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     final saveSourceText = ref.read(settingsProvider).saveSourceText;
     notifier.setProcessing(true);
     try {
-      final userId =
-          Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
+      final userId = _currentUserId();
       List<Task> drafts;
       String? aiRawResponse;
       try {
@@ -513,11 +517,17 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         aiRawResponse: aiRawResponse,
       );
       if (!mounted || _isDisposing) return;
-      await Navigator.of(context).push(
+      final navigator = Navigator.of(context);
+      final posted = await navigator.push<bool>(
         appSecondaryPageRoute(
           builder: (_) => ReviewDraftsPage(targetSpace: widget.targetSpace),
         ),
       );
+      if (posted == true && widget.targetSpace != null && mounted) {
+        notifier.setProcessing(false);
+        navigator.pop(true);
+        return;
+      }
     } finally {
       final current = ref.read(captureDraftsProvider).isProcessing;
       if (current) {
@@ -532,6 +542,14 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     final hour = dueAt.hour.toString().padLeft(2, '0');
     final minute = dueAt.minute.toString().padLeft(2, '0');
     return '$month-$day $hour:$minute';
+  }
+
+  String _currentUserId() {
+    try {
+      return Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
+    } catch (_) {
+      return 'local_user';
+    }
   }
 }
 
