@@ -22,6 +22,8 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
+import 'package:allflow/shared/widgets/app_meta_badge.dart';
+import 'package:allflow/shared/widgets/app_notification_dot.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
@@ -46,11 +48,19 @@ class _FakeSpacesNotifier extends SpacesNotifier {
 }
 
 class _FakeSharedTasksNotifier extends SharedTasksNotifier {
-  _FakeSharedTasksNotifier(this._tasks, {List<SharedTask>? added})
-      : _added = added;
+  _FakeSharedTasksNotifier(
+    this._tasks, {
+    List<SharedTask>? added,
+    List<SharedTask>? updated,
+    List<SharedTask>? deleted,
+  })  : _added = added,
+        _updated = updated,
+        _deleted = deleted;
 
   final List<SharedTask> _tasks;
   final List<SharedTask>? _added;
+  final List<SharedTask>? _updated;
+  final List<SharedTask>? _deleted;
 
   @override
   Future<List<SharedTask>> build() async => _tasks;
@@ -60,15 +70,50 @@ class _FakeSharedTasksNotifier extends SharedTasksNotifier {
     _added?.add(task);
     state = AsyncValue.data([task, ..._tasks]);
   }
+
+  @override
+  Future<void> updateSharedTask(SharedTask task) async {
+    _updated?.add(task);
+    state = AsyncValue.data([
+      for (final item in _tasks)
+        if (item.id == task.id) task else item,
+    ]);
+  }
+
+  @override
+  Future<void> deleteSharedTask(SharedTask task) async {
+    _deleted?.add(task);
+    _tasks.removeWhere((item) => item.id == task.id);
+    state = AsyncValue.data([..._tasks]);
+  }
+}
+
+class _FakeRestorableSharedTasksNotifier extends SharedTasksNotifier {
+  _FakeRestorableSharedTasksNotifier(this._pending, this._ignored);
+
+  final List<SharedTask> _pending;
+  final List<SharedTask> _ignored;
+
+  @override
+  Future<List<SharedTask>> build() async => _pending;
+
+  @override
+  Future<void> restoreIgnoredTask(SharedTask task) async {
+    _ignored.removeWhere((item) => item.id == task.id);
+    _pending.add(task);
+    state = AsyncValue.data([..._pending]);
+  }
 }
 
 class _FakeSharedTaskRepository extends SharedTaskRepository {
   _FakeSharedTaskRepository({
     required AppDatabase db,
     required this.canPublishResult,
+    this.manageableTaskIds = const <String>{},
   }) : super(db);
 
   final bool canPublishResult;
+  final Set<String> manageableTaskIds;
 
   @override
   Future<bool> canPublish({
@@ -76,6 +121,14 @@ class _FakeSharedTaskRepository extends SharedTaskRepository {
     required String userId,
   }) async {
     return canPublishResult;
+  }
+
+  @override
+  Future<bool> canManage({
+    required SharedTask task,
+    required String userId,
+  }) async {
+    return manageableTaskIds.contains(task.id);
   }
 }
 
@@ -120,7 +173,7 @@ void main() {
           ],
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.text('加入空间'), findsNothing);
       expect(find.text('创建空间'), findsNothing);
@@ -151,7 +204,7 @@ void main() {
           ],
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.text('高数班'), findsOneWidget);
       expect(find.text('我的空间'), findsNothing);
@@ -184,7 +237,7 @@ void main() {
           ],
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.byType(PopupMenuButton), findsNothing);
 
@@ -206,7 +259,7 @@ void main() {
           ],
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('加入空间 / 创建空间'));
       await tester.pumpAndSettle();
@@ -225,7 +278,7 @@ void main() {
           ],
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('加入空间 / 创建空间'));
       await tester.pumpAndSettle();
@@ -252,7 +305,7 @@ void main() {
           ],
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.byType(SpacesSpaceCard), findsOneWidget);
       expect(find.byType(AppEmptyState), findsNothing);
@@ -464,6 +517,163 @@ void main() {
       expect(find.text('交ppt'), findsOneWidget);
     });
 
+    testWidgets('space detail marks important shared tasks with meta badge',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-1', name: 'theo', type: 'group'),
+          overrides: [
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier([
+                SharedTask(
+                  id: 'shared-important',
+                  title: '重要协同任务',
+                  spaceId: 'space-1',
+                  dueAt: DateTime(2026, 6, 8, 22),
+                  createdBy: 'creator-1',
+                  postedBy: '张三',
+                  isImportant: true,
+                ),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      final importantBadge = tester.widget<AppMetaBadge>(
+        find.widgetWithText(AppMetaBadge, '重要'),
+      );
+      expect(importantBadge.variant, AppMetaBadgeVariant.important);
+    });
+
+    testWidgets('space detail lets managers edit shared tasks', (tester) async {
+      final updated = <SharedTask>[];
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-1', name: 'theo', type: 'group'),
+          overrides: [
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier([
+                SharedTask(
+                  id: 'shared-manage',
+                  title: '整理汇报材料',
+                  spaceId: 'space-1',
+                  spaceName: 'theo',
+                  dueAt: DateTime(2026, 6, 8, 18),
+                  createdBy: 'creator-1',
+                  postedBy: '张三',
+                ),
+              ], updated: updated),
+            ),
+            sharedTaskRepositoryProvider.overrideWithValue(
+              _FakeSharedTaskRepository(
+                db: _database,
+                canPublishResult: false,
+                manageableTaskIds: {'shared-manage'},
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('编辑协同任务'), findsOneWidget);
+      expect(find.byTooltip('删除协同任务'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('编辑协同任务'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('编辑协同任务'), findsOneWidget);
+      expect(find.text('整理汇报材料'), findsWidgets);
+
+      await tester.enterText(find.byType(TextField).first, '整理最终汇报');
+      await tester.tap(find.byTooltip('保存'));
+      await tester.pumpAndSettle();
+
+      expect(updated.single.title, '整理最终汇报');
+    });
+
+    testWidgets('space detail hides management actions from non-managers',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-1', name: 'theo', type: 'group'),
+          overrides: [
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier([
+                SharedTask(
+                  id: 'shared-readonly',
+                  title: '只读协同任务',
+                  spaceId: 'space-1',
+                  spaceName: 'theo',
+                  dueAt: DateTime(2026, 6, 8, 18),
+                  createdBy: 'creator-1',
+                  postedBy: '张三',
+                ),
+              ]),
+            ),
+            sharedTaskRepositoryProvider.overrideWithValue(
+              _FakeSharedTaskRepository(
+                db: _database,
+                canPublishResult: false,
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('编辑协同任务'), findsNothing);
+      expect(find.byTooltip('删除协同任务'), findsNothing);
+    });
+
+    testWidgets('space detail confirms shared task delete for managers',
+        (tester) async {
+      final tasks = [
+        SharedTask(
+          id: 'shared-delete',
+          title: '待删除协同任务',
+          spaceId: 'space-1',
+          spaceName: 'theo',
+          dueAt: DateTime(2026, 6, 8, 18),
+          createdBy: 'creator-1',
+          postedBy: '张三',
+        ),
+      ];
+      final deleted = <SharedTask>[];
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-1', name: 'theo', type: 'group'),
+          overrides: [
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier(tasks, deleted: deleted),
+            ),
+            sharedTaskRepositoryProvider.overrideWithValue(
+              _FakeSharedTaskRepository(
+                db: _database,
+                canPublishResult: false,
+                manageableTaskIds: {'shared-delete'},
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('删除协同任务'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('删除协同任务'), findsOneWidget);
+      expect(deleted, isEmpty);
+
+      await tester.tap(find.text('删除').last);
+      await tester.pumpAndSettle();
+
+      expect(deleted.single.id, 'shared-delete');
+      expect(find.text('待删除协同任务'), findsNothing);
+    });
+
     testWidgets('join space dialog lays out actions horizontally', (
       tester,
     ) async {
@@ -557,6 +767,94 @@ void main() {
       expect(find.text('忽略'), findsNothing);
       expect(find.byType(AppIconButton), findsOneWidget);
       expect(find.byType(AppButton), findsNothing);
+    });
+
+    testWidgets('spaces with pending shared tasks show icon notification dot',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '高数班', type: 'class'),
+                Space(id: 'space-2', name: '项目组', type: 'group'),
+              ]),
+            ),
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier([
+                SharedTask(
+                  id: 'shared-1',
+                  title: '交实验报告',
+                  spaceId: 'space-2',
+                  dueAt: DateTime(2026, 5, 30, 18),
+                  createdBy: 'u1',
+                  postedBy: '张三',
+                ),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(AppNotificationDot), findsOneWidget);
+    });
+
+    testWidgets('space detail exposes ignored tasks for that space',
+        (tester) async {
+      final pending = <SharedTask>[
+        SharedTask(
+          id: 'shared-pending',
+          title: '待处理实验报告',
+          spaceId: 'space-1',
+          dueAt: DateTime(2026, 5, 30, 18),
+          createdBy: 'u1',
+          postedBy: '张三',
+        ),
+      ];
+      final ignored = <SharedTask>[
+        SharedTask(
+          id: 'shared-ignored',
+          title: '已忽略作业',
+          spaceId: 'space-1',
+          dueAt: DateTime(2026, 5, 31, 18),
+          createdBy: 'u2',
+          postedBy: '李四',
+        ),
+      ];
+
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-1', name: '高数班', type: 'class'),
+          overrides: [
+            sharedTasksProvider.overrideWith(
+              () => _FakeRestorableSharedTasksNotifier(pending, ignored),
+            ),
+            ignoredSharedTasksProvider.overrideWith(
+              (ref) async => ignored,
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('已忽略'), findsOneWidget);
+      expect(find.text('待处理实验报告'), findsOneWidget);
+      expect(find.text('已忽略作业'), findsNothing);
+
+      await tester.tap(find.text('已忽略'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('待处理实验报告'), findsNothing);
+      expect(find.text('已忽略作业'), findsOneWidget);
+      expect(find.text('找回任务'), findsOneWidget);
+
+      await tester.tap(find.text('找回任务'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('待处理实验报告'), findsOneWidget);
+      expect(find.text('已忽略作业'), findsOneWidget);
+      expect(ignored, isEmpty);
     });
   });
 }

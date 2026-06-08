@@ -67,6 +67,8 @@ class InboxCompletedGroup extends StatelessWidget {
               onTap: () => onTap(task),
               onCheckboxTap: (center) => onCompleteTap(task, center),
               isCollaborative: task.isCollaborative,
+              isImportant: task.isImportant,
+              metaBadgeMuted: true,
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.xs2,
                 vertical: AppSpacing.sm,

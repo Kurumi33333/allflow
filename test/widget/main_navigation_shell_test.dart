@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
 import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
+import 'package:allflow/shared/widgets/app_notification_dot.dart';
 import 'package:allflow/shared/widgets/animations/app_lottie_loader.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
@@ -121,6 +122,22 @@ void main() {
     expect(find.text('我的'), findsWidgets);
   });
 
+  testWidgets('spaces tab shows notification dot for pending shared tasks', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: _NavigationHarness(hasPendingSharedTasks: true)),
+    );
+    await tester.pumpAndSettle();
+
+    final dot = find.descendant(
+      of: find.byKey(const Key('bottom-tab-spaces')),
+      matching: find.byType(AppNotificationDot),
+    );
+    expect(dot, findsOneWidget);
+    expect(find.text('1'), findsNothing);
+  });
+
   testWidgets('solid bars use page background and capture is outside tab bar', (
     tester,
   ) async {
@@ -221,9 +238,11 @@ void main() {
 class _NavigationHarness extends StatefulWidget {
   const _NavigationHarness({
     this.syncStatus = const SyncRuntimeStatus.idle(),
+    this.hasPendingSharedTasks = false,
   });
 
   final SyncRuntimeStatus syncStatus;
+  final bool hasPendingSharedTasks;
 
   @override
   State<_NavigationHarness> createState() => _NavigationHarnessState();
@@ -250,6 +269,7 @@ class _NavigationHarnessState extends State<_NavigationHarness> {
             onCaptureTap: () => setState(() => _captureTaps += 1),
             onBackToHome: () => setState(() => _selectedIndex = 0),
             syncStatus: widget.syncStatus,
+            hasPendingSharedTasks: widget.hasPendingSharedTasks,
           ),
         ),
         Text('capture-tapped:$_captureTaps'),

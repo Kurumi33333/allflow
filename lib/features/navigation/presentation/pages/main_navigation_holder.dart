@@ -5,6 +5,7 @@ import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
 import 'package:allflow/features/profile/presentation/pages/profile_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
+import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,6 +54,8 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
   Widget build(BuildContext context) {
     final syncStatus = ref.watch(syncStatusProvider).valueOrNull ??
         const SyncRuntimeStatus.idle();
+    final hasPendingSharedTasks =
+        (ref.watch(sharedTasksProvider).valueOrNull ?? const []).isNotEmpty;
     return MainNavigationShell(
       selectedIndex: _selectedIndex,
       pages: _pages,
@@ -60,6 +63,7 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
       onCaptureTap: _openCapture,
       onBackToHome: _goHome,
       syncStatus: syncStatus,
+      hasPendingSharedTasks: hasPendingSharedTasks,
     );
   }
 }

@@ -526,6 +526,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get spacesIgnore => '忽略';
 
   @override
+  String get spacesIgnoredTasks => '已忽略';
+
+  @override
+  String get spacesNoIgnoredTasks => '没有已忽略任务';
+
+  @override
+  String get spacesRestoreTask => '找回任务';
+
+  @override
   String get spacesAddToMyTodo => '加入我的待办';
 
   @override
@@ -533,6 +542,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sharedTaskCreateTitle => '新建协同任务';
+
+  @override
+  String get sharedTaskEditTitle => '编辑协同任务';
+
+  @override
+  String get sharedTaskDeleteTitle => '删除协同任务';
+
+  @override
+  String get sharedTaskDeleteConfirm => '确定删除此协同任务？此操作会同步给所有成员。';
 
   @override
   String get settingsTitle => '设置';

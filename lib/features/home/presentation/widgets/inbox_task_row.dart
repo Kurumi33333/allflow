@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -23,6 +24,9 @@ class InboxTaskRow extends StatefulWidget {
     this.timeStyle,
     this.timeColor,
     this.isCollaborative = false,
+    this.isOverdue = false,
+    this.isImportant = false,
+    this.metaBadgeMuted = false,
     this.checkboxSemanticLabel = '标记为已完成',
   });
 
@@ -42,6 +46,9 @@ class InboxTaskRow extends StatefulWidget {
   final TextStyle? timeStyle;
   final Color? timeColor;
   final bool isCollaborative;
+  final bool isOverdue;
+  final bool isImportant;
+  final bool metaBadgeMuted;
   final String checkboxSemanticLabel;
 
   @override
@@ -124,10 +131,6 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
                   offset: const Offset(0, -InboxTaskRowTokens.metaTextLift),
                   child: Row(
                     children: [
-                      if (widget.isCollaborative) ...[
-                        AppMetaBadge.collaborative(),
-                        const SizedBox(width: AppSpacing.xs2),
-                      ],
                       Flexible(
                         child: Text(
                           widget.timeLabel,
@@ -144,6 +147,36 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
                               ),
                         ),
                       ),
+                      if (widget.isCollaborative) ...[
+                        const SizedBox(width: AppSpacing.xs2),
+                        AppMetaBadge(
+                          label: '协同任务',
+                          leading: Icon(AppIcons.groups_rounded),
+                          variant: widget.metaBadgeMuted
+                              ? AppMetaBadgeVariant.muted
+                              : AppMetaBadgeVariant.collaborative,
+                        ),
+                      ],
+                      if (widget.isOverdue) ...[
+                        const SizedBox(width: AppSpacing.xs2),
+                        AppMetaBadge(
+                          label: '已逾期',
+                          leading: Icon(AppIcons.warning_amber),
+                          variant: widget.metaBadgeMuted
+                              ? AppMetaBadgeVariant.muted
+                              : AppMetaBadgeVariant.overdue,
+                        ),
+                      ],
+                      if (widget.isImportant) ...[
+                        const SizedBox(width: AppSpacing.xs2),
+                        AppMetaBadge(
+                          label: '重要',
+                          leading: Icon(AppIcons.star),
+                          variant: widget.metaBadgeMuted
+                              ? AppMetaBadgeVariant.muted
+                              : AppMetaBadgeVariant.important,
+                        ),
+                      ],
                     ],
                   ),
                 ),

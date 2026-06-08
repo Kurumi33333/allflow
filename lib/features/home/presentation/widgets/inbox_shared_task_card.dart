@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:gap/gap.dart';
@@ -68,6 +69,10 @@ class InboxSharedTaskCard extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
               ),
+              if (task.isImportant) ...[
+                const Gap(AppSpacing.xs2),
+                AppMetaBadge.important(),
+              ],
             ],
           ),
           const Gap(AppSpacing.md3),

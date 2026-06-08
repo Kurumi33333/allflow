@@ -6,6 +6,7 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 
 class AppTaskCard extends StatelessWidget {
@@ -109,7 +110,13 @@ class AppTaskCard extends StatelessWidget {
                     ),
                     if (isImportant) ...[
                       const SizedBox(width: AppSpacing.sm),
-                      _ImportantChip(done: done),
+                      AppMetaBadge(
+                        label: '重要',
+                        leading: Icon(AppIcons.star),
+                        variant: done
+                            ? AppMetaBadgeVariant.muted
+                            : AppMetaBadgeVariant.important,
+                      ),
                     ],
                   ],
                 ),
@@ -203,42 +210,6 @@ class _DoneButton extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ImportantChip extends StatelessWidget {
-  const _ImportantChip({required this.done});
-
-  final bool done;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final backgroundColor = done
-        ? (isDark
-            ? AppColors.darkErrorSoft.withValues(alpha: 0.42)
-            : AppColors.errorSoft.withValues(alpha: 0.62))
-        : (isDark
-            ? AppColors.darkError.withValues(alpha: 0.18)
-            : AppColors.error.withValues(alpha: 0.12));
-    final textColor = done
-        ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
-        : (isDark ? AppColors.darkError : AppColors.error);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: ShapeDecoration(
-        color: backgroundColor,
-        shape: AppShapes.smoothRect(AppRadius.sm),
-      ),
-      child: Text(
-        '重要',
-        style: AppTypography.captionBold.copyWith(color: textColor),
       ),
     );
   }

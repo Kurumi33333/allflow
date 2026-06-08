@@ -1,10 +1,10 @@
 abstract final class AppRadius {
   const AppRadius._();
 
-  static const double sm = 18;
-  static const double dayCell = sm;
-  static const double taskCard = 26;
-  static const double pageOptionCard = 26;
+  static const double sm = 21;
+  static const double dayCell = 18;
+  static const double taskCard = 31;
+  static const double pageOptionCard = 29;
   static const double dialog = pageOptionCard;
 
   static const double xs = sm;
