@@ -1,17 +1,21 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:allflow/shared/widgets/app_notification_dot.dart';
 
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.hasPendingSharedTasks = false,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final bool hasPendingSharedTasks;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +52,7 @@ class AppBottomNav extends StatelessWidget {
                 icon: AppIcons.groups_outlined,
                 label: '空间',
                 isActive: currentIndex == 2,
+                showDot: hasPendingSharedTasks,
                 onTap: () => onTap(2),
               ),
             ),
@@ -74,12 +79,14 @@ class _NavButton extends StatelessWidget {
     required this.label,
     required this.isActive,
     required this.onTap,
+    this.showDot = false,
   });
 
   final IconData icon;
   final String label;
   final bool isActive;
   final VoidCallback onTap;
+  final bool showDot;
 
   @override
   Widget build(BuildContext context) {
@@ -91,10 +98,21 @@ class _NavButton extends StatelessWidget {
       semanticLabel: label,
       overlayColor: Colors.transparent,
       constraints: const BoxConstraints(minHeight: 72),
-      child: Icon(
-        icon,
-        color: isActive ? activeColor : inactiveColor,
-        size: 22,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Icon(
+            icon,
+            color: isActive ? activeColor : inactiveColor,
+            size: 22,
+          ),
+          if (showDot)
+            const Positioned(
+              top: -AppIconTokens.notificationDotInset,
+              right: -AppIconTokens.notificationDotInset,
+              child: AppNotificationDot(),
+            ),
+        ],
       ),
     );
   }

@@ -6,7 +6,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 
-enum AppMetaBadgeVariant { neutral, collaborative }
+enum AppMetaBadgeVariant { neutral, collaborative, overdue, important, muted }
 
 class AppMetaBadge extends StatelessWidget {
   const AppMetaBadge({
@@ -22,6 +22,24 @@ class AppMetaBadge extends StatelessWidget {
       label: '协同任务',
       leading: Icon(AppIcons.groups_rounded),
       variant: AppMetaBadgeVariant.collaborative,
+    );
+  }
+
+  factory AppMetaBadge.overdue({Key? key}) {
+    return AppMetaBadge(
+      key: key,
+      label: '已逾期',
+      leading: Icon(AppIcons.warning_amber),
+      variant: AppMetaBadgeVariant.overdue,
+    );
+  }
+
+  factory AppMetaBadge.important({Key? key}) {
+    return AppMetaBadge(
+      key: key,
+      label: '重要',
+      leading: Icon(AppIcons.star),
+      variant: AppMetaBadgeVariant.important,
     );
   }
 
@@ -43,6 +61,7 @@ class AppMetaBadge extends StatelessWidget {
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (leading != null) ...[
             IconTheme(
@@ -78,6 +97,18 @@ class AppMetaBadge extends StatelessWidget {
       AppMetaBadgeVariant.collaborative => (
           isDark ? AppColors.darkPrimaryLight : AppColors.sharedBg,
           isDark ? AppColors.darkPrimary : AppColors.sharedFg,
+        ),
+      AppMetaBadgeVariant.overdue => (
+          isDark ? AppColors.darkErrorSoft : AppColors.taskOverdueBg,
+          isDark ? AppColors.darkError : AppColors.taskOverdueFg,
+        ),
+      AppMetaBadgeVariant.important => (
+          isDark ? AppColors.darkWarningSoft : AppColors.warningSoft,
+          isDark ? AppColors.darkWarning : AppColors.warning,
+        ),
+      AppMetaBadgeVariant.muted => (
+          isDark ? AppColors.darkSurfaceMuted : AppColors.taskCompletedBg,
+          isDark ? AppColors.darkTextTertiary : AppColors.taskCompletedFg,
         ),
     };
   }

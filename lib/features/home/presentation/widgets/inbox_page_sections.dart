@@ -243,6 +243,8 @@ class _InboxPendingRow extends StatelessWidget {
         onCheckboxTap: onCompleteTap,
         timeColor: timeMeta.color,
         isCollaborative: task.isCollaborative,
+        isOverdue: timeMeta.isOverdue,
+        isImportant: task.isImportant,
         checkbox: const InboxTaskCheckbox(checked: false),
       ),
     );
@@ -281,6 +283,8 @@ class _InboxCompletedRow extends StatelessWidget {
         onTap: onTap,
         onCheckboxTap: onCompleteTap,
         isCollaborative: task.isCollaborative,
+        isImportant: task.isImportant,
+        metaBadgeMuted: true,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xs2,
           vertical: AppSpacing.sm,
@@ -364,7 +368,7 @@ _PendingTimeMeta _buildPendingTimeMeta(Task task, DateTime now) {
 
   if (dueDay.isBefore(today)) {
     return _PendingTimeMeta(
-      label: '已逾期 · ${formatTaskSubtitle(task.dueAt)}',
+      label: formatTaskSubtitle(task.dueAt),
       color:
           AppColors.error.withValues(alpha: InboxPageTokens.overdueAccentAlpha),
       isOverdue: true,

@@ -10,10 +10,29 @@ final sharedTaskRepositoryProvider = Provider<SharedTaskRepository>((ref) {
   return SharedTaskRepository(ref.watch(appDatabaseProvider));
 });
 
+String _currentSharedTaskUserId() {
+  try {
+    return Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
+  } catch (_) {
+    return 'local_user';
+  }
+}
+
 final sharedTasksProvider =
     AsyncNotifierProvider<SharedTasksNotifier, List<SharedTask>>(
   SharedTasksNotifier.new,
 );
+
+final ignoredSharedTasksProvider = FutureProvider<List<SharedTask>>((ref) {
+  final repo = ref.watch(sharedTaskRepositoryProvider);
+  return repo.getIgnored(userId: _currentSharedTaskUserId());
+});
+
+final sharedTaskCanManageProvider =
+    FutureProvider.family<bool, SharedTask>((ref, task) {
+  final repo = ref.watch(sharedTaskRepositoryProvider);
+  return repo.canManage(task: task, userId: _currentSharedTaskUserId());
+});
 
 class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
   @override
@@ -22,13 +41,7 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
     return repo.getVisible(userId: _currentUserId());
   }
 
-  String _currentUserId() {
-    try {
-      return Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
-    } catch (_) {
-      return 'local_user';
-    }
-  }
+  String _currentUserId() => _currentSharedTaskUserId();
 
   Future<Task> pullTask(SharedTask task) async {
     final userId = _currentUserId();
@@ -48,6 +61,18 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
     if (matches.isEmpty) return;
     await repo.ignoreTask(matches.first, userId: userId);
     state = AsyncValue.data(current.where((t) => t.id != id).toList());
+    ref.invalidate(ignoredSharedTasksProvider);
+  }
+
+  Future<void> restoreIgnoredTask(SharedTask task) async {
+    final userId = _currentUserId();
+    final repo = ref.read(sharedTaskRepositoryProvider);
+    await repo.restoreIgnoredTask(task, userId: userId);
+    final current = state.value ?? [];
+    if (current.every((item) => item.id != task.id)) {
+      state = AsyncValue.data([task, ...current]);
+    }
+    ref.invalidate(ignoredSharedTasksProvider);
   }
 
   Future<void> addSharedTask(SharedTask task) async {
@@ -55,5 +80,27 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
     final created = await repo.create(task, userId: _currentUserId());
     final current = state.value ?? [];
     state = AsyncValue.data([created, ...current]);
+  }
+
+  Future<void> updateSharedTask(SharedTask task) async {
+    final repo = ref.read(sharedTaskRepositoryProvider);
+    final updated = await repo.update(task, userId: _currentUserId());
+    final current = state.value ?? [];
+    state = AsyncValue.data([
+      for (final item in current)
+        if (item.id == updated.id) updated else item,
+    ]);
+    ref.invalidate(sharedTaskCanManageProvider(task));
+  }
+
+  Future<void> deleteSharedTask(SharedTask task) async {
+    final repo = ref.read(sharedTaskRepositoryProvider);
+    await repo.softDelete(task, userId: _currentUserId());
+    final current = state.value ?? [];
+    state = AsyncValue.data([
+      for (final item in current)
+        if (item.id != task.id) item,
+    ]);
+    ref.invalidate(ignoredSharedTasksProvider);
   }
 }

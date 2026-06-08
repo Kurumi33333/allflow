@@ -15,11 +15,13 @@ class SpacesPageSections extends StatelessWidget {
     required this.isDark,
     required this.spacesAsync,
     required this.onOpenSpace,
+    this.pendingSharedTaskSpaceIds = const <String>{},
   });
 
   final bool isDark;
   final AsyncValue<List<Space>> spacesAsync;
   final void Function(Space space) onOpenSpace;
+  final Set<String> pendingSharedTaskSpaceIds;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +52,8 @@ class SpacesPageSections extends StatelessWidget {
               isDark: isDark,
               subtitle:
                   '${l10n.spacesMembers(spaces[index].memberCount)} · ${spaces[index].type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
+              hasPendingSharedTasks:
+                  pendingSharedTaskSpaceIds.contains(spaces[index].id),
               onTap: () => onOpenSpace(spaces[index]),
             ),
             if (index != spaces.length - 1)
@@ -88,12 +92,14 @@ class SpacesPageSpacesList extends StatelessWidget {
     required this.spaces,
     required this.padding,
     required this.onOpenSpace,
+    this.pendingSharedTaskSpaceIds = const <String>{},
   });
 
   final bool isDark;
   final List<Space> spaces;
   final EdgeInsetsGeometry padding;
   final void Function(Space space) onOpenSpace;
+  final Set<String> pendingSharedTaskSpaceIds;
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +114,7 @@ class SpacesPageSpacesList extends StatelessWidget {
           isDark: isDark,
           subtitle:
               '${l10n.spacesMembers(space.memberCount)} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
+          hasPendingSharedTasks: pendingSharedTaskSpaceIds.contains(space.id),
           onTap: () => onOpenSpace(space),
         );
       },

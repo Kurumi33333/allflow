@@ -20,6 +20,7 @@ class MainNavigationShell extends StatefulWidget {
     required this.onCaptureTap,
     required this.onBackToHome,
     required this.syncStatus,
+    this.hasPendingSharedTasks = false,
   });
 
   final int selectedIndex;
@@ -28,6 +29,7 @@ class MainNavigationShell extends StatefulWidget {
   final VoidCallback onCaptureTap;
   final VoidCallback onBackToHome;
   final SyncRuntimeStatus syncStatus;
+  final bool hasPendingSharedTasks;
 
   @override
   State<MainNavigationShell> createState() => _MainNavigationShellState();
@@ -81,6 +83,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         ),
         bottomNavigationBar: AppBottomNav(
           currentIndex: widget.selectedIndex,
+          hasPendingSharedTasks: widget.hasPendingSharedTasks,
           onTap: widget.onTabSelected,
         ),
       ),

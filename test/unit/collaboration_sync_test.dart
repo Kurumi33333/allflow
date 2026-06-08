@@ -204,6 +204,45 @@ void main() {
     );
   });
 
+  test('group shared task can be managed by admin or creator only', () async {
+    final spaceRepository = SpaceRepository(db);
+    final repository = SharedTaskRepository(db);
+    final space = await spaceRepository.create(
+      Space(
+        id: 'group-1',
+        name: '项目小组',
+        type: 'group',
+        ownerId: 'owner-1',
+      ),
+    );
+    await spaceRepository.saveJoinedMember(
+      id: 'admin-1',
+      spaceId: space.id,
+      userId: 'admin-1',
+      role: 'admin',
+      joinedAt: DateTime(2026, 6, 1),
+    );
+    await spaceRepository.saveJoinedMember(
+      id: 'member-1',
+      spaceId: space.id,
+      userId: 'member-1',
+      role: 'member',
+      joinedAt: DateTime(2026, 6, 1),
+    );
+    final task = SharedTask(
+      id: 'shared-group-1',
+      title: '整理汇报',
+      spaceId: space.id,
+      dueAt: DateTime(2026, 6, 8, 18),
+      createdBy: 'creator-1',
+    );
+
+    expect(await repository.canManage(task: task, userId: 'admin-1'), isTrue);
+    expect(await repository.canManage(task: task, userId: 'creator-1'), isTrue);
+    expect(await repository.canManage(task: task, userId: 'owner-1'), isTrue);
+    expect(await repository.canManage(task: task, userId: 'member-1'), isFalse);
+  });
+
   test('space member count is aggregated from local members', () async {
     final repository = SpaceRepository(db);
 
@@ -280,6 +319,49 @@ void main() {
     expect(ops, hasLength(1));
     expect(ops.single.entityType, 'shared_task_receipt');
     expect(jsonDecode(ops.single.payloadJson)['status'], 'ignored');
+  });
+
+  test('ignored shared tasks stay stored and can be restored', () async {
+    final spaceRepository = SpaceRepository(db);
+    final repository = SharedTaskRepository(db);
+    final space = await spaceRepository.create(
+      Space(
+        id: 'space-1',
+        name: '高数班',
+        type: 'class',
+        ownerId: 'owner-1',
+      ),
+    );
+    final task = await repository.create(
+      SharedTask(
+        id: 'shared-restore',
+        title: '找回实验报告',
+        spaceId: space.id,
+        dueAt: DateTime(2026, 6, 8, 18),
+        createdBy: 'owner-1',
+      ),
+      userId: 'owner-1',
+    );
+    await db.syncOperationDao.clearAll();
+
+    await repository.ignoreTask(task, userId: 'user-1');
+
+    expect(await repository.getVisible(userId: 'user-1'), isEmpty);
+    expect(
+      (await repository.getIgnored(userId: 'user-1')).single.id,
+      task.id,
+    );
+    expect((await db.sharedTaskDao.getAll()).single.id, task.id);
+
+    await repository.restoreIgnoredTask(task, userId: 'user-1');
+
+    expect(
+      (await repository.getVisible(userId: 'user-1')).single.id,
+      task.id,
+    );
+    expect(await repository.getIgnored(userId: 'user-1'), isEmpty);
+    final receipt = (await db.sharedTaskDao.getReceiptsByUser('user-1')).single;
+    expect(receipt.status, 'pending');
   });
 
   test('pulling a shared task creates a synced personal task and receipt',

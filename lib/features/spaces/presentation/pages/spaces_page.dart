@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/spaces/presentation/pages/space_detail_page.dart';
+import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_actions.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_sections.dart';
@@ -28,6 +29,9 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
     final l10n = context.l10n;
     final spacesAsync = ref.watch(spacesProvider);
     final spaces = spacesAsync.valueOrNull ?? const [];
+    final sharedTasks = ref.watch(sharedTasksProvider).valueOrNull ?? const [];
+    final pendingSharedTaskSpaceIds =
+        sharedTasks.map((task) => task.spaceId).toSet();
     final hasSpaces = spaces.isNotEmpty;
     final bottomInset = AppPageLayoutTokens.bottomInset(context);
     final contentPadding = EdgeInsets.fromLTRB(
@@ -52,6 +56,7 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
               isDark: Theme.of(context).brightness == Brightness.dark,
               spaces: spaces,
               padding: contentPadding,
+              pendingSharedTaskSpaceIds: pendingSharedTaskSpaceIds,
               onOpenSpace: openSpace,
             )
           : null,
@@ -87,6 +92,7 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
               SpacesPageSections(
                 isDark: Theme.of(context).brightness == Brightness.dark,
                 spacesAsync: spacesAsync,
+                pendingSharedTaskSpaceIds: pendingSharedTaskSpaceIds,
                 onOpenSpace: openSpace,
               ),
             ],

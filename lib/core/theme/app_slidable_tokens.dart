@@ -1,9 +1,10 @@
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 
 abstract final class AppSlidableTokens {
   const AppSlidableTokens._();
 
-  static const double rowRadius = AppSpacing.md4;
+  static const double rowRadius = AppRadius.taskCard;
   static const double cardBorderAlpha = 0.55;
   static const double capsuleHeight = AppSpacing.xxl;
   static const double capsuleGap = AppSpacing.sm2;

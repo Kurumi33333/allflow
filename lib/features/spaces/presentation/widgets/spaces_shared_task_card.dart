@@ -8,6 +8,7 @@ import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -79,12 +80,7 @@ class SpacesSharedTaskCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (task.isImportant)
-                Icon(
-                  AppIcons.star,
-                  color: isDark ? AppColors.darkWarning : AppColors.warning,
-                  size: AppIconTokens.iconSizeSm,
-                ),
+              if (task.isImportant) AppMetaBadge.important(),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),

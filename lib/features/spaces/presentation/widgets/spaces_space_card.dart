@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
+import 'package:allflow/shared/widgets/app_notification_dot.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -15,12 +16,14 @@ class SpacesSpaceCard extends StatelessWidget {
     required this.isDark,
     required this.onTap,
     required this.subtitle,
+    this.hasPendingSharedTasks = false,
   });
 
   final Space space;
   final bool isDark;
   final VoidCallback onTap;
   final String subtitle;
+  final bool hasPendingSharedTasks;
 
   @override
   Widget build(BuildContext context) {
@@ -42,16 +45,29 @@ class SpacesSpaceCard extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Row(
         children: [
-          AppIconBadge(
-            icon: isClass ? AppIcons.school_outlined : AppIcons.groups_outlined,
-            backgroundColor: background,
-            iconColor: accent,
-            shape: AppIconBadgeShape.circle,
-            size: AppIconTokens.badgeSizeLg,
-            iconSize: AppIconTokens.iconSizeMd,
-            opticalOffsetX: isClass
-                ? AppIconTokens.opticalOffsetNone
-                : AppIconTokens.peopleBadgeOpticalOffsetX,
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              AppIconBadge(
+                icon: isClass
+                    ? AppIcons.school_outlined
+                    : AppIcons.groups_outlined,
+                backgroundColor: background,
+                iconColor: accent,
+                shape: AppIconBadgeShape.circle,
+                size: AppIconTokens.badgeSizeLg,
+                iconSize: AppIconTokens.iconSizeMd,
+                opticalOffsetX: isClass
+                    ? AppIconTokens.opticalOffsetNone
+                    : AppIconTokens.peopleBadgeOpticalOffsetX,
+              ),
+              if (hasPendingSharedTasks)
+                const Positioned(
+                  top: AppIconTokens.notificationDotInset,
+                  right: AppIconTokens.notificationDotInset,
+                  child: AppNotificationDot(),
+                ),
+            ],
           ),
           const SizedBox(width: AppSpacing.lg),
           Expanded(

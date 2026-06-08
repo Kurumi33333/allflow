@@ -57,6 +57,8 @@ class CalendarTaskListSection extends StatelessWidget {
                           onTaskCompleteTap(task, center),
                       timeColor: meta.color,
                       isCollaborative: task.isCollaborative,
+                      isOverdue: meta.isOverdue,
+                      isImportant: task.isImportant,
                       checkbox: const InboxTaskCheckbox(checked: false),
                     ),
                   ),
@@ -87,19 +89,22 @@ _PendingTimeMeta _buildPendingTimeMeta(Task task, DateTime now) {
 
   if (dueDay.isBefore(today)) {
     return _PendingTimeMeta(
-      label: '已逾期 · ${formatTaskSubtitle(task.dueAt)}',
+      label: formatTaskSubtitle(task.dueAt),
       color: AppColors.error,
+      isOverdue: true,
     );
   }
   if (dueDay == today || dueDay == tomorrow) {
     return _PendingTimeMeta(
       label: formatTimeOnly(task.dueAt),
       color: AppColors.primary,
+      isOverdue: false,
     );
   }
   return _PendingTimeMeta(
     label: formatTaskSubtitle(task.dueAt),
     color: AppColors.primary,
+    isOverdue: false,
   );
 }
 
@@ -107,8 +112,10 @@ class _PendingTimeMeta {
   const _PendingTimeMeta({
     required this.label,
     required this.color,
+    required this.isOverdue,
   });
 
   final String label;
   final Color color;
+  final bool isOverdue;
 }

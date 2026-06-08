@@ -548,6 +548,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spacesIgnore => 'Ignore';
 
   @override
+  String get spacesIgnoredTasks => 'Ignored';
+
+  @override
+  String get spacesNoIgnoredTasks => 'No ignored tasks';
+
+  @override
+  String get spacesRestoreTask => 'Restore Task';
+
+  @override
   String get spacesAddToMyTodo => 'Add to My Todo';
 
   @override
@@ -555,6 +564,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharedTaskCreateTitle => 'New Shared Task';
+
+  @override
+  String get sharedTaskEditTitle => 'Edit Shared Task';
+
+  @override
+  String get sharedTaskDeleteTitle => 'Delete Shared Task';
+
+  @override
+  String get sharedTaskDeleteConfirm =>
+      'Delete this shared task? This will sync to all members.';
 
   @override
   String get settingsTitle => 'Settings';

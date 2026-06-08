@@ -19,11 +19,13 @@ class SharedTaskEditPage extends ConsumerStatefulWidget {
     super.key,
     required this.space,
     this.initialDraft,
+    this.initialSharedTask,
     this.aiRawResponse,
   });
 
   final Space space;
   final Task? initialDraft;
+  final SharedTask? initialSharedTask;
   final String? aiRawResponse;
 
   @override
@@ -35,18 +37,35 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
   late final TextEditingController _titleController;
   DateTime _dueAt = DateTime.now().add(const Duration(days: 1));
 
+  bool get _isEditing => widget.initialSharedTask != null;
+
   @override
   void initState() {
     super.initState();
-    _draft = widget.initialDraft ??
-        Task(
-          id: 'new_shared_${DateTime.now().millisecondsSinceEpoch}',
-          userId: _currentUserId(),
-          title: '',
-          dueAt: _dueAt,
-          courseName: widget.space.name,
-          spaceId: widget.space.id,
-        );
+    final sharedTask = widget.initialSharedTask;
+    _draft = sharedTask != null
+        ? Task(
+            id: sharedTask.id,
+            userId: sharedTask.createdBy,
+            title: sharedTask.title,
+            dueAt: sharedTask.dueAt,
+            courseName: sharedTask.spaceName,
+            isImportant: sharedTask.isImportant,
+            note: sharedTask.note,
+            sourceText: sharedTask.sourceText,
+            spaceId: sharedTask.spaceId,
+            createdAt: sharedTask.createdAt,
+            updatedAt: sharedTask.updatedAt,
+          )
+        : widget.initialDraft ??
+            Task(
+              id: 'new_shared_${DateTime.now().millisecondsSinceEpoch}',
+              userId: _currentUserId(),
+              title: '',
+              dueAt: _dueAt,
+              courseName: widget.space.name,
+              spaceId: widget.space.id,
+            );
     _dueAt = _draft.dueAt;
     _titleController = TextEditingController(text: _draft.title);
   }
@@ -75,7 +94,11 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
     return AppPageScaffold(
       safeArea: false,
       extendBodyBehindAppBar: true,
-      appBar: AppGlassAppBar(title: context.l10n.sharedTaskCreateTitle),
+      appBar: AppGlassAppBar(
+        title: _isEditing
+            ? context.l10n.sharedTaskEditTitle
+            : context.l10n.sharedTaskCreateTitle,
+      ),
       leading: AppHeaderRoundIconAction(
         icon: AppIcons.arrow_back_ios_new,
         tooltip: '返回',
@@ -113,8 +136,9 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
     final title = _titleController.text.trim();
     if (title.isEmpty) return;
     final userId = _currentUserId();
+    final existing = widget.initialSharedTask;
     final sharedTask = SharedTask(
-      id: '',
+      id: existing?.id ?? '',
       title: title,
       spaceId: widget.space.id,
       spaceName: widget.space.name,
@@ -122,10 +146,18 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
       isImportant: _draft.isImportant,
       note: _draft.note,
       sourceText: _draft.sourceText,
-      createdBy: userId,
-      postedBy: _publisherName(userId),
+      sourceVisible: existing?.sourceVisible ?? true,
+      createdBy: existing?.createdBy ?? userId,
+      updatedBy: _isEditing ? userId : existing?.updatedBy,
+      pulledCount: existing?.pulledCount ?? 0,
+      postedBy: existing?.postedBy ?? _publisherName(userId),
+      createdAt: existing?.createdAt,
     );
-    await ref.read(sharedTasksProvider.notifier).addSharedTask(sharedTask);
+    if (_isEditing) {
+      await ref.read(sharedTasksProvider.notifier).updateSharedTask(sharedTask);
+    } else {
+      await ref.read(sharedTasksProvider.notifier).addSharedTask(sharedTask);
+    }
     if (mounted) Navigator.of(context).maybePop(true);
   }
 

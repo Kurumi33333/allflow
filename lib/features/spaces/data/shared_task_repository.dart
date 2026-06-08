@@ -44,6 +44,19 @@ class SharedTaskRepository {
         .toList();
   }
 
+  Future<List<SharedTask>> getIgnored({required String userId}) async {
+    final tasks = await _dao.getAll();
+    final receipts = await _dao.getReceiptsByUser(userId);
+    final ignoredIds = receipts
+        .where((receipt) => receipt.status == 'ignored')
+        .map((receipt) => receipt.sharedTaskId)
+        .toSet();
+    return tasks
+        .where((task) => ignoredIds.contains(task.id))
+        .map(localSharedTaskToModel)
+        .toList();
+  }
+
   Future<Task> pullToTodo(SharedTask task, {required String userId}) async {
     final now = DateTime.now();
     final personalTask = Task(
@@ -83,6 +96,18 @@ class SharedTaskRepository {
     );
   }
 
+  Future<void> restoreIgnoredTask(
+    SharedTask task, {
+    required String userId,
+  }) async {
+    await _upsertReceipt(
+      sharedTaskId: task.id,
+      userId: userId,
+      status: 'pending',
+      clearIgnoredAt: true,
+    );
+  }
+
   Future<bool> canPublish({
     required String spaceId,
     required String userId,
@@ -111,7 +136,6 @@ class SharedTaskRepository {
       userId: userId,
     );
     final ownsSpace = space.ownerId == userId;
-    if (space.type == 'group') return member != null || ownsSpace;
     return ownsSpace || _isAdminRole(member?.role);
   }
 
@@ -231,6 +255,7 @@ class SharedTaskRepository {
     String? personalTaskId,
     DateTime? pulledAt,
     DateTime? ignoredAt,
+    bool clearIgnoredAt = false,
   }) async {
     final now = DateTime.now();
     final existing = await _dao.getReceiptByTaskAndUser(
@@ -244,7 +269,9 @@ class SharedTaskRepository {
       status: Value(status),
       personalTaskId: Value(personalTaskId ?? existing?.personalTaskId),
       pulledAt: Value(pulledAt ?? existing?.pulledAt),
-      ignoredAt: Value(ignoredAt ?? existing?.ignoredAt),
+      ignoredAt: clearIgnoredAt
+          ? const Value(null)
+          : Value(ignoredAt ?? existing?.ignoredAt),
     );
     await _dao.insertReceipt(receipt);
     final saved = await _dao.getReceiptByTaskAndUser(

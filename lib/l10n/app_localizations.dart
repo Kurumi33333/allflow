@@ -1083,6 +1083,24 @@ abstract class AppLocalizations {
   /// **'Ignore'**
   String get spacesIgnore;
 
+  /// No description provided for @spacesIgnoredTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignored'**
+  String get spacesIgnoredTasks;
+
+  /// No description provided for @spacesNoIgnoredTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No ignored tasks'**
+  String get spacesNoIgnoredTasks;
+
+  /// No description provided for @spacesRestoreTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Task'**
+  String get spacesRestoreTask;
+
   /// No description provided for @spacesAddToMyTodo.
   ///
   /// In en, this message translates to:
@@ -1100,6 +1118,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New Shared Task'**
   String get sharedTaskCreateTitle;
+
+  /// No description provided for @sharedTaskEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Shared Task'**
+  String get sharedTaskEditTitle;
+
+  /// No description provided for @sharedTaskDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Shared Task'**
+  String get sharedTaskDeleteTitle;
+
+  /// No description provided for @sharedTaskDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this shared task? This will sync to all members.'**
+  String get sharedTaskDeleteConfirm;
 
   /// No description provided for @settingsTitle.
   ///

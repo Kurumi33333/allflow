@@ -6,13 +6,16 @@ import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
+import 'package:allflow/features/spaces/presentation/pages/shared_task_edit_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/spaces/presentation/widgets/space_detail_task_card.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
+import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
@@ -31,10 +34,16 @@ class SpaceDetailPage extends ConsumerStatefulWidget {
 
 class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
   bool _canPublish = false;
+  bool _showIgnoredTasks = false;
   int _permissionRequestId = 0;
 
   List<SharedTask> get _tasks {
     final all = ref.watch(sharedTasksProvider).value ?? const [];
+    return all.where((task) => task.spaceId == widget.space.id).toList();
+  }
+
+  List<SharedTask> get _ignoredTasks {
+    final all = ref.watch(ignoredSharedTasksProvider).value ?? const [];
     return all.where((task) => task.spaceId == widget.space.id).toList();
   }
 
@@ -58,6 +67,12 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
 
   void _pullTask(SharedTask task) {
     ref.read(sharedTasksProvider.notifier).pullTask(task);
+  }
+
+  Future<void> _restoreTask(SharedTask task) async {
+    await ref.read(sharedTasksProvider.notifier).restoreIgnoredTask(task);
+    if (!mounted) return;
+    setState(() => _showIgnoredTasks = false);
   }
 
   String _currentUserId() {
@@ -91,10 +106,34 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     );
   }
 
+  void _openEditSharedTask(SharedTask task) {
+    Navigator.of(context).push(
+      appSecondaryPageRoute(
+        builder: (_) => SharedTaskEditPage(
+          space: widget.space,
+          initialSharedTask: task,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deleteSharedTask(SharedTask task) async {
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: context.l10n.sharedTaskDeleteTitle,
+      message: context.l10n.sharedTaskDeleteConfirm,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    await ref.read(sharedTasksProvider.notifier).deleteSharedTask(task);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
+    final ignoredTasks = _ignoredTasks;
+    final activeTasks = _showIgnoredTasks ? ignoredTasks : _tasks;
 
     return AppPageScaffold(
       safeArea: false,
@@ -118,27 +157,59 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
               AppActionTokens.captureFabSize + AppSpacing.xl2,
             ),
             children: [
-              Text(l10n.spacesDetailSharedTasks,
-                  style: AppTypography.sectionTitle.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
-                  )),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.spacesDetailSharedTasks,
+                      style: AppTypography.sectionTitle.copyWith(
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  if (ignoredTasks.isNotEmpty)
+                    AppButton(
+                      label: _showIgnoredTasks
+                          ? l10n.spacesDetailSharedTasks
+                          : l10n.spacesIgnoredTasks,
+                      size: AppActionSize.sm,
+                      variant: AppActionVariant.tertiary,
+                      expand: false,
+                      onPressed: () => setState(
+                        () => _showIgnoredTasks = !_showIgnoredTasks,
+                      ),
+                    ),
+                ],
+              ),
               const SizedBox(height: AppSpacing.blockGap),
-              if (_tasks.isEmpty)
+              if (activeTasks.isEmpty)
                 AppEmptyState(
                   icon: AppIcons.inbox_outlined,
-                  message: l10n.spacesSharedPoolEmpty,
+                  message: _showIgnoredTasks
+                      ? l10n.spacesNoIgnoredTasks
+                      : l10n.spacesSharedPoolEmpty,
                   variant: AppEmptyStateVariant.quiet,
                 )
               else
-                ..._tasks.map(
-                  (task) => SpaceDetailTaskCard(
-                    task: task,
-                    isDark: isDark,
-                    onIgnore: () => _ignoreTask(task),
-                    onAdd: () => _pullTask(task),
-                  ),
+                ...activeTasks.map(
+                  (task) {
+                    final canManage =
+                        ref.watch(sharedTaskCanManageProvider(task)).value ??
+                            false;
+                    return SpaceDetailTaskCard(
+                      task: task,
+                      isDark: isDark,
+                      ignored: _showIgnoredTasks,
+                      canManage: canManage,
+                      onIgnore: () => _ignoreTask(task),
+                      onAdd: () => _pullTask(task),
+                      onRestore: () => _restoreTask(task),
+                      onEdit: () => _openEditSharedTask(task),
+                      onDelete: () => _deleteSharedTask(task),
+                    );
+                  },
                 ),
             ],
           ),

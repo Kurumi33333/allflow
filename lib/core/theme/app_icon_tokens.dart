@@ -15,6 +15,9 @@ abstract final class AppIconTokens {
   static const double xl = 34;
 
   static const double opticalOffsetNone = 0;
+  static const double notificationDotSize = 8;
+  static const double notificationDotBorderWidth = 2;
+  static const double notificationDotInset = 2;
 
   // Font Awesome crowd glyphs look optically right-shifted in compact badges.
   static const double peopleBadgeOpticalOffsetX = -1;
