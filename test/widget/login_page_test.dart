@@ -1,10 +1,10 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
-import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/auth/presentation/pages/login_page.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/actions/app_text_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,27 +19,27 @@ void main() {
     _prefs = await SharedPreferences.getInstance();
   });
 
-  testWidgets('join class dialog uses horizontal primary save action',
+  testWidgets('login page does not expose join space entry', (tester) async {
+    await tester.pumpWidget(_buildTestApp(const LoginPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('加入空间'), findsNothing);
+    expect(find.text('或'), findsNothing);
+  });
+
+  testWidgets('forgot password is a text action, not a filled button',
       (tester) async {
     await tester.pumpWidget(_buildTestApp(const LoginPage()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('加入空间'));
-    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppTextAction, '忘记密码？'), findsOneWidget);
+    expect(find.widgetWithText(AppButton, '忘记密码？'), findsNothing);
 
-    final cancelRect = tester.getRect(find.text('取消'));
-    final saveRect = tester.getRect(find.text('保存'));
-    expect((cancelRect.center.dy - saveRect.center.dy).abs(), lessThan(1));
-    expect(cancelRect.right, lessThan(saveRect.left));
-
-    final buttons = tester.widgetList<AppButton>(find.byType(AppButton));
-    final cancelButton = buttons.singleWhere((button) => button.label == '取消');
-    final saveButton = buttons.singleWhere((button) => button.label == '保存');
-
-    expect(cancelButton.variant, AppActionVariant.tertiary);
-    expect(saveButton.variant, AppActionVariant.primary);
-    expect(cancelButton.radius, AppRadius.dialogAction);
-    expect(saveButton.radius, AppRadius.dialogAction);
+    final forgotTextRect = tester.getRect(find.text('忘记密码？'));
+    final loginButtonRect =
+        tester.getRect(find.widgetWithText(AppButton, '登录'));
+    expect(forgotTextRect.right, greaterThan(loginButtonRect.center.dx));
+    expect(loginButtonRect.right - forgotTextRect.right, AppSpacing.sm);
   });
 }
 

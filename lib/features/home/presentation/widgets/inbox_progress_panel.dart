@@ -20,6 +20,7 @@ class InboxProgressPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxWidth <
@@ -35,8 +36,9 @@ class InboxProgressPanel extends StatelessWidget {
                 : InboxProgressPanelTokens.regularCardPadding,
           ),
           borderRadius: AppRadius.card,
-          backgroundColor: AppColors.surfaceRaised,
-          borderColor: AppColors.borderSubtle,
+          backgroundColor:
+              isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+          borderColor: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
           shadow: AppShadows.cardSoft,
           child: InboxProgressPanelActiveState(
             compact: compact,

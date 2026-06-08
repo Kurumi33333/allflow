@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
@@ -17,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
+import 'package:motor/motor.dart';
 
 void main() {
   testWidgets('settings profile and groups use lighter hierarchy radii',
@@ -197,8 +199,21 @@ void main() {
     await tester.tap(find.text('应用主题'));
     await tester.pumpAndSettle();
 
-    expect(find.text('浅色模式'), findsOneWidget);
-    expect(find.text('深色模式'), findsOneWidget);
+    expect(find.text('浅色模式'), findsNothing);
+    expect(find.text('深色模式'), findsNothing);
+    expect(find.byIcon(AppIcons.wb_sunny), findsOneWidget);
+    expect(find.byIcon(AppIcons.dark_mode), findsNothing);
+    expect(find.text('Auto'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Auto'),
+          matching: find.byType(AppActionRow),
+        ),
+        matching: find.byType(Switch),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byTooltip('返回').last);
     await tester.pumpAndSettle();
@@ -228,6 +243,54 @@ void main() {
 
     expect(find.text('账号资料'), findsOneWidget);
     expect(find.text('保存'), findsOneWidget);
+  });
+
+  testWidgets('theme detail updates live and toggles dark back to light',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          theme: ThemeData.light(),
+          darkTheme: ThemeData.dark(),
+          themeMode: ThemeMode.light,
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const SettingsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('应用主题'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(AppIcons.wb_sunny), findsOneWidget);
+    expect(find.byIcon(AppIcons.dark_mode), findsNothing);
+
+    await tester.tap(find.byTooltip('深色模式'));
+    await tester.pump();
+
+    expect(find.byType(SingleMotionBuilder), findsWidgets);
+    expect(find.byIcon(AppIcons.dark_mode), findsOneWidget);
+    expect(find.byIcon(AppIcons.wb_sunny), findsOneWidget);
+
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(AppIcons.dark_mode), findsOneWidget);
+    expect(find.byIcon(AppIcons.wb_sunny), findsNothing);
+
+    await tester.tap(find.byTooltip('浅色模式'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(AppIcons.wb_sunny), findsOneWidget);
+    expect(find.byIcon(AppIcons.dark_mode), findsNothing);
   });
 }
 

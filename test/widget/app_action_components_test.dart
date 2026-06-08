@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
@@ -50,12 +53,55 @@ void main() {
     expect(AppRadius.dayCell, 18);
     expect(AppRadius.taskCard, 31);
     expect(AppRadius.card, 31);
+    expect(AppRadius.button, AppRadius.pageOptionCard);
+    expect(AppRadius.input, AppRadius.pageOptionCard);
     expect(AppRadius.pageOptionCard, 29);
     expect(AppRadius.dialog, 29);
     expect(AppRadius.sheet, 29);
     expect(AppShapeTokens.cornerSmoothing, 0.65);
     expect(shape, isA<SmoothRectangleBorder>());
     expect(shape.borderRadius, isA<SmoothBorderRadius>());
+  });
+
+  test('lib rounded rectangles stay on AppShapes smooth corners', () {
+    final offenders = <String>[];
+    final bannedPatterns = <String>[
+      'BorderRadius.circular(',
+      'BorderRadius.only(',
+      'BorderRadius.all(',
+      'RoundedRectangleBorder(',
+      'ContinuousRectangleBorder(',
+      'ClipRRect(',
+      'RRect.',
+      'drawRRect(',
+      'addRRect(',
+      'OutlineInputBorder(',
+    ];
+    final allowlistedFiles = <String>{
+      _normalizedPath('lib/core/theme/app_shapes.dart'),
+    };
+
+    for (final file in _dartFilesUnder('lib')) {
+      final normalizedPath = _normalizedPath(file.path);
+      if (allowlistedFiles.contains(normalizedPath)) continue;
+
+      final lines = file.readAsLinesSync();
+      for (var i = 0; i < lines.length; i += 1) {
+        final trimmed = lines[i].trimLeft();
+        if (trimmed.startsWith('//')) continue;
+        for (final pattern in bannedPatterns) {
+          if (trimmed.contains(pattern)) {
+            offenders.add('$normalizedPath:${i + 1}: $pattern');
+          }
+        }
+      }
+    }
+
+    expect(
+      offenders,
+      isEmpty,
+      reason: 'Rounded rectangles must use AppShapes Figma smooth helpers.',
+    );
   });
 
   testWidgets('AppCard renders with Figma smooth rectangle shape',
@@ -296,7 +342,57 @@ void main() {
         matching: find.byType(TextField),
       ),
     );
+    expect(field.decoration!.enabledBorder, isA<AppSmoothInputBorder>());
     expect(field.decoration!.focusedBorder, isA<AppSmoothInputBorder>());
+    final enabledBorder =
+        field.decoration!.enabledBorder! as AppSmoothInputBorder;
+    final focusedBorder =
+        field.decoration!.focusedBorder! as AppSmoothInputBorder;
+    expect(enabledBorder.radius, AppRadius.input);
+    expect(focusedBorder.radius, AppRadius.input);
+  });
+
+  testWidgets('password text fields toggle visibility with Solar icons',
+      (tester) async {
+    final controller = TextEditingController(text: 'secret');
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AuthTextField(
+            controller: controller,
+            label: '密码',
+            hint: '请输入密码',
+            icon: AppIcons.lock_outline,
+            isPassword: true,
+          ),
+        ),
+      ),
+    );
+
+    TextField field() => tester.widget<TextField>(
+          find.descendant(
+            of: find.byType(TextFormField),
+            matching: find.byType(TextField),
+          ),
+        );
+
+    expect(field().obscureText, isTrue);
+    expect(find.byIcon(AppIcons.visibility), findsOneWidget);
+    expect(find.byIcon(AppIcons.visibility_off), findsNothing);
+    expect(find.byType(IconButton), findsNothing);
+    final fieldRect = tester.getRect(find.byType(TextFormField));
+    final visibilityRect = tester.getRect(find.byIcon(AppIcons.visibility));
+    expect(fieldRect.right - visibilityRect.center.dx, lessThan(56));
+    expect(visibilityRect.center.dx, greaterThan(fieldRect.center.dx));
+
+    await tester.tap(find.byTooltip('显示密码'));
+    await tester.pump();
+
+    expect(field().obscureText, isFalse);
+    expect(find.byIcon(AppIcons.visibility_off), findsOneWidget);
+    expect(find.byIcon(AppIcons.visibility), findsNothing);
   });
 
   testWidgets('search dialogs use smooth rectangle shapes', (tester) async {
@@ -1296,4 +1392,15 @@ void main() {
     expect(movingPill.translation.dx, greaterThan(0));
     expect(movingPill.translation.dx, lessThan(1.2));
   });
+}
+
+Iterable<File> _dartFilesUnder(String path) {
+  return Directory(path)
+      .listSync(recursive: true)
+      .whereType<File>()
+      .where((file) => file.path.endsWith('.dart'));
+}
+
+String _normalizedPath(String path) {
+  return path.replaceAll(r'\', '/');
 }

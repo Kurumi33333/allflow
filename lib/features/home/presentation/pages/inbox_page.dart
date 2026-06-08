@@ -130,6 +130,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = DateTime.now();
     final buckets = ref.watch(inboxBucketsProvider);
     final pending = buckets.pending;
@@ -140,7 +141,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     return AppPageScaffold(
       safeArea: false,
       padding: EdgeInsets.zero,
-      backgroundColor: AppColors.background,
+      backgroundColor: isDark ? AppColors.darkSurface : AppColors.background,
       // Stack 仅有单 child，且 scaffold 已是渲染边界——直接去掉 Stack 并加
       // RepaintBoundary 隔离滚动重绘，避免溢出到外部装饰层。
       body: AppSlidableActionScope(

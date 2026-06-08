@@ -35,6 +35,8 @@ abstract final class AppIcons {
   static final IconData email_outlined = SolarIconsBold.letter;
   static final IconData error_outline = SolarIconsBold.dangerCircle;
   static final IconData event_busy_outlined = SolarIconsBold.calendarMark;
+  static final IconData visibility = SolarIconsBold.eye;
+  static final IconData visibility_off = SolarIconsBold.eyeClosed;
   static final IconData fact_check_rounded = SolarIconsBold.clipboardCheck;
   static final IconData groups_outlined = SolarIconsBold.usersGroupRounded;
   static final IconData groups_rounded = SolarIconsBold.usersGroupTwoRounded;
@@ -48,6 +50,7 @@ abstract final class AppIcons {
   static final IconData keyboard_arrow_up = SolarIconsBold.altArrowUp;
   static final IconData lock_outline = SolarIconsBold.lock;
   static final IconData logout = SolarIconsBold.logout_3;
+  static final IconData dark_mode = SolarIconsBold.moon;
   static final IconData mic_none_outlined = SolarIconsBold.microphone;
   static final IconData motion_photos_off_outlined =
       SolarIconsBold.accessibility;

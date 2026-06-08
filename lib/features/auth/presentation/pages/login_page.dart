@@ -1,10 +1,8 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/router/app_routes.dart';
-import 'package:allflow/data/remote/supabase_space_client.dart';
 import 'package:allflow/features/auth/presentation/auth_error_mapper.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_page_shell.dart';
 import 'package:allflow/features/auth/presentation/widgets/login_form.dart';
-import 'package:allflow/shared/widgets/app_dialog_action_row.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -74,59 +72,6 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  Future<void> _joinByInviteCode() async {
-    final codeCtrl = TextEditingController();
-    bool? submitted;
-    try {
-      submitted = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) {
-          final l10n = dialogContext.l10n;
-          return AlertDialog(
-            title: Text(l10n.loginJoinClass),
-            content: TextField(
-              controller: codeCtrl,
-              decoration: InputDecoration(labelText: l10n.loginInviteCodeLabel),
-            ),
-            actions: [
-              AppDialogActionRow(
-                cancelLabel: l10n.commonCancel,
-                confirmLabel: l10n.commonSave,
-                onCancel: () => Navigator.of(dialogContext).pop(false),
-                onConfirm: () => Navigator.of(dialogContext).pop(true),
-              ),
-            ],
-          );
-        },
-      );
-    } finally {
-      codeCtrl.dispose();
-    }
-    if (submitted != true) return;
-    final currentUser = Supabase.instance.client.auth.currentUser;
-    if (currentUser == null) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.loginJoinNeedLogin)),
-      );
-      return;
-    }
-    final inviteCode = codeCtrl.text.trim();
-    if (inviteCode.isEmpty) return;
-    final client = SupabaseSpaceClient(Supabase.instance.client);
-    final spaceId = await client.resolveInviteCode(inviteCode);
-    if (spaceId == null) {
-      if (!mounted) return;
-      setState(() => _errorText = context.l10n.loginInviteCodeInvalid);
-      return;
-    }
-    await client.joinSpace(spaceId, currentUser.id, 'member');
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.loginJoinSuccess)),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -142,7 +87,6 @@ class _LoginPageState extends State<LoginPage> {
         errorText: _errorText,
         onSignIn: _signIn,
         onResetPassword: _sendPasswordReset,
-        onJoinByInviteCode: _joinByInviteCode,
         onGoRegister: () => context.go(AppRoutes.register),
       ),
     );

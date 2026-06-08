@@ -18,8 +18,8 @@ abstract final class AppRadius {
   static const double pill = 999;
 
   static const double card = taskCard;
-  static const double input = sm;
-  static const double button = pill;
+  static const double input = pageOptionCard;
+  static const double button = pageOptionCard;
   static const double chip = sm;
   static const double sheet = pageOptionCard;
   static const double nav = sm;

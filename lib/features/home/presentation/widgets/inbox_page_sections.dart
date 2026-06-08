@@ -96,6 +96,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final completedAll = widget.completed;
     final visibleEnd = _visibleCount.clamp(0, completedAll.length);
     final hasMore = completedAll.length > visibleEnd;
@@ -149,7 +150,9 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                 titleStyle: (Theme.of(context).textTheme.titleLarge ??
                         AppTypography.titleLarge)
                     .copyWith(
-                  color: AppColors.textTertiary,
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.textTertiary,
                   fontWeight: FontWeight.w600,
                 ),
                 trailingWidget: _CompletedSectionToggle(
@@ -268,6 +271,7 @@ class _InboxCompletedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final textTheme = Theme.of(context).textTheme;
     return AppSlidableTaskRow(
       taskId: task.id,
@@ -295,14 +299,18 @@ class _InboxCompletedRow extends StatelessWidget {
               ((textTheme.titleLarge ?? AppTypography.titleLarge).fontSize ??
                       AppTypography.titleLarge.fontSize!) +
                   1,
-          color: AppColors.completedText.withValues(
-            alpha: InboxPageTokens.completedTitleAlpha,
-          ),
+          color: isDark
+              ? AppColors.darkTextSecondary
+              : AppColors.completedText.withValues(
+                  alpha: InboxPageTokens.completedTitleAlpha,
+                ),
           fontWeight: FontWeight.w500,
         ),
-        timeColor: AppColors.completedMeta.withValues(
-          alpha: InboxPageTokens.completedTimeAlpha,
-        ),
+        timeColor: isDark
+            ? AppColors.darkTextTertiary
+            : AppColors.completedMeta.withValues(
+                alpha: InboxPageTokens.completedTimeAlpha,
+              ),
         checkbox: const InboxTaskCheckbox(
           checked: true,
           borderColor: AppColors.completedIcon,
@@ -327,6 +335,7 @@ class _CompletedSectionToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final textTheme = Theme.of(context).textTheme;
     return AppPressableSurface(
       onPressed: onTap,
@@ -343,7 +352,8 @@ class _CompletedSectionToggle extends StatelessWidget {
             '$count',
             style:
                 (textTheme.titleMedium ?? AppTypography.titleMedium).copyWith(
-              color: AppColors.textTertiary,
+              color:
+                  isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -353,7 +363,8 @@ class _CompletedSectionToggle extends StatelessWidget {
                 ? AppIcons.keyboard_arrow_up
                 : AppIcons.keyboard_arrow_down,
             size: AppSpacing.md2,
-            color: AppColors.completedArrow,
+            color:
+                isDark ? AppColors.darkTextTertiary : AppColors.completedArrow,
           ),
         ],
       ),
@@ -407,6 +418,7 @@ class _LoadMoreButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -423,7 +435,8 @@ class _LoadMoreButton extends StatelessWidget {
             '查看更多',
             style:
                 (textTheme.titleMedium ?? AppTypography.titleMedium).copyWith(
-              color: AppColors.completedMeta,
+              color:
+                  isDark ? AppColors.darkTextTertiary : AppColors.completedMeta,
               fontWeight: FontWeight.w500,
             ),
           ),

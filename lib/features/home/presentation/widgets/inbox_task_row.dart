@@ -71,6 +71,7 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AppPressableSurface(
       onPressed: widget.onTap,
       semanticLabel: '打开任务',
@@ -121,7 +122,9 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
                       ),
                       style: widget.titleStyle ??
                           AppTypography.inboxTaskTitle.copyWith(
-                            color: AppColors.textPrimary,
+                            color: isDark
+                                ? AppColors.darkTextPrimary
+                                : AppColors.textPrimary,
                           ),
                     ),
                   ),
@@ -142,8 +145,10 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
                           ),
                           style: widget.timeStyle ??
                               AppTypography.inboxTaskMetaTight.copyWith(
-                                color:
-                                    widget.timeColor ?? AppColors.textTertiary,
+                                color: widget.timeColor ??
+                                    (isDark
+                                        ? AppColors.darkTextTertiary
+                                        : AppColors.textTertiary),
                               ),
                         ),
                       ),

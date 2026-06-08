@@ -58,14 +58,11 @@ class SettingsEditProfileSection extends StatelessWidget {
     Navigator.of(context).push(
       appSecondaryPageRoute(
         builder: (_) => SettingsDetailPage(
-          isDark: isDark,
           title: l10n.settingsProfileDetails,
           child: AppCard(
             padding: const EdgeInsets.all(AppSpacing.cardPadding),
             borderRadius: AppRadius.pageOptionCard,
             showShadow: false,
-            backgroundColor:
-                isDark ? AppColors.darkSurfaceRaised : AppColors.card,
             child: _ProfileForm(
               isDark: isDark,
               l10n: l10n,

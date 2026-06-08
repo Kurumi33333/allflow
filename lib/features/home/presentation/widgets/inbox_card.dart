@@ -12,13 +12,15 @@ class InboxCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: AppColors.surfaceRaised,
+        color: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
         shape: AppShapes.smoothRect(
           InboxPageTokens.cardRadius,
           side: BorderSide(
-            color: AppColors.borderSubtle.withValues(
+            color: (isDark ? AppColors.darkBorder : AppColors.borderSubtle)
+                .withValues(
               alpha: InboxPageTokens.cardBorderAlpha,
             ),
           ),
@@ -35,6 +37,7 @@ class InboxCard extends StatelessWidget {
     required Widget Function(int index) builder,
     double dividerIndent = 0,
     bool showDivider = true,
+    Color? dividerColor,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -48,7 +51,7 @@ class InboxCard extends StatelessWidget {
               Divider(
                 height: 1,
                 indent: dividerIndent,
-                color: AppColors.divider,
+                color: dividerColor ?? AppColors.divider,
               ),
           ],
         );
