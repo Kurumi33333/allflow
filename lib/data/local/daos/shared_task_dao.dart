@@ -21,6 +21,10 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase>
   Stream<List<LocalSharedTask>> watchAll() =>
       (select(localSharedTasks)..where((t) => t.deletedAt.isNull())).watch();
 
+  Stream<List<LocalSharedTaskReceipt>> watchReceiptsByUser(String userId) =>
+      (select(localSharedTaskReceipts)..where((r) => r.userId.equals(userId)))
+          .watch();
+
   Future<List<LocalSharedTask>> getBySpaceId(String spaceId) =>
       (select(localSharedTasks)
             ..where((t) => t.spaceId.equals(spaceId))

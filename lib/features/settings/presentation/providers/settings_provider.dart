@@ -65,8 +65,8 @@ class SettingsState {
 }
 
 final class SettingsNotifier extends Notifier<SettingsState> {
-  static const _defaultDisplayName = '校园先行者';
-  static const _defaultEmail = 'campus.todo@university.edu';
+  static const _defaultDisplayName = 'allflow 用户';
+  static const _defaultEmail = 'hello@allflow.app';
   static const _defaultReminderLeadMinutes = <int>[1440, 120];
   static const _defaultDailySummaryTime = TimeOfDay(hour: 8, minute: 0);
 

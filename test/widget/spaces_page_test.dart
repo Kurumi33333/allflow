@@ -289,7 +289,7 @@ void main() {
 
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.text('空间名称'), findsOneWidget);
-      expect(find.text('班级'), findsOneWidget);
+      expect(find.text('团队'), findsOneWidget);
       expect(find.text('小组'), findsOneWidget);
       expect(find.text('保存'), findsOneWidget);
     });
@@ -907,7 +907,7 @@ void main() {
               () => _FakeRestorableSharedTasksNotifier(pending, ignored),
             ),
             ignoredSharedTasksProvider.overrideWith(
-              (ref) async => ignored,
+              (ref) => Stream.value(ignored),
             ),
           ],
         ),
@@ -940,6 +940,9 @@ Widget _buildTestApp({List<Override> overrides = const []}) {
     overrides: [
       sharedPreferencesProvider.overrideWithValue(_prefs),
       appDatabaseProvider.overrideWithValue(_database),
+      sharedTasksProvider.overrideWith(
+        () => _FakeSharedTasksNotifier(const <SharedTask>[]),
+      ),
       ...overrides,
     ],
     child: MaterialApp(

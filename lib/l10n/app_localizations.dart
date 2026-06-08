@@ -62,8 +62,7 @@ import 'app_localizations_zh.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,8 +82,7 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
     GlobalMaterialLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
@@ -101,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'CampusTodo'**
+  /// **'allflow'**
   String get appTitle;
 
   /// No description provided for @commonSave.
@@ -239,7 +236,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginTagline.
   ///
   /// In en, this message translates to:
-  /// **'Master your campus deadlines with AI'**
+  /// **'Use AI to stay on top of every deadline'**
   String get loginTagline;
 
   /// No description provided for @loginEmailLabel.
@@ -251,7 +248,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginEmailHint.
   ///
   /// In en, this message translates to:
-  /// **'your.name@university.edu'**
+  /// **'name@example.com'**
   String get loginEmailHint;
 
   /// No description provided for @loginEmailRequired.
@@ -311,7 +308,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginJoinClass.
   ///
   /// In en, this message translates to:
-  /// **'Join Class'**
+  /// **'Join Space'**
   String get loginJoinClass;
 
   /// No description provided for @loginNoAccount.
@@ -341,7 +338,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Set up your CampusTodo profile'**
+  /// **'Set up your allflow profile'**
   String get registerSubtitle;
 
   /// No description provided for @registerNameLabel.
@@ -371,7 +368,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerEmailHint.
   ///
   /// In en, this message translates to:
-  /// **'your.name@university.edu'**
+  /// **'name@example.com'**
   String get registerEmailHint;
 
   /// No description provided for @registerEmailRequired.
@@ -431,13 +428,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTitle.
   ///
   /// In en, this message translates to:
-  /// **'Master Your Campus Life'**
+  /// **'Master Your Work and Life Flow'**
   String get onboardingTitle;
 
   /// No description provided for @onboardingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The smartest way to capture, organize, and sync your university tasks.'**
+  /// **'The smarter way to capture, organize, and sync every task.'**
   String get onboardingSubtitle;
 
   /// No description provided for @onboardingGetStarted.
@@ -467,7 +464,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingFeatureCaptureSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Turn group chats, screenshots, and syllabi into todo items instantly.'**
+  /// **'Turn messages, screenshots, and notices into todo items instantly.'**
   String get onboardingFeatureCaptureSubtitle;
 
   /// No description provided for @onboardingFeatureSpacesTitle.
@@ -479,7 +476,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingFeatureSpacesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Join your class or study group to sync deadlines with classmates.'**
+  /// **'Join teams or groups to sync deadlines with members.'**
   String get onboardingFeatureSpacesSubtitle;
 
   /// No description provided for @onboardingFeatureReminderTitle.
@@ -491,7 +488,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingFeatureReminderSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Smart reminders and overdue alerts keep you on track for every exam.'**
+  /// **'Smart reminders and overdue alerts keep every key moment on track.'**
   String get onboardingFeatureReminderSubtitle;
 
   /// No description provided for @todayOverdue.
@@ -551,7 +548,7 @@ abstract class AppLocalizations {
   /// No description provided for @todaySharedPendingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'New items from class and design group'**
+  /// **'New items from teams and groups'**
   String get todaySharedPendingSubtitle;
 
   /// No description provided for @todayPending.
@@ -635,7 +632,7 @@ abstract class AppLocalizations {
   /// No description provided for @captureQuickAddHint.
   ///
   /// In en, this message translates to:
-  /// **'Quick add, for example: math homework due tomorrow'**
+  /// **'Quick add, for example: submit proposal tomorrow'**
   String get captureQuickAddHint;
 
   /// No description provided for @captureEmptyQuickAdd.
@@ -659,13 +656,13 @@ abstract class AppLocalizations {
   /// No description provided for @captureTagExam.
   ///
   /// In en, this message translates to:
-  /// **'Exam'**
+  /// **'Milestone'**
   String get captureTagExam;
 
   /// No description provided for @captureTagAssignment.
   ///
   /// In en, this message translates to:
-  /// **'Assignment'**
+  /// **'Deliverable'**
   String get captureTagAssignment;
 
   /// No description provided for @captureTagMeeting.
@@ -815,7 +812,7 @@ abstract class AppLocalizations {
   /// No description provided for @editTaskCourse.
   ///
   /// In en, this message translates to:
-  /// **'Course'**
+  /// **'Category'**
   String get editTaskCourse;
 
   /// No description provided for @editTaskImportant.
@@ -887,37 +884,37 @@ abstract class AppLocalizations {
   /// No description provided for @coursesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Courses'**
+  /// **'Categories'**
   String get coursesTitle;
 
   /// No description provided for @coursesAddNew.
   ///
   /// In en, this message translates to:
-  /// **'Add New Course'**
+  /// **'Add New Category'**
   String get coursesAddNew;
 
   /// No description provided for @coursesEdit.
   ///
   /// In en, this message translates to:
-  /// **'Edit Course'**
+  /// **'Edit Category'**
   String get coursesEdit;
 
   /// No description provided for @coursesNameLabel.
   ///
   /// In en, this message translates to:
-  /// **'Course Name'**
+  /// **'Category Name'**
   String get coursesNameLabel;
 
   /// No description provided for @coursesNameHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter course name'**
+  /// **'Enter category name'**
   String get coursesNameHint;
 
   /// No description provided for @coursesCreate.
   ///
   /// In en, this message translates to:
-  /// **'Create Course'**
+  /// **'Create Category'**
   String get coursesCreate;
 
   /// No description provided for @coursesSaveChanges.
@@ -929,7 +926,7 @@ abstract class AppLocalizations {
   /// No description provided for @coursesDeleteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete Course'**
+  /// **'Delete Category'**
   String get coursesDeleteTitle;
 
   /// No description provided for @coursesDeleteConfirm.
@@ -941,19 +938,19 @@ abstract class AppLocalizations {
   /// No description provided for @coursesIntro.
   ///
   /// In en, this message translates to:
-  /// **'Courses help you categorize tasks, and AI can suggest them from your input.'**
+  /// **'Categories help organize tasks, and AI can suggest them from your input.'**
   String get coursesIntro;
 
   /// No description provided for @coursesYourCourses.
   ///
   /// In en, this message translates to:
-  /// **'Your Courses'**
+  /// **'Your Categories'**
   String get coursesYourCourses;
 
   /// No description provided for @coursesEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No courses yet'**
+  /// **'No categories yet'**
   String get coursesEmpty;
 
   /// No description provided for @coursesCreateCategory.
@@ -977,7 +974,7 @@ abstract class AppLocalizations {
   /// No description provided for @spacesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Collaborate with classmates to stay aligned on deadlines'**
+  /// **'Collaborate with members to stay aligned on deadlines'**
   String get spacesSubtitle;
 
   /// No description provided for @spacesYourSpaces.
@@ -1031,7 +1028,7 @@ abstract class AppLocalizations {
   /// No description provided for @spacesEmptySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Join a class or study group to start receiving shared tasks'**
+  /// **'Join a team or group to start receiving shared tasks'**
   String get spacesEmptySubtitle;
 
   /// No description provided for @spacesSharedPoolEmpty.
@@ -1050,8 +1047,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{spacesCount} spaces · {sharedTaskCount} shared tasks'**
-  String spacesSummaryWithSharedTasks(
-      Object spacesCount, Object sharedTaskCount);
+  String spacesSummaryWithSharedTasks(Object spacesCount, Object sharedTaskCount);
 
   /// No description provided for @spacesMembers.
   ///
@@ -1062,7 +1058,7 @@ abstract class AppLocalizations {
   /// No description provided for @spacesTypeClass.
   ///
   /// In en, this message translates to:
-  /// **'Class'**
+  /// **'Team'**
   String get spacesTypeClass;
 
   /// No description provided for @spacesTypeGroup.
@@ -1272,13 +1268,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsProfileName.
   ///
   /// In en, this message translates to:
-  /// **'Campus Pioneer'**
+  /// **'allflow User'**
   String get settingsProfileName;
 
   /// No description provided for @settingsProfileEmail.
   ///
   /// In en, this message translates to:
-  /// **'campus.todo@university.edu'**
+  /// **'hello@allflow.app'**
   String get settingsProfileEmail;
 
   /// No description provided for @profileTitle.
@@ -1290,7 +1286,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileMajor.
   ///
   /// In en, this message translates to:
-  /// **'Class of 2024, Computer Science'**
+  /// **'Focused task manager'**
   String get profileMajor;
 
   /// No description provided for @profileSectionSpaces.
@@ -1314,7 +1310,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileMenuMySpaces.
   ///
   /// In en, this message translates to:
-  /// **'My Classes / Groups'**
+  /// **'My Spaces'**
   String get profileMenuMySpaces;
 
   /// No description provided for @profileMenuMySpacesSubtitle.
@@ -1332,7 +1328,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileMenuJoinSpaceSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Join a class with an invite code'**
+  /// **'Join a space with an invite code'**
   String get profileMenuJoinSpaceSubtitle;
 
   /// No description provided for @profileMenuCalendar.
@@ -1350,7 +1346,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileMenuCourses.
   ///
   /// In en, this message translates to:
-  /// **'Course & Category Management'**
+  /// **'Category Management'**
   String get profileMenuCourses;
 
   /// No description provided for @profileMenuCoursesSubtitle.
@@ -1374,7 +1370,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileMenuAbout.
   ///
   /// In en, this message translates to:
-  /// **'About CampusTodo'**
+  /// **'About allflow'**
   String get profileMenuAbout;
 
   /// No description provided for @profileMenuAboutSubtitle.
@@ -1410,7 +1406,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileAboutTitle.
   ///
   /// In en, this message translates to:
-  /// **'About CampusTodo'**
+  /// **'About allflow'**
   String get profileAboutTitle;
 
   /// No description provided for @profileAboutMessage.
@@ -1434,7 +1430,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionGuideDescription.
   ///
   /// In en, this message translates to:
-  /// **'CampusTodo needs notification permission to remind you of upcoming task deadlines. Once enabled, you will receive:'**
+  /// **'allflow needs notification permission to remind you of upcoming task deadlines. Once enabled, you will receive:'**
   String get permissionGuideDescription;
 
   /// No description provided for @permissionGuideFeature1.
@@ -1684,8 +1680,7 @@ abstract class AppLocalizations {
   String get navBack;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -1694,25 +1689,25 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en':
-      return AppLocalizationsEn();
-    case 'zh':
-      return AppLocalizationsZh();
+    case 'en': return AppLocalizationsEn();
+    case 'zh': return AppLocalizationsZh();
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.'
+  );
 }

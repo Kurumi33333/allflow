@@ -19,6 +19,7 @@ class AppButton extends StatelessWidget {
     this.expand = true,
     this.loading = false,
     this.backgroundColor,
+    this.radius,
   });
 
   final String label;
@@ -30,6 +31,7 @@ class AppButton extends StatelessWidget {
   final bool expand;
   final bool loading;
   final Color? backgroundColor;
+  final double? radius;
 
   @override
   Widget build(BuildContext context) {
@@ -85,12 +87,13 @@ class AppButton extends StatelessWidget {
       onPressed: loading ? null : onPressed,
       backgroundColor: backgroundColor ?? style.backgroundColor,
       customBorder: AppShapes.smoothRect(
-        AppRadius.button,
+        radius ?? AppRadius.button,
         side: style.borderSide ?? BorderSide.none,
       ),
       overlayColor: style.overlayColor,
       constraints: BoxConstraints(minHeight: height),
       padding: AppActionTokens.buttonPadding(size),
+      clipBehavior: Clip.antiAlias,
       child: content,
     );
 

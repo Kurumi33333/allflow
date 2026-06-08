@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 
 import 'package:allflow/core/mappers/shared_task_mapper.dart';
 import 'package:allflow/data/local/app_database.dart';
@@ -34,6 +35,33 @@ class SharedTaskRepository {
   Future<List<SharedTask>> getVisible({required String userId}) async {
     final tasks = await _dao.getAll();
     final receipts = await _dao.getReceiptsByUser(userId);
+    return _visibleTasks(tasks: tasks, receipts: receipts);
+  }
+
+  Stream<List<SharedTask>> watchVisible({required String userId}) {
+    return _watchForUser(
+      userId: userId,
+      project: _visibleTasks,
+    );
+  }
+
+  Future<List<SharedTask>> getIgnored({required String userId}) async {
+    final tasks = await _dao.getAll();
+    final receipts = await _dao.getReceiptsByUser(userId);
+    return _ignoredTasks(tasks: tasks, receipts: receipts);
+  }
+
+  Stream<List<SharedTask>> watchIgnored({required String userId}) {
+    return _watchForUser(
+      userId: userId,
+      project: _ignoredTasks,
+    );
+  }
+
+  List<SharedTask> _visibleTasks({
+    required List<LocalSharedTask> tasks,
+    required List<LocalSharedTaskReceipt> receipts,
+  }) {
     final hiddenIds = receipts
         .where((receipt) => receipt.status != 'pending')
         .map((receipt) => receipt.sharedTaskId)
@@ -44,9 +72,10 @@ class SharedTaskRepository {
         .toList();
   }
 
-  Future<List<SharedTask>> getIgnored({required String userId}) async {
-    final tasks = await _dao.getAll();
-    final receipts = await _dao.getReceiptsByUser(userId);
+  List<SharedTask> _ignoredTasks({
+    required List<LocalSharedTask> tasks,
+    required List<LocalSharedTaskReceipt> receipts,
+  }) {
     final ignoredIds = receipts
         .where((receipt) => receipt.status == 'ignored')
         .map((receipt) => receipt.sharedTaskId)
@@ -55,6 +84,58 @@ class SharedTaskRepository {
         .where((task) => ignoredIds.contains(task.id))
         .map(localSharedTaskToModel)
         .toList();
+  }
+
+  Stream<List<SharedTask>> _watchForUser({
+    required String userId,
+    required List<SharedTask> Function({
+      required List<LocalSharedTask> tasks,
+      required List<LocalSharedTaskReceipt> receipts,
+    }) project,
+  }) {
+    late List<LocalSharedTask> latestTasks;
+    late List<LocalSharedTaskReceipt> latestReceipts;
+    var hasTasks = false;
+    var hasReceipts = false;
+
+    final controller = StreamController<List<SharedTask>>();
+    late StreamSubscription<List<LocalSharedTask>> taskSub;
+    late StreamSubscription<List<LocalSharedTaskReceipt>> receiptSub;
+
+    void emitIfReady() {
+      if (!hasTasks || !hasReceipts) return;
+      controller.add(
+        project(
+          tasks: latestTasks,
+          receipts: latestReceipts,
+        ),
+      );
+    }
+
+    controller.onListen = () {
+      taskSub = _dao.watchAll().listen(
+        (tasks) {
+          latestTasks = tasks;
+          hasTasks = true;
+          emitIfReady();
+        },
+        onError: controller.addError,
+      );
+      receiptSub = _dao.watchReceiptsByUser(userId).listen(
+        (receipts) {
+          latestReceipts = receipts;
+          hasReceipts = true;
+          emitIfReady();
+        },
+        onError: controller.addError,
+      );
+    };
+    controller.onCancel = () async {
+      await taskSub.cancel();
+      await receiptSub.cancel();
+    };
+
+    return controller.stream;
   }
 
   Future<Task> pullToTodo(SharedTask task, {required String userId}) async {

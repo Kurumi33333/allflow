@@ -1,5 +1,5 @@
 import 'package:allflow/core/theme/app_motion.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 Route<T> appSecondaryPageRoute<T>({
   required WidgetBuilder builder,
@@ -12,13 +12,29 @@ Route<T> appSecondaryPageRoute<T>({
     reverseTransitionDuration: AppMotion.fast,
     pageBuilder: (context, animation, secondaryAnimation) => builder(context),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      return appPageRouteTransition(
+      return appSecondaryPageRouteTransition(
         context,
         animation,
         secondaryAnimation,
         child,
       );
     },
+  );
+}
+
+Widget appSecondaryPageRouteTransition(
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> secondaryAnimation,
+  Widget child,
+) {
+  if (AppMotion.systemReduced(context)) return child;
+
+  return CupertinoPageTransition(
+    primaryRouteAnimation: animation,
+    secondaryRouteAnimation: secondaryAnimation,
+    linearTransition: false,
+    child: child,
   );
 }
 

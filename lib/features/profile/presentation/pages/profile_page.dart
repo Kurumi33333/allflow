@@ -9,6 +9,7 @@ import 'package:allflow/features/profile/presentation/widgets/profile_menu_secti
 import 'package:allflow/features/profile/presentation/widgets/profile_user_card.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
+import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
@@ -122,35 +123,17 @@ class ProfilePage extends StatelessWidget {
     }
   }
 
-  void _confirmLogout(BuildContext context) {
+  Future<void> _confirmLogout(BuildContext context) async {
     final l10n = context.l10n;
-    showDialog<void>(
+    final confirmed = await showAppConfirmDialog(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        shape: AppShapes.smoothRect(AppRadius.dialog),
-        title: Text(l10n.profileLogout),
-        actions: [
-          AppButton(
-            onPressed: () => Navigator.of(dialogContext).maybePop(),
-            label: l10n.commonCancel,
-            variant: AppActionVariant.tertiary,
-            size: AppActionSize.sm,
-            expand: false,
-          ),
-          AppButton(
-            onPressed: () async {
-              Navigator.of(dialogContext).maybePop();
-              await Supabase.instance.client.auth.signOut();
-              if (!context.mounted) return;
-              context.go(AppRoutes.login);
-            },
-            label: l10n.profileLogout,
-            variant: AppActionVariant.danger,
-            size: AppActionSize.sm,
-            expand: false,
-          ),
-        ],
-      ),
+      title: l10n.profileLogout,
+      confirmLabel: l10n.profileLogout,
+      destructive: true,
     );
+    if (!confirmed) return;
+    await Supabase.instance.client.auth.signOut();
+    if (!context.mounted) return;
+    context.go(AppRoutes.login);
   }
 }

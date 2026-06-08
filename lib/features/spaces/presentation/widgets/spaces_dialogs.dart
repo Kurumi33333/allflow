@@ -1,9 +1,8 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/app_dialog_action_row.dart';
 import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
 import 'package:flutter/material.dart';
 
@@ -153,26 +152,11 @@ class _DialogActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Row(
-      children: [
-        Expanded(
-          child: AppButton(
-            onPressed: onCancel,
-            label: l10n.commonCancel,
-            variant: AppActionVariant.tertiary,
-            size: AppActionSize.sm,
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: AppButton(
-            onPressed: onSave,
-            label: l10n.commonSave,
-            variant: AppActionVariant.primary,
-            size: AppActionSize.sm,
-          ),
-        ),
-      ],
+    return AppDialogActionRow(
+      cancelLabel: l10n.commonCancel,
+      confirmLabel: l10n.commonSave,
+      onCancel: onCancel,
+      onConfirm: onSave,
     );
   }
 }

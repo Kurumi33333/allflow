@@ -58,7 +58,7 @@ class NotificationService {
     if (tzDate.isBefore(tz.TZDateTime.now(tz.local))) return;
 
     const androidDetails = AndroidNotificationDetails(
-      'campus_todo_reminders',
+      'allflow_reminders',
       'Task Reminders',
       channelDescription: 'Notifications for task deadlines',
       importance: Importance.high,

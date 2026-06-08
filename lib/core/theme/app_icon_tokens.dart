@@ -18,6 +18,7 @@ abstract final class AppIconTokens {
   static const double notificationDotSize = 10;
   static const double notificationDotBorderWidth = 2;
   static const double notificationDotInset = 2;
+  static const double onboardingHeroIconSize = 42;
 
   // Font Awesome crowd glyphs look optically right-shifted in compact badges.
   static const double peopleBadgeOpticalOffsetX = -1;

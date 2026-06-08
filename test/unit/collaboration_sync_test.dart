@@ -1,10 +1,13 @@
 import 'dart:convert';
 
+import 'package:allflow/core/mappers/shared_task_mapper.dart';
+import 'package:allflow/core/mappers/space_mapper.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/spaces/data/shared_task_repository.dart';
 import 'package:allflow/features/spaces/data/space_repository.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -283,6 +286,88 @@ void main() {
     final saved = await repository.getById('space-1');
 
     expect(saved?.memberCount, 1);
+  });
+
+  test('spaces stream emits remote-pulled local spaces and member changes',
+      () async {
+    final repository = SpaceRepository(db);
+    final emissions = <List<Space>>[];
+    final sub = repository.watchAll().listen(emissions.add);
+    addTearDown(sub.cancel);
+
+    await pumpEventQueue();
+    expect(emissions.single, isEmpty);
+
+    await db.spaceDao.insert(
+      spaceToCompanion(
+        Space(
+          id: 'remote-space',
+          name: '远程小组',
+          type: 'group',
+          ownerId: 'owner-1',
+        ),
+      ),
+    );
+    await repository.saveJoinedMember(
+      id: 'member-1',
+      spaceId: 'remote-space',
+      userId: 'owner-1',
+      role: 'owner',
+      joinedAt: DateTime(2026, 6, 1),
+    );
+    await pumpEventQueue();
+
+    expect(emissions.last.single.name, '远程小组');
+    expect(emissions.last.single.memberCount, 1);
+
+    await repository.saveJoinedMember(
+      id: 'member-2',
+      spaceId: 'remote-space',
+      userId: 'user-2',
+      role: 'member',
+      joinedAt: DateTime(2026, 6, 1),
+    );
+    await pumpEventQueue();
+
+    expect(emissions.last.single.memberCount, 2);
+  });
+
+  test('visible shared task stream reacts to tasks and receipts', () async {
+    final repository = SharedTaskRepository(db);
+    final emissions = <List<SharedTask>>[];
+    final sub = repository.watchVisible(userId: 'user-1').listen(emissions.add);
+    addTearDown(sub.cancel);
+
+    await pumpEventQueue();
+    expect(emissions.single, isEmpty);
+
+    await db.sharedTaskDao.insert(
+      sharedTaskToCompanion(
+        SharedTask(
+          id: 'remote-shared',
+          title: '远程协同任务',
+          spaceId: 'space-1',
+          dueAt: DateTime(2026, 6, 8, 18),
+          createdBy: 'owner-1',
+          postedBy: '张三',
+        ),
+      ),
+    );
+    await pumpEventQueue();
+
+    expect(emissions.last.single.title, '远程协同任务');
+
+    await db.sharedTaskDao.insertReceipt(
+      LocalSharedTaskReceiptsCompanion.insert(
+        id: 'receipt-1',
+        sharedTaskId: 'remote-shared',
+        userId: 'user-1',
+        status: const Value('ignored'),
+      ),
+    );
+    await pumpEventQueue();
+
+    expect(emissions.last, isEmpty);
   });
 
   test('receipts upsert locally and merge into one pending sync op', () async {

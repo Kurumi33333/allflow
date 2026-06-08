@@ -1,11 +1,10 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/router/app_routes.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/data/remote/supabase_space_client.dart';
 import 'package:allflow/features/auth/presentation/auth_error_mapper.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_page_shell.dart';
 import 'package:allflow/features/auth/presentation/widgets/login_form.dart';
-import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/app_dialog_action_row.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -90,19 +89,11 @@ class _LoginPageState extends State<LoginPage> {
               decoration: InputDecoration(labelText: l10n.loginInviteCodeLabel),
             ),
             actions: [
-              AppButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                label: l10n.commonCancel,
-                variant: AppActionVariant.tertiary,
-                size: AppActionSize.sm,
-                expand: false,
-              ),
-              AppButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                label: l10n.commonSave,
-                variant: AppActionVariant.secondary,
-                size: AppActionSize.sm,
-                expand: false,
+              AppDialogActionRow(
+                cancelLabel: l10n.commonCancel,
+                confirmLabel: l10n.commonSave,
+                onCancel: () => Navigator.of(dialogContext).pop(false),
+                onConfirm: () => Navigator.of(dialogContext).pop(true),
               ),
             ],
           );

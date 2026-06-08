@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:allflow/models/shared_task.dart';
@@ -23,9 +25,9 @@ final sharedTasksProvider =
   SharedTasksNotifier.new,
 );
 
-final ignoredSharedTasksProvider = FutureProvider<List<SharedTask>>((ref) {
+final ignoredSharedTasksProvider = StreamProvider<List<SharedTask>>((ref) {
   final repo = ref.watch(sharedTaskRepositoryProvider);
-  return repo.getIgnored(userId: _currentSharedTaskUserId());
+  return repo.watchIgnored(userId: _currentSharedTaskUserId());
 });
 
 final sharedTaskCanManageProvider =
@@ -35,9 +37,19 @@ final sharedTaskCanManageProvider =
 });
 
 class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
+  StreamSubscription<List<SharedTask>>? _watchSub;
+
   @override
   Future<List<SharedTask>> build() async {
     final repo = ref.watch(sharedTaskRepositoryProvider);
+    _watchSub?.cancel();
+    _watchSub = repo.watchVisible(userId: _currentUserId()).listen((tasks) {
+      state = AsyncValue.data(tasks);
+    });
+    ref.onDispose(() {
+      _watchSub?.cancel();
+      _watchSub = null;
+    });
     return repo.getVisible(userId: _currentUserId());
   }
 
