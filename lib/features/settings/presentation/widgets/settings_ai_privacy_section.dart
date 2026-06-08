@@ -64,14 +64,11 @@ class SettingsAiPrivacySection extends StatelessWidget {
     Navigator.of(context).push(
       appSecondaryPageRoute(
         builder: (_) => SettingsDetailPage(
-          isDark: isDark,
           title: l10n.settingsAiParsingPrivacy,
           child: AppCard(
             padding: EdgeInsets.zero,
             borderRadius: AppRadius.pageOptionCard,
             showShadow: false,
-            backgroundColor:
-                isDark ? AppColors.darkSurfaceRaised : AppColors.card,
             child: SettingsActionRow(
               isDark: isDark,
               icon: AppIcons.shield_outlined,

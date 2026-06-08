@@ -68,9 +68,11 @@ class AppPressableSurface extends StatelessWidget {
         ),
       );
     } else {
+      final resolvedRadius =
+          (borderRadius ?? BorderRadius.zero).resolve(Directionality.of(context));
       final shape = customBorder ??
           _shapeFromRadius(
-            borderRadius ?? BorderRadius.zero,
+            resolvedRadius,
             borderSide ?? BorderSide.none,
           );
 
@@ -103,7 +105,7 @@ class AppPressableSurface extends StatelessWidget {
           decoration: ShapeDecoration(
             shape: customBorder ??
                 _shapeFromRadius(
-                  borderRadius ?? BorderRadius.zero,
+                  resolvedRadius,
                   BorderSide.none,
                 ),
             shadows: boxShadow,
@@ -130,20 +132,21 @@ class AppPressableSurface extends StatelessWidget {
   }
 
   ShapeBorder _shapeFromRadius(
-    BorderRadiusGeometry radius,
+    BorderRadius radius,
     BorderSide side,
   ) {
-    if (radius is BorderRadius) {
-      final topLeft = radius.topLeft;
-      if (topLeft == radius.topRight &&
-          topLeft == radius.bottomLeft &&
-          topLeft == radius.bottomRight) {
-        return AppShapes.smoothRect(topLeft.x, side: side);
-      }
+    final topLeft = radius.topLeft;
+    if (topLeft == radius.topRight &&
+        topLeft == radius.bottomLeft &&
+        topLeft == radius.bottomRight) {
+      return AppShapes.smoothRect(topLeft.x, side: side);
     }
 
-    return RoundedRectangleBorder(
-      borderRadius: radius,
+    return AppShapes.smoothRectOnly(
+      topLeft: radius.topLeft.x,
+      topRight: radius.topRight.x,
+      bottomLeft: radius.bottomLeft.x,
+      bottomRight: radius.bottomRight.x,
       side: side,
     );
   }

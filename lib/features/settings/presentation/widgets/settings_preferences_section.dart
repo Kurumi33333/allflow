@@ -71,9 +71,7 @@ class SettingsPreferencesSection extends StatelessWidget {
               context,
               title: l10n.settingsAppTheme,
               child: SettingsThemeSelector(
-                isDark: isDark,
                 l10n: l10n,
-                selectedMode: state.themeMode,
                 onModeSelected: onThemeModeSelected,
               ),
             ),
@@ -163,14 +161,11 @@ class SettingsPreferencesSection extends StatelessWidget {
     Navigator.of(context).push(
       appSecondaryPageRoute(
         builder: (_) => SettingsDetailPage(
-          isDark: isDark,
           title: title,
           child: AppCard(
             padding: const EdgeInsets.all(AppSpacing.cardPadding),
             borderRadius: AppRadius.pageOptionCard,
             showShadow: false,
-            backgroundColor:
-                isDark ? AppColors.darkSurfaceRaised : AppColors.card,
             child: child,
           ),
         ),

@@ -20,6 +20,9 @@ class AppGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final backgroundColor =
+        isDark ? AppColors.darkSurface : AppColors.background;
     return AppBar(
       title: _AppGlassAppBarTitle(
         title: title,
@@ -29,7 +32,7 @@ class AppGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       centerTitle: centerTitle,
       titleSpacing: AppSpacing.none,
-      backgroundColor: AppColors.background,
+      backgroundColor: backgroundColor,
       elevation: 0,
       scrolledUnderElevation: 0,
       shadowColor: Colors.transparent,
@@ -96,6 +99,9 @@ class _SolidAppBarBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(color: AppColors.background);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      color: isDark ? AppColors.darkSurface : AppColors.background,
+    );
   }
 }

@@ -196,6 +196,25 @@ void main() {
     expect(tabBarContainer.color, AppColors.background);
   });
 
+  testWidgets('solid bars use dark surface in dark theme', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.dark(),
+        home: const _NavigationHarness(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final appBar = tester.widget<AppBar>(find.byType(AppBar));
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+    final tabBarContainer =
+        tester.widget<Container>(find.byKey(const Key('bottom-tab-bar')));
+
+    expect(scaffold.backgroundColor, AppColors.darkSurface);
+    expect(appBar.backgroundColor, AppColors.darkSurface);
+    expect(tabBarContainer.color, AppColors.darkSurface);
+  });
+
   testWidgets('android navigation keeps unified fade without expensive blur', (
     tester,
   ) async {

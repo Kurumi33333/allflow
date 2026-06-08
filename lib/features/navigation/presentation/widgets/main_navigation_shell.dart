@@ -38,6 +38,7 @@ class MainNavigationShell extends StatefulWidget {
 class _MainNavigationShellState extends State<MainNavigationShell> {
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return PopScope(
       canPop: widget.selectedIndex == 0,
       onPopInvokedWithResult: (didPop, result) {
@@ -46,7 +47,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: isDark ? AppColors.darkSurface : AppColors.background,
         extendBody: true,
         extendBodyBehindAppBar: true,
         appBar: AppGlassAppBar(title: _titleForIndex(widget.selectedIndex)),

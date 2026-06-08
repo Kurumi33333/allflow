@@ -1,5 +1,6 @@
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
 import 'package:flutter/material.dart';
@@ -97,23 +98,29 @@ class _InboxTaskCheckboxPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final strokeWidth = AppSpacing.checkboxStroke;
     final rect = (Offset.zero & size).deflate(strokeWidth / 2);
-    final rrect = RRect.fromRectAndRadius(
-      rect,
-      const Radius.circular(InboxTaskRowTokens.checkboxCornerRadius),
+    final shape = AppShapes.smoothRect(
+      InboxTaskRowTokens.checkboxCornerRadius,
+      side: BorderSide(width: strokeWidth),
+    );
+    final outerPath = shape.getOuterPath(rect);
+    final innerPath = shape.getInnerPath(rect);
+    final borderPath = Path.combine(
+      PathOperation.difference,
+      outerPath,
+      innerPath,
     );
     final borderPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.fill
       ..color = borderColor;
 
     if (progress > 0 && fillColor != null) {
       final fillPaint = Paint()
         ..style = PaintingStyle.fill
         ..color = fillColor!;
-      canvas.drawRRect(rrect, fillPaint);
+      canvas.drawPath(outerPath, fillPaint);
     }
 
-    canvas.drawRRect(rrect, borderPaint);
+    canvas.drawPath(borderPath, borderPaint);
 
     if (progress <= 0) return;
 

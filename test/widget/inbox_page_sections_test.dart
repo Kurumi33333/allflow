@@ -364,6 +364,54 @@ void main() {
     expect(shapeDecoration.shape, isA<SmoothRectangleBorder>());
   });
 
+  testWidgets('inbox rows use readable dark text colors', (tester) async {
+    final now = DateTime(2026, 6, 8, 12);
+    final pending = Task(
+      id: 'pending-dark-text',
+      userId: 'user-1',
+      title: '交作业',
+      dueAt: now,
+    );
+    final completed = Task(
+      id: 'completed-dark-text',
+      userId: 'user-1',
+      title: '进行讲座',
+      dueAt: now,
+      isCompleted: true,
+      status: TaskStatus.completed,
+      completedAt: now,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.dark(),
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              InboxTasksSection(
+                pending: [pending],
+                completed: [completed],
+                now: now,
+                onTaskOpen: (_) {},
+                onTaskComplete: (_, __) {},
+                onTaskDelete: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final pendingTitle = tester.widget<Text>(find.text('交作业'));
+    final completedTitle = tester.widget<Text>(find.text('进行讲座'));
+    final completedCount = tester.widget<Text>(find.text('1'));
+
+    expect(pendingTitle.style?.color, AppColors.darkTextPrimary);
+    expect(completedTitle.style?.color, AppColors.darkTextSecondary);
+    expect(completedCount.style?.color, AppColors.darkTextTertiary);
+  });
+
   testWidgets('checkbox checkmark animates through motor progress',
       (tester) async {
     var checked = false;

@@ -139,7 +139,7 @@ abstract final class AppTheme {
           ),
         ),
       ),
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: surface,
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: elevatedStyle,
       ),

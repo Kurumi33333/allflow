@@ -28,9 +28,12 @@ class AuthPageShell extends StatelessWidget {
               horizontalPadding,
               bottomInset + bottomPadding,
             ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: child,
+            child: SizedBox(
+              width: constraints.maxWidth - horizontalPadding * 2,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: child,
+              ),
             ),
           );
         },

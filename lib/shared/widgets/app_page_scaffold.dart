@@ -48,6 +48,9 @@ class AppPageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final defaultBackgroundColor =
+        isDark ? AppColors.darkSurface : AppColors.background;
     final effectiveAppBar = appBar ??
         (title == null
             ? null
@@ -96,7 +99,7 @@ class AppPageScaffold extends StatelessWidget {
           );
 
     return Scaffold(
-      backgroundColor: backgroundColor ?? AppColors.background,
+      backgroundColor: backgroundColor ?? defaultBackgroundColor,
       extendBody: extendBody,
       extendBodyBehindAppBar: extendBodyBehindAppBar,
       appBar: effectiveAppBar,

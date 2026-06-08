@@ -7,6 +7,7 @@ class AppNotificationDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: AppIconTokens.notificationDotSize,
       height: AppIconTokens.notificationDotSize,
@@ -14,7 +15,7 @@ class AppNotificationDot extends StatelessWidget {
         color: AppColors.danger,
         shape: BoxShape.circle,
         border: Border.all(
-          color: AppColors.background,
+          color: isDark ? AppColors.darkSurface : AppColors.background,
           width: AppIconTokens.notificationDotBorderWidth,
         ),
       ),
