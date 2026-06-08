@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
@@ -135,6 +136,10 @@ void main() {
       matching: find.byType(AppNotificationDot),
     );
     expect(dot, findsOneWidget);
+    expect(
+      tester.getSize(dot),
+      const Size.square(AppIconTokens.notificationDotSize),
+    );
     expect(find.text('1'), findsNothing);
   });
 

@@ -8,6 +8,7 @@ import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/space_detail_page.dart';
 import 'package:allflow/features/spaces/data/shared_task_repository.dart';
+import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_space_card.dart';
@@ -19,6 +20,7 @@ import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
@@ -466,6 +468,36 @@ void main() {
           find.byKey(const Key('captureQuickAddSubmitButton')), findsOneWidget);
     });
 
+    testWidgets('targeted capture save returns to previous space route',
+        (tester) async {
+      final added = <SharedTask>[];
+      await tester.pumpWidget(
+        _buildCaptureRouteTestApp(
+          Space(id: 'space-1', name: 'theo', type: 'group'),
+          added: added,
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('open-capture'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('captureQuickAddTextField')),
+        '2026-06-20 14:30 项目汇报',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('captureQuickAddSubmitButton')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.tap(find.byTooltip('保存'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+
+      expect(added.single.title, '项目汇报');
+      expect(find.text('space-detail-parent'), findsOneWidget);
+      expect(find.byType(CapturePage), findsNothing);
+    });
+
     testWidgets('targeted draft review posts to shared task only',
         (tester) async {
       final added = <SharedTask>[];
@@ -485,6 +517,50 @@ void main() {
       expect(added.single.title, '整理汇报材料');
       expect(added.single.spaceId, 'space-1');
       expect(added.single.spaceName, 'theo');
+    });
+
+    testWidgets('targeted draft post returns to previous space route',
+        (tester) async {
+      final added = <SharedTask>[];
+      await tester.pumpWidget(
+        _buildReviewDraftsRouteTestApp(
+          Space(id: 'space-1', name: 'theo', type: 'group'),
+          added: added,
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('open-review'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('发布到 theo'));
+      await tester.pumpAndSettle();
+
+      expect(added.single.title, '整理汇报材料');
+      expect(find.text('space-detail-parent'), findsOneWidget);
+      expect(find.byType(ReviewDraftsPage), findsNothing);
+    });
+
+    testWidgets('targeted draft edit save returns to previous space route',
+        (tester) async {
+      final added = <SharedTask>[];
+      await tester.pumpWidget(
+        _buildReviewDraftsRouteTestApp(
+          Space(id: 'space-1', name: 'theo', type: 'group'),
+          added: added,
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('open-review'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('整理汇报材料').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('保存'));
+      await tester.pumpAndSettle();
+
+      expect(added.single.title, '整理汇报材料');
+      expect(find.text('space-detail-parent'), findsOneWidget);
+      expect(find.byType(ReviewDraftsPage), findsNothing);
     });
 
     testWidgets('space detail task card does not overflow with long publisher',
@@ -947,6 +1023,108 @@ Widget _buildReviewDraftsTargetTestApp(
         GlobalCupertinoLocalizations.delegate,
       ],
       home: ReviewDraftsPage(targetSpace: space),
+      builder: (context, child) {
+        context.l10n;
+        return child!;
+      },
+    ),
+  );
+}
+
+Widget _buildReviewDraftsRouteTestApp(
+  Space space, {
+  required List<SharedTask> added,
+}) {
+  return ProviderScope(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(_prefs),
+      appDatabaseProvider.overrideWithValue(_database),
+      captureDraftsProvider.overrideWith(
+        () => _FakeCaptureDraftsNotifier([
+          Task(
+            id: 'draft-1',
+            userId: 'user-1',
+            title: '整理汇报材料',
+            dueAt: DateTime(2026, 6, 8, 18),
+          ),
+        ]),
+      ),
+      sharedTasksProvider.overrideWith(
+        () => _FakeSharedTasksNotifier(const [], added: added),
+      ),
+    ],
+    child: MaterialApp(
+      locale: const Locale('zh', 'CN'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: Scaffold(
+        body: Column(
+          children: [
+            const Text('space-detail-parent'),
+            Builder(
+              builder: (context) => AppButton(
+                label: 'open-review',
+                onPressed: () => Navigator.of(context).push(
+                  appSecondaryPageRoute(
+                    builder: (_) => ReviewDraftsPage(targetSpace: space),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      builder: (context, child) {
+        context.l10n;
+        return child!;
+      },
+    ),
+  );
+}
+
+Widget _buildCaptureRouteTestApp(
+  Space space, {
+  required List<SharedTask> added,
+}) {
+  return ProviderScope(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(_prefs),
+      appDatabaseProvider.overrideWithValue(_database),
+      sharedTasksProvider.overrideWith(
+        () => _FakeSharedTasksNotifier(const [], added: added),
+      ),
+    ],
+    child: MaterialApp(
+      locale: const Locale('zh', 'CN'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: Scaffold(
+        body: Column(
+          children: [
+            const Text('space-detail-parent'),
+            Builder(
+              builder: (context) => AppButton(
+                label: 'open-capture',
+                onPressed: () => Navigator.of(context).push(
+                  appSecondaryPageRoute(
+                    builder: (_) => CapturePage(targetSpace: space),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
       builder: (context, child) {
         context.l10n;
         return child!;
