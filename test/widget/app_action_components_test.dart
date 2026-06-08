@@ -396,6 +396,17 @@ void main() {
     expect(cupertinoPressMotion.bounce, AppMotion.pressBounce);
     expect(cupertinoPressMotion.snapToEnd, isTrue);
 
+    final slidableRevealMotion =
+        AppMotion.slidableActionRevealMotion(capturedContext);
+    expect(slidableRevealMotion, isA<CupertinoMotion>());
+    final slidableRevealSpring = slidableRevealMotion as CupertinoMotion;
+    expect(slidableRevealSpring.duration, AppMotion.slidableActionReveal);
+    expect(
+      slidableRevealSpring.bounce,
+      0.3 + AppMotion.slidableActionRevealBounce,
+    );
+    expect(slidableRevealSpring.snapToEnd, isFalse);
+
     await tester.pumpWidget(
       MaterialApp(
         home: AppMotionScope(
