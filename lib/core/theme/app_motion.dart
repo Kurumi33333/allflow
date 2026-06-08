@@ -19,6 +19,7 @@ abstract final class AppMotion {
   static const double taskCompleteScale = 0.985;
   static const double taskListTransitionBounce = 0;
   static const double pressBounce = 0.22;
+  static const double slidableActionRevealBounce = 0.22;
   static const double hiddenProgress = 0;
   static const double visibleProgress = 1;
   static const double pageSwitchMidProgress = 0.5;
@@ -26,6 +27,7 @@ abstract final class AppMotion {
   static const Duration fast = Duration(milliseconds: 180);
   static const Duration normal = Duration(milliseconds: 250);
   static const Duration segmentedControlIndicator = fast;
+  static const Duration slidableActionReveal = fast;
   static const Duration pressSpring = fast;
   static const Duration checkComplete = Duration(milliseconds: 240);
   static const Duration taskEnter = Duration(milliseconds: 240);
@@ -98,6 +100,14 @@ abstract final class AppMotion {
     if (reduced(context)) return const Motion.none();
     return const CupertinoMotion.bouncy(
       duration: segmentedControlIndicator,
+    );
+  }
+
+  static Motion slidableActionRevealMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion.bouncy(
+      duration: slidableActionReveal,
+      extraBounce: slidableActionRevealBounce,
     );
   }
 

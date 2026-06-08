@@ -179,6 +179,7 @@ class AppSlidableTaskRow extends StatelessWidget {
 
 class AppSlideCapsuleAction extends StatelessWidget {
   static const laneKey = ValueKey('app-slidable-action-lane');
+  static const revealScaleKey = ValueKey('app-slidable-action-reveal-scale');
 
   const AppSlideCapsuleAction({
     super.key,
@@ -236,7 +237,11 @@ class AppSlideCapsuleAction extends StatelessWidget {
             ),
           );
 
-          return _SlideCapsuleReveal(child: content);
+          return _SlideCapsuleReveal(
+            actionIndex: actionIndex,
+            actionCount: actionCount,
+            child: content,
+          );
         },
       ),
     );
@@ -326,47 +331,43 @@ class _AppSlidableMovingSurface extends StatelessWidget {
   }
 }
 
-/// 露出区不再铺底色——透明让页面灰底透出，胶囊浮于其上。
-/// 胶囊位置贴着卡片边缘动态滑入（非固定位置），与卡片边同速跟随。
+/// 露出区不铺底色——透明让页面灰底透出，胶囊固定在最终位置。
 class _AppSlidableActionLaneMotion extends StatelessWidget {
   const _AppSlidableActionLaneMotion();
 
   @override
   Widget build(BuildContext context) {
     final paneData = ActionPane.of(context)!;
-    final controller = Slidable.of(context)!;
-    final startOffset = Offset(paneData.alignment.x, paneData.alignment.y);
-    final animation = controller.animation
-        .drive(CurveTween(curve: Interval(0, paneData.extentRatio)))
-        .drive(Tween(begin: startOffset, end: Offset.zero));
-
-    return SlideTransition(
-      position: animation,
-      child: Padding(
-        padding: EdgeInsetsDirectional.only(
-          start: paneData.alignment.x < 0
-              ? AppSlidableTokens.outerEdgeGap
-              : AppSpacing.none,
-          end: paneData.alignment.x > 0
-              ? AppSlidableTokens.outerEdgeGap
-              : AppSpacing.none,
-        ),
-        child: Flex(
-          key: AppSlideCapsuleAction.laneKey,
-          direction: paneData.direction,
-          mainAxisAlignment: paneData.alignment.x > 0
-              ? MainAxisAlignment.start
-              : MainAxisAlignment.end,
-          children: paneData.children,
-        ),
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: paneData.alignment.x < 0
+            ? AppSlidableTokens.outerEdgeGap
+            : AppSpacing.none,
+        end: paneData.alignment.x > 0
+            ? AppSlidableTokens.outerEdgeGap
+            : AppSpacing.none,
+      ),
+      child: Flex(
+        key: AppSlideCapsuleAction.laneKey,
+        direction: paneData.direction,
+        mainAxisAlignment: paneData.alignment.x > 0
+            ? MainAxisAlignment.start
+            : MainAxisAlignment.end,
+        children: paneData.children,
       ),
     );
   }
 }
 
 class _SlideCapsuleReveal extends StatelessWidget {
-  const _SlideCapsuleReveal({required this.child});
+  const _SlideCapsuleReveal({
+    required this.actionIndex,
+    required this.actionCount,
+    required this.child,
+  });
 
+  final int actionIndex;
+  final int actionCount;
   final Widget child;
 
   @override
@@ -380,15 +381,17 @@ class _SlideCapsuleReveal extends StatelessWidget {
       animation: controller.animation,
       child: child,
       builder: (context, child) {
-        final progress = (controller.animation.value / paneData.extentRatio)
+        final rawProgress = (controller.animation.value / paneData.extentRatio)
             .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
             .toDouble();
+        final progress = _actionRevealProgress(paneData, rawProgress);
         return SingleMotionBuilder(
-          motion: AppMotion.taskInteractiveMotion(context),
+          motion: AppMotion.slidableActionRevealMotion(context),
+          from: AppMotion.hiddenProgress,
           value: progress,
           child: child,
           builder: (context, value, child) {
-            final clampedValue = value
+            final opacityValue = value
                 .clamp(
                   AppMotion.hiddenProgress,
                   AppMotion.visibleProgress,
@@ -397,12 +400,13 @@ class _SlideCapsuleReveal extends StatelessWidget {
             final scale = AppSlidableTokens.capsuleRevealScale +
                 (AppMotion.visibleProgress -
                         AppSlidableTokens.capsuleRevealScale) *
-                    clampedValue;
+                    value;
             return Transform.scale(
+              key: AppSlideCapsuleAction.revealScaleKey,
               scale: scale,
-              alignment: Alignment(-paneData.alignment.x, 0),
+              alignment: Alignment.center,
               child: Opacity(
-                opacity: clampedValue,
+                opacity: opacityValue,
                 child: child,
               ),
             );
@@ -410,5 +414,19 @@ class _SlideCapsuleReveal extends StatelessWidget {
         );
       },
     );
+  }
+
+  double _actionRevealProgress(ActionPaneData paneData, double paneProgress) {
+    final paneWidth = AppSlidableTokens.actionPaneWidth(actionCount);
+    final exposedWidth = paneWidth * paneProgress;
+    final revealOrder =
+        paneData.alignment.x > 0 ? actionCount - actionIndex - 1 : actionIndex;
+    final revealStart = AppSlidableTokens.outerEdgeGap +
+        AppSlidableTokens.capsuleHeight +
+        revealOrder *
+            (AppSlidableTokens.capsuleHeight + AppSlidableTokens.capsuleGap);
+    return exposedWidth >= revealStart
+        ? AppMotion.visibleProgress
+        : AppMotion.hiddenProgress;
   }
 }

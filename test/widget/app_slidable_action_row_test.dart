@@ -1,5 +1,6 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
@@ -261,7 +262,7 @@ void main() {
     final deleteRect = tester.getRect(find.bySemanticsLabel('删除'));
     expect(
       deleteRect.left - editRect.right,
-      AppSlidableTokens.capsuleGap,
+      closeTo(AppSlidableTokens.capsuleGap, 0.1),
     );
   });
 
@@ -355,6 +356,201 @@ void main() {
       rowRect.right - deleteRect.right,
       closeTo(AppSlidableTokens.outerEdgeGap, 0.1),
     );
+  });
+
+  testWidgets('end actions stay fixed and reveal outer delete before edit', (
+    tester,
+  ) async {
+    final expectedPaneWidth = AppSlidableTokens.actionPaneWidth(2);
+    final editAction = find.byWidgetPredicate(
+      (widget) =>
+          widget is AppSlideCapsuleAction && widget.action.label == '编辑',
+    );
+    final deleteAction = find.byWidgetPredicate(
+      (widget) =>
+          widget is AppSlideCapsuleAction && widget.action.label == '删除',
+    );
+    Finder actionOpacity(Finder action) {
+      return find.descendant(of: action, matching: find.byType(Opacity));
+    }
+
+    Future<void> pumpRow(String key) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: expectedPaneWidth * 2,
+              child: SlidableAutoCloseBehavior(
+                child: AppSlidableActionRow(
+                  key: ValueKey(key),
+                  endActions: [
+                    AppSlidableAction(
+                      icon: AppIcons.edit_outlined,
+                      label: '编辑',
+                      backgroundColor: AppColors.primary,
+                      onPressed: () {},
+                    ),
+                    AppSlidableAction(
+                      icon: AppIcons.delete_outline,
+                      label: '删除',
+                      backgroundColor: AppColors.error,
+                      onPressed: () {},
+                    ),
+                  ],
+                  child: const ListTile(title: Text('任务')),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    await pumpRow('partial-open');
+
+    await tester.drag(find.byType(Slidable), const Offset(-40, 0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+
+    final rowRect = tester.getRect(find.byType(Slidable));
+    final editRect = tester.getRect(editAction);
+    final deleteRect = tester.getRect(deleteAction);
+    final firstSurfaceRect = tester.getRect(
+      find.byKey(AppSlidableTaskRow.surfaceKey, skipOffstage: false),
+    );
+    final editOpacity =
+        tester.widget<Opacity>(actionOpacity(editAction).first).opacity;
+    final deleteOpacity =
+        tester.widget<Opacity>(actionOpacity(deleteAction).first).opacity;
+
+    expect(
+      rowRect.right - deleteRect.right,
+      closeTo(AppSlidableTokens.outerEdgeGap, 0.1),
+    );
+    expect(editRect.right, lessThan(firstSurfaceRect.right));
+    expect(deleteRect.left, lessThan(firstSurfaceRect.right));
+    expect(deleteOpacity, AppMotion.hiddenProgress);
+    expect(editOpacity, AppMotion.hiddenProgress);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpRow('delete-visible');
+
+    await tester.drag(find.byType(Slidable), const Offset(-80, 0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+
+    final revealedDeleteOpacity =
+        tester.widget<Opacity>(actionOpacity(deleteAction).first).opacity;
+    final revealedEditOpacity =
+        tester.widget<Opacity>(actionOpacity(editAction).first).opacity;
+    expect(revealedDeleteOpacity, greaterThan(0));
+    expect(revealedEditOpacity, AppMotion.hiddenProgress);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpRow('full-open');
+
+    await tester.drag(find.byType(Slidable), Offset(-expectedPaneWidth, 0));
+    await tester.pumpAndSettle();
+
+    final secondSurfaceRect = tester.getRect(
+      find.byKey(AppSlidableTaskRow.surfaceKey, skipOffstage: false),
+    );
+    final secondEditRect = tester.getRect(editAction);
+    final secondEditOpacity =
+        tester.widget<Opacity>(actionOpacity(editAction).first).opacity;
+    expect(secondEditRect.right, greaterThan(secondSurfaceRect.right));
+    expect(secondEditOpacity, greaterThan(0));
+  });
+
+  testWidgets('capsule reveal scales from center anchor', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SlidableAutoCloseBehavior(
+            child: AppSlidableActionRow(
+              endActions: [
+                AppSlidableAction(
+                  icon: AppIcons.delete_outline,
+                  label: '删除',
+                  backgroundColor: AppColors.error,
+                  onPressed: () {},
+                ),
+              ],
+              child: const ListTile(title: Text('任务')),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.drag(find.byType(Slidable), const Offset(-80, 0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+
+    final motionBuilder = tester
+        .widgetList<SingleMotionBuilder>(
+          find.descendant(
+            of: find.byType(AppSlideCapsuleAction),
+            matching: find.byType(SingleMotionBuilder),
+          ),
+        )
+        .firstWhere(
+          (builder) =>
+              builder.motion is CupertinoMotion &&
+              (builder.motion as CupertinoMotion).duration ==
+                  AppMotion.slidableActionReveal,
+        );
+    expect(motionBuilder.motion, isA<CupertinoMotion>());
+    final revealSpring = motionBuilder.motion as CupertinoMotion;
+    expect(revealSpring.duration, AppMotion.slidableActionReveal);
+    expect(revealSpring.bounce, greaterThan(0));
+
+    final scale = tester.widget<Transform>(
+      find.byKey(
+        AppSlideCapsuleAction.revealScaleKey,
+      ),
+    );
+    expect(scale.alignment, Alignment.center);
+  });
+
+  testWidgets('capsule reveal keeps motor overshoot for scale', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SlidableAutoCloseBehavior(
+            child: AppSlidableActionRow(
+              endActions: [
+                AppSlidableAction(
+                  icon: AppIcons.delete_outline,
+                  label: '删除',
+                  backgroundColor: AppColors.error,
+                  onPressed: () {},
+                ),
+              ],
+              child: const ListTile(title: Text('任务')),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.drag(find.byType(Slidable), const Offset(-120, 0));
+    await tester.pump();
+
+    var maxScale = 0.0;
+    for (var frame = 0; frame < 12; frame += 1) {
+      await tester.pump(const Duration(milliseconds: 16));
+      final scale = tester.widget<Transform>(
+        find.byKey(
+          AppSlideCapsuleAction.revealScaleKey,
+        ),
+      );
+      maxScale = maxScale < scale.transform.getMaxScaleOnAxis()
+          ? scale.transform.getMaxScaleOnAxis()
+          : maxScale;
+    }
+
+    expect(maxScale, greaterThan(1));
   });
 
   testWidgets('start circular action keeps the same compact card gap',
