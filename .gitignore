@@ -3,6 +3,9 @@
 *.log
 *.pyc
 *.swp
+*.db
+*.sqlite
+*.sqlite3
 .DS_Store
 .atom/
 .build/
@@ -49,11 +52,15 @@ app.*.map.json
 .nowa/thumbnail.png
 
 # other
+.env
+.env.*
+!.env.example
 .claude
 .kilo
 docs
 CLAUDE.md
 AGENTS.md
 test_artifacts/
+supabase/.temp/
 supabase/functions/.env
 .codex

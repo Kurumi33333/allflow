@@ -68,18 +68,20 @@ class _FakeSharedTasksNotifier extends SharedTasksNotifier {
   Future<List<SharedTask>> build() async => _tasks;
 
   @override
-  Future<void> addSharedTask(SharedTask task) async {
+  Future<SharedTask> addSharedTask(SharedTask task) async {
     _added?.add(task);
     state = AsyncValue.data([task, ..._tasks]);
+    return task;
   }
 
   @override
-  Future<void> updateSharedTask(SharedTask task) async {
+  Future<SharedTask> updateSharedTask(SharedTask task) async {
     _updated?.add(task);
     state = AsyncValue.data([
       for (final item in _tasks)
         if (item.id == task.id) task else item,
     ]);
+    return task;
   }
 
   @override

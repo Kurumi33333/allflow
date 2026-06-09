@@ -1,12 +1,17 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
-import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_page_content.dart';
+import 'package:allflow/services/notifications/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({
+    super.key,
+    this.onSendDebugNotification,
+  });
+
+  final Future<bool> Function()? onSendDebugNotification;
 
   @override
   ConsumerState<SettingsPage> createState() => _SettingsPageState();
@@ -16,21 +21,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   final GlobalKey<FormState> _profileSheetFormKey = GlobalKey<FormState>();
   final TextEditingController _displayNameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _reminderInputController =
-      TextEditingController();
-  final TextEditingController _reminderFilterController =
-      TextEditingController();
 
-  bool _remindersDescending = false;
   bool _isSaving = false;
-  String _reminderFilter = '';
 
   @override
   void dispose() {
     _displayNameController.dispose();
     _emailController.dispose();
-    _reminderInputController.dispose();
-    _reminderFilterController.dispose();
     super.dispose();
   }
 
@@ -92,17 +89,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         () => ref.read(settingsProvider.notifier).setDailySummaryTime(picked));
   }
 
-  Future<void> _addReminder() async {
-    final value = int.tryParse(_reminderInputController.text.trim());
-    if (value == null || value <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('请输入有效的提醒分钟数')),
-      );
-      return;
-    }
+  Future<void> _addReminder(int value) async {
     final current = ref.read(settingsProvider).reminderLeadMinutes;
     final updated = <int>{...current, value}.toList()..sort();
-    _reminderInputController.clear();
     await _runSaving(() =>
         ref.read(settingsProvider.notifier).setReminderLeadMinutes(updated));
   }
@@ -114,27 +103,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final state = ref.watch(settingsProvider);
     _syncProfileControllers(state);
 
-    final query = _reminderFilter.trim().toLowerCase();
-    final reminders = state.reminderLeadMinutes.where((value) {
-      final label = formatReminderLead(value).toLowerCase();
-      return query.isEmpty ||
-          label.contains(query) ||
-          value.toString().contains(query);
-    }).toList()
-      ..sort((a, b) => _remindersDescending ? b.compareTo(a) : a.compareTo(b));
-
     return SettingsPageContent(
       isDark: isDark,
       l10n: l10n,
       state: state,
       isSaving: _isSaving,
-      remindersDescending: _remindersDescending,
       profileSheetFormKey: _profileSheetFormKey,
       displayNameController: _displayNameController,
       emailController: _emailController,
-      reminderInputController: _reminderInputController,
-      reminderFilterController: _reminderFilterController,
-      reminders: reminders,
       onBack: _popPage,
       onClose: _popPage,
       onThemeModeSelected: (mode) => _runSaving(
@@ -161,6 +137,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       },
       onResetReminders: () => _runSaving(
           () => ref.read(settingsProvider.notifier).resetReminders()),
+      onSendDebugNotification: widget.onSendDebugNotification ??
+          NotificationService.instance.showDebugNotification,
       onResetProfile: () =>
           _runSaving(() => ref.read(settingsProvider.notifier).resetProfile()),
       onSaveProfile: () async {
@@ -170,10 +148,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               email: _emailController.text.trim(),
             ));
       },
-      onReminderFilterChanged: (value) =>
-          setState(() => _reminderFilter = value),
-      onToggleRemindersDescending: () =>
-          setState(() => _remindersDescending = !_remindersDescending),
     );
   }
 }

@@ -150,7 +150,11 @@ class SyncEngine {
     switch (op.entityType) {
       case 'task':
         if (op.operation == 'delete') {
-          await _taskClient.softDelete(op.entityId);
+          final deletePayload = await _taskDeletePayload(op, payload);
+          await _taskClient.softDelete(
+            op.entityId,
+            deletedAt: _parseRemoteDate(deletePayload?['deleted_at']),
+          );
         } else {
           await _taskClient.upsert(payload);
         }
@@ -183,6 +187,20 @@ class SyncEngine {
         await _sharedTaskClient.upsertReceipt(payload);
         break;
     }
+  }
+
+  Future<Map<String, dynamic>?> _taskDeletePayload(
+    SyncOperation op,
+    Map<String, dynamic> payload,
+  ) async {
+    if (payload.containsKey('user_id') && payload.containsKey('deleted_at')) {
+      return payload;
+    }
+    final local = await _db.taskDao.getById(op.entityId);
+    if (local?.deletedAt == null) {
+      return null;
+    }
+    return taskToJson(localTaskToModel(local!));
   }
 
   Future<Map<String, dynamic>> _resolvePayload(SyncOperation op) async {
@@ -263,7 +281,17 @@ class SyncEngine {
       var updatedTasks = 0;
       await _db.transaction(() async {
         for (final remote in remoteTasks) {
-          final local = await _db.taskDao.getById(remote['id'] as String);
+          final id = remote['id'] as String;
+          final pendingDelete =
+              await _db.syncOperationDao.findLatestPendingForEntity(
+            entityType: 'task',
+            entityId: id,
+            operation: 'delete',
+          );
+          if (pendingDelete != null) {
+            continue;
+          }
+          final local = await _db.taskDao.getById(id);
           if (local == null) {
             await _db.taskDao.insert(_taskFromRemote(remote));
             insertedTasks += 1;
@@ -468,24 +496,20 @@ class SyncEngine {
       id: Value(r['id'] as String),
       userId: Value(r['user_id'] as String),
       title: Value(r['title'] as String),
-      dueAt: Value(DateTime.parse(r['due_at'] as String)),
+      dueAt: Value(_parseRemoteDate(r['due_at']) ?? DateTime.now()),
       courseId: Value(r['course_id'] as String?),
       courseName: const Value(''),
       isImportant: Value(r['is_important'] as bool? ?? false),
       isCompleted: Value(r['status'] == 'completed'),
       status: Value(r['status'] as String? ?? 'pending'),
-      completedAt: Value(r['completed_at'] != null
-          ? DateTime.parse(r['completed_at'] as String)
-          : null),
+      completedAt: Value(_parseRemoteDate(r['completed_at'])),
       note: Value(r['note'] as String?),
       sourceId: Value(r['source_id'] as String?),
       sharedTaskId: Value(r['shared_task_id'] as String?),
       spaceId: Value(r['space_id'] as String?),
-      deletedAt: Value(r['deleted_at'] != null
-          ? DateTime.parse(r['deleted_at'] as String)
-          : null),
-      createdAt: Value(DateTime.parse(r['created_at'] as String)),
-      updatedAt: Value(DateTime.parse(r['updated_at'] as String)),
+      deletedAt: Value(_parseRemoteDate(r['deleted_at'])),
+      createdAt: Value(_parseRemoteDate(r['created_at']) ?? DateTime.now()),
+      updatedAt: Value(_parseRemoteDate(r['updated_at']) ?? DateTime.now()),
     );
   }
 
@@ -495,11 +519,14 @@ class SyncEngine {
       userId: Value(r['user_id'] as String),
       name: Value(r['name'] as String),
       colorHex: Value(r['color'] as String? ?? '#5D5FEF'),
-      deletedAt: Value(r['deleted_at'] != null
-          ? DateTime.parse(r['deleted_at'] as String)
-          : null),
-      createdAt: Value(DateTime.parse(r['created_at'] as String)),
-      updatedAt: Value(DateTime.parse(r['updated_at'] as String)),
+      deletedAt: Value(_parseRemoteDate(r['deleted_at'])),
+      createdAt: Value(_parseRemoteDate(r['created_at']) ?? DateTime.now()),
+      updatedAt: Value(_parseRemoteDate(r['updated_at']) ?? DateTime.now()),
     );
+  }
+
+  DateTime? _parseRemoteDate(Object? raw) {
+    if (raw is! String || raw.trim().isEmpty) return null;
+    return DateTime.parse(raw).toLocal();
   }
 }

@@ -1,9 +1,11 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/features/notifications/data/reminder_repository.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
+import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_content.dart';
-import 'package:allflow/features/tasks/presentation/widgets/edit_task_info_dialog.dart';
+import 'package:allflow/features/tasks/presentation/widgets/edit_task_reminder_picker.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
@@ -36,6 +38,7 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
   late Task _draft;
   late final TextEditingController _titleController;
   DateTime _dueAt = DateTime.now().add(const Duration(days: 1));
+  List<int> _reminderLeadMinutes = const [];
 
   bool get _isEditing => widget.initialSharedTask != null;
 
@@ -116,13 +119,14 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
         isDark: isDark,
         titleController: _titleController,
         dueAt: _dueAt,
+        reminderLeadMinutes: _reminderLeadMinutes,
         onSave: _save,
         onToggleImportant: () => setState(
           () => _draft = _draft.copyWith(isImportant: !_draft.isImportant),
         ),
         onToggleCompleted: () {},
         onPickDeadline: _pickDeadline,
-        onShowInfo: _showInfo,
+        onPickReminders: _pickReminders,
         onShowSourceText: _showSourceTextDialog,
         onShowAiRawResponse: _showAiRawResponseDialog,
         hasSourceText: hasSourceText,
@@ -153,10 +157,30 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
       postedBy: existing?.postedBy ?? _publisherName(userId),
       createdAt: existing?.createdAt,
     );
+    SharedTask saved;
     if (_isEditing) {
-      await ref.read(sharedTasksProvider.notifier).updateSharedTask(sharedTask);
+      saved = await ref
+          .read(sharedTasksProvider.notifier)
+          .updateSharedTask(sharedTask);
     } else {
-      await ref.read(sharedTasksProvider.notifier).addSharedTask(sharedTask);
+      saved = await ref
+          .read(sharedTasksProvider.notifier)
+          .addSharedTask(sharedTask);
+    }
+    if (_reminderLeadMinutes.isNotEmpty) {
+      await ref.read(reminderRepositoryProvider).replaceForTask(
+            task: Task(
+              id: saved.id,
+              userId: userId,
+              title: saved.title,
+              dueAt: saved.dueAt,
+            ),
+            leadMinutes: schedulableTaskReminderLeadMinutes(
+              dueAt: saved.dueAt,
+              now: DateTime.now(),
+              leadMinutes: _reminderLeadMinutes,
+            ),
+          );
     }
     if (mounted) Navigator.of(context).maybePop(true);
   }
@@ -182,15 +206,23 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
         time.hour,
         time.minute,
       );
+      _reminderLeadMinutes = schedulableTaskReminderLeadMinutes(
+        dueAt: _dueAt,
+        now: DateTime.now(),
+        leadMinutes: _reminderLeadMinutes,
+      );
       _draft = _draft.copyWith(dueAt: _dueAt);
     });
   }
 
-  void _showInfo(String message) {
-    showDialog<void>(
+  Future<void> _pickReminders() async {
+    final selected = await showEditTaskReminderPicker(
       context: context,
-      builder: (_) => EditTaskInfoDialog(message: message),
+      dueAt: _dueAt,
+      initialLeadMinutes: _reminderLeadMinutes,
     );
+    if (selected == null || !mounted) return;
+    setState(() => _reminderLeadMinutes = selected);
   }
 
   String _publisherName(String fallbackUserId) {

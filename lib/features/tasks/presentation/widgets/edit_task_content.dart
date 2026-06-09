@@ -15,11 +15,12 @@ class EditTaskContent extends StatelessWidget {
     required this.isDark,
     required this.titleController,
     required this.dueAt,
+    required this.reminderLeadMinutes,
     required this.onSave,
     required this.onToggleImportant,
     required this.onToggleCompleted,
     required this.onPickDeadline,
-    required this.onShowInfo,
+    required this.onPickReminders,
     required this.onShowSourceText,
     required this.onShowAiRawResponse,
     required this.hasSourceText,
@@ -31,11 +32,12 @@ class EditTaskContent extends StatelessWidget {
   final bool isDark;
   final TextEditingController titleController;
   final DateTime dueAt;
+  final List<int> reminderLeadMinutes;
   final VoidCallback onSave;
   final VoidCallback onToggleImportant;
   final VoidCallback onToggleCompleted;
   final VoidCallback onPickDeadline;
-  final void Function(String message) onShowInfo;
+  final VoidCallback onPickReminders;
   final VoidCallback onShowSourceText;
   final VoidCallback onShowAiRawResponse;
   final bool hasSourceText;
@@ -82,8 +84,9 @@ class EditTaskContent extends StatelessWidget {
         EditTaskScheduleSection(
           isDark: isDark,
           dueAt: dueAt,
+          reminderLeadMinutes: reminderLeadMinutes,
           onPickDeadline: onPickDeadline,
-          onShowInfo: onShowInfo,
+          onPickReminders: onPickReminders,
         ),
         const SizedBox(height: AppSpacing.sectionGap),
         EditTaskNotesSection(

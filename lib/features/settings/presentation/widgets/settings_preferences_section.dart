@@ -7,8 +7,10 @@ import 'package:allflow/features/settings/presentation/widgets/settings_interact
 import 'package:allflow/features/settings/presentation/widgets/settings_reminders_panel.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
 class SettingsPreferencesSection extends StatelessWidget {
@@ -18,38 +20,28 @@ class SettingsPreferencesSection extends StatelessWidget {
     required this.l10n,
     required this.state,
     required this.isSaving,
-    required this.remindersDescending,
-    required this.reminders,
-    required this.reminderInputController,
-    required this.reminderFilterController,
     required this.onThemeModeSelected,
     required this.onDailySummaryEnabledChanged,
     required this.onReduceMotionChanged,
-    required this.onReminderFilterChanged,
-    required this.onToggleRemindersDescending,
     required this.onAddReminder,
     required this.onRemoveReminder,
     required this.onPickSummaryTime,
     required this.onResetReminders,
+    required this.onSendDebugNotification,
   });
 
   final bool isDark;
   final AppLocalizations l10n;
   final SettingsState state;
   final bool isSaving;
-  final bool remindersDescending;
-  final List<int> reminders;
-  final TextEditingController reminderInputController;
-  final TextEditingController reminderFilterController;
   final ValueChanged<ThemeMode> onThemeModeSelected;
   final ValueChanged<bool>? onDailySummaryEnabledChanged;
   final ValueChanged<bool>? onReduceMotionChanged;
-  final ValueChanged<String> onReminderFilterChanged;
-  final VoidCallback onToggleRemindersDescending;
-  final Future<void> Function() onAddReminder;
+  final Future<void> Function(int minutes) onAddReminder;
   final ValueChanged<int> onRemoveReminder;
   final Future<void> Function() onPickSummaryTime;
   final Future<void> Function() onResetReminders;
+  final Future<bool> Function() onSendDebugNotification;
 
   @override
   Widget build(BuildContext context) {
@@ -91,20 +83,38 @@ class SettingsPreferencesSection extends StatelessWidget {
             onTap: () => _openDetail(
               context,
               title: l10n.settingsDefaultReminders,
-              child: SettingsRemindersPanel(
-                isDark: isDark,
-                reminders: reminders,
-                remindersDescending: remindersDescending,
-                isSaving: isSaving,
-                dailySummaryTimeLabel: state.dailySummaryTimeLabel,
-                reminderInputController: reminderInputController,
-                reminderFilterController: reminderFilterController,
-                onReminderFilterChanged: onReminderFilterChanged,
-                onToggleRemindersDescending: onToggleRemindersDescending,
-                onAddReminder: onAddReminder,
-                onRemoveReminder: onRemoveReminder,
-                onPickSummaryTime: onPickSummaryTime,
-                onResetReminders: onResetReminders,
+              child: Consumer(
+                builder: (context, ref, child) {
+                  final reminderState = ref.watch(settingsProvider);
+                  return SettingsRemindersPanel(
+                    isDark: isDark,
+                    reminders: reminderState.reminderLeadMinutes,
+                    isSaving: isSaving,
+                    onAddReminder: onAddReminder,
+                    onRemoveReminder: onRemoveReminder,
+                    onResetReminders: onResetReminders,
+                  );
+                },
+              ),
+            ),
+            trailing: SettingsChevron(isDark: isDark),
+            dense: true,
+          ),
+          Divider(
+            height: 1,
+            indent: AppActionTokens.settingsDividerIndent,
+            color: dividerColor,
+          ),
+          SettingsActionRow(
+            isDark: isDark,
+            icon: AppIcons.bug_report_outlined,
+            title: '通知测试',
+            trailingValue: 'Debug',
+            onTap: () => _openDetail(
+              context,
+              title: '通知测试',
+              child: SettingsNotificationDebugPanel(
+                onSendDebugNotification: onSendDebugNotification,
               ),
             ),
             trailing: SettingsChevron(isDark: isDark),
@@ -128,12 +138,29 @@ class SettingsPreferencesSection extends StatelessWidget {
             indent: AppActionTokens.settingsDividerIndent,
             color: dividerColor,
           ),
-          SettingsSwitchRow(
+          SettingsActionRow(
             isDark: isDark,
             icon: AppIcons.summarize_outlined,
             title: l10n.settingsDailySummary,
-            value: state.dailySummaryEnabled,
-            onChanged: onDailySummaryEnabledChanged,
+            trailingValue:
+                state.dailySummaryEnabled ? state.dailySummaryTimeLabel : '关闭',
+            onTap: () => _openDetail(
+              context,
+              title: l10n.settingsDailySummary,
+              child: Consumer(
+                builder: (context, ref, child) {
+                  final summaryState = ref.watch(settingsProvider);
+                  return SettingsDailySummaryPanel(
+                    isDark: isDark,
+                    enabled: summaryState.dailySummaryEnabled,
+                    timeLabel: summaryState.dailySummaryTimeLabel,
+                    onEnabledChanged: onDailySummaryEnabledChanged,
+                    onPickSummaryTime: onPickSummaryTime,
+                  );
+                },
+              ),
+            ),
+            trailing: SettingsChevron(isDark: isDark),
             dense: true,
           ),
         ],
@@ -170,6 +197,103 @@ class SettingsPreferencesSection extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class SettingsDailySummaryPanel extends StatelessWidget {
+  const SettingsDailySummaryPanel({
+    super.key,
+    required this.isDark,
+    required this.enabled,
+    required this.timeLabel,
+    required this.onEnabledChanged,
+    required this.onPickSummaryTime,
+  });
+
+  final bool isDark;
+  final bool enabled;
+  final String timeLabel;
+  final ValueChanged<bool>? onEnabledChanged;
+  final Future<void> Function() onPickSummaryTime;
+
+  @override
+  Widget build(BuildContext context) {
+    final dividerColor = isDark ? AppColors.darkBorder : AppColors.borderSubtle;
+
+    return Column(
+      children: [
+        SettingsSwitchRow(
+          isDark: isDark,
+          icon: AppIcons.summarize_outlined,
+          title: '启用每日摘要',
+          value: enabled,
+          onChanged: onEnabledChanged,
+          dense: true,
+        ),
+        Divider(
+          height: 1,
+          indent: AppActionTokens.settingsDividerIndent,
+          color: dividerColor,
+        ),
+        AppButton(
+          onPressed: onPickSummaryTime,
+          leading: Icon(AppIcons.schedule_outlined),
+          label: '摘要时间 $timeLabel',
+          variant: AppActionVariant.tertiary,
+          size: AppActionSize.sm,
+        ),
+      ],
+    );
+  }
+}
+
+class SettingsNotificationDebugPanel extends StatefulWidget {
+  const SettingsNotificationDebugPanel({
+    super.key,
+    required this.onSendDebugNotification,
+  });
+
+  final Future<bool> Function() onSendDebugNotification;
+
+  @override
+  State<SettingsNotificationDebugPanel> createState() =>
+      _SettingsNotificationDebugPanelState();
+}
+
+class _SettingsNotificationDebugPanelState
+    extends State<SettingsNotificationDebugPanel> {
+  bool _isSending = false;
+
+  Future<void> _send() async {
+    if (_isSending) return;
+    setState(() => _isSending = true);
+    try {
+      final sent = await widget.onSendDebugNotification();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(sent ? '测试通知已发送' : '通知权限未开启'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSending = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppButton(
+      label: '发送测试通知',
+      loading: _isSending,
+      onPressed: _isSending ? null : _send,
     );
   }
 }

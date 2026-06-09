@@ -135,12 +135,14 @@ class TaskRepository {
 
   Future<void> softDelete(String id) async {
     await _taskDao.softDelete(id);
+    final deleted = await _taskDao.getById(id);
+    if (deleted == null) return;
     final now = DateTime.now();
     await _syncWriter.enqueueOrMerge(
       entityType: _taskEntityType,
       entityId: id,
       operation: _deleteOperation,
-      payloadJson: jsonEncode(<String, dynamic>{'id': id}),
+      payloadJson: jsonEncode(taskToJson(localTaskToModel(deleted))),
       now: now,
     );
     SyncLog.info('enqueue task delete: task_id=$id');

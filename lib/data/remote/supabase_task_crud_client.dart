@@ -18,10 +18,14 @@ class SupabaseTaskCrudClient {
     await _client!.from('tasks').upsert(data);
   }
 
-  Future<void> softDelete(String id) async {
-    await _client!.from('tasks').update({
-      'deleted_at': DateTime.now().toIso8601String(),
-    }).eq('id', id);
+  Future<void> softDelete(String id, {DateTime? deletedAt}) async {
+    await _client!.rpc(
+      'soft_delete_task',
+      params: {
+        'p_task_id': id,
+        'p_deleted_at': (deletedAt ?? DateTime.now()).toUtc().toIso8601String(),
+      },
+    );
   }
 
   Future<List<Map<String, dynamic>>> fetchSince(DateTime since) async {

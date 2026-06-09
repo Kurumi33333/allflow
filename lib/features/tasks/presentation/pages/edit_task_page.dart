@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/notifications/data/reminder_repository.dart';
+import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/widgets/ai_raw_response_dialog.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_content.dart';
-import 'package:allflow/features/tasks/presentation/widgets/edit_task_info_dialog.dart';
+import 'package:allflow/features/tasks/presentation/widgets/edit_task_reminder_picker.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
@@ -41,6 +45,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
   late Task _task;
   late final TextEditingController _titleController;
   DateTime _dueAt = DateTime.now().add(const Duration(days: 1));
+  List<int> _reminderLeadMinutes = const [];
 
   @override
   void initState() {
@@ -56,6 +61,9 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         );
     _dueAt = _task.dueAt;
     _titleController = TextEditingController(text: _task.title);
+    if (widget.task != null) {
+      unawaited(_loadTaskReminders());
+    }
   }
 
   String _resolveCurrentUserId() {
@@ -114,19 +122,20 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         isDark: isDark,
         titleController: _titleController,
         dueAt: _dueAt,
+        reminderLeadMinutes: _reminderLeadMinutes,
         onSave: _saveTask,
         onToggleImportant: () => setState(
             () => _task = _task.copyWith(isImportant: !_task.isImportant)),
         onToggleCompleted: () => setState(() {
-              final nextCompleted = !_task.isCompleted;
-              _task = _task.copyWith(
-                isCompleted: nextCompleted,
-                status: nextCompleted ? TaskStatus.completed : TaskStatus.pending,
-                completedAt: nextCompleted ? DateTime.now() : null,
-              );
-            }),
+          final nextCompleted = !_task.isCompleted;
+          _task = _task.copyWith(
+            isCompleted: nextCompleted,
+            status: nextCompleted ? TaskStatus.completed : TaskStatus.pending,
+            completedAt: nextCompleted ? DateTime.now() : null,
+          );
+        }),
         onPickDeadline: _pickDeadline,
-        onShowInfo: _showInfo,
+        onPickReminders: _pickReminders,
         onShowSourceText: _showSourceTextDialog,
         onShowAiRawResponse: () =>
             showAiRawResponseDialog(context, resolvedAiRaw),
@@ -144,9 +153,15 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     );
     final actions = ref.read(taskActionsProvider.notifier);
     if (widget.task == null) {
-      await actions.createTask(updated);
+      await actions.createTask(
+        updated,
+        reminderLeadMinutes: _reminderLeadMinutes,
+      );
     } else {
-      await actions.updateTask(updated);
+      await actions.updateTask(
+        updated,
+        reminderLeadMinutes: _reminderLeadMinutes,
+      );
     }
     if (mounted) {
       Navigator.of(context).maybePop();
@@ -167,15 +182,45 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
       initialTime: TimeOfDay.fromDateTime(_dueAt),
     );
     if (time == null) return;
-    setState(() => _dueAt =
-        DateTime(date.year, date.month, date.day, time.hour, time.minute));
+    setState(() {
+      _dueAt =
+          DateTime(date.year, date.month, date.day, time.hour, time.minute);
+      _reminderLeadMinutes = schedulableTaskReminderLeadMinutes(
+        dueAt: _dueAt,
+        now: DateTime.now(),
+        leadMinutes: _reminderLeadMinutes,
+      );
+    });
   }
 
-  void _showInfo(String message) {
-    showDialog<void>(
+  Future<void> _pickReminders() async {
+    final selected = await showEditTaskReminderPicker(
       context: context,
-      builder: (_) => EditTaskInfoDialog(message: message),
+      dueAt: _dueAt,
+      initialLeadMinutes: _reminderLeadMinutes,
     );
+    if (selected == null || !mounted) return;
+    setState(() => _reminderLeadMinutes = selected);
+  }
+
+  Future<void> _loadTaskReminders() async {
+    try {
+      final reminders =
+          await ref.read(reminderRepositoryProvider).getByTaskId(_task.id);
+      final leadMinutes = reminders.map(
+        (reminder) => _task.dueAt.difference(reminder.remindAt).inMinutes,
+      );
+      if (!mounted) return;
+      setState(() {
+        _reminderLeadMinutes = schedulableTaskReminderLeadMinutes(
+          dueAt: _dueAt,
+          now: DateTime.now(),
+          leadMinutes: leadMinutes,
+        );
+      });
+    } catch (_) {
+      // Widget tests without a local database override should still render.
+    }
   }
 
   Future<void> _showSourceTextDialog() async {

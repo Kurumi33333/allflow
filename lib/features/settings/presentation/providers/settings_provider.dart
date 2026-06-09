@@ -67,7 +67,6 @@ class SettingsState {
 final class SettingsNotifier extends Notifier<SettingsState> {
   static const _defaultDisplayName = 'allflow 用户';
   static const _defaultEmail = 'hello@allflow.app';
-  static const _defaultReminderLeadMinutes = <int>[1440, 120];
   static const _defaultDailySummaryTime = TimeOfDay(hour: 8, minute: 0);
 
   @override
@@ -119,7 +118,7 @@ final class SettingsNotifier extends Notifier<SettingsState> {
     final raw = prefs.getStringList(_reminderLeadMinutesKey) ?? const [];
     return normalizeReminderLeadMinutes(
         raw.map((item) => int.tryParse(item.trim())).whereType<int>().toList(),
-        _defaultReminderLeadMinutes);
+        fallbackReminderLeadMinutes);
   }
 
   String? _readStoredString(SharedPreferences prefs, String key) {
@@ -211,7 +210,7 @@ final class SettingsNotifier extends Notifier<SettingsState> {
 
   Future<void> setReminderLeadMinutes(List<int> values) async {
     final normalized =
-        normalizeReminderLeadMinutes(values, _defaultReminderLeadMinutes);
+        normalizeReminderLeadMinutes(values, fallbackReminderLeadMinutes);
     state = state.copyWith(reminderLeadMinutes: normalized);
     await _prefs.setStringList(
       _reminderLeadMinutesKey,
@@ -229,7 +228,7 @@ final class SettingsNotifier extends Notifier<SettingsState> {
       reduceMotion: false,
       displayName: _displayNameFromUser(user) ?? _defaultDisplayName,
       email: _emailFromUser(user) ?? _defaultEmail,
-      reminderLeadMinutes: List<int>.from(_defaultReminderLeadMinutes),
+      reminderLeadMinutes: List<int>.from(fallbackReminderLeadMinutes),
     );
     state = defaultState;
 
@@ -251,7 +250,7 @@ final class SettingsNotifier extends Notifier<SettingsState> {
   }
 
   Future<void> resetReminders() async {
-    await setReminderLeadMinutes(_defaultReminderLeadMinutes);
+    await setReminderLeadMinutes(fallbackReminderLeadMinutes);
   }
 
   Future<void> resetProfile() async {
