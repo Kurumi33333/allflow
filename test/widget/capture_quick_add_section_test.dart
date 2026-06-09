@@ -1,5 +1,7 @@
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
+import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -82,5 +84,57 @@ void main() {
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
     expect(voiceTapped, isTrue);
+  });
+
+  testWidgets('input shell keeps smooth shape without live blur shadows',
+      (tester) async {
+    final controller = TextEditingController();
+    final focusNode = FocusNode();
+    addTearDown(controller.dispose);
+    addTearDown(focusNode.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CaptureQuickAddSection(
+            isDark: false,
+            hintText: '输入任务',
+            submitText: '智能创建任务',
+            emptyMessage: '请输入任务内容',
+            controller: controller,
+            focusNode: focusNode,
+            onInputChanged: (_) {},
+            recognitionHint: '',
+            hasRecognizedDueAt: false,
+            onVoiceTap: () {},
+            onSubmit: () {},
+          ),
+        ),
+      ),
+    );
+
+    ShapeDecoration inputDecoration() {
+      return tester
+          .widgetList<Container>(
+            find.ancestor(
+              of: find.byKey(const Key('captureQuickAddTextField')),
+              matching: find.byType(Container),
+            ),
+          )
+          .map((container) => container.decoration)
+          .whereType<ShapeDecoration>()
+          .single;
+    }
+
+    final idleDecoration = inputDecoration();
+    expect(idleDecoration.shape, isA<SmoothRectangleBorder>());
+    final idleShape = idleDecoration.shape as SmoothRectangleBorder;
+    expect(idleShape.borderRadius.topLeft.x, AppRadius.sm);
+    expect(idleDecoration.shadows, isNull);
+
+    focusNode.requestFocus();
+    await tester.pump();
+
+    expect(inputDecoration().shadows, isNull);
   });
 }
