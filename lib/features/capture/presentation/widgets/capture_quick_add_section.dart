@@ -82,27 +82,19 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
     final isDark = widget.isDark;
     final backgroundColor =
         isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
-    final baseShadowColor = isDark
-        ? Colors.black.withValues(alpha: 0.38)
-        : AppColors.textPrimary.withValues(alpha: 0.1);
-    final focusShadowColor = isDark
-        ? Colors.black.withValues(alpha: 0.46)
-        : Colors.black.withValues(alpha: 0.16);
+    final borderColor = _hasFocus
+        ? (isDark ? AppColors.darkPrimary : AppColors.borderFocus)
+        : (isDark ? AppColors.darkBorder : AppColors.borderSubtle);
 
     return Container(
       height: CaptureTokens.quickAddHeight,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md3),
       decoration: ShapeDecoration(
         color: backgroundColor,
-        shape: AppShapes.smoothRect(AppRadius.pill),
-        shadows: [
-          BoxShadow(
-            color: _hasFocus ? focusShadowColor : baseShadowColor,
-            blurRadius: _hasFocus ? 22 : 16,
-            spreadRadius: _hasFocus ? 1 : 0,
-            offset: const Offset(0, CaptureTokens.quickActionShadowOffsetY),
-          ),
-        ],
+        shape: AppShapes.smoothRect(
+          AppRadius.sm,
+          side: BorderSide(color: borderColor),
+        ),
       ),
       child: Row(
         children: [
