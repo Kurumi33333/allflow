@@ -62,7 +62,29 @@ void main() {
       );
       final json = taskToJson(task);
       expect(json['status'], 'completed');
-      expect(json['completed_at'], completed.toIso8601String());
+      expect(json['completed_at'], completed.toUtc().toIso8601String());
+    });
+
+    test('serializes task dates as utc instants for remote sync', () {
+      final dueAt = DateTime(2026, 6, 9, 13, 30);
+      final createdAt = DateTime(2026, 6, 9, 9);
+      final deletedAt = DateTime(2026, 6, 9, 10);
+      final task = Task(
+        id: 'task-timezone',
+        userId: 'user-1',
+        title: '答辩',
+        dueAt: dueAt,
+        deletedAt: deletedAt,
+        createdAt: createdAt,
+        updatedAt: createdAt,
+      );
+
+      final json = taskToJson(task);
+
+      expect(json['due_at'], dueAt.toUtc().toIso8601String());
+      expect(json['deleted_at'], deletedAt.toUtc().toIso8601String());
+      expect(json['created_at'], createdAt.toUtc().toIso8601String());
+      expect(json['updated_at'], createdAt.toUtc().toIso8601String());
     });
   });
 

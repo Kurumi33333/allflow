@@ -38,6 +38,14 @@ abstract final class AppActionTokens {
     };
   }
 
+  static double buttonRadius(AppActionSize size) {
+    return switch (size) {
+      AppActionSize.sm => AppRadius.dialogAction,
+      AppActionSize.md => AppRadius.sm,
+      AppActionSize.lg => AppRadius.button,
+    };
+  }
+
   static EdgeInsets buttonPadding(AppActionSize size) {
     return switch (size) {
       AppActionSize.sm => const EdgeInsets.symmetric(

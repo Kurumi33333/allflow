@@ -19,7 +19,8 @@ void main() {
     await db.close();
   });
 
-  test('create then repeated update keeps a single pending create op', () async {
+  test('create then repeated update keeps a single pending create op',
+      () async {
     final created = await repository.create(
       Task(
         id: '',
@@ -85,9 +86,32 @@ void main() {
     final ops = await db.syncOperationDao.getPending();
     expect(ops, hasLength(1));
     expect(ops.single.operation, 'delete');
-    expect(
-      jsonDecode(ops.single.payloadJson),
-      <String, dynamic>{'id': 'task-1'},
+    final payload = jsonDecode(ops.single.payloadJson) as Map<String, dynamic>;
+    expect(payload['id'], 'task-1');
+    expect(payload['user_id'], 'user-1');
+    expect(payload['deleted_at'], isNotNull);
+    expect(payload['updated_at'], isNotNull);
+  });
+
+  test(
+      'soft delete updates local timestamp so pull cannot revive old remote row',
+      () async {
+    final oldUpdatedAt = DateTime(2026, 6, 2, 10);
+    await db.taskDao.insert(
+      LocalTasksCompanion.insert(
+        id: 'task-soft-delete',
+        userId: 'user-1',
+        title: '待删除任务',
+        dueAt: oldUpdatedAt,
+        createdAt: oldUpdatedAt,
+        updatedAt: oldUpdatedAt,
+      ),
     );
+
+    await repository.softDelete('task-soft-delete');
+
+    final deleted = await db.taskDao.getById('task-soft-delete');
+    expect(deleted?.deletedAt, isNotNull);
+    expect(deleted!.updatedAt.isAfter(oldUpdatedAt), isTrue);
   });
 }

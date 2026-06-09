@@ -1,6 +1,5 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_action_style.dart';
@@ -87,7 +86,7 @@ class AppButton extends StatelessWidget {
       onPressed: loading ? null : onPressed,
       backgroundColor: backgroundColor ?? style.backgroundColor,
       customBorder: AppShapes.smoothRect(
-        radius ?? AppRadius.button,
+        radius ?? AppActionTokens.buttonRadius(size),
         side: style.borderSide ?? BorderSide.none,
       ),
       overlayColor: style.overlayColor,

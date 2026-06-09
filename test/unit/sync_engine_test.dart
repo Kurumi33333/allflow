@@ -6,6 +6,7 @@ import 'package:allflow/data/remote/supabase_task_crud_client.dart';
 import 'package:allflow/data/sync/sync_cursor_store.dart';
 import 'package:allflow/data/sync/sync_engine.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_actions.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -111,6 +112,106 @@ void main() {
     );
   });
 
+  test('pull stores remote task dueAt as local time', () async {
+    final taskClient = _FakeTaskCrudClient([
+      {
+        'id': 'task-local-time',
+        'user_id': 'user-1',
+        'title': '答辩',
+        'due_at': '2026-06-09T05:30:00.000Z',
+        'course_id': null,
+        'is_important': false,
+        'status': 'pending',
+        'completed_at': null,
+        'note': null,
+        'source_id': null,
+        'shared_task_id': null,
+        'space_id': null,
+        'deleted_at': null,
+        'created_at': '2026-06-09T01:00:00.000Z',
+        'updated_at': '2026-06-09T01:00:00.000Z',
+      },
+    ]);
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: taskClient,
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+
+    await engine.pullFromRemote();
+
+    final pulled = await db.taskDao.getById('task-local-time');
+    expect(pulled?.dueAt.isUtc, isFalse);
+    expect(pulled?.dueAt.hour, 13);
+    expect(pulled?.dueAt.minute, 30);
+  });
+
+  test('pull does not revive task with pending local delete', () async {
+    final now = DateTime(2026, 6, 9, 10);
+    await db.taskDao.insert(
+      LocalTasksCompanion.insert(
+        id: 'task-deleted-local',
+        userId: 'user-1',
+        title: '本地已删',
+        dueAt: now,
+        deletedAt: Value(now),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await db.syncOperationDao.enqueue(
+      SyncOperationsCompanion.insert(
+        id: 'delete-op',
+        entityType: 'task',
+        entityId: 'task-deleted-local',
+        operation: 'delete',
+        payloadJson: '{"id":"task-deleted-local"}',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    final taskClient = _FakeTaskCrudClient([
+      {
+        'id': 'task-deleted-local',
+        'user_id': 'user-1',
+        'title': '远端旧任务',
+        'due_at': '2026-06-09T05:30:00.000Z',
+        'course_id': null,
+        'is_important': false,
+        'status': 'pending',
+        'completed_at': null,
+        'note': null,
+        'source_id': null,
+        'shared_task_id': null,
+        'space_id': null,
+        'deleted_at': null,
+        'created_at': '2026-06-09T01:00:00.000Z',
+        'updated_at': '2026-06-09T01:00:00.000Z',
+      },
+    ]);
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: taskClient,
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+
+    await engine.pullFromRemote();
+
+    final pulled = await db.taskDao.getById('task-deleted-local');
+    expect(pulled?.deletedAt, isNotNull);
+    expect(pulled?.title, '本地已删');
+  });
+
   test('task cursor advances even when course pull fails later', () async {
     final taskClient = _FakeTaskCrudClient([
       {
@@ -190,6 +291,84 @@ void main() {
     );
 
     expect(store.hasAnyCursorForUser('user-1'), isTrue);
+  });
+
+  test('push sends task delete through remote soft delete', () async {
+    final now = DateTime(2026, 6, 9, 10);
+    final taskClient = _FakeTaskCrudClient(const []);
+    await db.syncOperationDao.enqueue(
+      SyncOperationsCompanion.insert(
+        id: 'op-task-delete',
+        entityType: 'task',
+        entityId: 'task-1',
+        operation: 'delete',
+        payloadJson:
+            '{"id":"task-1","user_id":"user-1","title":"待删除","due_at":"2026-06-09T02:00:00.000Z","course_id":null,"is_important":false,"status":"pending","completed_at":null,"note":null,"source_id":null,"shared_task_id":null,"space_id":null,"deleted_at":"2026-06-09T02:00:00.000Z","created_at":"2026-06-09T01:00:00.000Z","updated_at":"2026-06-09T02:00:00.000Z"}',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: taskClient,
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+
+    await engine.push();
+
+    expect(taskClient.softDeleteCount, 1);
+    expect(taskClient.lastSoftDeleteId, 'task-1');
+    expect(taskClient.lastSoftDeleteAt, isNotNull);
+    expect(taskClient.upsertCount, 0);
+  });
+
+  test('push rebuilds legacy task delete timestamp from local row', () async {
+    final now = DateTime(2026, 6, 9, 10);
+    final taskClient = _FakeTaskCrudClient(const []);
+    await db.taskDao.insert(
+      LocalTasksCompanion.insert(
+        id: 'legacy-delete-task',
+        userId: 'user-1',
+        title: '旧队列删除',
+        dueAt: now,
+        deletedAt: Value(now),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await db.syncOperationDao.enqueue(
+      SyncOperationsCompanion.insert(
+        id: 'op-legacy-task-delete',
+        entityType: 'task',
+        entityId: 'legacy-delete-task',
+        operation: 'delete',
+        payloadJson: '{"id":"legacy-delete-task"}',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: taskClient,
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+
+    await engine.push();
+
+    expect(taskClient.softDeleteCount, 1);
+    expect(taskClient.lastSoftDeleteId, 'legacy-delete-task');
+    expect(taskClient.lastSoftDeleteAt, isNotNull);
+    expect(taskClient.upsertCount, 0);
   });
 
   test('push sends collaboration entities in dependency order', () async {
@@ -386,6 +565,9 @@ class _FakeTaskCrudClient extends SupabaseTaskCrudClient {
   DateTime? lastSince;
   int upsertCount = 0;
   int softDeleteCount = 0;
+  Map<String, dynamic>? lastUpsert;
+  String? lastSoftDeleteId;
+  DateTime? lastSoftDeleteAt;
 
   @override
   Future<List<Map<String, dynamic>>> fetchSince(DateTime since) async {
@@ -396,11 +578,14 @@ class _FakeTaskCrudClient extends SupabaseTaskCrudClient {
   @override
   Future<void> upsert(Map<String, dynamic> data) async {
     upsertCount += 1;
+    lastUpsert = data;
   }
 
   @override
-  Future<void> softDelete(String id) async {
+  Future<void> softDelete(String id, {DateTime? deletedAt}) async {
     softDeleteCount += 1;
+    lastSoftDeleteId = id;
+    lastSoftDeleteAt = deletedAt;
   }
 }
 

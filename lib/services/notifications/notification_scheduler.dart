@@ -1,3 +1,4 @@
+import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
 import 'package:allflow/services/notifications/notification_id_generator.dart';
@@ -8,27 +9,38 @@ class NotificationScheduler {
 
   final _service = NotificationService.instance;
 
-  Future<void> scheduleForTask(Task task) async {
+  static List<int> schedulableLeadMinutes({
+    required DateTime dueAt,
+    required DateTime now,
+    required Iterable<int> leadMinutes,
+  }) {
+    final sorted = leadMinutes.toSet().toList()..sort();
+    return sorted
+        .where(
+          (minutes) =>
+              !dueAt.subtract(Duration(minutes: minutes)).isBefore(now),
+        )
+        .toList();
+  }
+
+  Future<void> scheduleForTask(
+    Task task, {
+    Iterable<int> leadMinutes = const [],
+    DateTime? now,
+  }) async {
     if (task.isCompleted || task.deletedAt != null) return;
-    final now = DateTime.now();
+    final effectiveNow = now ?? DateTime.now();
 
-    final dayBefore = task.dueAt.subtract(const Duration(days: 1));
-    if (dayBefore.isAfter(now)) {
+    for (final minutes in schedulableLeadMinutes(
+      dueAt: task.dueAt,
+      now: effectiveNow,
+      leadMinutes: leadMinutes,
+    )) {
       await _service.scheduleNotification(
-        id: NotificationIdGenerator.dayBefore(task.id),
+        id: NotificationIdGenerator.leadBefore(task.id, minutes),
         title: '任务提醒',
-        body: '「${task.title}」将在明天到期',
-        scheduledDate: dayBefore,
-      );
-    }
-
-    final twoHoursBefore = task.dueAt.subtract(const Duration(hours: 2));
-    if (twoHoursBefore.isAfter(now)) {
-      await _service.scheduleNotification(
-        id: NotificationIdGenerator.twoHoursBefore(task.id),
-        title: '任务即将到期',
-        body: '「${task.title}」将在 2 小时后到期',
-        scheduledDate: twoHoursBefore,
+        body: _reminderBody(task.title, minutes),
+        scheduledDate: task.dueAt.subtract(Duration(minutes: minutes)),
       );
     }
   }
@@ -54,25 +66,44 @@ class NotificationScheduler {
     await _service.cancelAllForTask(taskId);
   }
 
-  Future<void> rebuildForTask(Task task) async {
+  Future<void> cancelNotificationIds(Iterable<int> notificationIds) async {
+    await _service.cancelNotifications(notificationIds);
+  }
+
+  Future<void> rebuildForTask(
+    Task task, {
+    Iterable<int> leadMinutes = const [],
+  }) async {
     await cancelForTask(task.id);
     if (!task.isCompleted && task.deletedAt == null) {
-      await scheduleForTask(task);
+      await scheduleForTask(task, leadMinutes: leadMinutes);
       if (task.dueAt.isBefore(DateTime.now())) {
         await scheduleOverdueReminder(task);
       }
     }
   }
 
-  Future<void> rebuildAll(List<Task> tasks) async {
+  Future<void> rebuildAll(
+    List<Task> tasks, {
+    Iterable<int> leadMinutes = const [],
+  }) async {
     await _service.cancelAll();
     for (final task in tasks) {
       if (!task.isCompleted && task.deletedAt == null) {
-        await scheduleForTask(task);
+        await scheduleForTask(task, leadMinutes: leadMinutes);
         if (task.dueAt.isBefore(DateTime.now())) {
           await scheduleOverdueReminder(task);
         }
       }
     }
+  }
+
+  static String _leadTimeLabel(int minutes) {
+    return formatReminderLead(minutes).replaceFirst('提前 ', '');
+  }
+
+  static String _reminderBody(String title, int minutes) {
+    if (minutes == 0) return '「$title」已到截止时间';
+    return '「$title」将在 ${_leadTimeLabel(minutes)}后到期';
   }
 }

@@ -1,5 +1,6 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -9,14 +10,16 @@ class EditTaskScheduleSection extends StatelessWidget {
     super.key,
     required this.isDark,
     required this.dueAt,
+    required this.reminderLeadMinutes,
     required this.onPickDeadline,
-    required this.onShowInfo,
+    required this.onPickReminders,
   });
 
   final bool isDark;
   final DateTime dueAt;
+  final List<int> reminderLeadMinutes;
   final VoidCallback onPickDeadline;
-  final void Function(String message) onShowInfo;
+  final VoidCallback onPickReminders;
 
   @override
   Widget build(BuildContext context) {
@@ -38,11 +41,16 @@ class EditTaskScheduleSection extends StatelessWidget {
             isDark: isDark,
             icon: AppIcons.notifications_outlined,
             label: l10n.editTaskReminders,
-            value: l10n.editTaskReminderValue,
-            onTap: () => onShowInfo(l10n.editTaskReminders),
+            value: _reminderSummary(),
+            onTap: onPickReminders,
           ),
         ],
       ),
     );
+  }
+
+  String _reminderSummary() {
+    if (reminderLeadMinutes.isEmpty) return '未设置';
+    return reminderLeadMinutes.map(formatReminderLead).join('、');
   }
 }

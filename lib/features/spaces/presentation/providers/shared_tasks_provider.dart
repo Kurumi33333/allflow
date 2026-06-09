@@ -87,14 +87,15 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
     ref.invalidate(ignoredSharedTasksProvider);
   }
 
-  Future<void> addSharedTask(SharedTask task) async {
+  Future<SharedTask> addSharedTask(SharedTask task) async {
     final repo = ref.read(sharedTaskRepositoryProvider);
     final created = await repo.create(task, userId: _currentUserId());
     final current = state.value ?? [];
     state = AsyncValue.data([created, ...current]);
+    return created;
   }
 
-  Future<void> updateSharedTask(SharedTask task) async {
+  Future<SharedTask> updateSharedTask(SharedTask task) async {
     final repo = ref.read(sharedTaskRepositoryProvider);
     final updated = await repo.update(task, userId: _currentUserId());
     final current = state.value ?? [];
@@ -103,6 +104,7 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
         if (item.id == updated.id) updated else item,
     ]);
     ref.invalidate(sharedTaskCanManageProvider(task));
+    return updated;
   }
 
   Future<void> deleteSharedTask(SharedTask task) async {

@@ -20,13 +20,9 @@ class SettingsPageContent extends StatelessWidget {
     required this.l10n,
     required this.state,
     required this.isSaving,
-    required this.remindersDescending,
     required this.profileSheetFormKey,
     required this.displayNameController,
     required this.emailController,
-    required this.reminderInputController,
-    required this.reminderFilterController,
-    required this.reminders,
     required this.onBack,
     required this.onClose,
     required this.onThemeModeSelected,
@@ -37,23 +33,18 @@ class SettingsPageContent extends StatelessWidget {
     required this.onAddReminder,
     required this.onRemoveReminder,
     required this.onResetReminders,
+    required this.onSendDebugNotification,
     required this.onResetProfile,
     required this.onSaveProfile,
-    required this.onReminderFilterChanged,
-    required this.onToggleRemindersDescending,
   });
 
   final bool isDark;
   final AppLocalizations l10n;
   final SettingsState state;
   final bool isSaving;
-  final bool remindersDescending;
   final GlobalKey<FormState> profileSheetFormKey;
   final TextEditingController displayNameController;
   final TextEditingController emailController;
-  final TextEditingController reminderInputController;
-  final TextEditingController reminderFilterController;
-  final List<int> reminders;
   final VoidCallback onBack;
   final VoidCallback onClose;
   final ValueChanged<ThemeMode> onThemeModeSelected;
@@ -61,13 +52,12 @@ class SettingsPageContent extends StatelessWidget {
   final ValueChanged<bool>? onReduceMotionChanged;
   final ValueChanged<bool> onSaveSourceTextChanged;
   final Future<void> Function() onPickSummaryTime;
-  final Future<void> Function() onAddReminder;
+  final Future<void> Function(int minutes) onAddReminder;
   final ValueChanged<int> onRemoveReminder;
   final Future<void> Function() onResetReminders;
+  final Future<bool> Function() onSendDebugNotification;
   final Future<void> Function() onResetProfile;
   final Future<void> Function() onSaveProfile;
-  final ValueChanged<String> onReminderFilterChanged;
-  final VoidCallback onToggleRemindersDescending;
 
   @override
   Widget build(BuildContext context) {
@@ -103,19 +93,14 @@ class SettingsPageContent extends StatelessWidget {
                 l10n: l10n,
                 state: state,
                 isSaving: isSaving,
-                remindersDescending: remindersDescending,
-                reminders: reminders,
-                reminderInputController: reminderInputController,
-                reminderFilterController: reminderFilterController,
                 onThemeModeSelected: onThemeModeSelected,
                 onDailySummaryEnabledChanged: onDailySummaryEnabledChanged,
                 onReduceMotionChanged: onReduceMotionChanged,
-                onReminderFilterChanged: onReminderFilterChanged,
-                onToggleRemindersDescending: onToggleRemindersDescending,
                 onAddReminder: onAddReminder,
                 onRemoveReminder: onRemoveReminder,
                 onPickSummaryTime: onPickSummaryTime,
                 onResetReminders: onResetReminders,
+                onSendDebugNotification: onSendDebugNotification,
               ),
               const SizedBox(height: AppSpacing.sectionGap),
               SettingsSectionLabel(

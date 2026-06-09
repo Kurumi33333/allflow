@@ -886,6 +886,51 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
+  testWidgets('AppButton uses size-aware smooth rectangle radii', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              AppButton(
+                label: '小按钮',
+                size: AppActionSize.sm,
+                onPressed: () {},
+              ),
+              AppButton(
+                label: '中按钮',
+                size: AppActionSize.md,
+                onPressed: () {},
+              ),
+              AppButton(
+                label: '大按钮',
+                size: AppActionSize.lg,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    SmoothRectangleBorder shapeFor(String label) {
+      return tester
+          .widgetList<Material>(
+            find.ancestor(
+                of: find.text(label), matching: find.byType(Material)),
+          )
+          .map((material) => material.shape)
+          .whereType<SmoothRectangleBorder>()
+          .single;
+    }
+
+    expect(shapeFor('小按钮').borderRadius.topLeft.x, AppRadius.dialogAction);
+    expect(shapeFor('中按钮').borderRadius.topLeft.x, AppRadius.sm);
+    expect(shapeFor('大按钮').borderRadius.topLeft.x, AppRadius.button);
+  });
+
   testWidgets('AppIconButton keeps tooltip, semantics and minimum tap target', (
     tester,
   ) async {

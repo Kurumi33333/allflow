@@ -14,9 +14,11 @@ class CaptureDraftBuilder {
     AiParseResult result, {
     required String originalText,
     required String userId,
+    DateTime? now,
   }) {
-    final fallbackDueAt = _fallbackDueAt();
-    final dueHints = _buildDueHintsFromText(originalText);
+    final reference = now ?? DateTime.now();
+    final fallbackDueAt = _fallbackDueAt(reference);
+    final dueHints = _buildDueHintsFromText(originalText, now: reference);
 
     return result.tasks
         .asMap()
@@ -80,8 +82,7 @@ class CaptureDraftBuilder {
     }).toList();
   }
 
-  DateTime _fallbackDueAt() {
-    final now = DateTime.now();
+  DateTime _fallbackDueAt(DateTime now) {
     return DateTime(now.year, now.month, now.day + 1, 18, 0);
   }
 
@@ -91,10 +92,12 @@ class CaptureDraftBuilder {
     required DateTime fallbackDueAt,
     DateTime? hintedDueAt,
   }) {
+    if (hintedDueAt != null) return hintedDueAt;
+
     final parsed = draft.dueAt;
     if (parsed == null) {
       final dueAtFromNote = _resolveDueAtFromNote(draft.note);
-      return dueAtFromNote ?? hintedDueAt ?? fallbackDueAt;
+      return dueAtFromNote ?? fallbackDueAt;
     }
 
     if (_isDateOnlyIso(draft.dueAtRaw)) {
@@ -122,13 +125,13 @@ class CaptureDraftBuilder {
     return _timeRuleParser.parse(content).dueAt;
   }
 
-  List<_DueHint> _buildDueHintsFromText(String text) {
+  List<_DueHint> _buildDueHintsFromText(String text, {DateTime? now}) {
     final segments = _splitIntoHintSegments(text);
     if (segments.isEmpty) return const [];
 
     return segments
         .map((segment) {
-          final parsed = _timeRuleParser.parse(segment);
+          final parsed = _timeRuleParser.parse(segment, now: now);
           if (parsed.dueAt == null) return null;
           return _DueHint(segment: segment, dueAt: parsed.dueAt!);
         })

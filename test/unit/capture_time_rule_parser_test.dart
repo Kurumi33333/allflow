@@ -57,6 +57,15 @@ void main() {
       );
     });
 
+    test('parses chinese one-thirty with afternoon period', () {
+      final now = DateTime(2026, 5, 25, 10, 0);
+      final result = parser.parse('后天下午一点半进行测试', now: now);
+
+      expect(result.dueAt, DateTime(2026, 5, 27, 13, 30));
+      expect(result.cleanedText, '进行测试');
+      expect(result.canDirectCreate, isTrue);
+    });
+
     test('returns no direct create when no time expression', () {
       final now = DateTime(2026, 5, 25, 10, 0);
       final result = parser.parse('复习操作系统', now: now);

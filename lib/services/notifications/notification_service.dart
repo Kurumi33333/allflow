@@ -1,11 +1,15 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:allflow/services/notifications/notification_id_generator.dart';
 
 class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
+  static const _reminderChannelId = 'allflow_reminders';
+  static const _reminderChannelName = 'Task Reminders';
+  static const _reminderChannelDescription = 'Notifications for task deadlines';
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -35,14 +39,55 @@ class NotificationService {
   }
 
   Future<bool> requestPermission() async {
+    final notificationGranted = await requestNotificationsPermission();
+    if (!notificationGranted) return false;
+
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android != null) {
+      final exactGranted = await android.requestExactAlarmsPermission();
+      return exactGranted ?? false;
+    }
+    return true;
+  }
+
+  Future<bool> requestNotificationsPermission() async {
+    if (!_initialized) await initialize();
+
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     if (android != null) {
       final granted = await android.requestNotificationsPermission();
-      if (granted != true) return false;
-      final exactGranted = await android.requestExactAlarmsPermission();
-      return exactGranted ?? false;
+      return granted ?? true;
     }
+    return true;
+  }
+
+  Future<bool> showDebugNotification() async {
+    if (!_initialized) await initialize();
+
+    final granted = await requestNotificationsPermission();
+    if (!granted) return false;
+
+    const androidDetails = AndroidNotificationDetails(
+      _reminderChannelId,
+      _reminderChannelName,
+      channelDescription: _reminderChannelDescription,
+      importance: Importance.high,
+      priority: Priority.high,
+    );
+    const iosDetails = DarwinNotificationDetails();
+    const details = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
+
+    await _plugin.show(
+      id: NotificationIdGenerator.debugTest(),
+      title: 'allflow 通知测试',
+      body: '系统通知链路已打通',
+      notificationDetails: details,
+    );
     return true;
   }
 
@@ -58,9 +103,9 @@ class NotificationService {
     if (tzDate.isBefore(tz.TZDateTime.now(tz.local))) return;
 
     const androidDetails = AndroidNotificationDetails(
-      'allflow_reminders',
-      'Task Reminders',
-      channelDescription: 'Notifications for task deadlines',
+      _reminderChannelId,
+      _reminderChannelName,
+      channelDescription: _reminderChannelDescription,
       importance: Importance.high,
       priority: Priority.high,
     );
@@ -76,7 +121,7 @@ class NotificationService {
       body: body,
       scheduledDate: tzDate,
       notificationDetails: details,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
     );
   }
 
@@ -84,9 +129,17 @@ class NotificationService {
     await _plugin.cancel(id: id);
   }
 
+  Future<void> cancelNotifications(Iterable<int> ids) async {
+    for (final id in ids.toSet()) {
+      await _plugin.cancel(id: id);
+    }
+  }
+
   Future<void> cancelAllForTask(String taskId) async {
-    await _plugin.cancel(id: NotificationIdGenerator.dayBefore(taskId));
-    await _plugin.cancel(id: NotificationIdGenerator.twoHoursBefore(taskId));
+    for (final minutes in allowedReminderLeadMinutes) {
+      await _plugin.cancel(
+          id: NotificationIdGenerator.leadBefore(taskId, minutes));
+    }
     await _plugin.cancel(id: NotificationIdGenerator.overdue(taskId));
   }
 

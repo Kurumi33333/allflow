@@ -1,7 +1,15 @@
 import 'package:uuid/uuid.dart';
 import 'package:allflow/data/local/app_database.dart';
+import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/models/reminder.dart';
+import 'package:allflow/models/task.dart';
 import 'package:allflow/core/mappers/reminder_mapper.dart';
+import 'package:allflow/services/notifications/notification_id_generator.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final reminderRepositoryProvider = Provider<ReminderRepository>((ref) {
+  return ReminderRepository(ref.watch(appDatabaseProvider));
+});
 
 class ReminderRepository {
   ReminderRepository(this._db);
@@ -35,5 +43,27 @@ class ReminderRepository {
 
   Future<void> deleteByTaskId(String taskId) async {
     await _db.reminderDao.deleteByTaskId(taskId);
+  }
+
+  Future<void> replaceForTask({
+    required Task task,
+    required Iterable<int> leadMinutes,
+  }) async {
+    await deleteByTaskId(task.id);
+    for (final minutes in leadMinutes) {
+      await create(
+        Reminder(
+          id: '',
+          taskId: task.id,
+          userId: task.userId,
+          remindAt: task.dueAt.subtract(Duration(minutes: minutes)),
+          reminderType: ReminderType.custom,
+          notificationId: NotificationIdGenerator.leadBefore(
+            task.id,
+            minutes,
+          ),
+        ),
+      );
+    }
   }
 }

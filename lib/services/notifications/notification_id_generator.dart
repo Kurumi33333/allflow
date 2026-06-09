@@ -13,5 +13,14 @@ class NotificationIdGenerator {
   static int dayBefore(String taskId) => generate(taskId, 'day_before');
   static int twoHoursBefore(String taskId) =>
       generate(taskId, 'two_hours_before');
+  static int leadBefore(String taskId, int minutes) {
+    return switch (minutes) {
+      1440 => dayBefore(taskId),
+      120 => twoHoursBefore(taskId),
+      _ => generate(taskId, 'lead_before_$minutes'),
+    };
+  }
+
   static int overdue(String taskId) => generate(taskId, 'overdue');
+  static int debugTest() => generate('_debug', 'test_notification');
 }

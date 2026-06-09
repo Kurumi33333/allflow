@@ -7,9 +7,11 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
+import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:flutter/material.dart';
@@ -117,7 +119,7 @@ void main() {
 
     for (final entry in [
       ('应用主题', '跟随系统'),
-      ('默认提醒', '2 个提醒'),
+      ('默认提醒', '1 个提醒'),
       ('减少动态效果', null),
       ('每日摘要', null),
       ('保存原始文本', null),
@@ -170,6 +172,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('每日摘要'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('启用每日摘要'));
     await tester.pump();
 
     expect(find.byType(LinearProgressIndicator), findsNothing);
@@ -221,8 +225,8 @@ void main() {
     await tester.tap(find.text('默认提醒'));
     await tester.pumpAndSettle();
 
-    expect(find.text('已有提醒'), findsOneWidget);
-    expect(find.text('新增与摘要'), findsOneWidget);
+    expect(find.text('系统兜底规则'), findsOneWidget);
+    expect(find.text('额外提醒'), findsOneWidget);
 
     await tester.tap(find.byTooltip('返回').last);
     await tester.pumpAndSettle();
@@ -243,6 +247,181 @@ void main() {
 
     expect(find.text('账号资料'), findsOneWidget);
     expect(find.text('保存'), findsOneWidget);
+  });
+
+  testWidgets('default reminders keep fallback rules read-only',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const SettingsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('默认提醒'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('系统兜底规则'), findsOneWidget);
+    expect(find.text('系统会始终保留兜底提醒，可按需开启额外提醒'), findsOneWidget);
+    expect(find.text('提前 1 天'), findsNothing);
+    expect(find.text('提前 2 小时'), findsOneWidget);
+    expect(find.text('筛选提醒'), findsNothing);
+    expect(find.text('新增与摘要'), findsNothing);
+    expect(find.byType(Chip), findsNothing);
+  });
+
+  testWidgets('default reminders use fixed selectable extra options',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const SettingsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('默认提醒'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(AppSegmentedControl), findsNothing);
+    expect(find.text('前5分钟'), findsOneWidget);
+    expect(find.text('前十分钟'), findsOneWidget);
+    expect(find.text('前半小时'), findsOneWidget);
+    expect(find.text('前六小时'), findsOneWidget);
+    expect(find.text('前一天'), findsOneWidget);
+    expect(find.text('前三天'), findsOneWidget);
+    expect(find.text('系统会在到期时间不足时自动跳过过早提醒'), findsOneWidget);
+
+    await tester.tap(find.text('前半小时'));
+    await tester.pumpAndSettle();
+
+    Switch optionSwitch(String label) {
+      final row = find.ancestor(
+        of: find.text(label),
+        matching: find.byType(AppActionRow),
+      );
+      return tester.widget<Switch>(
+        find.descendant(of: row, matching: find.byType(Switch)),
+      );
+    }
+
+    expect(optionSwitch('前半小时').value, isTrue);
+
+    await tester.tap(find.text('前半小时'));
+    await tester.pumpAndSettle();
+
+    expect(optionSwitch('前半小时').value, isFalse);
+    expect(find.text('提前 2 小时'), findsOneWidget);
+  });
+
+  testWidgets('daily summary opens dedicated detail page', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const SettingsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('每日摘要'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('启用每日摘要'), findsOneWidget);
+    expect(find.text('摘要时间 08:00'), findsOneWidget);
+  });
+
+  testWidgets('settings provider always preserves fallback reminders',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container
+        .read(settingsProvider.notifier)
+        .setReminderLeadMinutes(const [30]);
+
+    expect(
+      container.read(settingsProvider).reminderLeadMinutes,
+      containsAll(<int>[30, 120]),
+    );
+    expect(container.read(settingsProvider).reminderLeadMinutes,
+        isNot(contains(1440)));
+  });
+
+  testWidgets('settings notification debug detail sends test notification',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    var sendCount = 0;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: SettingsPage(
+            onSendDebugNotification: () async {
+              sendCount += 1;
+              return true;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('通知测试'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('发送测试通知'), findsOneWidget);
+
+    await tester.tap(find.text('发送测试通知'));
+    await tester.pump();
+
+    expect(sendCount, 1);
+    expect(find.byType(SnackBar), findsWidgets);
+    expect(find.text('测试通知已发送'), findsWidgets);
   });
 
   testWidgets('theme detail updates live and toggles dark back to light',

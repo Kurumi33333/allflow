@@ -126,5 +126,5 @@ LocalSharedTaskUpdateEventsCompanion sharedTaskUpdateEventFromRemote(
 
 DateTime? _parseDate(Object? value) {
   if (value == null) return null;
-  return DateTime.parse(value as String);
+  return DateTime.parse(value as String).toLocal();
 }
