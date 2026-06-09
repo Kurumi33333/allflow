@@ -44,6 +44,7 @@ class CapturePage extends ConsumerStatefulWidget {
     CaptureImageRecognitionService? imageRecognitionService,
     this.recognizedImageTextSubmitter,
     this.targetSpace,
+    this.speech,
   })  : imagePicker = imagePicker ?? const _DefaultCaptureImagePicker(),
         imageRecognitionService = imageRecognitionService ??
             const MlKitCaptureImageRecognitionService();
@@ -54,6 +55,7 @@ class CapturePage extends ConsumerStatefulWidget {
   final CaptureImageRecognitionService imageRecognitionService;
   final Future<void> Function(String text)? recognizedImageTextSubmitter;
   final Space? targetSpace;
+  final CaptureSpeechService? speech;
 
   @override
   ConsumerState<CapturePage> createState() => _CapturePageState();
@@ -110,6 +112,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   void dispose() {
     _isDisposing = true;
     _acceptSpeechResults = false;
+    unawaited(_stopListening());
     _routeAnimation?.removeStatusListener(_handleRouteAnimationStatus);
     _highlightEntryTimer?.cancel();
     _inputFocusNode.dispose();
@@ -246,7 +249,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   Future<void> _stopListening() {
     final existing = _stopListeningFuture;
     if (existing != null) return existing;
-    final future = SpeechService.instance.stopListening();
+    final future = _speech.stopListening();
     _stopListeningFuture = future.whenComplete(() {
       if (identical(_stopListeningFuture, future)) {
         _stopListeningFuture = null;
@@ -343,13 +346,11 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   Future<void> _startVoiceCapture() async {
     if (ref.read(captureDraftsProvider).isProcessing) return;
     if (_isStartingVoiceCapture) return;
+    final service = _speech;
+    if (service.isListening) return;
     _isStartingVoiceCapture = true;
-    _acceptSpeechResults = false;
     try {
-      await _stopListening();
-      if (!mounted || _isDisposing) return;
-
-      final service = SpeechService.instance;
+      _acceptSpeechResults = false;
       final ok = await service.initialize();
       if (!mounted || _isDisposing) return;
       if (!ok) {
@@ -359,22 +360,31 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       _acceptSpeechResults = true;
       showAppFeedbackSnackBar(context, context.l10n.captureVoiceListening);
       await service.startListening(
+        onPartial: (text) {
+          _handleSpeechText(text, finalResult: false);
+        },
         onResult: (text) {
-          if (!mounted || _isDisposing || !_acceptSpeechResults) return;
-          final trimmed = text.trim();
-          if (trimmed.isNotEmpty) {
-            _acceptSpeechResults = false;
-            _quickAddController.text = trimmed;
-            _refreshSmartDecision();
-            unawaited(
-              _submitSmartCreate(trimmed, source: CaptureInputSource.voice),
-            );
-          }
+          _handleSpeechText(text, finalResult: true);
         },
       );
     } finally {
       _isStartingVoiceCapture = false;
     }
+  }
+
+  CaptureSpeechService get _speech => widget.speech ?? SpeechService.instance;
+
+  void _handleSpeechText(String text, {required bool finalResult}) {
+    if (!mounted || _isDisposing || !_acceptSpeechResults) return;
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+    _quickAddController.text = trimmed;
+    _quickAddController.selection =
+        TextSelection.collapsed(offset: trimmed.length);
+    _refreshSmartDecision();
+    if (!finalResult) return;
+    _acceptSpeechResults = false;
+    unawaited(_stopListening());
   }
 
   Future<void> _submitSmartCreate(

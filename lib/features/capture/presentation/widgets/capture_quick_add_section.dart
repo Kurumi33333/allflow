@@ -74,66 +74,90 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
     final isDark = widget.isDark;
     final backgroundColor =
         isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
-    return Container(
-      height: CaptureTokens.quickAddHeight,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md3),
-      decoration: ShapeDecoration(
-        color: backgroundColor,
-        shape: AppShapes.smoothRect(
-          CaptureTokens.quickAddRadius,
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            AppIcons.bolt_outlined,
-            color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-            size: AppIconTokens.smPlus,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: TextField(
-              key: const Key('captureQuickAddTextField'),
-              controller: widget.controller,
-              focusNode: widget.focusNode,
-              autofocus: true,
-              onChanged: widget.onInputChanged,
-              decoration: InputDecoration(
-                hintText: widget.hintText,
-                hintStyle: AppTypography.bodyLarge.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextTertiary
-                      : AppColors.textTertiary,
-                ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                filled: false,
-                contentPadding: EdgeInsets.zero,
-                isDense: true,
-              ),
-              style: AppTypography.bodyLarge.copyWith(
-                color:
-                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-              ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          height: CaptureTokens.quickAddHeight,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md3),
+          decoration: ShapeDecoration(
+            color: backgroundColor,
+            shape: AppShapes.smoothRect(
+              CaptureTokens.quickAddRadius,
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          CaptureRoundIconAction(
-            key: const Key('captureQuickAddVoiceButton'),
-            tooltip: '语音输入',
-            icon: AppIcons.mic_none_outlined,
-            onPressed: widget.onVoiceTap,
+          child: Row(
+            children: [
+              Icon(
+                AppIcons.bolt_outlined,
+                color: isDark
+                    ? AppColors.darkTextTertiary
+                    : AppColors.textTertiary,
+                size: AppIconTokens.smPlus,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: TextField(
+                  key: const Key('captureQuickAddTextField'),
+                  controller: widget.controller,
+                  focusNode: widget.focusNode,
+                  autofocus: true,
+                  onChanged: widget.onInputChanged,
+                  decoration: InputDecoration(
+                    hintText: widget.hintText,
+                    hintStyle: AppTypography.bodyLarge.copyWith(
+                      color: isDark
+                          ? AppColors.darkTextTertiary
+                          : AppColors.textTertiary,
+                    ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
+                    contentPadding: EdgeInsets.zero,
+                    isDense: true,
+                  ),
+                  style: AppTypography.bodyLarge.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              CaptureRoundIconAction(
+                key: const Key('captureQuickAddVoiceButton'),
+                tooltip: '语音输入',
+                icon: AppIcons.mic_none_outlined,
+                onPressed: widget.onVoiceTap,
+              ),
+              const SizedBox(width: CaptureTokens.quickAddActionGapCompact),
+              CaptureRoundIconAction(
+                key: const Key('captureQuickAddSubmitButton'),
+                tooltip: '提交任务',
+                icon: AppIcons.arrow_upward,
+                onPressed: _canSubmit ? widget.onSubmit : null,
+              ),
+            ],
           ),
-          const SizedBox(width: CaptureTokens.quickAddActionGapCompact),
-          CaptureRoundIconAction(
-            key: const Key('captureQuickAddSubmitButton'),
-            tooltip: '提交任务',
-            icon: AppIcons.arrow_upward,
-            onPressed: _canSubmit ? widget.onSubmit : null,
+        ),
+        if (widget.recognitionHint.trim().isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xs2),
+          Text(
+            widget.recognitionHint,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.caption.copyWith(
+              color: widget.hasRecognizedDueAt
+                  ? AppColors.primary
+                  : (isDark
+                      ? AppColors.darkTextTertiary
+                      : AppColors.textTertiary),
+            ),
           ),
         ],
-      ),
+      ],
     );
   }
 }

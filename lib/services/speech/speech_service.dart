@@ -1,22 +1,38 @@
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
+import 'package:flutter/foundation.dart';
 
-class SpeechService {
+abstract interface class CaptureSpeechService {
+  Future<bool> initialize();
+
+  Future<void> startListening({
+    required ValueChanged<String> onResult,
+    ValueChanged<String>? onPartial,
+  });
+
+  Future<void> stopListening();
+
+  bool get isListening;
+}
+
+class SpeechService implements CaptureSpeechService {
   SpeechService._();
   static final SpeechService instance = SpeechService._();
 
   final SpeechToText _speech = SpeechToText();
   bool _initialized = false;
 
+  @override
   Future<bool> initialize() async {
     if (_initialized) return true;
     _initialized = await _speech.initialize();
     return _initialized;
   }
 
+  @override
   Future<void> startListening({
-    required void Function(String text) onResult,
-    void Function(String text)? onPartial,
+    required ValueChanged<String> onResult,
+    ValueChanged<String>? onPartial,
   }) async {
     if (!_initialized) {
       final ok = await initialize();
@@ -39,10 +55,12 @@ class SpeechService {
     );
   }
 
+  @override
   Future<void> stopListening() async {
     await _speech.stop();
   }
 
+  @override
   bool get isListening => _speech.isListening;
 
   void dispose() {
