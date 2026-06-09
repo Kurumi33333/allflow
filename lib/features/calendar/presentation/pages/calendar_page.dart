@@ -6,16 +6,16 @@ import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
-import 'package:allflow/features/calendar/presentation/widgets/calendar_search_dialog.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
+import 'package:allflow/features/tasks/utils/task_search.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
-import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_inline_header_search.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +34,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   late DateTime _selectedDate;
   late DateTime _visibleMonth;
   var _isCalendarExpanded = false;
+  var _searchQuery = '';
 
   @override
   void initState() {
@@ -96,10 +97,6 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     return Localizations.localeOf(context).toLanguageTag();
   }
 
-  String _monthYearTitle(BuildContext context) {
-    return DateFormat.yMMMM(_localeTag(context)).format(_visibleMonth);
-  }
-
   String _dayHeader(BuildContext context) {
     return DateFormat.MMMMd(_localeTag(context))
         .add_EEEE()
@@ -156,7 +153,11 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           children: [
             ...tasksAsync.when(
               data: (tasks) {
-                final filteredTasks = _filterTasks(tasks);
+                final normalizedQuery = _searchQuery.trim();
+                final isSearching = normalizedQuery.isNotEmpty;
+                final filteredTasks = isSearching
+                    ? searchTasks(tasks, normalizedQuery)
+                    : _filterTasks(tasks);
                 final taskCounts = _buildTaskCounts(tasks);
                 return [
                   Padding(
@@ -183,7 +184,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                       horizontal: AppSpacing.pageHorizontal,
                     ),
                     child: AppSectionHeader(
-                      title: _dayHeader(context),
+                      title:
+                          isSearching ? l10n.commonSearch : _dayHeader(context),
                       trailing: Text(
                         l10n.calendarTaskCount(filteredTasks.length),
                         style: AppTypography.captionBold.copyWith(
@@ -235,21 +237,13 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
         ),
       ),
       actions: [
-        AppHeaderRoundIconAction(
-          icon: AppIcons.search_outlined,
+        AppInlineHeaderSearch(
+          query: _searchQuery,
+          hintText: l10n.commonSearch,
           tooltip: l10n.commonSearch,
-          onPressed: () => _showSearch(context),
+          onQueryChanged: (value) => setState(() => _searchQuery = value),
         ),
       ],
-    );
-  }
-
-  void _showSearch(BuildContext context) {
-    showCalendarSearchDialog(
-      context: context,
-      title: _monthYearTitle(context),
-      tasks: ref.read(todayTasksProvider).value ?? const [],
-      onSelectTaskDate: _selectDate,
     );
   }
 }

@@ -11,12 +11,8 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_text_field.dart';
-import 'package:allflow/features/calendar/presentation/widgets/calendar_search_dialog.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_search_dialog.dart';
-import 'package:allflow/l10n/app_localizations.dart';
-import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_danger_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
@@ -32,6 +28,7 @@ import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_header_action_slot.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
+import 'package:allflow/shared/widgets/app_inline_header_search.dart';
 import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
@@ -39,7 +36,6 @@ import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:motor/motor.dart';
@@ -395,65 +391,35 @@ void main() {
     expect(find.byIcon(AppIcons.visibility), findsNothing);
   });
 
-  testWidgets('search dialogs use smooth rectangle shapes', (tester) async {
-    final task = Task(
-      id: 'task-1',
-      userId: 'user-1',
-      title: '搜索任务',
-      dueAt: DateTime(2026, 5, 27, 9),
-    );
-
+  testWidgets('AppInlineHeaderSearch expands with shared motor motion', (
+    tester,
+  ) async {
+    var query = '';
     await tester.pumpWidget(
       MaterialApp(
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
         home: Scaffold(
-          body: Column(
-            children: [
-              Builder(
-                builder: (context) => TextButton(
-                  onPressed: () => showInboxSearchDialog(
-                    context: context,
-                    tasks: [task],
-                    onTaskSelected: (_) {},
-                  ),
-                  child: const Text('Inbox'),
-                ),
-              ),
-              Builder(
-                builder: (context) => TextButton(
-                  onPressed: () => showCalendarSearchDialog(
-                    context: context,
-                    title: '搜索',
-                    tasks: [task],
-                    onSelectTaskDate: (_) {},
-                  ),
-                  child: const Text('Calendar'),
-                ),
-              ),
-            ],
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              return AppInlineHeaderSearch(
+                query: query,
+                hintText: '搜索',
+                tooltip: '搜索',
+                onQueryChanged: (value) => setState(() => query = value),
+              );
+            },
           ),
         ),
       ),
     );
 
-    await tester.tap(find.text('Inbox'));
-    await tester.pumpAndSettle();
-    expect(tester.widget<AlertDialog>(find.byType(AlertDialog)).shape,
-        isA<SmoothRectangleBorder>());
-    await tester.tap(find.text('关闭'));
-    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pump();
 
-    await tester.tap(find.text('Calendar'));
-    await tester.pumpAndSettle();
-    expect(tester.widget<AlertDialog>(find.byType(AlertDialog)).shape,
-        isA<SmoothRectangleBorder>());
+    final motionBuilder = tester.widget<SingleMotionBuilder>(
+      find.byKey(AppInlineHeaderSearch.motionKey),
+    );
+    expect(motionBuilder.motion, isA<CupertinoMotion>());
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets('AppMotion exposes iOS-like motor presets and reduced motion', (

@@ -110,6 +110,57 @@ void main() {
       1,
     );
   });
+
+  testWidgets('inline search shows cross-date task results without dialog', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final tasks = [
+      Task(
+        id: 'task-today',
+        userId: 'user-1',
+        title: '今天复盘',
+        dueAt: DateTime(now.year, now.month, now.day, 9),
+      ),
+      Task(
+        id: 'task-tomorrow',
+        userId: 'user-1',
+        title: '英语答辩',
+        dueAt: DateTime(now.year, now.month, now.day + 1, 14),
+      ),
+    ];
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        const CalendarPage(),
+        overrides: [
+          todayTasksProvider.overrideWith(() => _FakeTodayTasksNotifier(tasks)),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('今天复盘'), findsOneWidget);
+    expect(find.text('英语答辩'), findsNothing);
+
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '英语');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('英语答辩'), findsOneWidget);
+    expect(find.text('今天复盘'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), '');
+    tester.widget<TextField>(find.byType(TextField)).focusNode?.unfocus();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('今天复盘'), findsOneWidget);
+    expect(find.text('英语答辩'), findsNothing);
+  });
 }
 
 Widget _buildTestApp(Widget home, {List<Override> overrides = const []}) {

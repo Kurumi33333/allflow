@@ -23,6 +23,7 @@ abstract final class AppMotion {
   static const double taskListTransitionBounce = 0;
   static const double pressBounce = 0.22;
   static const double slidableActionRevealBounce = 0.22;
+  static const double inlineSearchBounce = 0.04;
   static const double hiddenProgress = 0;
   static const double visibleProgress = 1;
   static const double pageSwitchMidProgress = 0.5;
@@ -32,6 +33,7 @@ abstract final class AppMotion {
   static const Duration pageSwitchScale = normal;
   static const Duration segmentedControlIndicator = fast;
   static const Duration slidableActionReveal = fast;
+  static const Duration inlineSearch = fast;
   static const Duration pressSpring = fast;
   static const Duration checkComplete = Duration(milliseconds: 240);
   static const Duration taskEnter = Duration(milliseconds: 240);
@@ -112,6 +114,15 @@ abstract final class AppMotion {
     return const CupertinoMotion.bouncy(
       duration: slidableActionReveal,
       extraBounce: slidableActionRevealBounce,
+    );
+  }
+
+  static Motion inlineSearchMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion(
+      duration: inlineSearch,
+      bounce: inlineSearchBounce,
+      snapToEnd: true,
     );
   }
 
