@@ -1,0 +1,292 @@
+import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
+import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/capture/presentation/services/capture_image_recognition_service.dart';
+import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/services/speech/speech_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  late SharedPreferences prefs;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+  });
+
+  testWidgets('voice starts speech service and partial text fills input', (
+    tester,
+  ) async {
+    final speech = _FakeCaptureSpeechService();
+    await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+    speech.emitPartial('明天下午3点');
+    await tester.pump();
+
+    expect(speech.initializeCount, 1);
+    expect(speech.startCount, 1);
+    expect(find.text('正在聆听，请说话...'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextField>(
+            find.byKey(const Key('captureQuickAddTextField')),
+          )
+          .controller
+          ?.text,
+      '明天下午3点',
+    );
+    expect(find.textContaining('已识别时间'), findsOneWidget);
+  });
+
+  testWidgets('final voice result fills input without auto submitting', (
+    tester,
+  ) async {
+    final speech = _FakeCaptureSpeechService();
+    await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+    speech.emitFinal('今天下午一点半进行答辩');
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<TextField>(
+            find.byKey(const Key('captureQuickAddTextField')),
+          )
+          .controller
+          ?.text,
+      '今天下午一点半进行答辩',
+    );
+    expect(speech.stopCount, 1);
+    expect(find.byType(CapturePage), findsOneWidget);
+    expect(find.text('编辑任务'), findsNothing);
+    expect(find.text('确认草稿'), findsNothing);
+  });
+
+  testWidgets('voice init failure shows feedback', (tester) async {
+    final speech = _FakeCaptureSpeechService(initializeResult: false);
+    await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+
+    expect(find.text('无法初始化语音识别'), findsOneWidget);
+    expect(speech.startCount, 0);
+  });
+
+  testWidgets('processing state prevents starting voice capture', (
+    tester,
+  ) async {
+    final speech = _FakeCaptureSpeechService();
+    await tester.pumpWidget(
+      _buildTestApp(
+        prefs,
+        CapturePage(speech: speech),
+        overrides: [
+          captureDraftsProvider
+              .overrideWith(_ProcessingCaptureDraftsNotifier.new),
+        ],
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(
+      find.byKey(const Key('captureQuickAddVoiceButton')),
+      warnIfMissed: false,
+    );
+    await tester.pump();
+
+    expect(speech.initializeCount, 0);
+    expect(speech.startCount, 0);
+  });
+
+  testWidgets('tap while listening does not restart voice capture', (
+    tester,
+  ) async {
+    final speech = _FakeCaptureSpeechService();
+    await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pumpAndSettle();
+    final stopCountAfterStart = speech.stopCount;
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pumpAndSettle();
+
+    expect(speech.initializeCount, 1);
+    expect(speech.startCount, 1);
+    expect(speech.stopCount, stopCountAfterStart);
+  });
+
+  testWidgets('dispose stops listening', (tester) async {
+    final speech = _FakeCaptureSpeechService();
+    await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pumpAndSettle();
+    final stopCountAfterStart = speech.stopCount;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+
+    expect(speech.stopCount, stopCountAfterStart + 1);
+  });
+
+  testWidgets('back stops listening', (tester) async {
+    final speech = _FakeCaptureSpeechService();
+    await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+    await tester.tap(find.byTooltip('返回'));
+    await tester.pump();
+
+    expect(speech.stopCount, 1);
+  });
+
+  testWidgets('photo stops listening', (tester) async {
+    final speech = _FakeCaptureSpeechService();
+    await tester.pumpWidget(
+      _buildTestApp(
+        prefs,
+        CapturePage(
+          speech: speech,
+          imagePicker: const _FakeCaptureImagePicker(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+    await tester.tap(find.byTooltip('拍照'));
+    await tester.pump();
+
+    expect(speech.stopCount, 1);
+  });
+
+  testWidgets('gallery stops listening', (tester) async {
+    final speech = _FakeCaptureSpeechService();
+    await tester.pumpWidget(
+      _buildTestApp(
+        prefs,
+        CapturePage(
+          speech: speech,
+          imagePicker: const _FakeCaptureImagePicker(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+    await tester.tap(find.byTooltip('相册'));
+    await tester.pump();
+
+    expect(speech.stopCount, 1);
+  });
+}
+
+class _FakeCaptureImagePicker implements CaptureImagePicker {
+  const _FakeCaptureImagePicker();
+
+  @override
+  bool supportsCamera() => true;
+
+  @override
+  bool supportsGallery() => true;
+
+  @override
+  Future<String?> pickFromCamera() async => null;
+
+  @override
+  Future<String?> pickFromGallery() async => null;
+}
+
+Widget _buildTestApp(
+  SharedPreferences prefs,
+  Widget home, {
+  List<Override> overrides = const [],
+}) {
+  return ProviderScope(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      ...overrides,
+    ],
+    child: MaterialApp(
+      locale: const Locale('zh', 'CN'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: home,
+    ),
+  );
+}
+
+class _ProcessingCaptureDraftsNotifier extends CaptureDraftsNotifier {
+  @override
+  CaptureDraftState build() {
+    return const CaptureDraftState(isProcessing: true);
+  }
+}
+
+class _FakeCaptureSpeechService implements CaptureSpeechService {
+  _FakeCaptureSpeechService({this.initializeResult = true});
+
+  final bool initializeResult;
+  int initializeCount = 0;
+  int startCount = 0;
+  int stopCount = 0;
+  bool _isListening = false;
+  ValueChanged<String>? _onResult;
+  ValueChanged<String>? _onPartial;
+
+  @override
+  Future<bool> initialize() async {
+    initializeCount += 1;
+    return initializeResult;
+  }
+
+  @override
+  Future<void> startListening({
+    required ValueChanged<String> onResult,
+    ValueChanged<String>? onPartial,
+  }) async {
+    startCount += 1;
+    _isListening = true;
+    _onResult = onResult;
+    _onPartial = onPartial;
+  }
+
+  @override
+  Future<void> stopListening() async {
+    stopCount += 1;
+    _isListening = false;
+  }
+
+  @override
+  bool get isListening => _isListening;
+
+  void emitPartial(String text) {
+    _onPartial?.call(text);
+  }
+
+  void emitFinal(String text) {
+    _onResult?.call(text);
+  }
+}
