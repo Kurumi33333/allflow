@@ -16,6 +16,12 @@ abstract final class AppActionTokens {
   static const double iconBtnSizeMd = 48;
   static const double iconBtnSizeLg = 56;
   static const double iconBtnSizeXl = 60;
+  static const double inlineSearchCollapsedWidth = iconBtnSizeMd;
+  static const double inlineSearchExpandedWidth = 240;
+  static const double inlineSearchHeight = iconBtnSizeMd;
+  static const double inlineSearchFieldMinWidth = 120;
+  static const double inlineSearchFieldGap = AppSpacing.sm;
+  static const double inlineSearchFieldRadius = AppRadius.input;
 
   static const double iconBtnIconSizeSm = 18;
   static const double iconBtnIconSizeMd = 20;

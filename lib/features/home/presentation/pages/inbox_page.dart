@@ -2,22 +2,21 @@ import 'dart:async';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_time_logic.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_search_dialog.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
+import 'package:allflow/features/tasks/utils/task_search.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
+import 'package:allflow/shared/widgets/app_inline_header_search.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
-import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,6 +46,7 @@ class InboxPage extends ConsumerStatefulWidget {
 class _InboxPageState extends ConsumerState<InboxPage> {
   final _completionQueue = <String, Future<void>>{};
   Timer? _snackBarDismissTimer;
+  var _searchQuery = '';
 
   List<Task> get _tasks => ref.watch(todayTasksProvider).value ?? const [];
 
@@ -112,16 +112,6 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     await ref.read(taskActionsProvider.notifier).deleteTask(task.id);
   }
 
-  void _showSearch() {
-    unawaited(
-      showInboxSearchDialog(
-        context: context,
-        tasks: _tasks,
-        onTaskSelected: _openTask,
-      ),
-    );
-  }
-
   @override
   void dispose() {
     _snackBarDismissTimer?.cancel();
@@ -132,9 +122,15 @@ class _InboxPageState extends ConsumerState<InboxPage> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = DateTime.now();
-    final buckets = ref.watch(inboxBucketsProvider);
+    final baseBuckets = ref.watch(inboxBucketsProvider);
+    final normalizedQuery = _searchQuery.trim();
+    final buckets = normalizedQuery.isEmpty
+        ? baseBuckets
+        : partitionInboxTasks(searchTasks(_tasks, normalizedQuery), now);
     final pending = buckets.pending;
-    final completed = buckets.completed;
+    final completed = normalizedQuery.isEmpty
+        ? buckets.completed
+        : _sortedCompletedTasks(buckets.completed);
     final bottomPadding = MediaQuery.paddingOf(context).bottom +
         AppSpacing.todayCaptureScrollBottom;
 
@@ -179,12 +175,19 @@ class _InboxPageState extends ConsumerState<InboxPage> {
         ),
       ),
       actions: [
-        AppHeaderRoundIconAction(
-          icon: AppIcons.search_outlined,
+        AppInlineHeaderSearch(
+          query: _searchQuery,
+          hintText: context.l10n.commonSearch,
           tooltip: context.l10n.commonSearch,
-          onPressed: _showSearch,
+          onQueryChanged: (value) => setState(() => _searchQuery = value),
         ),
       ],
     );
+  }
+
+  List<Task> _sortedCompletedTasks(List<Task> tasks) {
+    final sorted = [...tasks];
+    sortCompletedTasksByLatestAction(sorted);
+    return sorted;
   }
 }

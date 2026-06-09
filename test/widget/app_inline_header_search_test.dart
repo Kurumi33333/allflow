@@ -1,0 +1,200 @@
+import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/shared/widgets/app_inline_header_search.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:figma_squircle/figma_squircle.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:motor/motor.dart';
+
+void main() {
+  testWidgets('initially shows only the search button', (tester) async {
+    await tester.pumpWidget(_buildHost());
+
+    expect(find.byIcon(AppIcons.search_outlined), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(
+      tester.getSize(find.byType(AppInlineHeaderSearch)),
+      const Size(
+        AppActionTokens.inlineSearchCollapsedWidth,
+        AppActionTokens.inlineSearchHeight,
+      ),
+    );
+  });
+
+  testWidgets('tap expands input, shifts button left and focuses text field', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildHost());
+
+    final searchButton = find.byType(AppIconButton);
+    final collapsedButtonLeft = tester.getRect(searchButton).left;
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsOneWidget);
+    expect(
+      tester.getRect(searchButton).left,
+      lessThan(collapsedButtonLeft),
+    );
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).focusNode?.hasFocus,
+      isTrue,
+    );
+    expect(find.byKey(AppInlineHeaderSearch.motionKey), findsOneWidget);
+  });
+
+  testWidgets('button position animates during expand and collapse', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildHost());
+
+    final searchButton = find.byType(AppIconButton);
+    final collapsedLeft = tester.getRect(searchButton).left;
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 90));
+
+    final expandingLeft = tester.getRect(searchButton).left;
+    expect(expandingLeft, lessThan(collapsedLeft));
+
+    await tester.pumpAndSettle();
+    final expandedLeft = tester.getRect(searchButton).left;
+    expect(expandedLeft, lessThan(expandingLeft));
+
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 90));
+
+    final collapsingLeft = tester.getRect(searchButton).left;
+    expect(collapsingLeft, greaterThan(expandedLeft));
+    expect(collapsingLeft, lessThan(collapsedLeft));
+  });
+
+  testWidgets('expanded field keeps token gap and smooth rectangle shell', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildHost());
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pumpAndSettle();
+
+    final buttonRect = tester.getRect(find.byType(AppIconButton));
+    final fieldShell = find.byKey(AppInlineHeaderSearch.fieldShellKey);
+    final fieldRect = tester.getRect(fieldShell);
+    expect(fieldRect.left - buttonRect.right, AppSpacing.sm);
+
+    final shell = tester.widget<Material>(fieldShell);
+    expect(shell.shape, isA<SmoothRectangleBorder>());
+    expect(shell.clipBehavior, Clip.antiAlias);
+  });
+
+  testWidgets('empty query collapses when focus is lost', (tester) async {
+    await tester.pumpWidget(_buildHost());
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pump();
+
+    tester.widget<TextField>(find.byType(TextField)).focusNode?.unfocus();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('non-empty query stays expanded when focus is lost', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildHost());
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '英语');
+    await tester.pump();
+
+    tester.widget<TextField>(find.byType(TextField)).focusNode?.unfocus();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('tap outside exits typing state without clearing query', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildHost());
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '英语');
+    await tester.pump();
+
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.focusNode?.hasFocus, isFalse);
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('search keyboard action exits typing state', (tester) async {
+    await tester.pumpWidget(_buildHost());
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '英语');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.focusNode?.hasFocus, isFalse);
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('system disabled animations still allows search input', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildHost(
+        mediaQueryData: _hostMediaQueryData.copyWith(disableAnimations: true),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pump();
+
+    expect(find.byType(TextField), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).focusNode?.hasFocus,
+      isTrue,
+    );
+    expect(
+      tester
+          .widget<SingleMotionBuilder>(
+            find.byKey(AppInlineHeaderSearch.motionKey),
+          )
+          .motion,
+      isA<NoMotion>(),
+    );
+  });
+}
+
+Widget _buildHost({MediaQueryData? mediaQueryData}) {
+  var query = '';
+  return MaterialApp(
+    home: MediaQuery(
+      data: mediaQueryData ?? _hostMediaQueryData,
+      child: Scaffold(
+        body: StatefulBuilder(
+          builder: (context, setState) {
+            return Align(
+              alignment: Alignment.topRight,
+              child: AppInlineHeaderSearch(
+                query: query,
+                hintText: '搜索',
+                tooltip: '搜索',
+                onQueryChanged: (value) => setState(() => query = value),
+              ),
+            );
+          },
+        ),
+      ),
+    ),
+  );
+}
+
+const _hostMediaQueryData = MediaQueryData(size: Size(800, 600));

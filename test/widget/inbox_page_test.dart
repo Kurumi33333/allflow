@@ -11,7 +11,7 @@ import 'package:allflow/features/tasks/presentation/providers/task_actions_provi
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/task.dart';
-import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/app_inline_header_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,7 +95,7 @@ void main() {
       );
       await tester.pump();
       expect(find.text('共享任务'), findsNothing);
-      expect(find.byType(AppHeaderRoundIconAction), findsOneWidget);
+      expect(find.byType(AppInlineHeaderSearch), findsOneWidget);
     });
 
     testWidgets('does not show removed tasks header and ai capture entry',
@@ -108,7 +108,7 @@ void main() {
       expect(find.text('AI 捕获'), findsNothing);
     });
 
-    testWidgets('shows search action and searches task note/source', (
+    testWidgets('inline search filters task note/source without dialog', (
       tester,
     ) async {
       final tasks = [
@@ -140,19 +140,21 @@ void main() {
       await tester.pump();
 
       await tester.tap(find.byTooltip('搜索'));
-      await tester.pumpAndSettle();
+      await tester.pump();
       await tester.enterText(find.byType(TextField), '英语');
       await tester.pumpAndSettle();
 
-      final dialog = find.byType(AlertDialog);
-      expect(
-        find.descendant(of: dialog, matching: find.text('交作业')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: dialog, matching: find.text('考试')),
-        findsNothing,
-      );
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('交作业'), findsOneWidget);
+      expect(find.text('考试'), findsNothing);
+
+      await tester.enterText(find.byType(TextField), '');
+      tester.widget<TextField>(find.byType(TextField)).focusNode?.unfocus();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('交作业'), findsOneWidget);
+      expect(find.text('考试'), findsOneWidget);
     });
 
     testWidgets('uses one controlled top inset below the glass app bar', (
@@ -170,9 +172,9 @@ void main() {
               widget is SliverPadding &&
               widget.padding ==
                   EdgeInsets.fromLTRB(
-                    AppSpacing.pageHorizontal,
+                    AppSpacing.none,
                     AppPageLayoutTokens.headerActionContentInset(pageContext),
-                    AppSpacing.pageHorizontal,
+                    AppSpacing.none,
                     AppSpacing.todayCaptureScrollBottom,
                   ),
         ),
@@ -204,9 +206,9 @@ void main() {
               widget is SliverPadding &&
               widget.padding ==
                   EdgeInsets.fromLTRB(
-                    AppSpacing.pageHorizontal,
+                    AppSpacing.none,
                     AppPageLayoutTokens.headerActionContentInset(pageContext),
-                    AppSpacing.pageHorizontal,
+                    AppSpacing.none,
                     AppSpacing.todayCaptureScrollBottom,
                   ),
         ),
