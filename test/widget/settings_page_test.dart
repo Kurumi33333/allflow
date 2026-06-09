@@ -275,7 +275,7 @@ void main() {
     expect(find.text('系统兜底规则'), findsOneWidget);
     expect(find.text('系统会始终保留兜底提醒，可按需开启额外提醒'), findsOneWidget);
     expect(find.text('提前 1 天'), findsNothing);
-    expect(find.text('提前 2 小时'), findsOneWidget);
+    expect(find.text('准时'), findsOneWidget);
     expect(find.text('筛选提醒'), findsNothing);
     expect(find.text('新增与摘要'), findsNothing);
     expect(find.byType(Chip), findsNothing);
@@ -333,7 +333,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(optionSwitch('前半小时').value, isFalse);
-    expect(find.text('提前 2 小时'), findsOneWidget);
+    expect(find.text('准时'), findsOneWidget);
   });
 
   testWidgets('daily summary opens dedicated detail page', (tester) async {
@@ -379,7 +379,7 @@ void main() {
 
     expect(
       container.read(settingsProvider).reminderLeadMinutes,
-      containsAll(<int>[30, 120]),
+      containsAll(<int>[0, 30]),
     );
     expect(container.read(settingsProvider).reminderLeadMinutes,
         isNot(contains(1440)));

@@ -1,5 +1,4 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -42,8 +41,6 @@ class CaptureQuickAddSection extends StatefulWidget {
 }
 
 class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
-  bool _hasFocus = false;
-
   bool get _canSubmit => widget.controller.text.trim().isNotEmpty;
 
   @override
@@ -72,28 +69,18 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
     setState(() {});
   }
 
-  void _handleFocusChanged(bool value) {
-    if (_hasFocus == value) return;
-    setState(() => _hasFocus = value);
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
     final backgroundColor =
         isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
-    final borderColor = _hasFocus
-        ? (isDark ? AppColors.darkPrimary : AppColors.borderFocus)
-        : (isDark ? AppColors.darkBorder : AppColors.borderSubtle);
-
     return Container(
       height: CaptureTokens.quickAddHeight,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md3),
       decoration: ShapeDecoration(
         color: backgroundColor,
         shape: AppShapes.smoothRect(
-          AppRadius.sm,
-          side: BorderSide(color: borderColor),
+          CaptureTokens.quickAddRadius,
         ),
       ),
       child: Row(
@@ -105,33 +92,29 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: Focus(
-              onFocusChange: _handleFocusChanged,
-              child: TextField(
-                key: const Key('captureQuickAddTextField'),
-                controller: widget.controller,
-                focusNode: widget.focusNode,
-                autofocus: true,
-                onChanged: widget.onInputChanged,
-                decoration: InputDecoration(
-                  hintText: widget.hintText,
-                  hintStyle: AppTypography.bodyLarge.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextTertiary
-                        : AppColors.textTertiary,
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  filled: false,
-                  contentPadding: EdgeInsets.zero,
-                  isDense: true,
-                ),
-                style: AppTypography.bodyLarge.copyWith(
+            child: TextField(
+              key: const Key('captureQuickAddTextField'),
+              controller: widget.controller,
+              focusNode: widget.focusNode,
+              autofocus: true,
+              onChanged: widget.onInputChanged,
+              decoration: InputDecoration(
+                hintText: widget.hintText,
+                hintStyle: AppTypography.bodyLarge.copyWith(
                   color: isDark
-                      ? AppColors.darkTextPrimary
-                      : AppColors.textPrimary,
+                      ? AppColors.darkTextTertiary
+                      : AppColors.textTertiary,
                 ),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                contentPadding: EdgeInsets.zero,
+                isDense: true,
+              ),
+              style: AppTypography.bodyLarge.copyWith(
+                color:
+                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
               ),
             ),
           ),

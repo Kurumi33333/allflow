@@ -4,6 +4,7 @@ abstract final class CaptureTokens {
   const CaptureTokens._();
 
   static const double quickAddHeight = 58;
+  static const double quickAddRadius = 26;
   static const double quickAddActionGapCompact = 6;
 
   static const double quickRoundActionSize = AppActionTokens.iconBtnSizeMd;

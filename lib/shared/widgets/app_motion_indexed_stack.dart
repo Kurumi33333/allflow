@@ -43,7 +43,7 @@ class _MotionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleMotionBuilder(
-      motion: AppMotion.subtleMotion(context, AppMotionPreset.spatial),
+      motion: AppMotion.pageSwitchScaleMotion(context),
       value: selected ? AppMotion.visibleProgress : AppMotion.hiddenProgress,
       builder: (context, progress, child) {
         final clamped = progress.clamp(
@@ -55,8 +55,15 @@ class _MotionPage extends StatelessWidget {
           child: ExcludeSemantics(
             excluding: !selected,
             child: Opacity(
-              opacity: AppMotion.pageSwitchOpacity(clamped),
-              child: child,
+              opacity: selected
+                  ? AppMotion.pageSwitchOpacity(clamped)
+                  : clamped.toDouble(),
+              child: Transform.scale(
+                scale: selected
+                    ? AppMotion.pageSwitchScaleValue(clamped)
+                    : AppMotion.restScale,
+                child: child,
+              ),
             ),
           ),
         );
