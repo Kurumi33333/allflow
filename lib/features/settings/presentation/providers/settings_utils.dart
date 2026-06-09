@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-const fallbackReminderLeadMinutes = <int>[120];
+const fallbackReminderLeadMinutes = <int>[0];
 const extraReminderLeadMinuteOptions = <int>[5, 10, 30, 360, 1440, 4320];
 const allowedReminderLeadMinutes = <int>[
   ...fallbackReminderLeadMinutes,

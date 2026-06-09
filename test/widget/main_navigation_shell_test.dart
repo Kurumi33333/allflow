@@ -35,7 +35,7 @@ void main() {
     expect(find.text('page-2'), findsOneWidget);
   });
 
-  testWidgets('tab page switching uses shared motor page transition', (
+  testWidgets('tab page switching uses shared motor scale transition', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -62,11 +62,31 @@ void main() {
           ),
         )
         .first;
-    expect(incomingOpacity.opacity, lessThan(1));
     expect(
-      AppMotion.pageSwitchOpacity(AppMotion.pageSwitchMidProgress),
-      lessThan(AppMotion.pageSwitchMidProgress),
+      incomingOpacity.opacity,
+      inInclusiveRange(AppMotion.pageSwitchMinOpacity, AppMotion.restOpacity),
     );
+
+    final incomingScale = tester
+        .widgetList<Transform>(
+          find.ancestor(
+            of: find.text('page-1'),
+            matching: find.byType(Transform),
+          ),
+        )
+        .first;
+    final scale = incomingScale.transform.getMaxScaleOnAxis();
+    expect(
+      scale,
+      inInclusiveRange(
+        AppMotion.pageSwitchEnterScale,
+        AppMotion.restScale,
+      ),
+    );
+    expect(AppMotion.pageSwitchScaleValue(0), AppMotion.pageSwitchEnterScale);
+    expect(AppMotion.pageSwitchScaleValue(1), AppMotion.restScale);
+    expect(AppMotion.pageSwitchOpacity(0), AppMotion.pageSwitchMinOpacity);
+    expect(AppMotion.pageSwitchOpacity(1), AppMotion.restOpacity);
   });
 
   testWidgets('tab title switches with shared blur transition', (tester) async {
@@ -215,7 +235,7 @@ void main() {
     expect(tabBarContainer.color, AppColors.darkSurface);
   });
 
-  testWidgets('android navigation keeps unified fade without expensive blur', (
+  testWidgets('android navigation keeps unified scale without expensive blur', (
     tester,
   ) async {
     await tester.pumpWidget(

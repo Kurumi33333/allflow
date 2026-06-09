@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,7 +87,7 @@ void main() {
     expect(voiceTapped, isTrue);
   });
 
-  testWidgets('input shell keeps smooth shape without live blur shadows',
+  testWidgets('input shell keeps larger smooth shape without border or shadows',
       (tester) async {
     final controller = TextEditingController();
     final focusNode = FocusNode();
@@ -129,12 +130,21 @@ void main() {
     final idleDecoration = inputDecoration();
     expect(idleDecoration.shape, isA<SmoothRectangleBorder>());
     final idleShape = idleDecoration.shape as SmoothRectangleBorder;
-    expect(idleShape.borderRadius.topLeft.x, AppRadius.sm);
+    expect(CaptureTokens.quickAddRadius, greaterThan(AppRadius.sm));
+    expect(CaptureTokens.quickAddRadius, lessThan(AppRadius.input));
+    expect(
+      CaptureTokens.quickAddRadius,
+      lessThan(CaptureTokens.quickAddHeight / 2),
+    );
+    expect(idleShape.borderRadius.topLeft.x, CaptureTokens.quickAddRadius);
+    expect(idleShape.side, BorderSide.none);
     expect(idleDecoration.shadows, isNull);
 
     focusNode.requestFocus();
     await tester.pump();
 
+    final focusedShape = inputDecoration().shape as SmoothRectangleBorder;
+    expect(focusedShape.side, BorderSide.none);
     expect(inputDecoration().shadows, isNull);
   });
 }

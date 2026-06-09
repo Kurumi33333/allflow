@@ -17,6 +17,9 @@ abstract final class AppMotion {
   static const double restOpacity = 1;
   static const double pressOpacity = 0.82;
   static const double taskCompleteScale = 0.985;
+  static const double pageSwitchEnterScale = 0.992;
+  static const double pageSwitchMinOpacity = 0.96;
+  static const double pageSwitchScaleBounce = 0.08;
   static const double taskListTransitionBounce = 0;
   static const double pressBounce = 0.22;
   static const double slidableActionRevealBounce = 0.22;
@@ -26,6 +29,7 @@ abstract final class AppMotion {
   static const double titleBlurSigma = 6;
   static const Duration fast = Duration(milliseconds: 180);
   static const Duration normal = Duration(milliseconds: 250);
+  static const Duration pageSwitchScale = normal;
   static const Duration segmentedControlIndicator = fast;
   static const Duration slidableActionReveal = fast;
   static const Duration pressSpring = fast;
@@ -111,6 +115,15 @@ abstract final class AppMotion {
     );
   }
 
+  static Motion pageSwitchScaleMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion(
+      duration: pageSwitchScale,
+      bounce: pageSwitchScaleBounce,
+      snapToEnd: true,
+    );
+  }
+
   static Motion subtleMotion(BuildContext context, AppMotionPreset preset) {
     if (systemReduced(context) || preset == AppMotionPreset.none) {
       return const Motion.none();
@@ -126,7 +139,13 @@ abstract final class AppMotion {
   }
 
   static double revealOpacity(double progress) {
-    return pageSwitchOpacity(progress);
+    final clamped = progress
+        .clamp(
+          hiddenProgress,
+          visibleProgress,
+        )
+        .toDouble();
+    return clamped * clamped;
   }
 
   static Curve routeFadeCurve(
@@ -147,7 +166,19 @@ abstract final class AppMotion {
           visibleProgress,
         )
         .toDouble();
-    return clamped * clamped;
+    return pageSwitchMinOpacity +
+        ((restOpacity - pageSwitchMinOpacity) * clamped);
+  }
+
+  static double pageSwitchScaleValue(double progress) {
+    final clamped = progress
+        .clamp(
+          hiddenProgress,
+          visibleProgress,
+        )
+        .toDouble();
+    return pageSwitchEnterScale +
+        ((restScale - pageSwitchEnterScale) * clamped);
   }
 
   static bool enabled(

@@ -504,6 +504,15 @@ void main() {
     );
     expect(slidableRevealSpring.snapToEnd, isFalse);
 
+    final pageSwitchMotion = AppMotion.pageSwitchScaleMotion(capturedContext);
+    expect(pageSwitchMotion, isA<CupertinoMotion>());
+    final pageSwitchSpring = pageSwitchMotion as CupertinoMotion;
+    expect(pageSwitchSpring.duration, AppMotion.pageSwitchScale);
+    expect(pageSwitchSpring.bounce, AppMotion.pageSwitchScaleBounce);
+    expect(pageSwitchSpring.snapToEnd, isTrue);
+    expect(AppMotion.pageSwitchEnterScale, greaterThanOrEqualTo(0.99));
+    expect(AppMotion.pageSwitchMinOpacity, greaterThanOrEqualTo(0.95));
+
     await tester.pumpWidget(
       MaterialApp(
         home: AppMotionScope(
