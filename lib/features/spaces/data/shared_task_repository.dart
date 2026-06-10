@@ -35,27 +35,33 @@ class SharedTaskRepository {
   Future<List<SharedTask>> getVisible({required String userId}) async {
     final tasks = await _dao.getAll();
     final receipts = await _dao.getReceiptsByUser(userId);
-    return _visibleTasks(tasks: tasks, receipts: receipts);
+    return _filterAccessibleTasks(
+      _visibleTasks(tasks: tasks, receipts: receipts),
+      userId: userId,
+    );
   }
 
   Stream<List<SharedTask>> watchVisible({required String userId}) {
     return _watchForUser(
       userId: userId,
       project: _visibleTasks,
-    );
+    ).asyncMap((tasks) => _filterAccessibleTasks(tasks, userId: userId));
   }
 
   Future<List<SharedTask>> getIgnored({required String userId}) async {
     final tasks = await _dao.getAll();
     final receipts = await _dao.getReceiptsByUser(userId);
-    return _ignoredTasks(tasks: tasks, receipts: receipts);
+    return _filterAccessibleTasks(
+      _ignoredTasks(tasks: tasks, receipts: receipts),
+      userId: userId,
+    );
   }
 
   Stream<List<SharedTask>> watchIgnored({required String userId}) {
     return _watchForUser(
       userId: userId,
       project: _ignoredTasks,
-    );
+    ).asyncMap((tasks) => _filterAccessibleTasks(tasks, userId: userId));
   }
 
   List<SharedTask> _visibleTasks({
@@ -200,9 +206,9 @@ class SharedTaskRepository {
       userId: userId,
     );
     final ownsSpace = space.ownerId == userId;
-    final isMember = member != null || ownsSpace;
-    if (space.type == 'group') return isMember;
-    return ownsSpace || _isAdminRole(member?.role);
+    final isActiveMember = member?.status == 'active' || ownsSpace;
+    if (space.type == 'group') return isActiveMember;
+    return ownsSpace || _isActiveAdmin(member);
   }
 
   Future<bool> canManage({
@@ -211,13 +217,16 @@ class SharedTaskRepository {
   }) async {
     final space = await _db.spaceDao.getById(task.spaceId);
     if (space == null || space.deletedAt != null) return false;
-    if (task.createdBy == userId) return true;
     final member = await _db.spaceDao.getMemberBySpaceAndUser(
       spaceId: task.spaceId,
       userId: userId,
     );
     final ownsSpace = space.ownerId == userId;
-    return ownsSpace || _isAdminRole(member?.role);
+    final isActiveMember = member?.status == 'active' || ownsSpace;
+    if (task.createdBy == userId && (member == null || isActiveMember)) {
+      return true;
+    }
+    return ownsSpace || _isActiveAdmin(member);
   }
 
   Future<SharedTask> create(SharedTask task, {required String userId}) async {
@@ -369,5 +378,32 @@ class SharedTaskRepository {
     );
   }
 
+  bool _isActiveAdmin(LocalSpaceMember? member) {
+    return member?.status == 'active' && _isAdminRole(member?.role);
+  }
+
   bool _isAdminRole(String? role) => role == 'owner' || role == 'admin';
+
+  Future<List<SharedTask>> _filterAccessibleTasks(
+    List<SharedTask> tasks, {
+    required String userId,
+  }) async {
+    final visible = <SharedTask>[];
+    for (final task in tasks) {
+      final space = await _db.spaceDao.getById(task.spaceId);
+      if (space == null || space.deletedAt != null) continue;
+      if (space.ownerId == userId) {
+        visible.add(task);
+        continue;
+      }
+      final member = await _db.spaceDao.getMemberBySpaceAndUser(
+        spaceId: task.spaceId,
+        userId: userId,
+      );
+      if (member?.status == 'active') {
+        visible.add(task);
+      }
+    }
+    return visible;
+  }
 }

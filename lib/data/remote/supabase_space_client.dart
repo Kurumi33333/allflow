@@ -3,7 +3,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 abstract class SpaceJoinRemoteClient {
   Future<String?> resolveInviteCode(String inviteCode);
   Future<Map<String, dynamic>?> fetchById(String id);
-  Future<void> joinSpace(String spaceId, String userId, String role);
+  Future<void> joinSpace(
+    String spaceId,
+    String userId,
+    String role, {
+    String status,
+    String? displayName,
+    String? avatarUrl,
+  });
 }
 
 class SupabaseSpaceClient implements SpaceJoinRemoteClient {
@@ -52,11 +59,22 @@ class SupabaseSpaceClient implements SpaceJoinRemoteClient {
   }
 
   @override
-  Future<void> joinSpace(String spaceId, String userId, String role) async {
+  Future<void> joinSpace(
+    String spaceId,
+    String userId,
+    String role, {
+    String status = 'active',
+    String? displayName,
+    String? avatarUrl,
+  }) async {
     await _client!.from('space_members').upsert({
       'space_id': spaceId,
       'user_id': userId,
       'role': role,
+      'status': status,
+      'display_name': displayName,
+      'avatar_url': avatarUrl,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
     }, onConflict: 'space_id,user_id');
   }
 
@@ -70,8 +88,8 @@ class SupabaseSpaceClient implements SpaceJoinRemoteClient {
     final rows = await _client!
         .from('space_members')
         .select()
-        .gt('joined_at', since.toIso8601String())
-        .order('joined_at', ascending: true);
+        .gt('updated_at', since.toIso8601String())
+        .order('updated_at', ascending: true);
     return List<Map<String, dynamic>>.from(rows);
   }
 
@@ -79,6 +97,16 @@ class SupabaseSpaceClient implements SpaceJoinRemoteClient {
     await _client!
         .from('space_members')
         .upsert(data, onConflict: 'space_id,user_id');
+  }
+
+  Future<void> transferOwnership({
+    required String spaceId,
+    required String newOwnerUserId,
+  }) async {
+    await _client!.rpc('transfer_space_ownership', params: {
+      'p_space_id': spaceId,
+      'p_new_owner_user_id': newOwnerUserId,
+    });
   }
 
   @override

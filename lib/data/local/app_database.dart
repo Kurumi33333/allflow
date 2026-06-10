@@ -53,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -78,6 +78,19 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 4) {
             await m.addColumn(localSharedTasks, localSharedTasks.postedBy);
+          }
+          if (from < 5) {
+            await m.addColumn(localSpaceMembers, localSpaceMembers.status);
+            await m.addColumn(
+              localSpaceMembers,
+              localSpaceMembers.displayName,
+            );
+            await m.addColumn(localSpaceMembers, localSpaceMembers.avatarUrl);
+            await m.addColumn(localSpaceMembers, localSpaceMembers.updatedAt);
+            await m.addColumn(localSpaceMembers, localSpaceMembers.approvedBy);
+            await m.addColumn(localSpaceMembers, localSpaceMembers.approvedAt);
+            await m.addColumn(localSpaceMembers, localSpaceMembers.removedBy);
+            await m.addColumn(localSpaceMembers, localSpaceMembers.removedAt);
           }
         },
       );

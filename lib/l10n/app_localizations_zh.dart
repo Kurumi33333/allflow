@@ -24,6 +24,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonDelete => '删除';
 
   @override
+  String get commonConfirm => '确认';
+
+  @override
   String get commonSearch => '搜索';
 
   @override
@@ -538,6 +541,85 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get spacesDetailSharedTasks => '共享任务';
+
+  @override
+  String get spacesManage => '管理空间';
+
+  @override
+  String get spacesManageMembers => '成员管理';
+
+  @override
+  String get spacesJoinRequests => '申请审核';
+
+  @override
+  String get spacesMembersList => '成员';
+
+  @override
+  String get spacesNoJoinRequests => '暂无申请';
+
+  @override
+  String get spacesNoMembers => '暂无成员';
+
+  @override
+  String get spacesRoleOwner => '群主';
+
+  @override
+  String get spacesRoleAdmin => '管理员';
+
+  @override
+  String get spacesRoleMember => '成员';
+
+  @override
+  String get spacesStatusPending => '申请中';
+
+  @override
+  String get spacesApprove => '通过';
+
+  @override
+  String get spacesReject => '拒绝';
+
+  @override
+  String get spacesMemberActions => '管理成员';
+
+  @override
+  String get spacesMakeAdmin => '设为管理员';
+
+  @override
+  String get spacesRevokeAdmin => '撤销管理员';
+
+  @override
+  String get spacesTransferOwner => '移交群主';
+
+  @override
+  String get spacesTransferOwnerTitle => '移交群主';
+
+  @override
+  String spacesTransferOwnerConfirm(Object name) {
+    return '确认将群主移交给 $name？';
+  }
+
+  @override
+  String get spacesRemoveMember => '踢出成员';
+
+  @override
+  String get spacesRemoveMemberTitle => '踢出成员';
+
+  @override
+  String spacesRemoveMemberConfirm(Object name) {
+    return '确认将 $name 移出空间？';
+  }
+
+  @override
+  String get spacesRename => '编辑名称';
+
+  @override
+  String get spacesNameLabel => '空间名称';
+
+  @override
+  String get spacesDeleteTitle => '删除空间';
+
+  @override
+  String get spacesDeleteConfirm => '删除后，这个空间会从本机移除，并同步给其他成员。';
 
   @override
   String get sharedTaskCreateTitle => '新建协同任务';

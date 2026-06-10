@@ -125,6 +125,12 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get commonDelete;
 
+  /// No description provided for @commonConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get commonConfirm;
+
   /// No description provided for @commonSearch.
   ///
   /// In en, this message translates to:
@@ -1108,6 +1114,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shared Tasks'**
   String get spacesDetailSharedTasks;
+
+  /// No description provided for @spacesManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Space'**
+  String get spacesManage;
+
+  /// No description provided for @spacesManageMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Members'**
+  String get spacesManageMembers;
+
+  /// No description provided for @spacesJoinRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Requests'**
+  String get spacesJoinRequests;
+
+  /// No description provided for @spacesMembersList.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get spacesMembersList;
+
+  /// No description provided for @spacesNoJoinRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests'**
+  String get spacesNoJoinRequests;
+
+  /// No description provided for @spacesNoMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'No members'**
+  String get spacesNoMembers;
+
+  /// No description provided for @spacesRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get spacesRoleOwner;
+
+  /// No description provided for @spacesRoleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get spacesRoleAdmin;
+
+  /// No description provided for @spacesRoleMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get spacesRoleMember;
+
+  /// No description provided for @spacesStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get spacesStatusPending;
+
+  /// No description provided for @spacesApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get spacesApprove;
+
+  /// No description provided for @spacesReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get spacesReject;
+
+  /// No description provided for @spacesMemberActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Member'**
+  String get spacesMemberActions;
+
+  /// No description provided for @spacesMakeAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Make Admin'**
+  String get spacesMakeAdmin;
+
+  /// No description provided for @spacesRevokeAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke Admin'**
+  String get spacesRevokeAdmin;
+
+  /// No description provided for @spacesTransferOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Owner'**
+  String get spacesTransferOwner;
+
+  /// No description provided for @spacesTransferOwnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Owner'**
+  String get spacesTransferOwnerTitle;
+
+  /// No description provided for @spacesTransferOwnerConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer ownership to {name}?'**
+  String spacesTransferOwnerConfirm(Object name);
+
+  /// No description provided for @spacesRemoveMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Member'**
+  String get spacesRemoveMember;
+
+  /// No description provided for @spacesRemoveMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Member'**
+  String get spacesRemoveMemberTitle;
+
+  /// No description provided for @spacesRemoveMemberConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from this space?'**
+  String spacesRemoveMemberConfirm(Object name);
+
+  /// No description provided for @spacesRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Name'**
+  String get spacesRename;
+
+  /// No description provided for @spacesNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Space Name'**
+  String get spacesNameLabel;
+
+  /// No description provided for @spacesDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Space'**
+  String get spacesDeleteTitle;
+
+  /// No description provided for @spacesDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'After deletion, this space will be removed from this device and synced to other members.'**
+  String get spacesDeleteConfirm;
 
   /// No description provided for @sharedTaskCreateTitle.
   ///

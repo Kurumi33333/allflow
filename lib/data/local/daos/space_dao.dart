@@ -45,6 +45,38 @@ class SpaceDao extends DatabaseAccessor<AppDatabase> with _$SpaceDaoMixin {
       (select(localSpaceMembers)..where((m) => m.spaceId.equals(spaceId)))
           .get();
 
+  Stream<List<LocalSpaceMember>> watchMembersBySpaceId(String spaceId) {
+    return (select(localSpaceMembers)
+          ..where((m) => m.spaceId.equals(spaceId))
+          ..orderBy([(m) => OrderingTerm.asc(m.joinedAt)]))
+        .watch();
+  }
+
+  Future<List<LocalSpaceMember>> getActiveMembersBySpaceId(String spaceId) =>
+      (select(localSpaceMembers)
+            ..where(
+              (m) => m.spaceId.equals(spaceId) & m.status.equals('active'),
+            ))
+          .get();
+
+  Stream<List<LocalSpaceMember>> watchActiveMembersBySpaceId(String spaceId) {
+    return (select(localSpaceMembers)
+          ..where(
+            (m) => m.spaceId.equals(spaceId) & m.status.equals('active'),
+          )
+          ..orderBy([(m) => OrderingTerm.asc(m.joinedAt)]))
+        .watch();
+  }
+
+  Stream<List<LocalSpaceMember>> watchPendingMembersBySpaceId(String spaceId) {
+    return (select(localSpaceMembers)
+          ..where(
+            (m) => m.spaceId.equals(spaceId) & m.status.equals('pending'),
+          )
+          ..orderBy([(m) => OrderingTerm.asc(m.joinedAt)]))
+        .watch();
+  }
+
   Future<LocalSpaceMember?> getMemberBySpaceAndUser({
     required String spaceId,
     required String userId,
@@ -57,4 +89,8 @@ class SpaceDao extends DatabaseAccessor<AppDatabase> with _$SpaceDaoMixin {
 
   Future<List<LocalSpaceMember>> getAllMembers() =>
       select(localSpaceMembers).get();
+
+  Future<List<LocalSpaceMember>> getActiveMembers() =>
+      (select(localSpaceMembers)..where((m) => m.status.equals('active')))
+          .get();
 }

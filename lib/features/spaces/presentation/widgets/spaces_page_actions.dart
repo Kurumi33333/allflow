@@ -8,9 +8,6 @@ import 'package:allflow/models/space.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:uuid/uuid.dart';
-
-const _uuid = Uuid();
 
 Future<void> createSpace({
   required BuildContext context,
@@ -59,13 +56,21 @@ Future<void> joinSpaceByCode({
   }
 
   final spaceId = row['id'] as String;
-  await client.joinSpace(spaceId, currentUser.id, 'member');
-  await ref.read(spaceRepositoryProvider).saveJoinedMember(
-        id: _uuid.v4(),
+  final displayName = _displayNameForUser(currentUser);
+  final avatarUrl = currentUser.userMetadata?['avatar_url'] as String?;
+  await client.joinSpace(
+    spaceId,
+    currentUser.id,
+    'member',
+    status: 'pending',
+    displayName: displayName,
+    avatarUrl: avatarUrl,
+  );
+  await ref.read(spaceRepositoryProvider).requestJoin(
         spaceId: spaceId,
         userId: currentUser.id,
-        role: 'member',
-        joinedAt: DateTime.now(),
+        displayName: displayName,
+        avatarUrl: avatarUrl,
       );
   await ref.read(spacesProvider.notifier).saveJoinedSpace(
         Space(
@@ -77,6 +82,16 @@ Future<void> joinSpaceByCode({
           memberCount: (row['space_members'] as List?)?.length ?? 0,
         ),
       );
+}
+
+String? _displayNameForUser(User user) {
+  for (final key in ['display_name', 'name', 'full_name']) {
+    final raw = user.userMetadata?[key];
+    if (raw is String && raw.trim().isNotEmpty) {
+      return raw.trim();
+    }
+  }
+  return user.email;
 }
 
 Future<Map<String, dynamic>?> resolveJoinSpaceByInviteCode({
