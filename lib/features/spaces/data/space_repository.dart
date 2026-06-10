@@ -37,6 +37,21 @@ class SpaceRepository {
         );
   }
 
+  Stream<List<Space>> watchPendingApplications(String userId) {
+    return _db.spaceDao.watchAll().asyncMap((rows) async {
+      final members = await _db.spaceDao.getAllMembers();
+      final pendingSpaceIds = {
+        for (final member in members)
+          if (member.userId == userId && member.status == 'pending')
+            member.spaceId,
+      };
+      return rows
+          .where((row) => pendingSpaceIds.contains(row.id))
+          .map((row) => _spaceWithMemberCount(row, null))
+          .toList();
+    });
+  }
+
   Future<Space?> getById(String id) async {
     final row = await _db.spaceDao.getById(id);
     if (row == null) return null;

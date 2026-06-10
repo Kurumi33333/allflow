@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
@@ -20,6 +21,7 @@ import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_dialog_action_row.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
+import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
@@ -29,7 +31,7 @@ import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-enum _SpaceDetailMenuAction { members, rename, delete }
+enum _SpaceDetailMenuAction { inviteCode, members, rename, delete }
 
 class SpaceDetailPage extends ConsumerStatefulWidget {
   const SpaceDetailPage({super.key, required this.space});
@@ -178,8 +180,18 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     Navigator.of(context).maybePop();
   }
 
+  Future<void> _copyInviteCode() async {
+    final inviteCode = _space.inviteCode;
+    if (inviteCode == null || inviteCode.trim().isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: inviteCode));
+    if (!mounted) return;
+    showAppFeedbackSnackBar(context, context.l10n.spacesInviteCodeCopied);
+  }
+
   void _handleSpaceMenuAction(_SpaceDetailMenuAction action) {
     switch (action) {
+      case _SpaceDetailMenuAction.inviteCode:
+        _copyInviteCode();
       case _SpaceDetailMenuAction.members:
         Navigator.of(context).push(
           appSecondaryPageRoute(
@@ -216,6 +228,12 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
           icon: AppIcons.settings_outlined,
           tooltip: l10n.spacesManage,
           items: [
+            if (_space.inviteCode != null && _space.inviteCode!.isNotEmpty)
+              AppHeaderRoundMenuActionItem(
+                value: _SpaceDetailMenuAction.inviteCode,
+                label: l10n.spacesCopyInviteCode,
+                icon: AppIcons.content_copy,
+              ),
             AppHeaderRoundMenuActionItem(
               value: _SpaceDetailMenuAction.members,
               label: l10n.spacesManageMembers,

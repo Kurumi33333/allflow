@@ -27,6 +27,11 @@ final spaceJoinRequestsProvider =
   return repo.watchJoinRequests(spaceId);
 });
 
+final pendingSpaceApplicationsProvider = StreamProvider<List<Space>>((ref) {
+  final repo = ref.watch(spaceRepositoryProvider);
+  return repo.watchPendingApplications(_currentSpaceUserId());
+});
+
 final spacePermissionProvider =
     FutureProvider.family<SpacePermission, String>((ref, spaceId) async {
   final repo = ref.watch(spaceRepositoryProvider);
@@ -98,15 +103,16 @@ class SpacesNotifier extends AsyncNotifier<List<Space>> {
   @override
   Future<List<Space>> build() async {
     final repo = ref.watch(spaceRepositoryProvider);
+    final userId = _currentSpaceUserId();
     _watchSub?.cancel();
-    _watchSub = repo.watchAll().listen((spaces) {
+    _watchSub = repo.watchAll(userId: userId).listen((spaces) {
       state = AsyncValue.data(spaces);
     });
     ref.onDispose(() {
       _watchSub?.cancel();
       _watchSub = null;
     });
-    return repo.getAll();
+    return repo.getAll(userId: userId);
   }
 
   Future<void> addSpace(Space space) async {

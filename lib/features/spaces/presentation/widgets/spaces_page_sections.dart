@@ -90,6 +90,7 @@ class SpacesPageSpacesList extends StatelessWidget {
     super.key,
     required this.isDark,
     required this.spaces,
+    required this.pendingApplications,
     required this.padding,
     required this.onOpenSpace,
     this.pendingSharedTaskSpaceIds = const <String>{},
@@ -97,6 +98,7 @@ class SpacesPageSpacesList extends StatelessWidget {
 
   final bool isDark;
   final List<Space> spaces;
+  final List<Space> pendingApplications;
   final EdgeInsetsGeometry padding;
   final void Function(Space space) onOpenSpace;
   final Set<String> pendingSharedTaskSpaceIds;
@@ -106,16 +108,21 @@ class SpacesPageSpacesList extends StatelessWidget {
     final l10n = context.l10n;
     return ListView.separated(
       padding: padding,
-      itemCount: spaces.length,
+      itemCount: spaces.length + pendingApplications.length,
       itemBuilder: (context, index) {
-        final space = spaces[index];
+        final isPending = index >= spaces.length;
+        final space = isPending
+            ? pendingApplications[index - spaces.length]
+            : spaces[index];
         return SpacesSpaceCard(
           space: space,
           isDark: isDark,
-          subtitle:
-              '${l10n.spacesMembers(space.memberCount)} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
-          hasPendingSharedTasks: pendingSharedTaskSpaceIds.contains(space.id),
-          onTap: () => onOpenSpace(space),
+          subtitle: isPending
+              ? '${l10n.spacesStatusPending} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}'
+              : '${l10n.spacesMembers(space.memberCount)} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
+          hasPendingSharedTasks:
+              !isPending && pendingSharedTaskSpaceIds.contains(space.id),
+          onTap: isPending ? null : () => onOpenSpace(space),
         );
       },
       separatorBuilder: (context, index) {

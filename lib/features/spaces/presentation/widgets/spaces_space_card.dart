@@ -14,14 +14,14 @@ class SpacesSpaceCard extends StatelessWidget {
     super.key,
     required this.space,
     required this.isDark,
-    required this.onTap,
     required this.subtitle,
+    this.onTap,
     this.hasPendingSharedTasks = false,
   });
 
   final Space space;
   final bool isDark;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final String subtitle;
   final bool hasPendingSharedTasks;
 

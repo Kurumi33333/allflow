@@ -546,6 +546,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get spacesManage => '管理空间';
 
   @override
+  String get spacesCopyInviteCode => '复制邀请码';
+
+  @override
+  String get spacesInviteCodeCopied => '邀请码已复制';
+
+  @override
+  String get spacesJoinRequestSubmitted => '申请已提交，等待群主或管理员审核。';
+
+  @override
+  String get spacesInviteCodeInvalid => '邀请码无效';
+
+  @override
+  String get spacesJoinNeedLogin => '请先登录后再加入空间';
+
+  @override
   String get spacesManageMembers => '成员管理';
 
   @override

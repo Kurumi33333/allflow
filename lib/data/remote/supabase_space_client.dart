@@ -18,6 +18,8 @@ class SupabaseSpaceClient implements SpaceJoinRemoteClient {
   SupabaseSpaceClient.forTesting() : _client = null;
   final SupabaseClient? _client;
 
+  static const _legacyMemberColumns = 'id,space_id,user_id,role,joined_at';
+
   Future<List<Map<String, dynamic>>> fetchAll() async {
     final rows = await _client!
         .from('spaces')
@@ -67,15 +69,26 @@ class SupabaseSpaceClient implements SpaceJoinRemoteClient {
     String? displayName,
     String? avatarUrl,
   }) async {
-    await _client!.from('space_members').upsert({
-      'space_id': spaceId,
-      'user_id': userId,
-      'role': role,
-      'status': status,
-      'display_name': displayName,
-      'avatar_url': avatarUrl,
-      'updated_at': DateTime.now().toUtc().toIso8601String(),
-    }, onConflict: 'space_id,user_id');
+    final now = DateTime.now().toUtc().toIso8601String();
+    try {
+      await _client!.from('space_members').upsert({
+        'space_id': spaceId,
+        'user_id': userId,
+        'role': role,
+        'status': status,
+        'display_name': displayName,
+        'avatar_url': avatarUrl,
+        'updated_at': now,
+      }, onConflict: 'space_id,user_id');
+    } catch (error) {
+      if (!_isMissingSpaceMemberColumn(error)) rethrow;
+      await _client!.from('space_members').upsert({
+        'space_id': spaceId,
+        'user_id': userId,
+        'role': role,
+        'joined_at': now,
+      }, onConflict: 'space_id,user_id');
+    }
   }
 
   Future<List<Map<String, dynamic>>> fetchMembers(String spaceId) async {
@@ -85,18 +98,41 @@ class SupabaseSpaceClient implements SpaceJoinRemoteClient {
   }
 
   Future<List<Map<String, dynamic>>> fetchMembersSince(DateTime since) async {
-    final rows = await _client!
-        .from('space_members')
-        .select()
-        .gt('updated_at', since.toIso8601String())
-        .order('updated_at', ascending: true);
-    return List<Map<String, dynamic>>.from(rows);
+    try {
+      final rows = await _client!
+          .from('space_members')
+          .select()
+          .gt('updated_at', since.toIso8601String())
+          .order('updated_at', ascending: true);
+      return List<Map<String, dynamic>>.from(rows);
+    } catch (error) {
+      if (!_isMissingSpaceMemberColumn(error)) rethrow;
+      final rows = await _client!
+          .from('space_members')
+          .select(_legacyMemberColumns)
+          .gt('joined_at', since.toIso8601String())
+          .order('joined_at', ascending: true);
+      return List<Map<String, dynamic>>.from(rows)
+          .map(_withLegacyMemberDefaults)
+          .toList();
+    }
   }
 
   Future<void> upsertMember(Map<String, dynamic> data) async {
-    await _client!
-        .from('space_members')
-        .upsert(data, onConflict: 'space_id,user_id');
+    try {
+      await _client!
+          .from('space_members')
+          .upsert(data, onConflict: 'space_id,user_id');
+    } catch (error) {
+      if (!_isMissingSpaceMemberColumn(error)) rethrow;
+      await _client!.from('space_members').upsert({
+        'id': data['id'],
+        'space_id': data['space_id'],
+        'user_id': data['user_id'],
+        'role': data['role'],
+        'joined_at': data['joined_at'],
+      }, onConflict: 'space_id,user_id');
+    }
   }
 
   Future<void> transferOwnership({
@@ -119,5 +155,33 @@ class SupabaseSpaceClient implements SpaceJoinRemoteClient {
         .limit(1);
     if (rows.isEmpty) return null;
     return rows[0]['id'] as String;
+  }
+
+  bool _isMissingSpaceMemberColumn(Object error) {
+    final text = error.toString();
+    final mentionsMemberColumn = text.contains('space_members.') ||
+        text.contains('status') ||
+        text.contains('display_name') ||
+        text.contains('avatar_url') ||
+        text.contains('updated_at');
+    return mentionsMemberColumn &&
+        (text.contains('does not exist') ||
+            text.contains('schema cache') ||
+            text.contains('42703'));
+  }
+
+  Map<String, dynamic> _withLegacyMemberDefaults(Map<String, dynamic> row) {
+    final joinedAt = row['joined_at'];
+    return <String, dynamic>{
+      ...row,
+      'status': row['status'] ?? 'active',
+      'display_name': row['display_name'],
+      'avatar_url': row['avatar_url'],
+      'updated_at': row['updated_at'] ?? joinedAt,
+      'approved_by': row['approved_by'],
+      'approved_at': row['approved_at'],
+      'removed_by': row['removed_by'],
+      'removed_at': row['removed_at'],
+    };
   }
 }

@@ -596,11 +596,12 @@ void main() {
     final client = _FakeSpaceClient();
 
     final row = await resolveJoinSpaceByInviteCode(
-      inviteCode: 'INVITE-001',
+      inviteCode: ' invite-001 ',
       client: client,
     );
 
     expect(client.resolveInviteCodeCount, 1);
+    expect(client.lastInviteCode, 'INVITE-001');
     expect(client.fetchByIdCount, 1);
     expect(row?['id'], 'space-1');
   });
@@ -757,6 +758,7 @@ class _FakeSpaceSyncClient extends SupabaseSpaceClient {
 class _FakeSpaceClient implements SpaceJoinRemoteClient {
   int resolveInviteCodeCount = 0;
   int fetchByIdCount = 0;
+  String? lastInviteCode;
 
   @override
   Future<Map<String, dynamic>?> fetchById(String id) async {
@@ -786,6 +788,7 @@ class _FakeSpaceClient implements SpaceJoinRemoteClient {
   @override
   Future<String?> resolveInviteCode(String inviteCode) async {
     resolveInviteCodeCount += 1;
+    lastInviteCode = inviteCode;
     return 'space-1';
   }
 }

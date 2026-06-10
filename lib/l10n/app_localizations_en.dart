@@ -546,6 +546,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spacesManage => 'Manage Space';
 
   @override
+  String get spacesCopyInviteCode => 'Copy Invite Code';
+
+  @override
+  String get spacesInviteCodeCopied => 'Invite code copied';
+
+  @override
+  String get spacesJoinRequestSubmitted => 'Request sent. Waiting for owner or admin approval.';
+
+  @override
+  String get spacesInviteCodeInvalid => 'Invalid invite code';
+
+  @override
+  String get spacesJoinNeedLogin => 'Please sign in first before joining a space';
+
+  @override
   String get spacesManageMembers => 'Manage Members';
 
   @override
