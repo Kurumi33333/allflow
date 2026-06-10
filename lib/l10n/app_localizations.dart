@@ -1538,7 +1538,7 @@ abstract class AppLocalizations {
   /// No description provided for @captureVoiceInitFailed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to initialize voice recognition'**
+  /// **'System voice recognition is not installed or enabled on this device'**
   String get captureVoiceInitFailed;
 
   /// No description provided for @captureVoiceListening.

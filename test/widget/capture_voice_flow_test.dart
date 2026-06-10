@@ -7,6 +7,7 @@ import 'package:allflow/services/speech/speech_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -80,8 +81,44 @@ void main() {
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
 
-    expect(find.text('无法初始化语音识别'), findsOneWidget);
+    expect(find.text('当前设备未安装或未启用系统语音识别'), findsOneWidget);
     expect(speech.startCount, 0);
+  });
+
+  testWidgets('voice init platform exception shows feedback', (tester) async {
+    final speech = _FakeCaptureSpeechService(
+      initializeError: PlatformException(
+        code: 'recognizerNotAvailable',
+        message: 'Speech recognition not available on this device',
+      ),
+    );
+    await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+
+    expect(find.text('当前设备未安装或未启用系统语音识别'), findsOneWidget);
+    expect(speech.startCount, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('voice start platform exception shows feedback', (tester) async {
+    final speech = _FakeCaptureSpeechService(
+      startError: PlatformException(
+        code: 'recognizerNotAvailable',
+        message: 'Speech recognition not available on this device',
+      ),
+    );
+    await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+
+    expect(find.text('当前设备未安装或未启用系统语音识别'), findsOneWidget);
+    expect(speech.startCount, 1);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('processing state prevents starting voice capture', (
@@ -246,9 +283,15 @@ class _ProcessingCaptureDraftsNotifier extends CaptureDraftsNotifier {
 }
 
 class _FakeCaptureSpeechService implements CaptureSpeechService {
-  _FakeCaptureSpeechService({this.initializeResult = true});
+  _FakeCaptureSpeechService({
+    this.initializeResult = true,
+    this.initializeError,
+    this.startError,
+  });
 
   final bool initializeResult;
+  final Object? initializeError;
+  final Object? startError;
   int initializeCount = 0;
   int startCount = 0;
   int stopCount = 0;
@@ -259,6 +302,8 @@ class _FakeCaptureSpeechService implements CaptureSpeechService {
   @override
   Future<bool> initialize() async {
     initializeCount += 1;
+    final error = initializeError;
+    if (error != null) throw error;
     return initializeResult;
   }
 
@@ -268,6 +313,8 @@ class _FakeCaptureSpeechService implements CaptureSpeechService {
     ValueChanged<String>? onPartial,
   }) async {
     startCount += 1;
+    final error = startError;
+    if (error != null) throw error;
     _isListening = true;
     _onResult = onResult;
     _onPartial = onPartial;

@@ -755,7 +755,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureAiParseFallback => 'AI parsing failed, converted to manual drafts.';
 
   @override
-  String get captureVoiceInitFailed => 'Failed to initialize voice recognition';
+  String get captureVoiceInitFailed => 'System voice recognition is not installed or enabled on this device';
 
   @override
   String get captureVoiceListening => 'Listening, please speak...';
