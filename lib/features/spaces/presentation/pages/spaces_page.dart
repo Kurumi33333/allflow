@@ -29,10 +29,12 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
     final l10n = context.l10n;
     final spacesAsync = ref.watch(spacesProvider);
     final spaces = spacesAsync.valueOrNull ?? const [];
+    final pendingApplications =
+        ref.watch(pendingSpaceApplicationsProvider).valueOrNull ?? const [];
     final sharedTasks = ref.watch(sharedTasksProvider).valueOrNull ?? const [];
     final pendingSharedTaskSpaceIds =
         sharedTasks.map((task) => task.spaceId).toSet();
-    final hasSpaces = spaces.isNotEmpty;
+    final hasRows = spaces.isNotEmpty || pendingApplications.isNotEmpty;
     final bottomInset = AppPageLayoutTokens.bottomInset(context);
     final contentPadding = EdgeInsets.fromLTRB(
       AppSpacing.pageHorizontal,
@@ -51,10 +53,11 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
     return AppPageScaffold(
       safeArea: false,
       padding: contentPadding,
-      body: hasSpaces
+      body: hasRows
           ? SpacesPageSpacesList(
               isDark: Theme.of(context).brightness == Brightness.dark,
               spaces: spaces,
+              pendingApplications: pendingApplications,
               padding: contentPadding,
               pendingSharedTaskSpaceIds: pendingSharedTaskSpaceIds,
               onOpenSpace: openSpace,
@@ -86,7 +89,7 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
           },
         ),
       ],
-      children: hasSpaces
+      children: hasRows
           ? null
           : [
               SpacesPageSections(

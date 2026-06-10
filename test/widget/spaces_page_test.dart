@@ -31,6 +31,7 @@ import 'package:allflow/shared/widgets/app_task_card.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -427,6 +428,38 @@ void main() {
       expect(find.text('0 位成员 · 小组'), findsNothing);
     });
 
+    testWidgets(
+        'pending invite applications show status without opening detail',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier(const <Space>[]),
+            ),
+            pendingSpaceApplicationsProvider.overrideWith(
+              (ref) => Stream.value([
+                Space(
+                  id: 'pending-space',
+                  name: '待审核小组',
+                  type: 'group',
+                ),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('待审核小组'), findsOneWidget);
+      expect(find.text('申请中 · 小组'), findsOneWidget);
+
+      await tester.tap(find.text('待审核小组'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('共享任务'), findsNothing);
+    });
+
     testWidgets('group space icon uses high contrast badge colors',
         (tester) async {
       await tester.pumpWidget(
@@ -553,6 +586,47 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(removed.single, 'space-delete');
+    });
+
+    testWidgets('space detail copies invite code from manage menu',
+        (tester) async {
+      final clipboardWrites = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            final data = Map<String, dynamic>.from(call.arguments as Map);
+            clipboardWrites.add(data['text'] as String);
+            return null;
+          }
+          return null;
+        },
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        );
+      });
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(
+            id: 'space-invite',
+            name: '项目小组',
+            type: 'group',
+            inviteCode: 'ABC12345',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('管理空间'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('复制邀请码'));
+      await tester.pump();
+
+      expect(clipboardWrites.single, 'ABC12345');
+      expect(find.text('邀请码已复制'), findsOneWidget);
     });
 
     testWidgets('space detail opens member management for owners',
@@ -1283,6 +1357,9 @@ Widget _buildTestApp({List<Override> overrides = const []}) {
       appDatabaseProvider.overrideWithValue(_database),
       sharedTasksProvider.overrideWith(
         () => _FakeSharedTasksNotifier(const <SharedTask>[]),
+      ),
+      pendingSpaceApplicationsProvider.overrideWith(
+        (ref) => Stream.value(const <Space>[]),
       ),
       ...overrides,
     ],

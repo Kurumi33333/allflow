@@ -26,6 +26,7 @@ abstract final class AppIcons {
   static final IconData chevron_right = SolarIconsBold.altArrowRight;
   static final IconData chevron_right_rounded = SolarIconsBold.altArrowRight;
   static final IconData close = SolarIconsBold.closeCircle;
+  static final IconData content_copy = SolarIconsBold.copy;
   static final IconData crop_square = SolarIconsBold.widget;
   static final IconData crop_square_rounded = SolarIconsBold.widget_5;
   static final IconData delete_outline = SolarIconsBold.trashBinMinimalistic;

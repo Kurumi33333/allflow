@@ -5,6 +5,7 @@ import 'package:allflow/features/spaces/presentation/providers/spaces_provider.d
 import 'package:allflow/features/spaces/presentation/widgets/spaces_dialogs.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
+import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -33,25 +34,24 @@ Future<void> joinSpaceByCode({
 }) async {
   final inviteCode = await showJoinSpaceDialog(context);
   if (inviteCode == null) return;
+  final normalizedInviteCode = normalizeInviteCode(inviteCode);
+  if (!context.mounted) return;
+  final l10n = context.l10n;
 
   final client = SupabaseSpaceClient(Supabase.instance.client);
   final row = await resolveJoinSpaceByInviteCode(
-    inviteCode: inviteCode,
+    inviteCode: normalizedInviteCode,
     client: client,
   );
   if (row == null) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('邀请码无效')),
-    );
+    showAppFeedbackSnackBar(context, l10n.spacesInviteCodeInvalid);
     return;
   }
   final currentUser = Supabase.instance.client.auth.currentUser;
   if (currentUser == null) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('请先登录后再加入空间')),
-    );
+    showAppFeedbackSnackBar(context, l10n.spacesJoinNeedLogin);
     return;
   }
 
@@ -75,13 +75,15 @@ Future<void> joinSpaceByCode({
   await ref.read(spacesProvider.notifier).saveJoinedSpace(
         Space(
           id: row['id'] as String,
-          name: row['name'] as String? ?? inviteCode,
+          name: row['name'] as String? ?? normalizedInviteCode,
           type: row['type'] as String? ?? 'class',
           ownerId: row['owner_id'] as String?,
           inviteCode: row['invite_code'] as String?,
           memberCount: (row['space_members'] as List?)?.length ?? 0,
         ),
       );
+  if (!context.mounted) return;
+  showAppFeedbackSnackBar(context, l10n.spacesJoinRequestSubmitted);
 }
 
 String? _displayNameForUser(User user) {
@@ -98,16 +100,21 @@ Future<Map<String, dynamic>?> resolveJoinSpaceByInviteCode({
   required String inviteCode,
   required SpaceJoinRemoteClient client,
 }) async {
-  final spaceId = await client.resolveInviteCode(inviteCode);
+  final normalizedInviteCode = normalizeInviteCode(inviteCode);
+  final spaceId = await client.resolveInviteCode(normalizedInviteCode);
   if (spaceId == null) {
     return null;
   }
   return await client.fetchById(spaceId) ??
       <String, dynamic>{
         'id': spaceId,
-        'name': inviteCode,
+        'name': normalizedInviteCode,
         'type': 'class',
       };
+}
+
+String normalizeInviteCode(String inviteCode) {
+  return inviteCode.replaceAll(RegExp(r'\s+'), '').toUpperCase();
 }
 
 void ignoreSharedTask(WidgetRef ref, SharedTask task) {

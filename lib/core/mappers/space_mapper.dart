@@ -86,7 +86,11 @@ LocalSpaceMembersCompanion spaceMemberFromRemote(Map<String, dynamic> r) {
     displayName: Value(r['display_name'] as String?),
     avatarUrl: Value(r['avatar_url'] as String?),
     joinedAt: _parseDate(r['joined_at']) ?? DateTime.now(),
-    updatedAt: Value(_parseDate(r['updated_at']) ?? DateTime.now()),
+    updatedAt: Value(
+      _parseDate(r['updated_at']) ??
+          _parseDate(r['joined_at']) ??
+          DateTime.now(),
+    ),
     approvedBy: Value(r['approved_by'] as String?),
     approvedAt: Value(_parseDate(r['approved_at'])),
     removedBy: Value(r['removed_by'] as String?),

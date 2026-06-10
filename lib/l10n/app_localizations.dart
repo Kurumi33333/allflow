@@ -1121,6 +1121,36 @@ abstract class AppLocalizations {
   /// **'Manage Space'**
   String get spacesManage;
 
+  /// No description provided for @spacesCopyInviteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Invite Code'**
+  String get spacesCopyInviteCode;
+
+  /// No description provided for @spacesInviteCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code copied'**
+  String get spacesInviteCodeCopied;
+
+  /// No description provided for @spacesJoinRequestSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. Waiting for owner or admin approval.'**
+  String get spacesJoinRequestSubmitted;
+
+  /// No description provided for @spacesInviteCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid invite code'**
+  String get spacesInviteCodeInvalid;
+
+  /// No description provided for @spacesJoinNeedLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in first before joining a space'**
+  String get spacesJoinNeedLogin;
+
   /// No description provided for @spacesManageMembers.
   ///
   /// In en, this message translates to:
