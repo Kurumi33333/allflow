@@ -13,26 +13,26 @@ void main() {
     test('uses relative labels through three days out', () {
       expect(
         formatTaskSubtitle(DateTime(2026, 6, 9, 18), now: now),
-        '今天 18:00',
+        '今天 下午6:00',
       );
       expect(
         formatTaskSubtitle(DateTime(2026, 6, 10, 18), now: now),
-        '明天 18:00',
+        '明天 下午6:00',
       );
       expect(
         formatTaskSubtitle(DateTime(2026, 6, 11, 18), now: now),
-        '后天 18:00',
+        '后天 下午6:00',
       );
       expect(
         formatTaskSubtitle(DateTime(2026, 6, 12, 18), now: now),
-        '三天后 18:00',
+        '三天后 下午6:00',
       );
     });
 
     test('uses date for more than three days out', () {
       expect(
         formatTaskSubtitle(DateTime(2026, 6, 13, 18), now: now),
-        '6月13日 18:00',
+        '6月13日 下午6:00',
       );
     });
   });
@@ -41,17 +41,20 @@ void main() {
     final now = DateTime(2026, 6, 9, 10);
 
     test('uses relative labels through three days out', () {
-      expect(formatSharedDue(DateTime(2026, 6, 9, 18), now: now), '今天 18:00');
-      expect(formatSharedDue(DateTime(2026, 6, 10, 18), now: now), '明天 18:00');
-      expect(formatSharedDue(DateTime(2026, 6, 11, 18), now: now), '后天 18:00');
+      expect(formatSharedDue(DateTime(2026, 6, 9, 18), now: now), '今天 下午6:00');
+      expect(formatSharedDue(DateTime(2026, 6, 10, 18), now: now), '明天 下午6:00');
+      expect(formatSharedDue(DateTime(2026, 6, 11, 18), now: now), '后天 下午6:00');
       expect(
         formatSharedDue(DateTime(2026, 6, 12, 18), now: now),
-        '三天后 18:00',
+        '三天后 下午6:00',
       );
     });
 
     test('uses date for more than three days out', () {
-      expect(formatSharedDue(DateTime(2026, 6, 13, 18), now: now), '6月13日');
+      expect(
+        formatSharedDue(DateTime(2026, 6, 13, 18), now: now),
+        '6月13日 下午6:00',
+      );
     });
   });
 }

@@ -161,6 +161,42 @@ void main() {
     expect(find.text('协同任务'), findsOneWidget);
   });
 
+  testWidgets('pending rows show relative day and period time labels',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CalendarTaskListSection(
+            now: DateTime(2026, 5, 27, 12),
+            tasks: [
+              Task(
+                id: 'calendar-today-task',
+                userId: 'user-1',
+                title: '今天考试',
+                dueAt: DateTime(2026, 5, 27, 16),
+              ),
+              Task(
+                id: 'calendar-tomorrow-task',
+                userId: 'user-1',
+                title: '明天考试',
+                dueAt: DateTime(2026, 5, 28, 9),
+              ),
+            ],
+            onTaskTap: (_) {},
+            onTaskCompleteTap: (_, __) {},
+            onTaskDelete: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump(AppMotion.taskStateFade);
+
+    expect(find.text('今天 下午4:00'), findsOneWidget);
+    expect(find.text('明天 上午9:00'), findsOneWidget);
+    expect(find.text('16:00'), findsNothing);
+    expect(find.text('09:00'), findsNothing);
+  });
+
   testWidgets('marks overdue tasks with meta badge in calendar task rows',
       (tester) async {
     await tester.pumpWidget(
@@ -189,8 +225,8 @@ void main() {
       find.widgetWithText(AppMetaBadge, '已逾期'),
     );
     expect(overdueBadge.variant, AppMetaBadgeVariant.overdue);
-    expect(find.text('已逾期 · 5月29日 16:00'), findsNothing);
-    expect(find.text('5月29日 16:00'), findsOneWidget);
+    expect(find.text('已逾期 · 5月29日 下午4:00'), findsNothing);
+    expect(find.text('5月29日 下午4:00'), findsOneWidget);
   });
 
   testWidgets('marks important tasks with meta badge in calendar task rows',
@@ -251,7 +287,7 @@ void main() {
     );
     await tester.pump(AppMotion.taskStateFade);
 
-    final timeLeft = tester.getTopLeft(find.text('5月29日 16:00')).dx;
+    final timeLeft = tester.getTopLeft(find.text('5月29日 下午4:00')).dx;
     final collaborativeLeft = tester.getTopLeft(find.text('协同任务')).dx;
     final overdueLeft = tester.getTopLeft(find.text('已逾期')).dx;
     final importantLeft = tester.getTopLeft(find.text('重要')).dx;

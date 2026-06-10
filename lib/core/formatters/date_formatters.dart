@@ -7,17 +7,17 @@ String formatTaskSubtitle(DateTime dueAt, {DateTime? now}) {
   final today = DateTime(current.year, current.month, current.day);
   final dueDay = DateTime(dueAt.year, dueAt.month, dueAt.day);
   final diff = dueDay.difference(today).inDays;
-  final hm = DateFormat('HH:mm', 'zh_CN').format(dueAt);
+  final time = _formatPeriodTime(dueAt);
 
-  if (diff == -1) return '昨天 $hm';
+  if (diff == -1) return '昨天 $time';
   final relative = _formatRelativeFutureDay(diff);
-  if (relative != null) return '$relative $hm';
+  if (relative != null) return '$relative $time';
 
-  return DateFormat('M月d日 HH:mm', 'zh_CN').format(dueAt);
+  return '${DateFormat('M月d日', 'zh_CN').format(dueAt)} $time';
 }
 
 String formatTimeOnly(DateTime dueAt) {
-  return DateFormat('HH:mm', 'zh_CN').format(dueAt);
+  return _formatPeriodTime(dueAt);
 }
 
 String formatSharedDue(DateTime dueAt, {DateTime? now}) {
@@ -25,12 +25,19 @@ String formatSharedDue(DateTime dueAt, {DateTime? now}) {
   final today = DateTime(current.year, current.month, current.day);
   final dueDay = DateTime(dueAt.year, dueAt.month, dueAt.day);
   final diff = dueDay.difference(today).inDays;
-  final hm = DateFormat('HH:mm', 'zh_CN').format(dueAt);
+  final time = _formatPeriodTime(dueAt);
 
   final relative = _formatRelativeFutureDay(diff);
-  if (relative != null) return '$relative $hm';
+  if (relative != null) return '$relative $time';
 
-  return DateFormat('M月d日', 'zh_CN').format(dueAt);
+  return '${DateFormat('M月d日', 'zh_CN').format(dueAt)} $time';
+}
+
+String _formatPeriodTime(DateTime dueAt) {
+  final period = dueAt.hour < 12 ? '上午' : '下午';
+  final hour = dueAt.hour % 12 == 0 ? 12 : dueAt.hour % 12;
+  final minute = dueAt.minute.toString().padLeft(2, '0');
+  return '$period$hour:$minute';
 }
 
 String? _formatRelativeFutureDay(int dayDiff) {

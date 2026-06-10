@@ -37,6 +37,8 @@ class _EditTaskReminderSheet extends StatefulWidget {
     required this.initialLeadMinutes,
   });
 
+  static const sheetKey = Key('edit-task-reminder-sheet');
+
   final DateTime dueAt;
   final Iterable<int> initialLeadMinutes;
 
@@ -70,6 +72,9 @@ class _EditTaskReminderSheetState extends State<_EditTaskReminderSheet> {
     _presetController = FixedExtentScrollController();
     _customValueController = FixedExtentScrollController();
     _customUnitController = FixedExtentScrollController();
+    if (_presetOptions.isEmpty) {
+      _mode = _ReminderPickerMode.custom;
+    }
   }
 
   @override
@@ -88,6 +93,8 @@ class _EditTaskReminderSheetState extends State<_EditTaskReminderSheet> {
     return SafeArea(
       top: false,
       child: Container(
+        key: _EditTaskReminderSheet.sheetKey,
+        height: _sheetHeight,
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.cardPadding,
           AppSpacing.cardPadding,
@@ -99,7 +106,7 @@ class _EditTaskReminderSheetState extends State<_EditTaskReminderSheet> {
           shape: AppShapes.smoothRect(AppRadius.sheet),
         ),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: MainAxisSize.max,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildHeader(context),
@@ -112,11 +119,9 @@ class _EditTaskReminderSheetState extends State<_EditTaskReminderSheet> {
                   ? _buildPresetPicker(context)
                   : _buildCustomPickers(context),
             ),
-            if (_mode == _ReminderPickerMode.preset) ...[
-              const SizedBox(height: AppSpacing.sm),
-              _buildCustomAction(context),
-            ],
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
+            _buildModeAction(context),
+            const Spacer(),
             Row(
               children: [
                 Expanded(
@@ -147,18 +152,51 @@ class _EditTaskReminderSheetState extends State<_EditTaskReminderSheet> {
     );
   }
 
-  Widget _buildCustomAction(BuildContext context) {
+  double get _sheetHeight {
+    final titleHeight =
+        AppTypography.titleLarge.fontSize! * AppTypography.titleLarge.height!;
+    final helperHeight =
+        AppTypography.meta.fontSize! * AppTypography.meta.height!;
+    final headerHeight = titleHeight + AppSpacing.xs + helperHeight;
+    final modeActionHeight =
+        AppTypography.labelBold.fontSize! * AppTypography.labelBold.height! +
+            AppSpacing.xs2 * 2;
+
+    return AppSpacing.cardPadding +
+        headerHeight +
+        AppSpacing.md +
+        AppActionTokens.iconBtnSizeSm +
+        AppSpacing.md +
+        _pickerHeight +
+        AppSpacing.sm +
+        modeActionHeight +
+        AppSpacing.md +
+        AppActionTokens.buttonHeight(AppActionSize.sm) +
+        AppSpacing.lg;
+  }
+
+  Widget _buildModeAction(BuildContext context) {
+    final canReturnToPreset = _presetOptions.isNotEmpty;
+    if (_mode == _ReminderPickerMode.custom && !canReturnToPreset) {
+      return const SizedBox(height: AppSpacing.xl);
+    }
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = isDark ? AppColors.darkPrimary : AppColors.primary;
+    final isPreset = _mode == _ReminderPickerMode.preset;
     return Center(
       child: AppPressableSurface(
-        onPressed: () => setState(() => _mode = _ReminderPickerMode.custom),
+        onPressed: () => setState(() {
+          _mode = isPreset
+              ? _ReminderPickerMode.custom
+              : _ReminderPickerMode.preset;
+        }),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.xs2,
         ),
         child: Text(
-          '自定义...',
+          isPreset ? '自定义...' : '返回预设',
           style: AppTypography.labelBold.copyWith(color: color),
         ),
       ),
