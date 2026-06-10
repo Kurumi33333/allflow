@@ -51,4 +51,44 @@ void main() {
     await tester.pump();
     expect(galleryTapped, isTrue);
   });
+
+  testWidgets('passes disabled voice state into quick add section',
+      (tester) async {
+    final controller = TextEditingController();
+    var voiceTapped = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh', 'CN'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: Scaffold(
+          body: CapturePageBody(
+            isDark: false,
+            controller: controller,
+            quickAddSubmitText: '智能创建任务',
+            recognitionHint: '',
+            hasRecognizedDueAt: false,
+            voiceEnabled: false,
+            voiceUnavailableMessage: '当前设备未安装或未启用系统语音识别',
+            onInputChanged: (_) {},
+            onQuickAddSubmit: () {},
+            onVoiceInputTap: () => voiceTapped = true,
+            onPhotoTap: () {},
+            onGalleryTap: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byTooltip('当前设备未安装或未启用系统语音识别'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+    expect(voiceTapped, isFalse);
+  });
 }

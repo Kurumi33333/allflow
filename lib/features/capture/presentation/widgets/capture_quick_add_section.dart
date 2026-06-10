@@ -21,6 +21,8 @@ class CaptureQuickAddSection extends StatefulWidget {
     required this.hasRecognizedDueAt,
     required this.onVoiceTap,
     required this.onSubmit,
+    this.voiceEnabled = true,
+    this.voiceUnavailableMessage = '语音输入不可用',
     this.focusNode,
   });
 
@@ -34,6 +36,8 @@ class CaptureQuickAddSection extends StatefulWidget {
   final bool hasRecognizedDueAt;
   final VoidCallback onVoiceTap;
   final VoidCallback onSubmit;
+  final bool voiceEnabled;
+  final String voiceUnavailableMessage;
   final FocusNode? focusNode;
 
   @override
@@ -128,9 +132,11 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
               const SizedBox(width: AppSpacing.sm),
               CaptureRoundIconAction(
                 key: const Key('captureQuickAddVoiceButton'),
-                tooltip: '语音输入',
+                tooltip: widget.voiceEnabled
+                    ? '语音输入'
+                    : widget.voiceUnavailableMessage,
                 icon: AppIcons.mic_none_outlined,
-                onPressed: widget.onVoiceTap,
+                onPressed: widget.voiceEnabled ? widget.onVoiceTap : null,
               ),
               const SizedBox(width: CaptureTokens.quickAddActionGapCompact),
               CaptureRoundIconAction(

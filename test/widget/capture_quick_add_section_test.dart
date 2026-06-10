@@ -87,6 +87,43 @@ void main() {
     expect(voiceTapped, isTrue);
   });
 
+  testWidgets('voice button can be disabled when recognition is unavailable',
+      (tester) async {
+    final controller = TextEditingController(text: '测试');
+    var voiceTapCount = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CaptureQuickAddSection(
+            isDark: false,
+            hintText: '输入任务',
+            submitText: '智能创建任务',
+            emptyMessage: '请输入任务内容',
+            controller: controller,
+            onInputChanged: (_) {},
+            recognitionHint: '',
+            hasRecognizedDueAt: false,
+            voiceEnabled: false,
+            voiceUnavailableMessage: '当前设备未安装或未启用系统语音识别',
+            onVoiceTap: () => voiceTapCount += 1,
+            onSubmit: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byTooltip('当前设备未安装或未启用系统语音识别'), findsOneWidget);
+    final voiceButton = tester.widget<CaptureRoundIconAction>(
+      find.byKey(const Key('captureQuickAddVoiceButton')),
+    );
+    expect(voiceButton.onPressed, isNull);
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+    expect(voiceTapCount, 0);
+  });
+
   testWidgets('input shell keeps larger smooth shape without border or shadows',
       (tester) async {
     final controller = TextEditingController();
