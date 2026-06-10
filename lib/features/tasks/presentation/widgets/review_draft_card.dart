@@ -1,13 +1,15 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/task.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -43,7 +45,7 @@ class ReviewDraftCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final dueDate = DateFormat('yyyy-MM-dd', 'zh_CN').format(task.dueAt);
-    final time = formatTimeOnly(task.dueAt);
+    final time = formatPeriodTime(task.dueAt);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
@@ -74,18 +76,16 @@ class ReviewDraftCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              AppPressMotion(
-                enabled: true,
-                child: GestureDetector(
-                  onTap: onDelete,
-                  child: Icon(
-                    AppIcons.delete_outline,
-                    color: isDark
-                        ? AppColors.darkTextTertiary
-                        : AppColors.textTertiary,
-                    size: AppIconTokens.iconSizeSm,
-                  ),
-                ),
+              AppIconButton(
+                icon: AppIcons.delete_outline,
+                tooltip: '删除',
+                variant: AppActionVariant.tertiary,
+                size: AppActionSize.sm,
+                iconSize: AppIconTokens.iconSizeSm,
+                iconColor: isDark
+                    ? AppColors.darkTextTertiary
+                    : AppColors.textTertiary,
+                onPressed: onDelete,
               ),
             ],
           ),
@@ -231,13 +231,9 @@ class _InputBox extends StatelessWidget {
       ),
     );
     if (onTap == null) return box;
-    return AppPressMotion(
-      enabled: true,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: box,
-      ),
+    return AppPressableSurface(
+      onPressed: onTap,
+      child: box,
     );
   }
 }

@@ -73,19 +73,22 @@ void main() {
     expect(find.text('确认草稿'), findsNothing);
   });
 
-  testWidgets('voice init failure shows feedback', (tester) async {
+  testWidgets('voice init failure disables voice entry', (tester) async {
     final speech = _FakeCaptureSpeechService(initializeResult: false);
     await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
+    expect(find.byTooltip('当前设备未安装或未启用系统语音识别'), findsOneWidget);
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
 
-    expect(find.text('当前设备未安装或未启用系统语音识别'), findsOneWidget);
+    expect(speech.initializeCount, 1);
     expect(speech.startCount, 0);
   });
 
-  testWidgets('voice init platform exception shows feedback', (tester) async {
+  testWidgets('voice init platform exception disables voice entry', (
+    tester,
+  ) async {
     final speech = _FakeCaptureSpeechService(
       initializeError: PlatformException(
         code: 'recognizerNotAvailable',
@@ -93,12 +96,13 @@ void main() {
       ),
     );
     await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
+    expect(find.byTooltip('当前设备未安装或未启用系统语音识别'), findsOneWidget);
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
 
-    expect(find.text('当前设备未安装或未启用系统语音识别'), findsOneWidget);
+    expect(speech.initializeCount, 1);
     expect(speech.startCount, 0);
     expect(tester.takeException(), isNull);
   });

@@ -19,6 +19,8 @@ class CapturePageBody extends StatelessWidget {
     required this.onVoiceInputTap,
     required this.onPhotoTap,
     required this.onGalleryTap,
+    this.voiceEnabled = true,
+    this.voiceUnavailableMessage,
     this.inputFocusNode,
   });
 
@@ -32,6 +34,8 @@ class CapturePageBody extends StatelessWidget {
   final VoidCallback onVoiceInputTap;
   final VoidCallback onPhotoTap;
   final VoidCallback onGalleryTap;
+  final bool voiceEnabled;
+  final String? voiceUnavailableMessage;
   final FocusNode? inputFocusNode;
 
   @override
@@ -60,6 +64,9 @@ class CapturePageBody extends StatelessWidget {
             onInputChanged: onInputChanged,
             recognitionHint: recognitionHint,
             hasRecognizedDueAt: hasRecognizedDueAt,
+            voiceEnabled: voiceEnabled,
+            voiceUnavailableMessage:
+                voiceUnavailableMessage ?? l10n.captureVoiceInitFailed,
             onVoiceTap: onVoiceInputTap,
             onSubmit: onQuickAddSubmit,
           ),

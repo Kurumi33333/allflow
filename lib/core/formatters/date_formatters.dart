@@ -16,7 +16,7 @@ String formatTaskSubtitle(DateTime dueAt, {DateTime? now}) {
   return '${DateFormat('M月d日', 'zh_CN').format(dueAt)} $time';
 }
 
-String formatTimeOnly(DateTime dueAt) {
+String formatPeriodTime(DateTime dueAt) {
   return _formatPeriodTime(dueAt);
 }
 

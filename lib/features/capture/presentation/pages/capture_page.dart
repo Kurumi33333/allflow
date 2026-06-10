@@ -82,6 +82,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   bool _isDisposing = false;
   bool _isStartingVoiceCapture = false;
   bool _acceptSpeechResults = true;
+  bool? _speechAvailable;
   Future<void>? _stopListeningFuture;
   Timer? _highlightEntryTimer;
   final FocusNode _inputFocusNode = FocusNode();
@@ -94,6 +95,8 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     _refreshSmartDecision(rebuild: false);
     WidgetsBinding.instance
         .addPostFrameCallback((_) => _focusAfterRouteEntry());
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => unawaited(_precheckSpeechAvailability()));
   }
 
   @override
@@ -196,6 +199,8 @@ class _CapturePageState extends ConsumerState<CapturePage> {
                         quickAddSubmitText: l10n.captureSmartCreate,
                         recognitionHint: recognitionHint,
                         hasRecognizedDueAt: hasRecognizedDueAt,
+                        voiceEnabled: _speechAvailable != false,
+                        voiceUnavailableMessage: l10n.captureVoiceInitFailed,
                         onInputChanged: (_) => _refreshSmartDecision(),
                         onQuickAddSubmit: () => unawaited(
                           _submitSmartCreate(
@@ -345,17 +350,23 @@ class _CapturePageState extends ConsumerState<CapturePage> {
 
   Future<void> _startVoiceCapture() async {
     if (ref.read(captureDraftsProvider).isProcessing) return;
+    if (_speechAvailable == false) return;
     if (_isStartingVoiceCapture) return;
     final service = _speech;
     if (service.isListening) return;
     _isStartingVoiceCapture = true;
     try {
       _acceptSpeechResults = false;
-      final ok = await _initializeSpeech(service);
+      final ok =
+          _speechAvailable == true ? true : await _initializeSpeech(service);
       if (!mounted || _isDisposing) return;
       if (!ok) {
+        setState(() => _speechAvailable = false);
         showAppFeedbackSnackBar(context, context.l10n.captureVoiceInitFailed);
         return;
+      }
+      if (_speechAvailable != true) {
+        setState(() => _speechAvailable = true);
       }
       _acceptSpeechResults = true;
       showAppFeedbackSnackBar(context, context.l10n.captureVoiceListening);
@@ -363,6 +374,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       if (!mounted || _isDisposing) return;
       if (!started) {
         _acceptSpeechResults = false;
+        setState(() => _speechAvailable = false);
         showAppFeedbackSnackBar(context, context.l10n.captureVoiceInitFailed);
       }
     } finally {
@@ -378,6 +390,14 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     } on MissingPluginException {
       return false;
     }
+  }
+
+  Future<void> _precheckSpeechAvailability() async {
+    if (!mounted || _isDisposing) return;
+    if (ref.read(captureDraftsProvider).isProcessing) return;
+    final ok = await _initializeSpeech(_speech);
+    if (!mounted || _isDisposing) return;
+    setState(() => _speechAvailable = ok);
   }
 
   Future<bool> _startSpeechListening(CaptureSpeechService service) async {

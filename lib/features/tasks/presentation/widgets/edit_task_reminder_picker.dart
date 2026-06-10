@@ -10,6 +10,7 @@ import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:allflow/shared/widgets/app_bottom_action_sheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -87,68 +88,47 @@ class _EditTaskReminderSheetState extends State<_EditTaskReminderSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final sheetColor =
-        isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
-    return SafeArea(
-      top: false,
-      child: Container(
-        key: _EditTaskReminderSheet.sheetKey,
-        height: _sheetHeight,
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.cardPadding,
-          AppSpacing.cardPadding,
-          AppSpacing.cardPadding,
-          AppSpacing.lg,
-        ),
-        decoration: ShapeDecoration(
-          color: sheetColor,
-          shape: AppShapes.smoothRect(AppRadius.sheet),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.max,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(context),
-            const SizedBox(height: AppSpacing.md),
-            _buildSelectedReminders(context),
-            const SizedBox(height: AppSpacing.md),
-            SizedBox(
-              height: _pickerHeight,
-              child: _mode == _ReminderPickerMode.preset
-                  ? _buildPresetPicker(context)
-                  : _buildCustomPickers(context),
+    return AppBottomActionSheet(
+      key: _EditTaskReminderSheet.sheetKey,
+      height: _sheetHeight,
+      actions: Row(
+        children: [
+          Expanded(
+            child: AppButton(
+              label: '添加',
+              size: AppActionSize.sm,
+              variant: AppActionVariant.secondary,
+              onPressed: _currentCandidate == null ? null : _addCurrent,
             ),
-            const SizedBox(height: AppSpacing.sm),
-            _buildModeAction(context),
-            const Spacer(),
-            Row(
-              children: [
-                Expanded(
-                  child: AppButton(
-                    label: '添加',
-                    size: AppActionSize.sm,
-                    variant: AppActionVariant.secondary,
-                    onPressed: _currentCandidate == null ? null : _addCurrent,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: AppButton(
-                    label: '完成',
-                    size: AppActionSize.sm,
-                    onPressed: () {
-                      Navigator.of(context).pop(
-                        _completedLeadMinutes,
-                      );
-                    },
-                  ),
-                ),
-              ],
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: AppButton(
+              label: '完成',
+              size: AppActionSize.sm,
+              onPressed: () {
+                Navigator.of(context).pop(
+                  _completedLeadMinutes,
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+      children: [
+        _buildHeader(context),
+        const SizedBox(height: AppSpacing.md),
+        _buildSelectedReminders(context),
+        const SizedBox(height: AppSpacing.md),
+        SizedBox(
+          height: _pickerHeight,
+          child: _mode == _ReminderPickerMode.preset
+              ? _buildPresetPicker(context)
+              : _buildCustomPickers(context),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        _buildModeAction(context),
+      ],
     );
   }
 

@@ -57,4 +57,11 @@ void main() {
       );
     });
   });
+
+  group('formatPeriodTime', () {
+    test('returns period-aware time label', () {
+      expect(formatPeriodTime(DateTime(2026, 6, 9, 9, 5)), '上午9:05');
+      expect(formatPeriodTime(DateTime(2026, 6, 9, 18)), '下午6:00');
+    });
+  });
 }
