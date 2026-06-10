@@ -2572,14 +2572,79 @@ class $LocalSpaceMembersTable extends LocalSpaceMembers
   late final GeneratedColumn<String> role = GeneratedColumn<String>(
       'role', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('active'));
+  static const VerificationMeta _displayNameMeta =
+      const VerificationMeta('displayName');
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+      'display_name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _avatarUrlMeta =
+      const VerificationMeta('avatarUrl');
+  @override
+  late final GeneratedColumn<String> avatarUrl = GeneratedColumn<String>(
+      'avatar_url', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _joinedAtMeta =
       const VerificationMeta('joinedAt');
   @override
   late final GeneratedColumn<DateTime> joinedAt = GeneratedColumn<DateTime>(
       'joined_at', aliasedName, false,
       type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
   @override
-  List<GeneratedColumn> get $columns => [id, spaceId, userId, role, joinedAt];
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  static const VerificationMeta _approvedByMeta =
+      const VerificationMeta('approvedBy');
+  @override
+  late final GeneratedColumn<String> approvedBy = GeneratedColumn<String>(
+      'approved_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _approvedAtMeta =
+      const VerificationMeta('approvedAt');
+  @override
+  late final GeneratedColumn<DateTime> approvedAt = GeneratedColumn<DateTime>(
+      'approved_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _removedByMeta =
+      const VerificationMeta('removedBy');
+  @override
+  late final GeneratedColumn<String> removedBy = GeneratedColumn<String>(
+      'removed_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _removedAtMeta =
+      const VerificationMeta('removedAt');
+  @override
+  late final GeneratedColumn<DateTime> removedAt = GeneratedColumn<DateTime>(
+      'removed_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        spaceId,
+        userId,
+        role,
+        status,
+        displayName,
+        avatarUrl,
+        joinedAt,
+        updatedAt,
+        approvedBy,
+        approvedAt,
+        removedBy,
+        removedAt
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2613,11 +2678,49 @@ class $LocalSpaceMembersTable extends LocalSpaceMembers
     } else if (isInserting) {
       context.missing(_roleMeta);
     }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+          _displayNameMeta,
+          displayName.isAcceptableOrUnknown(
+              data['display_name']!, _displayNameMeta));
+    }
+    if (data.containsKey('avatar_url')) {
+      context.handle(_avatarUrlMeta,
+          avatarUrl.isAcceptableOrUnknown(data['avatar_url']!, _avatarUrlMeta));
+    }
     if (data.containsKey('joined_at')) {
       context.handle(_joinedAtMeta,
           joinedAt.isAcceptableOrUnknown(data['joined_at']!, _joinedAtMeta));
     } else if (isInserting) {
       context.missing(_joinedAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    if (data.containsKey('approved_by')) {
+      context.handle(
+          _approvedByMeta,
+          approvedBy.isAcceptableOrUnknown(
+              data['approved_by']!, _approvedByMeta));
+    }
+    if (data.containsKey('approved_at')) {
+      context.handle(
+          _approvedAtMeta,
+          approvedAt.isAcceptableOrUnknown(
+              data['approved_at']!, _approvedAtMeta));
+    }
+    if (data.containsKey('removed_by')) {
+      context.handle(_removedByMeta,
+          removedBy.isAcceptableOrUnknown(data['removed_by']!, _removedByMeta));
+    }
+    if (data.containsKey('removed_at')) {
+      context.handle(_removedAtMeta,
+          removedAt.isAcceptableOrUnknown(data['removed_at']!, _removedAtMeta));
     }
     return context;
   }
@@ -2640,8 +2743,24 @@ class $LocalSpaceMembersTable extends LocalSpaceMembers
           .read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
       role: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}role'])!,
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      displayName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}display_name']),
+      avatarUrl: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}avatar_url']),
       joinedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}joined_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      approvedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}approved_by']),
+      approvedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}approved_at']),
+      removedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}removed_by']),
+      removedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}removed_at']),
     );
   }
 
@@ -2657,13 +2776,29 @@ class LocalSpaceMember extends DataClass
   final String spaceId;
   final String userId;
   final String role;
+  final String status;
+  final String? displayName;
+  final String? avatarUrl;
   final DateTime joinedAt;
+  final DateTime updatedAt;
+  final String? approvedBy;
+  final DateTime? approvedAt;
+  final String? removedBy;
+  final DateTime? removedAt;
   const LocalSpaceMember(
       {required this.id,
       required this.spaceId,
       required this.userId,
       required this.role,
-      required this.joinedAt});
+      required this.status,
+      this.displayName,
+      this.avatarUrl,
+      required this.joinedAt,
+      required this.updatedAt,
+      this.approvedBy,
+      this.approvedAt,
+      this.removedBy,
+      this.removedAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2671,7 +2806,27 @@ class LocalSpaceMember extends DataClass
     map['space_id'] = Variable<String>(spaceId);
     map['user_id'] = Variable<String>(userId);
     map['role'] = Variable<String>(role);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || displayName != null) {
+      map['display_name'] = Variable<String>(displayName);
+    }
+    if (!nullToAbsent || avatarUrl != null) {
+      map['avatar_url'] = Variable<String>(avatarUrl);
+    }
     map['joined_at'] = Variable<DateTime>(joinedAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || approvedBy != null) {
+      map['approved_by'] = Variable<String>(approvedBy);
+    }
+    if (!nullToAbsent || approvedAt != null) {
+      map['approved_at'] = Variable<DateTime>(approvedAt);
+    }
+    if (!nullToAbsent || removedBy != null) {
+      map['removed_by'] = Variable<String>(removedBy);
+    }
+    if (!nullToAbsent || removedAt != null) {
+      map['removed_at'] = Variable<DateTime>(removedAt);
+    }
     return map;
   }
 
@@ -2681,7 +2836,27 @@ class LocalSpaceMember extends DataClass
       spaceId: Value(spaceId),
       userId: Value(userId),
       role: Value(role),
+      status: Value(status),
+      displayName: displayName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(displayName),
+      avatarUrl: avatarUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(avatarUrl),
       joinedAt: Value(joinedAt),
+      updatedAt: Value(updatedAt),
+      approvedBy: approvedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(approvedBy),
+      approvedAt: approvedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(approvedAt),
+      removedBy: removedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(removedBy),
+      removedAt: removedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(removedAt),
     );
   }
 
@@ -2693,7 +2868,15 @@ class LocalSpaceMember extends DataClass
       spaceId: serializer.fromJson<String>(json['spaceId']),
       userId: serializer.fromJson<String>(json['userId']),
       role: serializer.fromJson<String>(json['role']),
+      status: serializer.fromJson<String>(json['status']),
+      displayName: serializer.fromJson<String?>(json['displayName']),
+      avatarUrl: serializer.fromJson<String?>(json['avatarUrl']),
       joinedAt: serializer.fromJson<DateTime>(json['joinedAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      approvedBy: serializer.fromJson<String?>(json['approvedBy']),
+      approvedAt: serializer.fromJson<DateTime?>(json['approvedAt']),
+      removedBy: serializer.fromJson<String?>(json['removedBy']),
+      removedAt: serializer.fromJson<DateTime?>(json['removedAt']),
     );
   }
   @override
@@ -2704,7 +2887,15 @@ class LocalSpaceMember extends DataClass
       'spaceId': serializer.toJson<String>(spaceId),
       'userId': serializer.toJson<String>(userId),
       'role': serializer.toJson<String>(role),
+      'status': serializer.toJson<String>(status),
+      'displayName': serializer.toJson<String?>(displayName),
+      'avatarUrl': serializer.toJson<String?>(avatarUrl),
       'joinedAt': serializer.toJson<DateTime>(joinedAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'approvedBy': serializer.toJson<String?>(approvedBy),
+      'approvedAt': serializer.toJson<DateTime?>(approvedAt),
+      'removedBy': serializer.toJson<String?>(removedBy),
+      'removedAt': serializer.toJson<DateTime?>(removedAt),
     };
   }
 
@@ -2713,13 +2904,29 @@ class LocalSpaceMember extends DataClass
           String? spaceId,
           String? userId,
           String? role,
-          DateTime? joinedAt}) =>
+          String? status,
+          Value<String?> displayName = const Value.absent(),
+          Value<String?> avatarUrl = const Value.absent(),
+          DateTime? joinedAt,
+          DateTime? updatedAt,
+          Value<String?> approvedBy = const Value.absent(),
+          Value<DateTime?> approvedAt = const Value.absent(),
+          Value<String?> removedBy = const Value.absent(),
+          Value<DateTime?> removedAt = const Value.absent()}) =>
       LocalSpaceMember(
         id: id ?? this.id,
         spaceId: spaceId ?? this.spaceId,
         userId: userId ?? this.userId,
         role: role ?? this.role,
+        status: status ?? this.status,
+        displayName: displayName.present ? displayName.value : this.displayName,
+        avatarUrl: avatarUrl.present ? avatarUrl.value : this.avatarUrl,
         joinedAt: joinedAt ?? this.joinedAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        approvedBy: approvedBy.present ? approvedBy.value : this.approvedBy,
+        approvedAt: approvedAt.present ? approvedAt.value : this.approvedAt,
+        removedBy: removedBy.present ? removedBy.value : this.removedBy,
+        removedAt: removedAt.present ? removedAt.value : this.removedAt,
       );
   LocalSpaceMember copyWithCompanion(LocalSpaceMembersCompanion data) {
     return LocalSpaceMember(
@@ -2727,7 +2934,18 @@ class LocalSpaceMember extends DataClass
       spaceId: data.spaceId.present ? data.spaceId.value : this.spaceId,
       userId: data.userId.present ? data.userId.value : this.userId,
       role: data.role.present ? data.role.value : this.role,
+      status: data.status.present ? data.status.value : this.status,
+      displayName:
+          data.displayName.present ? data.displayName.value : this.displayName,
+      avatarUrl: data.avatarUrl.present ? data.avatarUrl.value : this.avatarUrl,
       joinedAt: data.joinedAt.present ? data.joinedAt.value : this.joinedAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      approvedBy:
+          data.approvedBy.present ? data.approvedBy.value : this.approvedBy,
+      approvedAt:
+          data.approvedAt.present ? data.approvedAt.value : this.approvedAt,
+      removedBy: data.removedBy.present ? data.removedBy.value : this.removedBy,
+      removedAt: data.removedAt.present ? data.removedAt.value : this.removedAt,
     );
   }
 
@@ -2738,13 +2956,34 @@ class LocalSpaceMember extends DataClass
           ..write('spaceId: $spaceId, ')
           ..write('userId: $userId, ')
           ..write('role: $role, ')
-          ..write('joinedAt: $joinedAt')
+          ..write('status: $status, ')
+          ..write('displayName: $displayName, ')
+          ..write('avatarUrl: $avatarUrl, ')
+          ..write('joinedAt: $joinedAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('approvedBy: $approvedBy, ')
+          ..write('approvedAt: $approvedAt, ')
+          ..write('removedBy: $removedBy, ')
+          ..write('removedAt: $removedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, spaceId, userId, role, joinedAt);
+  int get hashCode => Object.hash(
+      id,
+      spaceId,
+      userId,
+      role,
+      status,
+      displayName,
+      avatarUrl,
+      joinedAt,
+      updatedAt,
+      approvedBy,
+      approvedAt,
+      removedBy,
+      removedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2753,7 +2992,15 @@ class LocalSpaceMember extends DataClass
           other.spaceId == this.spaceId &&
           other.userId == this.userId &&
           other.role == this.role &&
-          other.joinedAt == this.joinedAt);
+          other.status == this.status &&
+          other.displayName == this.displayName &&
+          other.avatarUrl == this.avatarUrl &&
+          other.joinedAt == this.joinedAt &&
+          other.updatedAt == this.updatedAt &&
+          other.approvedBy == this.approvedBy &&
+          other.approvedAt == this.approvedAt &&
+          other.removedBy == this.removedBy &&
+          other.removedAt == this.removedAt);
 }
 
 class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
@@ -2761,14 +3008,30 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
   final Value<String> spaceId;
   final Value<String> userId;
   final Value<String> role;
+  final Value<String> status;
+  final Value<String?> displayName;
+  final Value<String?> avatarUrl;
   final Value<DateTime> joinedAt;
+  final Value<DateTime> updatedAt;
+  final Value<String?> approvedBy;
+  final Value<DateTime?> approvedAt;
+  final Value<String?> removedBy;
+  final Value<DateTime?> removedAt;
   final Value<int> rowid;
   const LocalSpaceMembersCompanion({
     this.id = const Value.absent(),
     this.spaceId = const Value.absent(),
     this.userId = const Value.absent(),
     this.role = const Value.absent(),
+    this.status = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.avatarUrl = const Value.absent(),
     this.joinedAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.approvedBy = const Value.absent(),
+    this.approvedAt = const Value.absent(),
+    this.removedBy = const Value.absent(),
+    this.removedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalSpaceMembersCompanion.insert({
@@ -2776,7 +3039,15 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
     required String spaceId,
     required String userId,
     required String role,
+    this.status = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.avatarUrl = const Value.absent(),
     required DateTime joinedAt,
+    this.updatedAt = const Value.absent(),
+    this.approvedBy = const Value.absent(),
+    this.approvedAt = const Value.absent(),
+    this.removedBy = const Value.absent(),
+    this.removedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         spaceId = Value(spaceId),
@@ -2788,7 +3059,15 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
     Expression<String>? spaceId,
     Expression<String>? userId,
     Expression<String>? role,
+    Expression<String>? status,
+    Expression<String>? displayName,
+    Expression<String>? avatarUrl,
     Expression<DateTime>? joinedAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? approvedBy,
+    Expression<DateTime>? approvedAt,
+    Expression<String>? removedBy,
+    Expression<DateTime>? removedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2796,7 +3075,15 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
       if (spaceId != null) 'space_id': spaceId,
       if (userId != null) 'user_id': userId,
       if (role != null) 'role': role,
+      if (status != null) 'status': status,
+      if (displayName != null) 'display_name': displayName,
+      if (avatarUrl != null) 'avatar_url': avatarUrl,
       if (joinedAt != null) 'joined_at': joinedAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (approvedBy != null) 'approved_by': approvedBy,
+      if (approvedAt != null) 'approved_at': approvedAt,
+      if (removedBy != null) 'removed_by': removedBy,
+      if (removedAt != null) 'removed_at': removedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2806,14 +3093,30 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
       Value<String>? spaceId,
       Value<String>? userId,
       Value<String>? role,
+      Value<String>? status,
+      Value<String?>? displayName,
+      Value<String?>? avatarUrl,
       Value<DateTime>? joinedAt,
+      Value<DateTime>? updatedAt,
+      Value<String?>? approvedBy,
+      Value<DateTime?>? approvedAt,
+      Value<String?>? removedBy,
+      Value<DateTime?>? removedAt,
       Value<int>? rowid}) {
     return LocalSpaceMembersCompanion(
       id: id ?? this.id,
       spaceId: spaceId ?? this.spaceId,
       userId: userId ?? this.userId,
       role: role ?? this.role,
+      status: status ?? this.status,
+      displayName: displayName ?? this.displayName,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
       joinedAt: joinedAt ?? this.joinedAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      approvedBy: approvedBy ?? this.approvedBy,
+      approvedAt: approvedAt ?? this.approvedAt,
+      removedBy: removedBy ?? this.removedBy,
+      removedAt: removedAt ?? this.removedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2833,8 +3136,32 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
     if (role.present) {
       map['role'] = Variable<String>(role.value);
     }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (avatarUrl.present) {
+      map['avatar_url'] = Variable<String>(avatarUrl.value);
+    }
     if (joinedAt.present) {
       map['joined_at'] = Variable<DateTime>(joinedAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (approvedBy.present) {
+      map['approved_by'] = Variable<String>(approvedBy.value);
+    }
+    if (approvedAt.present) {
+      map['approved_at'] = Variable<DateTime>(approvedAt.value);
+    }
+    if (removedBy.present) {
+      map['removed_by'] = Variable<String>(removedBy.value);
+    }
+    if (removedAt.present) {
+      map['removed_at'] = Variable<DateTime>(removedAt.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -2849,7 +3176,15 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
           ..write('spaceId: $spaceId, ')
           ..write('userId: $userId, ')
           ..write('role: $role, ')
+          ..write('status: $status, ')
+          ..write('displayName: $displayName, ')
+          ..write('avatarUrl: $avatarUrl, ')
           ..write('joinedAt: $joinedAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('approvedBy: $approvedBy, ')
+          ..write('approvedAt: $approvedAt, ')
+          ..write('removedBy: $removedBy, ')
+          ..write('removedAt: $removedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6139,7 +6474,15 @@ typedef $$LocalSpaceMembersTableCreateCompanionBuilder
   required String spaceId,
   required String userId,
   required String role,
+  Value<String> status,
+  Value<String?> displayName,
+  Value<String?> avatarUrl,
   required DateTime joinedAt,
+  Value<DateTime> updatedAt,
+  Value<String?> approvedBy,
+  Value<DateTime?> approvedAt,
+  Value<String?> removedBy,
+  Value<DateTime?> removedAt,
   Value<int> rowid,
 });
 typedef $$LocalSpaceMembersTableUpdateCompanionBuilder
@@ -6148,7 +6491,15 @@ typedef $$LocalSpaceMembersTableUpdateCompanionBuilder
   Value<String> spaceId,
   Value<String> userId,
   Value<String> role,
+  Value<String> status,
+  Value<String?> displayName,
+  Value<String?> avatarUrl,
   Value<DateTime> joinedAt,
+  Value<DateTime> updatedAt,
+  Value<String?> approvedBy,
+  Value<DateTime?> approvedAt,
+  Value<String?> removedBy,
+  Value<DateTime?> removedAt,
   Value<int> rowid,
 });
 
@@ -6173,8 +6524,32 @@ class $$LocalSpaceMembersTableFilterComposer
   ColumnFilters<String> get role => $composableBuilder(
       column: $table.role, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get avatarUrl => $composableBuilder(
+      column: $table.avatarUrl, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<DateTime> get joinedAt => $composableBuilder(
       column: $table.joinedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get approvedBy => $composableBuilder(
+      column: $table.approvedBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get approvedAt => $composableBuilder(
+      column: $table.approvedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get removedBy => $composableBuilder(
+      column: $table.removedBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get removedAt => $composableBuilder(
+      column: $table.removedAt, builder: (column) => ColumnFilters(column));
 }
 
 class $$LocalSpaceMembersTableOrderingComposer
@@ -6198,8 +6573,32 @@ class $$LocalSpaceMembersTableOrderingComposer
   ColumnOrderings<String> get role => $composableBuilder(
       column: $table.role, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get avatarUrl => $composableBuilder(
+      column: $table.avatarUrl, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get joinedAt => $composableBuilder(
       column: $table.joinedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get approvedBy => $composableBuilder(
+      column: $table.approvedBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get approvedAt => $composableBuilder(
+      column: $table.approvedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get removedBy => $composableBuilder(
+      column: $table.removedBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get removedAt => $composableBuilder(
+      column: $table.removedAt, builder: (column) => ColumnOrderings(column));
 }
 
 class $$LocalSpaceMembersTableAnnotationComposer
@@ -6223,8 +6622,32 @@ class $$LocalSpaceMembersTableAnnotationComposer
   GeneratedColumn<String> get role =>
       $composableBuilder(column: $table.role, builder: (column) => column);
 
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => column);
+
+  GeneratedColumn<String> get avatarUrl =>
+      $composableBuilder(column: $table.avatarUrl, builder: (column) => column);
+
   GeneratedColumn<DateTime> get joinedAt =>
       $composableBuilder(column: $table.joinedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get approvedBy => $composableBuilder(
+      column: $table.approvedBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get approvedAt => $composableBuilder(
+      column: $table.approvedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get removedBy =>
+      $composableBuilder(column: $table.removedBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get removedAt =>
+      $composableBuilder(column: $table.removedAt, builder: (column) => column);
 }
 
 class $$LocalSpaceMembersTableTableManager extends RootTableManager<
@@ -6259,7 +6682,15 @@ class $$LocalSpaceMembersTableTableManager extends RootTableManager<
             Value<String> spaceId = const Value.absent(),
             Value<String> userId = const Value.absent(),
             Value<String> role = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<String?> displayName = const Value.absent(),
+            Value<String?> avatarUrl = const Value.absent(),
             Value<DateTime> joinedAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<String?> approvedBy = const Value.absent(),
+            Value<DateTime?> approvedAt = const Value.absent(),
+            Value<String?> removedBy = const Value.absent(),
+            Value<DateTime?> removedAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               LocalSpaceMembersCompanion(
@@ -6267,7 +6698,15 @@ class $$LocalSpaceMembersTableTableManager extends RootTableManager<
             spaceId: spaceId,
             userId: userId,
             role: role,
+            status: status,
+            displayName: displayName,
+            avatarUrl: avatarUrl,
             joinedAt: joinedAt,
+            updatedAt: updatedAt,
+            approvedBy: approvedBy,
+            approvedAt: approvedAt,
+            removedBy: removedBy,
+            removedAt: removedAt,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -6275,7 +6714,15 @@ class $$LocalSpaceMembersTableTableManager extends RootTableManager<
             required String spaceId,
             required String userId,
             required String role,
+            Value<String> status = const Value.absent(),
+            Value<String?> displayName = const Value.absent(),
+            Value<String?> avatarUrl = const Value.absent(),
             required DateTime joinedAt,
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<String?> approvedBy = const Value.absent(),
+            Value<DateTime?> approvedAt = const Value.absent(),
+            Value<String?> removedBy = const Value.absent(),
+            Value<DateTime?> removedAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               LocalSpaceMembersCompanion.insert(
@@ -6283,7 +6730,15 @@ class $$LocalSpaceMembersTableTableManager extends RootTableManager<
             spaceId: spaceId,
             userId: userId,
             role: role,
+            status: status,
+            displayName: displayName,
+            avatarUrl: avatarUrl,
             joinedAt: joinedAt,
+            updatedAt: updatedAt,
+            approvedBy: approvedBy,
+            approvedAt: approvedAt,
+            removedBy: removedBy,
+            removedAt: removedAt,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

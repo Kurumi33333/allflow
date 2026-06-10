@@ -24,6 +24,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDelete => 'Delete';
 
   @override
+  String get commonConfirm => 'Confirm';
+
+  @override
   String get commonSearch => 'Search';
 
   @override
@@ -538,6 +541,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spacesDetailSharedTasks => 'Shared Tasks';
+
+  @override
+  String get spacesManage => 'Manage Space';
+
+  @override
+  String get spacesManageMembers => 'Manage Members';
+
+  @override
+  String get spacesJoinRequests => 'Join Requests';
+
+  @override
+  String get spacesMembersList => 'Members';
+
+  @override
+  String get spacesNoJoinRequests => 'No requests';
+
+  @override
+  String get spacesNoMembers => 'No members';
+
+  @override
+  String get spacesRoleOwner => 'Owner';
+
+  @override
+  String get spacesRoleAdmin => 'Admin';
+
+  @override
+  String get spacesRoleMember => 'Member';
+
+  @override
+  String get spacesStatusPending => 'Pending';
+
+  @override
+  String get spacesApprove => 'Approve';
+
+  @override
+  String get spacesReject => 'Reject';
+
+  @override
+  String get spacesMemberActions => 'Manage Member';
+
+  @override
+  String get spacesMakeAdmin => 'Make Admin';
+
+  @override
+  String get spacesRevokeAdmin => 'Revoke Admin';
+
+  @override
+  String get spacesTransferOwner => 'Transfer Owner';
+
+  @override
+  String get spacesTransferOwnerTitle => 'Transfer Owner';
+
+  @override
+  String spacesTransferOwnerConfirm(Object name) {
+    return 'Transfer ownership to $name?';
+  }
+
+  @override
+  String get spacesRemoveMember => 'Remove Member';
+
+  @override
+  String get spacesRemoveMemberTitle => 'Remove Member';
+
+  @override
+  String spacesRemoveMemberConfirm(Object name) {
+    return 'Remove $name from this space?';
+  }
+
+  @override
+  String get spacesRename => 'Edit Name';
+
+  @override
+  String get spacesNameLabel => 'Space Name';
+
+  @override
+  String get spacesDeleteTitle => 'Delete Space';
+
+  @override
+  String get spacesDeleteConfirm => 'After deletion, this space will be removed from this device and synced to other members.';
 
   @override
   String get sharedTaskCreateTitle => 'New Shared Task';

@@ -7,6 +7,7 @@ import 'package:allflow/features/spaces/data/shared_task_repository.dart';
 import 'package:allflow/features/spaces/data/space_repository.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
+import 'package:allflow/models/space_member.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,6 +47,29 @@ void main() {
     final ops = await db.syncOperationDao.getPending();
     expect(ops.map((op) => op.entityType), ['space', 'space_member']);
     expect(ops.map((op) => op.operation), ['create', 'create']);
+  });
+
+  test('renaming a space updates local row and queues sync update', () async {
+    final repository = SpaceRepository(db);
+    final created = await repository.create(
+      Space(
+        id: 'group-rename',
+        name: '旧项目组',
+        type: 'group',
+        ownerId: 'user-1',
+      ),
+    );
+    await db.syncOperationDao.clearAll();
+
+    final renamed = await repository.rename(created.id, '新项目组');
+
+    expect(renamed.name, '新项目组');
+    expect((await repository.getById(created.id))?.name, '新项目组');
+    final ops = await db.syncOperationDao.getPending();
+    expect(ops, hasLength(1));
+    expect(ops.single.entityType, 'space');
+    expect(ops.single.operation, 'update');
+    expect(jsonDecode(ops.single.payloadJson)['name'], '新项目组');
   });
 
   test('creating a shared task queues it for remote sync', () async {
@@ -158,6 +182,198 @@ void main() {
 
     final ops = await db.syncOperationDao.getPending();
     expect(ops.single.entityType, 'shared_task');
+  });
+
+  test('pending join requests cannot publish or read shared tasks', () async {
+    final spaceRepository = SpaceRepository(db);
+    final taskRepository = SharedTaskRepository(db);
+    final space = await spaceRepository.create(
+      Space(
+        id: 'pending-space',
+        name: '项目小组',
+        type: 'group',
+        ownerId: 'owner-1',
+      ),
+    );
+    await taskRepository.create(
+      SharedTask(
+        id: 'shared-pending-hidden',
+        title: '内部任务',
+        spaceId: space.id,
+        dueAt: DateTime(2026, 6, 8, 18),
+        createdBy: 'owner-1',
+      ),
+      userId: 'owner-1',
+    );
+    await db.syncOperationDao.clearAll();
+
+    final request = await spaceRepository.requestJoin(
+      spaceId: space.id,
+      userId: 'user-1',
+      displayName: 'Theo',
+    );
+
+    expect(request.status, SpaceMemberStatus.pending);
+    expect(request.displayName, 'Theo');
+    expect(
+      await taskRepository.canPublish(spaceId: space.id, userId: 'user-1'),
+      isFalse,
+    );
+    expect(await taskRepository.getVisible(userId: 'user-1'), isEmpty);
+    final ops = await db.syncOperationDao.getPending();
+    expect(ops.single.entityType, 'space_member');
+    expect(jsonDecode(ops.single.payloadJson)['status'], 'pending');
+  });
+
+  test('owner and admin can approve requests and remove plain members',
+      () async {
+    final spaceRepository = SpaceRepository(db);
+    final space = await spaceRepository.create(
+      Space(
+        id: 'approval-space',
+        name: '项目小组',
+        type: 'group',
+        ownerId: 'owner-1',
+      ),
+    );
+    await spaceRepository.requestJoin(
+      spaceId: space.id,
+      userId: 'user-1',
+      displayName: '成员',
+    );
+
+    final approved = await spaceRepository.approveMember(
+      spaceId: space.id,
+      userId: 'user-1',
+      actorUserId: 'owner-1',
+    );
+
+    expect(approved.status, SpaceMemberStatus.active);
+    expect(approved.approvedBy, 'owner-1');
+
+    await spaceRepository.setRole(
+      spaceId: space.id,
+      userId: 'user-1',
+      role: SpaceMemberRole.admin,
+      actorUserId: 'owner-1',
+    );
+    await spaceRepository.requestJoin(
+      spaceId: space.id,
+      userId: 'user-2',
+      displayName: '普通成员',
+    );
+    await spaceRepository.approveMember(
+      spaceId: space.id,
+      userId: 'user-2',
+      actorUserId: 'user-1',
+    );
+
+    final removed = await spaceRepository.removeMember(
+      spaceId: space.id,
+      userId: 'user-2',
+      actorUserId: 'user-1',
+    );
+
+    expect(removed.status, SpaceMemberStatus.removed);
+    expect(removed.removedBy, 'user-1');
+  });
+
+  test('admins cannot promote admins or remove admins and owners', () async {
+    final spaceRepository = SpaceRepository(db);
+    final space = await spaceRepository.create(
+      Space(
+        id: 'admin-limit-space',
+        name: '项目小组',
+        type: 'group',
+        ownerId: 'owner-1',
+      ),
+    );
+    await spaceRepository.saveJoinedMember(
+      id: 'admin-1',
+      spaceId: space.id,
+      userId: 'admin-1',
+      role: 'admin',
+      status: 'active',
+      joinedAt: DateTime(2026, 6, 1),
+    );
+    await spaceRepository.saveJoinedMember(
+      id: 'admin-2',
+      spaceId: space.id,
+      userId: 'admin-2',
+      role: 'admin',
+      status: 'active',
+      joinedAt: DateTime(2026, 6, 1),
+    );
+
+    expect(
+      () => spaceRepository.setRole(
+        spaceId: space.id,
+        userId: 'admin-2',
+        role: SpaceMemberRole.member,
+        actorUserId: 'admin-1',
+      ),
+      throwsA(isA<SpaceMemberPermissionException>()),
+    );
+    expect(
+      () => spaceRepository.removeMember(
+        spaceId: space.id,
+        userId: 'admin-2',
+        actorUserId: 'admin-1',
+      ),
+      throwsA(isA<SpaceMemberPermissionException>()),
+    );
+    expect(
+      () => spaceRepository.removeMember(
+        spaceId: space.id,
+        userId: 'owner-1',
+        actorUserId: 'admin-1',
+      ),
+      throwsA(isA<SpaceMemberPermissionException>()),
+    );
+  });
+
+  test('owner can transfer ownership to an active member', () async {
+    final spaceRepository = SpaceRepository(db);
+    final space = await spaceRepository.create(
+      Space(
+        id: 'transfer-space',
+        name: '项目小组',
+        type: 'group',
+        ownerId: 'owner-1',
+      ),
+    );
+    await spaceRepository.saveJoinedMember(
+      id: 'member-1',
+      spaceId: space.id,
+      userId: 'member-1',
+      role: 'member',
+      status: 'active',
+      joinedAt: DateTime(2026, 6, 1),
+    );
+    await db.syncOperationDao.clearAll();
+
+    final transferred = await spaceRepository.transferOwnership(
+      spaceId: space.id,
+      newOwnerUserId: 'member-1',
+      actorUserId: 'owner-1',
+    );
+
+    expect(transferred.ownerId, 'member-1');
+    final oldOwner = await db.spaceDao.getMemberBySpaceAndUser(
+      spaceId: space.id,
+      userId: 'owner-1',
+    );
+    final newOwner = await db.spaceDao.getMemberBySpaceAndUser(
+      spaceId: space.id,
+      userId: 'member-1',
+    );
+    expect(oldOwner?.role, 'admin');
+    expect(newOwner?.role, 'owner');
+    final ops = await db.syncOperationDao.getPending();
+    expect(
+      ops.map((op) => op.entityType),
+      containsAll(['space_owner_transfer', 'space_member']),
+    );
   });
 
   test('class shared task can be managed by admin or creator only', () async {
@@ -334,6 +550,7 @@ void main() {
 
   test('visible shared task stream reacts to tasks and receipts', () async {
     final repository = SharedTaskRepository(db);
+    final spaceRepository = SpaceRepository(db);
     final emissions = <List<SharedTask>>[];
     final sub = repository.watchVisible(userId: 'user-1').listen(emissions.add);
     addTearDown(sub.cancel);
@@ -341,6 +558,21 @@ void main() {
     await pumpEventQueue();
     expect(emissions.single, isEmpty);
 
+    await spaceRepository.saveJoinedSpace(
+      Space(
+        id: 'space-1',
+        name: '远程小组',
+        type: 'group',
+        ownerId: 'owner-1',
+      ),
+    );
+    await spaceRepository.saveJoinedMember(
+      id: 'member-user-1',
+      spaceId: 'space-1',
+      userId: 'user-1',
+      role: 'member',
+      joinedAt: DateTime(2026, 6, 1),
+    );
     await db.sharedTaskDao.insert(
       sharedTaskToCompanion(
         SharedTask(
@@ -391,6 +623,13 @@ void main() {
       ),
       userId: 'owner-1',
     );
+    await spaceRepository.saveJoinedMember(
+      id: 'member-user-1',
+      spaceId: space.id,
+      userId: 'user-1',
+      role: 'member',
+      joinedAt: DateTime(2026, 6, 1),
+    );
     await db.syncOperationDao.clearAll();
 
     await repository.ignoreTask(task, userId: 'user-1');
@@ -426,6 +665,13 @@ void main() {
         createdBy: 'owner-1',
       ),
       userId: 'owner-1',
+    );
+    await spaceRepository.saveJoinedMember(
+      id: 'member-user-restore',
+      spaceId: space.id,
+      userId: 'user-1',
+      role: 'member',
+      joinedAt: DateTime(2026, 6, 1),
     );
     await db.syncOperationDao.clearAll();
 

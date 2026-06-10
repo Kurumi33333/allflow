@@ -18,6 +18,7 @@ import 'package:allflow/features/spaces/presentation/widgets/spaces_dialogs.dart
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
+import 'package:allflow/models/space_member.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
@@ -41,12 +42,97 @@ class _FakeAppDatabase extends AppDatabase {
 }
 
 class _FakeSpacesNotifier extends SpacesNotifier {
-  _FakeSpacesNotifier(this._spaces);
+  _FakeSpacesNotifier(
+    this._spaces, {
+    this.renamed,
+    this.removed,
+    this.approvedMembers,
+    this.roleChanges,
+    this.transfers,
+  });
 
   final List<Space> _spaces;
+  final List<({String id, String name})>? renamed;
+  final List<String>? removed;
+  final List<String>? approvedMembers;
+  final List<({String userId, SpaceMemberRole role})>? roleChanges;
+  final List<String>? transfers;
 
   @override
   Future<List<Space>> build() async => _spaces;
+
+  @override
+  Future<void> renameSpace({
+    required String id,
+    required String name,
+  }) async {
+    renamed?.add((id: id, name: name));
+    final next = [
+      for (final space in _spaces)
+        if (space.id == id)
+          Space(
+            id: space.id,
+            name: name,
+            type: space.type,
+            ownerId: space.ownerId,
+            inviteCode: space.inviteCode,
+            memberCount: space.memberCount,
+            deletedAt: space.deletedAt,
+            createdAt: space.createdAt,
+            updatedAt: space.updatedAt,
+          )
+        else
+          space,
+    ];
+    _spaces
+      ..clear()
+      ..addAll(next);
+    state = AsyncValue.data([..._spaces]);
+  }
+
+  @override
+  Future<void> removeSpace(String id) async {
+    removed?.add(id);
+    _spaces.removeWhere((space) => space.id == id);
+    state = AsyncValue.data([..._spaces]);
+  }
+
+  @override
+  Future<void> approveMember({
+    required String spaceId,
+    required String userId,
+  }) async {
+    approvedMembers?.add(userId);
+  }
+
+  @override
+  Future<void> rejectMember({
+    required String spaceId,
+    required String userId,
+  }) async {}
+
+  @override
+  Future<void> removeMember({
+    required String spaceId,
+    required String userId,
+  }) async {}
+
+  @override
+  Future<void> setMemberRole({
+    required String spaceId,
+    required String userId,
+    required SpaceMemberRole role,
+  }) async {
+    roleChanges?.add((userId: userId, role: role));
+  }
+
+  @override
+  Future<void> transferOwnership({
+    required String spaceId,
+    required String userId,
+  }) async {
+    transfers?.add(userId);
+  }
 }
 
 class _FakeSharedTasksNotifier extends SharedTasksNotifier {
@@ -401,6 +487,259 @@ void main() {
 
       expect(find.byType(AppCard), findsNothing);
       expect(find.text('共享任务'), findsOneWidget);
+    });
+
+    testWidgets('space detail lets users rename the current space',
+        (tester) async {
+      final renamed = <({String id, String name})>[];
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-rename', name: '旧项目组', type: 'group'),
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier(
+                [
+                  Space(id: 'space-rename', name: '旧项目组', type: 'group'),
+                ],
+                renamed: renamed,
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('管理空间'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('编辑名称'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '新项目组');
+      await tester.tap(find.text('保存'));
+      await tester.pumpAndSettle();
+
+      expect(renamed.single, (id: 'space-rename', name: '新项目组'));
+      expect(find.text('新项目组'), findsOneWidget);
+    });
+
+    testWidgets('space detail confirms deleting the current space',
+        (tester) async {
+      final removed = <String>[];
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-delete', name: '待删除小组', type: 'group'),
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier(
+                [
+                  Space(id: 'space-delete', name: '待删除小组', type: 'group'),
+                ],
+                removed: removed,
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('管理空间'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('删除空间'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('删除空间'), findsOneWidget);
+      expect(removed, isEmpty);
+
+      await tester.tap(find.text('删除').last);
+      await tester.pumpAndSettle();
+
+      expect(removed.single, 'space-delete');
+    });
+
+    testWidgets('space detail opens member management for owners',
+        (tester) async {
+      final approved = <String>[];
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(
+            id: 'space-members',
+            name: '项目小组',
+            type: 'group',
+            ownerId: 'local_user',
+          ),
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier(
+                [
+                  Space(
+                    id: 'space-members',
+                    name: '项目小组',
+                    type: 'group',
+                    ownerId: 'local_user',
+                  ),
+                ],
+                approvedMembers: approved,
+              ),
+            ),
+            spaceMembersProvider.overrideWith(
+              (ref, spaceId) => Stream.value([
+                SpaceMember(
+                  id: 'owner-member',
+                  spaceId: spaceId,
+                  userId: 'local_user',
+                  role: SpaceMemberRole.owner,
+                  status: SpaceMemberStatus.active,
+                  displayName: '群主',
+                ),
+              ]),
+            ),
+            spaceJoinRequestsProvider.overrideWith(
+              (ref, spaceId) => Stream.value([
+                SpaceMember(
+                  id: 'pending-member',
+                  spaceId: spaceId,
+                  userId: 'user-1',
+                  role: SpaceMemberRole.member,
+                  status: SpaceMemberStatus.pending,
+                  displayName: 'Theo',
+                ),
+              ]),
+            ),
+            spacePermissionProvider.overrideWith(
+              (ref, spaceId) async => const SpacePermission.owner(),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('管理空间'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('成员管理'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('申请审核'), findsOneWidget);
+      expect(find.text('Theo'), findsOneWidget);
+      expect(find.text('通过'), findsOneWidget);
+      expect(find.text('拒绝'), findsOneWidget);
+
+      await tester.tap(find.text('通过'));
+      await tester.pumpAndSettle();
+
+      expect(approved.single, 'user-1');
+    });
+
+    testWidgets('member management lets owner promote and transfer',
+        (tester) async {
+      final roleChanges = <({String userId, SpaceMemberRole role})>[];
+      final transfers = <String>[];
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(
+            id: 'space-role',
+            name: '项目小组',
+            type: 'group',
+            ownerId: 'local_user',
+          ),
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier(
+                [
+                  Space(
+                    id: 'space-role',
+                    name: '项目小组',
+                    type: 'group',
+                    ownerId: 'local_user',
+                  ),
+                ],
+                roleChanges: roleChanges,
+                transfers: transfers,
+              ),
+            ),
+            spaceMembersProvider.overrideWith(
+              (ref, spaceId) => Stream.value([
+                SpaceMember(
+                  id: 'owner-member',
+                  spaceId: spaceId,
+                  userId: 'local_user',
+                  role: SpaceMemberRole.owner,
+                  status: SpaceMemberStatus.active,
+                  displayName: '群主',
+                ),
+                SpaceMember(
+                  id: 'member-1',
+                  spaceId: spaceId,
+                  userId: 'user-1',
+                  role: SpaceMemberRole.member,
+                  status: SpaceMemberStatus.active,
+                  displayName: '成员',
+                ),
+              ]),
+            ),
+            spacePermissionProvider.overrideWith(
+              (ref, spaceId) async => const SpacePermission.owner(),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('管理空间'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('成员管理'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('管理成员').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('设为管理员'));
+      await tester.pumpAndSettle();
+
+      expect(roleChanges.single, (
+        userId: 'user-1',
+        role: SpaceMemberRole.admin,
+      ));
+
+      await tester.tap(find.byTooltip('管理成员').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('移交群主'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('确认').last);
+      await tester.pumpAndSettle();
+
+      expect(transfers.single, 'user-1');
+    });
+
+    testWidgets('member management hides admin actions from plain members',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-readonly', name: '项目小组', type: 'group'),
+          overrides: [
+            spaceMembersProvider.overrideWith(
+              (ref, spaceId) => Stream.value([
+                SpaceMember(
+                  id: 'member-1',
+                  spaceId: spaceId,
+                  userId: 'local_user',
+                  role: SpaceMemberRole.member,
+                  status: SpaceMemberStatus.active,
+                  displayName: '我',
+                ),
+              ]),
+            ),
+            spacePermissionProvider.overrideWith(
+              (ref, spaceId) async => const SpacePermission.member(),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('管理空间'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('成员管理'));
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('管理成员'), findsNothing);
+      expect(find.text('申请审核'), findsNothing);
     });
 
     testWidgets(

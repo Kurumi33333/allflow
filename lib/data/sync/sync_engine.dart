@@ -183,6 +183,12 @@ class SyncEngine {
       case 'space_member':
         await _spaceClient.upsertMember(payload);
         break;
+      case 'space_owner_transfer':
+        await _spaceClient.transferOwnership(
+          spaceId: payload['space_id'] as String,
+          newOwnerUserId: payload['new_owner_user_id'] as String,
+        );
+        break;
       case 'shared_task_receipt':
         await _sharedTaskClient.upsertReceipt(payload);
         break;
@@ -383,7 +389,6 @@ class SyncEngine {
         entityType: 'space_member',
         remoteRows: remoteMembers,
         fallback: pullStartedAt,
-        updatedAtField: 'joined_at',
       );
 
       final remoteSharedTasks =

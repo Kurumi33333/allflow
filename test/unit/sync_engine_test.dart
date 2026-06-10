@@ -439,6 +439,36 @@ void main() {
     ]);
   });
 
+  test('push transfers space owner through rpc operation', () async {
+    final calls = <String>[];
+    final now = DateTime(2026, 6, 1, 10);
+    await db.syncOperationDao.enqueue(
+      SyncOperationsCompanion.insert(
+        id: 'op-transfer-owner',
+        entityType: 'space_owner_transfer',
+        entityId: 'space-1',
+        operation: 'update',
+        payloadJson: '{"space_id":"space-1","new_owner_user_id":"member-1"}',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: _FakeTaskCrudClient(const []),
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: _FakeSharedTaskClient(calls: calls),
+      spaceClient: _FakeSpaceSyncClient(calls: calls),
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+
+    await engine.push();
+
+    expect(calls, ['space_owner_transfer:space-1:member-1']);
+  });
+
   test('pull writes spaces members shared tasks receipts and update events',
       () async {
     final spaceClient = _FakeSpaceSyncClient(
@@ -458,7 +488,11 @@ void main() {
               'space_id': 'space-1',
               'user_id': 'owner-1',
               'role': 'owner',
+              'status': 'active',
+              'display_name': '群主',
+              'avatar_url': 'https://example.com/owner.png',
               'joined_at': '2026-06-01T08:00:00.000Z',
+              'updated_at': '2026-06-01T08:30:00.000Z',
             },
           ],
         },
@@ -469,7 +503,11 @@ void main() {
           'space_id': 'space-1',
           'user_id': 'user-1',
           'role': 'member',
+          'status': 'pending',
+          'display_name': '申请人',
+          'avatar_url': null,
           'joined_at': '2026-06-01T10:00:00.000Z',
+          'updated_at': '2026-06-01T10:30:00.000Z',
         },
       ],
     );
@@ -529,7 +567,17 @@ void main() {
     await engine.pullFromRemote();
 
     expect((await db.spaceDao.getById('space-1'))?.inviteCode, 'INVITE001');
-    expect(await db.spaceDao.getMembersBySpaceId('space-1'), hasLength(2));
+    final members = await db.spaceDao.getMembersBySpaceId('space-1');
+    expect(members, hasLength(2));
+    expect(members.firstWhere((m) => m.userId == 'owner-1').displayName, '群主');
+    expect(members.firstWhere((m) => m.userId == 'user-1').status, 'pending');
+    expect(
+      SyncCursorStore(prefs).readCursor(
+        userId: 'user-1',
+        entityType: 'space_member',
+      ),
+      DateTime.parse('2026-06-01T10:30:00.000Z'),
+    );
     final pulledSharedTask = (await db.sharedTaskDao.getAll()).single;
     expect(pulledSharedTask.id, 'shared-1');
     expect(pulledSharedTask.postedBy, '张三');
@@ -693,6 +741,14 @@ class _FakeSpaceSyncClient extends SupabaseSpaceClient {
   }
 
   @override
+  Future<void> transferOwnership({
+    required String spaceId,
+    required String newOwnerUserId,
+  }) async {
+    calls?.add('space_owner_transfer:$spaceId:$newOwnerUserId');
+  }
+
+  @override
   Future<void> softDelete(String id) async {
     calls?.add('space:delete');
   }
@@ -718,7 +774,14 @@ class _FakeSpaceClient implements SpaceJoinRemoteClient {
   }
 
   @override
-  Future<void> joinSpace(String spaceId, String userId, String role) async {}
+  Future<void> joinSpace(
+    String spaceId,
+    String userId,
+    String role, {
+    String status = 'active',
+    String? displayName,
+    String? avatarUrl,
+  }) async {}
 
   @override
   Future<String?> resolveInviteCode(String inviteCode) async {
