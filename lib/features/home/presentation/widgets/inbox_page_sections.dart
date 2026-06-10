@@ -387,7 +387,7 @@ _PendingTimeMeta _buildPendingTimeMeta(Task task, DateTime now) {
   }
   if (dueDay == today || dueDay == tomorrow) {
     return _PendingTimeMeta(
-      label: formatTimeOnly(task.dueAt),
+      label: formatTaskSubtitle(task.dueAt, now: now),
       color: AppColors.primary,
       isOverdue: false,
     );

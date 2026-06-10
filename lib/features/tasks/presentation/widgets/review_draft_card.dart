@@ -1,3 +1,4 @@
+import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
@@ -42,7 +43,7 @@ class ReviewDraftCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final dueDate = DateFormat('yyyy-MM-dd', 'zh_CN').format(task.dueAt);
-    final time = DateFormat('HH:mm', 'zh_CN').format(task.dueAt);
+    final time = formatTimeOnly(task.dueAt);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),

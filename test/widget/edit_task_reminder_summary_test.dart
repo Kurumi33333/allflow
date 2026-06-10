@@ -2,8 +2,10 @@ import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
+import 'package:allflow/features/tasks/presentation/widgets/edit_task_reminder_picker.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/cupertino.dart';
@@ -175,6 +177,97 @@ void main() {
     expect(find.text('分钟'), findsNothing);
   });
 
+  testWidgets(
+      'edit task reminder custom mode keeps sheet height and can return',
+      (tester) async {
+    await tester.pumpWidget(
+      _buildBareTestApp(
+        Builder(
+          builder: (context) {
+            return AppButton(
+              label: '打开提醒',
+              onPressed: () => showEditTaskReminderPicker(
+                context: context,
+                dueAt: DateTime.now().add(const Duration(days: 2)),
+                initialLeadMinutes: const [],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('打开提醒'));
+    await tester.pumpAndSettle();
+
+    final presetHeight = tester
+        .getSize(find.byKey(const Key('edit-task-reminder-sheet')))
+        .height;
+    final presetDoneTop =
+        tester.getTopLeft(find.widgetWithText(AppButton, '完成')).dy;
+
+    await tester.tap(find.text('自定义...'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('返回预设'), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(const Key('edit-task-reminder-sheet'))).height,
+      presetHeight,
+    );
+    expect(
+      tester.getTopLeft(find.widgetWithText(AppButton, '完成')).dy,
+      presetDoneTop,
+    );
+
+    await tester.tap(find.text('返回预设'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('自定义...'), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(const Key('edit-task-reminder-sheet'))).height,
+      presetHeight,
+    );
+    expect(
+      tester.getTopLeft(find.widgetWithText(AppButton, '完成')).dy,
+      presetDoneTop,
+    );
+  });
+
+  testWidgets('edit task reminder empty preset opens custom mode directly',
+      (tester) async {
+    await tester.pumpWidget(
+      _buildBareTestApp(
+        Builder(
+          builder: (context) {
+            return AppButton(
+              label: '打开过期提醒',
+              onPressed: () => showEditTaskReminderPicker(
+                context: context,
+                dueAt: DateTime.now().subtract(const Duration(minutes: 1)),
+                initialLeadMinutes: const [],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('打开过期提醒'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('没有可添加的预设'), findsNothing);
+    expect(find.text('分钟'), findsOneWidget);
+    expect(find.text('返回预设'), findsNothing);
+    final presetHeight = tester
+        .getSize(find.byKey(const Key('edit-task-reminder-sheet')))
+        .height;
+
+    expect(
+      tester.getSize(find.byKey(const Key('edit-task-reminder-sheet'))).height,
+      presetHeight,
+    );
+  });
+
   testWidgets('edit task reminder disables presets outside task span',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -279,5 +372,19 @@ Widget _buildTestApp(SharedPreferences prefs, AppDatabase db, Widget home) {
       ],
       home: home,
     ),
+  );
+}
+
+Widget _buildBareTestApp(Widget home) {
+  return MaterialApp(
+    locale: const Locale('zh', 'CN'),
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: Scaffold(body: home),
   );
 }
