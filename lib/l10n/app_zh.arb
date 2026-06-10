@@ -315,7 +315,7 @@
   "captureRuleFallback": "规则创建失败，已切换到 AI 解析流程。",
   "captureAiNoTaskFallback": "AI 未识别到可靠任务，已转为手动草稿。",
   "captureAiParseFallback": "AI 解析失败，已转为手动草稿。",
-  "captureVoiceInitFailed": "无法初始化语音识别",
+  "captureVoiceInitFailed": "当前设备未安装或未启用系统语音识别",
   "captureVoiceListening": "正在聆听，请说话...",
   "captureProcessingTitle": "正在解析任务",
   "captureProcessingSubtitle": "通常只需要几秒钟，请稍候",

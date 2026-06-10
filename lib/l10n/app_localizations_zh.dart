@@ -755,7 +755,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureAiParseFallback => 'AI 解析失败，已转为手动草稿。';
 
   @override
-  String get captureVoiceInitFailed => '无法初始化语音识别';
+  String get captureVoiceInitFailed => '当前设备未安装或未启用系统语音识别';
 
   @override
   String get captureVoiceListening => '正在聆听，请说话...';

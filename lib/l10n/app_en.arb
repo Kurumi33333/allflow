@@ -298,7 +298,7 @@
   "captureRuleFallback": "Rule-based creation failed, switching to AI parsing.",
   "captureAiNoTaskFallback": "AI detected no reliable tasks, converted to manual drafts.",
   "captureAiParseFallback": "AI parsing failed, converted to manual drafts.",
-  "captureVoiceInitFailed": "Failed to initialize voice recognition",
+  "captureVoiceInitFailed": "System voice recognition is not installed or enabled on this device",
   "captureVoiceListening": "Listening, please speak...",
   "captureProcessingTitle": "Parsing tasks",
   "captureProcessingSubtitle": "Usually takes just a few seconds",

@@ -1,6 +1,6 @@
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 abstract interface class CaptureSpeechService {
   Future<bool> initialize();
@@ -21,11 +21,20 @@ class SpeechService implements CaptureSpeechService {
 
   final SpeechToText _speech = SpeechToText();
   bool _initialized = false;
+  bool _initializationFailed = false;
 
   @override
   Future<bool> initialize() async {
     if (_initialized) return true;
-    _initialized = await _speech.initialize();
+    if (_initializationFailed) return false;
+    try {
+      _initialized = await _speech.initialize();
+    } on PlatformException {
+      _initialized = false;
+    } on MissingPluginException {
+      _initialized = false;
+    }
+    _initializationFailed = !_initialized;
     return _initialized;
   }
 

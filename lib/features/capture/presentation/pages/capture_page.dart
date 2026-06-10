@@ -351,7 +351,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     _isStartingVoiceCapture = true;
     try {
       _acceptSpeechResults = false;
-      final ok = await service.initialize();
+      final ok = await _initializeSpeech(service);
       if (!mounted || _isDisposing) return;
       if (!ok) {
         showAppFeedbackSnackBar(context, context.l10n.captureVoiceInitFailed);
@@ -359,6 +359,29 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       }
       _acceptSpeechResults = true;
       showAppFeedbackSnackBar(context, context.l10n.captureVoiceListening);
+      final started = await _startSpeechListening(service);
+      if (!mounted || _isDisposing) return;
+      if (!started) {
+        _acceptSpeechResults = false;
+        showAppFeedbackSnackBar(context, context.l10n.captureVoiceInitFailed);
+      }
+    } finally {
+      _isStartingVoiceCapture = false;
+    }
+  }
+
+  Future<bool> _initializeSpeech(CaptureSpeechService service) async {
+    try {
+      return await service.initialize();
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  Future<bool> _startSpeechListening(CaptureSpeechService service) async {
+    try {
       await service.startListening(
         onPartial: (text) {
           _handleSpeechText(text, finalResult: false);
@@ -367,8 +390,11 @@ class _CapturePageState extends ConsumerState<CapturePage> {
           _handleSpeechText(text, finalResult: true);
         },
       );
-    } finally {
-      _isStartingVoiceCapture = false;
+      return true;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
     }
   }
 
