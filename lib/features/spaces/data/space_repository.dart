@@ -24,7 +24,6 @@ class SpaceRepository {
   static const _spaceEntityType = 'space';
   static const _spaceMemberEntityType = 'space_member';
   static const _spaceOwnerTransferEntityType = 'space_owner_transfer';
-  static const _inviteCodeLength = 8;
 
   Future<List<Space>> getAll({String? userId}) async {
     final rows = await _db.spaceDao.getAll();
@@ -66,7 +65,7 @@ class SpaceRepository {
       name: space.name,
       type: space.type,
       ownerId: space.ownerId,
-      inviteCode: space.inviteCode ?? _inviteCodeFromId(id),
+      inviteCode: space.inviteCode ?? spaceInviteCodeFromId(id),
       memberCount: 1,
       createdAt: now,
       updatedAt: now,
@@ -408,14 +407,6 @@ class SpaceRepository {
 
   SyncOperationWriter get _syncWriter =>
       SyncOperationWriter(_db.syncOperationDao);
-
-  String _inviteCodeFromId(String id) {
-    final normalized = id.replaceAll('-', '');
-    final end = normalized.length < _inviteCodeLength
-        ? normalized.length
-        : _inviteCodeLength;
-    return normalized.substring(0, end).toUpperCase();
-  }
 
   Future<List<Space>> _withLocalMemberCounts(
     List<LocalSpace> rows,

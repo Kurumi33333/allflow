@@ -181,8 +181,8 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
   }
 
   Future<void> _copyInviteCode() async {
-    final inviteCode = _space.inviteCode;
-    if (inviteCode == null || inviteCode.trim().isEmpty) return;
+    final inviteCode = _space.resolvedInviteCode;
+    if (inviteCode.trim().isEmpty) return;
     await Clipboard.setData(ClipboardData(text: inviteCode));
     if (!mounted) return;
     showAppFeedbackSnackBar(context, context.l10n.spacesInviteCodeCopied);
@@ -211,6 +211,8 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     final l10n = context.l10n;
     final ignoredTasks = _ignoredTasks;
     final activeTasks = _showIgnoredTasks ? ignoredTasks : _tasks;
+    final inviteCode = _space.resolvedInviteCode;
+    final hasInviteCode = inviteCode.isNotEmpty;
 
     return AppPageScaffold(
       safeArea: false,
@@ -228,7 +230,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
           icon: AppIcons.settings_outlined,
           tooltip: l10n.spacesManage,
           items: [
-            if (_space.inviteCode != null && _space.inviteCode!.isNotEmpty)
+            if (hasInviteCode)
               AppHeaderRoundMenuActionItem(
                 value: _SpaceDetailMenuAction.inviteCode,
                 label: l10n.spacesCopyInviteCode,
@@ -264,6 +266,14 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
               AppActionTokens.captureFabSize + AppSpacing.xl2,
             ),
             children: [
+              if (hasInviteCode) ...[
+                _SpaceInviteCodeRow(
+                  inviteCode: inviteCode,
+                  isDark: isDark,
+                  onCopy: _copyInviteCode,
+                ),
+                const SizedBox(height: AppSpacing.sectionGap),
+              ],
               Row(
                 children: [
                   Expanded(
@@ -347,6 +357,64 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _SpaceInviteCodeRow extends StatelessWidget {
+  const _SpaceInviteCodeRow({
+    required this.inviteCode,
+    required this.isDark,
+    required this.onCopy,
+  });
+
+  final String inviteCode;
+  final bool isDark;
+  final VoidCallback onCopy;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final primary =
+        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    final secondary =
+        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
+
+    return Row(
+      children: [
+        Icon(
+          AppIcons.vpn_key_outlined,
+          color: secondary,
+          size: AppActionTokens.iconSize(AppActionSize.sm),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.spacesJoinCode,
+                style: AppTypography.caption.copyWith(color: secondary),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                inviteCode,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.titleMedium.copyWith(color: primary),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        AppButton(
+          label: l10n.spacesCopyInviteCode,
+          size: AppActionSize.sm,
+          variant: AppActionVariant.tertiary,
+          expand: false,
+          leading: Icon(AppIcons.content_copy),
+          onPressed: onCopy,
+        ),
+      ],
     );
   }
 }

@@ -147,6 +147,7 @@ class SettingsPreferencesSection extends StatelessWidget {
             onTap: () => _openDetail(
               context,
               title: l10n.settingsDailySummary,
+              wrapChild: false,
               child: Consumer(
                 builder: (context, ref, child) {
                   final summaryState = ref.watch(settingsProvider);
@@ -184,17 +185,20 @@ class SettingsPreferencesSection extends StatelessWidget {
     BuildContext context, {
     required String title,
     required Widget child,
+    bool wrapChild = true,
   }) {
     Navigator.of(context).push(
       appSecondaryPageRoute(
         builder: (_) => SettingsDetailPage(
           title: title,
-          child: AppCard(
-            padding: const EdgeInsets.all(AppSpacing.cardPadding),
-            borderRadius: AppRadius.pageOptionCard,
-            showShadow: false,
-            child: child,
-          ),
+          child: wrapChild
+              ? AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.cardPadding),
+                  borderRadius: AppRadius.pageOptionCard,
+                  showShadow: false,
+                  child: child,
+                )
+              : child,
         ),
       ),
     );
@@ -219,29 +223,39 @@ class SettingsDailySummaryPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dividerColor = isDark ? AppColors.darkBorder : AppColors.borderSubtle;
-
     return Column(
       children: [
-        SettingsSwitchRow(
-          isDark: isDark,
-          icon: AppIcons.summarize_outlined,
-          title: '启用每日摘要',
-          value: enabled,
-          onChanged: onEnabledChanged,
-          dense: true,
+        AppCard(
+          padding: EdgeInsets.zero,
+          borderRadius: AppRadius.pageOptionCard,
+          showShadow: false,
+          backgroundColor:
+              isDark ? AppColors.darkSurfaceRaised : AppColors.card,
+          child: SettingsSwitchRow(
+            isDark: isDark,
+            icon: AppIcons.summarize_outlined,
+            title: '启用每日摘要',
+            value: enabled,
+            onChanged: onEnabledChanged,
+            dense: true,
+          ),
         ),
-        Divider(
-          height: 1,
-          indent: AppActionTokens.settingsDividerIndent,
-          color: dividerColor,
-        ),
-        AppButton(
-          onPressed: onPickSummaryTime,
-          leading: Icon(AppIcons.schedule_outlined),
-          label: '摘要时间 $timeLabel',
-          variant: AppActionVariant.tertiary,
-          size: AppActionSize.sm,
+        const SizedBox(height: AppSpacing.blockGap),
+        AppCard(
+          padding: EdgeInsets.zero,
+          borderRadius: AppRadius.pageOptionCard,
+          showShadow: false,
+          backgroundColor:
+              isDark ? AppColors.darkSurfaceRaised : AppColors.card,
+          child: SettingsActionRow(
+            isDark: isDark,
+            icon: AppIcons.schedule_outlined,
+            title: '摘要时间',
+            trailingValue: timeLabel,
+            onTap: onPickSummaryTime,
+            trailing: SettingsChevron(isDark: isDark),
+            dense: true,
+          ),
         ),
       ],
     );

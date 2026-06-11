@@ -21,4 +21,19 @@ class Space {
   DateTime? deletedAt;
   DateTime createdAt;
   DateTime updatedAt;
+
+  String get resolvedInviteCode {
+    final code = inviteCode?.trim();
+    if (code != null && code.isNotEmpty) return code;
+    return spaceInviteCodeFromId(id);
+  }
+}
+
+String spaceInviteCodeFromId(String id) {
+  const inviteCodeLength = 8;
+  final normalized = id.replaceAll('-', '');
+  final end = normalized.length < inviteCodeLength
+      ? normalized.length
+      : inviteCodeLength;
+  return normalized.substring(0, end).toUpperCase();
 }

@@ -11,6 +11,7 @@ import 'package:allflow/features/settings/presentation/providers/settings_provid
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
@@ -359,7 +360,73 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('启用每日摘要'), findsOneWidget);
-    expect(find.text('摘要时间 08:00'), findsOneWidget);
+    expect(find.text('摘要时间'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('摘要时间'),
+          matching: find.byType(AppActionRow),
+        ),
+        matching: find.text('08:00'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('daily summary time editor is a separate compact container',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const SettingsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('每日摘要'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('摘要时间 08:00'), findsNothing);
+    expect(find.text('摘要时间'), findsOneWidget);
+    final switchCard = tester.element(
+      find
+          .ancestor(
+            of: find.text('启用每日摘要'),
+            matching: find.byType(AppCard),
+          )
+          .first,
+    );
+    final timeCard = tester.element(
+      find
+          .ancestor(
+            of: find.text('摘要时间'),
+            matching: find.byType(AppCard),
+          )
+          .first,
+    );
+    expect(timeCard, isNot(switchCard));
+
+    final timeRow = find.ancestor(
+      of: find.text('摘要时间'),
+      matching: find.byType(AppActionRow),
+    );
+    expect(timeRow, findsOneWidget);
+    expect(find.descendant(of: timeRow, matching: find.text('08:00')),
+        findsOneWidget);
+    expect(
+      find.descendant(of: timeRow, matching: find.byType(AppButton)),
+      findsNothing,
+    );
   });
 
   testWidgets('settings provider always preserves fallback reminders',
