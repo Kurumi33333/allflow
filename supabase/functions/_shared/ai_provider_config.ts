@@ -12,8 +12,8 @@ export const AI_PROVIDER_ENV = {
 } as const;
 
 export const AI_PROVIDER_DEFAULTS = {
-  baseUrl: 'https://api.deepseek.com/v1/chat/completions',
-  model: 'deepseek-chat',
+  baseUrl: 'https://api.deepseek.com',
+  model: 'deepseek-v4-flash',
 } as const;
 
 function toChatCompletionsUrl(baseUrl: string): string {
@@ -22,9 +22,9 @@ function toChatCompletionsUrl(baseUrl: string): string {
     return normalized;
   }
   if (normalized.endsWith('/v1')) {
-    return `${normalized}/chat/completions`;
+    return `${normalized.slice(0, -3)}/chat/completions`;
   }
-  return `${normalized}/v1/chat/completions`;
+  return `${normalized}/chat/completions`;
 }
 
 export function loadAiProviderConfig(

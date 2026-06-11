@@ -431,8 +431,9 @@ Use this reference time to resolve all relative date phrases such as 今天/明�
           { role: 'system', content: runtimeHint },
           { role: 'user', content: userContent },
         ],
-        temperature: 0.1,
-        max_tokens: 2048,
+        temperature: 0,
+        max_tokens: 1024,
+        thinking: { type: 'disabled' },
       }),
     });
 
