@@ -522,6 +522,41 @@ void main() {
       expect(find.text('共享任务'), findsOneWidget);
     });
 
+    testWidgets('space detail shows invite code inline', (tester) async {
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(
+            id: 'space-invite-inline',
+            name: '项目小组',
+            type: 'group',
+            inviteCode: 'ABC12345',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('邀请码'), findsOneWidget);
+      expect(find.text('ABC12345'), findsOneWidget);
+    });
+
+    testWidgets('space detail derives invite code for legacy spaces',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(
+            id: 'legacy-space-id',
+            name: '旧项目组',
+            type: 'group',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('邀请码'), findsOneWidget);
+      expect(find.text('LEGACYSP'), findsOneWidget);
+      expect(find.text('复制邀请码'), findsOneWidget);
+    });
+
     testWidgets('space detail lets users rename the current space',
         (tester) async {
       final renamed = <({String id, String name})>[];
@@ -622,7 +657,7 @@ void main() {
 
       await tester.tap(find.byTooltip('管理空间'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('复制邀请码'));
+      await tester.tap(find.text('复制邀请码').last);
       await tester.pump();
 
       expect(clipboardWrites.single, 'ABC12345');
