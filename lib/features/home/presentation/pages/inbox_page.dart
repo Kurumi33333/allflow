@@ -127,10 +127,10 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     final buckets = normalizedQuery.isEmpty
         ? baseBuckets
         : partitionInboxTasks(searchTasks(_tasks, normalizedQuery), now);
-    final pending = buckets.pending;
     final completed = normalizedQuery.isEmpty
         ? buckets.completed
         : _sortedCompletedTasks(buckets.completed);
+    final emptyMessage = normalizedQuery.isEmpty ? '暂无待办' : '没有找到相关任务';
     final bottomPadding = MediaQuery.paddingOf(context).bottom +
         AppSpacing.todayCaptureScrollBottom;
 
@@ -158,9 +158,13 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                   sliver: SliverMainAxisGroup(
                     slivers: [
                       InboxTasksSection(
-                        pending: pending,
+                        pendingGroups: buckets.pendingGroups,
+                        pendingCount: buckets.pendingCount,
+                        todayPendingCount: buckets.todayPendingCount,
+                        overduePendingCount: buckets.overduePendingCount,
                         completed: completed,
                         now: now,
+                        emptyMessage: emptyMessage,
                         onTaskOpen: _openTask,
                         onTaskComplete: _handleCompleteTap,
                         onTaskDelete: _handleDeleteTap,

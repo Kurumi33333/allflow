@@ -68,15 +68,20 @@ void main() {
         ),
       );
     }
-    for (final surface in tester.widgetList<Container>(
-      find.byKey(AppSlidableTaskRow.surfaceKey),
-    )) {
-      final decoration = surface.decoration;
-      expect(decoration, isA<BoxDecoration>());
-      final boxDecoration = decoration! as BoxDecoration;
-      expect(boxDecoration.color, Colors.transparent);
-      expect(boxDecoration.border?.bottom.color, AppColors.divider);
-    }
+    final surfaces = tester
+        .widgetList<Container>(find.byKey(AppSlidableTaskRow.surfaceKey))
+        .toList();
+    expect(surfaces.length, 2);
+    final firstDecoration = surfaces.first.decoration;
+    final lastDecoration = surfaces.last.decoration;
+    expect(firstDecoration, isA<BoxDecoration>());
+    expect(lastDecoration, isA<BoxDecoration>());
+    final firstBoxDecoration = firstDecoration! as BoxDecoration;
+    final lastBoxDecoration = lastDecoration! as BoxDecoration;
+    expect(firstBoxDecoration.color, Colors.transparent);
+    expect(firstBoxDecoration.border?.bottom.color, AppColors.divider);
+    expect(lastBoxDecoration.color, Colors.transparent);
+    expect(lastBoxDecoration.border?.bottom, BorderSide.none);
 
     await tester.drag(
       find.byType(Slidable).first,
