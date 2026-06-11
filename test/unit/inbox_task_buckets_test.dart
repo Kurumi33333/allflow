@@ -35,6 +35,40 @@ void main() {
     expect(buckets.overduePendingCount, 1);
   });
 
+  test('pending groups are ordered by time bucket with lightweight labels', () {
+    final now = DateTime(2026, 5, 25, 12, 0);
+    final tasks = <Task>[
+      _task(id: 'later', dueAt: DateTime(2026, 5, 28, 18, 0)),
+      _task(id: 'tomorrow', dueAt: DateTime(2026, 5, 26, 8, 0)),
+      _task(id: 'today', dueAt: DateTime(2026, 5, 25, 18, 0)),
+      _task(id: 'overdue', dueAt: DateTime(2026, 5, 23, 10, 0)),
+    ];
+
+    final groups = partitionInboxTasks(tasks, now).pendingGroups;
+
+    expect(
+      groups.map((group) => group.bucket).toList(),
+      [
+        PendingTimeBucket.overdue,
+        PendingTimeBucket.today,
+        PendingTimeBucket.tomorrow,
+        PendingTimeBucket.later,
+      ],
+    );
+    expect(groups.map((group) => group.label).toList(), [
+      '逾期',
+      '今天',
+      '明天',
+      '之后',
+    ]);
+    expect(groups.map((group) => group.tasks.single.id).toList(), [
+      'overdue',
+      'today',
+      'tomorrow',
+      'later',
+    ]);
+  });
+
   test('completed tasks go to completed bucket regardless of date', () {
     final now = DateTime(2026, 5, 25, 12, 0);
     final tasks = <Task>[

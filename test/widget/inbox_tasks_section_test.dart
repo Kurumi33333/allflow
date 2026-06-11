@@ -1,5 +1,6 @@
 import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
@@ -19,7 +20,7 @@ void main() {
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
-              InboxTasksSection(
+              _buildInboxTasksSection(
                 now: DateTime(2026, 5, 31),
                 pending: [
                   Task(
@@ -37,10 +38,6 @@ void main() {
                     dueAt: DateTime(2026, 5, 31, 18),
                   ),
                 ],
-                completed: const [],
-                onTaskOpen: (_) {},
-                onTaskComplete: (_, __) {},
-                onTaskDelete: (_) {},
               ),
             ],
           ),
@@ -60,7 +57,7 @@ void main() {
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
-              InboxTasksSection(
+              _buildInboxTasksSection(
                 now: DateTime(2026, 5, 31, 12),
                 pending: [
                   Task(
@@ -76,10 +73,6 @@ void main() {
                     dueAt: DateTime(2026, 6, 1, 9),
                   ),
                 ],
-                completed: const [],
-                onTaskOpen: (_) {},
-                onTaskComplete: (_, __) {},
-                onTaskDelete: (_) {},
               ),
             ],
           ),
@@ -102,7 +95,7 @@ void main() {
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
-              InboxTasksSection(
+              _buildInboxTasksSection(
                 now: DateTime(2026, 5, 31),
                 pending: [
                   Task(
@@ -112,10 +105,6 @@ void main() {
                     dueAt: DateTime(2026, 5, 29, 16),
                   ),
                 ],
-                completed: const [],
-                onTaskOpen: (_) {},
-                onTaskComplete: (_, __) {},
-                onTaskDelete: (_) {},
               ),
             ],
           ),
@@ -140,7 +129,7 @@ void main() {
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
-              InboxTasksSection(
+              _buildInboxTasksSection(
                 now: DateTime(2026, 5, 31),
                 pending: [
                   Task(
@@ -151,10 +140,6 @@ void main() {
                     isImportant: true,
                   ),
                 ],
-                completed: const [],
-                onTaskOpen: (_) {},
-                onTaskComplete: (_, __) {},
-                onTaskDelete: (_) {},
               ),
             ],
           ),
@@ -177,7 +162,7 @@ void main() {
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
-              InboxTasksSection(
+              _buildInboxTasksSection(
                 now: DateTime(2026, 5, 31),
                 pending: [
                   Task(
@@ -190,10 +175,6 @@ void main() {
                     spaceId: 'space-1',
                   ),
                 ],
-                completed: const [],
-                onTaskOpen: (_) {},
-                onTaskComplete: (_, __) {},
-                onTaskDelete: (_) {},
               ),
             ],
           ),
@@ -219,7 +200,7 @@ void main() {
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
-              InboxTasksSection(
+              _buildInboxTasksSection(
                 now: DateTime(2026, 5, 31),
                 pending: const [],
                 completed: [
@@ -234,9 +215,6 @@ void main() {
                     completedAt: DateTime(2026, 5, 31, 17),
                   ),
                 ],
-                onTaskOpen: (_) {},
-                onTaskComplete: (_, __) {},
-                onTaskDelete: (_) {},
               ),
             ],
           ),
@@ -252,4 +230,24 @@ void main() {
     );
     expect(importantBadge.variant, AppMetaBadgeVariant.muted);
   });
+}
+
+InboxTasksSection _buildInboxTasksSection({
+  required DateTime now,
+  List<Task> pending = const [],
+  List<Task> completed = const [],
+}) {
+  final buckets = partitionInboxTasks(pending, now);
+  return InboxTasksSection(
+    pendingGroups: buckets.pendingGroups,
+    pendingCount: buckets.pendingCount,
+    todayPendingCount: buckets.todayPendingCount,
+    overduePendingCount: buckets.overduePendingCount,
+    completed: completed,
+    now: now,
+    emptyMessage: '暂无待办',
+    onTaskOpen: (_) {},
+    onTaskComplete: (_, __) {},
+    onTaskDelete: (_) {},
+  );
 }

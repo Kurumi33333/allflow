@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
@@ -43,13 +44,9 @@ void main() {
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
-              InboxTasksSection(
-                pending: const [],
+              _buildInboxTasksSection(
                 completed: completedTasks,
                 now: now,
-                onTaskOpen: (_) {},
-                onTaskComplete: (_, __) {},
-                onTaskDelete: (_) {},
               ),
             ],
           ),
@@ -78,13 +75,19 @@ void main() {
     expect(find.text('已完成任务5'), findsOneWidget);
   });
 
-  testWidgets('completed list uses divider rows while keeping slide actions',
+  testWidgets('completed section defaults collapsed when pending exists',
       (tester) async {
     final now = DateTime(2026, 5, 29, 12);
-    final task = Task(
-      id: 'completed-contained',
+    final pending = Task(
+      id: 'pending-with-completed',
       userId: 'user-1',
-      title: '容器里的任务',
+      title: '待处理任务',
+      dueAt: now,
+    );
+    final completed = Task(
+      id: 'completed-collapsed',
+      userId: 'user-1',
+      title: '默认收起任务',
       dueAt: now,
       isCompleted: true,
       status: TaskStatus.completed,
@@ -96,13 +99,105 @@ void main() {
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
-              InboxTasksSection(
-                pending: const [],
-                completed: [task],
+              _buildInboxTasksSection(
+                pending: [pending],
+                completed: [completed],
                 now: now,
-                onTaskOpen: (_) {},
-                onTaskComplete: (_, __) {},
-                onTaskDelete: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('待处理任务'), findsOneWidget);
+    expect(find.text('已完成'), findsOneWidget);
+    expect(find.text('默认收起任务'), findsNothing);
+
+    await tester.tap(find.text('1'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('默认收起任务'), findsOneWidget);
+  });
+
+  testWidgets('empty inbox shows quiet minimal empty state', (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                now: now,
+                emptyMessage: '暂无待办',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('暂无待办'), findsOneWidget);
+    expect(find.text('没有找到相关任务'), findsNothing);
+    expect(find.text('已完成'), findsNothing);
+  });
+
+  testWidgets('empty search result uses search empty message', (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                now: now,
+                emptyMessage: '没有找到相关任务',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('没有找到相关任务'), findsOneWidget);
+    expect(find.text('暂无待办'), findsNothing);
+  });
+
+  testWidgets('completed list omits bottom divider on the last row',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final firstTask = Task(
+      id: 'completed-first',
+      userId: 'user-1',
+      title: '第一条完成任务',
+      dueAt: now,
+      isCompleted: true,
+      status: TaskStatus.completed,
+      completedAt: now,
+    );
+    final lastTask = Task(
+      id: 'completed-last',
+      userId: 'user-1',
+      title: '最后一条完成任务',
+      dueAt: now,
+      isCompleted: true,
+      status: TaskStatus.completed,
+      completedAt: now.subtract(const Duration(minutes: 1)),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                completed: [firstTask, lastTask],
+                now: now,
               ),
             ],
           ),
@@ -117,18 +212,24 @@ void main() {
         of: find.byKey(const ValueKey('completed-diff-list')),
         matching: find.byType(Slidable),
       ),
-      findsOneWidget,
+      findsNWidgets(2),
     );
-    final surface = tester.widget<Container>(
-      find.byKey(AppSlidableTaskRow.surfaceKey),
-    );
-    final decoration = surface.decoration;
-    expect(decoration, isA<BoxDecoration>());
-    final boxDecoration = decoration! as BoxDecoration;
-    expect(boxDecoration.color, Colors.transparent);
-    expect(boxDecoration.border?.bottom.color, AppColors.divider);
-    expect(boxDecoration.border?.top, BorderSide.none);
-    final row = tester.widget<InboxTaskRow>(find.byType(InboxTaskRow));
+    final surfaces = tester
+        .widgetList<Container>(find.byKey(AppSlidableTaskRow.surfaceKey))
+        .toList();
+    expect(surfaces.length, 2);
+    final firstDecoration = surfaces.first.decoration;
+    final lastDecoration = surfaces.last.decoration;
+    expect(firstDecoration, isA<BoxDecoration>());
+    expect(lastDecoration, isA<BoxDecoration>());
+    final firstBoxDecoration = firstDecoration! as BoxDecoration;
+    final lastBoxDecoration = lastDecoration! as BoxDecoration;
+    expect(firstBoxDecoration.color, Colors.transparent);
+    expect(firstBoxDecoration.border?.bottom.color, AppColors.divider);
+    expect(firstBoxDecoration.border?.top, BorderSide.none);
+    expect(lastBoxDecoration.color, Colors.transparent);
+    expect(lastBoxDecoration.border?.bottom, BorderSide.none);
+    final row = tester.widget<InboxTaskRow>(find.byType(InboxTaskRow).first);
     expect(
       row.padding,
       const EdgeInsets.symmetric(
@@ -138,7 +239,7 @@ void main() {
     );
 
     await tester.drag(
-      find.byType(Slidable),
+      find.byType(Slidable).first,
       Offset(-AppSlidableTokens.actionPaneWidth(2), 0),
     );
     await tester.pumpAndSettle();
@@ -163,14 +264,10 @@ void main() {
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
-              InboxTasksSection(
+              _buildInboxTasksSection(
                 pending: [task],
-                completed: const [],
                 now: now,
                 horizontalInset: AppSpacing.pageHorizontal,
-                onTaskOpen: (_) {},
-                onTaskComplete: (_, __) {},
-                onTaskDelete: (_) {},
               ),
             ],
           ),
@@ -201,14 +298,10 @@ void main() {
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
-              InboxTasksSection(
+              _buildInboxTasksSection(
                 pending: [task],
-                completed: const [],
                 now: now,
                 horizontalInset: AppSpacing.pageHorizontal,
-                onTaskOpen: (_) {},
-                onTaskComplete: (_, __) {},
-                onTaskDelete: (_) {},
               ),
             ],
           ),
@@ -248,14 +341,10 @@ void main() {
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
-              InboxTasksSection(
+              _buildInboxTasksSection(
                 pending: [task],
-                completed: const [],
                 now: now,
                 horizontalInset: AppSpacing.pageHorizontal,
-                onTaskOpen: (_) {},
-                onTaskComplete: (_, __) {},
-                onTaskDelete: (_) {},
               ),
             ],
           ),
@@ -284,7 +373,7 @@ void main() {
     );
   });
 
-  testWidgets('pending tasks render as one flat list without bucket headings',
+  testWidgets('pending tasks render lightweight time bucket headings',
       (tester) async {
     final now = DateTime(2026, 5, 29, 12);
     final pendingTasks = <Task>[
@@ -293,6 +382,12 @@ void main() {
         userId: 'user-1',
         title: '之后任务',
         dueAt: DateTime(2026, 5, 31, 10),
+      ),
+      Task(
+        id: 'tomorrow',
+        userId: 'user-1',
+        title: '明天任务',
+        dueAt: DateTime(2026, 5, 30, 9),
       ),
       Task(
         id: 'today',
@@ -313,13 +408,9 @@ void main() {
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
-              InboxTasksSection(
+              _buildInboxTasksSection(
                 pending: pendingTasks,
-                completed: const [],
                 now: now,
-                onTaskOpen: (_) {},
-                onTaskComplete: (_, __) {},
-                onTaskDelete: (_) {},
               ),
             ],
           ),
@@ -328,10 +419,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('逾期'), findsNothing);
-    expect(find.text('今天'), findsNothing);
-    expect(find.text('明天'), findsNothing);
-    expect(find.text('之后'), findsNothing);
+    expect(find.text('逾期 1'), findsOneWidget);
+    expect(find.text('今天 1'), findsOneWidget);
+    expect(find.text('明天 1'), findsOneWidget);
+    expect(find.text('之后 1'), findsOneWidget);
+    expect(find.byKey(const ValueKey('inbox-pending-group-overdue')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('inbox-pending-group-today')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('inbox-pending-group-tomorrow')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('inbox-pending-group-later')),
+        findsOneWidget);
 
     final titles = tester.widgetList<Text>(
       find.descendant(
@@ -344,13 +443,23 @@ void main() {
     final overdueIndex = textValues.indexOf('逾期任务');
     final todayIndex = textValues.indexOf('今天任务');
     final laterIndex = textValues.indexOf('之后任务');
+    final overdueHeadingIndex = textValues.indexOf('逾期 1');
+    final todayHeadingIndex = textValues.indexOf('今天 1');
+    final tomorrowHeadingIndex = textValues.indexOf('明天 1');
+    final laterHeadingIndex = textValues.indexOf('之后 1');
+    final tomorrowIndex = textValues.indexOf('明天任务');
+    expect(overdueHeadingIndex, lessThan(overdueIndex));
+    expect(todayHeadingIndex, lessThan(todayIndex));
+    expect(tomorrowHeadingIndex, lessThan(tomorrowIndex));
+    expect(laterHeadingIndex, lessThan(laterIndex));
     expect(overdueIndex, greaterThanOrEqualTo(0));
     expect(todayIndex, greaterThan(overdueIndex));
-    expect(laterIndex, greaterThan(todayIndex));
+    expect(tomorrowIndex, greaterThan(todayIndex));
+    expect(laterIndex, greaterThan(tomorrowIndex));
     final motionItems = tester.widgetList<AppTaskListMotionItem>(
       find.byType(AppTaskListMotionItem),
     );
-    expect(motionItems.length, 3);
+    expect(motionItems.length, 4);
     for (final item in motionItems) {
       expect(item.animate, false);
     }
@@ -388,19 +497,19 @@ void main() {
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
-              InboxTasksSection(
+              _buildInboxTasksSection(
                 pending: [pending],
                 completed: [completed],
                 now: now,
-                onTaskOpen: (_) {},
-                onTaskComplete: (_, __) {},
-                onTaskDelete: (_) {},
               ),
             ],
           ),
         ),
       ),
     );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('1'));
     await tester.pumpAndSettle();
 
     final pendingTitle = tester.widget<Text>(find.text('交作业'));
@@ -468,6 +577,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('1'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.bySemanticsLabel('标记为已完成'));
     await tester.pump();
 
@@ -513,6 +625,9 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('1'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.bySemanticsLabel('标记为未完成'));
@@ -581,13 +696,10 @@ void main() {
           child: Scaffold(
             body: CustomScrollView(
               slivers: [
-                InboxTasksSection(
+                _buildInboxTasksSection(
                   pending: [task],
-                  completed: const [],
                   now: now,
-                  onTaskOpen: (_) {},
                   onTaskComplete: (_, __) => completeTapCount += 1,
-                  onTaskDelete: (_) {},
                 ),
               ],
             ),
@@ -602,6 +714,32 @@ void main() {
 
     expect(completeTapCount, 1);
   });
+}
+
+InboxTasksSection _buildInboxTasksSection({
+  required DateTime now,
+  List<Task> pending = const [],
+  List<Task> completed = const [],
+  double horizontalInset = AppSpacing.none,
+  String emptyMessage = '暂无待办',
+  void Function(Task task)? onTaskOpen,
+  void Function(Task task, Offset checkboxCenter)? onTaskComplete,
+  void Function(Task task)? onTaskDelete,
+}) {
+  final buckets = partitionInboxTasks(pending, now);
+  return InboxTasksSection(
+    pendingGroups: buckets.pendingGroups,
+    pendingCount: buckets.pendingCount,
+    todayPendingCount: buckets.todayPendingCount,
+    overduePendingCount: buckets.overduePendingCount,
+    completed: completed,
+    now: now,
+    emptyMessage: emptyMessage,
+    onTaskOpen: onTaskOpen ?? (_) {},
+    onTaskComplete: onTaskComplete ?? (_, __) {},
+    onTaskDelete: onTaskDelete ?? (_) {},
+    horizontalInset: horizontalInset,
+  );
 }
 
 class _InboxTasksSectionToggleHarness extends StatefulWidget {
@@ -636,13 +774,11 @@ class _InboxTasksSectionToggleHarnessState
   Widget build(BuildContext context) {
     return CustomScrollView(
       slivers: [
-        InboxTasksSection(
+        _buildInboxTasksSection(
           pending: _pending,
           completed: _completed,
           now: widget.now,
-          onTaskOpen: (_) {},
           onTaskComplete: (task, _) => _toggleComplete(task),
-          onTaskDelete: (_) {},
         ),
       ],
     );

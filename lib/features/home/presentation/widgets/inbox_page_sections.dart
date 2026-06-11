@@ -6,30 +6,40 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_section_head.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_diff_task_list_motion.dart';
+import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:flutter/material.dart';
 
 class InboxTasksSection extends StatefulWidget {
   const InboxTasksSection({
     super.key,
-    required this.pending,
+    required this.pendingGroups,
+    required this.pendingCount,
+    required this.todayPendingCount,
+    required this.overduePendingCount,
     required this.completed,
     required this.now,
+    required this.emptyMessage,
     required this.onTaskOpen,
     required this.onTaskComplete,
     required this.onTaskDelete,
     this.horizontalInset = AppSpacing.none,
   });
 
-  final List<Task> pending;
+  final List<PendingTimeGroup> pendingGroups;
+  final int pendingCount;
+  final int todayPendingCount;
+  final int overduePendingCount;
   final List<Task> completed;
   final DateTime now;
+  final String emptyMessage;
   final void Function(Task task) onTaskOpen;
   final void Function(Task task, Offset checkboxCenter) onTaskComplete;
   final void Function(Task task) onTaskDelete;
@@ -40,12 +50,31 @@ class InboxTasksSection extends StatefulWidget {
 }
 
 class _InboxTasksSectionState extends State<InboxTasksSection> {
-  bool _showCompleted = true;
+  late bool _showCompleted;
   bool _pendingHasOutgoing = false;
   bool _completedHasOutgoing = false;
   int _visibleCount = InboxPageTokens.completedPageSize;
   final _pendingOutgoingTasks = <Task>[];
+  final _pendingOutgoingByBucket = <PendingTimeBucket, bool>{};
   final _completedOutgoingTasks = <Task>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _showCompleted = widget.pendingCount == 0;
+  }
+
+  @override
+  void didUpdateWidget(covariant InboxTasksSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.pendingCount == 0 && widget.pendingCount > 0) {
+      _showCompleted = false;
+    } else if (oldWidget.pendingCount > 0 &&
+        widget.pendingCount == 0 &&
+        widget.completed.isNotEmpty) {
+      _showCompleted = true;
+    }
+  }
 
   void _toggleCompleted() {
     setState(() {
@@ -53,6 +82,18 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
       if (!_showCompleted) {
         _visibleCount = InboxPageTokens.completedPageSize;
       }
+    });
+  }
+
+  void _setPendingGroupOutgoing(
+    PendingTimeBucket bucket,
+    bool hasOutgoing,
+  ) {
+    if (_pendingOutgoingByBucket[bucket] == hasOutgoing) return;
+    setState(() {
+      _pendingOutgoingByBucket[bucket] = hasOutgoing;
+      _pendingHasOutgoing =
+          _pendingOutgoingByBucket.values.any((value) => value);
     });
   }
 
@@ -82,8 +123,13 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
 
   void _removePendingOutgoing(Task task) {
     if (_pendingOutgoingTasks.every((item) => item.id != task.id)) return;
+    final bucket = _bucketForPendingTask(task, widget.now);
     setState(() {
       _pendingOutgoingTasks.removeWhere((item) => item.id == task.id);
+      _pendingOutgoingByBucket[bucket] = _pendingOutgoingTasks
+          .any((item) => _bucketForPendingTask(item, widget.now) == bucket);
+      _pendingHasOutgoing =
+          _pendingOutgoingByBucket.values.any((value) => value);
     });
   }
 
@@ -97,45 +143,62 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pendingGroups = _pendingGroupsWithOutgoing();
     final completedAll = widget.completed;
     final visibleEnd = _visibleCount.clamp(0, completedAll.length);
     final hasMore = completedAll.length > visibleEnd;
     final completedVisible = completedAll.take(visibleEnd).toList();
-    final showPendingSection = widget.pending.isNotEmpty ||
+    final lastCompletedVisibleId =
+        completedVisible.isEmpty ? null : completedVisible.last.id;
+    final showPendingSection = pendingGroups.isNotEmpty ||
         _pendingHasOutgoing ||
         _pendingOutgoingTasks.isNotEmpty;
     final showCompletedSection = completedAll.isNotEmpty ||
         _completedHasOutgoing ||
         _completedOutgoingTasks.isNotEmpty;
+    final showEmptyState = !showPendingSection && !showCompletedSection;
 
     return SliverMainAxisGroup(
       slivers: [
-        if (showPendingSection) ...[
+        if (showEmptyState)
           SliverToBoxAdapter(
-            child: AppDiffTaskListMotion<Task>(
-              key: const ValueKey('pending-diff-list'),
-              items: widget.pending,
-              outgoingItems: _pendingOutgoingTasks,
-              itemKey: (task) => task.id,
-              onOutgoingChanged: (hasOutgoing) {
-                if (_pendingHasOutgoing == hasOutgoing) return;
-                setState(() => _pendingHasOutgoing = hasOutgoing);
-              },
-              onOutgoingComplete: _removePendingOutgoing,
-              builder: (context, task) {
-                return RepaintBoundary(
-                  child: _InboxPendingRow(
-                    task: task,
-                    now: widget.now,
-                    onTap: () => widget.onTaskOpen(task),
-                    onCompleteTap: (center) => _handleCompleteTap(task, center),
-                    onDelete: () => widget.onTaskDelete(task),
-                    horizontalInset: widget.horizontalInset,
-                  ),
-                );
-              },
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.horizontalInset,
+              ),
+              child: AppEmptyState(
+                icon: AppIcons.inbox_outlined,
+                message: widget.emptyMessage,
+                variant: AppEmptyStateVariant.quiet,
+              ),
             ),
           ),
+        if (showPendingSection) ...[
+          SliverToBoxAdapter(
+            child: _InboxPendingSummary(
+              pendingCount: widget.pendingCount,
+              todayPendingCount: widget.todayPendingCount,
+              overduePendingCount: widget.overduePendingCount,
+              horizontalInset: widget.horizontalInset,
+            ),
+          ),
+          for (final group in pendingGroups)
+            SliverToBoxAdapter(
+              child: _InboxPendingGroup(
+                group: group,
+                now: widget.now,
+                outgoingTasks: _pendingOutgoingTasksFor(group.bucket),
+                horizontalInset: widget.horizontalInset,
+                onOutgoingChanged: (hasOutgoing) => _setPendingGroupOutgoing(
+                  group.bucket,
+                  hasOutgoing,
+                ),
+                onOutgoingComplete: _removePendingOutgoing,
+                onTaskOpen: widget.onTaskOpen,
+                onTaskComplete: _handleCompleteTap,
+                onTaskDelete: widget.onTaskDelete,
+              ),
+            ),
           if (showCompletedSection)
             const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md3)),
         ],
@@ -191,6 +254,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                           _handleCompleteTap(task, center),
                       onDelete: () => widget.onTaskDelete(task),
                       horizontalInset: widget.horizontalInset,
+                      showBottomDivider: task.id != lastCompletedVisibleId,
                     ),
                   );
                 },
@@ -206,6 +270,151 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
               ),
             ),
         ],
+      ],
+    );
+  }
+
+  List<Task> _pendingOutgoingTasksFor(PendingTimeBucket bucket) {
+    return [
+      for (final task in _pendingOutgoingTasks)
+        if (_bucketForPendingTask(task, widget.now) == bucket) task,
+    ];
+  }
+
+  List<PendingTimeGroup> _pendingGroupsWithOutgoing() {
+    final groups = [
+      for (final group in widget.pendingGroups)
+        PendingTimeGroup(
+          bucket: group.bucket,
+          label: group.label,
+          tasks: group.tasks,
+        ),
+    ];
+    final existingBuckets = groups.map((group) => group.bucket).toSet();
+    for (final task in _pendingOutgoingTasks) {
+      final bucket = _bucketForPendingTask(task, widget.now);
+      if (existingBuckets.contains(bucket)) continue;
+      groups.add(
+        PendingTimeGroup(
+          bucket: bucket,
+          label: _pendingBucketLabel(bucket),
+          tasks: const [],
+        ),
+      );
+      existingBuckets.add(bucket);
+    }
+    groups.sort(
+      (a, b) => PendingTimeBucket.values
+          .indexOf(a.bucket)
+          .compareTo(PendingTimeBucket.values.indexOf(b.bucket)),
+    );
+    return groups;
+  }
+}
+
+class _InboxPendingSummary extends StatelessWidget {
+  const _InboxPendingSummary({
+    required this.pendingCount,
+    required this.todayPendingCount,
+    required this.overduePendingCount,
+    required this.horizontalInset,
+  });
+
+  final int pendingCount;
+  final int todayPendingCount;
+  final int overduePendingCount;
+  final double horizontalInset;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        horizontalInset + AppSpacing.xs2,
+        AppSpacing.none,
+        horizontalInset + AppSpacing.xs2,
+        AppSpacing.sm,
+      ),
+      child: Text(
+        _pendingSummaryText(
+          pendingCount: pendingCount,
+          todayPendingCount: todayPendingCount,
+          overduePendingCount: overduePendingCount,
+        ),
+        style: AppTypography.caption.copyWith(
+          color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    );
+  }
+}
+
+class _InboxPendingGroup extends StatelessWidget {
+  const _InboxPendingGroup({
+    required this.group,
+    required this.now,
+    required this.outgoingTasks,
+    required this.horizontalInset,
+    required this.onOutgoingChanged,
+    required this.onOutgoingComplete,
+    required this.onTaskOpen,
+    required this.onTaskComplete,
+    required this.onTaskDelete,
+  });
+
+  final PendingTimeGroup group;
+  final DateTime now;
+  final List<Task> outgoingTasks;
+  final double horizontalInset;
+  final ValueChanged<bool> onOutgoingChanged;
+  final void Function(Task task) onOutgoingComplete;
+  final void Function(Task task) onTaskOpen;
+  final void Function(Task task, Offset checkboxCenter) onTaskComplete;
+  final void Function(Task task) onTaskDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final heading =
+        '${group.label} ${group.tasks.length + outgoingTasks.length}';
+    return Column(
+      key: ValueKey('inbox-pending-group-${group.bucket.name}'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalInset + AppSpacing.xs2,
+            AppSpacing.xs,
+            horizontalInset + AppSpacing.xs2,
+            AppSpacing.xs,
+          ),
+          child: Text(
+            heading,
+            style: AppTypography.captionBold.copyWith(
+              color: _pendingGroupColor(context, group.bucket),
+            ),
+          ),
+        ),
+        AppDiffTaskListMotion<Task>(
+          key: ValueKey('pending-diff-list-${group.bucket.name}'),
+          items: group.tasks,
+          outgoingItems: outgoingTasks,
+          itemKey: (task) => task.id,
+          onOutgoingChanged: onOutgoingChanged,
+          onOutgoingComplete: onOutgoingComplete,
+          builder: (context, task) {
+            return RepaintBoundary(
+              child: _InboxPendingRow(
+                task: task,
+                now: now,
+                onTap: () => onTaskOpen(task),
+                onCompleteTap: (center) => onTaskComplete(task, center),
+                onDelete: () => onTaskDelete(task),
+                horizontalInset: horizontalInset,
+              ),
+            );
+          },
+        ),
       ],
     );
   }
@@ -261,6 +470,7 @@ class _InboxCompletedRow extends StatelessWidget {
     required this.onCompleteTap,
     required this.onDelete,
     required this.horizontalInset,
+    required this.showBottomDivider,
   });
 
   final Task task;
@@ -268,6 +478,7 @@ class _InboxCompletedRow extends StatelessWidget {
   final void Function(Offset checkboxCenter) onCompleteTap;
   final VoidCallback onDelete;
   final double horizontalInset;
+  final bool showBottomDivider;
 
   @override
   Widget build(BuildContext context) {
@@ -281,6 +492,7 @@ class _InboxCompletedRow extends StatelessWidget {
       onDelete: onDelete,
       surfaceStyle: AppSlidableSurfaceStyle.divider,
       horizontalSurfaceInset: horizontalInset,
+      showBottomDivider: showBottomDivider,
       child: InboxTaskRow(
         title: task.title,
         timeLabel: formatTaskSubtitle(task.dueAt),
@@ -320,6 +532,47 @@ class _InboxCompletedRow extends StatelessWidget {
       ),
     );
   }
+}
+
+String _pendingSummaryText({
+  required int pendingCount,
+  required int todayPendingCount,
+  required int overduePendingCount,
+}) {
+  final parts = <String>[
+    if (overduePendingCount > 0) '$overduePendingCount 逾期',
+    if (todayPendingCount > 0) '$todayPendingCount 今天',
+    '$pendingCount 待完成',
+  ];
+  return parts.join(' · ');
+}
+
+Color _pendingGroupColor(BuildContext context, PendingTimeBucket bucket) {
+  if (bucket == PendingTimeBucket.overdue) {
+    return AppColors.error
+        .withValues(alpha: InboxPageTokens.overdueAccentAlpha);
+  }
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
+}
+
+PendingTimeBucket _bucketForPendingTask(Task task, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  final tomorrow = today.add(const Duration(days: 1));
+  final dueDay = DateTime(task.dueAt.year, task.dueAt.month, task.dueAt.day);
+  if (dueDay.isBefore(today)) return PendingTimeBucket.overdue;
+  if (dueDay == today) return PendingTimeBucket.today;
+  if (dueDay == tomorrow) return PendingTimeBucket.tomorrow;
+  return PendingTimeBucket.later;
+}
+
+String _pendingBucketLabel(PendingTimeBucket bucket) {
+  return switch (bucket) {
+    PendingTimeBucket.overdue => '逾期',
+    PendingTimeBucket.today => '今天',
+    PendingTimeBucket.tomorrow => '明天',
+    PendingTimeBucket.later => '之后',
+  };
 }
 
 class _CompletedSectionToggle extends StatelessWidget {

@@ -37,6 +37,7 @@ class AppSlidableActionRow extends StatelessWidget {
     this.groupTag,
     this.surfaceStyle = AppSlidableSurfaceStyle.card,
     this.horizontalSurfaceInset = AppSpacing.none,
+    this.showBottomDivider = true,
   });
 
   final Widget child;
@@ -45,12 +46,14 @@ class AppSlidableActionRow extends StatelessWidget {
   final Object? groupTag;
   final AppSlidableSurfaceStyle surfaceStyle;
   final double horizontalSurfaceInset;
+  final bool showBottomDivider;
 
   @override
   Widget build(BuildContext context) {
     final movingSurface = _AppSlidableMovingSurface(
       surfaceStyle: surfaceStyle,
       horizontalInset: horizontalSurfaceInset,
+      showBottomDivider: showBottomDivider,
       child: child,
     );
 
@@ -130,6 +133,7 @@ class AppSlidableTaskRow extends StatelessWidget {
     required this.child,
     this.surfaceStyle = AppSlidableSurfaceStyle.card,
     this.horizontalSurfaceInset = AppSpacing.none,
+    this.showBottomDivider = true,
   });
 
   final String taskId;
@@ -140,6 +144,7 @@ class AppSlidableTaskRow extends StatelessWidget {
   final Widget child;
   final AppSlidableSurfaceStyle surfaceStyle;
   final double horizontalSurfaceInset;
+  final bool showBottomDivider;
 
   @override
   Widget build(BuildContext context) {
@@ -148,6 +153,7 @@ class AppSlidableTaskRow extends StatelessWidget {
       groupTag: 'task-actions',
       surfaceStyle: surfaceStyle,
       horizontalSurfaceInset: horizontalSurfaceInset,
+      showBottomDivider: showBottomDivider,
       startActions: [
         AppSlidableAction(
           icon: completed
@@ -254,11 +260,13 @@ class _AppSlidableMovingSurface extends StatelessWidget {
   const _AppSlidableMovingSurface({
     required this.surfaceStyle,
     required this.horizontalInset,
+    required this.showBottomDivider,
     required this.child,
   });
 
   final AppSlidableSurfaceStyle surfaceStyle;
   final double horizontalInset;
+  final bool showBottomDivider;
   final Widget child;
 
   @override
@@ -299,10 +307,12 @@ class _AppSlidableMovingSurface extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: horizontalInset),
         child: Container(
           key: AppSlidableTaskRow.surfaceKey,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: Colors.transparent,
             border: Border(
-              bottom: BorderSide(color: AppColors.divider),
+              bottom: showBottomDivider
+                  ? const BorderSide(color: AppColors.divider)
+                  : BorderSide.none,
             ),
           ),
           child: child,

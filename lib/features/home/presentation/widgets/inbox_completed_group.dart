@@ -61,6 +61,9 @@ class InboxCompletedGroup extends StatelessWidget {
             onDelete: () => onDelete(task),
             surfaceStyle: surfaceStyle,
             horizontalSurfaceInset: horizontalInset,
+            showBottomDivider:
+                surfaceStyle != AppSlidableSurfaceStyle.divider ||
+                    index < rows.length - 1,
             child: InboxTaskRow(
               title: task.title,
               timeLabel: formatTaskSubtitle(task.dueAt),
