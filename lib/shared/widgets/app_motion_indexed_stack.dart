@@ -50,14 +50,16 @@ class _MotionPage extends StatelessWidget {
           AppMotion.hiddenProgress,
           AppMotion.visibleProgress,
         );
+        final visible = selected;
         return IgnorePointer(
           ignoring: !selected,
           child: ExcludeSemantics(
             excluding: !selected,
-            child: Opacity(
-              opacity: selected
-                  ? AppMotion.pageSwitchOpacity(clamped)
-                  : clamped.toDouble(),
+            child: Visibility(
+              visible: visible,
+              maintainState: true,
+              maintainAnimation: true,
+              maintainSize: true,
               child: Transform.scale(
                 scale: selected
                     ? AppMotion.pageSwitchScaleValue(clamped)
