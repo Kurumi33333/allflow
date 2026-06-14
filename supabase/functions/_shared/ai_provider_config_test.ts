@@ -26,3 +26,17 @@ Deno.test('default model is DeepSeek v4 flash for speed', () => {
     throw new Error(`unexpected default model ${AI_PROVIDER_DEFAULTS.model}`);
   }
 });
+
+Deno.test('max tokens are configurable for long task extraction', () => {
+  const config = loadAiProviderConfig((name) => {
+    const env: Record<string, string> = {
+      DEEPSEEK_API_KEY: 'test-key',
+      AI_MAX_TOKENS: '8192',
+    };
+    return env[name];
+  });
+  if (!config) throw new Error('config should load');
+  if (config.maxTokens !== 8192) {
+    throw new Error(`unexpected max tokens ${config.maxTokens}`);
+  }
+});

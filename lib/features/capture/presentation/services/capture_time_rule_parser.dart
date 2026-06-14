@@ -73,8 +73,9 @@ class CaptureTimeRuleParser {
           type: dateMatch.type,
         ),
       );
-      var hour = 18;
-      var minute = 0;
+      var hour = 23;
+      var minute = 59;
+      var hasExactTime = false;
       if (timeMatch != null) {
         spans.add(
           CaptureMatchedSpan(
@@ -84,8 +85,28 @@ class CaptureTimeRuleParser {
             type: 'time',
           ),
         );
-        hour = _to24Hour(timeMatch.hour, timeMatch.raw);
+        final hourContext = _hourContext(dateMatch.raw, timeMatch.raw);
+        hour = _to24Hour(timeMatch.hour, hourContext);
         minute = timeMatch.minute;
+        hasExactTime = true;
+      } else {
+        final daypartSpan = _daypartSpanAfterDate(normalized, dateMatch.end);
+        final daypartTime =
+            _daypartDefaultTime('${dateMatch.raw}${daypartSpan?.raw ?? ''}');
+        if (daypartTime != null) {
+          hour = daypartTime.hour;
+          minute = daypartTime.minute;
+          if (daypartSpan != null) {
+            spans.add(
+              CaptureMatchedSpan(
+                start: daypartSpan.start,
+                end: daypartSpan.end,
+                text: daypartSpan.raw,
+                type: 'daypart',
+              ),
+            );
+          }
+        }
       }
       dueAt = DateTime(
         dateMatch.date.year,
@@ -94,9 +115,9 @@ class CaptureTimeRuleParser {
         hour,
         minute,
       );
-      confidence = timeMatch == null
-          ? CaptureParseConfidence.medium
-          : CaptureParseConfidence.high;
+      confidence = hasExactTime
+          ? CaptureParseConfidence.high
+          : CaptureParseConfidence.medium;
     } else if (timeMatch != null) {
       spans.add(
         CaptureMatchedSpan(
@@ -125,7 +146,7 @@ class CaptureTimeRuleParser {
     final canDirectCreate = isSingleTaskCandidate &&
         dueAt != null &&
         cleanedText.isNotEmpty &&
-        confidence != CaptureParseConfidence.none;
+        confidence == CaptureParseConfidence.high;
 
     return CaptureParseResult(
       rawText: input,
@@ -158,21 +179,22 @@ class CaptureTimeRuleParser {
 
   int _countDateAnchors(String text) {
     var count = 0;
-    count += RegExp(r'(今天|明天|后天)').allMatches(text).length;
-    count += RegExp(r'下周[一二三四五六日天]').allMatches(text).length;
+    count += RegExp(r'(今天|明天|后天|大后天|今晚|明晚)').allMatches(text).length;
+    count += RegExp(r'(?:(?:本|这|这个|下)周|周)[一二三四五六日天]').allMatches(text).length;
     count += RegExp(r'\d{4}[-/.]\d{1,2}[-/.]\d{1,2}').allMatches(text).length;
     count += RegExp(r'\d{1,2}月\d{1,2}日?').allMatches(text).length;
     return count;
   }
 
   _DateMatch? _firstDateMatch(String text, DateTime now) {
-    final relative = RegExp(r'(今天|明天|后天)').firstMatch(text);
+    final relative = RegExp(r'(今天|明天|后天|大后天|今晚|明晚)').firstMatch(text);
     if (relative != null) {
       final token = relative.group(1)!;
       final shift = switch (token) {
-        '今天' => 0,
-        '明天' => 1,
+        '今天' || '今晚' => 0,
+        '明天' || '明晚' => 1,
         '后天' => 2,
+        '大后天' => 3,
         _ => 0,
       };
       final date = DateTime(now.year, now.month, now.day + shift);
@@ -185,12 +207,16 @@ class CaptureTimeRuleParser {
       );
     }
 
-    final week = RegExp(r'下周([一二三四五六日天])').firstMatch(text);
+    final week = RegExp(r'((?:本|这|这个|下)周|周)([一二三四五六日天])').firstMatch(text);
     if (week != null) {
-      final weekday = _weekdayFromCn(week.group(1)!);
+      final prefix = week.group(1) ?? '';
+      final weekday = _weekdayFromCn(week.group(2)!);
       final nowDate = DateTime(now.year, now.month, now.day);
       final current = nowDate.weekday;
-      final delta = 7 - current + weekday;
+      var delta = (weekday - current + 7) % 7;
+      if (prefix == '下周') {
+        delta = (DateTime.daysPerWeek - current + 1) + (weekday - 1);
+      }
       final date = nowDate.add(Duration(days: delta));
       return _DateMatch(
         date: date,
@@ -372,6 +398,26 @@ class CaptureTimeRuleParser {
     );
   }
 
+  _SpanSlice? _daypartSpanAfterDate(String text, int dateEnd) {
+    if (dateEnd < 0 || dateEnd > text.length) return null;
+    final suffix = text.substring(dateEnd);
+    final match = RegExp(r'^\s*(上午|早上|清晨|中午|下午|晚上|傍晚|晚间)').firstMatch(suffix);
+    if (match == null) return null;
+    return _SpanSlice(
+      start: dateEnd + match.start,
+      end: dateEnd + match.end,
+      raw: match.group(0)!,
+    );
+  }
+
+  String _hourContext(String dateText, String timeText) {
+    if ((dateText == '今晚' || dateText == '明晚') &&
+        !RegExp(r'上午|早上|清晨|凌晨|中午|下午|晚上|傍晚|晚间|今晚|明晚').hasMatch(timeText)) {
+      return '$dateText$timeText';
+    }
+    return timeText;
+  }
+
   String _cleanText(String text, List<CaptureMatchedSpan> spans) {
     var result = text;
     final sorted = [...spans]..sort((a, b) => b.start.compareTo(a.start));
@@ -382,13 +428,18 @@ class CaptureTimeRuleParser {
         result = result.replaceRange(span.start, span.end, ' ');
       }
     }
-    result = result.replaceAll(RegExp(r'(截止|提醒|在|于)\s*'), ' ');
+    result = result
+        .replaceAll(RegExp(r'^\s*(截止|提醒)\s*'), ' ')
+        .replaceAll(RegExp(r'\s*(前|之前)\s*$'), ' ');
     result = result.replaceAll(RegExp(r'\s+'), ' ').trim();
     return result;
   }
 
   int _to24Hour(int hour, String text) {
     var h = hour.clamp(0, 23);
+    if (RegExp(r'凌晨\s*12点|午夜\s*12点').hasMatch(text)) return 0;
+    if (RegExp(r'中午\s*12点').hasMatch(text)) return 12;
+    if (RegExp(r'晚上\s*12点|今晚\s*12点').hasMatch(text)) return 23;
     final hasPm = RegExp(r'下午|晚上|傍晚|晚间').hasMatch(text);
     final hasNoon = RegExp(r'中午').hasMatch(text);
     final hasAm = RegExp(r'上午|早上|清晨|凌晨').hasMatch(text);
@@ -398,6 +449,22 @@ class CaptureTimeRuleParser {
       h = 0;
     }
     return h;
+  }
+
+  _DaypartTime? _daypartDefaultTime(String text) {
+    if (RegExp(r'上午|早上|清晨').hasMatch(text)) {
+      return const _DaypartTime(12, 0);
+    }
+    if (RegExp(r'中午').hasMatch(text)) {
+      return const _DaypartTime(12, 0);
+    }
+    if (RegExp(r'下午').hasMatch(text)) {
+      return const _DaypartTime(18, 0);
+    }
+    if (RegExp(r'晚上|今晚|明晚|傍晚|晚间').hasMatch(text)) {
+      return const _DaypartTime(23, 59);
+    }
+    return null;
   }
 
   int _weekdayFromCn(String cn) {
@@ -465,4 +532,11 @@ class _TimeMatch {
   final int start;
   final int end;
   final String raw;
+}
+
+class _DaypartTime {
+  const _DaypartTime(this.hour, this.minute);
+
+  final int hour;
+  final int minute;
 }

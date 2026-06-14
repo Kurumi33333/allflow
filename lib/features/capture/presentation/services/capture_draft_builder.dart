@@ -159,7 +159,7 @@ class CaptureDraftBuilder {
     if (trimmed.isEmpty) return const [];
 
     final anchorPattern = RegExp(
-      r'(今天|明天|后天|下周[一二三四五六日天]|\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}月\d{1,2}日?)',
+      r'(今天|明天|后天|大后天|今晚|明晚|(?:(?:本|这|这个|下)周|周)[一二三四五六日天]|\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}月\d{1,2}日?)',
     );
     final matches = anchorPattern.allMatches(trimmed).toList(growable: false);
     if (matches.length <= 1) return [trimmed];
@@ -248,6 +248,9 @@ class CaptureDraftBuilder {
 
   int _to24Hour(int hour, String text) {
     var h = hour.clamp(0, 23).toInt();
+    if (RegExp(r'凌晨\s*12点|午夜\s*12点').hasMatch(text)) return 0;
+    if (RegExp(r'中午\s*12点').hasMatch(text)) return 12;
+    if (RegExp(r'晚上\s*12点|今晚\s*12点').hasMatch(text)) return 23;
     final hasPm = RegExp(r'下午|晚上|傍晚|晚间').hasMatch(text);
     final hasNoon = RegExp(r'中午').hasMatch(text);
     final hasAm = RegExp(r'上午|早上|清晨|凌晨').hasMatch(text);

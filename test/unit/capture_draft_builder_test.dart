@@ -29,5 +29,36 @@ void main() {
 
       expect(tasks.single.dueAt, DateTime(2026, 5, 27, 13, 30));
     });
+
+    test('splits expanded date anchors when matching local due hints', () {
+      final result = AiParseResult(
+        tasks: [
+          TaskDraft(
+            title: '交高数作业',
+            dueAt: DateTime.utc(2026, 6, 1),
+            dueAtRaw: '2026-06-01T00:00:00.000Z',
+            confidence: const DraftConfidence(),
+          ),
+          TaskDraft(
+            title: '班会',
+            dueAt: DateTime.utc(2026, 6, 1),
+            dueAtRaw: '2026-06-01T00:00:00.000Z',
+            confidence: const DraftConfidence(),
+          ),
+        ],
+        invalidTasks: const [],
+        sourceSummary: '',
+      );
+
+      final tasks = builder.buildFromAiResult(
+        result,
+        originalText: '本周五晚上10点交高数作业 周日晚上7点班会',
+        userId: 'user-1',
+        now: DateTime(2026, 6, 11, 10),
+      );
+
+      expect(tasks[0].dueAt, DateTime(2026, 6, 12, 22));
+      expect(tasks[1].dueAt, DateTime(2026, 6, 14, 19));
+    });
   });
 }

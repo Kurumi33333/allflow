@@ -291,6 +291,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureEmptyQuickAdd => '请先输入任务内容。';
 
   @override
+  String captureInputTooLong(Object maxLength) {
+    return '内容过长，已保留前 $maxLength 字。';
+  }
+
+  @override
   String get captureMockOcrStarted => '已开始模拟 OCR 识别';
 
   @override
@@ -504,7 +509,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String spacesSummaryWithSharedTasks(Object spacesCount, Object sharedTaskCount) {
+  String spacesSummaryWithSharedTasks(
+      Object spacesCount, Object sharedTaskCount) {
     return '$spacesCount 个空间 · $sharedTaskCount 条共享任务';
   }
 
@@ -798,7 +804,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permissionGuideTitle => '开启通知提醒';
 
   @override
-  String get permissionGuideDescription => 'allflow 需要通知权限来提醒你即将到来的任务截止事项。开启后，你将收到：';
+  String get permissionGuideDescription =>
+      'allflow 需要通知权限来提醒你即将到来的任务截止事项。开启后，你将收到：';
 
   @override
   String get permissionGuideFeature1 => '截止前 1 天提醒';

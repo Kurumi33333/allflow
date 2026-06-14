@@ -270,7 +270,6 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
                 _SpaceInviteCodeRow(
                   inviteCode: inviteCode,
                   isDark: isDark,
-                  onCopy: _copyInviteCode,
                 ),
                 const SizedBox(height: AppSpacing.sectionGap),
               ],
@@ -365,18 +364,15 @@ class _SpaceInviteCodeRow extends StatelessWidget {
   const _SpaceInviteCodeRow({
     required this.inviteCode,
     required this.isDark,
-    required this.onCopy,
   });
 
   final String inviteCode;
   final bool isDark;
-  final VoidCallback onCopy;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final primary =
-        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    final primary = isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
     final secondary =
         isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
 
@@ -404,15 +400,6 @@ class _SpaceInviteCodeRow extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        AppButton(
-          label: l10n.spacesCopyInviteCode,
-          size: AppActionSize.sm,
-          variant: AppActionVariant.tertiary,
-          expand: false,
-          leading: Icon(AppIcons.content_copy),
-          onPressed: onCopy,
         ),
       ],
     );
