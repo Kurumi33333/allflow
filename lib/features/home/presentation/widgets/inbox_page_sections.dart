@@ -30,6 +30,7 @@ class InboxTasksSection extends StatefulWidget {
     required this.onTaskOpen,
     required this.onTaskComplete,
     required this.onTaskDelete,
+    this.onTaskSendToSpace,
     this.horizontalInset = AppSpacing.none,
   });
 
@@ -43,6 +44,7 @@ class InboxTasksSection extends StatefulWidget {
   final void Function(Task task) onTaskOpen;
   final void Function(Task task, Offset checkboxCenter) onTaskComplete;
   final void Function(Task task) onTaskDelete;
+  final void Function(Task task)? onTaskSendToSpace;
   final double horizontalInset;
 
   @override
@@ -197,6 +199,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                 onTaskOpen: widget.onTaskOpen,
                 onTaskComplete: _handleCompleteTap,
                 onTaskDelete: widget.onTaskDelete,
+                onTaskSendToSpace: widget.onTaskSendToSpace,
               ),
             ),
           if (showCompletedSection)
@@ -361,6 +364,7 @@ class _InboxPendingGroup extends StatelessWidget {
     required this.onTaskOpen,
     required this.onTaskComplete,
     required this.onTaskDelete,
+    this.onTaskSendToSpace,
   });
 
   final PendingTimeGroup group;
@@ -372,6 +376,7 @@ class _InboxPendingGroup extends StatelessWidget {
   final void Function(Task task) onTaskOpen;
   final void Function(Task task, Offset checkboxCenter) onTaskComplete;
   final void Function(Task task) onTaskDelete;
+  final void Function(Task task)? onTaskSendToSpace;
 
   @override
   Widget build(BuildContext context) {
@@ -410,6 +415,9 @@ class _InboxPendingGroup extends StatelessWidget {
                 onTap: () => onTaskOpen(task),
                 onCompleteTap: (center) => onTaskComplete(task, center),
                 onDelete: () => onTaskDelete(task),
+                onSendToSpace: onTaskSendToSpace != null
+                    ? () => onTaskSendToSpace!(task)
+                    : null,
                 horizontalInset: horizontalInset,
               ),
             );
@@ -428,6 +436,7 @@ class _InboxPendingRow extends StatelessWidget {
     required this.onCompleteTap,
     required this.onDelete,
     required this.horizontalInset,
+    this.onSendToSpace,
   });
 
   final Task task;
@@ -436,6 +445,7 @@ class _InboxPendingRow extends StatelessWidget {
   final void Function(Offset checkboxCenter) onCompleteTap;
   final VoidCallback onDelete;
   final double horizontalInset;
+  final VoidCallback? onSendToSpace;
 
   @override
   Widget build(BuildContext context) {
@@ -447,6 +457,7 @@ class _InboxPendingRow extends StatelessWidget {
       onCompleteToggle: () => onCompleteTap(Offset.zero),
       onEdit: onTap,
       onDelete: onDelete,
+      onSendToSpace: onSendToSpace,
       horizontalSurfaceInset: horizontalInset,
       child: InboxTaskRow(
         title: task.title,

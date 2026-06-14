@@ -66,6 +66,8 @@ abstract final class AppIcons {
   static final IconData psychology_outlined = SolarIconsBold.meditation;
   static final IconData restart_alt_outlined = SolarIconsBold.refresh;
   static final IconData save_outlined = SolarIconsBold.diskette;
+  static final IconData send = SolarIconsBold.plain2;
+  static final IconData send_outlined = SolarIconsBold.plain2;
   static final IconData schedule = SolarIconsBold.clockCircle;
   static final IconData schedule_outlined = SolarIconsBold.clockCircle;
   static final IconData school_outlined = SolarIconsBold.squareAcademicCap;

@@ -55,6 +55,8 @@ final syncBootstrapProvider = Provider<void>((ref) {
   final cursorStore = SyncCursorStore(ref.watch(sharedPreferencesProvider));
 
   Future<void> runSyncForUser(String userId) async {
+    final engine = ref.read(syncEngineProvider);
+    await engine.repairUnsyncedSpaces();
     final hasCursor = cursorStore.hasAnyCursorForUser(userId);
     if (hasCursor) {
       await scheduler.pullNow();
