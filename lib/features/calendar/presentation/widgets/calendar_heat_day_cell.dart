@@ -3,7 +3,7 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_heatmap_style.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -50,65 +50,51 @@ class CalendarHeatDayCell extends StatelessWidget {
     );
     final hasCount = isInVisibleMonth && count > 0;
 
-    return Semantics(
-      button: true,
+    return AppPressableSurface(
+      onPressed: onTap,
       selected: isSelected,
-      label: '${DateFormat.yMMMMd(localeTag).format(date)}, $count',
-      child: Material(
-        color: Colors.transparent,
-        child: AppPressMotion(
-          enabled: true,
-          child: GestureDetector(
-            onTap: onTap,
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.xs),
-              decoration: ShapeDecoration(
-                color: colors.background,
-                shape: AppShapes.smoothRect(
-                  AppRadius.dayCell,
-                  side: BorderSide(
-                    color: colors.border,
-                    width: isSelected
-                        ? 0
-                        : (isToday ? _borderWidthToday : _borderWidthNormal),
-                  ),
-                ),
-              ),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Align(
-                    alignment: Alignment.topLeft,
-                    child: Text(
-                      '${date.day}',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: colors.text,
-                        fontWeight: isSelected || isToday
-                            ? FontWeight.w700
-                            : FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  if (hasCount)
-                    Align(
-                      alignment: Alignment.bottomCenter,
-                      child: SizedBox.square(
-                        key: taskIndicatorDotKey,
-                        dimension: AppSpacing.xs,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: colors.count,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                    )
-                ],
+      semanticLabel: '${DateFormat.yMMMMd(localeTag).format(date)}, $count',
+      backgroundColor: colors.background,
+      customBorder: AppShapes.smoothRect(
+        AppRadius.dayCell,
+        side: BorderSide(
+          color: colors.border,
+          width: isSelected
+              ? 0
+              : (isToday ? _borderWidthToday : _borderWidthNormal),
+        ),
+      ),
+      padding: const EdgeInsets.all(AppSpacing.xs),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Align(
+            alignment: Alignment.topLeft,
+            child: Text(
+              '${date.day}',
+              style: AppTypography.bodySmall.copyWith(
+                color: colors.text,
+                fontWeight: isSelected || isToday
+                    ? FontWeight.w700
+                    : FontWeight.w600,
               ),
             ),
           ),
-        ),
+          if (hasCount)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: SizedBox.square(
+                key: taskIndicatorDotKey,
+                dimension: AppSpacing.xs,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.count,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            )
+        ],
       ),
     );
   }

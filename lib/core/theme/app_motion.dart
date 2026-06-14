@@ -13,15 +13,15 @@ abstract final class AppMotion {
   const AppMotion._();
 
   static const double restScale = 1;
-  static const double pressScale = 0.93;
+  static const double pressScale = 0.90;
   static const double restOpacity = 1;
-  static const double pressOpacity = 0.82;
+  static const double pressOpacity = 0.80;
   static const double taskCompleteScale = 0.985;
   static const double pageSwitchEnterScale = 0.992;
   static const double pageSwitchMinOpacity = 0.96;
   static const double pageSwitchScaleBounce = 0.08;
   static const double taskListTransitionBounce = 0;
-  static const double pressBounce = 0.22;
+  static const double pressBounce = 0.34;
   static const double slidableActionRevealBounce = 0.22;
   static const double inlineSearchBounce = 0.147;
   static const double inlineSearchOvershootScaleGain = 0.8;
@@ -35,7 +35,7 @@ abstract final class AppMotion {
   static const Duration segmentedControlIndicator = fast;
   static const Duration slidableActionReveal = fast;
   static const Duration inlineSearchSpring = Duration(milliseconds: 360);
-  static const Duration pressSpring = fast;
+  static const Duration pressSpring = Duration(milliseconds: 220);
   static const Duration checkComplete = Duration(milliseconds: 240);
   static const Duration taskEnter = Duration(milliseconds: 240);
   static const Duration taskExit = Duration(milliseconds: 220);
