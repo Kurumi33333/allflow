@@ -33,6 +33,55 @@ void main() {
       expect(result.canDirectCreate, isTrue);
     });
 
+    test('parses this week weekday with exact evening time', () {
+      final now = DateTime(2026, 6, 11, 10, 0); // Thursday
+      final result = parser.parse('本周五晚上10点交高数作业', now: now);
+
+      expect(result.dueAt, DateTime(2026, 6, 12, 22, 0));
+      expect(result.cleanedText, '交高数作业');
+      expect(result.canDirectCreate, isTrue);
+      expect(result.confidence, CaptureParseConfidence.high);
+    });
+
+    test('parses bare weekday with exact evening time', () {
+      final now = DateTime(2026, 6, 11, 10, 0); // Thursday
+      final result = parser.parse('周日晚上7点班会', now: now);
+
+      expect(result.dueAt, DateTime(2026, 6, 14, 19, 0));
+      expect(result.cleanedText, '班会');
+      expect(result.canDirectCreate, isTrue);
+    });
+
+    test('parses tonight and tomorrow night without direct create', () {
+      final now = DateTime(2026, 6, 11, 10, 0);
+      final tonight = parser.parse('今晚交报告', now: now);
+      final tomorrowNight = parser.parse('明晚开会', now: now);
+
+      expect(tonight.dueAt, DateTime(2026, 6, 11, 23, 59));
+      expect(tonight.canDirectCreate, isFalse);
+      expect(tonight.confidence, CaptureParseConfidence.medium);
+      expect(tomorrowNight.dueAt, DateTime(2026, 6, 12, 23, 59));
+      expect(tomorrowNight.canDirectCreate, isFalse);
+    });
+
+    test('date-only defaults to 23:59 and does not direct create', () {
+      final now = DateTime(2026, 6, 11, 10, 0);
+      final result = parser.parse('明天交 Java 作业', now: now);
+
+      expect(result.dueAt, DateTime(2026, 6, 12, 23, 59));
+      expect(result.canDirectCreate, isFalse);
+      expect(result.confidence, CaptureParseConfidence.medium);
+    });
+
+    test('weekday with daypart only does not direct create', () {
+      final now = DateTime(2026, 6, 11, 10, 0); // Thursday
+      final result = parser.parse('下周一上午实验验收', now: now);
+
+      expect(result.dueAt, DateTime(2026, 6, 15, 12, 0));
+      expect(result.canDirectCreate, isFalse);
+      expect(result.confidence, CaptureParseConfidence.medium);
+    });
+
     test('parses chinese digit morning time', () {
       final now = DateTime(2026, 5, 25, 10, 0);
       final result = parser.parse('明天早上八点交作业', now: now);
@@ -66,6 +115,15 @@ void main() {
       expect(result.canDirectCreate, isTrue);
     });
 
+    test('handles midnight edge cases like edge function', () {
+      final now = DateTime(2026, 6, 11, 10, 0);
+      final tonight = parser.parse('今晚12点提交', now: now);
+      final dawn = parser.parse('明天凌晨12点提交', now: now);
+
+      expect(tonight.dueAt, DateTime(2026, 6, 11, 23, 0));
+      expect(dawn.dueAt, DateTime(2026, 6, 12, 0, 0));
+    });
+
     test('returns no direct create when no time expression', () {
       final now = DateTime(2026, 5, 25, 10, 0);
       final result = parser.parse('复习操作系统', now: now);
@@ -93,6 +151,14 @@ void main() {
       expect(result.isSingleTaskCandidate, isFalse);
       expect(result.canDirectCreate, isFalse);
     });
+
+    test('does not remove useful location preposition from title', () {
+      final now = DateTime(2026, 6, 11, 10, 0);
+      final result = parser.parse('明天下午3点在群里发截图', now: now);
+
+      expect(result.cleanedText, '在群里发截图');
+      expect(result.canDirectCreate, isTrue);
+    });
   });
 
   group('CaptureSubmissionService', () {
@@ -114,6 +180,16 @@ void main() {
         now: DateTime(2026, 5, 25, 10, 0),
       );
 
+      expect(decision.route, CaptureSubmissionRoute.aiReview);
+    });
+
+    test('routes date-only local parse to ai review', () {
+      final decision = service.evaluate(
+        '明天交 Java 作业',
+        now: DateTime(2026, 6, 11, 10, 0),
+      );
+
+      expect(decision.parseResult.dueAt, DateTime(2026, 6, 12, 23, 59));
       expect(decision.route, CaptureSubmissionRoute.aiReview);
     });
 

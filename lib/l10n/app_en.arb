@@ -107,6 +107,12 @@
   "capturePrivacyNotice": "Your input is processed by AI to identify titles and deadlines. Nothing is stored without your confirmation.",
   "captureQuickAddHint": "Quick add, for example: submit proposal tomorrow",
   "captureEmptyQuickAdd": "Please enter a task first.",
+  "captureInputTooLong": "Content is too long, kept the first {maxLength} characters.",
+  "@captureInputTooLong": {
+    "placeholders": {
+      "maxLength": {}
+    }
+  },
   "captureMockOcrStarted": "Mock OCR started",
   "captureMockVoiceStarted": "Mock voice input started",
   "captureTagExam": "Milestone",

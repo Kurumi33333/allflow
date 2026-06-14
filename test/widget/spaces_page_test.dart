@@ -537,6 +537,7 @@ void main() {
 
       expect(find.text('邀请码'), findsOneWidget);
       expect(find.text('ABC12345'), findsOneWidget);
+      expect(find.text('复制邀请码'), findsNothing);
     });
 
     testWidgets('space detail derives invite code for legacy spaces',
@@ -554,7 +555,7 @@ void main() {
 
       expect(find.text('邀请码'), findsOneWidget);
       expect(find.text('LEGACYSP'), findsOneWidget);
-      expect(find.text('复制邀请码'), findsOneWidget);
+      expect(find.text('复制邀请码'), findsNothing);
     });
 
     testWidgets('space detail lets users rename the current space',

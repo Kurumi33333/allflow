@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:allflow/data/remote/supabase_task_client.dart';
 import 'package:allflow/services/ai/ai_draft_parser.dart';
 
@@ -29,4 +31,18 @@ class AiParsingService {
       rawResponse: json,
     );
   }
+}
+
+String formatAiParseFailureRawResponse(Object error) {
+  if (error is AiParseRemoteException) {
+    return jsonEncode({
+      'error': 'AI parse failed',
+      'status': error.status,
+      'response': error.data,
+    });
+  }
+  return jsonEncode({
+    'error': 'AI parse failed',
+    'message': error.toString(),
+  });
 }

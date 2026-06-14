@@ -4,6 +4,7 @@ import 'package:allflow/features/capture/presentation/widgets/capture_round_icon
 import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -164,7 +165,23 @@ void main() {
           .single;
     }
 
+    BoxConstraints inputConstraints() {
+      return tester
+          .widgetList<Container>(
+            find.ancestor(
+              of: find.byKey(const Key('captureQuickAddTextField')),
+              matching: find.byType(Container),
+            ),
+          )
+          .map((container) => container.constraints)
+          .whereType<BoxConstraints>()
+          .single;
+    }
+
     final idleDecoration = inputDecoration();
+    final constraints = inputConstraints();
+    expect(constraints.minHeight, CaptureTokens.quickAddHeight);
+    expect(constraints.maxHeight, CaptureTokens.quickAddMaxHeight);
     expect(idleDecoration.shape, isA<SmoothRectangleBorder>());
     final idleShape = idleDecoration.shape as SmoothRectangleBorder;
     expect(CaptureTokens.quickAddRadius, greaterThan(AppRadius.sm));
@@ -183,5 +200,185 @@ void main() {
     final focusedShape = inputDecoration().shape as SmoothRectangleBorder;
     expect(focusedShape.side, BorderSide.none);
     expect(inputDecoration().shadows, isNull);
+  });
+
+  testWidgets('compact input content is vertically centered in shell',
+      (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: CaptureQuickAddSection(
+              isDark: true,
+              hintText: '快速添加，例如：明天提交方案',
+              submitText: '智能创建任务',
+              emptyMessage: '请输入任务内容',
+              controller: controller,
+              onInputChanged: (_) {},
+              recognitionHint: '',
+              hasRecognizedDueAt: false,
+              onVoiceTap: () {},
+              onSubmit: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final shellRect = tester.getRect(
+      find
+          .ancestor(
+            of: find.byKey(const Key('captureQuickAddTextField')),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    final textFieldRect = tester.getRect(
+      find.byKey(const Key('captureQuickAddTextField')),
+    );
+    final voiceRect = tester.getRect(
+      find.byKey(const Key('captureQuickAddVoiceButton')),
+    );
+    final submitRect = tester.getRect(
+      find.byKey(const Key('captureQuickAddSubmitButton')),
+    );
+
+    expect(shellRect.height, CaptureTokens.quickAddHeight);
+    expect((textFieldRect.center.dy - shellRect.center.dy).abs(), lessThan(1));
+    expect((voiceRect.center.dy - shellRect.center.dy).abs(), lessThan(1));
+    expect((submitRect.center.dy - shellRect.center.dy).abs(), lessThan(1));
+  });
+
+  testWidgets('input supports bounded multiline text', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CaptureQuickAddSection(
+            isDark: false,
+            hintText: '输入任务',
+            submitText: '智能创建任务',
+            emptyMessage: '请输入任务内容',
+            controller: controller,
+            onInputChanged: (_) {},
+            recognitionHint: '',
+            hasRecognizedDueAt: false,
+            onVoiceTap: () {},
+            onSubmit: () {},
+          ),
+        ),
+      ),
+    );
+
+    final field = tester.widget<TextField>(
+      find.byKey(const Key('captureQuickAddTextField')),
+    );
+    expect(field.keyboardType, TextInputType.multiline);
+    expect(field.minLines, 1);
+    expect(field.maxLines, isNull);
+    expect(field.maxLength, CaptureTokens.quickAddMaxInputLength);
+    expect(
+      field.inputFormatters?.whereType<LengthLimitingTextInputFormatter>(),
+      isNotEmpty,
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('captureQuickAddTextField')),
+      '字' * (CaptureTokens.quickAddMaxInputLength + 8),
+    );
+    await tester.pump();
+    expect(controller.text.length, CaptureTokens.quickAddMaxInputLength);
+
+    final expandedField = tester.widget<TextField>(
+      find.byKey(const Key('captureQuickAddTextField')),
+    );
+    expect(expandedField.maxLines, isNull);
+  });
+
+  testWidgets('input removes object replacement clipboard placeholders',
+      (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CaptureQuickAddSection(
+            isDark: false,
+            hintText: '输入任务',
+            submitText: '智能创建任务',
+            emptyMessage: '请输入任务内容',
+            controller: controller,
+            onInputChanged: (_) {},
+            recognitionHint: '',
+            hasRecognizedDueAt: false,
+            onVoiceTap: () {},
+            onSubmit: () {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('captureQuickAddTextField')),
+      '\u0016\uFFFC\uFFFD各位同学注意一下，明天早上8:10前交作业',
+    );
+    await tester.pump();
+
+    expect(controller.text, '各位同学注意一下，明天早上8:10前交作业');
+  });
+
+  testWidgets('input shell keeps stable layout when text expands',
+      (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CaptureQuickAddSection(
+            isDark: false,
+            hintText: '输入任务',
+            submitText: '智能创建任务',
+            emptyMessage: '请输入任务内容',
+            controller: controller,
+            onInputChanged: (_) {},
+            recognitionHint: '',
+            hasRecognizedDueAt: false,
+            onVoiceTap: () {},
+            onSubmit: () {},
+          ),
+        ),
+      ),
+    );
+
+    Object shellChild() {
+      return tester
+          .widgetList<Container>(
+            find.ancestor(
+              of: find.byKey(const Key('captureQuickAddTextField')),
+              matching: find.byType(Container),
+            ),
+          )
+          .where((container) => container.decoration is ShapeDecoration)
+          .single
+          .child!;
+    }
+
+    expect(shellChild(), isA<Column>());
+
+    await tester.enterText(
+      find.byKey(const Key('captureQuickAddTextField')),
+      '各位同学注意一下，期末阶段事情比较多，请大家认真看完这条通知。\n明天早上8:10之前请把作业写完。',
+    );
+    await tester.pump();
+
+    expect(shellChild(), isA<Column>());
+    expect(controller.text, contains('期末阶段事情比较多'));
   });
 }

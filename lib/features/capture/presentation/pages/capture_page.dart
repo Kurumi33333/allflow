@@ -12,10 +12,12 @@ import 'package:allflow/data/remote/supabase_task_client.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/capture/presentation/services/capture_draft_builder.dart';
 import 'package:allflow/features/capture/presentation/services/capture_image_recognition_service.dart';
+import 'package:allflow/features/capture/presentation/services/capture_input_sanitizer.dart';
 import 'package:allflow/features/capture/presentation/services/capture_submission_service.dart';
 import 'package:allflow/features/capture/presentation/services/capture_time_rule_parser.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_page_body.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_highlight_text_controller.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/spaces/presentation/pages/shared_task_edit_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
@@ -339,7 +341,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       return;
     }
 
-    final resolvedText = recognizedText.trim();
+    final resolvedText = _boundedCaptureInput(recognizedText);
     final submitter = widget.recognizedImageTextSubmitter;
     if (submitter != null) {
       await submitter(resolvedText);
@@ -422,7 +424,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
 
   void _handleSpeechText(String text, {required bool finalResult}) {
     if (!mounted || _isDisposing || !_acceptSpeechResults) return;
-    final trimmed = text.trim();
+    final trimmed = _boundedCaptureInput(text, notify: finalResult);
     if (trimmed.isEmpty) return;
     _quickAddController.text = trimmed;
     _quickAddController.selection =
@@ -437,9 +439,10 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     String text, {
     required CaptureInputSource source,
   }) async {
-    if (text.trim().isEmpty) return;
+    final boundedText = _boundedCaptureInput(text);
+    if (boundedText.isEmpty) return;
     if (ref.read(captureDraftsProvider).isProcessing) return;
-    final decision = _submissionService.evaluate(text);
+    final decision = _submissionService.evaluate(boundedText);
     final changed = _quickAddController.updateMatchedSpans(
       decision.parseResult.matchedSpans,
     );
@@ -457,7 +460,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         decision.parseResult.dueAt != null) {
       try {
         await _createTaskWithRules(
-          originalText: text,
+          originalText: boundedText,
           resolvedTitle: decision.resolvedTitle,
           dueAt: decision.parseResult.dueAt!,
           source: source,
@@ -470,7 +473,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       }
     }
 
-    await _captureTextWithAi(text);
+    await _captureTextWithAi(boundedText);
   }
 
   Future<void> _createTaskWithRules({
@@ -560,7 +563,8 @@ class _CapturePageState extends ConsumerState<CapturePage> {
             );
           }
         }
-      } catch (_) {
+      } catch (error) {
+        aiRawResponse = formatAiParseFailureRawResponse(error);
         drafts = _draftBuilder.buildFromText(text: text, userId: userId);
         if (mounted && !_isDisposing) {
           showAppFeedbackSnackBar(context, context.l10n.captureAiParseFallback);
@@ -590,6 +594,23 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         notifier.setProcessing(false);
       }
     }
+  }
+
+  String _boundedCaptureInput(String text, {bool notify = true}) {
+    final trimmed = sanitizeCaptureInput(text);
+    final characters = trimmed.characters;
+    if (characters.length <= CaptureTokens.quickAddMaxInputLength) {
+      return trimmed;
+    }
+    if (notify && mounted && !_isDisposing) {
+      showAppFeedbackSnackBar(
+        context,
+        context.l10n.captureInputTooLong(
+          CaptureTokens.quickAddMaxInputLength,
+        ),
+      );
+    }
+    return characters.take(CaptureTokens.quickAddMaxInputLength).toString();
   }
 
   String _formatDueAtHint(DateTime dueAt) {

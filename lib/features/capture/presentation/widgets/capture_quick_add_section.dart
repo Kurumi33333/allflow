@@ -3,8 +3,10 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/features/capture/presentation/services/capture_input_sanitizer.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
 import 'capture_tokens.dart';
 
@@ -78,12 +80,37 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
     final isDark = widget.isDark;
     final backgroundColor =
         isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
+    final inputText = widget.controller.text.trim();
+    final useExpandedInput = inputText.contains('\n') ||
+        inputText.length > CaptureTokens.quickAddExpandedInputThreshold;
+    final textField = _CaptureQuickAddTextField(
+      controller: widget.controller,
+      focusNode: widget.focusNode,
+      hintText: widget.hintText,
+      isDark: isDark,
+      onInputChanged: widget.onInputChanged,
+    );
+    final voiceButton = CaptureRoundIconAction(
+      key: const Key('captureQuickAddVoiceButton'),
+      tooltip: widget.voiceEnabled ? '语音输入' : widget.voiceUnavailableMessage,
+      icon: AppIcons.mic_none_outlined,
+      onPressed: widget.voiceEnabled ? widget.onVoiceTap : null,
+    );
+    final submitButton = CaptureRoundIconAction(
+      key: const Key('captureQuickAddSubmitButton'),
+      tooltip: '提交任务',
+      icon: AppIcons.arrow_upward,
+      onPressed: _canSubmit ? widget.onSubmit : null,
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          height: CaptureTokens.quickAddHeight,
+          constraints: const BoxConstraints(
+            minHeight: CaptureTokens.quickAddHeight,
+            maxHeight: CaptureTokens.quickAddMaxHeight,
+          ),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md3),
           decoration: ShapeDecoration(
             color: backgroundColor,
@@ -91,60 +118,57 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
               CaptureTokens.quickAddRadius,
             ),
           ),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                AppIcons.bolt_outlined,
-                color: isDark
-                    ? AppColors.darkTextTertiary
-                    : AppColors.textTertiary,
-                size: AppIconTokens.smPlus,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: TextField(
-                  key: const Key('captureQuickAddTextField'),
-                  controller: widget.controller,
-                  focusNode: widget.focusNode,
-                  autofocus: true,
-                  onChanged: widget.onInputChanged,
-                  decoration: InputDecoration(
-                    hintText: widget.hintText,
-                    hintStyle: AppTypography.bodyLarge.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextTertiary
-                          : AppColors.textTertiary,
+              SizedBox(
+                height: useExpandedInput ? null : CaptureTokens.quickAddHeight,
+                child: Row(
+                  crossAxisAlignment: useExpandedInput
+                      ? CrossAxisAlignment.start
+                      : CrossAxisAlignment.center,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: useExpandedInput ? AppSpacing.xs2 : 0,
+                      ),
+                      child: _CaptureQuickAddLeadingIcon(isDark: isDark),
                     ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    filled: false,
-                    contentPadding: EdgeInsets.zero,
-                    isDense: true,
-                  ),
-                  style: AppTypography.bodyLarge.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
-                  ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: useExpandedInput
+                              ? CaptureTokens.quickAddExpandedTextMaxHeight
+                              : CaptureTokens.quickAddCompactTextMaxHeight,
+                        ),
+                        child: textField,
+                      ),
+                    ),
+                    if (!useExpandedInput) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      voiceButton,
+                      const SizedBox(
+                        width: CaptureTokens.quickAddActionGapCompact,
+                      ),
+                      submitButton,
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              CaptureRoundIconAction(
-                key: const Key('captureQuickAddVoiceButton'),
-                tooltip: widget.voiceEnabled
-                    ? '语音输入'
-                    : widget.voiceUnavailableMessage,
-                icon: AppIcons.mic_none_outlined,
-                onPressed: widget.voiceEnabled ? widget.onVoiceTap : null,
-              ),
-              const SizedBox(width: CaptureTokens.quickAddActionGapCompact),
-              CaptureRoundIconAction(
-                key: const Key('captureQuickAddSubmitButton'),
-                tooltip: '提交任务',
-                icon: AppIcons.arrow_upward,
-                onPressed: _canSubmit ? widget.onSubmit : null,
-              ),
+              if (useExpandedInput) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    voiceButton,
+                    const SizedBox(
+                      width: CaptureTokens.quickAddActionGapCompact,
+                    ),
+                    submitButton,
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -164,6 +188,76 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _CaptureQuickAddLeadingIcon extends StatelessWidget {
+  const _CaptureQuickAddLeadingIcon({required this.isDark});
+
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Icon(
+      AppIcons.bolt_outlined,
+      color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+      size: AppIconTokens.smPlus,
+    );
+  }
+}
+
+class _CaptureQuickAddTextField extends StatelessWidget {
+  const _CaptureQuickAddTextField({
+    required this.controller,
+    required this.focusNode,
+    required this.hintText,
+    required this.isDark,
+    required this.onInputChanged,
+  });
+
+  final TextEditingController controller;
+  final FocusNode? focusNode;
+  final String hintText;
+  final bool isDark;
+  final ValueChanged<String> onInputChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      key: const Key('captureQuickAddTextField'),
+      controller: controller,
+      focusNode: focusNode,
+      autofocus: true,
+      onChanged: onInputChanged,
+      keyboardType: TextInputType.multiline,
+      textInputAction: TextInputAction.newline,
+      textAlignVertical: TextAlignVertical.center,
+      minLines: 1,
+      maxLines: null,
+      maxLength: CaptureTokens.quickAddMaxInputLength,
+      inputFormatters: [
+        captureInputSanitizingFormatter(),
+        LengthLimitingTextInputFormatter(
+          CaptureTokens.quickAddMaxInputLength,
+        ),
+      ],
+      decoration: InputDecoration(
+        hintText: hintText,
+        counterText: '',
+        hintStyle: AppTypography.bodyLarge.copyWith(
+          color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+        ),
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        filled: false,
+        contentPadding: EdgeInsets.zero,
+        isDense: true,
+      ),
+      style: AppTypography.bodyLarge.copyWith(
+        color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+      ),
     );
   }
 }

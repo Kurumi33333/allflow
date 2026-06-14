@@ -6,6 +6,7 @@ class CaptureHighlightTextController extends TextEditingController {
   double _highlightOpacity = 1;
 
   bool updateMatchedSpans(List<CaptureMatchedSpan> spans) {
+    if (_hasActiveComposingRange()) return false;
     final normalized = _normalize(spans);
     if (_isSame(normalized, _matchedSpans)) return false;
     _matchedSpans = normalized;
@@ -14,6 +15,7 @@ class CaptureHighlightTextController extends TextEditingController {
   }
 
   void setHighlightOpacity(double opacity) {
+    if (_hasActiveComposingRange()) return;
     final next = opacity.clamp(0, 1).toDouble();
     if ((next - _highlightOpacity).abs() < 0.001) return;
     _highlightOpacity = next;
@@ -28,7 +30,9 @@ class CaptureHighlightTextController extends TextEditingController {
     TextStyle? style,
     required bool withComposing,
   }) {
-    if (text.isEmpty || _matchedSpans.isEmpty) {
+    if (text.isEmpty ||
+        _matchedSpans.isEmpty ||
+        (withComposing && _hasActiveComposingRange())) {
       return super.buildTextSpan(
         context: context,
         style: style,
@@ -71,6 +75,13 @@ class CaptureHighlightTextController extends TextEditingController {
     }
 
     return TextSpan(style: normalStyle, children: spans);
+  }
+
+  bool _hasActiveComposingRange() {
+    final composing = value.composing;
+    return composing.isValid &&
+        !composing.isCollapsed &&
+        composing.end <= text.length;
   }
 
   List<CaptureMatchedSpan> _normalize(List<CaptureMatchedSpan> spans) {
