@@ -16,6 +16,7 @@ import 'package:allflow/data/remote/supabase_shared_task_client.dart';
 import 'package:allflow/data/remote/supabase_space_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 class SyncEngine {
   SyncEngine({
@@ -533,5 +534,55 @@ class SyncEngine {
   DateTime? _parseRemoteDate(Object? raw) {
     if (raw is! String || raw.trim().isEmpty) return null;
     return DateTime.parse(raw).toLocal();
+  }
+
+  Future<void> repairUnsyncedSpaces() async {
+    final spaces = await _db.spaceDao.getAll();
+    if (spaces.isEmpty) return;
+    final now = DateTime.now();
+    var enqueued = 0;
+    for (final space in spaces) {
+      final pending = await _db.syncOperationDao.getPendingForEntity(
+        entityType: 'space',
+        entityId: space.id,
+      );
+      if (pending.isNotEmpty) continue;
+      final model = localSpaceToModel(space);
+      await _db.syncOperationDao.enqueue(
+        SyncOperationsCompanion.insert(
+          id: const Uuid().v4(),
+          entityType: 'space',
+          entityId: space.id,
+          operation: 'create',
+          payloadJson: jsonEncode(spaceToJson(model)),
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      enqueued += 1;
+    }
+    final members = await _db.spaceDao.getAllMembers();
+    for (final member in members) {
+      final pending = await _db.syncOperationDao.getPendingForEntity(
+        entityType: 'space_member',
+        entityId: member.id,
+      );
+      if (pending.isNotEmpty) continue;
+      await _db.syncOperationDao.enqueue(
+        SyncOperationsCompanion.insert(
+          id: const Uuid().v4(),
+          entityType: 'space_member',
+          entityId: member.id,
+          operation: 'create',
+          payloadJson: jsonEncode(spaceMemberToJson(member)),
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      enqueued += 1;
+    }
+    if (enqueued > 0) {
+      SyncLog.info('repair: re-enqueued $enqueued space/member ops');
+    }
   }
 }

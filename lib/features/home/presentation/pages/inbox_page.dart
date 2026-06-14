@@ -14,11 +14,17 @@ import 'package:allflow/features/tasks/utils/task_search.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
+import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
+import 'package:allflow/models/shared_task.dart';
+import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_inline_header_search.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/shared/widgets/space_picker_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// 把 partition + completed 排序结果缓存到 provider 层。
 /// 任务列表不变时 build() 不再重复 O(n log n) 排序分组。
@@ -100,6 +106,53 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     );
   }
 
+  Future<void> _handleSendToSpace(Task task) async {
+    final space = await showSpacePickerSheet(context);
+    if (space == null || !mounted) return;
+    await _sendTaskToSpace(task, space);
+  }
+
+  Future<void> _sendTaskToSpace(Task task, Space space) async {
+    final userId = _currentUserId();
+    final publisherName = _publisherName();
+    final sharedTask = SharedTask(
+      id: '',
+      title: task.title,
+      spaceId: space.id,
+      spaceName: space.name,
+      dueAt: task.dueAt,
+      isImportant: task.isImportant,
+      note: task.note,
+      sourceText: task.sourceText,
+      createdBy: userId,
+      postedBy: publisherName,
+    );
+    await ref.read(sharedTasksProvider.notifier).addSharedTask(sharedTask);
+    await ref.read(taskActionsProvider.notifier).deleteTask(task.id);
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text('已发送到 ${space.name}，本地任务已移除'),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
+  String _currentUserId() {
+    try {
+      return Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
+    } catch (_) {
+      return 'local_user';
+    }
+  }
+
+  String _publisherName() {
+    final name = ref.read(settingsProvider).displayName.trim();
+    return name.isEmpty ? _currentUserId() : name;
+  }
+
   Future<void> _handleDeleteTap(Task task) async {
     final l10n = context.l10n;
     final confirmed = await showAppConfirmDialog(
@@ -168,6 +221,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                         onTaskOpen: _openTask,
                         onTaskComplete: _handleCompleteTap,
                         onTaskDelete: _handleDeleteTap,
+                        onTaskSendToSpace: _handleSendToSpace,
                         horizontalInset: AppSpacing.pageHorizontal,
                       ),
                     ],

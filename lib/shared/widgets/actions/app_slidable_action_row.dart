@@ -131,6 +131,7 @@ class AppSlidableTaskRow extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.child,
+    this.onSendToSpace,
     this.surfaceStyle = AppSlidableSurfaceStyle.card,
     this.horizontalSurfaceInset = AppSpacing.none,
     this.showBottomDivider = true,
@@ -141,6 +142,7 @@ class AppSlidableTaskRow extends StatelessWidget {
   final VoidCallback onCompleteToggle;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback? onSendToSpace;
   final Widget child;
   final AppSlidableSurfaceStyle surfaceStyle;
   final double horizontalSurfaceInset;
@@ -155,6 +157,13 @@ class AppSlidableTaskRow extends StatelessWidget {
       horizontalSurfaceInset: horizontalSurfaceInset,
       showBottomDivider: showBottomDivider,
       startActions: [
+        if (onSendToSpace != null)
+          AppSlidableAction(
+            icon: AppIcons.send,
+            label: '发送',
+            backgroundColor: AppColors.sharedFg,
+            onPressed: onSendToSpace!,
+          ),
         AppSlidableAction(
           icon: completed
               ? AppIcons.restart_alt_outlined
