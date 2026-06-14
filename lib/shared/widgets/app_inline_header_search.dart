@@ -129,18 +129,39 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
     return SingleMotionBuilder(
       key: AppInlineHeaderSearch.motionKey,
       motion: AppMotion.inlineSearchMotion(context),
-      value: _active ? AppMotion.visibleProgress : AppMotion.hiddenProgress,
-      builder: (context, progress, child) {
+      value: _active
+          ? expandedWidth
+          : AppActionTokens.inlineSearchCollapsedWidth,
+      builder: (context, springWidth, child) {
+        // 弹簧直接驱动宽度本身：过冲会越过全宽再回弹（物理回弹，非手算）。
+        // 上限 clamp 到可用宽度只为防溢出，不影响正常屏下的回弹空间。
+        final width = springWidth
+            .clamp(AppActionTokens.inlineSearchCollapsedWidth, maxWidth)
+            .toDouble();
+        final span =
+            expandedWidth - AppActionTokens.inlineSearchCollapsedWidth;
+        final progress = span <= AppMotion.hiddenProgress
+            ? AppMotion.hiddenProgress
+            : (width - AppActionTokens.inlineSearchCollapsedWidth) / span;
         final clamped = progress
             .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
             .toDouble();
-        final maxFieldWidth =
-            expandedWidth - AppActionTokens.inlineSearchCollapsedWidth;
         final gap = AppActionTokens.inlineSearchFieldGap * clamped;
         final fieldWidth =
-            (maxFieldWidth - AppActionTokens.inlineSearchFieldGap) * clamped;
-        final width =
-            AppActionTokens.inlineSearchCollapsedWidth + gap + fieldWidth;
+            (width - AppActionTokens.inlineSearchCollapsedWidth - gap)
+                .clamp(AppMotion.hiddenProgress, double.infinity)
+                .toDouble();
+
+        // 收起时 springWidth 会过冲到按钮宽度下限以下（向内回弹），这段被
+        // width 的 clamp 裁掉。把它转成整体 scale 收缩再弹回 1，让收起的
+        // 弹性可见——与展开向外撑宽度的弹性视觉对称。
+        final undershoot =
+            (AppActionTokens.inlineSearchCollapsedWidth - springWidth)
+                .clamp(AppMotion.hiddenProgress, double.infinity)
+                .toDouble();
+        final scale = AppMotion.restScale -
+            (undershoot / AppActionTokens.inlineSearchCollapsedWidth) *
+                AppMotion.inlineSearchOvershootScaleGain;
 
         if (!_active && _renderField && clamped <= AppMotion.hiddenProgress) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -151,7 +172,10 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
 
         return TapRegion(
           onTapOutside: (_) => _handleTapOutside(),
-          child: SizedBox(
+          child: Transform.scale(
+            scale: scale,
+            alignment: Alignment.centerRight,
+            child: SizedBox(
             width: width,
             height: AppActionTokens.inlineSearchHeight,
             child: Stack(
@@ -199,6 +223,7 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
                 ),
               ],
             ),
+          ),
           ),
         );
       },
