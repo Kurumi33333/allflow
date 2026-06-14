@@ -266,13 +266,6 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
               AppActionTokens.captureFabSize + AppSpacing.xl2,
             ),
             children: [
-              if (hasInviteCode) ...[
-                _SpaceInviteCodeRow(
-                  inviteCode: inviteCode,
-                  isDark: isDark,
-                ),
-                const SizedBox(height: AppSpacing.sectionGap),
-              ],
               Row(
                 children: [
                   Expanded(
@@ -360,51 +353,6 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
   }
 }
 
-class _SpaceInviteCodeRow extends StatelessWidget {
-  const _SpaceInviteCodeRow({
-    required this.inviteCode,
-    required this.isDark,
-  });
-
-  final String inviteCode;
-  final bool isDark;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final primary = isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
-    final secondary =
-        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
-
-    return Row(
-      children: [
-        Icon(
-          AppIcons.vpn_key_outlined,
-          color: secondary,
-          size: AppActionTokens.iconSize(AppActionSize.sm),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.spacesJoinCode,
-                style: AppTypography.caption.copyWith(color: secondary),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                inviteCode,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.titleMedium.copyWith(color: primary),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
 
 Future<String?> _showRenameSpaceDialog(
   BuildContext context,

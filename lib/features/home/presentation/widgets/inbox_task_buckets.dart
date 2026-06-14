@@ -48,7 +48,11 @@ InboxTaskBuckets partitionInboxTasks(List<Task> tasks, DateTime now) {
     pending.add(task);
     if (dueDay.isAfter(today)) continue;
     if (dueDay == today) {
-      todayPendingCount++;
+      if (task.dueAt.isBefore(now)) {
+        overduePendingCount++;
+      } else {
+        todayPendingCount++;
+      }
     } else {
       overduePendingCount++;
     }
@@ -60,7 +64,7 @@ InboxTaskBuckets partitionInboxTasks(List<Task> tasks, DateTime now) {
     return a.createdAt.compareTo(b.createdAt);
   });
 
-  final groups = _groupByTime(pending, today);
+  final groups = _groupByTime(pending, today, now);
 
   return InboxTaskBuckets(
     pending: pending,
@@ -71,20 +75,26 @@ InboxTaskBuckets partitionInboxTasks(List<Task> tasks, DateTime now) {
   );
 }
 
-List<PendingTimeGroup> _groupByTime(List<Task> sorted, DateTime today) {
+List<PendingTimeGroup> _groupByTime(
+    List<Task> sorted, DateTime today, DateTime now) {
   final tomorrow = today.add(const Duration(days: 1));
   final map = <PendingTimeBucket, List<Task>>{};
 
   for (final task in sorted) {
     final dueDay =
         DateTime(task.dueAt.year, task.dueAt.month, task.dueAt.day);
-    final bucket = dueDay.isBefore(today)
-        ? PendingTimeBucket.overdue
-        : dueDay == today
-            ? PendingTimeBucket.today
-            : dueDay == tomorrow
-                ? PendingTimeBucket.tomorrow
-                : PendingTimeBucket.later;
+    final PendingTimeBucket bucket;
+    if (dueDay.isBefore(today)) {
+      bucket = PendingTimeBucket.overdue;
+    } else if (dueDay == today) {
+      bucket = task.dueAt.isBefore(now)
+          ? PendingTimeBucket.overdue
+          : PendingTimeBucket.today;
+    } else if (dueDay == tomorrow) {
+      bucket = PendingTimeBucket.tomorrow;
+    } else {
+      bucket = PendingTimeBucket.later;
+    }
     (map[bucket] ??= []).add(task);
   }
 

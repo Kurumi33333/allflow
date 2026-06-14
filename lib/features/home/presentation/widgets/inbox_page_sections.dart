@@ -572,7 +572,11 @@ PendingTimeBucket _bucketForPendingTask(Task task, DateTime now) {
   final tomorrow = today.add(const Duration(days: 1));
   final dueDay = DateTime(task.dueAt.year, task.dueAt.month, task.dueAt.day);
   if (dueDay.isBefore(today)) return PendingTimeBucket.overdue;
-  if (dueDay == today) return PendingTimeBucket.today;
+  if (dueDay == today) {
+    return task.dueAt.isBefore(now)
+        ? PendingTimeBucket.overdue
+        : PendingTimeBucket.today;
+  }
   if (dueDay == tomorrow) return PendingTimeBucket.tomorrow;
   return PendingTimeBucket.later;
 }
@@ -641,7 +645,7 @@ _PendingTimeMeta _buildPendingTimeMeta(Task task, DateTime now) {
   final tomorrow = today.add(const Duration(days: 1));
   final dueDay = DateTime(task.dueAt.year, task.dueAt.month, task.dueAt.day);
 
-  if (dueDay.isBefore(today)) {
+  if (dueDay.isBefore(today) || (dueDay == today && task.dueAt.isBefore(now))) {
     return _PendingTimeMeta(
       label: formatTaskSubtitle(task.dueAt),
       color:
