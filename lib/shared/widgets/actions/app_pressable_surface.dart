@@ -9,6 +9,7 @@ class AppPressableSurface extends StatelessWidget {
     this.onPressed,
     this.tooltip,
     this.semanticLabel,
+    this.selected,
     this.padding,
     this.constraints,
     this.alignment = Alignment.center,
@@ -25,6 +26,7 @@ class AppPressableSurface extends StatelessWidget {
   final VoidCallback? onPressed;
   final String? tooltip;
   final String? semanticLabel;
+  final bool? selected;
   final EdgeInsetsGeometry? padding;
   final BoxConstraints? constraints;
   final AlignmentGeometry alignment;
@@ -126,6 +128,7 @@ class AppPressableSurface extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: onPressed != null,
+      selected: selected,
       label: semanticLabel ?? tooltip,
       child: current,
     );

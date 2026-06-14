@@ -2,7 +2,10 @@ import 'package:allflow/core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 
-@Deprecated('Use AppPressableSurface or direct Material/Ink widgets instead.')
+/// 底层按压弹簧原语：scale + opacity 的 motor 物理反馈。
+///
+/// 业务层请勿直接使用，统一走语义组件 [AppPressableSurface]
+/// （它在 onPressed != null 时内部包裹本组件）。本类仅作为内部原语存在。
 class AppPressMotion extends StatefulWidget {
   const AppPressMotion({
     super.key,

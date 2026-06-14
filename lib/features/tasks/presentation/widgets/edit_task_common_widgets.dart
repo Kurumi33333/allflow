@@ -4,7 +4,7 @@ import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -102,49 +102,43 @@ class EditTaskTagChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPressMotion(
-      enabled: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md3, vertical: AppSpacing.xs2),
-          decoration: ShapeDecoration(
-            color: selected
-                ? (isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight)
-                : (isDark
-                    ? AppColors.darkSurfaceSecondary
-                    : AppColors.surfaceSecondary),
-            shape: AppShapes.smoothRect(AppRadius.chip),
+    return AppPressableSurface(
+      onPressed: onTap,
+      selected: selected,
+      backgroundColor: selected
+          ? (isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight)
+          : (isDark
+              ? AppColors.darkSurfaceSecondary
+              : AppColors.surfaceSecondary),
+      customBorder: AppShapes.smoothRect(AppRadius.chip),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md3, vertical: AppSpacing.xs2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(
+              icon,
+              size: AppIconTokens.xs,
+              color: selected
+                  ? (isDark ? AppColors.darkPrimary : AppColors.primary)
+                  : (isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.textSecondary),
+            ),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: AppTypography.chipText.copyWith(
+              color: selected
+                  ? (isDark ? AppColors.darkPrimary : AppColors.primary)
+                  : (isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.textSecondary),
+            ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: AppIconTokens.xs,
-                  color: selected
-                      ? (isDark ? AppColors.darkPrimary : AppColors.primary)
-                      : (isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.textSecondary),
-                ),
-                const SizedBox(width: 4),
-              ],
-              Text(
-                label,
-                style: AppTypography.chipText.copyWith(
-                  color: selected
-                      ? (isDark ? AppColors.darkPrimary : AppColors.primary)
-                      : (isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.textSecondary),
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }
@@ -168,55 +162,49 @@ class EditTaskRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPressMotion(
-      enabled: true,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.cardPadding,
-            vertical: AppSpacing.md,
-          ),
-          child: Row(
-            children: [
-              EditTaskLeadingIcon(isDark: isDark, icon: icon),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      style: AppTypography.captionBold.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextTertiary
-                            : AppColors.textTertiary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.micro),
-                    Text(
-                      value,
-                      style: AppTypography.bodyMedium.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+    return AppPressableSurface(
+      onPressed: onTap,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.cardPadding,
+        vertical: AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          EditTaskLeadingIcon(isDark: isDark, icon: icon),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: AppTypography.captionBold.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary,
+                  ),
                 ),
-              ),
-              Icon(
-                AppIcons.chevron_right,
-                color: isDark
-                    ? AppColors.darkTextTertiary
-                    : AppColors.textTertiary,
-                size: AppIconTokens.iconSizeSm,
-              ),
-            ],
+                const SizedBox(height: AppSpacing.micro),
+                Text(
+                  value,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+          Icon(
+            AppIcons.chevron_right,
+            color: isDark
+                ? AppColors.darkTextTertiary
+                : AppColors.textTertiary,
+            size: AppIconTokens.iconSizeSm,
+          ),
+        ],
       ),
     );
   }
