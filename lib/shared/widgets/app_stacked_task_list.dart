@@ -93,7 +93,11 @@ class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>> {
       value: targetHeight,
       from: initialHeight,
       onAnimationStatusChanged: (status) {
-        if (status != AnimationStatus.completed || !expanded || !mounted) {
+        // motor 的 bouncy 弹簧在展开方向落定时上报的是 dismissed 而非
+        // completed，两个终止态都视为「动画结束」，否则永远切不回真实列表。
+        final settled = status == AnimationStatus.completed ||
+            status == AnimationStatus.dismissed;
+        if (!settled || !expanded || !mounted) {
           return;
         }
         setState(() => _showExpandedList = true);
