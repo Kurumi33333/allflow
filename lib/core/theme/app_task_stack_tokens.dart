@@ -23,6 +23,7 @@ abstract final class AppTaskStackTokens {
   static const double collapseControlTopPadding = AppSpacing.sm;
   static const double collapseControlTapSize = AppSpacing.xl;
   static const double collapseControlIconSize = AppSpacing.md2;
-  static const double taskStackBounce = 0.22;
-  static const Duration taskStackExpand = Duration(milliseconds: 360);
+  static const double taskStackBounce = 0.12;
+  static const double taskStackCollapseBounce = 0.0;
+  static const Duration taskStackExpand = Duration(milliseconds: 380);
 }

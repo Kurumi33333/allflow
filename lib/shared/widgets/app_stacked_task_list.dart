@@ -89,7 +89,7 @@ class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>> {
         expanded ? _collapsedHeight(itemCount) : _expandedHeight(itemCount);
 
     return SingleMotionBuilder(
-      motion: AppMotion.taskStackMotion(context),
+      motion: AppMotion.taskStackMotion(context, expanded: expanded),
       value: targetHeight,
       from: initialHeight,
       onAnimationStatusChanged: (status) {
@@ -120,7 +120,7 @@ class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>> {
         children: [
           for (var index = itemCount - 1; index >= 0; index -= 1)
             _StackPositionedCard(
-              motion: AppMotion.taskStackMotion(context),
+              motion: AppMotion.taskStackMotion(context, expanded: expanded),
               expanded: expanded,
               index: index,
               child: widget.builder(context, widget.items[index]),

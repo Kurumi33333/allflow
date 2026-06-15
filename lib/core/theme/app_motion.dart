@@ -96,11 +96,13 @@ abstract final class AppMotion {
     return const CupertinoMotion.interactive(snapToEnd: true);
   }
 
-  static Motion taskStackMotion(BuildContext context) {
+  static Motion taskStackMotion(BuildContext context, {bool expanded = true}) {
     if (systemReduced(context)) return const Motion.none();
-    return const CupertinoMotion.bouncy(
+    return CupertinoMotion.bouncy(
       duration: AppTaskStackTokens.taskStackExpand,
-      extraBounce: AppTaskStackTokens.taskStackBounce,
+      extraBounce: expanded
+          ? AppTaskStackTokens.taskStackBounce
+          : AppTaskStackTokens.taskStackCollapseBounce,
     );
   }
 
