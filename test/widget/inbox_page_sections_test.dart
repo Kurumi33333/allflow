@@ -1,6 +1,8 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_task_stack_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
@@ -9,6 +11,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
+import 'package:allflow/shared/widgets/app_stacked_task_list.dart';
 import 'package:allflow/shared/widgets/app_task_list_motion_item.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
@@ -393,7 +396,7 @@ void main() {
         id: 'today',
         userId: 'user-1',
         title: '今天任务',
-        dueAt: DateTime(2026, 5, 29, 9),
+        dueAt: DateTime(2026, 5, 29, 13),
       ),
       Task(
         id: 'overdue',
@@ -471,6 +474,513 @@ void main() {
     final shapeDecoration = pendingDecoration! as ShapeDecoration;
     expect(shapeDecoration.color, AppColors.surfaceRaised);
     expect(shapeDecoration.shape, isA<SmoothRectangleBorder>());
+  });
+
+  testWidgets('pending groups stack only tasks after the first three',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      4,
+      (index) => Task(
+        id: 'stack-pending-$index',
+        userId: 'user-1',
+        title: '堆叠任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                pending: pendingTasks,
+                now: now,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('堆叠任务0'), findsOneWidget);
+    expect(find.text('堆叠任务1'), findsOneWidget);
+    expect(find.text('堆叠任务2'), findsOneWidget);
+    expect(find.byType(AppStackedTaskList<Task>), findsOneWidget);
+    expect(find.text('堆叠任务3'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('堆叠任务0')).dy,
+      lessThan(tester.getTopLeft(find.text('堆叠任务2')).dy),
+    );
+  });
+
+  testWidgets('pending stack exposed card gap matches regular task gap',
+      (tester) async {
+    expect(AppTaskStackTokens.backCardOffset, AppSpacing.sm);
+  });
+
+  testWidgets('stacked task card keeps the regular task card height',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      4,
+      (index) => Task(
+        id: 'height-stack-pending-$index',
+        userId: 'user-1',
+        title: '高度任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                pending: pendingTasks,
+                now: now,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final regularSurface = find.ancestor(
+      of: find.text('高度任务0'),
+      matching: find.byKey(AppSlidableTaskRow.surfaceKey),
+    );
+    final stackedSurface = find.ancestor(
+      of: find.text('高度任务2'),
+      matching: find.byKey(AppSlidableTaskRow.surfaceKey),
+    );
+
+    expect(
+      find.ancestor(
+        of: find.text('高度任务2'),
+        matching: find.byType(AppStackedTaskList<Task>),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.getSize(stackedSurface).height,
+      tester.getSize(regularSurface).height,
+    );
+  });
+
+  testWidgets('tapping pending stack expands all tasks', (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      4,
+      (index) => Task(
+        id: 'expand-stack-pending-$index',
+        userId: 'user-1',
+        title: '展开任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                pending: pendingTasks,
+                now: now,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('展开今天剩余任务'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('展开任务0'), findsOneWidget);
+    expect(find.text('展开任务1'), findsOneWidget);
+    expect(find.text('展开任务2'), findsOneWidget);
+    expect(find.text('展开任务3'), findsOneWidget);
+  });
+
+  testWidgets('expanded pending stack can collapse back to three cards',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      4,
+      (index) => Task(
+        id: 'collapse-stack-pending-$index',
+        userId: 'user-1',
+        title: '收起任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                pending: pendingTasks,
+                now: now,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('展开今天剩余任务'));
+    await tester.pumpAndSettle();
+    expect(find.text('收起任务3'), findsOneWidget);
+
+    final headingTop = tester.getTopLeft(find.text('今天 4')).dy;
+    final toggleTop = tester.getTopLeft(find.bySemanticsLabel('收起今天剩余任务')).dy;
+    expect((toggleTop - headingTop).abs(), lessThanOrEqualTo(AppSpacing.sm));
+
+    await tester.tap(find.bySemanticsLabel('收起今天剩余任务'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    final reveal = tester.widget<Align>(
+      find.byKey(AppStackedTaskList.expandedRevealKey),
+    );
+    expect(reveal.heightFactor, greaterThan(AppMotion.hiddenProgress));
+    expect(reveal.heightFactor, lessThan(AppMotion.visibleProgress));
+    await tester.pumpAndSettle();
+
+    expect(find.text('收起任务0'), findsOneWidget);
+    expect(find.text('收起任务1'), findsOneWidget);
+    expect(find.text('收起任务2'), findsOneWidget);
+    expect(find.text('收起任务3'), findsOneWidget);
+  });
+
+  testWidgets('pending stack expand drives an intermediate height reveal',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      4,
+      (index) => Task(
+        id: 'animated-stack-pending-$index',
+        userId: 'user-1',
+        title: '动画任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                pending: pendingTasks,
+                now: now,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('展开今天剩余任务'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+
+    final reveal = tester.widget<Align>(
+      find.byKey(AppStackedTaskList.expandedRevealKey),
+    );
+    expect(reveal.heightFactor, greaterThan(AppMotion.hiddenProgress));
+    expect(reveal.heightFactor, lessThan(AppMotion.visibleProgress));
+  });
+
+  testWidgets('pending stack spring moves lower cards into list position',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      4,
+      (index) => Task(
+        id: 'move-stack-pending-$index',
+        userId: 'user-1',
+        title: '位移动画任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                pending: pendingTasks,
+                now: now,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final collapsedTop = tester.getTopLeft(find.text('位移动画任务3')).dy;
+    await tester.tap(find.bySemanticsLabel('展开今天剩余任务'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    final movingTop = tester.getTopLeft(find.text('位移动画任务3')).dy;
+    await tester.pumpAndSettle();
+    final expandedTop = tester.getTopLeft(find.text('位移动画任务3')).dy;
+
+    expect(movingTop, greaterThan(collapsedTop));
+    expect(movingTop, lessThan(expandedTop));
+  });
+
+  testWidgets('pending stack reveal fully contains the last expanded card',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      5,
+      (index) => Task(
+        id: 'clip-stack-pending-$index',
+        userId: 'user-1',
+        title: '裁切任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                pending: pendingTasks,
+                now: now,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('展开今天剩余任务'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 360));
+
+    final revealBottom = tester
+        .getBottomLeft(find.byKey(AppStackedTaskList.expandedRevealKey))
+        .dy;
+    final lastSurfaceBottom = tester
+        .getBottomLeft(
+          find.ancestor(
+            of: find.text('裁切任务4'),
+            matching: find.byKey(AppSlidableTaskRow.surfaceKey),
+          ),
+        )
+        .dy;
+
+    expect(lastSurfaceBottom, lessThanOrEqualTo(revealBottom));
+  });
+
+  testWidgets('pending stack uses physical card pose motion builders',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      4,
+      (index) => Task(
+        id: 'physical-stack-pending-$index',
+        userId: 'user-1',
+        title: '物理堆叠任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                pending: pendingTasks,
+                now: now,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(AppStackedTaskList<Task>),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is MotionBuilder && widget is! SingleMotionBuilder,
+        ),
+      ),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('three-item pending groups stay as a regular list',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      3,
+      (index) => Task(
+        id: 'short-pending-$index',
+        userId: 'user-1',
+        title: '普通任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                pending: pendingTasks,
+                now: now,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppStackedTaskList<Task>), findsNothing);
+    expect(find.text('普通任务0'), findsOneWidget);
+    expect(find.text('普通任务1'), findsOneWidget);
+    expect(find.text('普通任务2'), findsOneWidget);
+    expect(find.bySemanticsLabel('展开今天剩余任务'), findsNothing);
+  });
+
+  testWidgets(
+      'collapsed pending stack keeps visible slidable rows and checkbox',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      4,
+      (index) => Task(
+        id: 'interactive-stack-pending-$index',
+        userId: 'user-1',
+        title: '交互任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                pending: pendingTasks,
+                now: now,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Slidable), findsNWidgets(4));
+    expect(find.bySemanticsLabel('标记为已完成'), findsNWidgets(4));
+  });
+
+  testWidgets('reduced motion stack does not create stack spring builders',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      4,
+      (index) => Task(
+        id: 'reduced-stack-pending-$index',
+        userId: 'user-1',
+        title: '无动效堆叠任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Scaffold(
+            body: CustomScrollView(
+              slivers: [
+                _buildInboxTasksSection(
+                  pending: pendingTasks,
+                  now: now,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(AppStackedTaskList<Task>),
+        matching: find.byType(SingleMotionBuilder),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('expanded pending stack keeps moved-task diff motion',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      4,
+      (index) => Task(
+        id: 'stack-transition-$index',
+        userId: 'user-1',
+        title: '动效任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: _InboxTasksSectionToggleHarness(
+            initialPending: pendingTasks,
+            initialCompleted: const [],
+            now: now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('展开今天剩余任务'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('标记为已完成').first);
+    await tester.pump();
+
+    expect(
+      find.byKey(const ValueKey('diff-stack-transition-0-true')),
+      findsOneWidget,
+    );
+    final existingMotion = tester.widget<AppTaskListMotionItem>(
+      find.byKey(const ValueKey('diff-stack-transition-1-false')),
+    );
+    expect(existingMotion.animate, false);
   });
 
   testWidgets('inbox rows use readable dark text colors', (tester) async {

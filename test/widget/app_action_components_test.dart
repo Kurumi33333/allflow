@@ -629,6 +629,44 @@ void main() {
     expect(releaseBuilder.value, AppMotion.restScale);
   });
 
+  testWidgets('AppPressableSurface ignores stale pointer up after disposal', (
+    tester,
+  ) async {
+    var visible = true;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            return Scaffold(
+              body: visible
+                  ? AppPressableSurface(
+                      onPressed: () {},
+                      child: const SizedBox(width: 80, height: 40),
+                    )
+                  : const SizedBox.shrink(),
+              floatingActionButton: FloatingActionButton(
+                onPressed: () => setState(() => visible = false),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(AppPressableSurface)),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pump();
+    await gesture.up();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
       'AppPressableSurface keeps light press when reduceMotion is enabled',
       (tester) async {
