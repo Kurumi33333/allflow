@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 
+import 'app_task_stack_tokens.dart';
+
 enum AppMotionPreset {
   effect,
   spatial,
@@ -92,6 +94,14 @@ abstract final class AppMotion {
   static Motion taskInteractiveMotion(BuildContext context) {
     if (systemReduced(context)) return const Motion.none();
     return const CupertinoMotion.interactive(snapToEnd: true);
+  }
+
+  static Motion taskStackMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion.bouncy(
+      duration: AppTaskStackTokens.taskStackExpand,
+      extraBounce: AppTaskStackTokens.taskStackBounce,
+    );
   }
 
   static Motion buttonPressMotion(BuildContext context) {

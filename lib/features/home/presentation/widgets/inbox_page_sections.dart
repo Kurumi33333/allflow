@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_task_stack_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
@@ -15,6 +16,7 @@ import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_diff_task_list_motion.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
+import 'package:allflow/shared/widgets/app_stacked_task_list.dart';
 import 'package:flutter/material.dart';
 
 class InboxTasksSection extends StatefulWidget {
@@ -353,7 +355,7 @@ class _InboxPendingSummary extends StatelessWidget {
   }
 }
 
-class _InboxPendingGroup extends StatelessWidget {
+class _InboxPendingGroup extends StatefulWidget {
   const _InboxPendingGroup({
     required this.group,
     required this.now,
@@ -379,51 +381,202 @@ class _InboxPendingGroup extends StatelessWidget {
   final void Function(Task task)? onTaskSendToSpace;
 
   @override
+  State<_InboxPendingGroup> createState() => _InboxPendingGroupState();
+}
+
+class _InboxPendingGroupState extends State<_InboxPendingGroup> {
+  bool _stackExpanded = false;
+
+  @override
+  void didUpdateWidget(covariant _InboxPendingGroup oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_taskCountWithOutgoing <= AppTaskStackTokens.maxCollapsedItems &&
+        _stackExpanded) {
+      _stackExpanded = false;
+    }
+  }
+
+  int get _taskCountWithOutgoing =>
+      widget.group.tasks.length + widget.outgoingTasks.length;
+
+  @override
   Widget build(BuildContext context) {
     final heading =
-        '${group.label} ${group.tasks.length + outgoingTasks.length}';
+        '${widget.group.label} ${widget.group.tasks.length + widget.outgoingTasks.length}';
+    final stackable =
+        _taskCountWithOutgoing > AppTaskStackTokens.maxCollapsedItems;
     return Column(
-      key: ValueKey('inbox-pending-group-${group.bucket.name}'),
+      key: ValueKey('inbox-pending-group-${widget.group.bucket.name}'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: EdgeInsets.fromLTRB(
-            horizontalInset + AppSpacing.xs2,
+            widget.horizontalInset + AppSpacing.xs2,
             AppSpacing.xs,
-            horizontalInset + AppSpacing.xs2,
+            widget.horizontalInset + AppSpacing.xs2,
             AppSpacing.xs,
           ),
-          child: Text(
-            heading,
-            style: AppTypography.captionBold.copyWith(
-              color: _pendingGroupColor(context, group.bucket),
-            ),
+          child: Row(
+            children: [
+              Text(
+                heading,
+                style: AppTypography.captionBold.copyWith(
+                  color: _pendingGroupColor(context, widget.group.bucket),
+                ),
+              ),
+              if (stackable) ...[
+                const Spacer(),
+                _PendingStackToggle(
+                  label: widget.group.label,
+                  expanded: _stackExpanded,
+                  onTap: () => setState(() {
+                    _stackExpanded = !_stackExpanded;
+                  }),
+                ),
+              ],
+            ],
           ),
         ),
+        _InboxPendingTaskList(
+          group: widget.group,
+          now: widget.now,
+          outgoingTasks: widget.outgoingTasks,
+          stackExpanded: _stackExpanded,
+          onStackExpandedChanged: (value) =>
+              setState(() => _stackExpanded = value),
+          horizontalInset: widget.horizontalInset,
+          onOutgoingChanged: widget.onOutgoingChanged,
+          onOutgoingComplete: widget.onOutgoingComplete,
+          onTaskOpen: widget.onTaskOpen,
+          onTaskComplete: widget.onTaskComplete,
+          onTaskDelete: widget.onTaskDelete,
+          onTaskSendToSpace: widget.onTaskSendToSpace,
+        ),
+      ],
+    );
+  }
+}
+
+class _PendingStackToggle extends StatelessWidget {
+  const _PendingStackToggle({
+    required this.label,
+    required this.expanded,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool expanded;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return AppPressableSurface(
+      onPressed: onTap,
+      semanticLabel: expanded ? '收起$label剩余任务' : '展开$label剩余任务',
+      clipBehavior: Clip.none,
+      constraints: const BoxConstraints.tightFor(
+        width: AppTaskStackTokens.collapseControlTapSize,
+        height: AppTaskStackTokens.collapseControlTapSize,
+      ),
+      child: Icon(
+        expanded ? AppIcons.keyboard_arrow_up : AppIcons.keyboard_arrow_down,
+        size: AppTaskStackTokens.collapseControlIconSize,
+        color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+      ),
+    );
+  }
+}
+
+class _InboxPendingTaskList extends StatelessWidget {
+  const _InboxPendingTaskList({
+    required this.group,
+    required this.now,
+    required this.outgoingTasks,
+    required this.stackExpanded,
+    required this.onStackExpandedChanged,
+    required this.horizontalInset,
+    required this.onOutgoingChanged,
+    required this.onOutgoingComplete,
+    required this.onTaskOpen,
+    required this.onTaskComplete,
+    required this.onTaskDelete,
+    this.onTaskSendToSpace,
+  });
+
+  final PendingTimeGroup group;
+  final DateTime now;
+  final List<Task> outgoingTasks;
+  final bool stackExpanded;
+  final ValueChanged<bool> onStackExpandedChanged;
+  final double horizontalInset;
+  final ValueChanged<bool> onOutgoingChanged;
+  final void Function(Task task) onOutgoingComplete;
+  final void Function(Task task) onTaskOpen;
+  final void Function(Task task, Offset checkboxCenter) onTaskComplete;
+  final void Function(Task task) onTaskDelete;
+  final void Function(Task task)? onTaskSendToSpace;
+
+  @override
+  Widget build(BuildContext context) {
+    final taskCountWithOutgoing = group.tasks.length + outgoingTasks.length;
+    if (taskCountWithOutgoing <= AppTaskStackTokens.maxCollapsedItems) {
+      return AppDiffTaskListMotion<Task>(
+        key: ValueKey('pending-diff-list-${group.bucket.name}'),
+        items: group.tasks,
+        outgoingItems: outgoingTasks,
+        itemKey: (task) => task.id,
+        onOutgoingChanged: onOutgoingChanged,
+        onOutgoingComplete: onOutgoingComplete,
+        builder: _buildRow,
+      );
+    }
+
+    final pinnedTasks = group.tasks
+        .take(AppTaskStackTokens.pinnedVisibleCount)
+        .toList(growable: false);
+    final stackedTasks = group.tasks
+        .skip(AppTaskStackTokens.pinnedVisibleCount)
+        .toList(growable: false);
+
+    return Column(
+      children: [
         AppDiffTaskListMotion<Task>(
-          key: ValueKey('pending-diff-list-${group.bucket.name}'),
-          items: group.tasks,
+          key: ValueKey('pending-diff-list-${group.bucket.name}-pinned'),
+          items: pinnedTasks,
           outgoingItems: outgoingTasks,
           itemKey: (task) => task.id,
           onOutgoingChanged: onOutgoingChanged,
           onOutgoingComplete: onOutgoingComplete,
-          builder: (context, task) {
-            return RepaintBoundary(
-              child: _InboxPendingRow(
-                task: task,
-                now: now,
-                onTap: () => onTaskOpen(task),
-                onCompleteTap: (center) => onTaskComplete(task, center),
-                onDelete: () => onTaskDelete(task),
-                onSendToSpace: onTaskSendToSpace != null
-                    ? () => onTaskSendToSpace!(task)
-                    : null,
-                horizontalInset: horizontalInset,
-              ),
-            );
-          },
+          builder: _buildRow,
+        ),
+        AppStackedTaskList<Task>(
+          key: ValueKey('pending-stack-${group.bucket.name}'),
+          items: stackedTasks,
+          outgoingItems: outgoingTasks,
+          expanded: stackExpanded,
+          onExpandedChanged: onStackExpandedChanged,
+          itemKey: (task) => task.id,
+          onOutgoingChanged: onOutgoingChanged,
+          onOutgoingComplete: onOutgoingComplete,
+          builder: _buildRow,
         ),
       ],
+    );
+  }
+
+  Widget _buildRow(BuildContext context, Task task) {
+    return RepaintBoundary(
+      child: _InboxPendingRow(
+        task: task,
+        now: now,
+        onTap: () => onTaskOpen(task),
+        onCompleteTap: (center) => onTaskComplete(task, center),
+        onDelete: () => onTaskDelete(task),
+        onSendToSpace:
+            onTaskSendToSpace != null ? () => onTaskSendToSpace!(task) : null,
+        horizontalInset: horizontalInset,
+      ),
     );
   }
 }
