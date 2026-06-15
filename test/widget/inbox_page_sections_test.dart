@@ -572,6 +572,58 @@ void main() {
     );
   });
 
+  testWidgets('expanded stack rests on real list pitch matching regular gap',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    // 带逾期 badge 的卡（meta 行更高），确保 stride 与真实 intrinsic 高度对齐。
+    final pendingTasks = List.generate(
+      5,
+      (index) => Task(
+        id: 'pitch-stack-pending-$index',
+        userId: 'user-1',
+        title: '间距任务$index',
+        dueAt: now.subtract(Duration(minutes: index + 1)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                pending: pendingTasks,
+                now: now,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('展开逾期剩余任务'));
+    await tester.pumpAndSettle();
+
+    // 展开落定后，按视觉位置（surface top）排序，相邻卡间距应处处相等
+    // 且等于固定 stride —— 不依赖标签顺序，直接反映肉眼看到的间距。
+    final surfaces = find.byKey(AppSlidableTaskRow.surfaceKey);
+    final tops = [
+      for (final element in surfaces.evaluate())
+        (element.renderObject! as RenderBox)
+            .localToGlobal(Offset.zero)
+            .dy,
+    ]..sort();
+    final pitches = [
+      for (var i = 1; i < tops.length; i += 1) tops[i] - tops[i - 1],
+    ];
+
+    expect(tops.length, 5);
+    for (final pitch in pitches) {
+      expect(pitch, closeTo(AppTaskStackTokens.expandedItemStride, 0.5));
+    }
+  });
+
   testWidgets('tapping pending stack expands all tasks', (tester) async {
     final now = DateTime(2026, 5, 29, 12);
     final pendingTasks = List.generate(
