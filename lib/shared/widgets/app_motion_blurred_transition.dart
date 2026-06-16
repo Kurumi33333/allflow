@@ -10,11 +10,13 @@ class AppMotionBlurredTransition extends StatefulWidget {
     required this.transitionKey,
     required this.child,
     this.alignment = AlignmentDirectional.topStart,
+    this.forceBlur = false,
   });
 
   final Object transitionKey;
   final Widget child;
   final AlignmentGeometry alignment;
+  final bool forceBlur;
 
   @override
   State<AppMotionBlurredTransition> createState() =>
@@ -48,7 +50,8 @@ class _AppMotionBlurredTransitionState
       return widget.child;
     }
 
-    final fadeOnly = AppMotion.reduceExpensiveEffects(context);
+    final fadeOnly =
+        !widget.forceBlur && AppMotion.reduceExpensiveEffects(context);
 
     return SingleMotionBuilder(
       key: ValueKey(_transitionVersion),

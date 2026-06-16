@@ -4,6 +4,8 @@ import 'package:allflow/features/capture/presentation/providers/capture_drafts_p
 import 'package:allflow/features/capture/presentation/services/capture_image_recognition_service.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/services/speech/speech_service.dart';
+import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
+import 'package:allflow/shared/widgets/app_motion_text_pulse.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -149,6 +151,58 @@ void main() {
 
     expect(speech.initializeCount, 0);
     expect(speech.startCount, 0);
+  });
+
+  testWidgets('processing overlay advances staged copy with blur transition', (
+    tester,
+  ) async {
+    final speech = _FakeCaptureSpeechService();
+    await tester.pumpWidget(
+      _buildTestApp(
+        prefs,
+        CapturePage(speech: speech),
+        overrides: [
+          captureDraftsProvider
+              .overrideWith(_ProcessingCaptureDraftsNotifier.new),
+        ],
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('正在识别任务信息'), findsOneWidget);
+    expect(find.text('正在识别标题、截止时间和课程信息'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byType(AppMotionBlurredTransition), findsWidgets);
+    expect(find.byType(AppMotionTextPulse), findsOneWidget);
+    expect(find.byKey(const Key('captureProcessingStatusTrack')), findsNothing);
+    for (var i = 0; i < 5; i += 1) {
+      expect(find.byKey(Key('captureProcessingStatusNode$i')), findsNothing);
+    }
+
+    await tester.pump(const Duration(milliseconds: 3000));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('正在拆分多项任务'), findsOneWidget);
+    expect(find.text('文本较长时需要更多时间，我正在继续整理'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 3000));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('正在提取截止事项'), findsOneWidget);
+    expect(find.text('正在从长文本中提取多个截止事项'), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 3000));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('解析时间较长，请稍候'), findsOneWidget);
+    expect(find.text('网络或文本长度可能导致等待变久，请稍候'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('tap while listening does not restart voice capture', (
