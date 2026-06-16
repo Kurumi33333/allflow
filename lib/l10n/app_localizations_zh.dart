@@ -509,8 +509,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String spacesSummaryWithSharedTasks(
-      Object spacesCount, Object sharedTaskCount) {
+  String spacesSummaryWithSharedTasks(Object spacesCount, Object sharedTaskCount) {
     return '$spacesCount 个空间 · $sharedTaskCount 条共享任务';
   }
 
@@ -804,8 +803,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permissionGuideTitle => '开启通知提醒';
 
   @override
-  String get permissionGuideDescription =>
-      'allflow 需要通知权限来提醒你即将到来的任务截止事项。开启后，你将收到：';
+  String get permissionGuideDescription => 'allflow 需要通知权限来提醒你即将到来的任务截止事项。开启后，你将收到：';
 
   @override
   String get permissionGuideFeature1 => '截止前 1 天提醒';
@@ -917,7 +915,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editTaskDeleteConfirm => '确定删除此任务？此操作无法撤销。';
 
   @override
-  String get draftsViewAiResponse => '查看AI返回';
+  String get draftsViewAiResponse => '返回';
+
+  @override
+  String get draftsViewSource => '原始';
+
+  @override
+  String get draftsDetectedPrefix => 'AI 从文本中识别出';
+
+  @override
+  String get draftsDetectedSuffix => '项任务';
+
+  @override
+  String get draftsDeleteTitle => '删除任务';
+
+  @override
+  String get draftsDeleteConfirm => '确定删除此任务？此操作无法撤销。';
 
   @override
   String get draftsLocalFallbackHint => '当前为本地兜底草稿，未记录 AI 原始返回。';
