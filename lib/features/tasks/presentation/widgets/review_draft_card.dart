@@ -79,12 +79,9 @@ class ReviewDraftCard extends StatelessWidget {
               AppIconButton(
                 icon: AppIcons.delete_outline,
                 tooltip: '删除',
-                variant: AppActionVariant.tertiary,
+                variant: AppActionVariant.danger,
                 size: AppActionSize.sm,
                 iconSize: AppIconTokens.iconSizeSm,
-                iconColor: isDark
-                    ? AppColors.darkTextTertiary
-                    : AppColors.textTertiary,
                 onPressed: onDelete,
               ),
             ],

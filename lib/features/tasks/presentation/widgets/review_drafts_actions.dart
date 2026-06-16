@@ -39,32 +39,26 @@ class ReviewDraftsActions extends StatelessWidget {
         color: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
         boxShadow: AppShadows.bottomBar,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
         children: [
           if (showAddToTodo) ...[
-            SizedBox(
+            Expanded(
               child: AppButton(
-                expand: true,
                 onPressed: draftCount == 0 ? null : onAddToTodo,
                 label: l10n.draftsAddToMyTodo,
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(width: AppSpacing.md),
           ],
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  onPressed: draftCount == 0 ? null : onPostToSpace,
-                  label: primaryLabel ?? l10n.draftsPostToSpace,
-                  variant: showAddToTodo
-                      ? AppActionVariant.tertiary
-                      : AppActionVariant.primary,
-                  size: AppActionSize.lg,
-                ),
-              ),
-            ],
+          Expanded(
+            child: AppButton(
+              onPressed: draftCount == 0 ? null : onPostToSpace,
+              label: primaryLabel ?? l10n.draftsPostToSpace,
+              variant: showAddToTodo
+                  ? AppActionVariant.tertiary
+                  : AppActionVariant.primary,
+              size: AppActionSize.lg,
+            ),
           ),
         ],
       ),

@@ -30,6 +30,8 @@ abstract final class AppMotion {
   static const double textPulseBounce = 0.18;
   static const double textPulseStartScale = 0.985;
   static const double textPulseLift = 3;
+  static const double draftExitMinScale = 0.82;
+  static const double draftExitBounce = 0.24;
   static const double hiddenProgress = 0;
   static const double visibleProgress = 1;
   static const double pageSwitchMidProgress = 0.5;
@@ -45,6 +47,8 @@ abstract final class AppMotion {
   static const Duration checkComplete = Duration(milliseconds: 240);
   static const Duration taskEnter = Duration(milliseconds: 240);
   static const Duration taskExit = Duration(milliseconds: 220);
+  static const Duration draftExit = Duration(milliseconds: 280);
+  static const Duration draftCollapse = Duration(milliseconds: 320);
   static const Duration taskStateFade = Duration(milliseconds: 160);
   static const Duration sectionExpand = Duration(milliseconds: 240);
   static const Duration feedbackSnackBarDuration = Duration(seconds: 2);
@@ -142,6 +146,25 @@ abstract final class AppMotion {
     return const CupertinoMotion.bouncy(
       duration: inlineSearchSpring,
       extraBounce: inlineSearchBounce,
+      snapToEnd: true,
+    );
+  }
+
+  static Motion draftExitMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion.bouncy(
+      duration: draftExit,
+      extraBounce: draftExitBounce,
+      snapToEnd: true,
+    );
+  }
+
+  // 高度收拢用临界阻尼弹簧：单调无过冲，下方兄弟项做纯物理减速平移，
+  // 不会像 bouncy 弹簧那样过冲后被 clamp 截断成「手搓关键帧」的观感。
+  static Motion draftCollapseMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion.smooth(
+      duration: draftCollapse,
       snapToEnd: true,
     );
   }

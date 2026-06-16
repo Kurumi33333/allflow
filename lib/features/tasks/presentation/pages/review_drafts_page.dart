@@ -16,7 +16,6 @@ import 'package:allflow/features/tasks/presentation/providers/task_actions_provi
 import 'package:allflow/features/tasks/presentation/widgets/ai_raw_response_dialog.dart';
 import 'package:allflow/features/tasks/presentation/widgets/review_draft_card.dart';
 import 'package:allflow/features/tasks/presentation/widgets/review_drafts_actions.dart';
-import 'package:allflow/features/tasks/presentation/widgets/review_drafts_source_summary.dart';
 import 'package:allflow/features/tasks/presentation/widgets/review_drafts_space_picker_sheet.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/shared_task.dart';
@@ -25,6 +24,8 @@ import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
+import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
+import 'package:allflow/shared/widgets/app_motion_scale_fade_out.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -41,10 +42,52 @@ class ReviewDraftsPage extends ConsumerStatefulWidget {
 }
 
 class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
+  final Set<String> _exitingIds = {};
+
   List<Task> get _drafts => ref.watch(captureDraftsProvider).drafts;
+
+  int get _activeDraftCount =>
+      _drafts.where((task) => !_exitingIds.contains(task.id)).length;
+
+  Task? get _firstActiveDraft {
+    for (final task in _drafts) {
+      if (!_exitingIds.contains(task.id)) return task;
+    }
+    return null;
+  }
 
   void _closeAndReturn() {
     Navigator.of(context).maybePop();
+  }
+
+  void _startExit(String id) {
+    if (_exitingIds.contains(id)) return;
+    setState(() => _exitingIds.add(id));
+  }
+
+  void _finalizeRemoval(String id) {
+    if (!mounted) return;
+    ref.read(captureDraftsProvider.notifier).removeDraftById(id);
+    _exitingIds.remove(id);
+  }
+
+  Future<void> _confirmDeleteDraft(Task task) async {
+    final l10n = context.l10n;
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: l10n.draftsDeleteTitle,
+      message: l10n.draftsDeleteConfirm,
+      destructive: true,
+    );
+    if (confirmed && mounted) _startExit(task.id);
+  }
+
+  String _resolveSourceText(String? sourceText) {
+    final l10n = context.l10n;
+    return sourceText ??
+        (_drafts.isNotEmpty
+            ? (_drafts.first.sourceText ?? l10n.draftsNoSourceText)
+            : l10n.draftsNoSourceText);
   }
 
   @override
@@ -74,15 +117,19 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    l10n.draftsDetectedCount(_drafts.length),
-                    style: AppTypography.meta.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextTertiary
-                          : AppColors.textTertiary,
-                    ),
-                  ),
+                  child: _buildDetectedCount(isDark, l10n, _activeDraftCount),
                 ),
+                const SizedBox(width: AppSpacing.sm),
+                AppButton(
+                  onPressed: () => _showSourceDialog(
+                      context, _resolveSourceText(draftsState.sourceText)),
+                  leading: Icon(AppIcons.description_outlined, size: 16),
+                  label: l10n.draftsViewSource,
+                  variant: AppActionVariant.tertiary,
+                  size: AppActionSize.sm,
+                  expand: false,
+                ),
+                const SizedBox(width: AppSpacing.sm),
                 AppButton(
                   onPressed: () => showAiRawResponseDialog(
                       context, draftsState.aiRawResponse),
@@ -118,70 +165,66 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
               padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.pageHorizontal),
               children: [
-                _buildSourceSummary(isDark, l10n, draftsState.sourceText),
-                const SizedBox(height: AppSpacing.sectionGap),
                 ..._drafts.asMap().entries.map((entry) {
                   final index = entry.key;
                   final task = entry.value;
                   final needsConfirm = task.title.trim().length < 2 ||
                       task.dueAt.isBefore(DateTime.now());
-                  return Padding(
+                  return AppMotionScaleFadeOut(
                     key: ValueKey(task.id),
-                    padding:
-                        const EdgeInsets.only(bottom: AppSpacing.sectionGap),
-                    child: ReviewDraftCard(
-                      task: task,
-                      isDark: isDark,
-                      confidence: needsConfirm
-                          ? l10n.draftsNeedsConfirmation
-                          : l10n.draftsHighConfidence,
-                      confidenceColor: needsConfirm
-                          ? (isDark ? AppColors.darkError : AppColors.error)
-                          : (isDark
-                              ? AppColors.darkPrimary
-                              : AppColors.primary),
-                      borderColor: needsConfirm
-                          ? (isDark ? AppColors.darkError : AppColors.error)
-                              .withValues(alpha: 0.3)
-                          : null,
-                      onDelete: () {
-                        ref
-                            .read(captureDraftsProvider.notifier)
-                            .removeDraft(index);
-                      },
-                      onToggleImportant: (value) {
-                        ref.read(captureDraftsProvider.notifier).updateDraft(
-                            index, task.copyWith(isImportant: value));
-                      },
-                      onOpen: () {
-                        final navigator = Navigator.of(context);
-                        final route = widget.targetSpace == null
-                            ? appSecondaryPageRoute(
-                                builder: (_) => EditTaskPage(
-                                  task: task,
-                                  aiRawResponse: draftsState.aiRawResponse,
-                                ),
-                              )
-                            : appSecondaryPageRoute<bool>(
-                                builder: (_) => SharedTaskEditPage(
-                                  space: widget.targetSpace!,
-                                  initialDraft: task,
-                                  aiRawResponse: draftsState.aiRawResponse,
-                                ),
-                              );
-                        navigator.push(route).then((posted) {
-                          if (posted == true && mounted) {
-                            ref
-                                .read(captureDraftsProvider.notifier)
-                                .removeDraft(index);
-                            if (widget.targetSpace != null) {
-                              navigator.maybePop(true);
+                    visible: !_exitingIds.contains(task.id),
+                    onExited: () => _finalizeRemoval(task.id),
+                    child: Padding(
+                      padding:
+                          const EdgeInsets.only(bottom: AppSpacing.sectionGap),
+                      child: ReviewDraftCard(
+                        task: task,
+                        isDark: isDark,
+                        confidence: needsConfirm
+                            ? l10n.draftsNeedsConfirmation
+                            : l10n.draftsHighConfidence,
+                        confidenceColor: needsConfirm
+                            ? (isDark ? AppColors.darkError : AppColors.error)
+                            : (isDark
+                                ? AppColors.darkPrimary
+                                : AppColors.primary),
+                        borderColor: needsConfirm
+                            ? (isDark ? AppColors.darkError : AppColors.error)
+                                .withValues(alpha: 0.3)
+                            : null,
+                        onDelete: () => _confirmDeleteDraft(task),
+                        onToggleImportant: (value) {
+                          ref.read(captureDraftsProvider.notifier).updateDraft(
+                              index, task.copyWith(isImportant: value));
+                        },
+                        onOpen: () {
+                          final navigator = Navigator.of(context);
+                          final route = widget.targetSpace == null
+                              ? appSecondaryPageRoute(
+                                  builder: (_) => EditTaskPage(
+                                    task: task,
+                                    aiRawResponse: draftsState.aiRawResponse,
+                                  ),
+                                )
+                              : appSecondaryPageRoute<bool>(
+                                  builder: (_) => SharedTaskEditPage(
+                                    space: widget.targetSpace!,
+                                    initialDraft: task,
+                                    aiRawResponse: draftsState.aiRawResponse,
+                                  ),
+                                );
+                          navigator.push(route).then((posted) {
+                            if (posted == true && mounted) {
+                              _startExit(task.id);
+                              if (widget.targetSpace != null) {
+                                navigator.maybePop(true);
+                              }
                             }
-                          }
-                        });
-                      },
-                      onPickDate: () => _pickDraftDate(index, task),
-                      onPickTime: () => _pickDraftTime(index, task),
+                          });
+                        },
+                        onPickDate: () => _pickDraftDate(index, task),
+                        onPickTime: () => _pickDraftTime(index, task),
+                      ),
                     ),
                   );
                 }),
@@ -191,20 +234,20 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
           ),
           ReviewDraftsActions(
             isDark: isDark,
-            draftCount: _drafts.length,
+            draftCount: _activeDraftCount,
             l10n: l10n,
-            onAddToTodo: _drafts.isEmpty
+            onAddToTodo: _firstActiveDraft == null
                 ? () {}
                 : () async {
-                    final task = _drafts.first;
+                    final task = _firstActiveDraft!;
                     await ref
                         .read(taskActionsProvider.notifier)
                         .createTask(task);
-                    ref.read(captureDraftsProvider.notifier).removeDraft(0);
+                    if (mounted) _startExit(task.id);
                   },
-            onPostToSpace: _drafts.isEmpty
+            onPostToSpace: _firstActiveDraft == null
                 ? () {}
-                : () => _selectSpaceAndPost(_drafts.first),
+                : () => _selectSpaceAndPost(_firstActiveDraft!),
             primaryLabel: widget.targetSpace == null
                 ? null
                 : context.l10n
@@ -216,15 +259,58 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     );
   }
 
-  Widget _buildSourceSummary(
-      bool isDark, AppLocalizations l10n, String? sourceText) {
-    return ReviewDraftsSourceSummary(
-      isDark: isDark,
-      title: l10n.draftsSourceSummary,
-      sourceText: sourceText ??
-          (_drafts.isNotEmpty
-              ? (_drafts.first.sourceText ?? l10n.draftsNoSourceText)
-              : l10n.draftsNoSourceText),
+  Widget _buildDetectedCount(bool isDark, AppLocalizations l10n, int count) {
+    final tertiary =
+        isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
+    final accent = isDark ? AppColors.darkPrimary : AppColors.primary;
+    return Text.rich(
+      TextSpan(
+        style: AppTypography.meta.copyWith(color: tertiary),
+        children: [
+          TextSpan(text: '${l10n.draftsDetectedPrefix} '),
+          TextSpan(
+            text: '$count',
+            style: AppTypography.titleMedium.copyWith(
+              color: accent,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          TextSpan(text: ' ${l10n.draftsDetectedSuffix}'),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showSourceDialog(BuildContext context, String text) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor:
+            isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+        title: Text(context.l10n.draftsSourceSummary),
+        content: SizedBox(
+          width: 520,
+          child: SingleChildScrollView(
+            child: SelectableText(
+              text,
+              style: AppTypography.bodyMedium.copyWith(
+                color:
+                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          AppButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            label: context.l10n.commonClose,
+            variant: AppActionVariant.tertiary,
+            size: AppActionSize.sm,
+            expand: false,
+          ),
+        ],
+      ),
     );
   }
 
@@ -286,12 +372,13 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     );
     await ref.read(sharedTasksProvider.notifier).addSharedTask(sharedTask);
     if (mounted) {
-      ref.read(captureDraftsProvider.notifier).removeDraft(0);
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.draftsPostedTo(selected.name))),
       );
       if (widget.targetSpace != null) {
         navigator.maybePop(true);
+      } else {
+        _startExit(draft.id);
       }
     }
   }

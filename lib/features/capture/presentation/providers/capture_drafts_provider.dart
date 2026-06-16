@@ -91,6 +91,14 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
     _persist();
   }
 
+  void removeDraftById(String id) {
+    final updated =
+        state.drafts.where((task) => task.id != id).toList(growable: false);
+    if (updated.length == state.drafts.length) return;
+    state = state.copyWith(drafts: updated);
+    _persist();
+  }
+
   void updateDraft(int index, Task task) {
     if (index < 0 || index >= state.drafts.length) return;
     final updated = List<Task>.from(state.drafts);
