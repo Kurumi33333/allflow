@@ -5,7 +5,6 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/remote/supabase_task_client.dart';
@@ -30,7 +29,10 @@ import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
+import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
+import 'package:allflow/shared/widgets/app_motion_text_pulse.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,6 +90,8 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   Future<void>? _stopListeningFuture;
   Timer? _highlightEntryTimer;
   final FocusNode _inputFocusNode = FocusNode();
+  final ValueNotifier<int> _processingOverlayFreezeSignal =
+      ValueNotifier<int>(0);
   Animation<double>? _routeAnimation;
 
   @override
@@ -122,6 +126,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     _highlightEntryTimer?.cancel();
     _inputFocusNode.dispose();
     _quickAddController.dispose();
+    _processingOverlayFreezeSignal.dispose();
     super.dispose();
   }
 
@@ -223,11 +228,18 @@ class _CapturePageState extends ConsumerState<CapturePage> {
           ),
           if (isProcessing)
             Positioned.fill(
-              child: _CaptureBlockingOverlay(isDark: isDark, l10n: l10n),
+              child: _CaptureBlockingOverlay(
+                isDark: isDark,
+                freezeSignal: _processingOverlayFreezeSignal,
+              ),
             ),
         ],
       ),
     );
+  }
+
+  void _freezeProcessingOverlay() {
+    _processingOverlayFreezeSignal.value += 1;
   }
 
   void _refreshSmartDecision({bool rebuild = true}) {
@@ -502,8 +514,12 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         sourceText: originalText,
       );
       if (!mounted || _isDisposing) return;
+      _freezeProcessingOverlay();
       _quickAddController.clear();
       _refreshSmartDecision();
+      notifier.setProcessing(false);
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || _isDisposing) return;
       final navigator = Navigator.of(context);
       final saved = await navigator.push<bool>(
         appSecondaryPageRoute(
@@ -571,11 +587,15 @@ class _CapturePageState extends ConsumerState<CapturePage> {
         }
       }
 
+      _freezeProcessingOverlay();
       notifier.setDrafts(
         drafts,
         sourceText: saveSourceText ? text : null,
         aiRawResponse: aiRawResponse,
       );
+      if (!mounted || _isDisposing) return;
+      notifier.setProcessing(false);
+      await WidgetsBinding.instance.endOfFrame;
       if (!mounted || _isDisposing) return;
       final navigator = Navigator.of(context);
       final posted = await navigator.push<bool>(
@@ -654,23 +674,90 @@ class _DefaultCaptureImagePicker implements CaptureImagePicker {
   }
 }
 
-class _CaptureBlockingOverlay extends StatelessWidget {
-  const _CaptureBlockingOverlay({required this.isDark, required this.l10n});
+class _CaptureBlockingOverlay extends StatefulWidget {
+  const _CaptureBlockingOverlay({
+    required this.isDark,
+    required this.freezeSignal,
+  });
 
   final bool isDark;
-  final dynamic l10n;
+  final ValueListenable<int> freezeSignal;
+
+  @override
+  State<_CaptureBlockingOverlay> createState() =>
+      _CaptureBlockingOverlayState();
+}
+
+class _CaptureBlockingOverlayState extends State<_CaptureBlockingOverlay> {
+  static const double _cardWidth = 300;
+  static const double _cardRadius = 24;
+  static const int _stageOneEndSeconds = 3;
+  static const int _stageTwoEndSeconds = 6;
+  static const int _stageThreeEndSeconds = 9;
+  static const Duration _tickInterval = Duration(milliseconds: 200);
+
+  late final DateTime _startedAt;
+  Timer? _timer;
+  Duration _elapsed = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.freezeSignal.addListener(_handleFreezeSignal);
+    _startedAt = DateTime.now();
+    _timer = Timer.periodic(_tickInterval, (timer) {
+      if (!mounted) return;
+      setState(() {
+        final tickElapsed = _tickInterval * timer.tick;
+        final wallElapsed = DateTime.now().difference(_startedAt);
+        _elapsed = wallElapsed > tickElapsed ? wallElapsed : tickElapsed;
+      });
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _CaptureBlockingOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (identical(widget.freezeSignal, oldWidget.freezeSignal)) return;
+    oldWidget.freezeSignal.removeListener(_handleFreezeSignal);
+    widget.freezeSignal.addListener(_handleFreezeSignal);
+  }
+
+  @override
+  void dispose() {
+    widget.freezeSignal.removeListener(_handleFreezeSignal);
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _handleFreezeSignal() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  int get _stageIndex {
+    final seconds = _elapsed.inSeconds;
+    if (seconds < _stageOneEndSeconds) return 0;
+    if (seconds < _stageTwoEndSeconds) return 1;
+    if (seconds < _stageThreeEndSeconds) return 2;
+    return 3;
+  }
+
+  String get _statusText {
+    return switch (_stageIndex) {
+      0 => '正在识别任务信息',
+      1 => '正在拆分多项任务',
+      2 => '正在提取截止事项',
+      _ => '解析时间较长，请稍候',
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final titleStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w700,
-          color: isDark ? colorScheme.onSurface : colorScheme.onSurface,
-        );
-    final subtitleStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: isDark
-              ? colorScheme.onSurface.withValues(alpha: 0.72)
-              : colorScheme.onSurface.withValues(alpha: 0.68),
+          color: colorScheme.onSurface,
         );
     return Stack(
       children: [
@@ -680,35 +767,60 @@ class _CaptureBlockingOverlay extends StatelessWidget {
         ),
         Center(
           child: Container(
-            width: 260,
-            padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.pageHorizontal,
-                vertical: AppSpacing.md4),
+            width: _cardWidth,
+            padding: const EdgeInsets.all(AppSpacing.cardPadding),
             decoration: ShapeDecoration(
-              color: isDark
+              color: widget.isDark
                   ? colorScheme.surfaceContainerHigh
                   : AppColors.surfaceRaised,
-              shape: AppShapes.smoothRect(AppRadius.card),
+              shape: AppShapes.smoothRect(_cardRadius),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2.6),
+                _CaptureProcessingCopySwitcher(
+                  stageIndex: _stageIndex,
+                  statusText: _statusText,
+                  textStyle: titleStyle,
                 ),
-                const SizedBox(height: AppSpacing.md3),
-                Text(l10n.captureProcessingTitle,
-                    style: titleStyle, textAlign: TextAlign.center),
-                const SizedBox(height: AppSpacing.xs2),
-                Text(l10n.captureProcessingSubtitle,
-                    style: subtitleStyle, textAlign: TextAlign.center),
               ],
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+class _CaptureProcessingCopySwitcher extends StatelessWidget {
+  const _CaptureProcessingCopySwitcher({
+    required this.stageIndex,
+    required this.statusText,
+    required this.textStyle,
+  });
+
+  final int stageIndex;
+  final String statusText;
+  final TextStyle? textStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppMotionTextPulse(
+      pulseKey: stageIndex,
+      child: AppMotionBlurredTransition(
+        transitionKey: stageIndex,
+        alignment: AlignmentDirectional.center,
+        forceBlur: true,
+        child: Text(
+          key: ValueKey<int>(stageIndex),
+          statusText,
+          style: textStyle,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          softWrap: false,
+        ),
+      ),
     );
   }
 }
