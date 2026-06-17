@@ -18,6 +18,7 @@ import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
+import 'package:allflow/shared/widgets/app_top_fade_overlay.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -565,7 +566,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final container = tester.widget<Container>(
-      find.byKey(const ValueKey('review-drafts-top-fade')),
+      find.byKey(AppTopFadeOverlay.scaffoldKey),
     );
     final decoration = container.decoration! as BoxDecoration;
     final gradient = decoration.gradient as LinearGradient;
@@ -575,8 +576,10 @@ void main() {
     expect(gradient.begin, Alignment.topCenter);
     expect(gradient.end, Alignment.bottomCenter);
     expect(gradient.stops, AppPageLayoutTokens.topActionFadeStops);
-    expect(AppPageLayoutTokens.topActionFadeTopOpacity, 1.0);
+    expect(AppPageLayoutTokens.topActionFadeTopOpacity, 0.92);
+    expect(AppPageLayoutTokens.topActionFadeMiddleOpacity, 0.72);
     expect(AppPageLayoutTokens.topActionFadeBottomOpacity, 0.0);
+    expect(AppPageLayoutTokens.topActionFadeTopOpacity, lessThan(1.0));
     expect(
       AppPageLayoutTokens.topActionFadeBottomOpacity,
       lessThan(AppPageLayoutTokens.topActionFadeTopOpacity),
@@ -594,7 +597,7 @@ void main() {
     ]);
     expect(
       find.ancestor(
-        of: find.byKey(const ValueKey('review-drafts-top-fade')),
+        of: find.byKey(AppTopFadeOverlay.scaffoldKey),
         matching: find.byType(Positioned),
       ),
       findsOneWidget,

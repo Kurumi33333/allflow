@@ -24,11 +24,17 @@ class AppHeaderActionSlot extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (leading != null) Flexible(child: leading!),
           if (leading != null && effectiveActions.isNotEmpty)
-            const SizedBox(width: AppSpacing.sm),
-          if (leading == null) const Spacer(),
-          if (effectiveActions.isNotEmpty)
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: leading!,
+              ),
+            )
+          else if (leading != null)
+            leading!,
+          if (leading == null && effectiveActions.isNotEmpty) const Spacer(),
+          if (effectiveActions.isNotEmpty) ...[
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -40,6 +46,7 @@ class AppHeaderActionSlot extends StatelessWidget {
                 ],
               ],
             ),
+          ],
         ],
       ),
     );

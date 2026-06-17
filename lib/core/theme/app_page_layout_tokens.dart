@@ -16,8 +16,8 @@ abstract final class AppPageLayoutTokens {
   static const double bottomActionFadeMiddleOpacity = 0.88;
   static const double bottomActionFadeBottomOpacity = 1.0;
   static const List<double> topActionFadeStops = [0.0, 0.68, 1.0];
-  static const double topActionFadeTopOpacity = 1.0;
-  static const double topActionFadeMiddleOpacity = 0.88;
+  static const double topActionFadeTopOpacity = 0.92;
+  static const double topActionFadeMiddleOpacity = 0.72;
   static const double topActionFadeBottomOpacity = 0.0;
 
   static double bottomActionHeight() {

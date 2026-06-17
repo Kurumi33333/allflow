@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_header_action_slot.dart';
+import 'package:allflow/shared/widgets/app_top_fade_overlay.dart';
 
 class AppPageScaffold extends StatelessWidget {
   const AppPageScaffold({
@@ -51,6 +52,7 @@ class AppPageScaffold extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final defaultBackgroundColor =
         isDark ? AppColors.darkSurface : AppColors.background;
+    final effectiveBackgroundColor = backgroundColor ?? defaultBackgroundColor;
     final effectiveAppBar = appBar ??
         (title == null
             ? null
@@ -69,37 +71,52 @@ class AppPageScaffold extends StatelessWidget {
               ),
           children: children ?? const <Widget>[],
         );
-    final stackedContent = headerOverlay == null
+    final showTopFade = effectiveAppBar != null || headerOverlay != null;
+    final stackedContent = !showTopFade && headerOverlay == null
         ? content
         : Stack(
             fit: StackFit.expand,
             children: [
               content,
-              Positioned.fill(
-                child: IgnorePointer(
-                  ignoring: false,
-                  child: Padding(
-                    padding: topOverlayPadding ??
-                        (effectiveAppBar == null
-                            ? AppPageLayoutTokens.topOverlayPadding(context)
-                            : extendBodyBehindAppBar
-                                ? AppPageLayoutTokens.appBarTopOverlayPadding(
-                                    context,
-                                  )
-                                : AppPageLayoutTokens
-                                    .appBarBodyTopOverlayPadding()),
-                    child: Align(
-                      alignment: topOverlayAlignment,
-                      child: headerOverlay,
+              if (showTopFade)
+                Positioned(
+                  left: AppSpacing.none,
+                  right: AppSpacing.none,
+                  top: AppSpacing.none,
+                  height: AppPageLayoutTokens.topActionFadeHeight(),
+                  child: IgnorePointer(
+                    child: AppTopFadeOverlay(
+                      containerKey: AppTopFadeOverlay.scaffoldKey,
+                      surfaceColor: effectiveBackgroundColor,
                     ),
                   ),
                 ),
-              ),
+              if (headerOverlay != null)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    ignoring: false,
+                    child: Padding(
+                      padding: topOverlayPadding ??
+                          (effectiveAppBar == null
+                              ? AppPageLayoutTokens.topOverlayPadding(context)
+                              : extendBodyBehindAppBar
+                                  ? AppPageLayoutTokens.appBarTopOverlayPadding(
+                                      context,
+                                    )
+                                  : AppPageLayoutTokens
+                                      .appBarBodyTopOverlayPadding()),
+                      child: Align(
+                        alignment: topOverlayAlignment,
+                        child: headerOverlay,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           );
 
     return Scaffold(
-      backgroundColor: backgroundColor ?? defaultBackgroundColor,
+      backgroundColor: effectiveBackgroundColor,
       extendBody: extendBody,
       extendBodyBehindAppBar: extendBodyBehindAppBar,
       appBar: effectiveAppBar,

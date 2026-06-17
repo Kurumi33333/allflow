@@ -3,9 +3,11 @@ import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
 import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
 import 'package:allflow/shared/widgets/app_notification_dot.dart';
+import 'package:allflow/shared/widgets/app_top_fade_overlay.dart';
 import 'package:allflow/shared/widgets/animations/app_lottie_loader.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
@@ -180,14 +182,26 @@ void main() {
     expect(scaffold.backgroundColor, AppColors.background);
     expect(appBar.elevation, 0);
     expect(appBar.scrolledUnderElevation, 0);
-    expect(appBar.backgroundColor, AppColors.background);
+    expect(appBar.backgroundColor, Colors.transparent);
     expect(find.byType(BackdropFilter), findsNothing);
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is Container && widget.color == AppColors.background,
+    final fadeDecoration = tester
+        .widget<Container>(
+          find.byKey(AppTopFadeOverlay.appBarKey),
+        )
+        .decoration! as BoxDecoration;
+    final fadeGradient = fadeDecoration.gradient as LinearGradient;
+    expect(fadeGradient.stops, AppPageLayoutTokens.topActionFadeStops);
+    expect(fadeGradient.colors, [
+      AppColors.background.withValues(
+        alpha: AppPageLayoutTokens.topActionFadeTopOpacity,
       ),
-      findsWidgets,
-    );
+      AppColors.background.withValues(
+        alpha: AppPageLayoutTokens.topActionFadeMiddleOpacity,
+      ),
+      AppColors.background.withValues(
+        alpha: AppPageLayoutTokens.topActionFadeBottomOpacity,
+      ),
+    ]);
     expect(
       tester.getSize(find.byKey(const Key('bottom-tab-capture'))),
       const Size.square(AppActionTokens.captureFabSize),
@@ -231,7 +245,24 @@ void main() {
         tester.widget<Container>(find.byKey(const Key('bottom-tab-bar')));
 
     expect(scaffold.backgroundColor, AppColors.darkSurface);
-    expect(appBar.backgroundColor, AppColors.darkSurface);
+    expect(appBar.backgroundColor, Colors.transparent);
+    final fadeDecoration = tester
+        .widget<Container>(
+          find.byKey(AppTopFadeOverlay.appBarKey),
+        )
+        .decoration! as BoxDecoration;
+    final fadeGradient = fadeDecoration.gradient as LinearGradient;
+    expect(fadeGradient.colors, [
+      AppColors.darkSurface.withValues(
+        alpha: AppPageLayoutTokens.topActionFadeTopOpacity,
+      ),
+      AppColors.darkSurface.withValues(
+        alpha: AppPageLayoutTokens.topActionFadeMiddleOpacity,
+      ),
+      AppColors.darkSurface.withValues(
+        alpha: AppPageLayoutTokens.topActionFadeBottomOpacity,
+      ),
+    ]);
     expect(tabBarContainer.color, AppColors.darkSurface);
   });
 

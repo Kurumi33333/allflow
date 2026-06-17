@@ -221,38 +221,6 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
           Positioned(
             left: AppSpacing.none,
             right: AppSpacing.none,
-            top: AppSpacing.none,
-            height: AppPageLayoutTokens.topActionFadeHeight(),
-            child: IgnorePointer(
-              child: Container(
-                key: const ValueKey('review-drafts-top-fade'),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      (isDark ? AppColors.darkSurface : AppColors.background)
-                          .withValues(
-                        alpha: AppPageLayoutTokens.topActionFadeTopOpacity,
-                      ),
-                      (isDark ? AppColors.darkSurface : AppColors.background)
-                          .withValues(
-                        alpha: AppPageLayoutTokens.topActionFadeMiddleOpacity,
-                      ),
-                      (isDark ? AppColors.darkSurface : AppColors.background)
-                          .withValues(
-                        alpha: AppPageLayoutTokens.topActionFadeBottomOpacity,
-                      ),
-                    ],
-                    stops: AppPageLayoutTokens.topActionFadeStops,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: AppSpacing.none,
-            right: AppSpacing.none,
             bottom: AppSpacing.none,
             child: ReviewDraftsActions(
               isDark: isDark,

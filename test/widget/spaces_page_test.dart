@@ -522,6 +522,25 @@ void main() {
       expect(find.text('共享任务'), findsOneWidget);
     });
 
+    testWidgets('space detail keeps manage action on the right', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-header-actions', name: 'theo', type: 'group'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final pageRect = tester.getRect(find.byType(SpaceDetailPage));
+      final backRect = tester.getRect(find.byTooltip('返回'));
+      final manageRect = tester.getRect(find.byTooltip('管理空间'));
+
+      expect(backRect.center.dx, lessThan(pageRect.center.dx));
+      expect(manageRect.center.dx, greaterThan(pageRect.center.dx));
+      expect(backRect.right, lessThan(manageRect.left));
+    });
+
     testWidgets('space detail shows invite code inline', (tester) async {
       await tester.pumpWidget(
         _buildSpaceDetailTestApp(

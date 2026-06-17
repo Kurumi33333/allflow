@@ -1,6 +1,6 @@
-import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
+import 'package:allflow/shared/widgets/app_top_fade_overlay.dart';
 import 'package:flutter/material.dart';
 
 class AppGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -20,9 +20,6 @@ class AppGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final backgroundColor =
-        isDark ? AppColors.darkSurface : AppColors.background;
     return AppBar(
       title: _AppGlassAppBarTitle(
         title: title,
@@ -32,12 +29,14 @@ class AppGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       centerTitle: centerTitle,
       titleSpacing: AppSpacing.none,
-      backgroundColor: backgroundColor,
+      backgroundColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
-      flexibleSpace: const _SolidAppBarBackground(),
+      flexibleSpace: const AppTopFadeOverlay(
+        containerKey: AppTopFadeOverlay.appBarKey,
+      ),
     );
   }
 }
@@ -90,18 +89,6 @@ class _AppGlassAppBarTitle extends StatelessWidget {
         const SizedBox(width: AppSpacing.pageHorizontal),
         Expanded(child: titleWidget),
       ],
-    );
-  }
-}
-
-class _SolidAppBarBackground extends StatelessWidget {
-  const _SolidAppBarBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      color: isDark ? AppColors.darkSurface : AppColors.background,
     );
   }
 }
