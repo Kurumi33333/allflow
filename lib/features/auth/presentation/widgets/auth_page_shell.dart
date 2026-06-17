@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 
 class AuthPageShell extends StatelessWidget {
   const AuthPageShell({
     super.key,
     required this.child,
-    this.horizontalPadding = 32,
-    this.bottomPadding = 24,
+    this.horizontalPadding = AppSpacing.xl,
+    this.bottomPadding = AppSpacing.pageBottom,
   });
 
   final Widget child;

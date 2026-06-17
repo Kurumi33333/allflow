@@ -538,7 +538,7 @@ void main() {
     expect(find.byType(FadeTransition), findsNothing);
   });
 
-  testWidgets('appPageRouteTransition keeps top-level fade only', (
+  testWidgets('appPageRouteTransition uses visible shared fade and scale', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -561,11 +561,16 @@ void main() {
 
     final fadeTransitions =
         tester.widgetList<FadeTransition>(find.byType(FadeTransition)).toList();
+    final scaleTransitions = tester
+        .widgetList<ScaleTransition>(find.byType(ScaleTransition))
+        .toList();
 
     expect(fadeTransitions.length, 1);
+    expect(scaleTransitions.length, 1);
     expect(find.byType(SlideTransition), findsNothing);
     expect(find.byType(FractionalTranslation), findsNothing);
     expect(fadeTransitions.single.opacity.value, lessThan(1));
+    expect(scaleTransitions.single.scale.value, lessThan(1));
   });
 
   testWidgets('app route fade curve has stable Flutter tween endpoints', (

@@ -108,7 +108,7 @@ void main() {
       expect(find.text('AI 捕获'), findsNothing);
     });
 
-    testWidgets('inline search filters task note/source without dialog', (
+    testWidgets('inline search ignores note/source and matches title/course', (
       tester,
     ) async {
       final tasks = [
@@ -117,6 +117,7 @@ void main() {
           userId: 'user-1',
           title: '考试',
           dueAt: DateTime(2026, 5, 31, 16),
+          courseName: '英语',
           note: '高数重点',
         ),
         Task(
@@ -125,6 +126,13 @@ void main() {
           title: '交作业',
           dueAt: DateTime(2026, 5, 31, 18),
           sourceText: '英语阅读',
+        ),
+        Task(
+          id: 'task-3',
+          userId: 'user-1',
+          title: '背单词',
+          dueAt: DateTime(2026, 5, 31, 20),
+          note: '英语提交',
         ),
       ];
 
@@ -145,8 +153,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text('交作业'), findsOneWidget);
-      expect(find.text('考试'), findsNothing);
+      expect(find.text('考试'), findsOneWidget);
+      expect(find.text('交作业'), findsNothing);
+      expect(find.text('背单词'), findsNothing);
 
       await tester.enterText(find.byType(TextField), '');
       tester.widget<TextField>(find.byType(TextField)).focusNode?.unfocus();
@@ -155,6 +164,7 @@ void main() {
       expect(find.byType(TextField), findsNothing);
       expect(find.text('交作业'), findsOneWidget);
       expect(find.text('考试'), findsOneWidget);
+      expect(find.text('背单词'), findsOneWidget);
     });
 
     testWidgets('uses one controlled top inset below the glass app bar', (

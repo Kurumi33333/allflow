@@ -47,8 +47,8 @@ class OnboardingHero extends StatelessWidget {
         children: [
           const SizedBox(height: AppSpacing.xl),
           Container(
-            width: 88,
-            height: 88,
+            width: AppIconTokens.onboardingHeroBadgeSize,
+            height: AppIconTokens.onboardingHeroBadgeSize,
             decoration: ShapeDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -75,14 +75,14 @@ class OnboardingHero extends StatelessWidget {
                   size: AppIconTokens.onboardingHeroIconSize,
                 ),
                 Positioned(
-                  top: 14,
-                  right: 14,
+                  top: AppIconTokens.onboardingHeroStatusDotInset,
+                  right: AppIconTokens.onboardingHeroStatusDotInset,
                   child: Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
+                    width: AppIconTokens.onboardingHeroStatusDotSize,
+                    height: AppIconTokens.onboardingHeroStatusDotSize,
+                    decoration: ShapeDecoration(
                       color: Colors.white.withValues(alpha: 0.9),
-                      shape: BoxShape.circle,
+                      shape: AppShapes.circle(),
                     ),
                   ),
                 ),
@@ -121,7 +121,7 @@ class OnboardingHero extends StatelessWidget {
             onPressed: () => context.go(AppRoutes.register),
             label: l10n.onboardingGetStarted,
             size: AppActionSize.lg,
-            radius: AppRadius.onboardingAction,
+            radius: AppRadius.authAction,
           ),
           const SizedBox(height: AppSpacing.md3),
           AppButton(
@@ -129,7 +129,7 @@ class OnboardingHero extends StatelessWidget {
             label: l10n.onboardingSignIn,
             variant: AppActionVariant.tertiary,
             size: AppActionSize.lg,
-            radius: AppRadius.onboardingAction,
+            radius: AppRadius.authAction,
           ),
           const SizedBox(height: AppSpacing.md3),
           Text(

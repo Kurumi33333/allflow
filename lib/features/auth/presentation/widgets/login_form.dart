@@ -1,4 +1,6 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_feedback_banner.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -115,6 +117,7 @@ class LoginForm extends StatelessWidget {
                 onPressed: isLoading ? null : onSignIn,
                 label: l10n.loginSubmit,
                 loading: isLoading,
+                radius: AppRadius.authAction,
               ),
             ),
             const SizedBox(height: AppSpacing.xl2),
@@ -140,7 +143,7 @@ class LoginForm extends StatelessWidget {
               children: [
                 Icon(
                   AppIcons.info_outline,
-                  size: 14,
+                  size: AppIconTokens.xs,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: AppSpacing.xs2),

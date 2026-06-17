@@ -46,7 +46,7 @@ void main() {
 
     final buttons = tester.widgetList<AppButton>(find.byType(AppButton));
     expect(
-      buttons.every((button) => button.radius == AppRadius.onboardingAction),
+      buttons.every((button) => button.radius == AppRadius.authAction),
       isTrue,
     );
 
@@ -77,14 +77,13 @@ void main() {
       buttonInks.every((ink) {
         final decoration = ink.decoration;
         return decoration is ShapeDecoration &&
-            decoration.shape ==
-                AppShapes.smoothRect(AppRadius.onboardingAction);
+            decoration.shape == AppShapes.smoothRect(AppRadius.authAction);
       }),
       isTrue,
     );
 
     final firstShape = buttonMaterials.first.shape! as SmoothRectangleBorder;
-    expect(firstShape.borderRadius.topLeft.x, AppRadius.onboardingAction);
+    expect(firstShape.borderRadius.topLeft.x, AppRadius.authAction);
     expect(
       firstShape.borderRadius.topLeft.cornerSmoothing,
       AppShapeTokens.cornerSmoothing,

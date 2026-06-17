@@ -52,10 +52,19 @@ Widget appPageRouteTransition(
       end: AppMotion.visibleProgress,
     ).chain(CurveTween(curve: _AppPageRouteOpacityCurve())),
   );
+  final scaleAnimation = curvedAnimation.drive(
+    Tween<double>(
+      begin: AppMotion.hiddenProgress,
+      end: AppMotion.visibleProgress,
+    ).chain(CurveTween(curve: _AppPageRouteScaleCurve())),
+  );
 
   return FadeTransition(
     opacity: opacityAnimation,
-    child: child,
+    child: ScaleTransition(
+      scale: scaleAnimation,
+      child: child,
+    ),
   );
 }
 
@@ -63,5 +72,12 @@ class _AppPageRouteOpacityCurve extends Curve {
   @override
   double transformInternal(double t) {
     return AppMotion.pageSwitchOpacity(t);
+  }
+}
+
+class _AppPageRouteScaleCurve extends Curve {
+  @override
+  double transformInternal(double t) {
+    return AppMotion.pageSwitchScaleValue(t);
   }
 }

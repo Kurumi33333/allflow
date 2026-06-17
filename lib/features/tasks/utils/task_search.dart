@@ -8,8 +8,6 @@ List<Task> searchTasks(List<Task> tasks, String query) {
         (task) => [
           task.title,
           task.courseName,
-          task.note ?? '',
-          task.sourceText ?? '',
         ].any((field) => field.toLowerCase().contains(normalized)),
       )
       .toList();

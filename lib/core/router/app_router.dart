@@ -34,16 +34,17 @@ GoRouter createAppRouter(AuthStateNotifier authNotifier) {
       GoRoute(
         path: AppRoutes.onboarding,
         pageBuilder: (context, state) =>
-            _buildPage(state, const OnboardingPage()),
+            _buildAuthPage(state, const OnboardingPage()),
       ),
       GoRoute(
         path: AppRoutes.login,
-        pageBuilder: (context, state) => _buildPage(state, const LoginPage()),
+        pageBuilder: (context, state) =>
+            _buildAuthPage(state, const LoginPage()),
       ),
       GoRoute(
         path: AppRoutes.register,
         pageBuilder: (context, state) =>
-            _buildPage(state, const RegisterPage()),
+            _buildAuthPage(state, const RegisterPage()),
       ),
       GoRoute(
         path: AppRoutes.home,
@@ -61,6 +62,24 @@ GoRouter createAppRouter(AuthStateNotifier authNotifier) {
             _buildPage(state, const ReviewDraftsPage()),
       ),
     ],
+  );
+}
+
+CustomTransitionPage<void> _buildAuthPage(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    opaque: false,
+    transitionDuration: AppMotion.normal,
+    reverseTransitionDuration: AppMotion.fast,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return appSecondaryPageRouteTransition(
+        context,
+        animation,
+        secondaryAnimation,
+        child,
+      );
+    },
+    child: child,
   );
 }
 

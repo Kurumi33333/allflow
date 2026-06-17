@@ -7,7 +7,8 @@ abstract final class AppRadius {
   static const double pageOptionCard = 29;
   static const double dialog = pageOptionCard;
   static const double dialogAction = dayCell;
-  static const double onboardingAction = taskCard;
+  static const double authAction = sm;
+  static const double onboardingAction = authAction;
 
   static const double xs = sm;
   static const double md = taskCard;

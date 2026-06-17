@@ -1,10 +1,12 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_feedback_banner.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/actions/app_text_action.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -118,15 +120,13 @@ class RegisterForm extends StatelessWidget {
               label: l10n.registerSubmit,
               loading: isLoading,
               size: AppActionSize.lg,
+              radius: AppRadius.authAction,
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          AppButton(
+          AppTextAction(
             onPressed: onGoLogin,
             label: l10n.registerHasAccount,
-            variant: AppActionVariant.tertiary,
-            size: AppActionSize.sm,
-            expand: false,
           ),
         ],
       ),
