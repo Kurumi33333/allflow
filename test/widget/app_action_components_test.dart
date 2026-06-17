@@ -34,7 +34,7 @@ import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
-import 'package:allflow/shared/widgets/app_top_fade_overlay.dart';
+import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -1149,7 +1149,7 @@ void main() {
     expect(find.byType(BackdropFilter), findsNothing);
     final fadeDecoration = tester
         .widget<Container>(
-          find.byKey(AppTopFadeOverlay.appBarKey),
+          find.byKey(AppEdgeFadeOverlay.appBarKey),
         )
         .decoration! as BoxDecoration;
     final fadeGradient = fadeDecoration.gradient as LinearGradient;
@@ -1212,7 +1212,7 @@ void main() {
     expect(find.byTooltip('保存'), findsOneWidget);
     final fadeDecoration = tester
         .widget<Container>(
-          find.byKey(AppTopFadeOverlay.scaffoldKey),
+          find.byKey(AppEdgeFadeOverlay.scaffoldKey),
         )
         .decoration! as BoxDecoration;
     final fadeGradient = fadeDecoration.gradient as LinearGradient;

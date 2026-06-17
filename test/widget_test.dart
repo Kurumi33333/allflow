@@ -18,7 +18,7 @@ import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
-import 'package:allflow/shared/widgets/app_top_fade_overlay.dart';
+import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -504,8 +504,25 @@ void main() {
     expect(gradient.begin, Alignment.topCenter);
     expect(gradient.end, Alignment.bottomCenter);
     expect(gradient.stops, AppPageLayoutTokens.bottomActionFadeStops);
+    expect(
+      AppPageLayoutTokens.bottomActionFadeStops,
+      AppPageLayoutTokens.edgeFadeStops,
+    );
     expect(AppPageLayoutTokens.bottomActionFadeTopOpacity, 0.0);
-    expect(AppPageLayoutTokens.bottomActionFadeBottomOpacity, 1.0);
+    expect(AppPageLayoutTokens.bottomActionFadeMiddleOpacity, 0.72);
+    expect(AppPageLayoutTokens.bottomActionFadeBottomOpacity, 0.92);
+    expect(
+      AppPageLayoutTokens.bottomActionFadeBottomOpacity,
+      AppPageLayoutTokens.topActionFadeTopOpacity,
+    );
+    expect(
+      AppPageLayoutTokens.bottomActionFadeMiddleOpacity,
+      AppPageLayoutTokens.topActionFadeMiddleOpacity,
+    );
+    expect(
+      AppPageLayoutTokens.bottomActionFadeTopOpacity,
+      AppPageLayoutTokens.topActionFadeBottomOpacity,
+    );
     expect(
       AppPageLayoutTokens.bottomActionFadeTopOpacity,
       lessThan(AppPageLayoutTokens.bottomActionFadeBottomOpacity),
@@ -566,7 +583,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final container = tester.widget<Container>(
-      find.byKey(AppTopFadeOverlay.scaffoldKey),
+      find.byKey(AppEdgeFadeOverlay.scaffoldKey),
     );
     final decoration = container.decoration! as BoxDecoration;
     final gradient = decoration.gradient as LinearGradient;
@@ -597,7 +614,7 @@ void main() {
     ]);
     expect(
       find.ancestor(
-        of: find.byKey(AppTopFadeOverlay.scaffoldKey),
+        of: find.byKey(AppEdgeFadeOverlay.scaffoldKey),
         matching: find.byType(Positioned),
       ),
       findsOneWidget,

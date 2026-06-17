@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_header_action_slot.dart';
-import 'package:allflow/shared/widgets/app_top_fade_overlay.dart';
 
 class AppPageScaffold extends StatelessWidget {
   const AppPageScaffold({
@@ -85,8 +85,9 @@ class AppPageScaffold extends StatelessWidget {
                   top: AppSpacing.none,
                   height: AppPageLayoutTokens.topActionFadeHeight(),
                   child: IgnorePointer(
-                    child: AppTopFadeOverlay(
-                      containerKey: AppTopFadeOverlay.scaffoldKey,
+                    child: AppEdgeFadeOverlay(
+                      direction: AppEdgeFadeDirection.top,
+                      containerKey: AppEdgeFadeOverlay.scaffoldKey,
                       surfaceColor: effectiveBackgroundColor,
                     ),
                   ),
