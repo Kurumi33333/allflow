@@ -81,6 +81,53 @@ void main() {
     expect(find.byType(InboxCard), findsNothing);
   });
 
+  testWidgets('calendar header stays fixed while task area scrolls',
+      (tester) async {
+    final now = DateTime.now();
+    final tasks = List.generate(
+      30,
+      (index) => Task(
+        id: 'task-$index',
+        userId: 'user-1',
+        title: '任务 $index',
+        dueAt: DateTime(now.year, now.month, now.day, 9, index),
+      ),
+    );
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        const CalendarPage(),
+        overrides: [
+          todayTasksProvider.overrideWith(() => _FakeTodayTasksNotifier(tasks)),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.byType(CustomScrollView), findsOneWidget);
+
+    final calendarTopBefore =
+        tester.getTopLeft(find.byType(CalendarMonthGrid)).dy;
+    final taskScrollable = find.descendant(
+      of: find.byType(CustomScrollView),
+      matching: find.byType(Scrollable),
+    );
+    final scrollPositionBefore =
+        tester.state<ScrollableState>(taskScrollable).position.pixels;
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -320));
+    await tester.pump();
+
+    final calendarTopAfter =
+        tester.getTopLeft(find.byType(CalendarMonthGrid)).dy;
+    final scrollPositionAfter =
+        tester.state<ScrollableState>(taskScrollable).position.pixels;
+
+    expect(calendarTopAfter, calendarTopBefore);
+    expect(scrollPositionAfter, greaterThan(scrollPositionBefore));
+  });
+
   testWidgets('calendar expands with motor dropdown motion', (tester) async {
     await tester.pumpWidget(
       _buildTestApp(
