@@ -11,14 +11,23 @@ abstract final class AppPageLayoutTokens {
   static const double defaultBottomInsetExtra = 136;
   static const double headerActionContentGap = AppSpacing.md;
   static const double headerSectionContentGap = AppSpacing.sectionGap;
-  static const List<double> bottomActionFadeStops = [0.0, 0.68, 1.0];
-  static const double bottomActionFadeTopOpacity = 0.0;
-  static const double bottomActionFadeMiddleOpacity = 0.88;
-  static const double bottomActionFadeBottomOpacity = 1.0;
-  static const List<double> topActionFadeStops = [0.0, 0.68, 1.0];
-  static const double topActionFadeTopOpacity = 0.92;
-  static const double topActionFadeMiddleOpacity = 0.72;
-  static const double topActionFadeBottomOpacity = 0.0;
+  static const List<double> edgeFadeStops = [0.0, 0.68, 1.0];
+  static const double edgeFadeStrongOpacity = 0.92;
+  static const double edgeFadeMiddleOpacity = 0.72;
+  static const double edgeFadeTransparentOpacity = 0.0;
+  static const List<double> edgeFadeOpacities = [
+    edgeFadeStrongOpacity,
+    edgeFadeMiddleOpacity,
+    edgeFadeTransparentOpacity,
+  ];
+  static const List<double> bottomActionFadeStops = edgeFadeStops;
+  static const double bottomActionFadeTopOpacity = edgeFadeTransparentOpacity;
+  static const double bottomActionFadeMiddleOpacity = edgeFadeMiddleOpacity;
+  static const double bottomActionFadeBottomOpacity = edgeFadeStrongOpacity;
+  static const List<double> topActionFadeStops = edgeFadeStops;
+  static const double topActionFadeTopOpacity = edgeFadeStrongOpacity;
+  static const double topActionFadeMiddleOpacity = edgeFadeMiddleOpacity;
+  static const double topActionFadeBottomOpacity = edgeFadeTransparentOpacity;
 
   static double bottomActionHeight() {
     return AppSpacing.md +

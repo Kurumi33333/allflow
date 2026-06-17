@@ -7,7 +7,7 @@ import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
 import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
 import 'package:allflow/shared/widgets/app_notification_dot.dart';
-import 'package:allflow/shared/widgets/app_top_fade_overlay.dart';
+import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
 import 'package:allflow/shared/widgets/animations/app_lottie_loader.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
@@ -186,7 +186,7 @@ void main() {
     expect(find.byType(BackdropFilter), findsNothing);
     final fadeDecoration = tester
         .widget<Container>(
-          find.byKey(AppTopFadeOverlay.appBarKey),
+          find.byKey(AppEdgeFadeOverlay.appBarKey),
         )
         .decoration! as BoxDecoration;
     final fadeGradient = fadeDecoration.gradient as LinearGradient;
@@ -248,7 +248,7 @@ void main() {
     expect(appBar.backgroundColor, Colors.transparent);
     final fadeDecoration = tester
         .widget<Container>(
-          find.byKey(AppTopFadeOverlay.appBarKey),
+          find.byKey(AppEdgeFadeOverlay.appBarKey),
         )
         .decoration! as BoxDecoration;
     final fadeGradient = fadeDecoration.gradient as LinearGradient;
