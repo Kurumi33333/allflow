@@ -99,72 +99,59 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     return AppPageScaffold(
       title: l10n.draftsTitle,
       safeArea: false,
+      leading: _buildDetectedCount(isDark, l10n, _activeDraftCount),
       actions: [
+        AppButton(
+          onPressed: () => _showSourceDialog(
+              context, _resolveSourceText(draftsState.sourceText)),
+          leading: Icon(AppIcons.description_outlined, size: 16),
+          label: l10n.draftsViewSource,
+          variant: AppActionVariant.tertiary,
+          size: AppActionSize.sm,
+          expand: false,
+        ),
+        AppButton(
+          onPressed: () =>
+              showAiRawResponseDialog(context, draftsState.aiRawResponse),
+          leading: Icon(AppIcons.bug_report_outlined, size: 16),
+          label: l10n.draftsViewAiResponse,
+          variant: AppActionVariant.tertiary,
+          size: AppActionSize.sm,
+          expand: false,
+        ),
         AppHeaderRoundIconAction(
           icon: AppIcons.close,
           tooltip: '关闭',
           onPressed: _closeAndReturn,
         ),
       ],
-      body: Column(
+      body: Stack(
         children: [
-          SizedBox(
-            height: AppPageLayoutTokens.appBarBodyHeaderActionContentInset(),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.pageHorizontal),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _buildDetectedCount(isDark, l10n, _activeDraftCount),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                AppButton(
-                  onPressed: () => _showSourceDialog(
-                      context, _resolveSourceText(draftsState.sourceText)),
-                  leading: Icon(AppIcons.description_outlined, size: 16),
-                  label: l10n.draftsViewSource,
-                  variant: AppActionVariant.tertiary,
-                  size: AppActionSize.sm,
-                  expand: false,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                AppButton(
-                  onPressed: () => showAiRawResponseDialog(
-                      context, draftsState.aiRawResponse),
-                  leading: Icon(AppIcons.bug_report_outlined, size: 16),
-                  label: l10n.draftsViewAiResponse,
-                  variant: AppActionVariant.tertiary,
-                  size: AppActionSize.sm,
-                  expand: false,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (draftsState.aiRawResponse == null ||
-              draftsState.aiRawResponse!.trim().isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageHorizontal),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  l10n.draftsLocalFallbackHint,
-                  style: AppTypography.caption.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextTertiary
-                        : AppColors.textTertiary,
-                  ),
-                ),
-              ),
-            ),
-          Expanded(
+          Positioned.fill(
             child: ListView(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageHorizontal),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.pageHorizontal,
+                AppPageLayoutTokens.appBarBodyHeaderActionContentInset(),
+                AppSpacing.pageHorizontal,
+                AppPageLayoutTokens.bottomActionListInset(),
+              ),
               children: [
+                if (draftsState.aiRawResponse == null ||
+                    draftsState.aiRawResponse!.trim().isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        l10n.draftsLocalFallbackHint,
+                        style: AppTypography.caption.copyWith(
+                          color: isDark
+                              ? AppColors.darkTextTertiary
+                              : AppColors.textTertiary,
+                        ),
+                      ),
+                    ),
+                  ),
                 ..._drafts.asMap().entries.map((entry) {
                   final index = entry.key;
                   final task = entry.value;
@@ -228,31 +215,67 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                     ),
                   );
                 }),
-                const SizedBox(height: AppSpacing.xxl),
               ],
             ),
           ),
-          ReviewDraftsActions(
-            isDark: isDark,
-            draftCount: _activeDraftCount,
-            l10n: l10n,
-            onAddToTodo: _firstActiveDraft == null
-                ? () {}
-                : () async {
-                    final task = _firstActiveDraft!;
-                    await ref
-                        .read(taskActionsProvider.notifier)
-                        .createTask(task);
-                    if (mounted) _startExit(task.id);
-                  },
-            onPostToSpace: _firstActiveDraft == null
-                ? () {}
-                : () => _selectSpaceAndPost(_firstActiveDraft!),
-            primaryLabel: widget.targetSpace == null
-                ? null
-                : context.l10n
-                    .draftsPostToTargetSpace(widget.targetSpace!.name),
-            showAddToTodo: widget.targetSpace == null,
+          Positioned(
+            left: AppSpacing.none,
+            right: AppSpacing.none,
+            top: AppSpacing.none,
+            height: AppPageLayoutTokens.topActionFadeHeight(),
+            child: IgnorePointer(
+              child: Container(
+                key: const ValueKey('review-drafts-top-fade'),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      (isDark ? AppColors.darkSurface : AppColors.background)
+                          .withValues(
+                        alpha: AppPageLayoutTokens.topActionFadeTopOpacity,
+                      ),
+                      (isDark ? AppColors.darkSurface : AppColors.background)
+                          .withValues(
+                        alpha: AppPageLayoutTokens.topActionFadeMiddleOpacity,
+                      ),
+                      (isDark ? AppColors.darkSurface : AppColors.background)
+                          .withValues(
+                        alpha: AppPageLayoutTokens.topActionFadeBottomOpacity,
+                      ),
+                    ],
+                    stops: AppPageLayoutTokens.topActionFadeStops,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: AppSpacing.none,
+            right: AppSpacing.none,
+            bottom: AppSpacing.none,
+            child: ReviewDraftsActions(
+              isDark: isDark,
+              draftCount: _activeDraftCount,
+              l10n: l10n,
+              onAddToTodo: _firstActiveDraft == null
+                  ? () {}
+                  : () async {
+                      final task = _firstActiveDraft!;
+                      await ref
+                          .read(taskActionsProvider.notifier)
+                          .createTask(task);
+                      if (mounted) _startExit(task.id);
+                    },
+              onPostToSpace: _firstActiveDraft == null
+                  ? () {}
+                  : () => _selectSpaceAndPost(_firstActiveDraft!),
+              primaryLabel: widget.targetSpace == null
+                  ? null
+                  : context.l10n
+                      .draftsPostToTargetSpace(widget.targetSpace!.name),
+              showAddToTodo: widget.targetSpace == null,
+            ),
           ),
         ],
       ),
@@ -278,6 +301,8 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
           TextSpan(text: ' ${l10n.draftsDetectedSuffix}'),
         ],
       ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
   }
 

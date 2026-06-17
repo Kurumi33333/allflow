@@ -11,6 +11,28 @@ abstract final class AppPageLayoutTokens {
   static const double defaultBottomInsetExtra = 136;
   static const double headerActionContentGap = AppSpacing.md;
   static const double headerSectionContentGap = AppSpacing.sectionGap;
+  static const List<double> bottomActionFadeStops = [0.0, 0.68, 1.0];
+  static const double bottomActionFadeTopOpacity = 0.0;
+  static const double bottomActionFadeMiddleOpacity = 0.88;
+  static const double bottomActionFadeBottomOpacity = 1.0;
+  static const List<double> topActionFadeStops = [0.0, 0.68, 1.0];
+  static const double topActionFadeTopOpacity = 1.0;
+  static const double topActionFadeMiddleOpacity = 0.88;
+  static const double topActionFadeBottomOpacity = 0.0;
+
+  static double bottomActionHeight() {
+    return AppSpacing.md +
+        AppActionTokens.buttonHeight(AppActionSize.lg) +
+        AppSpacing.xl;
+  }
+
+  static double bottomActionListInset() {
+    return bottomActionHeight() + AppSpacing.sectionGap;
+  }
+
+  static double topActionFadeHeight() {
+    return appBarBodyHeaderActionContentInset() + AppSpacing.sectionGap;
+  }
 
   static double topOverlayInset(BuildContext context) {
     return MediaQuery.paddingOf(context).top +

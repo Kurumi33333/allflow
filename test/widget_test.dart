@@ -1,5 +1,9 @@
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/features/auth/presentation/pages/register_page.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
@@ -8,10 +12,13 @@ import 'package:allflow/features/calendar/presentation/widgets/calendar_heatmap_
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
+import 'package:allflow/features/tasks/presentation/widgets/review_draft_card.dart';
+import 'package:allflow/features/tasks/presentation/widgets/review_drafts_actions.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +32,7 @@ import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 late SharedPreferences _prefs;
@@ -425,8 +433,248 @@ void main() {
     expect(find.text('确认草稿'), findsOneWidget);
     expect(find.text('加入我的待办'), findsOneWidget);
     expect(find.text('发布到空间'), findsOneWidget);
-    expect(find.text('查看AI返回'), findsOneWidget);
+    expect(find.text('返回值'), findsOneWidget);
   });
+
+  testWidgets('Review drafts header actions align with close control', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildTestApp(const ReviewDraftsPage()));
+    await tester.pumpAndSettle();
+
+    final closeRect = tester.getRect(find.byTooltip('关闭'));
+    final sourceRect = tester.getRect(_appButtonWithLabel('原始'));
+    final responseRect = tester.getRect(_appButtonWithLabel('返回值'));
+    final countRect = tester.getRect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is RichText &&
+            widget.text.toPlainText().contains('AI 从文本中识别出'),
+      ),
+    );
+
+    expect(
+      sourceRect.center.dy,
+      moreOrLessEquals(closeRect.center.dy, epsilon: precisionErrorTolerance),
+    );
+    expect(
+      responseRect.center.dy,
+      moreOrLessEquals(closeRect.center.dy, epsilon: precisionErrorTolerance),
+    );
+    expect(
+      countRect.center.dy,
+      moreOrLessEquals(closeRect.center.dy, epsilon: precisionErrorTolerance),
+    );
+    expect(responseRect.right, lessThan(closeRect.left));
+    expect(
+      closeRect.left - responseRect.right,
+      greaterThanOrEqualTo(AppSpacing.sm),
+    );
+    expect(
+      sourceRect.height,
+      lessThanOrEqualTo(AppActionTokens.iconBtnSizeMd),
+    );
+    expect(
+        sourceRect.height,
+        greaterThanOrEqualTo(
+          AppActionTokens.buttonHeight(AppActionSize.sm),
+        ));
+    expect(
+      responseRect.height,
+      lessThanOrEqualTo(AppActionTokens.iconBtnSizeMd),
+    );
+    expect(
+        responseRect.height,
+        greaterThanOrEqualTo(
+          AppActionTokens.buttonHeight(AppActionSize.sm),
+        ));
+  });
+
+  testWidgets('Review drafts bottom actions use tokenized fade background', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildTestApp(_reviewDraftsActionsHarness(false)));
+
+    final decoration = _reviewDraftsActionsDecoration(tester);
+    final gradient = decoration.gradient as LinearGradient;
+
+    expect(decoration.color, isNull);
+    expect(decoration.boxShadow, isNull);
+    expect(gradient.begin, Alignment.topCenter);
+    expect(gradient.end, Alignment.bottomCenter);
+    expect(gradient.stops, AppPageLayoutTokens.bottomActionFadeStops);
+    expect(AppPageLayoutTokens.bottomActionFadeTopOpacity, 0.0);
+    expect(AppPageLayoutTokens.bottomActionFadeBottomOpacity, 1.0);
+    expect(
+      AppPageLayoutTokens.bottomActionFadeTopOpacity,
+      lessThan(AppPageLayoutTokens.bottomActionFadeBottomOpacity),
+    );
+    expect(gradient.colors, [
+      AppColors.surfaceRaised.withValues(
+        alpha: AppPageLayoutTokens.bottomActionFadeTopOpacity,
+      ),
+      AppColors.surfaceRaised.withValues(
+        alpha: AppPageLayoutTokens.bottomActionFadeMiddleOpacity,
+      ),
+      AppColors.surfaceRaised.withValues(
+        alpha: AppPageLayoutTokens.bottomActionFadeBottomOpacity,
+      ),
+    ]);
+  });
+
+  testWidgets('Review drafts bottom actions use dark fade background', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildTestApp(_reviewDraftsActionsHarness(true)));
+
+    final decoration = _reviewDraftsActionsDecoration(tester);
+    final gradient = decoration.gradient as LinearGradient;
+
+    expect(gradient.colors, [
+      AppColors.darkSurfaceRaised.withValues(
+        alpha: AppPageLayoutTokens.bottomActionFadeTopOpacity,
+      ),
+      AppColors.darkSurfaceRaised.withValues(
+        alpha: AppPageLayoutTokens.bottomActionFadeMiddleOpacity,
+      ),
+      AppColors.darkSurfaceRaised.withValues(
+        alpha: AppPageLayoutTokens.bottomActionFadeBottomOpacity,
+      ),
+    ]);
+  });
+
+  testWidgets('Review drafts bottom actions float over draft list', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildTestApp(const ReviewDraftsPage()));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.ancestor(
+        of: find.byType(ReviewDraftsActions),
+        matching: find.byType(Positioned),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Review drafts top header uses tokenized fade overlay', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildTestApp(const ReviewDraftsPage()));
+    await tester.pumpAndSettle();
+
+    final container = tester.widget<Container>(
+      find.byKey(const ValueKey('review-drafts-top-fade')),
+    );
+    final decoration = container.decoration! as BoxDecoration;
+    final gradient = decoration.gradient as LinearGradient;
+
+    expect(decoration.color, isNull);
+    expect(decoration.boxShadow, isNull);
+    expect(gradient.begin, Alignment.topCenter);
+    expect(gradient.end, Alignment.bottomCenter);
+    expect(gradient.stops, AppPageLayoutTokens.topActionFadeStops);
+    expect(AppPageLayoutTokens.topActionFadeTopOpacity, 1.0);
+    expect(AppPageLayoutTokens.topActionFadeBottomOpacity, 0.0);
+    expect(
+      AppPageLayoutTokens.topActionFadeBottomOpacity,
+      lessThan(AppPageLayoutTokens.topActionFadeTopOpacity),
+    );
+    expect(gradient.colors, [
+      AppColors.background.withValues(
+        alpha: AppPageLayoutTokens.topActionFadeTopOpacity,
+      ),
+      AppColors.background.withValues(
+        alpha: AppPageLayoutTokens.topActionFadeMiddleOpacity,
+      ),
+      AppColors.background.withValues(
+        alpha: AppPageLayoutTokens.topActionFadeBottomOpacity,
+      ),
+    ]);
+    expect(
+      find.ancestor(
+        of: find.byKey(const ValueKey('review-drafts-top-fade')),
+        matching: find.byType(Positioned),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Review draft cards render without shadows', (tester) async {
+    await tester.pumpWidget(_buildTestApp(_reviewDraftCardHarness()));
+    await tester.pumpAndSettle();
+
+    final cardDecorations = tester
+        .widgetList<Container>(
+          find.descendant(
+            of: find.byType(ReviewDraftCard),
+            matching: find.byType(Container),
+          ),
+        )
+        .map((container) => container.decoration)
+        .whereType<ShapeDecoration>();
+
+    expect(cardDecorations, isNotEmpty);
+    expect(cardDecorations.every((decoration) => decoration.shadows == null),
+        true);
+  });
+}
+
+Finder _appButtonWithLabel(String label) {
+  return find.byWidgetPredicate(
+    (widget) => widget is AppButton && widget.label == label,
+  );
+}
+
+Widget _reviewDraftsActionsHarness(bool isDark) {
+  return Builder(
+    builder: (context) => ReviewDraftsActions(
+      isDark: isDark,
+      draftCount: 1,
+      l10n: context.l10n,
+      onAddToTodo: () {},
+      onPostToSpace: () {},
+    ),
+  );
+}
+
+BoxDecoration _reviewDraftsActionsDecoration(WidgetTester tester) {
+  final container = tester.widget<Container>(
+    find
+        .descendant(
+          of: find.byType(ReviewDraftsActions),
+          matching: find.byType(Container),
+        )
+        .first,
+  );
+  return container.decoration! as BoxDecoration;
+}
+
+Widget _reviewDraftCardHarness() {
+  return Scaffold(
+    body: Center(
+      child: SizedBox(
+        width: 420,
+        child: ReviewDraftCard(
+          task: Task(
+            id: 'draft_shadow',
+            userId: 'user_1',
+            title: '阴影测试',
+            dueAt: DateTime(2026, 6, 17, 23, 59),
+          ),
+          isDark: false,
+          confidence: '高置信度',
+          confidenceColor: AppColors.primary,
+          onDelete: () {},
+          onToggleImportant: (_) {},
+          onOpen: () {},
+          onPickDate: () {},
+          onPickTime: () {},
+        ),
+      ),
+    ),
+  );
 }
 
 class _CalendarMonthGridHarness extends StatefulWidget {

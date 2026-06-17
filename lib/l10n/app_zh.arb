@@ -374,7 +374,7 @@
   "taskUndo": "撤销",
   "editTaskDeleteTitle": "删除任务",
   "editTaskDeleteConfirm": "确定删除此任务？此操作无法撤销。",
-  "draftsViewAiResponse": "返回",
+  "draftsViewAiResponse": "返回值",
   "draftsViewSource": "原始",
   "draftsDetectedPrefix": "AI 从文本中识别出",
   "draftsDetectedSuffix": "项任务",

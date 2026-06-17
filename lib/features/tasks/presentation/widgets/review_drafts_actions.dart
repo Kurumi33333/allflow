@@ -1,6 +1,6 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_shadows.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
@@ -28,6 +28,9 @@ class ReviewDraftsActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final surfaceColor =
+        isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -36,8 +39,22 @@ class ReviewDraftsActions extends StatelessWidget {
         AppSpacing.xl,
       ),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
-        boxShadow: AppShadows.bottomBar,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            surfaceColor.withValues(
+              alpha: AppPageLayoutTokens.bottomActionFadeTopOpacity,
+            ),
+            surfaceColor.withValues(
+              alpha: AppPageLayoutTokens.bottomActionFadeMiddleOpacity,
+            ),
+            surfaceColor.withValues(
+              alpha: AppPageLayoutTokens.bottomActionFadeBottomOpacity,
+            ),
+          ],
+          stops: AppPageLayoutTokens.bottomActionFadeStops,
+        ),
       ),
       child: Row(
         children: [
