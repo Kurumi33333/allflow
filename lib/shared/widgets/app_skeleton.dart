@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_skeleton_tokens.dart';
 import 'package:flutter/material.dart';
 
@@ -18,9 +19,9 @@ class AppSkeletonBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(radius),
+        shape: AppShapes.smoothRect(radius),
       ),
       child: SizedBox(width: width, height: height),
     );

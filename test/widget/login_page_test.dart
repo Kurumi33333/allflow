@@ -1,7 +1,9 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/auth/presentation/pages/login_page.dart';
+import 'package:allflow/features/auth/presentation/pages/register_page.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_text_action.dart';
@@ -40,6 +42,26 @@ void main() {
         tester.getRect(find.widgetWithText(AppButton, '登录'));
     expect(forgotTextRect.right, greaterThan(loginButtonRect.center.dx));
     expect(loginButtonRect.right - forgotTextRect.right, AppSpacing.sm);
+  });
+
+  testWidgets('primary auth action uses the auth smooth radius',
+      (tester) async {
+    await tester.pumpWidget(_buildTestApp(const LoginPage()));
+    await tester.pumpAndSettle();
+
+    final loginButton =
+        tester.widget<AppButton>(find.widgetWithText(AppButton, '登录'));
+
+    expect(loginButton.radius, AppRadius.authAction);
+  });
+
+  testWidgets('register existing-account link is text action, not button',
+      (tester) async {
+    await tester.pumpWidget(_buildTestApp(const RegisterPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(AppTextAction, '已有账号？去登录'), findsOneWidget);
+    expect(find.widgetWithText(AppButton, '已有账号？去登录'), findsNothing);
   });
 }
 
