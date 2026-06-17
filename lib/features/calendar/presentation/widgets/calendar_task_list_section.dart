@@ -18,6 +18,7 @@ class CalendarTaskListSection extends StatelessWidget {
     required this.onTaskCompleteTap,
     required this.onTaskDelete,
     this.horizontalInset = AppSpacing.none,
+    this.bottomPadding = AppSpacing.none,
   });
 
   final List<Task> tasks;
@@ -26,6 +27,7 @@ class CalendarTaskListSection extends StatelessWidget {
   final void Function(Task task, Offset checkboxCenter) onTaskCompleteTap;
   final void Function(Task task) onTaskDelete;
   final double horizontalInset;
+  final double bottomPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -33,54 +35,60 @@ class CalendarTaskListSection extends StatelessWidget {
     final completed = tasks.where((task) => task.isCompleted).toList();
 
     return AppSlidableActionScope(
-      child: ListView.builder(
+      child: CustomScrollView(
         primary: false,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.zero,
-        itemCount: pending.length +
-            (pending.isNotEmpty && completed.isNotEmpty ? 1 : 0) +
-            (completed.isNotEmpty ? 1 : 0),
-        itemBuilder: (context, index) {
-          if (index < pending.length) {
-            final task = pending[index];
-            final meta = _buildPendingTimeMeta(task, now);
-            return AppTaskListMotionItem(
-              child: AppSlidableTaskRow(
-                taskId: task.id,
-                completed: false,
-                onCompleteToggle: () => onTaskCompleteTap(task, Offset.zero),
-                onEdit: () => onTaskTap(task),
-                onDelete: () => onTaskDelete(task),
-                horizontalSurfaceInset: horizontalInset,
-                child: InboxTaskRow(
-                  title: task.title,
-                  timeLabel: meta.label,
-                  onTap: () => onTaskTap(task),
-                  onCheckboxTap: (center) => onTaskCompleteTap(task, center),
-                  timeColor: meta.color,
-                  isCollaborative: task.isCollaborative,
-                  isOverdue: meta.isOverdue,
-                  isImportant: task.isImportant,
-                  checkbox: const InboxTaskCheckbox(checked: false),
-                ),
-              ),
-            );
-          }
-          if (pending.isNotEmpty &&
-              completed.isNotEmpty &&
-              index == pending.length) {
-            return const SizedBox(height: AppSpacing.sm);
-          }
-          return InboxCompletedGroup(
-            tasks: completed,
-            onTap: onTaskTap,
-            onCompleteTap: onTaskCompleteTap,
-            onDelete: onTaskDelete,
-            useGroupCard: false,
-            horizontalInset: horizontalInset,
-          );
-        },
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.only(bottom: bottomPadding),
+            sliver: SliverList.builder(
+              itemCount: pending.length +
+                  (pending.isNotEmpty && completed.isNotEmpty ? 1 : 0) +
+                  (completed.isNotEmpty ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (index < pending.length) {
+                  final task = pending[index];
+                  final meta = _buildPendingTimeMeta(task, now);
+                  return AppTaskListMotionItem(
+                    child: AppSlidableTaskRow(
+                      taskId: task.id,
+                      completed: false,
+                      onCompleteToggle: () =>
+                          onTaskCompleteTap(task, Offset.zero),
+                      onEdit: () => onTaskTap(task),
+                      onDelete: () => onTaskDelete(task),
+                      horizontalSurfaceInset: horizontalInset,
+                      child: InboxTaskRow(
+                        title: task.title,
+                        timeLabel: meta.label,
+                        onTap: () => onTaskTap(task),
+                        onCheckboxTap: (center) =>
+                            onTaskCompleteTap(task, center),
+                        timeColor: meta.color,
+                        isCollaborative: task.isCollaborative,
+                        isOverdue: meta.isOverdue,
+                        isImportant: task.isImportant,
+                        checkbox: const InboxTaskCheckbox(checked: false),
+                      ),
+                    ),
+                  );
+                }
+                if (pending.isNotEmpty &&
+                    completed.isNotEmpty &&
+                    index == pending.length) {
+                  return const SizedBox(height: AppSpacing.sm);
+                }
+                return InboxCompletedGroup(
+                  tasks: completed,
+                  onTap: onTaskTap,
+                  onCompleteTap: onTaskCompleteTap,
+                  onDelete: onTaskDelete,
+                  useGroupCard: false,
+                  horizontalInset: horizontalInset,
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

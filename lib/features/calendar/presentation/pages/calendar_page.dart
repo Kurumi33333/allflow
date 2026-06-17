@@ -128,27 +128,25 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       body: MediaQuery.removePadding(
         context: context,
         removeTop: true,
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.none,
-            AppPageLayoutTokens.headerActionContentInset(context),
-            AppSpacing.none,
-            bottomInset,
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: AppPageLayoutTokens.headerActionContentInset(context),
           ),
-          children: [
-            ...tasksAsync.when(
-              skipLoadingOnRefresh: true,
-              skipLoadingOnReload: true,
-              data: (tasks) {
-                final normalizedQuery = _searchQuery.trim();
-                final isSearching = normalizedQuery.isNotEmpty;
-                final selectedDateTasks =
-                    ref.watch(selectedDateTasksProvider(_selectedDate));
-                final filteredTasks = isSearching
-                    ? searchTasks(tasks, normalizedQuery)
-                    : selectedDateTasks;
-                final taskCounts = ref.watch(calendarTaskCountsProvider);
-                return [
+          child: tasksAsync.when(
+            skipLoadingOnRefresh: true,
+            skipLoadingOnReload: true,
+            data: (tasks) {
+              final normalizedQuery = _searchQuery.trim();
+              final isSearching = normalizedQuery.isNotEmpty;
+              final selectedDateTasks =
+                  ref.watch(selectedDateTasksProvider(_selectedDate));
+              final filteredTasks = isSearching
+                  ? searchTasks(tasks, normalizedQuery)
+                  : selectedDateTasks;
+              final taskCounts = ref.watch(calendarTaskCountsProvider);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.pageHorizontal,
@@ -186,52 +184,49 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.blockGap),
-                  if (filteredTasks.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.pageHorizontal,
-                      ),
-                      child: AppEmptyState(
-                        icon: AppIcons.event_busy_outlined,
-                        message: l10n.calendarNoTasks,
-                        variant: AppEmptyStateVariant.quiet,
-                      ),
-                    )
-                  else
-                    CalendarTaskListSection(
-                      tasks: filteredTasks,
-                      now: DateTime.now(),
-                      onTaskTap: _openTask,
-                      onTaskCompleteTap: _toggleTaskComplete,
-                      onTaskDelete: _handleDeleteTap,
-                      horizontalInset: AppSpacing.pageHorizontal,
-                    ),
-                  const SizedBox(height: AppSpacing.xl),
-                ];
-              },
-              loading: () => const [
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.pageHorizontal,
+                  Expanded(
+                    child: filteredTasks.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.pageHorizontal,
+                            ),
+                            child: AppEmptyState(
+                              icon: AppIcons.event_busy_outlined,
+                              message: l10n.calendarNoTasks,
+                              variant: AppEmptyStateVariant.quiet,
+                            ),
+                          )
+                        : CalendarTaskListSection(
+                            tasks: filteredTasks,
+                            now: DateTime.now(),
+                            onTaskTap: _openTask,
+                            onTaskCompleteTap: _toggleTaskComplete,
+                            onTaskDelete: _handleDeleteTap,
+                            horizontalInset: AppSpacing.pageHorizontal,
+                            bottomPadding: bottomInset + AppSpacing.xl,
+                          ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppSkeletonHeader(),
-                      SizedBox(height: AppSpacing.sectionGap),
-                      AppSkeletonTaskList(),
-                    ],
-                  ),
-                ),
-              ],
-              error: (_, __) => [
-                AppEmptyState(
-                  icon: AppIcons.error_outline,
-                  message: l10n.authUnknownError,
-                ),
-              ],
+                ],
+              );
+            },
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.pageHorizontal,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppSkeletonHeader(),
+                  SizedBox(height: AppSpacing.sectionGap),
+                  AppSkeletonTaskList(),
+                ],
+              ),
             ),
-          ],
+            error: (_, __) => AppEmptyState(
+              icon: AppIcons.error_outline,
+              message: l10n.authUnknownError,
+            ),
+          ),
         ),
       ),
       actions: [
