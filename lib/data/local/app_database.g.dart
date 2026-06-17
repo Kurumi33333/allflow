@@ -5206,6 +5206,604 @@ class SyncOperationsCompanion extends UpdateCompanion<SyncOperation> {
   }
 }
 
+class $AiParseCacheEntriesTable extends AiParseCacheEntries
+    with TableInfo<$AiParseCacheEntriesTable, AiParseCacheEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AiParseCacheEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _inputHashMeta =
+      const VerificationMeta('inputHash');
+  @override
+  late final GeneratedColumn<String> inputHash = GeneratedColumn<String>(
+      'input_hash', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _sourceTextMeta =
+      const VerificationMeta('sourceText');
+  @override
+  late final GeneratedColumn<String> sourceText = GeneratedColumn<String>(
+      'source_text', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _resultJsonMeta =
+      const VerificationMeta('resultJson');
+  @override
+  late final GeneratedColumn<String> resultJson = GeneratedColumn<String>(
+      'result_json', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _modelMeta = const VerificationMeta('model');
+  @override
+  late final GeneratedColumn<String> model = GeneratedColumn<String>(
+      'model', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _parserVersionMeta =
+      const VerificationMeta('parserVersion');
+  @override
+  late final GeneratedColumn<int> parserVersion = GeneratedColumn<int>(
+      'parser_version', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [inputHash, sourceText, resultJson, model, parserVersion, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ai_parse_cache_entries';
+  @override
+  VerificationContext validateIntegrity(Insertable<AiParseCacheEntry> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('input_hash')) {
+      context.handle(_inputHashMeta,
+          inputHash.isAcceptableOrUnknown(data['input_hash']!, _inputHashMeta));
+    } else if (isInserting) {
+      context.missing(_inputHashMeta);
+    }
+    if (data.containsKey('source_text')) {
+      context.handle(
+          _sourceTextMeta,
+          sourceText.isAcceptableOrUnknown(
+              data['source_text']!, _sourceTextMeta));
+    } else if (isInserting) {
+      context.missing(_sourceTextMeta);
+    }
+    if (data.containsKey('result_json')) {
+      context.handle(
+          _resultJsonMeta,
+          resultJson.isAcceptableOrUnknown(
+              data['result_json']!, _resultJsonMeta));
+    } else if (isInserting) {
+      context.missing(_resultJsonMeta);
+    }
+    if (data.containsKey('model')) {
+      context.handle(
+          _modelMeta, model.isAcceptableOrUnknown(data['model']!, _modelMeta));
+    } else if (isInserting) {
+      context.missing(_modelMeta);
+    }
+    if (data.containsKey('parser_version')) {
+      context.handle(
+          _parserVersionMeta,
+          parserVersion.isAcceptableOrUnknown(
+              data['parser_version']!, _parserVersionMeta));
+    } else if (isInserting) {
+      context.missing(_parserVersionMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {inputHash};
+  @override
+  AiParseCacheEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AiParseCacheEntry(
+      inputHash: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}input_hash'])!,
+      sourceText: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}source_text'])!,
+      resultJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}result_json'])!,
+      model: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}model'])!,
+      parserVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}parser_version'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $AiParseCacheEntriesTable createAlias(String alias) {
+    return $AiParseCacheEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class AiParseCacheEntry extends DataClass
+    implements Insertable<AiParseCacheEntry> {
+  final String inputHash;
+  final String sourceText;
+  final String resultJson;
+  final String model;
+  final int parserVersion;
+  final DateTime createdAt;
+  const AiParseCacheEntry(
+      {required this.inputHash,
+      required this.sourceText,
+      required this.resultJson,
+      required this.model,
+      required this.parserVersion,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['input_hash'] = Variable<String>(inputHash);
+    map['source_text'] = Variable<String>(sourceText);
+    map['result_json'] = Variable<String>(resultJson);
+    map['model'] = Variable<String>(model);
+    map['parser_version'] = Variable<int>(parserVersion);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  AiParseCacheEntriesCompanion toCompanion(bool nullToAbsent) {
+    return AiParseCacheEntriesCompanion(
+      inputHash: Value(inputHash),
+      sourceText: Value(sourceText),
+      resultJson: Value(resultJson),
+      model: Value(model),
+      parserVersion: Value(parserVersion),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory AiParseCacheEntry.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AiParseCacheEntry(
+      inputHash: serializer.fromJson<String>(json['inputHash']),
+      sourceText: serializer.fromJson<String>(json['sourceText']),
+      resultJson: serializer.fromJson<String>(json['resultJson']),
+      model: serializer.fromJson<String>(json['model']),
+      parserVersion: serializer.fromJson<int>(json['parserVersion']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'inputHash': serializer.toJson<String>(inputHash),
+      'sourceText': serializer.toJson<String>(sourceText),
+      'resultJson': serializer.toJson<String>(resultJson),
+      'model': serializer.toJson<String>(model),
+      'parserVersion': serializer.toJson<int>(parserVersion),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  AiParseCacheEntry copyWith(
+          {String? inputHash,
+          String? sourceText,
+          String? resultJson,
+          String? model,
+          int? parserVersion,
+          DateTime? createdAt}) =>
+      AiParseCacheEntry(
+        inputHash: inputHash ?? this.inputHash,
+        sourceText: sourceText ?? this.sourceText,
+        resultJson: resultJson ?? this.resultJson,
+        model: model ?? this.model,
+        parserVersion: parserVersion ?? this.parserVersion,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  AiParseCacheEntry copyWithCompanion(AiParseCacheEntriesCompanion data) {
+    return AiParseCacheEntry(
+      inputHash: data.inputHash.present ? data.inputHash.value : this.inputHash,
+      sourceText:
+          data.sourceText.present ? data.sourceText.value : this.sourceText,
+      resultJson:
+          data.resultJson.present ? data.resultJson.value : this.resultJson,
+      model: data.model.present ? data.model.value : this.model,
+      parserVersion: data.parserVersion.present
+          ? data.parserVersion.value
+          : this.parserVersion,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AiParseCacheEntry(')
+          ..write('inputHash: $inputHash, ')
+          ..write('sourceText: $sourceText, ')
+          ..write('resultJson: $resultJson, ')
+          ..write('model: $model, ')
+          ..write('parserVersion: $parserVersion, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      inputHash, sourceText, resultJson, model, parserVersion, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AiParseCacheEntry &&
+          other.inputHash == this.inputHash &&
+          other.sourceText == this.sourceText &&
+          other.resultJson == this.resultJson &&
+          other.model == this.model &&
+          other.parserVersion == this.parserVersion &&
+          other.createdAt == this.createdAt);
+}
+
+class AiParseCacheEntriesCompanion extends UpdateCompanion<AiParseCacheEntry> {
+  final Value<String> inputHash;
+  final Value<String> sourceText;
+  final Value<String> resultJson;
+  final Value<String> model;
+  final Value<int> parserVersion;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const AiParseCacheEntriesCompanion({
+    this.inputHash = const Value.absent(),
+    this.sourceText = const Value.absent(),
+    this.resultJson = const Value.absent(),
+    this.model = const Value.absent(),
+    this.parserVersion = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AiParseCacheEntriesCompanion.insert({
+    required String inputHash,
+    required String sourceText,
+    required String resultJson,
+    required String model,
+    required int parserVersion,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  })  : inputHash = Value(inputHash),
+        sourceText = Value(sourceText),
+        resultJson = Value(resultJson),
+        model = Value(model),
+        parserVersion = Value(parserVersion),
+        createdAt = Value(createdAt);
+  static Insertable<AiParseCacheEntry> custom({
+    Expression<String>? inputHash,
+    Expression<String>? sourceText,
+    Expression<String>? resultJson,
+    Expression<String>? model,
+    Expression<int>? parserVersion,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (inputHash != null) 'input_hash': inputHash,
+      if (sourceText != null) 'source_text': sourceText,
+      if (resultJson != null) 'result_json': resultJson,
+      if (model != null) 'model': model,
+      if (parserVersion != null) 'parser_version': parserVersion,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AiParseCacheEntriesCompanion copyWith(
+      {Value<String>? inputHash,
+      Value<String>? sourceText,
+      Value<String>? resultJson,
+      Value<String>? model,
+      Value<int>? parserVersion,
+      Value<DateTime>? createdAt,
+      Value<int>? rowid}) {
+    return AiParseCacheEntriesCompanion(
+      inputHash: inputHash ?? this.inputHash,
+      sourceText: sourceText ?? this.sourceText,
+      resultJson: resultJson ?? this.resultJson,
+      model: model ?? this.model,
+      parserVersion: parserVersion ?? this.parserVersion,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (inputHash.present) {
+      map['input_hash'] = Variable<String>(inputHash.value);
+    }
+    if (sourceText.present) {
+      map['source_text'] = Variable<String>(sourceText.value);
+    }
+    if (resultJson.present) {
+      map['result_json'] = Variable<String>(resultJson.value);
+    }
+    if (model.present) {
+      map['model'] = Variable<String>(model.value);
+    }
+    if (parserVersion.present) {
+      map['parser_version'] = Variable<int>(parserVersion.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AiParseCacheEntriesCompanion(')
+          ..write('inputHash: $inputHash, ')
+          ..write('sourceText: $sourceText, ')
+          ..write('resultJson: $resultJson, ')
+          ..write('model: $model, ')
+          ..write('parserVersion: $parserVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $OcrTextCacheEntriesTable extends OcrTextCacheEntries
+    with TableInfo<$OcrTextCacheEntriesTable, OcrTextCacheEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OcrTextCacheEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _imageHashMeta =
+      const VerificationMeta('imageHash');
+  @override
+  late final GeneratedColumn<String> imageHash = GeneratedColumn<String>(
+      'image_hash', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _recognizedTextMeta =
+      const VerificationMeta('recognizedText');
+  @override
+  late final GeneratedColumn<String> recognizedText = GeneratedColumn<String>(
+      'recognized_text', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [imageHash, recognizedText, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ocr_text_cache_entries';
+  @override
+  VerificationContext validateIntegrity(Insertable<OcrTextCacheEntry> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('image_hash')) {
+      context.handle(_imageHashMeta,
+          imageHash.isAcceptableOrUnknown(data['image_hash']!, _imageHashMeta));
+    } else if (isInserting) {
+      context.missing(_imageHashMeta);
+    }
+    if (data.containsKey('recognized_text')) {
+      context.handle(
+          _recognizedTextMeta,
+          recognizedText.isAcceptableOrUnknown(
+              data['recognized_text']!, _recognizedTextMeta));
+    } else if (isInserting) {
+      context.missing(_recognizedTextMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {imageHash};
+  @override
+  OcrTextCacheEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OcrTextCacheEntry(
+      imageHash: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}image_hash'])!,
+      recognizedText: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}recognized_text'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $OcrTextCacheEntriesTable createAlias(String alias) {
+    return $OcrTextCacheEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class OcrTextCacheEntry extends DataClass
+    implements Insertable<OcrTextCacheEntry> {
+  final String imageHash;
+  final String recognizedText;
+  final DateTime createdAt;
+  const OcrTextCacheEntry(
+      {required this.imageHash,
+      required this.recognizedText,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['image_hash'] = Variable<String>(imageHash);
+    map['recognized_text'] = Variable<String>(recognizedText);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  OcrTextCacheEntriesCompanion toCompanion(bool nullToAbsent) {
+    return OcrTextCacheEntriesCompanion(
+      imageHash: Value(imageHash),
+      recognizedText: Value(recognizedText),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory OcrTextCacheEntry.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OcrTextCacheEntry(
+      imageHash: serializer.fromJson<String>(json['imageHash']),
+      recognizedText: serializer.fromJson<String>(json['recognizedText']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'imageHash': serializer.toJson<String>(imageHash),
+      'recognizedText': serializer.toJson<String>(recognizedText),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  OcrTextCacheEntry copyWith(
+          {String? imageHash, String? recognizedText, DateTime? createdAt}) =>
+      OcrTextCacheEntry(
+        imageHash: imageHash ?? this.imageHash,
+        recognizedText: recognizedText ?? this.recognizedText,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  OcrTextCacheEntry copyWithCompanion(OcrTextCacheEntriesCompanion data) {
+    return OcrTextCacheEntry(
+      imageHash: data.imageHash.present ? data.imageHash.value : this.imageHash,
+      recognizedText: data.recognizedText.present
+          ? data.recognizedText.value
+          : this.recognizedText,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OcrTextCacheEntry(')
+          ..write('imageHash: $imageHash, ')
+          ..write('recognizedText: $recognizedText, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(imageHash, recognizedText, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OcrTextCacheEntry &&
+          other.imageHash == this.imageHash &&
+          other.recognizedText == this.recognizedText &&
+          other.createdAt == this.createdAt);
+}
+
+class OcrTextCacheEntriesCompanion extends UpdateCompanion<OcrTextCacheEntry> {
+  final Value<String> imageHash;
+  final Value<String> recognizedText;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const OcrTextCacheEntriesCompanion({
+    this.imageHash = const Value.absent(),
+    this.recognizedText = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OcrTextCacheEntriesCompanion.insert({
+    required String imageHash,
+    required String recognizedText,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  })  : imageHash = Value(imageHash),
+        recognizedText = Value(recognizedText),
+        createdAt = Value(createdAt);
+  static Insertable<OcrTextCacheEntry> custom({
+    Expression<String>? imageHash,
+    Expression<String>? recognizedText,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (imageHash != null) 'image_hash': imageHash,
+      if (recognizedText != null) 'recognized_text': recognizedText,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OcrTextCacheEntriesCompanion copyWith(
+      {Value<String>? imageHash,
+      Value<String>? recognizedText,
+      Value<DateTime>? createdAt,
+      Value<int>? rowid}) {
+    return OcrTextCacheEntriesCompanion(
+      imageHash: imageHash ?? this.imageHash,
+      recognizedText: recognizedText ?? this.recognizedText,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (imageHash.present) {
+      map['image_hash'] = Variable<String>(imageHash.value);
+    }
+    if (recognizedText.present) {
+      map['recognized_text'] = Variable<String>(recognizedText.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OcrTextCacheEntriesCompanion(')
+          ..write('imageHash: $imageHash, ')
+          ..write('recognizedText: $recognizedText, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5223,6 +5821,31 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalSharedTaskUpdateEventsTable localSharedTaskUpdateEvents =
       $LocalSharedTaskUpdateEventsTable(this);
   late final $SyncOperationsTable syncOperations = $SyncOperationsTable(this);
+  late final $AiParseCacheEntriesTable aiParseCacheEntries =
+      $AiParseCacheEntriesTable(this);
+  late final $OcrTextCacheEntriesTable ocrTextCacheEntries =
+      $OcrTextCacheEntriesTable(this);
+  late final Index localTasksDeletedDueIdx = Index(
+      'local_tasks_deleted_due_idx',
+      'CREATE INDEX local_tasks_deleted_due_idx ON local_tasks (deleted_at, due_at)');
+  late final Index localTasksCompletedDueIdx = Index(
+      'local_tasks_completed_due_idx',
+      'CREATE INDEX local_tasks_completed_due_idx ON local_tasks (is_completed, due_at)');
+  late final Index localSpaceMembersSpaceStatusIdx = Index(
+      'local_space_members_space_status_idx',
+      'CREATE INDEX local_space_members_space_status_idx ON local_space_members (space_id, status)');
+  late final Index localSpaceMembersUserStatusIdx = Index(
+      'local_space_members_user_status_idx',
+      'CREATE INDEX local_space_members_user_status_idx ON local_space_members (user_id, status)');
+  late final Index localSharedTasksSpaceDeletedDueIdx = Index(
+      'local_shared_tasks_space_deleted_due_idx',
+      'CREATE INDEX local_shared_tasks_space_deleted_due_idx ON local_shared_tasks (space_id, deleted_at, due_at)');
+  late final Index syncOperationsStatusCreatedIdx = Index(
+      'sync_operations_status_created_idx',
+      'CREATE INDEX sync_operations_status_created_idx ON sync_operations (status, created_at)');
+  late final Index syncOperationsEntityOperationStatusCreatedIdx = Index(
+      'sync_operations_entity_operation_status_created_idx',
+      'CREATE INDEX sync_operations_entity_operation_status_created_idx ON sync_operations (entity_type, entity_id, operation, status, created_at)');
   late final TaskDao taskDao = TaskDao(this as AppDatabase);
   late final CourseDao courseDao = CourseDao(this as AppDatabase);
   late final SourceDao sourceDao = SourceDao(this as AppDatabase);
@@ -5245,7 +5868,16 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         localSharedTasks,
         localSharedTaskReceipts,
         localSharedTaskUpdateEvents,
-        syncOperations
+        syncOperations,
+        aiParseCacheEntries,
+        ocrTextCacheEntries,
+        localTasksDeletedDueIdx,
+        localTasksCompletedDueIdx,
+        localSpaceMembersSpaceStatusIdx,
+        localSpaceMembersUserStatusIdx,
+        localSharedTasksSpaceDeletedDueIdx,
+        syncOperationsStatusCreatedIdx,
+        syncOperationsEntityOperationStatusCreatedIdx
       ];
 }
 
@@ -7752,6 +8384,350 @@ typedef $$SyncOperationsTableProcessedTableManager = ProcessedTableManager<
     ),
     SyncOperation,
     PrefetchHooks Function()>;
+typedef $$AiParseCacheEntriesTableCreateCompanionBuilder
+    = AiParseCacheEntriesCompanion Function({
+  required String inputHash,
+  required String sourceText,
+  required String resultJson,
+  required String model,
+  required int parserVersion,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$AiParseCacheEntriesTableUpdateCompanionBuilder
+    = AiParseCacheEntriesCompanion Function({
+  Value<String> inputHash,
+  Value<String> sourceText,
+  Value<String> resultJson,
+  Value<String> model,
+  Value<int> parserVersion,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+class $$AiParseCacheEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $AiParseCacheEntriesTable> {
+  $$AiParseCacheEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get inputHash => $composableBuilder(
+      column: $table.inputHash, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sourceText => $composableBuilder(
+      column: $table.sourceText, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get resultJson => $composableBuilder(
+      column: $table.resultJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get model => $composableBuilder(
+      column: $table.model, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get parserVersion => $composableBuilder(
+      column: $table.parserVersion, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$AiParseCacheEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $AiParseCacheEntriesTable> {
+  $$AiParseCacheEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get inputHash => $composableBuilder(
+      column: $table.inputHash, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sourceText => $composableBuilder(
+      column: $table.sourceText, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get resultJson => $composableBuilder(
+      column: $table.resultJson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get model => $composableBuilder(
+      column: $table.model, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get parserVersion => $composableBuilder(
+      column: $table.parserVersion,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$AiParseCacheEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AiParseCacheEntriesTable> {
+  $$AiParseCacheEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get inputHash =>
+      $composableBuilder(column: $table.inputHash, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceText => $composableBuilder(
+      column: $table.sourceText, builder: (column) => column);
+
+  GeneratedColumn<String> get resultJson => $composableBuilder(
+      column: $table.resultJson, builder: (column) => column);
+
+  GeneratedColumn<String> get model =>
+      $composableBuilder(column: $table.model, builder: (column) => column);
+
+  GeneratedColumn<int> get parserVersion => $composableBuilder(
+      column: $table.parserVersion, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$AiParseCacheEntriesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $AiParseCacheEntriesTable,
+    AiParseCacheEntry,
+    $$AiParseCacheEntriesTableFilterComposer,
+    $$AiParseCacheEntriesTableOrderingComposer,
+    $$AiParseCacheEntriesTableAnnotationComposer,
+    $$AiParseCacheEntriesTableCreateCompanionBuilder,
+    $$AiParseCacheEntriesTableUpdateCompanionBuilder,
+    (
+      AiParseCacheEntry,
+      BaseReferences<_$AppDatabase, $AiParseCacheEntriesTable,
+          AiParseCacheEntry>
+    ),
+    AiParseCacheEntry,
+    PrefetchHooks Function()> {
+  $$AiParseCacheEntriesTableTableManager(
+      _$AppDatabase db, $AiParseCacheEntriesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AiParseCacheEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AiParseCacheEntriesTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AiParseCacheEntriesTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> inputHash = const Value.absent(),
+            Value<String> sourceText = const Value.absent(),
+            Value<String> resultJson = const Value.absent(),
+            Value<String> model = const Value.absent(),
+            Value<int> parserVersion = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AiParseCacheEntriesCompanion(
+            inputHash: inputHash,
+            sourceText: sourceText,
+            resultJson: resultJson,
+            model: model,
+            parserVersion: parserVersion,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String inputHash,
+            required String sourceText,
+            required String resultJson,
+            required String model,
+            required int parserVersion,
+            required DateTime createdAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AiParseCacheEntriesCompanion.insert(
+            inputHash: inputHash,
+            sourceText: sourceText,
+            resultJson: resultJson,
+            model: model,
+            parserVersion: parserVersion,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$AiParseCacheEntriesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $AiParseCacheEntriesTable,
+    AiParseCacheEntry,
+    $$AiParseCacheEntriesTableFilterComposer,
+    $$AiParseCacheEntriesTableOrderingComposer,
+    $$AiParseCacheEntriesTableAnnotationComposer,
+    $$AiParseCacheEntriesTableCreateCompanionBuilder,
+    $$AiParseCacheEntriesTableUpdateCompanionBuilder,
+    (
+      AiParseCacheEntry,
+      BaseReferences<_$AppDatabase, $AiParseCacheEntriesTable,
+          AiParseCacheEntry>
+    ),
+    AiParseCacheEntry,
+    PrefetchHooks Function()>;
+typedef $$OcrTextCacheEntriesTableCreateCompanionBuilder
+    = OcrTextCacheEntriesCompanion Function({
+  required String imageHash,
+  required String recognizedText,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$OcrTextCacheEntriesTableUpdateCompanionBuilder
+    = OcrTextCacheEntriesCompanion Function({
+  Value<String> imageHash,
+  Value<String> recognizedText,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+class $$OcrTextCacheEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $OcrTextCacheEntriesTable> {
+  $$OcrTextCacheEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get imageHash => $composableBuilder(
+      column: $table.imageHash, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get recognizedText => $composableBuilder(
+      column: $table.recognizedText,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$OcrTextCacheEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $OcrTextCacheEntriesTable> {
+  $$OcrTextCacheEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get imageHash => $composableBuilder(
+      column: $table.imageHash, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get recognizedText => $composableBuilder(
+      column: $table.recognizedText,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$OcrTextCacheEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OcrTextCacheEntriesTable> {
+  $$OcrTextCacheEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get imageHash =>
+      $composableBuilder(column: $table.imageHash, builder: (column) => column);
+
+  GeneratedColumn<String> get recognizedText => $composableBuilder(
+      column: $table.recognizedText, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$OcrTextCacheEntriesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $OcrTextCacheEntriesTable,
+    OcrTextCacheEntry,
+    $$OcrTextCacheEntriesTableFilterComposer,
+    $$OcrTextCacheEntriesTableOrderingComposer,
+    $$OcrTextCacheEntriesTableAnnotationComposer,
+    $$OcrTextCacheEntriesTableCreateCompanionBuilder,
+    $$OcrTextCacheEntriesTableUpdateCompanionBuilder,
+    (
+      OcrTextCacheEntry,
+      BaseReferences<_$AppDatabase, $OcrTextCacheEntriesTable,
+          OcrTextCacheEntry>
+    ),
+    OcrTextCacheEntry,
+    PrefetchHooks Function()> {
+  $$OcrTextCacheEntriesTableTableManager(
+      _$AppDatabase db, $OcrTextCacheEntriesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OcrTextCacheEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OcrTextCacheEntriesTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OcrTextCacheEntriesTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> imageHash = const Value.absent(),
+            Value<String> recognizedText = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              OcrTextCacheEntriesCompanion(
+            imageHash: imageHash,
+            recognizedText: recognizedText,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String imageHash,
+            required String recognizedText,
+            required DateTime createdAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              OcrTextCacheEntriesCompanion.insert(
+            imageHash: imageHash,
+            recognizedText: recognizedText,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$OcrTextCacheEntriesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $OcrTextCacheEntriesTable,
+    OcrTextCacheEntry,
+    $$OcrTextCacheEntriesTableFilterComposer,
+    $$OcrTextCacheEntriesTableOrderingComposer,
+    $$OcrTextCacheEntriesTableAnnotationComposer,
+    $$OcrTextCacheEntriesTableCreateCompanionBuilder,
+    $$OcrTextCacheEntriesTableUpdateCompanionBuilder,
+    (
+      OcrTextCacheEntry,
+      BaseReferences<_$AppDatabase, $OcrTextCacheEntriesTable,
+          OcrTextCacheEntry>
+    ),
+    OcrTextCacheEntry,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7779,4 +8755,8 @@ class $AppDatabaseManager {
               _db, _db.localSharedTaskUpdateEvents);
   $$SyncOperationsTableTableManager get syncOperations =>
       $$SyncOperationsTableTableManager(_db, _db.syncOperations);
+  $$AiParseCacheEntriesTableTableManager get aiParseCacheEntries =>
+      $$AiParseCacheEntriesTableTableManager(_db, _db.aiParseCacheEntries);
+  $$OcrTextCacheEntriesTableTableManager get ocrTextCacheEntries =>
+      $$OcrTextCacheEntriesTableTableManager(_db, _db.ocrTextCacheEntries);
 }

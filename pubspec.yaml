@@ -22,6 +22,7 @@ dependencies:
   timezone: ^0.10.0 # 时区支持
   intl: ^0.20.2 # 国际化与日期格式化
   connectivity_plus: ^6.1.2 # 网络状态监听
+  crypto: ^3.0.6 # SHA-256 缓存键
   uuid: ^4.5.1 # UUID 生成
   motor: ^1.1.0 # 动画驱动工具
   rive: # Rive 动画支持

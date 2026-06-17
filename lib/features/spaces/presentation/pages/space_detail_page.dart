@@ -28,6 +28,7 @@ import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_skeleton.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -47,16 +48,6 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
   bool _showIgnoredTasks = false;
   int _permissionRequestId = 0;
   late Space _space;
-
-  List<SharedTask> get _tasks {
-    final all = ref.watch(sharedTasksProvider).value ?? const [];
-    return all.where((task) => task.spaceId == _space.id).toList();
-  }
-
-  List<SharedTask> get _ignoredTasks {
-    final all = ref.watch(ignoredSharedTasksProvider).value ?? const [];
-    return all.where((task) => task.spaceId == _space.id).toList();
-  }
 
   @override
   void initState() {
@@ -209,8 +200,18 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
-    final ignoredTasks = _ignoredTasks;
-    final activeTasks = _showIgnoredTasks ? ignoredTasks : _tasks;
+    final tasksAsync = ref.watch(sharedTasksBySpaceProvider(_space.id));
+    final ignoredTasksAsync =
+        ref.watch(ignoredSharedTasksBySpaceProvider(_space.id));
+    final ignoredTasks = ignoredTasksAsync.value ?? const <SharedTask>[];
+    final tasks = tasksAsync.value ?? const <SharedTask>[];
+    final activeTasks = _showIgnoredTasks ? ignoredTasks : tasks;
+    final activeTasksLoading =
+        _showIgnoredTasks ? ignoredTasksAsync.isLoading : tasksAsync.isLoading;
+    final permission = ref.watch(spacePermissionProvider(_space.id)).value;
+    final currentUserId = _currentUserId();
+    final canManageSpaceTasks = permission?.canManageMembers == true;
+    final isActiveMember = permission?.status?.name == 'active';
     final inviteCode = _space.resolvedInviteCode;
     final hasInviteCode = inviteCode.isNotEmpty;
 
@@ -258,55 +259,107 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          ListView(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.pageHorizontal,
-              AppPageLayoutTokens.appBarHeaderActionContentInset(context),
-              AppSpacing.pageHorizontal,
-              AppActionTokens.captureFabSize + AppSpacing.xl2,
-            ),
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.spacesDetailSharedTasks,
-                      style: AppTypography.sectionTitle.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary,
-                      ),
-                    ),
+          CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.only(
+                  left: AppSpacing.pageHorizontal,
+                  top: AppPageLayoutTokens.appBarHeaderActionContentInset(
+                    context,
                   ),
-                  if (ignoredTasks.isNotEmpty)
-                    AppButton(
-                      label: _showIgnoredTasks
-                          ? l10n.spacesDetailSharedTasks
-                          : l10n.spacesIgnoredTasks,
-                      size: AppActionSize.sm,
-                      variant: AppActionVariant.tertiary,
-                      expand: false,
-                      onPressed: () => setState(
-                        () => _showIgnoredTasks = !_showIgnoredTasks,
-                      ),
+                  right: AppSpacing.pageHorizontal,
+                ),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate.fixed([
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.spacesDetailSharedTasks,
+                            style: AppTypography.sectionTitle.copyWith(
+                              color: isDark
+                                  ? AppColors.darkTextPrimary
+                                  : AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        if (ignoredTasks.isNotEmpty)
+                          AppButton(
+                            label: _showIgnoredTasks
+                                ? l10n.spacesDetailSharedTasks
+                                : l10n.spacesIgnoredTasks,
+                            size: AppActionSize.sm,
+                            variant: AppActionVariant.tertiary,
+                            expand: false,
+                            onPressed: () => setState(
+                              () => _showIgnoredTasks = !_showIgnoredTasks,
+                            ),
+                          ),
+                      ],
                     ),
-                ],
+                    if (hasInviteCode) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Row(
+                        children: [
+                          Text(
+                            l10n.spacesJoinCode,
+                            style: AppTypography.captionBold.copyWith(
+                              color: isDark
+                                  ? AppColors.darkTextTertiary
+                                  : AppColors.textTertiary,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            inviteCode,
+                            style: AppTypography.captionBold.copyWith(
+                              color: isDark
+                                  ? AppColors.darkTextPrimary
+                                  : AppColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.blockGap),
+                    if (activeTasks.isEmpty && !activeTasksLoading)
+                      AppEmptyState(
+                        icon: AppIcons.inbox_outlined,
+                        message: _showIgnoredTasks
+                            ? l10n.spacesNoIgnoredTasks
+                            : l10n.spacesSharedPoolEmpty,
+                        variant: AppEmptyStateVariant.quiet,
+                      ),
+                  ]),
+                ),
               ),
-              const SizedBox(height: AppSpacing.blockGap),
-              if (activeTasks.isEmpty)
-                AppEmptyState(
-                  icon: AppIcons.inbox_outlined,
-                  message: _showIgnoredTasks
-                      ? l10n.spacesNoIgnoredTasks
-                      : l10n.spacesSharedPoolEmpty,
-                  variant: AppEmptyStateVariant.quiet,
-                )
-              else
-                ...activeTasks.map(
-                  (task) {
-                    final canManage =
-                        ref.watch(sharedTaskCanManageProvider(task)).value ??
-                            false;
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pageHorizontal,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: activeTasks.isEmpty && activeTasksLoading
+                      ? const AppSkeletonTaskList()
+                      : const SizedBox.shrink(),
+                ),
+              ),
+              SliverPadding(
+                padding: EdgeInsets.only(
+                  left: AppSpacing.pageHorizontal,
+                  right: AppSpacing.pageHorizontal,
+                  bottom: AppActionTokens.captureFabSize + AppSpacing.xl2,
+                ),
+                sliver: SliverList.builder(
+                  itemCount: activeTasks.length,
+                  itemBuilder: (context, index) {
+                    final task = activeTasks[index];
+                    final canManage = canManageSpaceTasks ||
+                        (task.createdBy == currentUserId && isActiveMember) ||
+                        (permission == null &&
+                            (ref
+                                    .watch(sharedTaskCanManageProvider(task))
+                                    .value ??
+                                false));
                     return SpaceDetailTaskCard(
                       task: task,
                       isDark: isDark,
@@ -320,6 +373,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
                     );
                   },
                 ),
+              ),
             ],
           ),
           if (_canPublish)
@@ -352,7 +406,6 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     );
   }
 }
-
 
 Future<String?> _showRenameSpaceDialog(
   BuildContext context,

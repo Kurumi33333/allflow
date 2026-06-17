@@ -147,6 +147,11 @@ void main() {
     await tester.tap(find.byTooltip('搜索'));
     await tester.pump();
     await tester.enterText(find.byType(TextField), '英语');
+
+    await tester.pump();
+    expect(find.text('英语答辩'), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
     expect(find.byType(AlertDialog), findsNothing);

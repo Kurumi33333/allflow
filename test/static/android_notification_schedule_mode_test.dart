@@ -13,9 +13,9 @@ void main() {
   });
 
   test('task reminder updates cancel stored notification ids', () {
-    final actionsSource =
-        File('lib/features/tasks/presentation/providers/task_actions_provider.dart')
-            .readAsStringSync();
+    final actionsSource = File(
+            'lib/features/tasks/presentation/providers/task_actions_provider.dart')
+        .readAsStringSync();
     final schedulerSource =
         File('lib/services/notifications/notification_scheduler.dart')
             .readAsStringSync();

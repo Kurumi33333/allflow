@@ -42,6 +42,7 @@ abstract final class AppMotion {
   static const Duration segmentedControlIndicator = fast;
   static const Duration slidableActionReveal = fast;
   static const Duration inlineSearchSpring = Duration(milliseconds: 360);
+  static const Duration inlineSearchDebounce = Duration(milliseconds: 300);
   static const Duration textPulseSpring = Duration(milliseconds: 420);
   static const Duration pressSpring = Duration(milliseconds: 220);
   static const Duration checkComplete = Duration(milliseconds: 240);

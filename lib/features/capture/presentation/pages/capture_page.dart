@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
@@ -11,6 +13,7 @@ import 'package:allflow/data/remote/supabase_task_client.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/capture/presentation/services/capture_draft_builder.dart';
 import 'package:allflow/features/capture/presentation/services/capture_image_recognition_service.dart';
+import 'package:allflow/features/capture/presentation/services/ocr_text_cache_repository.dart';
 import 'package:allflow/features/capture/presentation/services/capture_input_sanitizer.dart';
 import 'package:allflow/features/capture/presentation/services/capture_submission_service.dart';
 import 'package:allflow/features/capture/presentation/services/capture_time_rule_parser.dart';
@@ -24,6 +27,7 @@ import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dar
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/ai/ai_parsing_service.dart';
+import 'package:allflow/services/ai/ai_parse_cache_repository.dart';
 import 'package:allflow/services/speech/speech_service.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
@@ -334,8 +338,29 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     notifier.setProcessing(true);
     String recognizedText;
     try {
-      recognizedText =
-          await widget.imageRecognitionService.recognizeText(selectedImagePath);
+      final cacheRepository = OcrTextCacheRepository(
+        ref.read(appDatabaseProvider),
+      );
+      String? imageHash;
+      try {
+        imageHash = OcrTextCacheRepository.cacheKey(
+          await File(selectedImagePath).readAsBytes(),
+        );
+        final cached = await cacheRepository.get(imageHash);
+        if (cached != null) {
+          recognizedText = cached.recognizedText;
+        } else {
+          recognizedText = await widget.imageRecognitionService
+              .recognizeText(selectedImagePath);
+          await cacheRepository.put(
+            imageHash: imageHash,
+            recognizedText: recognizedText,
+          );
+        }
+      } catch (_) {
+        recognizedText = await widget.imageRecognitionService
+            .recognizeText(selectedImagePath);
+      }
     } catch (_) {
       if (mounted && !_isDisposing) {
         showAppFeedbackSnackBar(context, context.l10n.captureOcrFailed);
@@ -562,6 +587,8 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       try {
         final aiService = AiParsingService(
           SupabaseRemoteClient(Supabase.instance.client),
+          cacheRepository:
+              AiParseCacheRepository(ref.read(appDatabaseProvider)),
         );
         final envelope = await aiService.parseDetailed(text);
         aiRawResponse = jsonEncode(envelope.rawResponse);

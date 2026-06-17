@@ -1,5 +1,13 @@
 import 'package:drift/drift.dart';
 
+@TableIndex.sql(
+  'CREATE INDEX local_tasks_deleted_due_idx '
+  'ON local_tasks (deleted_at, due_at);',
+)
+@TableIndex.sql(
+  'CREATE INDEX local_tasks_completed_due_idx '
+  'ON local_tasks (is_completed, due_at);',
+)
 class LocalTasks extends Table {
   TextColumn get id => text()();
   TextColumn get userId => text()();

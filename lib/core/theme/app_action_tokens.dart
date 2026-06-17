@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +23,7 @@ abstract final class AppActionTokens {
   static const double inlineSearchFieldMinWidth = 120;
   static const double inlineSearchFieldGap = AppSpacing.sm;
   static const double inlineSearchFieldRadius = AppRadius.input;
+  static const Duration inlineSearchDebounce = AppMotion.inlineSearchDebounce;
 
   static const double iconBtnIconSizeSm = 18;
   static const double iconBtnIconSizeMd = 20;

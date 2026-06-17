@@ -959,6 +959,7 @@ void main() {
       await tester.tap(find.byKey(const Key('captureQuickAddSubmitButton')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('保存'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));

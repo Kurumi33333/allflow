@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -37,6 +39,7 @@ class AppInlineHeaderSearch extends StatefulWidget {
 class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
   late final TextEditingController _controller;
   late final FocusNode _focusNode;
+  Timer? _debounceTimer;
   var _active = false;
   var _renderField = false;
 
@@ -65,6 +68,7 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _focusNode
       ..removeListener(_handleFocusChanged)
       ..dispose();
@@ -104,7 +108,11 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
   }
 
   void _handleChanged(String value) {
-    widget.onQueryChanged(value);
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(AppActionTokens.inlineSearchDebounce, () {
+      if (!mounted) return;
+      widget.onQueryChanged(value);
+    });
   }
 
   @override
@@ -129,17 +137,15 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
     return SingleMotionBuilder(
       key: AppInlineHeaderSearch.motionKey,
       motion: AppMotion.inlineSearchMotion(context),
-      value: _active
-          ? expandedWidth
-          : AppActionTokens.inlineSearchCollapsedWidth,
+      value:
+          _active ? expandedWidth : AppActionTokens.inlineSearchCollapsedWidth,
       builder: (context, springWidth, child) {
         // 弹簧直接驱动宽度本身：过冲会越过全宽再回弹（物理回弹，非手算）。
         // 上限 clamp 到可用宽度只为防溢出，不影响正常屏下的回弹空间。
         final width = springWidth
             .clamp(AppActionTokens.inlineSearchCollapsedWidth, maxWidth)
             .toDouble();
-        final span =
-            expandedWidth - AppActionTokens.inlineSearchCollapsedWidth;
+        final span = expandedWidth - AppActionTokens.inlineSearchCollapsedWidth;
         final progress = span <= AppMotion.hiddenProgress
             ? AppMotion.hiddenProgress
             : (width - AppActionTokens.inlineSearchCollapsedWidth) / span;
@@ -176,54 +182,54 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
             scale: scale,
             alignment: Alignment.centerRight,
             child: SizedBox(
-            width: width,
-            height: AppActionTokens.inlineSearchHeight,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  right: AppSpacing.none,
-                  top: AppSpacing.none,
-                  bottom: AppSpacing.none,
-                  width: fieldWidth,
-                  child: ClipRect(
-                    child: Opacity(
-                      opacity: clamped,
-                      child: _renderField
-                          ? _InlineSearchField(
-                              controller: _controller,
-                              focusNode: _focusNode,
-                              hintText: widget.hintText,
-                              textColor: textColor,
-                              hintColor: hintColor,
-                              fieldColor: fieldColor,
-                              lineColor: lineColor,
-                              onChanged: _handleChanged,
-                            )
-                          : const SizedBox.shrink(),
+              width: width,
+              height: AppActionTokens.inlineSearchHeight,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    right: AppSpacing.none,
+                    top: AppSpacing.none,
+                    bottom: AppSpacing.none,
+                    width: fieldWidth,
+                    child: ClipRect(
+                      child: Opacity(
+                        opacity: clamped,
+                        child: _renderField
+                            ? _InlineSearchField(
+                                controller: _controller,
+                                focusNode: _focusNode,
+                                hintText: widget.hintText,
+                                textColor: textColor,
+                                hintColor: hintColor,
+                                fieldColor: fieldColor,
+                                lineColor: lineColor,
+                                onChanged: _handleChanged,
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                     ),
                   ),
-                ),
-                Positioned(
-                  right: fieldWidth + gap,
-                  top: AppSpacing.none,
-                  bottom: AppSpacing.none,
-                  width: AppActionTokens.iconBtnSizeMd,
-                  child: AppIconButton(
-                    icon: AppIcons.search_outlined,
-                    tooltip: widget.tooltip,
-                    semanticLabel: widget.semanticLabel,
-                    onPressed: _activate,
-                    variant: AppActionVariant.secondary,
-                    size: AppActionSize.md,
-                    shape: AppIconButtonShape.circle,
-                    buttonSize: AppActionTokens.iconBtnSizeMd,
-                    iconSize: AppActionTokens.iconBtnIconSizeMd,
+                  Positioned(
+                    right: fieldWidth + gap,
+                    top: AppSpacing.none,
+                    bottom: AppSpacing.none,
+                    width: AppActionTokens.iconBtnSizeMd,
+                    child: AppIconButton(
+                      icon: AppIcons.search_outlined,
+                      tooltip: widget.tooltip,
+                      semanticLabel: widget.semanticLabel,
+                      onPressed: _activate,
+                      variant: AppActionVariant.secondary,
+                      size: AppActionSize.md,
+                      shape: AppIconButtonShape.circle,
+                      buttonSize: AppActionTokens.iconBtnSizeMd,
+                      iconSize: AppActionTokens.iconBtnIconSizeMd,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           ),
         );
       },

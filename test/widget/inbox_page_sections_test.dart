@@ -610,9 +610,7 @@ void main() {
     final surfaces = find.byKey(AppSlidableTaskRow.surfaceKey);
     final tops = [
       for (final element in surfaces.evaluate())
-        (element.renderObject! as RenderBox)
-            .localToGlobal(Offset.zero)
-            .dy,
+        (element.renderObject! as RenderBox).localToGlobal(Offset.zero).dy,
     ]..sort();
     final pitches = [
       for (var i = 1; i < tops.length; i += 1) tops[i] - tops[i - 1],

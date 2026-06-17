@@ -37,8 +37,7 @@ class AppActionRow extends StatelessWidget {
     final subtitle = this.subtitle;
     final hasSubtitle = subtitle != null && subtitle.isNotEmpty;
     final trailingValue = this.trailingValue;
-    final hasTrailingValue =
-        trailingValue != null && trailingValue.isNotEmpty;
+    final hasTrailingValue = trailingValue != null && trailingValue.isNotEmpty;
     final subtitleColor =
         isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
     final fixedHeight = this.fixedHeight;

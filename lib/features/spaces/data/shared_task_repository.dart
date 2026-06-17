@@ -64,6 +64,52 @@ class SharedTaskRepository {
     ).asyncMap((tasks) => _filterAccessibleTasks(tasks, userId: userId));
   }
 
+  Future<List<SharedTask>> getVisibleBySpace({
+    required String spaceId,
+    required String userId,
+  }) async {
+    final tasks = await _dao.getBySpaceId(spaceId);
+    final receipts = await _dao.getReceiptsByUser(userId);
+    return _filterAccessibleTasks(
+      _visibleTasks(tasks: tasks, receipts: receipts),
+      userId: userId,
+    );
+  }
+
+  Stream<List<SharedTask>> watchVisibleBySpace({
+    required String spaceId,
+    required String userId,
+  }) {
+    return _watchForUser(
+      userId: userId,
+      spaceId: spaceId,
+      project: _visibleTasks,
+    ).asyncMap((tasks) => _filterAccessibleTasks(tasks, userId: userId));
+  }
+
+  Future<List<SharedTask>> getIgnoredBySpace({
+    required String spaceId,
+    required String userId,
+  }) async {
+    final tasks = await _dao.getBySpaceId(spaceId);
+    final receipts = await _dao.getReceiptsByUser(userId);
+    return _filterAccessibleTasks(
+      _ignoredTasks(tasks: tasks, receipts: receipts),
+      userId: userId,
+    );
+  }
+
+  Stream<List<SharedTask>> watchIgnoredBySpace({
+    required String spaceId,
+    required String userId,
+  }) {
+    return _watchForUser(
+      userId: userId,
+      spaceId: spaceId,
+      project: _ignoredTasks,
+    ).asyncMap((tasks) => _filterAccessibleTasks(tasks, userId: userId));
+  }
+
   List<SharedTask> _visibleTasks({
     required List<LocalSharedTask> tasks,
     required List<LocalSharedTaskReceipt> receipts,
@@ -94,6 +140,7 @@ class SharedTaskRepository {
 
   Stream<List<SharedTask>> _watchForUser({
     required String userId,
+    String? spaceId,
     required List<SharedTask> Function({
       required List<LocalSharedTask> tasks,
       required List<LocalSharedTaskReceipt> receipts,
@@ -119,7 +166,9 @@ class SharedTaskRepository {
     }
 
     controller.onListen = () {
-      taskSub = _dao.watchAll().listen(
+      final taskStream =
+          spaceId == null ? _dao.watchAll() : _dao.watchBySpaceId(spaceId);
+      taskSub = taskStream.listen(
         (tasks) {
           latestTasks = tasks;
           hasTasks = true;
@@ -388,19 +437,27 @@ class SharedTaskRepository {
     List<SharedTask> tasks, {
     required String userId,
   }) async {
+    if (tasks.isEmpty) return const [];
+    final taskSpaceIds = tasks.map((task) => task.spaceId).toSet();
+    final spaces = await _db.spaceDao.getAll();
+    final spacesById = {
+      for (final space in spaces)
+        if (taskSpaceIds.contains(space.id)) space.id: space,
+    };
+    final activeMemberships = await _db.spaceDao.getActiveMembers();
+    final activeSpaceIdsForUser = {
+      for (final member in activeMemberships)
+        if (member.userId == userId) member.spaceId,
+    };
     final visible = <SharedTask>[];
     for (final task in tasks) {
-      final space = await _db.spaceDao.getById(task.spaceId);
-      if (space == null || space.deletedAt != null) continue;
+      final space = spacesById[task.spaceId];
+      if (space == null) continue;
       if (space.ownerId == userId) {
         visible.add(task);
         continue;
       }
-      final member = await _db.spaceDao.getMemberBySpaceAndUser(
-        spaceId: task.spaceId,
-        userId: userId,
-      );
-      if (member?.status == 'active') {
+      if (activeSpaceIdsForUser.contains(task.spaceId)) {
         visible.add(task);
       }
     }
