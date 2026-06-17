@@ -1,3 +1,4 @@
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
@@ -18,21 +19,29 @@ class AppHeaderActionSlot extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return Row(
-      children: [
-        if (leading != null) leading!,
-        const Spacer(),
-        if (effectiveActions.isNotEmpty)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var index = 0; index < effectiveActions.length; index++) ...[
-                if (index > 0) const SizedBox(width: AppSpacing.sm),
-                effectiveActions[index],
+    return SizedBox(
+      height: AppActionTokens.iconBtnSizeMd,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (leading != null) Flexible(child: leading!),
+          if (leading != null && effectiveActions.isNotEmpty)
+            const SizedBox(width: AppSpacing.sm),
+          if (leading == null) const Spacer(),
+          if (effectiveActions.isNotEmpty)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var index = 0;
+                    index < effectiveActions.length;
+                    index++) ...[
+                  if (index > 0) const SizedBox(width: AppSpacing.sm),
+                  effectiveActions[index],
+                ],
               ],
-            ],
-          ),
-      ],
+            ),
+        ],
+      ),
     );
   }
 }
