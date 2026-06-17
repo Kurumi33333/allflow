@@ -58,6 +58,7 @@ class AppPageScaffold extends StatelessWidget {
             ? null
             : AppGlassAppBar(
                 title: title!,
+                showFadeBackground: !extendBodyBehindAppBar,
               ));
     final headerOverlay = _buildHeaderActionSlot();
     final content = body ??
@@ -83,7 +84,10 @@ class AppPageScaffold extends StatelessWidget {
                   left: AppSpacing.none,
                   right: AppSpacing.none,
                   top: AppSpacing.none,
-                  height: AppPageLayoutTokens.topActionFadeHeight(),
+                  height: AppPageLayoutTokens.topActionFadeHeight(
+                    context,
+                    extendBodyBehindAppBar: extendBodyBehindAppBar,
+                  ),
                   child: IgnorePointer(
                     child: AppEdgeFadeOverlay(
                       direction: AppEdgeFadeDirection.top,

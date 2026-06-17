@@ -39,8 +39,14 @@ abstract final class AppPageLayoutTokens {
     return bottomActionHeight() + AppSpacing.sectionGap;
   }
 
-  static double topActionFadeHeight() {
-    return appBarBodyHeaderActionContentInset() + AppSpacing.sectionGap;
+  static double topActionFadeHeight(
+    BuildContext context, {
+    required bool extendBodyBehindAppBar,
+  }) {
+    final contentInset = extendBodyBehindAppBar
+        ? appBarHeaderActionContentInset(context)
+        : appBarBodyHeaderActionContentInset();
+    return contentInset + AppSpacing.sectionGap;
   }
 
   static double topOverlayInset(BuildContext context) {

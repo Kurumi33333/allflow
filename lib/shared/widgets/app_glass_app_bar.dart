@@ -9,11 +9,13 @@ class AppGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.subtitle,
     this.centerTitle = true,
+    this.showFadeBackground = true,
   });
 
   final String title;
   final String? subtitle;
   final bool centerTitle;
+  final bool showFadeBackground;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -34,10 +36,12 @@ class AppGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
       scrolledUnderElevation: 0,
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
-      flexibleSpace: const AppEdgeFadeOverlay(
-        direction: AppEdgeFadeDirection.top,
-        containerKey: AppEdgeFadeOverlay.appBarKey,
-      ),
+      flexibleSpace: showFadeBackground
+          ? const AppEdgeFadeOverlay(
+              direction: AppEdgeFadeDirection.top,
+              containerKey: AppEdgeFadeOverlay.appBarKey,
+            )
+          : null,
     );
   }
 }

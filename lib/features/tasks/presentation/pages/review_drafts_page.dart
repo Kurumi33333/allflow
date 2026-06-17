@@ -99,6 +99,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     return AppPageScaffold(
       title: l10n.draftsTitle,
       safeArea: false,
+      extendBodyBehindAppBar: true,
       leading: _buildDetectedCount(isDark, l10n, _activeDraftCount),
       actions: [
         AppButton(
@@ -131,7 +132,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
             child: ListView(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.pageHorizontal,
-                AppPageLayoutTokens.appBarBodyHeaderActionContentInset(),
+                AppPageLayoutTokens.appBarHeaderActionContentInset(context),
                 AppSpacing.pageHorizontal,
                 AppPageLayoutTokens.bottomActionListInset(),
               ),

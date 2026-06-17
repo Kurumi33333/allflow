@@ -582,12 +582,29 @@ void main() {
     await tester.pumpWidget(_buildTestApp(const ReviewDraftsPage()));
     await tester.pumpAndSettle();
 
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+    final pageContext = tester.element(find.byType(ReviewDraftsPage));
+    final listView = tester.widget<ListView>(find.byType(ListView));
+    final listPadding = listView.padding! as EdgeInsets;
     final container = tester.widget<Container>(
       find.byKey(AppEdgeFadeOverlay.scaffoldKey),
     );
     final decoration = container.decoration! as BoxDecoration;
     final gradient = decoration.gradient as LinearGradient;
 
+    expect(scaffold.extendBodyBehindAppBar, true);
+    expect(find.byKey(AppEdgeFadeOverlay.appBarKey), findsNothing);
+    expect(
+      tester.getSize(find.byKey(AppEdgeFadeOverlay.scaffoldKey)).height,
+      AppPageLayoutTokens.topActionFadeHeight(
+        pageContext,
+        extendBodyBehindAppBar: true,
+      ),
+    );
+    expect(
+      listPadding.top,
+      AppPageLayoutTokens.appBarHeaderActionContentInset(pageContext),
+    );
     expect(decoration.color, isNull);
     expect(decoration.boxShadow, isNull);
     expect(gradient.begin, Alignment.topCenter);
