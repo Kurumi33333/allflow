@@ -51,9 +51,8 @@ class _SpacePickerSheet extends ConsumerWidget {
             Text(
               '发送到',
               style: AppTypography.headlineMedium.copyWith(
-                color: isDark
-                    ? AppColors.darkTextPrimary
-                    : AppColors.textPrimary,
+                color:
+                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -166,9 +165,7 @@ class _EmptyState extends StatelessWidget {
         child: Text(
           '暂无小组，去创建或加入一个吧',
           style: AppTypography.bodyLarge.copyWith(
-            color: isDark
-                ? AppColors.darkTextTertiary
-                : AppColors.textTertiary,
+            color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
           ),
         ),
       ),

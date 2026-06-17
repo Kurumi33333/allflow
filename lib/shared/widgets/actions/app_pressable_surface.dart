@@ -70,8 +70,8 @@ class AppPressableSurface extends StatelessWidget {
         ),
       );
     } else {
-      final resolvedRadius =
-          (borderRadius ?? BorderRadius.zero).resolve(Directionality.of(context));
+      final resolvedRadius = (borderRadius ?? BorderRadius.zero)
+          .resolve(Directionality.of(context));
       final shape = customBorder ??
           _shapeFromRadius(
             resolvedRadius,

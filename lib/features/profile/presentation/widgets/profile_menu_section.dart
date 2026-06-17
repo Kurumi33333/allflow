@@ -147,9 +147,7 @@ class _ProfileMenuItem extends StatelessWidget {
           Icon(
             AppIcons.chevron_right,
             size: 20,
-            color: isDark
-                ? AppColors.darkTextTertiary
-                : AppColors.textTertiary,
+            color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
           ),
         ],
       ),

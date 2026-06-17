@@ -1,5 +1,13 @@
 import 'package:drift/drift.dart';
 
+@TableIndex.sql(
+  'CREATE INDEX local_space_members_space_status_idx '
+  'ON local_space_members (space_id, status);',
+)
+@TableIndex.sql(
+  'CREATE INDEX local_space_members_user_status_idx '
+  'ON local_space_members (user_id, status);',
+)
 class LocalSpaceMembers extends Table {
   TextColumn get id => text()();
   TextColumn get spaceId => text()();

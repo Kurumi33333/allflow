@@ -14,6 +14,8 @@ import 'package:allflow/data/local/tables/local_shared_tasks.dart';
 import 'package:allflow/data/local/tables/local_shared_task_receipts.dart';
 import 'package:allflow/data/local/tables/local_shared_task_update_events.dart';
 import 'package:allflow/data/local/tables/sync_operations.dart';
+import 'package:allflow/data/local/tables/ai_parse_cache_entries.dart';
+import 'package:allflow/data/local/tables/ocr_text_cache_entries.dart';
 
 import 'package:allflow/data/local/daos/task_dao.dart';
 import 'package:allflow/data/local/daos/course_dao.dart';
@@ -37,6 +39,8 @@ part 'app_database.g.dart';
     LocalSharedTaskReceipts,
     LocalSharedTaskUpdateEvents,
     SyncOperations,
+    AiParseCacheEntries,
+    OcrTextCacheEntries,
   ],
   daos: [
     TaskDao,
@@ -53,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -91,6 +95,41 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(localSpaceMembers, localSpaceMembers.approvedAt);
             await m.addColumn(localSpaceMembers, localSpaceMembers.removedBy);
             await m.addColumn(localSpaceMembers, localSpaceMembers.removedAt);
+          }
+          if (from < 6) {
+            await m.createTable(aiParseCacheEntries);
+            await m.createTable(ocrTextCacheEntries);
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS local_tasks_deleted_due_idx '
+              'ON local_tasks (deleted_at, due_at)',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS local_tasks_completed_due_idx '
+              'ON local_tasks (is_completed, due_at)',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS '
+              'local_shared_tasks_space_deleted_due_idx '
+              'ON local_shared_tasks (space_id, deleted_at, due_at)',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS local_space_members_space_status_idx '
+              'ON local_space_members (space_id, status)',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS local_space_members_user_status_idx '
+              'ON local_space_members (user_id, status)',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS sync_operations_status_created_idx '
+              'ON sync_operations (status, created_at)',
+            );
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS '
+              'sync_operations_entity_operation_status_created_idx '
+              'ON sync_operations '
+              '(entity_type, entity_id, operation, status, created_at)',
+            );
           }
         },
       );

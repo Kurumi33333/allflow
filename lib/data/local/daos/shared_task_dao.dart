@@ -21,6 +21,14 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase>
   Stream<List<LocalSharedTask>> watchAll() =>
       (select(localSharedTasks)..where((t) => t.deletedAt.isNull())).watch();
 
+  Stream<List<LocalSharedTask>> watchBySpaceId(String spaceId) {
+    return (select(localSharedTasks)
+          ..where((t) => t.spaceId.equals(spaceId))
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm.asc(t.dueAt)]))
+        .watch();
+  }
+
   Stream<List<LocalSharedTaskReceipt>> watchReceiptsByUser(String userId) =>
       (select(localSharedTaskReceipts)..where((r) => r.userId.equals(userId)))
           .watch();
@@ -28,7 +36,8 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase>
   Future<List<LocalSharedTask>> getBySpaceId(String spaceId) =>
       (select(localSharedTasks)
             ..where((t) => t.spaceId.equals(spaceId))
-            ..where((t) => t.deletedAt.isNull()))
+            ..where((t) => t.deletedAt.isNull())
+            ..orderBy([(t) => OrderingTerm.asc(t.dueAt)]))
           .get();
 
   Future<int> insert(LocalSharedTasksCompanion entry) =>

@@ -81,8 +81,7 @@ List<PendingTimeGroup> _groupByTime(
   final map = <PendingTimeBucket, List<Task>>{};
 
   for (final task in sorted) {
-    final dueDay =
-        DateTime(task.dueAt.year, task.dueAt.month, task.dueAt.day);
+    final dueDay = DateTime(task.dueAt.year, task.dueAt.month, task.dueAt.day);
     final PendingTimeBucket bucket;
     if (dueDay.isBefore(today)) {
       bucket = PendingTimeBucket.overdue;

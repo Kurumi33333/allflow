@@ -1,5 +1,13 @@
 import 'package:drift/drift.dart';
 
+@TableIndex.sql(
+  'CREATE INDEX sync_operations_status_created_idx '
+  'ON sync_operations (status, created_at);',
+)
+@TableIndex.sql(
+  'CREATE INDEX sync_operations_entity_operation_status_created_idx '
+  'ON sync_operations (entity_type, entity_id, operation, status, created_at);',
+)
 class SyncOperations extends Table {
   TextColumn get id => text()();
   TextColumn get entityType => text()();

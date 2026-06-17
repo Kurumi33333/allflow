@@ -29,7 +29,6 @@ abstract final class AppShadows {
     ),
   ];
 
-
   // Borderless surface spec: use shadow tokens to express edge depth.
   static const List<BoxShadow> surfaceCardLight = [
     BoxShadow(
@@ -115,5 +114,4 @@ abstract final class AppShadows {
       offset: Offset(0, -4),
     ),
   ];
-
 }

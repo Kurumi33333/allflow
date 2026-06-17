@@ -30,6 +30,54 @@ final ignoredSharedTasksProvider = StreamProvider<List<SharedTask>>((ref) {
   return repo.watchIgnored(userId: _currentSharedTaskUserId());
 });
 
+final _sharedTasksBySpaceStreamProvider =
+    StreamProvider.family<List<SharedTask>, String>((ref, spaceId) {
+  final repo = ref.watch(sharedTaskRepositoryProvider);
+  return repo.watchVisibleBySpace(
+    spaceId: spaceId,
+    userId: _currentSharedTaskUserId(),
+  );
+});
+
+final sharedTasksBySpaceProvider =
+    Provider.family<AsyncValue<List<SharedTask>>, String>((ref, spaceId) {
+  final scoped = ref.watch(_sharedTasksBySpaceStreamProvider(spaceId));
+  if (scoped.hasValue) return scoped;
+  final global = ref.watch(sharedTasksProvider);
+  if (global.hasValue) {
+    return AsyncValue.data(
+      global.value!
+          .where((task) => task.spaceId == spaceId)
+          .toList(growable: false),
+    );
+  }
+  return scoped;
+});
+
+final _ignoredSharedTasksBySpaceStreamProvider =
+    StreamProvider.family<List<SharedTask>, String>((ref, spaceId) {
+  final repo = ref.watch(sharedTaskRepositoryProvider);
+  return repo.watchIgnoredBySpace(
+    spaceId: spaceId,
+    userId: _currentSharedTaskUserId(),
+  );
+});
+
+final ignoredSharedTasksBySpaceProvider =
+    Provider.family<AsyncValue<List<SharedTask>>, String>((ref, spaceId) {
+  final scoped = ref.watch(_ignoredSharedTasksBySpaceStreamProvider(spaceId));
+  if (scoped.hasValue) return scoped;
+  final global = ref.watch(ignoredSharedTasksProvider);
+  if (global.hasValue) {
+    return AsyncValue.data(
+      global.value!
+          .where((task) => task.spaceId == spaceId)
+          .toList(growable: false),
+    );
+  }
+  return scoped;
+});
+
 final sharedTaskCanManageProvider =
     FutureProvider.family<bool, SharedTask>((ref, task) {
   final repo = ref.watch(sharedTaskRepositoryProvider);
@@ -71,6 +119,7 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
     if (matches.isEmpty) return;
     await repo.ignoreTask(matches.first, userId: userId);
     ref.invalidate(ignoredSharedTasksProvider);
+    ref.invalidate(ignoredSharedTasksBySpaceProvider(matches.first.spaceId));
   }
 
   Future<void> restoreIgnoredTask(SharedTask task) async {
@@ -78,6 +127,7 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
     final repo = ref.read(sharedTaskRepositoryProvider);
     await repo.restoreIgnoredTask(task, userId: userId);
     ref.invalidate(ignoredSharedTasksProvider);
+    ref.invalidate(ignoredSharedTasksBySpaceProvider(task.spaceId));
   }
 
   Future<SharedTask> addSharedTask(SharedTask task) async {
@@ -90,6 +140,7 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
     final repo = ref.read(sharedTaskRepositoryProvider);
     final updated = await repo.update(task, userId: _currentUserId());
     ref.invalidate(sharedTaskCanManageProvider(task));
+    ref.invalidate(sharedTasksBySpaceProvider(task.spaceId));
     return updated;
   }
 
@@ -97,5 +148,7 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
     final repo = ref.read(sharedTaskRepositoryProvider);
     await repo.softDelete(task, userId: _currentUserId());
     ref.invalidate(ignoredSharedTasksProvider);
+    ref.invalidate(sharedTasksBySpaceProvider(task.spaceId));
+    ref.invalidate(ignoredSharedTasksBySpaceProvider(task.spaceId));
   }
 }

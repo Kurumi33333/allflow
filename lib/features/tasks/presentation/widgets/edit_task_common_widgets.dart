@@ -199,9 +199,7 @@ class EditTaskRow extends StatelessWidget {
           ),
           Icon(
             AppIcons.chevron_right,
-            color: isDark
-                ? AppColors.darkTextTertiary
-                : AppColors.textTertiary,
+            color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
             size: AppIconTokens.iconSizeSm,
           ),
         ],

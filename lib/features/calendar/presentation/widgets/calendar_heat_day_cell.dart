@@ -74,9 +74,8 @@ class CalendarHeatDayCell extends StatelessWidget {
               '${date.day}',
               style: AppTypography.bodySmall.copyWith(
                 color: colors.text,
-                fontWeight: isSelected || isToday
-                    ? FontWeight.w700
-                    : FontWeight.w600,
+                fontWeight:
+                    isSelected || isToday ? FontWeight.w700 : FontWeight.w600,
               ),
             ),
           ),

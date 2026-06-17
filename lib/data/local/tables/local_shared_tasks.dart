@@ -1,5 +1,9 @@
 import 'package:drift/drift.dart';
 
+@TableIndex.sql(
+  'CREATE INDEX local_shared_tasks_space_deleted_due_idx '
+  'ON local_shared_tasks (space_id, deleted_at, due_at);',
+)
 class LocalSharedTasks extends Table {
   TextColumn get id => text()();
   TextColumn get title => text()();

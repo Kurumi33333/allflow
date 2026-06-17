@@ -7,6 +7,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
+import 'package:allflow/features/calendar/presentation/providers/calendar_tasks_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
@@ -18,6 +19,7 @@ import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_inline_header_search.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
+import 'package:allflow/shared/widgets/app_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,23 +52,6 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
   DateTime _monthStart(DateTime date) {
     return DateTime(date.year, date.month);
-  }
-
-  List<Task> _filterTasks(List<Task> tasks) {
-    final selectedDay = _normalizeDate(_selectedDate);
-    return tasks.where((task) {
-      final dueDay = _normalizeDate(task.dueAt);
-      return dueDay.isAtSameMomentAs(selectedDay);
-    }).toList();
-  }
-
-  Map<DateTime, int> _buildTaskCounts(List<Task> tasks) {
-    final counts = <DateTime, int>{};
-    for (final task in tasks) {
-      final day = _normalizeDate(task.dueAt);
-      counts.update(day, (value) => value + 1, ifAbsent: () => 1);
-    }
-    return counts;
   }
 
   void _selectDate(DateTime date) {
@@ -152,13 +137,17 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           ),
           children: [
             ...tasksAsync.when(
+              skipLoadingOnRefresh: true,
+              skipLoadingOnReload: true,
               data: (tasks) {
                 final normalizedQuery = _searchQuery.trim();
                 final isSearching = normalizedQuery.isNotEmpty;
+                final selectedDateTasks =
+                    ref.watch(selectedDateTasksProvider(_selectedDate));
                 final filteredTasks = isSearching
                     ? searchTasks(tasks, normalizedQuery)
-                    : _filterTasks(tasks);
-                final taskCounts = _buildTaskCounts(tasks);
+                    : selectedDateTasks;
+                final taskCounts = ref.watch(calendarTaskCountsProvider);
                 return [
                   Padding(
                     padding: const EdgeInsets.symmetric(
@@ -222,8 +211,17 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               },
               loading: () => const [
                 Padding(
-                  padding: EdgeInsets.only(top: AppSpacing.xl),
-                  child: Center(child: CircularProgressIndicator()),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.pageHorizontal,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AppSkeletonHeader(),
+                      SizedBox(height: AppSpacing.sectionGap),
+                      AppSkeletonTaskList(),
+                    ],
+                  ),
                 ),
               ],
               error: (_, __) => [

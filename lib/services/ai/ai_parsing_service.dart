@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:allflow/data/remote/supabase_task_client.dart';
+import 'package:allflow/services/ai/ai_parse_cache_repository.dart';
 import 'package:allflow/services/ai/ai_draft_parser.dart';
 
 class AiParseEnvelope {
@@ -14,8 +15,22 @@ class AiParseEnvelope {
 }
 
 class AiParsingService {
-  AiParsingService(this._remoteClient);
+  AiParsingService(
+    this._remoteClient, {
+    AiParseCacheRepository? cacheRepository,
+    DateTime Function()? now,
+    int parserVersion = 1,
+    String model = 'deepseek-v4-flash',
+  })  : _cacheRepository = cacheRepository,
+        _now = now ?? DateTime.now,
+        _parserVersion = parserVersion,
+        _model = model;
+
   final SupabaseRemoteClient _remoteClient;
+  final AiParseCacheRepository? _cacheRepository;
+  final DateTime Function() _now;
+  final int _parserVersion;
+  final String _model;
 
   Future<AiParseResult> parse(String text, {String? imageBase64}) async {
     final envelope = await parseDetailed(text, imageBase64: imageBase64);
@@ -24,8 +39,36 @@ class AiParsingService {
 
   Future<AiParseEnvelope> parseDetailed(String text,
       {String? imageBase64}) async {
+    final cache = _cacheRepository;
+    final cacheKey = imageBase64 == null && cache != null
+        ? AiParseCacheRepository.cacheKey(
+            sourceText: text,
+            currentDate: _now(),
+            parserVersion: _parserVersion,
+          )
+        : null;
+    if (cache != null && cacheKey != null) {
+      final cached = await cache.get(cacheKey);
+      if (cached != null) {
+        final json = jsonDecode(cached.resultJson) as Map<String, dynamic>;
+        return AiParseEnvelope(
+          result: AiDraftParser.parseResponse(json),
+          rawResponse: json,
+        );
+      }
+    }
+
     final json =
         await _remoteClient.callAiParse(text, imageBase64: imageBase64);
+    if (cache != null && cacheKey != null) {
+      await cache.put(
+        inputHash: cacheKey,
+        sourceText: text,
+        resultJson: jsonEncode(json),
+        model: _model,
+        parserVersion: _parserVersion,
+      );
+    }
     return AiParseEnvelope(
       result: AiDraftParser.parseResponse(json),
       rawResponse: json,
