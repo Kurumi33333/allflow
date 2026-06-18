@@ -10,6 +10,7 @@ class SyncScheduler {
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
   Timer? _periodicTimer;
   bool _isOnline = false;
+  bool _hasConnectivitySnapshot = false;
 
   void start() {
     SyncLog.info('scheduler start');
@@ -19,6 +20,10 @@ class SyncScheduler {
       SyncLog.info(
         'connectivity changed: online=$_isOnline raw=${results.map((e) => e.name).join(",")}',
       );
+      if (!_hasConnectivitySnapshot) {
+        _hasConnectivitySnapshot = true;
+        return;
+      }
       if (!wasOnline && _isOnline) {
         // Network recovered: push pending ops immediately
         SyncLog.info('network recovered: trigger push');
@@ -34,10 +39,6 @@ class SyncScheduler {
         _engine.pushIfNeeded();
       },
     );
-
-    // Initial push
-    SyncLog.info('initial trigger: push');
-    _engine.pushIfNeeded();
   }
 
   void stop() {
@@ -46,6 +47,8 @@ class SyncScheduler {
     _periodicTimer?.cancel();
     _connectivitySub = null;
     _periodicTimer = null;
+    _hasConnectivitySnapshot = false;
+    _isOnline = false;
   }
 
   Future<void> syncNow() {

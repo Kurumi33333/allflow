@@ -293,6 +293,51 @@ void main() {
     expect(store.hasAnyCursorForUser('user-1'), isTrue);
   });
 
+  test('repair does not re-enqueue space with completed sync history',
+      () async {
+    final now = DateTime(2026, 6, 18, 10);
+    await db.spaceDao.insert(
+      LocalSpacesCompanion.insert(
+        id: 'space-synced',
+        name: '已同步空间',
+        type: 'group',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await db.syncOperationDao.enqueue(
+      SyncOperationsCompanion.insert(
+        id: 'space-success-op',
+        entityType: 'space',
+        entityId: 'space-synced',
+        operation: 'create',
+        payloadJson: '{"id":"space-synced"}',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await db.syncOperationDao.markSuccess('space-success-op');
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: _FakeTaskCrudClient(const []),
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+
+    await engine.repairUnsyncedSpaces();
+
+    final tracked = await db.syncOperationDao.getByEntityTypes(
+      const ['space', 'space_member'],
+    );
+    expect(tracked, hasLength(1));
+    expect(tracked.single.id, 'space-success-op');
+    expect(await db.syncOperationDao.getOutstanding(), isEmpty);
+  });
+
   test('push sends task delete through remote soft delete', () async {
     final now = DateTime(2026, 6, 9, 10);
     final taskClient = _FakeTaskCrudClient(const []);

@@ -17,9 +17,4 @@ class SyncQueue {
   Future<void> dropOp(String id) => _dao.deleteById(id);
 
   Future<void> clearAll() => _dao.clearAll();
-
-  Future<int> get pendingCount async {
-    final ops = await _dao.getPending();
-    return ops.length;
-  }
 }

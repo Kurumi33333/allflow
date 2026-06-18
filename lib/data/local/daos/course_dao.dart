@@ -17,8 +17,21 @@ class CourseDao extends DatabaseAccessor<AppDatabase> with _$CourseDaoMixin {
   Future<LocalCourse?> getById(String id) =>
       (select(localCourses)..where((t) => t.id.equals(id))).getSingleOrNull();
 
+  Future<List<LocalCourse>> getByIds(Iterable<String> ids) {
+    final values = ids.toList(growable: false);
+    if (values.isEmpty) return Future.value(const []);
+    return (select(localCourses)..where((t) => t.id.isIn(values))).get();
+  }
+
   Future<int> insert(LocalCoursesCompanion entry) =>
       into(localCourses).insert(entry);
+
+  Future<void> upsertAll(List<LocalCoursesCompanion> entries) {
+    if (entries.isEmpty) return Future.value();
+    return batch((batch) {
+      batch.insertAllOnConflictUpdate(localCourses, entries);
+    });
+  }
 
   Future<bool> updateRow(LocalCoursesCompanion entry) =>
       update(localCourses).replace(entry);

@@ -31,6 +31,13 @@ class SpaceDao extends DatabaseAccessor<AppDatabase> with _$SpaceDaoMixin {
   Future<int> insert(LocalSpacesCompanion entry) =>
       into(localSpaces).insertOnConflictUpdate(entry);
 
+  Future<void> upsertAllSpaces(List<LocalSpacesCompanion> entries) {
+    if (entries.isEmpty) return Future.value();
+    return batch((batch) {
+      batch.insertAllOnConflictUpdate(localSpaces, entries);
+    });
+  }
+
   Future<bool> updateRow(LocalSpacesCompanion entry) =>
       update(localSpaces).replace(entry);
 
@@ -40,6 +47,13 @@ class SpaceDao extends DatabaseAccessor<AppDatabase> with _$SpaceDaoMixin {
 
   Future<int> upsertMember(LocalSpaceMembersCompanion entry) =>
       into(localSpaceMembers).insertOnConflictUpdate(entry);
+
+  Future<void> upsertAllMembers(List<LocalSpaceMembersCompanion> entries) {
+    if (entries.isEmpty) return Future.value();
+    return batch((batch) {
+      batch.insertAllOnConflictUpdate(localSpaceMembers, entries);
+    });
+  }
 
   Future<List<LocalSpaceMember>> getMembersBySpaceId(String spaceId) =>
       (select(localSpaceMembers)..where((m) => m.spaceId.equals(spaceId)))

@@ -3,13 +3,16 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/providers/sync_provider.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
+import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/shared/widgets/app_bottom_nav.dart';
 import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
 import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class MainNavigationShell extends StatefulWidget {
   const MainNavigationShell({
@@ -19,8 +22,8 @@ class MainNavigationShell extends StatefulWidget {
     required this.onTabSelected,
     required this.onCaptureTap,
     required this.onBackToHome,
-    required this.syncStatus,
-    this.hasPendingSharedTasks = false,
+    this.syncStatus,
+    this.hasPendingSharedTasks,
   });
 
   final int selectedIndex;
@@ -28,8 +31,8 @@ class MainNavigationShell extends StatefulWidget {
   final ValueChanged<int> onTabSelected;
   final VoidCallback onCaptureTap;
   final VoidCallback onBackToHome;
-  final SyncRuntimeStatus syncStatus;
-  final bool hasPendingSharedTasks;
+  final SyncRuntimeStatus? syncStatus;
+  final bool? hasPendingSharedTasks;
 
   @override
   State<MainNavigationShell> createState() => _MainNavigationShellState();
@@ -56,19 +59,8 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               index: widget.selectedIndex,
               children: widget.pages,
             ),
-            Positioned(
-              left: 0,
-              right: 0,
-              top: MediaQuery.paddingOf(context).top +
-                  AppLargeTitleTokens.expandedHeight +
-                  AppSpacing.xs,
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: AppMotionOpacity(
-                  visible: widget.syncStatus.isSyncing,
-                  child: SyncStatusBanner(status: widget.syncStatus),
-                ),
-              ),
+            _SyncStatusOverlay(
+              statusOverride: widget.syncStatus,
             ),
             Positioned(
               right: AppSpacing.pageHorizontal,
@@ -80,12 +72,114 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             ),
           ],
         ),
-        bottomNavigationBar: AppBottomNav(
+        bottomNavigationBar: _NavigationBottomBar(
           currentIndex: widget.selectedIndex,
-          hasPendingSharedTasks: widget.hasPendingSharedTasks,
+          hasPendingOverride: widget.hasPendingSharedTasks,
           onTap: widget.onTabSelected,
         ),
       ),
+    );
+  }
+}
+
+class _SyncStatusOverlay extends StatelessWidget {
+  const _SyncStatusOverlay({this.statusOverride});
+
+  final SyncRuntimeStatus? statusOverride;
+
+  @override
+  Widget build(BuildContext context) {
+    if (statusOverride case final status?) {
+      return _SyncStatusPositioned(status: status);
+    }
+    return Consumer(
+      builder: (context, ref, _) {
+        final status = ref.watch(syncStatusProvider).valueOrNull ??
+            const SyncRuntimeStatus.idle();
+        return _SyncStatusPositioned(status: status);
+      },
+    );
+  }
+}
+
+class _SyncStatusPositioned extends StatelessWidget {
+  const _SyncStatusPositioned({required this.status});
+
+  final SyncRuntimeStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: MediaQuery.paddingOf(context).top +
+          AppLargeTitleTokens.expandedHeight +
+          AppSpacing.xs,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: AppMotionOpacity(
+          visible: status.isSyncing,
+          child: SyncStatusBanner(status: status),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavigationBottomBar extends StatelessWidget {
+  const _NavigationBottomBar({
+    required this.currentIndex,
+    required this.hasPendingOverride,
+    required this.onTap,
+  });
+
+  final int currentIndex;
+  final bool? hasPendingOverride;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    if (hasPendingOverride case final hasPending?) {
+      return _AppBottomNavView(
+        currentIndex: currentIndex,
+        hasPendingSharedTasks: hasPending,
+        onTap: onTap,
+      );
+    }
+    return Consumer(
+      builder: (context, ref, _) {
+        final hasPending = ref.watch(
+          sharedTasksProvider.select(
+            (value) => value.valueOrNull?.isNotEmpty ?? false,
+          ),
+        );
+        return _AppBottomNavView(
+          currentIndex: currentIndex,
+          hasPendingSharedTasks: hasPending,
+          onTap: onTap,
+        );
+      },
+    );
+  }
+}
+
+class _AppBottomNavView extends StatelessWidget {
+  const _AppBottomNavView({
+    required this.currentIndex,
+    required this.hasPendingSharedTasks,
+    required this.onTap,
+  });
+
+  final int currentIndex;
+  final bool hasPendingSharedTasks;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBottomNav(
+      currentIndex: currentIndex,
+      hasPendingSharedTasks: hasPendingSharedTasks,
+      onTap: onTap,
     );
   }
 }

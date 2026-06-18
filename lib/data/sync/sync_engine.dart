@@ -59,21 +59,12 @@ class SyncEngine {
   final ValueNotifier<SyncRuntimeStatus> runtimeStatus =
       ValueNotifier(const SyncRuntimeStatus.idle());
 
-  Future<void> pushIfNeeded() async {
-    if (_isSyncing) {
-      SyncLog.info('push skipped: already syncing');
-      return;
-    }
-    final pendingCount = await _queue.pendingCount;
-    if (pendingCount == 0) {
-      SyncLog.info('push skipped: queue empty');
-      return;
-    }
-    await push();
-  }
+  Future<void> pushIfNeeded() => _pushPending(skipEmpty: true);
 
   /// Process all pending sync operations.
-  Future<void> push() async {
+  Future<void> push() => _pushPending(skipEmpty: false);
+
+  Future<void> _pushPending({required bool skipEmpty}) async {
     if (_isSyncing) {
       SyncLog.info('push skipped: already syncing');
       return;
@@ -81,6 +72,10 @@ class SyncEngine {
     _isSyncing = true;
     try {
       final ops = await _queue.getPendingOps();
+      if (ops.isEmpty && skipEmpty) {
+        SyncLog.info('push skipped: queue empty');
+        return;
+      }
       SyncLog.info('push start: pending_ops=${ops.length}');
       if (ops.isEmpty) {
         return;
@@ -284,33 +279,38 @@ class SyncEngine {
     try {
       // Tasks: 网络拉取在事务外，写库在事务内。
       final remoteTasks = await _taskClient.fetchSince(taskSinceDate);
+      final remoteTaskIds =
+          remoteTasks.map((row) => row['id'] as String).toList();
+      final localTasksFuture = _db.taskDao.getByIds(remoteTaskIds);
+      final outstandingOpsFuture = _db.syncOperationDao.getOutstanding();
+      final localTasks = await localTasksFuture;
+      final outstandingOps = await outstandingOpsFuture;
+      final localTasksById = {
+        for (final task in localTasks) task.id: task,
+      };
+      final pendingDeleteIds = {
+        for (final op in outstandingOps)
+          if (op.entityType == 'task' && op.operation == 'delete') op.entityId,
+      };
+      final taskUpserts = <LocalTasksCompanion>[];
       var insertedTasks = 0;
       var updatedTasks = 0;
-      await _db.transaction(() async {
-        for (final remote in remoteTasks) {
-          final id = remote['id'] as String;
-          final pendingDelete =
-              await _db.syncOperationDao.findLatestPendingForEntity(
-            entityType: 'task',
-            entityId: id,
-            operation: 'delete',
-          );
-          if (pendingDelete != null) {
-            continue;
-          }
-          final local = await _db.taskDao.getById(id);
-          if (local == null) {
-            await _db.taskDao.insert(_taskFromRemote(remote));
-            insertedTasks += 1;
-          } else if (_conflictResolver.remoteWins(
-            local: {'updated_at': local.updatedAt.toIso8601String()},
-            remote: {'updated_at': remote['updated_at'] as String},
-          )) {
-            await _db.taskDao.updateRow(_taskFromRemote(remote));
-            updatedTasks += 1;
-          }
+      for (final remote in remoteTasks) {
+        final id = remote['id'] as String;
+        if (pendingDeleteIds.contains(id)) continue;
+        final local = localTasksById[id];
+        if (local == null) {
+          taskUpserts.add(_taskFromRemote(remote));
+          insertedTasks += 1;
+        } else if (_conflictResolver.remoteWins(
+          local: {'updated_at': local.updatedAt.toIso8601String()},
+          remote: {'updated_at': remote['updated_at'] as String},
+        )) {
+          taskUpserts.add(_taskFromRemote(remote));
+          updatedTasks += 1;
         }
-      });
+      }
+      await _db.transaction(() => _db.taskDao.upsertAll(taskUpserts));
       await _writeCursorIfPossible(
         userId: userId,
         entityType: 'task',
@@ -330,23 +330,29 @@ class SyncEngine {
 
       // Courses: 同上。
       final remoteCourses = await _courseClient.fetchSince(courseSinceDate);
+      final localCourses = await _db.courseDao.getByIds(
+        remoteCourses.map((row) => row['id'] as String),
+      );
+      final localCoursesById = {
+        for (final course in localCourses) course.id: course,
+      };
+      final courseUpserts = <LocalCoursesCompanion>[];
       var insertedCourses = 0;
       var updatedCourses = 0;
-      await _db.transaction(() async {
-        for (final remote in remoteCourses) {
-          final local = await _db.courseDao.getById(remote['id'] as String);
-          if (local == null) {
-            await _db.courseDao.insert(_courseFromRemote(remote));
-            insertedCourses += 1;
-          } else if (_conflictResolver.remoteWins(
-            local: {'updated_at': local.updatedAt.toIso8601String()},
-            remote: {'updated_at': remote['updated_at'] as String},
-          )) {
-            await _db.courseDao.updateRow(_courseFromRemote(remote));
-            updatedCourses += 1;
-          }
+      for (final remote in remoteCourses) {
+        final local = localCoursesById[remote['id'] as String];
+        if (local == null) {
+          courseUpserts.add(_courseFromRemote(remote));
+          insertedCourses += 1;
+        } else if (_conflictResolver.remoteWins(
+          local: {'updated_at': local.updatedAt.toIso8601String()},
+          remote: {'updated_at': remote['updated_at'] as String},
+        )) {
+          courseUpserts.add(_courseFromRemote(remote));
+          updatedCourses += 1;
         }
-      });
+      }
+      await _db.transaction(() => _db.courseDao.upsertAll(courseUpserts));
       await _writeCursorIfPossible(
         userId: userId,
         entityType: 'course',
@@ -358,18 +364,22 @@ class SyncEngine {
       );
 
       final remoteSpaces = await _spaceClient.fetchSince(spaceSinceDate);
-      await _db.transaction(() async {
-        for (final remote in remoteSpaces) {
-          await _db.spaceDao.insert(spaceFromRemote(remote));
-          final members = remote['space_members'];
-          if (members is List) {
-            for (final member in members) {
-              await _db.spaceDao.upsertMember(
-                spaceMemberFromRemote(Map<String, dynamic>.from(member as Map)),
-              );
-            }
+      final spaceUpserts = <LocalSpacesCompanion>[];
+      final nestedMemberUpserts = <LocalSpaceMembersCompanion>[];
+      for (final remote in remoteSpaces) {
+        spaceUpserts.add(spaceFromRemote(remote));
+        final members = remote['space_members'];
+        if (members is List) {
+          for (final member in members) {
+            nestedMemberUpserts.add(
+              spaceMemberFromRemote(Map<String, dynamic>.from(member as Map)),
+            );
           }
         }
+      }
+      await _db.transaction(() async {
+        await _db.spaceDao.upsertAllSpaces(spaceUpserts);
+        await _db.spaceDao.upsertAllMembers(nestedMemberUpserts);
       });
       await _writeCursorIfPossible(
         userId: userId,
@@ -380,11 +390,11 @@ class SyncEngine {
 
       final remoteMembers =
           await _spaceClient.fetchMembersSince(spaceMemberSinceDate);
-      await _db.transaction(() async {
-        for (final remote in remoteMembers) {
-          await _db.spaceDao.upsertMember(spaceMemberFromRemote(remote));
-        }
-      });
+      final memberUpserts =
+          remoteMembers.map(spaceMemberFromRemote).toList(growable: false);
+      await _db.transaction(
+        () => _db.spaceDao.upsertAllMembers(memberUpserts),
+      );
       await _writeCursorIfPossible(
         userId: userId,
         entityType: 'space_member',
@@ -394,11 +404,11 @@ class SyncEngine {
 
       final remoteSharedTasks =
           await _sharedTaskClient.fetchSince(sharedTaskSinceDate);
-      await _db.transaction(() async {
-        for (final remote in remoteSharedTasks) {
-          await _db.sharedTaskDao.insert(sharedTaskFromRemote(remote));
-        }
-      });
+      final sharedTaskUpserts =
+          remoteSharedTasks.map(sharedTaskFromRemote).toList(growable: false);
+      await _db.transaction(
+        () => _db.sharedTaskDao.upsertAllTasks(sharedTaskUpserts),
+      );
       await _writeCursorIfPossible(
         userId: userId,
         entityType: 'shared_task',
@@ -409,24 +419,24 @@ class SyncEngine {
       if (userId != null) {
         final remoteReceipts =
             await _sharedTaskClient.fetchReceiptsForUser(userId);
-        await _db.transaction(() async {
-          for (final remote in remoteReceipts) {
-            await _db.sharedTaskDao.insertReceipt(
-              sharedTaskReceiptFromRemote(remote),
-            );
-          }
-        });
+        final receiptUpserts =
+            remoteReceipts.map(sharedTaskReceiptFromRemote).toList(
+                  growable: false,
+                );
+        await _db.transaction(
+          () => _db.sharedTaskDao.upsertAllReceipts(receiptUpserts),
+        );
       }
 
       final remoteUpdateEvents =
           await _sharedTaskClient.fetchUpdateEventsSince(updateEventSinceDate);
-      await _db.transaction(() async {
-        for (final remote in remoteUpdateEvents) {
-          await _db.sharedTaskDao.upsertUpdateEvent(
-            sharedTaskUpdateEventFromRemote(remote),
-          );
-        }
-      });
+      final updateEventUpserts =
+          remoteUpdateEvents.map(sharedTaskUpdateEventFromRemote).toList(
+                growable: false,
+              );
+      await _db.transaction(
+        () => _db.sharedTaskDao.upsertAllUpdateEvents(updateEventUpserts),
+      );
       await _writeCursorIfPossible(
         userId: userId,
         entityType: 'shared_task_update_event',
@@ -537,18 +547,24 @@ class SyncEngine {
   }
 
   Future<void> repairUnsyncedSpaces() async {
-    final spaces = await _db.spaceDao.getAll();
-    if (spaces.isEmpty) return;
+    final spacesFuture = _db.spaceDao.getAll();
+    final membersFuture = _db.spaceDao.getAllMembers();
+    final trackedOpsFuture = _db.syncOperationDao.getByEntityTypes(
+      const ['space', 'space_member'],
+    );
+    final spaces = await spacesFuture;
+    final members = await membersFuture;
+    final trackedOps = await trackedOpsFuture;
+    if (spaces.isEmpty && members.isEmpty) return;
+    final trackedKeys = {
+      for (final op in trackedOps) '${op.entityType}:${op.entityId}',
+    };
     final now = DateTime.now();
-    var enqueued = 0;
+    final repairs = <SyncOperationsCompanion>[];
     for (final space in spaces) {
-      final pending = await _db.syncOperationDao.getPendingForEntity(
-        entityType: 'space',
-        entityId: space.id,
-      );
-      if (pending.isNotEmpty) continue;
+      if (trackedKeys.contains('space:${space.id}')) continue;
       final model = localSpaceToModel(space);
-      await _db.syncOperationDao.enqueue(
+      repairs.add(
         SyncOperationsCompanion.insert(
           id: const Uuid().v4(),
           entityType: 'space',
@@ -559,16 +575,10 @@ class SyncEngine {
           updatedAt: now,
         ),
       );
-      enqueued += 1;
     }
-    final members = await _db.spaceDao.getAllMembers();
     for (final member in members) {
-      final pending = await _db.syncOperationDao.getPendingForEntity(
-        entityType: 'space_member',
-        entityId: member.id,
-      );
-      if (pending.isNotEmpty) continue;
-      await _db.syncOperationDao.enqueue(
+      if (trackedKeys.contains('space_member:${member.id}')) continue;
+      repairs.add(
         SyncOperationsCompanion.insert(
           id: const Uuid().v4(),
           entityType: 'space_member',
@@ -579,10 +589,12 @@ class SyncEngine {
           updatedAt: now,
         ),
       );
-      enqueued += 1;
     }
-    if (enqueued > 0) {
-      SyncLog.info('repair: re-enqueued $enqueued space/member ops');
+    await _db.syncOperationDao.enqueueAll(repairs);
+    if (repairs.isNotEmpty) {
+      SyncLog.info(
+        'repair: re-enqueued ${repairs.length} space/member ops',
+      );
     }
   }
 }

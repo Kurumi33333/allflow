@@ -43,6 +43,13 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase>
   Future<int> insert(LocalSharedTasksCompanion entry) =>
       into(localSharedTasks).insertOnConflictUpdate(entry);
 
+  Future<void> upsertAllTasks(List<LocalSharedTasksCompanion> entries) {
+    if (entries.isEmpty) return Future.value();
+    return batch((batch) {
+      batch.insertAllOnConflictUpdate(localSharedTasks, entries);
+    });
+  }
+
   Future<List<LocalSharedTaskReceipt>> getPendingReceipts(String userId) =>
       (select(localSharedTaskReceipts)
             ..where((r) => r.userId.equals(userId))
@@ -55,6 +62,15 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase>
 
   Future<int> insertReceipt(LocalSharedTaskReceiptsCompanion entry) =>
       into(localSharedTaskReceipts).insertOnConflictUpdate(entry);
+
+  Future<void> upsertAllReceipts(
+    List<LocalSharedTaskReceiptsCompanion> entries,
+  ) {
+    if (entries.isEmpty) return Future.value();
+    return batch((batch) {
+      batch.insertAllOnConflictUpdate(localSharedTaskReceipts, entries);
+    });
+  }
 
   Future<LocalSharedTaskReceipt?> getReceiptByTaskAndUser({
     required String sharedTaskId,
@@ -69,4 +85,13 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase>
 
   Future<int> upsertUpdateEvent(LocalSharedTaskUpdateEventsCompanion entry) =>
       into(localSharedTaskUpdateEvents).insertOnConflictUpdate(entry);
+
+  Future<void> upsertAllUpdateEvents(
+    List<LocalSharedTaskUpdateEventsCompanion> entries,
+  ) {
+    if (entries.isEmpty) return Future.value();
+    return batch((batch) {
+      batch.insertAllOnConflictUpdate(localSharedTaskUpdateEvents, entries);
+    });
+  }
 }
