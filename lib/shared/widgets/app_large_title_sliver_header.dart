@@ -14,6 +14,7 @@ class AppLargeTitleSliverHeader extends StatelessWidget {
     this.actions = const <Widget>[],
     this.expandedHeight = AppLargeTitleTokens.expandedHeight,
     this.collapsedHeight = AppLargeTitleTokens.collapsedHeight,
+    this.showCollapsedChrome = true,
   }) : assert(expandedHeight >= collapsedHeight);
 
   static const largeTitleKey = Key('app-large-title');
@@ -42,6 +43,7 @@ class AppLargeTitleSliverHeader extends StatelessWidget {
   final List<Widget> actions;
   final double expandedHeight;
   final double collapsedHeight;
+  final bool showCollapsedChrome;
 
   @override
   Widget build(BuildContext context) {
@@ -58,14 +60,87 @@ class AppLargeTitleSliverHeader extends StatelessWidget {
         expandedHeight: expandedHeight,
         collapsedHeight: collapsedHeight,
         topPadding: topPadding,
-        surfaceColor: isDark ? AppColors.darkSurface : AppColors.background,
         titleColor: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
         subtitleColor:
             isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
         hairlineColor: theme.colorScheme.onSurface.withValues(
           alpha: AppLargeTitleTokens.hairlineColorOpacity,
         ),
+        showCollapsedChrome: showCollapsedChrome,
       ),
+    );
+  }
+}
+
+class AppLargeTitleCollapsedChrome extends StatelessWidget {
+  const AppLargeTitleCollapsedChrome({
+    super.key,
+    required this.title,
+    required this.titleOpacity,
+    required this.titleColor,
+    this.leading,
+    this.actions = const <Widget>[],
+  });
+
+  final String title;
+  final double titleOpacity;
+  final Color titleColor;
+  final Widget? leading;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomMultiChildLayout(
+      delegate: _CollapsedHeaderLayoutDelegate(
+        hasLeading: leading != null,
+        hasActions: actions.isNotEmpty,
+      ),
+      children: [
+        LayoutId(
+          id: _CollapsedHeaderSlot.title,
+          child: Opacity(
+            key: AppLargeTitleSliverHeader.navTitleKey,
+            opacity: titleOpacity,
+            child: titleOpacity == 0
+                ? const SizedBox.shrink()
+                : Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.navTitle.copyWith(
+                      color: titleColor,
+                    ),
+                  ),
+          ),
+        ),
+        if (leading != null)
+          LayoutId(
+            id: _CollapsedHeaderSlot.leading,
+            child: KeyedSubtree(
+              key: AppLargeTitleSliverHeader.leadingKey,
+              child: leading!,
+            ),
+          ),
+        if (actions.isNotEmpty)
+          LayoutId(
+            id: _CollapsedHeaderSlot.actions,
+            child: KeyedSubtree(
+              key: AppLargeTitleSliverHeader.actionsKey,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var index = 0; index < actions.length; index++) ...[
+                    if (index > 0)
+                      const SizedBox(
+                        width: AppLargeTitleTokens.actionGap,
+                      ),
+                    actions[index],
+                  ],
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -79,10 +154,10 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.expandedHeight,
     required this.collapsedHeight,
     required this.topPadding,
-    required this.surfaceColor,
     required this.titleColor,
     required this.subtitleColor,
     required this.hairlineColor,
+    required this.showCollapsedChrome,
   });
 
   final String title;
@@ -92,10 +167,10 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
   final double expandedHeight;
   final double collapsedHeight;
   final double topPadding;
-  final Color surfaceColor;
   final Color titleColor;
   final Color subtitleColor;
   final Color hairlineColor;
+  final bool showCollapsedChrome;
 
   @override
   double get minExtent => topPadding + collapsedHeight;
@@ -129,77 +204,20 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          height: topPadding + collapsedHeight,
-          child: Opacity(
-            key: AppLargeTitleSliverHeader.backgroundKey,
-            opacity: progress,
-            child: ColoredBox(color: surfaceColor),
-          ),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          top: topPadding,
-          height: collapsedHeight,
-          child: CustomMultiChildLayout(
-            delegate: _CollapsedHeaderLayoutDelegate(
-              hasLeading: leading != null,
-              hasActions: actions.isNotEmpty,
+        if (showCollapsedChrome)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: topPadding,
+            height: collapsedHeight,
+            child: AppLargeTitleCollapsedChrome(
+              title: title,
+              titleOpacity: navTitleOpacity,
+              titleColor: titleColor,
+              leading: leading,
+              actions: actions,
             ),
-            children: [
-              LayoutId(
-                id: _CollapsedHeaderSlot.title,
-                child: Opacity(
-                  key: AppLargeTitleSliverHeader.navTitleKey,
-                  opacity: navTitleOpacity,
-                  child: navTitleOpacity == 0
-                      ? const SizedBox.shrink()
-                      : Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.navTitle.copyWith(
-                            color: titleColor,
-                          ),
-                        ),
-                ),
-              ),
-              if (leading != null)
-                LayoutId(
-                  id: _CollapsedHeaderSlot.leading,
-                  child: KeyedSubtree(
-                    key: AppLargeTitleSliverHeader.leadingKey,
-                    child: leading!,
-                  ),
-                ),
-              if (actions.isNotEmpty)
-                LayoutId(
-                  id: _CollapsedHeaderSlot.actions,
-                  child: KeyedSubtree(
-                    key: AppLargeTitleSliverHeader.actionsKey,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (var index = 0;
-                            index < actions.length;
-                            index++) ...[
-                          if (index > 0)
-                            const SizedBox(
-                              width: AppLargeTitleTokens.actionGap,
-                            ),
-                          actions[index],
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-            ],
           ),
-        ),
         Positioned(
           left: AppLargeTitleTokens.horizontalPadding,
           right: AppLargeTitleTokens.horizontalPadding,
@@ -249,17 +267,18 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
             ),
           ),
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: hairlineHeight,
-          child: Opacity(
-            key: AppLargeTitleSliverHeader.hairlineKey,
-            opacity: hairlineOpacity,
-            child: ColoredBox(color: hairlineColor),
+        if (showCollapsedChrome)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: hairlineHeight,
+            child: Opacity(
+              key: AppLargeTitleSliverHeader.hairlineKey,
+              opacity: hairlineOpacity,
+              child: ColoredBox(color: hairlineColor),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -273,10 +292,10 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
         expandedHeight != oldDelegate.expandedHeight ||
         collapsedHeight != oldDelegate.collapsedHeight ||
         topPadding != oldDelegate.topPadding ||
-        surfaceColor != oldDelegate.surfaceColor ||
         titleColor != oldDelegate.titleColor ||
         subtitleColor != oldDelegate.subtitleColor ||
-        hairlineColor != oldDelegate.hairlineColor;
+        hairlineColor != oldDelegate.hairlineColor ||
+        showCollapsedChrome != oldDelegate.showCollapsedChrome;
   }
 }
 

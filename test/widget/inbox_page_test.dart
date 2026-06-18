@@ -11,6 +11,7 @@ import 'package:allflow/features/tasks/presentation/providers/today_tasks_provid
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_inline_header_search.dart';
+import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -96,7 +97,16 @@ void main() {
       await tester.pump();
       expect(find.text('共享任务'), findsNothing);
       expect(find.byType(AppInlineHeaderSearch), findsOneWidget);
+      expect(find.byType(AppLargeTitlePageScaffold), findsOneWidget);
       expect(find.byType(AppLargeTitleSliverHeader), findsOneWidget);
+      expect(
+        find.byKey(AppLargeTitlePageScaffold.contentMaskKey),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(AppLargeTitlePageScaffold.overlayChromeKey),
+        findsOneWidget,
+      );
     });
 
     testWidgets('shows global inbox statistics and keeps them during search', (

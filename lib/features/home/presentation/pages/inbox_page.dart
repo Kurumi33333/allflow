@@ -20,8 +20,7 @@ import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_inline_header_search.dart';
-import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
-import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/space_picker_sheet.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter/material.dart';
@@ -192,64 +191,55 @@ class _InboxPageState extends ConsumerState<InboxPage> {
         '${baseBuckets.todayPendingCount} 今天 · '
         '${baseBuckets.pendingCount} 待完成';
 
-    return AppPageScaffold(
-      safeArea: false,
-      padding: EdgeInsets.zero,
-      backgroundColor: isDark ? AppColors.darkSurface : AppColors.background,
-      // Stack 仅有单 child，且 scaffold 已是渲染边界——直接去掉 Stack 并加
-      // RepaintBoundary 隔离滚动重绘，避免溢出到外部装饰层。
-      body: AppSlidableActionScope(
-        child: RepaintBoundary(
-          child: CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
-              AppLargeTitleSliverHeader(
-                title: '收集箱',
-                subtitle: subtitle,
-                actions: [
-                  AppInlineHeaderSearch(
-                    query: _searchQuery,
-                    hintText: context.l10n.commonSearch,
-                    tooltip: context.l10n.commonSearch,
-                    onQueryChanged: (value) =>
-                        setState(() => _searchQuery = value),
-                  ),
-                  AppHeaderRoundIconAction(
-                    icon: AppIcons.more,
-                    tooltip: '更多',
-                    semanticLabel: '更多',
-                    onPressed: () {},
+    return AppSlidableActionScope(
+      child: RepaintBoundary(
+        child: AppLargeTitlePageScaffold(
+          title: '收集箱',
+          subtitle: subtitle,
+          backgroundColor:
+              isDark ? AppColors.darkSurface : AppColors.background,
+          actions: [
+            AppInlineHeaderSearch(
+              query: _searchQuery,
+              hintText: context.l10n.commonSearch,
+              tooltip: context.l10n.commonSearch,
+              onQueryChanged: (value) => setState(() => _searchQuery = value),
+            ),
+            AppHeaderRoundIconAction(
+              icon: AppIcons.more,
+              tooltip: '更多',
+              semanticLabel: '更多',
+              onPressed: () {},
+            ),
+          ],
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.none,
+                AppSpacing.sm,
+                AppSpacing.none,
+                bottomPadding,
+              ),
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  InboxTasksSection(
+                    pendingGroups: buckets.pendingGroups,
+                    pendingCount: buckets.pendingCount,
+                    todayPendingCount: buckets.todayPendingCount,
+                    overduePendingCount: buckets.overduePendingCount,
+                    completed: completed,
+                    now: now,
+                    emptyMessage: emptyMessage,
+                    onTaskOpen: _openTask,
+                    onTaskComplete: _handleCompleteTap,
+                    onTaskDelete: _handleDeleteTap,
+                    onTaskSendToSpace: _handleSendToSpace,
+                    horizontalInset: AppSpacing.pageHorizontal,
                   ),
                 ],
               ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.none,
-                  AppSpacing.sm,
-                  AppSpacing.none,
-                  bottomPadding,
-                ),
-                sliver: SliverMainAxisGroup(
-                  slivers: [
-                    InboxTasksSection(
-                      pendingGroups: buckets.pendingGroups,
-                      pendingCount: buckets.pendingCount,
-                      todayPendingCount: buckets.todayPendingCount,
-                      overduePendingCount: buckets.overduePendingCount,
-                      completed: completed,
-                      now: now,
-                      emptyMessage: emptyMessage,
-                      onTaskOpen: _openTask,
-                      onTaskComplete: _handleCompleteTap,
-                      onTaskDelete: _handleDeleteTap,
-                      onTaskSendToSpace: _handleSendToSpace,
-                      horizontalInset: AppSpacing.pageHorizontal,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
