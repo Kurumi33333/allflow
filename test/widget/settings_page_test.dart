@@ -2,9 +2,7 @@ import 'dart:async';
 
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
-import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
@@ -15,6 +13,8 @@ import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
+import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,7 +57,7 @@ void main() {
     );
   });
 
-  testWidgets('settings page uses top bar and unified top gap', (tester) async {
+  testWidgets('settings page uses shared large title header', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
 
@@ -77,25 +77,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final listView = tester.widget<ListView>(find.byType(ListView));
-    final padding = listView.padding! as EdgeInsets;
-    final pageContext = tester.element(find.byType(SettingsPage));
-
-    expect(find.byType(AppGlassAppBar), findsOneWidget);
-    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byType(AppLargeTitlePageScaffold), findsOneWidget);
+    expect(find.byType(AppLargeTitleSliverHeader), findsOneWidget);
+    expect(find.byType(AppGlassAppBar), findsNothing);
+    expect(find.byType(AppBar), findsNothing);
     expect(find.byType(AppHeaderRoundIconAction), findsOneWidget);
     expect(find.byType(BackdropFilter), findsNothing);
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is Container && widget.color == AppColors.background,
-      ),
-      findsOneWidget,
-    );
-    expect(tester.getSize(find.byType(AppBar)).height, kToolbarHeight);
-    expect(
-      padding.top,
-      AppPageLayoutTokens.appBarHeaderActionContentInset(pageContext),
-    );
+    expect(find.text('设置'), findsOneWidget);
   });
 
   testWidgets('settings rows use fixed compact height and no descriptions',
@@ -232,6 +220,8 @@ void main() {
     await tester.tap(find.byTooltip('返回').last);
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('AI 解析隐私'), 120);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('AI 解析隐私'));
     await tester.pumpAndSettle();
 

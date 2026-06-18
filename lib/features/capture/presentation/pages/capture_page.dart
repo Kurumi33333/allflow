@@ -6,7 +6,6 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/remote/supabase_task_client.dart';
@@ -32,10 +31,9 @@ import 'package:allflow/services/speech/speech_service.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
-import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
+import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
 import 'package:allflow/shared/widgets/app_motion_text_pulse.dart';
-import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
@@ -177,58 +175,50 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       canPop: !isProcessing,
       child: Stack(
         children: [
-          AppPageScaffold(
-            safeArea: false,
-            extendBodyBehindAppBar: true,
-            appBar: AppGlassAppBar(
-              title: l10n.captureTitle,
-              subtitle: l10n.captureSubtitle,
-            ),
+          AppLargeTitlePageScaffold(
+            title: l10n.captureTitle,
+            subtitle: l10n.captureSubtitle,
             leading: AppHeaderRoundIconAction(
               icon: AppIcons.arrow_back_ios_new,
               tooltip: '返回',
               onPressed: isProcessing ? null : _handleBack,
             ),
-            body: Padding(
-              padding: EdgeInsets.only(
-                left: AppSpacing.pageHorizontal,
-                right: AppSpacing.pageHorizontal,
-                top: AppPageLayoutTokens.appBarHeaderActionContentInset(
-                  context,
-                ),
-                bottom: 100,
-              ),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: AbsorbPointer(
-                      absorbing: isProcessing,
-                      child: CapturePageBody(
-                        isDark: isDark,
-                        controller: _quickAddController,
-                        inputFocusNode: _inputFocusNode,
-                        quickAddSubmitText: l10n.captureSmartCreate,
-                        recognitionHint: recognitionHint,
-                        hasRecognizedDueAt: hasRecognizedDueAt,
-                        voiceEnabled: _speechAvailable != false,
-                        voiceUnavailableMessage: l10n.captureVoiceInitFailed,
-                        onInputChanged: (_) => _refreshSmartDecision(),
-                        onQuickAddSubmit: () => unawaited(
-                          _submitSmartCreate(
-                            _quickAddController.text.trim(),
-                            source: CaptureInputSource.typed,
-                          ),
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    left: AppSpacing.pageHorizontal,
+                    right: AppSpacing.pageHorizontal,
+                    top: AppSpacing.sm,
+                    bottom: 100,
+                  ),
+                  child: AbsorbPointer(
+                    absorbing: isProcessing,
+                    child: CapturePageBody(
+                      isDark: isDark,
+                      controller: _quickAddController,
+                      inputFocusNode: _inputFocusNode,
+                      quickAddSubmitText: l10n.captureSmartCreate,
+                      recognitionHint: recognitionHint,
+                      hasRecognizedDueAt: hasRecognizedDueAt,
+                      voiceEnabled: _speechAvailable != false,
+                      voiceUnavailableMessage: l10n.captureVoiceInitFailed,
+                      onInputChanged: (_) => _refreshSmartDecision(),
+                      onQuickAddSubmit: () => unawaited(
+                        _submitSmartCreate(
+                          _quickAddController.text.trim(),
+                          source: CaptureInputSource.typed,
                         ),
-                        onVoiceInputTap: () => unawaited(_startVoiceCapture()),
-                        onPhotoTap: () => unawaited(_captureImageFromCamera()),
-                        onGalleryTap: () =>
-                            unawaited(_captureImageFromGallery()),
                       ),
+                      onVoiceInputTap: () => unawaited(_startVoiceCapture()),
+                      onPhotoTap: () => unawaited(_captureImageFromCamera()),
+                      onGalleryTap: () => unawaited(_captureImageFromGallery()),
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
           if (isProcessing)
             Positioned.fill(

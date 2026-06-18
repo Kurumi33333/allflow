@@ -9,6 +9,8 @@ import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
+import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,7 +83,7 @@ void main() {
     expect(find.byType(InboxCard), findsNothing);
   });
 
-  testWidgets('calendar header stays fixed while task area scrolls',
+  testWidgets('calendar uses one page scroll with pinned large title',
       (tester) async {
     final now = DateTime.now();
     final tasks = List.generate(
@@ -105,18 +107,26 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.byType(CustomScrollView), findsOneWidget);
+    expect(find.byType(AppLargeTitleSliverHeader), findsOneWidget);
 
     final calendarTopBefore =
         tester.getTopLeft(find.byType(CalendarMonthGrid)).dy;
-    final taskScrollable = find.descendant(
-      of: find.byType(CustomScrollView),
-      matching: find.byType(Scrollable),
-    );
+    final pageScroll = find
+        .descendant(
+          of: find.byType(AppLargeTitlePageScaffold),
+          matching: find.byType(CustomScrollView),
+        )
+        .first;
+    final taskScrollable = find
+        .descendant(
+          of: pageScroll,
+          matching: find.byType(Scrollable),
+        )
+        .first;
     final scrollPositionBefore =
         tester.state<ScrollableState>(taskScrollable).position.pixels;
 
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -320));
+    await tester.drag(pageScroll, const Offset(0, -320));
     await tester.pump();
 
     final calendarTopAfter =
@@ -124,7 +134,7 @@ void main() {
     final scrollPositionAfter =
         tester.state<ScrollableState>(taskScrollable).position.pixels;
 
-    expect(calendarTopAfter, calendarTopBefore);
+    expect(calendarTopAfter, lessThan(calendarTopBefore));
     expect(scrollPositionAfter, greaterThan(scrollPositionBefore));
   });
 

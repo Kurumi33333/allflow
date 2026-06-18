@@ -1,6 +1,5 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_ai_privacy_section.dart';
@@ -9,8 +8,7 @@ import 'package:allflow/features/settings/presentation/widgets/settings_preferen
 import 'package:allflow/features/settings/presentation/widgets/settings_section_label.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
-import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
-import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:flutter/material.dart';
 
 class SettingsPageContent extends StatelessWidget {
@@ -61,27 +59,23 @@ class SettingsPageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPageScaffold(
-      safeArea: false,
+    return AppLargeTitlePageScaffold(
+      title: l10n.settingsTitle,
       backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
-      extendBodyBehindAppBar: true,
-      appBar: AppGlassAppBar(
-        title: l10n.settingsTitle,
-      ),
       leading: AppHeaderRoundIconAction(
         icon: AppIcons.arrow_back_ios_new,
         tooltip: l10n.navBack,
         onPressed: onBack,
       ),
-      body: Stack(
-        children: [
-          ListView(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.pageHorizontal,
-              AppPageLayoutTokens.appBarHeaderActionContentInset(context),
-              AppSpacing.pageHorizontal,
-              AppSpacing.xl2,
-            ),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.pageHorizontal,
+            AppSpacing.sm,
+            AppSpacing.pageHorizontal,
+            AppSpacing.xl2,
+          ),
+          sliver: SliverList.list(
             children: [
               SettingsSectionLabel(
                 isDark: isDark,
@@ -134,18 +128,20 @@ class SettingsPageContent extends StatelessWidget {
               ),
             ],
           ),
-          if (isSaving)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Container(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  alignment: Alignment.topCenter,
-                  child: const LinearProgressIndicator(minHeight: 2),
-                ),
+        ),
+      ],
+      overlays: [
+        if (isSaving)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Container(
+                color: Colors.black.withValues(alpha: 0.03),
+                alignment: Alignment.topCenter,
+                child: const LinearProgressIndicator(minHeight: 2),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }

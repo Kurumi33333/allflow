@@ -3,7 +3,6 @@ import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/space_detail_page.dart';
@@ -28,6 +27,7 @@ import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:allflow/shared/widgets/app_notification_dot.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
+import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -307,13 +307,8 @@ void main() {
       expect(find.byTooltip('加入空间 / 创建空间'), findsOneWidget);
       expect(find.byIcon(AppIcons.plus), findsOneWidget);
 
-      final listView = tester.widget<ListView>(find.byType(ListView));
-      final pageContext = tester.element(find.byType(SpacesPage));
-      final padding = listView.padding! as EdgeInsets;
-      expect(
-        padding.top,
-        AppPageLayoutTokens.headerActionContentInset(pageContext),
-      );
+      expect(find.byType(AppLargeTitleSliverHeader), findsOneWidget);
+      expect(find.byType(ListView), findsNothing);
     });
 
     testWidgets('add menu shows join and create actions', (tester) async {

@@ -1,14 +1,12 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
-import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
-import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
-import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
@@ -126,25 +124,25 @@ class SettingsDetailPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return AppPageScaffold(
-      safeArea: false,
+    return AppLargeTitlePageScaffold(
+      title: title,
       backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
-      extendBodyBehindAppBar: true,
-      appBar: AppGlassAppBar(title: title),
       leading: AppHeaderRoundIconAction(
         icon: AppIcons.arrow_back_ios_new,
         tooltip: l10n?.navBack ?? 'Back',
         onPressed: () => Navigator.of(context).maybePop(),
       ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.pageHorizontal,
-          AppPageLayoutTokens.appBarHeaderActionContentInset(context),
-          AppSpacing.pageHorizontal,
-          AppSpacing.xl2,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.pageHorizontal,
+            AppSpacing.sm,
+            AppSpacing.pageHorizontal,
+            AppSpacing.xl2,
+          ),
+          sliver: SliverToBoxAdapter(child: child),
         ),
-        children: [child],
-      ),
+      ],
     );
   }
 }

@@ -5,7 +5,6 @@ import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/shared/widgets/app_bottom_nav.dart';
-import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
 import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
@@ -50,10 +49,6 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
       child: Scaffold(
         backgroundColor: isDark ? AppColors.darkSurface : AppColors.background,
         extendBody: true,
-        extendBodyBehindAppBar: true,
-        appBar: widget.selectedIndex == 0
-            ? null
-            : AppGlassAppBar(title: _titleForIndex(widget.selectedIndex)),
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -65,9 +60,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               left: 0,
               right: 0,
               top: MediaQuery.paddingOf(context).top +
-                  (widget.selectedIndex == 0
-                      ? AppLargeTitleTokens.expandedHeight
-                      : kToolbarHeight) +
+                  AppLargeTitleTokens.expandedHeight +
                   AppSpacing.xs,
               child: Align(
                 alignment: Alignment.topCenter,
@@ -94,16 +87,6 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         ),
       ),
     );
-  }
-
-  String _titleForIndex(int index) {
-    return switch (index) {
-      0 => '收集箱',
-      1 => '日历',
-      2 => '空间',
-      3 => '我的',
-      _ => '收集箱',
-    };
   }
 }
 
