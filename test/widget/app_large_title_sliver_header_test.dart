@@ -5,6 +5,37 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('hairline opacity requires overlap and uses late collapse segment', () {
+    expect(
+      AppLargeTitleSliverHeader.hairlineOpacity(
+        progress: 1,
+        overlapsContent: false,
+      ),
+      0,
+    );
+    expect(
+      AppLargeTitleSliverHeader.hairlineOpacity(
+        progress: AppLargeTitleTokens.hairlineFadeStart,
+        overlapsContent: true,
+      ),
+      0,
+    );
+    expect(
+      AppLargeTitleSliverHeader.hairlineOpacity(
+        progress: 0.89,
+        overlapsContent: true,
+      ),
+      closeTo(0.5, 0.001),
+    );
+    expect(
+      AppLargeTitleSliverHeader.hairlineOpacity(
+        progress: 1,
+        overlapsContent: true,
+      ),
+      closeTo(1, 0.001),
+    );
+  });
+
   testWidgets('includes safe-area top padding in header extents',
       (tester) async {
     await tester.pumpWidget(
@@ -165,7 +196,7 @@ void main() {
 
     expect(
       _opacity(tester, AppLargeTitleSliverHeader.hairlineKey),
-      1,
+      0,
     );
     final hairlinePositioned = tester.widget<Positioned>(
       find.ancestor(
