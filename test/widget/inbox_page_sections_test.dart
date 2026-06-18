@@ -8,6 +8,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
@@ -236,8 +237,8 @@ void main() {
     expect(
       row.padding,
       const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xs2,
-        vertical: AppSpacing.sm,
+        horizontal: InboxTaskRowTokens.rowHorizontalPadding,
+        vertical: InboxTaskRowTokens.rowVerticalPadding,
       ),
     );
 
@@ -474,6 +475,10 @@ void main() {
     final shapeDecoration = pendingDecoration! as ShapeDecoration;
     expect(shapeDecoration.color, AppColors.surfaceRaised);
     expect(shapeDecoration.shape, isA<SmoothRectangleBorder>());
+    expect(
+      tester.getSize(find.byKey(AppSlidableTaskRow.surfaceKey).first).height,
+      closeTo(InboxTaskRowTokens.defaultSurfaceHeight, 0.1),
+    );
   });
 
   testWidgets('pending groups stack only tasks after the first three',

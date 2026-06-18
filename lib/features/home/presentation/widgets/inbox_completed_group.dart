@@ -6,6 +6,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_task_list_motion_item.dart';
@@ -73,8 +74,8 @@ class InboxCompletedGroup extends StatelessWidget {
               isImportant: task.isImportant,
               metaBadgeMuted: true,
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xs2,
-                vertical: AppSpacing.sm,
+                horizontal: InboxTaskRowTokens.rowHorizontalPadding,
+                vertical: InboxTaskRowTokens.rowVerticalPadding,
               ),
               titleStyle:
                   (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(

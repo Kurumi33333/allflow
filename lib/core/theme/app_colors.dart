@@ -82,12 +82,13 @@ abstract final class AppColors {
   static const Color navIconActive = Color(0xFFFFFFFF);
 
   // Dark surface
-  static const Color darkSurface = Color(0xFF101218);
+  static const Color darkSurface = Colors.black;
   static const Color darkSurfaceRaised = Color(0xFF1C1C1E);
   static const Color darkSurfaceSecondary = Color(0xFF252A35);
   static const Color darkSurfaceMuted = Color(0xFF2A3040);
   static const Color darkBorder = Color(0xFF394154);
   static const Color darkBorderStrong = Color(0xFF4A5568);
+  static const Color darkTaskCardSurface = Color(0xFF2C2C2E);
 
   // Dark status
   static const Color darkSuccess = Color(0xFF34C759);

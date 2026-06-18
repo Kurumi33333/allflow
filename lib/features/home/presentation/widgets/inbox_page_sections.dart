@@ -10,6 +10,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.d
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_section_head.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
@@ -666,8 +667,8 @@ class _InboxCompletedRow extends StatelessWidget {
         isImportant: task.isImportant,
         metaBadgeMuted: true,
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xs2,
-          vertical: AppSpacing.sm,
+          horizontal: InboxTaskRowTokens.rowHorizontalPadding,
+          vertical: InboxTaskRowTokens.rowVerticalPadding,
         ),
         checkboxSemanticLabel: '标记为未完成',
         titleStyle: (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(

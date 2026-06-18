@@ -6,6 +6,7 @@ import 'package:allflow/features/calendar/presentation/widgets/calendar_task_lis
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
@@ -63,8 +64,8 @@ void main() {
       expect(
         row.padding,
         const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xs2,
-          vertical: AppSpacing.sm,
+          horizontal: InboxTaskRowTokens.rowHorizontalPadding,
+          vertical: InboxTaskRowTokens.rowVerticalPadding,
         ),
       );
     }

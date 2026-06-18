@@ -3,7 +3,8 @@ abstract final class AppRadius {
 
   static const double sm = 21;
   static const double dayCell = 18;
-  static const double taskCard = 31;
+  static const double taskCard = 22;
+  static const double card = 31;
   static const double pageOptionCard = 29;
   static const double dialog = pageOptionCard;
   static const double dialogAction = dayCell;
@@ -18,7 +19,6 @@ abstract final class AppRadius {
   static const double xxxl = pageOptionCard;
   static const double pill = 999;
 
-  static const double card = taskCard;
   static const double input = pageOptionCard;
   static const double button = pageOptionCard;
   static const double chip = sm;

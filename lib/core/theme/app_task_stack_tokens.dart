@@ -5,14 +5,10 @@ abstract final class AppTaskStackTokens {
 
   static const int pinnedVisibleCount = 2;
   static const int maxCollapsedItems = 3;
-  // 真实卡片 pitch 实测 = 88（标题带 40 + meta行18 + padding 20 + 底gap sm8）。
+  // 真实卡片 pitch = 紧凑任务卡 64 + 底gap sm8。
   // 与 _buildExpandedList 的真实 Column pitch 对齐，避免展开动画落定时微跳。
-  static const double expandedItemStride = AppSpacing.xl +
-      AppSpacing.sm +
-      AppSpacing.sm2 +
-      AppSpacing.sm2 +
-      AppSpacing.sm2 * 2 +
-      AppSpacing.sm;
+  static const double expandedItemStride =
+      AppSpacing.xxl + AppSpacing.md + AppSpacing.sm;
   static const double backCardOffset = AppSpacing.sm;
   static const double expandedFadeStart = 0.2;
   static const double secondCardScale = 0.97;

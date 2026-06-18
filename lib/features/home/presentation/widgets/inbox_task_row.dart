@@ -78,8 +78,8 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
       clipBehavior: Clip.none,
       padding: widget.padding ??
           const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xs2,
-            vertical: AppSpacing.sm2,
+            horizontal: InboxTaskRowTokens.rowHorizontalPadding,
+            vertical: InboxTaskRowTokens.rowVerticalPadding,
           ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

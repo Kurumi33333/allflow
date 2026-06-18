@@ -35,6 +35,7 @@ import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
+import 'package:allflow/shared/widgets/app_task_card.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -49,7 +50,7 @@ void main() {
 
     expect(AppRadius.sm, 21);
     expect(AppRadius.dayCell, 18);
-    expect(AppRadius.taskCard, 31);
+    expect(AppRadius.taskCard, 22);
     expect(AppRadius.card, 31);
     expect(AppRadius.button, AppRadius.pageOptionCard);
     expect(AppRadius.input, AppRadius.pageOptionCard);
@@ -119,6 +120,27 @@ void main() {
           of: find.byType(AppCard), matching: find.byType(Material)),
     );
     expect(material.shape, isA<SmoothRectangleBorder>());
+  });
+
+  testWidgets('AppTaskCard dark surface matches sampled Reminders card grey',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.dark(),
+        home: const Scaffold(
+          body: AppTaskCard(title: '任务'),
+        ),
+      ),
+    );
+
+    final material = tester.widget<Material>(
+      find.descendant(
+        of: find.byType(AppTaskCard),
+        matching: find.byType(Material),
+      ),
+    );
+    expect(AppColors.darkTaskCardSurface, const Color(0xFF2C2C2E));
+    expect(material.color, AppColors.darkTaskCardSurface);
   });
 
   testWidgets('AppPressableSurface uses smooth shape unless customBorder wins',
@@ -197,6 +219,21 @@ void main() {
       theme.inputDecorationTheme.focusedBorder,
       isA<AppSmoothInputBorder>(),
     );
+  });
+
+  testWidgets('AppTheme dark uses pure black base surface only',
+      (tester) async {
+    final theme = AppTheme.dark;
+
+    expect(AppColors.darkSurface, Colors.black);
+    expect(theme.scaffoldBackgroundColor, Colors.black);
+    expect(theme.colorScheme.surface, Colors.black);
+    expect(theme.colorScheme.primary, AppColors.darkPrimary);
+    expect(AppColors.primary, const Color(0xFF007AFF));
+    expect(AppColors.darkPrimaryLight, const Color(0xFF1D2D4A));
+    expect(AppColors.darkSurfaceRaised, const Color(0xFF1C1C1E));
+    expect(AppColors.darkSurfaceSecondary, const Color(0xFF252A35));
+    expect(AppColors.darkSurfaceMuted, const Color(0xFF2A3040));
   });
 
   testWidgets('AppShapes supports non-uniform smooth rectangle corners',
