@@ -1,14 +1,17 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
 import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
 import 'package:allflow/shared/widgets/app_notification_dot.dart';
 import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
+import 'package:allflow/shared/widgets/sync_status_banner.dart';
 import 'package:allflow/shared/widgets/animations/app_lottie_loader.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
@@ -22,7 +25,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: _NavigationHarness()));
     await tester.pumpAndSettle();
 
-    expect(find.text('收集箱'), findsWidgets);
+    expect(find.text('收集箱'), findsNothing);
     expect(find.text('page-0'), findsOneWidget);
     expect(find.byType(AppGlassAppBar), findsNothing);
 
@@ -59,19 +62,6 @@ void main() {
     expect(find.text('page-0'), findsOneWidget);
     expect(find.text('page-1'), findsOneWidget);
 
-    final incomingOpacity = tester
-        .widgetList<Opacity>(
-          find.ancestor(
-            of: find.text('page-1'),
-            matching: find.byType(Opacity),
-          ),
-        )
-        .first;
-    expect(
-      incomingOpacity.opacity,
-      inInclusiveRange(AppMotion.pageSwitchMinOpacity, AppMotion.restOpacity),
-    );
-
     final incomingScale = tester
         .widgetList<Transform>(
           find.ancestor(
@@ -103,13 +93,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(AppMotionBlurredTransition), findsOneWidget);
+    expect(find.byType(AppMotionBlurredTransition), findsNothing);
 
     await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
     await tester.pump();
 
-    expect(find.text('收集箱'), findsOneWidget);
     expect(find.text('日历'), findsOneWidget);
+    expect(find.byType(AppMotionBlurredTransition), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bottom-tab-spaces')));
+    await tester.pump();
+
+    expect(find.text('日历'), findsOneWidget);
+    expect(find.text('空间'), findsOneWidget);
     expect(find.byType(ImageFiltered), findsWidgets);
   });
 
@@ -179,6 +176,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
+    await tester.pumpAndSettle();
+
     final appBar = tester.widget<AppBar>(find.byType(AppBar));
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
     expect(scaffold.extendBodyBehindAppBar, isTrue);
@@ -242,6 +242,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
+    await tester.pumpAndSettle();
+
     final appBar = tester.widget<AppBar>(find.byType(AppBar));
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
     final tabBarContainer =
@@ -289,7 +292,11 @@ void main() {
     expect(find.byType(ImageFiltered), findsNothing);
     expect(find.text('page-0'), findsOneWidget);
     expect(find.text('page-1'), findsOneWidget);
-    expect(find.text('收集箱'), findsOneWidget);
+    expect(find.text('收集箱'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
+    await tester.pump();
+
     expect(find.text('日历'), findsOneWidget);
   });
 
@@ -310,6 +317,18 @@ void main() {
     expect(find.text('正在上传到 Supabase，请不要退出软件'), findsOneWidget);
     expect(find.text('25% (1/4)'), findsOneWidget);
     expect(find.byType(AppLottieLoader), findsOneWidget);
+    final bannerPosition = tester.widget<Positioned>(
+      find
+          .ancestor(
+            of: find.byType(SyncStatusBanner),
+            matching: find.byType(Positioned),
+          )
+          .first,
+    );
+    expect(
+      bannerPosition.top,
+      AppLargeTitleTokens.expandedHeight + AppSpacing.xs,
+    );
   });
 }
 

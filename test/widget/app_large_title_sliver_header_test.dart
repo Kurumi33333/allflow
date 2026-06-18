@@ -1,10 +1,12 @@
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('includes safe-area top padding in header extents', (tester) async {
+  testWidgets('includes safe-area top padding in header extents',
+      (tester) async {
     await tester.pumpWidget(
       _buildHarness(
         mediaQuery: const MediaQueryData(
@@ -14,8 +16,11 @@ void main() {
       ),
     );
 
+    final renderSliver = tester.renderObject<RenderSliver>(
+      find.byType(SliverPersistentHeader),
+    );
     expect(
-      tester.getSize(find.byType(SliverPersistentHeader)).height,
+      renderSliver.geometry!.paintExtent,
       AppLargeTitleTokens.expandedHeight + 24,
     );
 
@@ -23,7 +28,7 @@ void main() {
     await tester.pump();
 
     expect(
-      tester.getSize(find.byType(SliverPersistentHeader)).height,
+      renderSliver.geometry!.paintExtent,
       AppLargeTitleTokens.collapsedHeight + 24,
     );
   });
@@ -67,7 +72,8 @@ void main() {
     expect(_opacity(tester, AppLargeTitleSliverHeader.navTitleKey), 1);
   });
 
-  testWidgets('clamps progress and handles zero collapse range', (tester) async {
+  testWidgets('clamps progress and handles zero collapse range',
+      (tester) async {
     final controller = ScrollController(initialScrollOffset: 1000);
     addTearDown(controller.dispose);
     await tester.pumpWidget(

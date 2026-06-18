@@ -1,0 +1,242 @@
+import 'dart:math' as math;
+
+import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_large_title_tokens.dart';
+import 'package:allflow/core/theme/app_typography.dart';
+import 'package:flutter/material.dart';
+
+class AppLargeTitleSliverHeader extends StatelessWidget {
+  const AppLargeTitleSliverHeader({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    this.leading,
+    this.actions = const <Widget>[],
+    this.expandedHeight = AppLargeTitleTokens.expandedHeight,
+    this.collapsedHeight = AppLargeTitleTokens.collapsedHeight,
+  }) : assert(expandedHeight >= collapsedHeight);
+
+  static const largeTitleKey = Key('app-large-title');
+  static const subtitleKey = Key('app-large-title-subtitle');
+  static const navTitleKey = Key('app-large-title-nav-title');
+  static const backgroundKey = Key('app-large-title-background');
+  static const hairlineKey = Key('app-large-title-hairline');
+  static const leadingKey = Key('app-large-title-leading');
+  static const actionsKey = Key('app-large-title-actions');
+  static const largeTitleTransformKey = Key('app-large-title-transform');
+
+  final String title;
+  final String subtitle;
+  final Widget? leading;
+  final List<Widget> actions;
+  final double expandedHeight;
+  final double collapsedHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final topPadding = MediaQuery.paddingOf(context).top;
+    return SliverPersistentHeader(
+      pinned: true,
+      delegate: _AppLargeTitleHeaderDelegate(
+        title: title,
+        subtitle: subtitle,
+        leading: leading,
+        actions: actions,
+        expandedHeight: expandedHeight,
+        collapsedHeight: collapsedHeight,
+        topPadding: topPadding,
+      ),
+    );
+  }
+}
+
+class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
+  const _AppLargeTitleHeaderDelegate({
+    required this.title,
+    required this.subtitle,
+    required this.leading,
+    required this.actions,
+    required this.expandedHeight,
+    required this.collapsedHeight,
+    required this.topPadding,
+  });
+
+  final String title;
+  final String subtitle;
+  final Widget? leading;
+  final List<Widget> actions;
+  final double expandedHeight;
+  final double collapsedHeight;
+  final double topPadding;
+
+  @override
+  double get minExtent => topPadding + collapsedHeight;
+
+  @override
+  double get maxExtent => topPadding + expandedHeight;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    final collapseRange =
+        math.max(maxExtent - minExtent, AppLargeTitleTokens.extentEpsilon);
+    final progress = (shrinkOffset / collapseRange).clamp(0.0, 1.0).toDouble();
+    final largeTitleOpacity =
+        (1 - progress * AppLargeTitleTokens.largeTitleFadeMultiplier)
+            .clamp(0.0, 1.0)
+            .toDouble();
+    final navTitleOpacity =
+        ((progress - AppLargeTitleTokens.navTitleFadeStart) /
+                AppLargeTitleTokens.navTitleFadeRange)
+            .clamp(0.0, 1.0)
+            .toDouble();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.background;
+    final hairlineColor = isDark ? AppColors.darkBorder : AppColors.border;
+    final titleColor =
+        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    final subtitleColor =
+        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
+    final leadingWidth = leading == null ? 0.0 : AppLargeTitleTokens.actionSize;
+    final actionsWidth = AppLargeTitleTokens.actionGroupWidth(actions.length);
+    final sideReserve = AppLargeTitleTokens.horizontalPadding +
+        math.max(leadingWidth, actionsWidth);
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Opacity(
+          key: AppLargeTitleSliverHeader.backgroundKey,
+          opacity: progress,
+          child: ColoredBox(
+            color: surfaceColor.withValues(
+              alpha: AppLargeTitleTokens.collapsedBackgroundOpacity,
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          top: topPadding,
+          height: collapsedHeight,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned(
+                left: sideReserve,
+                right: sideReserve,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: Opacity(
+                    key: AppLargeTitleSliverHeader.navTitleKey,
+                    opacity: navTitleOpacity,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.navTitle.copyWith(color: titleColor),
+                    ),
+                  ),
+                ),
+              ),
+              if (leading != null)
+                Positioned(
+                  key: AppLargeTitleSliverHeader.leadingKey,
+                  left: AppLargeTitleTokens.horizontalPadding,
+                  child: leading!,
+                ),
+              if (actions.isNotEmpty)
+                Positioned(
+                  key: AppLargeTitleSliverHeader.actionsKey,
+                  right: AppLargeTitleTokens.horizontalPadding,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var index = 0; index < actions.length; index++) ...[
+                        if (index > 0)
+                          const SizedBox(
+                            width: AppLargeTitleTokens.actionGap,
+                          ),
+                        actions[index],
+                      ],
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Positioned(
+          left: AppLargeTitleTokens.horizontalPadding,
+          right: AppLargeTitleTokens.horizontalPadding,
+          bottom: AppLargeTitleTokens.expandedContentBottomPadding,
+          child: Transform.translate(
+            key: AppLargeTitleSliverHeader.largeTitleTransformKey,
+            offset: Offset(
+              0,
+              -AppLargeTitleTokens.largeTitleTranslation * progress,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Opacity(
+                  key: AppLargeTitleSliverHeader.largeTitleKey,
+                  opacity: largeTitleOpacity,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.displayLarge.copyWith(
+                      color: titleColor,
+                    ),
+                  ),
+                ),
+                const SizedBox(
+                  height: AppLargeTitleTokens.titleSubtitleGap,
+                ),
+                Opacity(
+                  key: AppLargeTitleSliverHeader.subtitleKey,
+                  opacity: largeTitleOpacity,
+                  child: Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: subtitleColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: AppLargeTitleTokens.hairlineWidth,
+          child: Opacity(
+            key: AppLargeTitleSliverHeader.hairlineKey,
+            opacity: progress > 0 ? progress : 0,
+            child: ColoredBox(color: hairlineColor),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _AppLargeTitleHeaderDelegate oldDelegate) {
+    return title != oldDelegate.title ||
+        subtitle != oldDelegate.subtitle ||
+        leading != oldDelegate.leading ||
+        actions != oldDelegate.actions ||
+        expandedHeight != oldDelegate.expandedHeight ||
+        collapsedHeight != oldDelegate.collapsedHeight ||
+        topPadding != oldDelegate.topPadding;
+  }
+}

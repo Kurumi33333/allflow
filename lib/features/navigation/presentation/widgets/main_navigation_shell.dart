@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/shared/widgets/app_bottom_nav.dart';
@@ -50,7 +51,9 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         backgroundColor: isDark ? AppColors.darkSurface : AppColors.background,
         extendBody: true,
         extendBodyBehindAppBar: true,
-        appBar: AppGlassAppBar(title: _titleForIndex(widget.selectedIndex)),
+        appBar: widget.selectedIndex == 0
+            ? null
+            : AppGlassAppBar(title: _titleForIndex(widget.selectedIndex)),
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -62,7 +65,9 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               left: 0,
               right: 0,
               top: MediaQuery.paddingOf(context).top +
-                  kToolbarHeight +
+                  (widget.selectedIndex == 0
+                      ? AppLargeTitleTokens.expandedHeight
+                      : kToolbarHeight) +
                   AppSpacing.xs,
               child: Align(
                 alignment: Alignment.topCenter,

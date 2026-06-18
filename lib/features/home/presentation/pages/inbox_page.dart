@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_page_layout_tokens.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_time_logic.dart';
@@ -20,8 +20,10 @@ import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_inline_header_search.dart';
+import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/space_picker_sheet.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -186,6 +188,9 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     final emptyMessage = normalizedQuery.isEmpty ? '暂无待办' : '没有找到相关任务';
     final bottomPadding = MediaQuery.paddingOf(context).bottom +
         AppSpacing.todayCaptureScrollBottom;
+    final subtitle = '${baseBuckets.overduePendingCount} 逾期 · '
+        '${baseBuckets.todayPendingCount} 今天 · '
+        '${baseBuckets.pendingCount} 待完成';
 
     return AppPageScaffold(
       safeArea: false,
@@ -195,51 +200,58 @@ class _InboxPageState extends ConsumerState<InboxPage> {
       // RepaintBoundary 隔离滚动重绘，避免溢出到外部装饰层。
       body: AppSlidableActionScope(
         child: RepaintBoundary(
-          child: MediaQuery.removePadding(
-            context: context,
-            removeTop: true,
-            child: CustomScrollView(
-              physics: const BouncingScrollPhysics(),
-              slivers: [
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.none,
-                    AppPageLayoutTokens.headerActionContentInset(context),
-                    AppSpacing.none,
-                    bottomPadding,
+          child: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              AppLargeTitleSliverHeader(
+                title: '收集箱',
+                subtitle: subtitle,
+                actions: [
+                  AppInlineHeaderSearch(
+                    query: _searchQuery,
+                    hintText: context.l10n.commonSearch,
+                    tooltip: context.l10n.commonSearch,
+                    onQueryChanged: (value) =>
+                        setState(() => _searchQuery = value),
                   ),
-                  sliver: SliverMainAxisGroup(
-                    slivers: [
-                      InboxTasksSection(
-                        pendingGroups: buckets.pendingGroups,
-                        pendingCount: buckets.pendingCount,
-                        todayPendingCount: buckets.todayPendingCount,
-                        overduePendingCount: buckets.overduePendingCount,
-                        completed: completed,
-                        now: now,
-                        emptyMessage: emptyMessage,
-                        onTaskOpen: _openTask,
-                        onTaskComplete: _handleCompleteTap,
-                        onTaskDelete: _handleDeleteTap,
-                        onTaskSendToSpace: _handleSendToSpace,
-                        horizontalInset: AppSpacing.pageHorizontal,
-                      ),
-                    ],
+                  AppHeaderRoundIconAction(
+                    icon: AppIcons.more,
+                    tooltip: '更多',
+                    semanticLabel: '更多',
+                    onPressed: () {},
                   ),
+                ],
+              ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.none,
+                  AppSpacing.none,
+                  AppSpacing.none,
+                  bottomPadding,
                 ),
-              ],
-            ),
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    InboxTasksSection(
+                      pendingGroups: buckets.pendingGroups,
+                      pendingCount: buckets.pendingCount,
+                      todayPendingCount: buckets.todayPendingCount,
+                      overduePendingCount: buckets.overduePendingCount,
+                      completed: completed,
+                      now: now,
+                      emptyMessage: emptyMessage,
+                      onTaskOpen: _openTask,
+                      onTaskComplete: _handleCompleteTap,
+                      onTaskDelete: _handleDeleteTap,
+                      onTaskSendToSpace: _handleSendToSpace,
+                      horizontalInset: AppSpacing.pageHorizontal,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
-      actions: [
-        AppInlineHeaderSearch(
-          query: _searchQuery,
-          hintText: context.l10n.commonSearch,
-          tooltip: context.l10n.commonSearch,
-          onQueryChanged: (value) => setState(() => _searchQuery = value),
-        ),
-      ],
     );
   }
 
