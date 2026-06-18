@@ -11,24 +11,28 @@ abstract final class AppPageLayoutTokens {
   static const double defaultBottomInsetExtra = 136;
   static const double headerActionContentGap = AppSpacing.md;
   static const double headerSectionContentGap = AppSpacing.sectionGap;
-  static const List<double> edgeFadeStops = [0.0, 0.68, 1.0];
-  static const double edgeFadeStrongOpacity = 0.92;
-  static const double edgeFadeMiddleOpacity = 0.72;
-  static const double edgeFadeTransparentOpacity = 0.0;
-  static const List<double> edgeFadeOpacities = [
-    edgeFadeStrongOpacity,
-    edgeFadeMiddleOpacity,
-    edgeFadeTransparentOpacity,
+  static const List<double> edgeFadeCurveStops = [
+    0.0,
+    0.125,
+    0.25,
+    0.375,
+    0.5,
+    0.625,
+    0.75,
+    0.875,
+    1.0,
   ];
-  static const List<double> bottomActionFadeStops = edgeFadeStops;
-  static const double bottomActionFadeTopOpacity = edgeFadeTransparentOpacity;
-  static const double bottomActionFadeMiddleOpacity = edgeFadeMiddleOpacity;
-  static const double bottomActionFadeBottomOpacity = edgeFadeStrongOpacity;
-  static const List<double> topActionFadeStops = edgeFadeStops;
-  static const double topActionFadeTopOpacity = edgeFadeStrongOpacity;
-  static const double topActionFadeMiddleOpacity = edgeFadeMiddleOpacity;
-  static const double topActionFadeBottomOpacity = edgeFadeTransparentOpacity;
-
+  static const List<double> edgeFadeCurveOpacities = [
+    0.0,
+    0.016052,
+    0.103516,
+    0.275208,
+    0.5,
+    0.724792,
+    0.896484,
+    0.983948,
+    1.0,
+  ];
   static double bottomActionHeight() {
     return AppSpacing.md +
         AppActionTokens.buttonHeight(AppActionSize.lg) +

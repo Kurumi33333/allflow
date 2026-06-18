@@ -21,21 +21,9 @@ class AppLargeTitleSliverHeader extends StatelessWidget {
   static const subtitleKey = Key('app-large-title-subtitle');
   static const navTitleKey = Key('app-large-title-nav-title');
   static const backgroundKey = Key('app-large-title-background');
-  static const hairlineKey = Key('app-large-title-hairline');
   static const leadingKey = Key('app-large-title-leading');
   static const actionsKey = Key('app-large-title-actions');
   static const largeTitleTransformKey = Key('app-large-title-transform');
-
-  static double hairlineOpacity({
-    required double progress,
-    required bool overlapsContent,
-  }) {
-    if (!overlapsContent) return 0;
-    return ((progress - AppLargeTitleTokens.hairlineFadeStart) /
-            AppLargeTitleTokens.hairlineFadeRange)
-        .clamp(0.0, 1.0)
-        .toDouble();
-  }
 
   final String title;
   final String? subtitle;
@@ -63,9 +51,6 @@ class AppLargeTitleSliverHeader extends StatelessWidget {
         titleColor: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
         subtitleColor:
             isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-        hairlineColor: theme.colorScheme.onSurface.withValues(
-          alpha: AppLargeTitleTokens.hairlineColorOpacity,
-        ),
         showCollapsedChrome: showCollapsedChrome,
       ),
     );
@@ -156,7 +141,6 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.topPadding,
     required this.titleColor,
     required this.subtitleColor,
-    required this.hairlineColor,
     required this.showCollapsedChrome,
   });
 
@@ -169,7 +153,6 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
   final double topPadding;
   final Color titleColor;
   final Color subtitleColor;
-  final Color hairlineColor;
   final bool showCollapsedChrome;
 
   @override
@@ -196,11 +179,6 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
                 AppLargeTitleTokens.navTitleFadeRange)
             .clamp(0.0, 1.0)
             .toDouble();
-    final hairlineOpacity = AppLargeTitleSliverHeader.hairlineOpacity(
-      progress: progress,
-      overlapsContent: overlapsContent,
-    );
-    final hairlineHeight = 1 / MediaQuery.devicePixelRatioOf(context);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -267,18 +245,6 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
             ),
           ),
         ),
-        if (showCollapsedChrome)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: hairlineHeight,
-            child: Opacity(
-              key: AppLargeTitleSliverHeader.hairlineKey,
-              opacity: hairlineOpacity,
-              child: ColoredBox(color: hairlineColor),
-            ),
-          ),
       ],
     );
   }
@@ -294,7 +260,6 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
         topPadding != oldDelegate.topPadding ||
         titleColor != oldDelegate.titleColor ||
         subtitleColor != oldDelegate.subtitleColor ||
-        hairlineColor != oldDelegate.hairlineColor ||
         showCollapsedChrome != oldDelegate.showCollapsedChrome;
   }
 }

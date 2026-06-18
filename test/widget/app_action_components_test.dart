@@ -5,7 +5,6 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_motion.dart';
-import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -35,6 +34,7 @@ import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
+import 'package:allflow/shared/widgets/app_top_fade_mask.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
 import 'package:flutter/cupertino.dart';
@@ -1189,27 +1189,7 @@ void main() {
     expect(appBar.backgroundColor, Colors.transparent);
     expect(find.byType(AppBar), findsOneWidget);
     expect(find.byType(BackdropFilter), findsNothing);
-    final fadeDecoration = tester
-        .widget<Container>(
-          find.byKey(AppEdgeFadeOverlay.appBarKey),
-        )
-        .decoration! as BoxDecoration;
-    final fadeGradient = fadeDecoration.gradient as LinearGradient;
-    expect(fadeDecoration.color, isNull);
-    expect(fadeGradient.begin, Alignment.topCenter);
-    expect(fadeGradient.end, Alignment.bottomCenter);
-    expect(fadeGradient.stops, AppPageLayoutTokens.topActionFadeStops);
-    expect(fadeGradient.colors, [
-      AppColors.background.withValues(
-        alpha: AppPageLayoutTokens.topActionFadeTopOpacity,
-      ),
-      AppColors.background.withValues(
-        alpha: AppPageLayoutTokens.topActionFadeMiddleOpacity,
-      ),
-      AppColors.background.withValues(
-        alpha: AppPageLayoutTokens.topActionFadeBottomOpacity,
-      ),
-    ]);
+    expect(find.byType(AppEdgeFadeOverlay), findsNothing);
     expect(tester.getSize(find.byType(AppBar)).height, kToolbarHeight);
 
     final appBarRect = tester.getRect(find.byType(AppBar));
@@ -1252,24 +1232,14 @@ void main() {
     );
     expect(find.byTooltip('返回'), findsOneWidget);
     expect(find.byTooltip('保存'), findsOneWidget);
-    final fadeDecoration = tester
-        .widget<Container>(
-          find.byKey(AppEdgeFadeOverlay.scaffoldKey),
-        )
-        .decoration! as BoxDecoration;
-    final fadeGradient = fadeDecoration.gradient as LinearGradient;
-    expect(fadeGradient.stops, AppPageLayoutTokens.topActionFadeStops);
-    expect(fadeGradient.colors, [
-      AppColors.background.withValues(
-        alpha: AppPageLayoutTokens.topActionFadeTopOpacity,
+    expect(find.byKey(AppTopFadeMask.scaffoldKey), findsOneWidget);
+    final shaderMask = tester.widget<ShaderMask>(
+      find.descendant(
+        of: find.byKey(AppTopFadeMask.scaffoldKey),
+        matching: find.byKey(AppTopFadeMask.contentShaderKey),
       ),
-      AppColors.background.withValues(
-        alpha: AppPageLayoutTokens.topActionFadeMiddleOpacity,
-      ),
-      AppColors.background.withValues(
-        alpha: AppPageLayoutTokens.topActionFadeBottomOpacity,
-      ),
-    ]);
+    );
+    expect(shaderMask.blendMode, BlendMode.dstIn);
   });
 
   testWidgets('AppHeaderActionSlot fixes leading and actions positions', (
