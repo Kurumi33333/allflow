@@ -179,14 +179,6 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
             ),
           ),
         if (showPendingSection) ...[
-          SliverToBoxAdapter(
-            child: _InboxPendingSummary(
-              pendingCount: widget.pendingCount,
-              todayPendingCount: widget.todayPendingCount,
-              overduePendingCount: widget.overduePendingCount,
-              horizontalInset: widget.horizontalInset,
-            ),
-          ),
           for (final group in pendingGroups)
             SliverToBoxAdapter(
               child: _InboxPendingGroup(
@@ -315,44 +307,6 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
           .compareTo(PendingTimeBucket.values.indexOf(b.bucket)),
     );
     return groups;
-  }
-}
-
-class _InboxPendingSummary extends StatelessWidget {
-  const _InboxPendingSummary({
-    required this.pendingCount,
-    required this.todayPendingCount,
-    required this.overduePendingCount,
-    required this.horizontalInset,
-  });
-
-  final int pendingCount;
-  final int todayPendingCount;
-  final int overduePendingCount;
-  final double horizontalInset;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        horizontalInset + AppSpacing.xs2,
-        AppSpacing.none,
-        horizontalInset + AppSpacing.xs2,
-        AppSpacing.sm,
-      ),
-      child: Text(
-        _pendingSummaryText(
-          pendingCount: pendingCount,
-          todayPendingCount: todayPendingCount,
-          overduePendingCount: overduePendingCount,
-        ),
-        style: AppTypography.caption.copyWith(
-          color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-    );
   }
 }
 
@@ -697,19 +651,6 @@ class _InboxCompletedRow extends StatelessWidget {
       ),
     );
   }
-}
-
-String _pendingSummaryText({
-  required int pendingCount,
-  required int todayPendingCount,
-  required int overduePendingCount,
-}) {
-  final parts = <String>[
-    if (overduePendingCount > 0) '$overduePendingCount 逾期',
-    if (todayPendingCount > 0) '$todayPendingCount 今天',
-    '$pendingCount 待完成',
-  ];
-  return parts.join(' · ');
 }
 
 Color _pendingGroupColor(BuildContext context, PendingTimeBucket bucket) {
