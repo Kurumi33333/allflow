@@ -7,37 +7,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('hairline opacity requires overlap and uses late collapse segment', () {
-    expect(
-      AppLargeTitleSliverHeader.hairlineOpacity(
-        progress: 1,
-        overlapsContent: false,
-      ),
-      0,
-    );
-    expect(
-      AppLargeTitleSliverHeader.hairlineOpacity(
-        progress: AppLargeTitleTokens.hairlineFadeStart,
-        overlapsContent: true,
-      ),
-      0,
-    );
-    expect(
-      AppLargeTitleSliverHeader.hairlineOpacity(
-        progress: 0.89,
-        overlapsContent: true,
-      ),
-      closeTo(0.5, 0.001),
-    );
-    expect(
-      AppLargeTitleSliverHeader.hairlineOpacity(
-        progress: 1,
-        overlapsContent: true,
-      ),
-      closeTo(1, 0.001),
-    );
-  });
-
   testWidgets('includes safe-area top padding in header extents',
       (tester) async {
     await tester.pumpWidget(
@@ -266,10 +235,6 @@ void main() {
 
     expect(find.byType(BackdropFilter), findsNothing);
     expect(find.byKey(AppLargeTitleSliverHeader.backgroundKey), findsNothing);
-    expect(
-      _opacity(tester, AppLargeTitleSliverHeader.hairlineKey),
-      0,
-    );
 
     final collapseRange = AppLargeTitleTokens.expandedHeight -
         AppLargeTitleTokens.collapsedHeight;
@@ -277,37 +242,17 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(AppLargeTitleSliverHeader.backgroundKey), findsNothing);
-    expect(
-      _opacity(tester, AppLargeTitleSliverHeader.hairlineKey),
-      0,
-    );
 
     controller.jumpTo(collapseRange + 20);
     await tester.pump();
 
     expect(
-      _opacity(tester, AppLargeTitleSliverHeader.hairlineKey),
-      0,
-    );
-    final hairlinePositioned = tester.widget<Positioned>(
-      find.ancestor(
-        of: find.byKey(AppLargeTitleSliverHeader.hairlineKey),
-        matching: find.byType(Positioned),
-      ),
-    );
-    expect(hairlinePositioned.height, 0.5);
-    final hairline = tester.widget<ColoredBox>(
       find.descendant(
-        of: find.byKey(AppLargeTitleSliverHeader.hairlineKey),
+        of: find.byType(AppLargeTitleSliverHeader),
         matching: find.byType(ColoredBox),
       ),
+      findsNothing,
     );
-    final expectedColor = Theme.of(
-      tester.element(find.byType(AppLargeTitleSliverHeader)),
-    ).colorScheme.onSurface.withValues(
-          alpha: AppLargeTitleTokens.hairlineColorOpacity,
-        );
-    expect(hairline.color, expectedColor);
     expect(
       find.byKey(AppLargeTitleSliverHeader.actionsKey),
       findsOneWidget,

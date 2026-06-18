@@ -1,8 +1,9 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_page_layout_tokens.dart';
+import 'package:allflow/shared/widgets/app_edge_fade.dart';
 import 'package:flutter/material.dart';
 
-enum AppEdgeFadeDirection { top, bottom }
+export 'package:allflow/shared/widgets/app_edge_fade.dart'
+    show AppEdgeFadeDirection;
 
 class AppEdgeFadeOverlay extends StatelessWidget {
   const AppEdgeFadeOverlay({
@@ -10,6 +11,7 @@ class AppEdgeFadeOverlay extends StatelessWidget {
     required this.direction,
     this.containerKey,
     this.surfaceColor,
+    this.fadeExtent,
     this.padding,
     this.child,
   });
@@ -22,6 +24,7 @@ class AppEdgeFadeOverlay extends StatelessWidget {
   final AppEdgeFadeDirection direction;
   final Key? containerKey;
   final Color? surfaceColor;
+  final double? fadeExtent;
   final EdgeInsetsGeometry? padding;
   final Widget? child;
 
@@ -30,26 +33,39 @@ class AppEdgeFadeOverlay extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color =
         surfaceColor ?? (isDark ? AppColors.darkSurface : AppColors.background);
-    final opacities = switch (direction) {
-      AppEdgeFadeDirection.top => AppPageLayoutTokens.edgeFadeOpacities,
-      AppEdgeFadeDirection.bottom =>
-        AppPageLayoutTokens.edgeFadeOpacities.reversed.toList(),
-    };
-
-    return Container(
-      key: containerKey,
-      padding: padding,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            for (final opacity in opacities) color.withValues(alpha: opacity),
-          ],
-          stops: AppPageLayoutTokens.edgeFadeStops,
-        ),
+    final decoration = BoxDecoration(
+      gradient: AppEdgeFadeGradient.vertical(
+        direction: direction,
+        color: color,
       ),
-      child: child,
+    );
+    if (fadeExtent == null) {
+      return Container(
+        key: containerKey,
+        padding: padding,
+        decoration: decoration,
+        child: child,
+      );
+    }
+
+    return SizedBox(
+      key: containerKey,
+      height: fadeExtent,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          DecoratedBox(decoration: decoration),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Padding(
+              padding: padding ?? EdgeInsets.zero,
+              child: child,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

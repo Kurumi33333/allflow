@@ -1,5 +1,4 @@
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
 import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
 import 'package:flutter/material.dart';
 
@@ -9,13 +8,11 @@ class AppGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.subtitle,
     this.centerTitle = true,
-    this.showFadeBackground = true,
   });
 
   final String title;
   final String? subtitle;
   final bool centerTitle;
-  final bool showFadeBackground;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -36,12 +33,6 @@ class AppGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
       scrolledUnderElevation: 0,
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
-      flexibleSpace: showFadeBackground
-          ? const AppEdgeFadeOverlay(
-              direction: AppEdgeFadeDirection.top,
-              containerKey: AppEdgeFadeOverlay.appBarKey,
-            )
-          : null,
     );
   }
 }

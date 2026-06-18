@@ -1,5 +1,6 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
@@ -35,6 +36,7 @@ class ReviewDraftsActions extends StatelessWidget {
       direction: AppEdgeFadeDirection.bottom,
       containerKey: AppEdgeFadeOverlay.reviewDraftsBottomKey,
       surfaceColor: surfaceColor,
+      fadeExtent: AppLargeTitleTokens.topFadeContentExtent,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.md,

@@ -10,16 +10,13 @@ abstract final class AppLargeTitleTokens {
   static const double largeTitleFadeMultiplier = 1.35;
   static const double navTitleFadeStart = 0.45;
   static const double navTitleFadeRange = 0.55;
-  static const double hairlineFadeStart = 0.78;
-  static const double hairlineFadeRange = 0.22;
-  static const double hairlineColorOpacity = 0.06;
   static const double extentEpsilon = 0.0001;
   static const double expandedContentBottomPadding = AppSpacing.md;
   static const double titleSubtitleGap = AppSpacing.xs;
   static const double actionGap = AppSpacing.sm;
   static const double horizontalPadding = AppSpacing.pageHorizontal;
   static const double actionSize = AppActionTokens.iconBtnSizeMd;
-  static const double contentFadeHeight = AppSpacing.xxl;
+  static const double topFadeContentExtent = expandedHeight + AppSpacing.lg;
 
   static double actionGroupWidth(int count) {
     if (count <= 0) return 0;

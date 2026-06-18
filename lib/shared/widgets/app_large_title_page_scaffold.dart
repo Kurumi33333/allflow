@@ -2,6 +2,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_top_fade_mask.dart';
 import 'package:flutter/material.dart';
 
 class AppLargeTitlePageScaffold extends StatefulWidget {
@@ -115,7 +116,6 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
       ),
     );
     final maskedScrollView = _LargeTitleContentMask(
-      progress: _collapseProgress,
       child: scrollView,
     );
     final chromeOverlay = _LargeTitleOverlayChrome(
@@ -124,9 +124,6 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
       actions: widget.actions,
       progress: _collapseProgress,
       titleColor: titleColor,
-      hairlineColor: theme.colorScheme.onSurface.withValues(
-        alpha: AppLargeTitleTokens.hairlineColorOpacity,
-      ),
     );
 
     return AppPageScaffold(
@@ -147,44 +144,18 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
 
 class _LargeTitleContentMask extends StatelessWidget {
   const _LargeTitleContentMask({
-    required this.progress,
     required this.child,
   });
 
-  final double progress;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final topbarHeight =
-        MediaQuery.paddingOf(context).top + AppLargeTitleTokens.collapsedHeight;
-    return ShaderMask(
+    final fadeHeight = MediaQuery.paddingOf(context).top +
+        AppLargeTitleTokens.topFadeContentExtent;
+    return AppTopFadeMask(
       key: AppLargeTitlePageScaffold.contentMaskKey,
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (rect) {
-        final topbarStop =
-            (topbarHeight / rect.height).clamp(0.0, 1.0).toDouble();
-        final fadeEndStop =
-            ((topbarHeight + AppLargeTitleTokens.contentFadeHeight) /
-                    rect.height)
-                .clamp(topbarStop, 1.0)
-                .toDouble();
-        final topAlpha = ((1 - progress) * 255).round();
-        return LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.black.withAlpha(topAlpha),
-            Colors.black.withAlpha(topAlpha),
-            Colors.black,
-          ],
-          stops: [
-            0.0,
-            topbarStop,
-            fadeEndStop,
-          ],
-        ).createShader(rect);
-      },
+      fadeHeight: fadeHeight,
       child: child,
     );
   }
@@ -197,7 +168,6 @@ class _LargeTitleOverlayChrome extends StatelessWidget {
     required this.actions,
     required this.progress,
     required this.titleColor,
-    required this.hairlineColor,
   });
 
   final String title;
@@ -205,21 +175,15 @@ class _LargeTitleOverlayChrome extends StatelessWidget {
   final List<Widget> actions;
   final double progress;
   final Color titleColor;
-  final Color hairlineColor;
 
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
-    final hairlineHeight = 1 / MediaQuery.devicePixelRatioOf(context);
     final navTitleOpacity =
         ((progress - AppLargeTitleTokens.navTitleFadeStart) /
                 AppLargeTitleTokens.navTitleFadeRange)
             .clamp(0.0, 1.0)
             .toDouble();
-    final hairlineOpacity = AppLargeTitleSliverHeader.hairlineOpacity(
-      progress: progress,
-      overlapsContent: true,
-    );
 
     return Positioned(
       key: AppLargeTitlePageScaffold.overlayChromeKey,
@@ -227,34 +191,15 @@ class _LargeTitleOverlayChrome extends StatelessWidget {
       right: 0,
       top: 0,
       height: topPadding + AppLargeTitleTokens.collapsedHeight,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            top: topPadding,
-            height: AppLargeTitleTokens.collapsedHeight,
-            child: AppLargeTitleCollapsedChrome(
-              title: title,
-              titleOpacity: navTitleOpacity,
-              titleColor: titleColor,
-              leading: leading,
-              actions: actions,
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: hairlineHeight,
-            child: Opacity(
-              key: AppLargeTitleSliverHeader.hairlineKey,
-              opacity: hairlineOpacity,
-              child: ColoredBox(color: hairlineColor),
-            ),
-          ),
-        ],
+      child: Padding(
+        padding: EdgeInsets.only(top: topPadding),
+        child: AppLargeTitleCollapsedChrome(
+          title: title,
+          titleOpacity: navTitleOpacity,
+          titleColor: titleColor,
+          leading: leading,
+          actions: actions,
+        ),
       ),
     );
   }

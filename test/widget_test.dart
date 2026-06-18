@@ -18,6 +18,9 @@ import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_top_fade_mask.dart';
+import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -506,41 +509,21 @@ void main() {
     expect(decoration.boxShadow, isNull);
     expect(gradient.begin, Alignment.topCenter);
     expect(gradient.end, Alignment.bottomCenter);
-    expect(gradient.stops, AppPageLayoutTokens.bottomActionFadeStops);
-    expect(
-      AppPageLayoutTokens.bottomActionFadeStops,
-      AppPageLayoutTokens.edgeFadeStops,
-    );
-    expect(AppPageLayoutTokens.bottomActionFadeTopOpacity, 0.0);
-    expect(AppPageLayoutTokens.bottomActionFadeMiddleOpacity, 0.72);
-    expect(AppPageLayoutTokens.bottomActionFadeBottomOpacity, 0.92);
-    expect(
-      AppPageLayoutTokens.bottomActionFadeBottomOpacity,
-      AppPageLayoutTokens.topActionFadeTopOpacity,
+    expect(gradient.stops, AppPageLayoutTokens.edgeFadeCurveStops);
+    expect(gradient.colors.first.a, 0);
+    expect(gradient.colors[4].a, 0.5);
+    expect(gradient.colors.last, AppColors.surfaceRaised);
+    final fadeContainer = tester.widget<SizedBox>(
+      find.byKey(AppEdgeFadeOverlay.reviewDraftsBottomKey),
     );
     expect(
-      AppPageLayoutTokens.bottomActionFadeMiddleOpacity,
-      AppPageLayoutTokens.topActionFadeMiddleOpacity,
+      fadeContainer.height,
+      AppLargeTitleTokens.topFadeContentExtent,
     );
     expect(
-      AppPageLayoutTokens.bottomActionFadeTopOpacity,
-      AppPageLayoutTokens.topActionFadeBottomOpacity,
+      tester.getSize(find.byType(AppButton).first).height,
+      AppActionTokens.buttonHeight(AppActionSize.lg),
     );
-    expect(
-      AppPageLayoutTokens.bottomActionFadeTopOpacity,
-      lessThan(AppPageLayoutTokens.bottomActionFadeBottomOpacity),
-    );
-    expect(gradient.colors, [
-      AppColors.surfaceRaised.withValues(
-        alpha: AppPageLayoutTokens.bottomActionFadeTopOpacity,
-      ),
-      AppColors.surfaceRaised.withValues(
-        alpha: AppPageLayoutTokens.bottomActionFadeMiddleOpacity,
-      ),
-      AppColors.surfaceRaised.withValues(
-        alpha: AppPageLayoutTokens.bottomActionFadeBottomOpacity,
-      ),
-    ]);
   });
 
   testWidgets('Review drafts bottom actions use dark fade background', (
@@ -551,17 +534,9 @@ void main() {
     final decoration = _reviewDraftsActionsDecoration(tester);
     final gradient = decoration.gradient as LinearGradient;
 
-    expect(gradient.colors, [
-      AppColors.darkSurfaceRaised.withValues(
-        alpha: AppPageLayoutTokens.bottomActionFadeTopOpacity,
-      ),
-      AppColors.darkSurfaceRaised.withValues(
-        alpha: AppPageLayoutTokens.bottomActionFadeMiddleOpacity,
-      ),
-      AppColors.darkSurfaceRaised.withValues(
-        alpha: AppPageLayoutTokens.bottomActionFadeBottomOpacity,
-      ),
-    ]);
+    expect(gradient.colors.first.a, 0);
+    expect(gradient.colors[4].a, 0.5);
+    expect(gradient.colors.last, AppColors.darkSurfaceRaised);
   });
 
   testWidgets('Review drafts bottom actions float over draft list', (
@@ -576,6 +551,12 @@ void main() {
         matching: find.byType(Positioned),
       ),
       findsOneWidget,
+    );
+    expect(
+      tester
+          .getSize(find.byKey(AppEdgeFadeOverlay.reviewDraftsBottomKey))
+          .height,
+      AppLargeTitleTokens.topFadeContentExtent,
     );
   });
 
@@ -593,10 +574,32 @@ void main() {
       find.byKey(AppLargeTitlePageScaffold.overlayChromeKey),
       findsOneWidget,
     );
-    final contentMask = tester.widget<ShaderMask>(
+    final contentMask = tester.widget<AppTopFadeMask>(
       find.byKey(AppLargeTitlePageScaffold.contentMaskKey),
     );
-    expect(contentMask.blendMode, BlendMode.dstIn);
+    final maskContext = tester.element(
+      find.byKey(AppLargeTitlePageScaffold.contentMaskKey),
+    );
+    expect(
+      contentMask.fadeHeight,
+      MediaQuery.paddingOf(maskContext).top +
+          AppLargeTitleTokens.topFadeContentExtent,
+    );
+    final shaderMask = tester.widget<ShaderMask>(
+      find.descendant(
+        of: find.byKey(AppLargeTitlePageScaffold.contentMaskKey),
+        matching: find.byKey(AppTopFadeMask.contentShaderKey),
+      ),
+    );
+    expect(shaderMask.blendMode, BlendMode.dstIn);
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(AppLargeTitlePageScaffold.overlayChromeKey),
+        matching: find.byType(ColoredBox),
+      ),
+      findsNothing,
+    );
     expect(
       find.descendant(
         of: find.byKey(AppLargeTitlePageScaffold.overlayChromeKey),
@@ -639,15 +642,15 @@ Widget _reviewDraftsActionsHarness(bool isDark) {
 }
 
 BoxDecoration _reviewDraftsActionsDecoration(WidgetTester tester) {
-  final container = tester.widget<Container>(
+  final decoratedBox = tester.widget<DecoratedBox>(
     find
         .descendant(
-          of: find.byType(ReviewDraftsActions),
-          matching: find.byType(Container),
+          of: find.byKey(AppEdgeFadeOverlay.reviewDraftsBottomKey),
+          matching: find.byType(DecoratedBox),
         )
         .first,
   );
-  return container.decoration! as BoxDecoration;
+  return decoratedBox.decoration as BoxDecoration;
 }
 
 Widget _reviewDraftCardHarness() {
