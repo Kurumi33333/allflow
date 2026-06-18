@@ -53,6 +53,7 @@ abstract final class AppIcons {
   static final IconData logout = SolarIconsBold.logout_3;
   static final IconData dark_mode = SolarIconsBold.moon;
   static final IconData mic_none_outlined = SolarIconsBold.microphone;
+  static final IconData more = SolarIconsBold.menuDots;
   static final IconData motion_photos_off_outlined =
       SolarIconsBold.accessibility;
   static final IconData north = SolarIconsBold.altArrowUp;

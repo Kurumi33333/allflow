@@ -114,7 +114,7 @@ void main() {
           id: 'today',
           userId: 'user-1',
           title: '今天任务',
-          dueAt: now,
+          dueAt: DateTime(now.year, now.month, now.day, 23, 59),
         ),
         Task(
           id: 'future',
@@ -133,16 +133,20 @@ void main() {
           ],
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
-      expect(find.text('1 逾期 · 1 今天 · 3 待完成'), findsOneWidget);
+      final headerSubtitle = find.descendant(
+        of: find.byKey(AppLargeTitleSliverHeader.subtitleKey),
+        matching: find.text('1 逾期 · 1 今天 · 3 待完成'),
+      );
+      expect(headerSubtitle, findsOneWidget);
 
       await tester.tap(find.byTooltip('搜索'));
       await tester.pump();
       await tester.enterText(find.byType(TextField), '今天任务');
       await tester.pump(const Duration(milliseconds: 350));
 
-      expect(find.text('1 逾期 · 1 今天 · 3 待完成'), findsOneWidget);
+      expect(headerSubtitle, findsOneWidget);
       expect(find.text('未来任务'), findsNothing);
     });
 
@@ -154,6 +158,53 @@ void main() {
       await tester.pump();
       expect(find.text('任务列表'), findsNothing);
       expect(find.text('AI 捕获'), findsNothing);
+    });
+
+    testWidgets('scroll collapses large title without blocking task list', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final tasks = [
+        for (var index = 0; index < 20; index++)
+          Task(
+            id: 'task-$index',
+            userId: 'user-1',
+            title: '任务 $index',
+            dueAt: now.add(Duration(days: index + 1)),
+          ),
+      ];
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          const InboxPage(),
+          overrides: [
+            todayTasksProvider
+                .overrideWith(() => _FakeTodayTasksNotifier(tasks)),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -180));
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<Opacity>(
+              find.byKey(AppLargeTitleSliverHeader.largeTitleKey),
+            )
+            .opacity,
+        0,
+      );
+      expect(
+        tester
+            .widget<Opacity>(
+              find.byKey(AppLargeTitleSliverHeader.navTitleKey),
+            )
+            .opacity,
+        1,
+      );
+      expect(find.text('任务 0'), findsOneWidget);
     });
 
     testWidgets('inline search ignores note/source and matches title/course', (
@@ -239,7 +290,9 @@ void main() {
       expect(contentPadding.padding, isA<EdgeInsets>());
     });
 
-    testWidgets('removes automatic scroll view top padding', (tester) async {
+    testWidgets('preserves safe-area padding for large title header', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _buildTestApp(
           MediaQuery(
@@ -253,7 +306,7 @@ void main() {
       await tester.pump();
 
       final scrollContext = tester.element(find.byType(CustomScrollView));
-      expect(MediaQuery.paddingOf(scrollContext).top, 0);
+      expect(MediaQuery.paddingOf(scrollContext).top, 24);
 
       final contentPadding = tester.widget<SliverPadding>(
         find.byWidgetPredicate(
