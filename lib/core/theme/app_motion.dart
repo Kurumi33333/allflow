@@ -15,15 +15,18 @@ abstract final class AppMotion {
   const AppMotion._();
 
   static const double restScale = 1;
-  static const double pressScale = 0.90;
+  static const double pressScale = 0.80;
+  static const double searchPressScale = 0.90;
   static const double restOpacity = 1;
   static const double pressOpacity = 0.80;
+  static const double searchPressOpacity = 0.80;
   static const double taskCompleteScale = 0.985;
   static const double pageSwitchEnterScale = 0.992;
   static const double pageSwitchMinOpacity = 0.96;
   static const double pageSwitchScaleBounce = 0.08;
   static const double taskListTransitionBounce = 0;
-  static const double pressBounce = 0.34;
+  static const double pressBounce = 0.58;
+  static const double searchPressBounce = 0.34;
   static const double slidableActionRevealBounce = 0.22;
   static const double inlineSearchBounce = 0.147;
   static const double inlineSearchOvershootScaleGain = 0.8;
@@ -44,7 +47,8 @@ abstract final class AppMotion {
   static const Duration inlineSearchSpring = Duration(milliseconds: 360);
   static const Duration inlineSearchDebounce = Duration(milliseconds: 300);
   static const Duration textPulseSpring = Duration(milliseconds: 420);
-  static const Duration pressSpring = Duration(milliseconds: 220);
+  static const Duration pressSpring = Duration(milliseconds: 340);
+  static const Duration searchPressSpring = Duration(milliseconds: 220);
   static const Duration checkComplete = Duration(milliseconds: 240);
   static const Duration taskEnter = Duration(milliseconds: 240);
   static const Duration taskExit = Duration(milliseconds: 220);
@@ -120,6 +124,15 @@ abstract final class AppMotion {
     return const CupertinoMotion(
       duration: pressSpring,
       bounce: pressBounce,
+      snapToEnd: true,
+    );
+  }
+
+  static Motion searchButtonPressMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion(
+      duration: searchPressSpring,
+      bounce: searchPressBounce,
       snapToEnd: true,
     );
   }

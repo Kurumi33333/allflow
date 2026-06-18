@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
 import 'package:flutter/material.dart';
 
 class AppLargeTitleSliverHeader extends StatelessWidget {
@@ -127,20 +126,18 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
       overlapsContent: overlapsContent,
     );
     final hairlineHeight = 1 / MediaQuery.devicePixelRatioOf(context);
-    final leadingWidth = leading == null ? 0.0 : AppLargeTitleTokens.actionSize;
-    final actionsWidth = AppLargeTitleTokens.actionGroupWidth(actions.length);
-    final sideReserve = AppLargeTitleTokens.horizontalPadding +
-        math.max(leadingWidth, actionsWidth);
-
     return Stack(
       fit: StackFit.expand,
       children: [
-        Opacity(
-          key: AppLargeTitleSliverHeader.backgroundKey,
-          opacity: progress,
-          child: AppEdgeFadeOverlay(
-            direction: AppEdgeFadeDirection.top,
-            surfaceColor: surfaceColor,
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: topPadding + collapsedHeight,
+          child: Opacity(
+            key: AppLargeTitleSliverHeader.backgroundKey,
+            opacity: progress,
+            child: ColoredBox(color: surfaceColor),
           ),
         ),
         Positioned(
@@ -148,52 +145,56 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
           right: 0,
           top: topPadding,
           height: collapsedHeight,
-          child: Stack(
-            alignment: Alignment.center,
+          child: CustomMultiChildLayout(
+            delegate: _CollapsedHeaderLayoutDelegate(
+              hasLeading: leading != null,
+              hasActions: actions.isNotEmpty,
+            ),
             children: [
-              Positioned(
-                left: sideReserve,
-                right: sideReserve,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: Opacity(
-                    key: AppLargeTitleSliverHeader.navTitleKey,
-                    opacity: navTitleOpacity,
-                    child: navTitleOpacity == 0
-                        ? const SizedBox.shrink()
-                        : Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.navTitle.copyWith(
-                              color: titleColor,
-                            ),
+              LayoutId(
+                id: _CollapsedHeaderSlot.title,
+                child: Opacity(
+                  key: AppLargeTitleSliverHeader.navTitleKey,
+                  opacity: navTitleOpacity,
+                  child: navTitleOpacity == 0
+                      ? const SizedBox.shrink()
+                      : Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.navTitle.copyWith(
+                            color: titleColor,
                           ),
-                  ),
+                        ),
                 ),
               ),
               if (leading != null)
-                Positioned(
-                  key: AppLargeTitleSliverHeader.leadingKey,
-                  left: AppLargeTitleTokens.horizontalPadding,
-                  child: leading!,
+                LayoutId(
+                  id: _CollapsedHeaderSlot.leading,
+                  child: KeyedSubtree(
+                    key: AppLargeTitleSliverHeader.leadingKey,
+                    child: leading!,
+                  ),
                 ),
               if (actions.isNotEmpty)
-                Positioned(
-                  key: AppLargeTitleSliverHeader.actionsKey,
-                  right: AppLargeTitleTokens.horizontalPadding,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var index = 0; index < actions.length; index++) ...[
-                        if (index > 0)
-                          const SizedBox(
-                            width: AppLargeTitleTokens.actionGap,
-                          ),
-                        actions[index],
+                LayoutId(
+                  id: _CollapsedHeaderSlot.actions,
+                  child: KeyedSubtree(
+                    key: AppLargeTitleSliverHeader.actionsKey,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var index = 0;
+                            index < actions.length;
+                            index++) ...[
+                          if (index > 0)
+                            const SizedBox(
+                              width: AppLargeTitleTokens.actionGap,
+                            ),
+                          actions[index],
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
             ],
@@ -276,5 +277,83 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
         titleColor != oldDelegate.titleColor ||
         subtitleColor != oldDelegate.subtitleColor ||
         hairlineColor != oldDelegate.hairlineColor;
+  }
+}
+
+enum _CollapsedHeaderSlot { title, leading, actions }
+
+class _CollapsedHeaderLayoutDelegate extends MultiChildLayoutDelegate {
+  _CollapsedHeaderLayoutDelegate({
+    required this.hasLeading,
+    required this.hasActions,
+  });
+
+  final bool hasLeading;
+  final bool hasActions;
+
+  @override
+  void performLayout(Size size) {
+    const childConstraints = BoxConstraints();
+    Size leadingSize = Size.zero;
+    Size actionsSize = Size.zero;
+
+    if (hasLeading && hasChild(_CollapsedHeaderSlot.leading)) {
+      leadingSize = layoutChild(_CollapsedHeaderSlot.leading, childConstraints);
+      positionChild(
+        _CollapsedHeaderSlot.leading,
+        Offset(
+          AppLargeTitleTokens.horizontalPadding,
+          (size.height - leadingSize.height) / 2,
+        ),
+      );
+    }
+
+    if (hasActions && hasChild(_CollapsedHeaderSlot.actions)) {
+      actionsSize = layoutChild(_CollapsedHeaderSlot.actions, childConstraints);
+      positionChild(
+        _CollapsedHeaderSlot.actions,
+        Offset(
+          size.width -
+              AppLargeTitleTokens.horizontalPadding -
+              actionsSize.width,
+          (size.height - actionsSize.height) / 2,
+        ),
+      );
+    }
+
+    final leadingEnd = hasLeading
+        ? AppLargeTitleTokens.horizontalPadding + leadingSize.width
+        : AppLargeTitleTokens.horizontalPadding;
+    final actionsStart = hasActions
+        ? size.width - AppLargeTitleTokens.horizontalPadding - actionsSize.width
+        : size.width - AppLargeTitleTokens.horizontalPadding;
+    final titleLeftLimit =
+        leadingEnd + (hasLeading ? AppLargeTitleTokens.actionGap : 0);
+    final titleRightLimit =
+        actionsStart - (hasActions ? AppLargeTitleTokens.actionGap : 0);
+    final titleWidth = math.max(0.0, titleRightLimit - titleLeftLimit);
+    final titleSize = layoutChild(
+      _CollapsedHeaderSlot.title,
+      BoxConstraints.loose(Size(titleWidth, size.height)),
+    );
+    final idealTitleLeft = (size.width - titleSize.width) / 2;
+    final minTitleLeft = titleLeftLimit;
+    final maxTitleLeft = titleRightLimit - titleSize.width;
+    final titleLeft = maxTitleLeft >= minTitleLeft
+        ? idealTitleLeft.clamp(minTitleLeft, maxTitleLeft).toDouble()
+        : minTitleLeft;
+    positionChild(
+      _CollapsedHeaderSlot.title,
+      Offset(
+        titleLeft,
+        (size.height - titleSize.height) / 2,
+      ),
+    );
+  }
+
+  @override
+  bool shouldRelayout(covariant _CollapsedHeaderLayoutDelegate oldDelegate) {
+    return hasLeading != oldDelegate.hasLeading ||
+        hasActions != oldDelegate.hasActions;
   }
 }

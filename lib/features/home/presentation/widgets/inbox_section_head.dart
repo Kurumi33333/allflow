@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -40,9 +41,9 @@ class InboxSectionHead extends StatelessWidget {
         if (trailingWidget != null)
           trailingWidget!
         else if (trailing != null)
-          GestureDetector(
-            onTap: onTrailingTap,
-            behavior: HitTestBehavior.opaque,
+          AppPressableSurface(
+            onPressed: onTrailingTap,
+            alignment: Alignment.centerRight,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

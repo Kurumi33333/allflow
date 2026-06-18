@@ -1,8 +1,6 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
-import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_theme.dart';
-import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -204,6 +202,53 @@ void main() {
     expect(titleRect.right, lessThanOrEqualTo(actionsRect.left));
   });
 
+  testWidgets('keeps collapsed title visible when actions are wide', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = ScrollController(
+      initialScrollOffset: AppLargeTitleTokens.expandedHeight -
+          AppLargeTitleTokens.collapsedHeight,
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _buildHarness(
+        controller: controller,
+        leading: const SizedBox(
+          width: AppLargeTitleTokens.actionSize,
+          child: Text('L'),
+        ),
+        actions: const [
+          SizedBox(
+            width: AppLargeTitleTokens.actionSize * 2,
+            child: Text('A'),
+          ),
+          SizedBox(
+            width: AppLargeTitleTokens.actionSize * 2,
+            child: Text('B'),
+          ),
+        ],
+      ),
+    );
+
+    final titleRect =
+        tester.getRect(find.byKey(AppLargeTitleSliverHeader.navTitleKey));
+    final leadingRect =
+        tester.getRect(find.byKey(AppLargeTitleSliverHeader.leadingKey));
+    final actionsRect =
+        tester.getRect(find.byKey(AppLargeTitleSliverHeader.actionsKey));
+    final screenCenter = tester.getSize(find.byType(MaterialApp)).width / 2;
+
+    expect(titleRect.width, greaterThan(0));
+    expect(titleRect.left, greaterThanOrEqualTo(leadingRect.right));
+    expect(titleRect.right, lessThanOrEqualTo(actionsRect.left));
+    expect(titleRect.center.dx, lessThan(screenCenter));
+  });
+
   testWidgets('shows hairline only when collapsed content overlaps header', (
     tester,
   ) async {
@@ -220,17 +265,23 @@ void main() {
     );
 
     expect(find.byType(BackdropFilter), findsNothing);
-    expect(find.byType(AppEdgeFadeOverlay), findsOneWidget);
-    final fadeDecoration = tester
-        .widget<Container>(
-          find.descendant(
-            of: find.byKey(AppLargeTitleSliverHeader.backgroundKey),
-            matching: find.byType(Container),
-          ),
-        )
-        .decoration! as BoxDecoration;
-    final fadeGradient = fadeDecoration.gradient as LinearGradient;
-    expect(fadeGradient.stops, AppPageLayoutTokens.topActionFadeStops);
+    final surface = tester.widget<ColoredBox>(
+      find.descendant(
+        of: find.byKey(AppLargeTitleSliverHeader.backgroundKey),
+        matching: find.byType(ColoredBox),
+      ),
+    );
+    expect(surface.color, AppColors.background);
+    final backgroundPositioned = tester.widget<Positioned>(
+      find.ancestor(
+        of: find.byKey(AppLargeTitleSliverHeader.backgroundKey),
+        matching: find.byType(Positioned),
+      ),
+    );
+    expect(
+      backgroundPositioned.height,
+      AppLargeTitleTokens.collapsedHeight,
+    );
     expect(
       _opacity(tester, AppLargeTitleSliverHeader.backgroundKey),
       0,

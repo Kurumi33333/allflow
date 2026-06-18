@@ -4,7 +4,7 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 
 class AppCard extends StatelessWidget {
   const AppCard({
@@ -62,19 +62,13 @@ class AppCard extends StatelessWidget {
           shadowColor ?? const Color(0xFF1F1F26).withValues(alpha: 0.12),
       surfaceTintColor: Colors.transparent,
       clipBehavior: Clip.none,
-      child: onTap == null
-          ? cardChild
-          : GestureDetector(
-              onTap: onTap,
-              behavior: HitTestBehavior.opaque,
-              child: cardChild,
-            ),
+      child: cardChild,
     );
 
     final wrappedCard = onTap == null
         ? materialCard
-        : AppPressMotion(
-            enabled: true,
+        : AppPressableSurface(
+            onPressed: onTap,
             child: materialCard,
           );
 
