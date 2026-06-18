@@ -1,6 +1,5 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -12,6 +11,7 @@ import 'package:allflow/features/tasks/presentation/providers/today_tasks_provid
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_inline_header_search.dart';
+import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,6 +96,54 @@ void main() {
       await tester.pump();
       expect(find.text('共享任务'), findsNothing);
       expect(find.byType(AppInlineHeaderSearch), findsOneWidget);
+      expect(find.byType(AppLargeTitleSliverHeader), findsOneWidget);
+    });
+
+    testWidgets('shows global inbox statistics and keeps them during search', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final tasks = [
+        Task(
+          id: 'overdue',
+          userId: 'user-1',
+          title: '逾期任务',
+          dueAt: now.subtract(const Duration(days: 1)),
+        ),
+        Task(
+          id: 'today',
+          userId: 'user-1',
+          title: '今天任务',
+          dueAt: now,
+        ),
+        Task(
+          id: 'future',
+          userId: 'user-1',
+          title: '未来任务',
+          dueAt: now.add(const Duration(days: 1)),
+        ),
+      ];
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          const InboxPage(),
+          overrides: [
+            todayTasksProvider
+                .overrideWith(() => _FakeTodayTasksNotifier(tasks)),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('1 逾期 · 1 今天 · 3 待完成'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('搜索'));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), '今天任务');
+      await tester.pump(const Duration(milliseconds: 350));
+
+      expect(find.text('1 逾期 · 1 今天 · 3 待完成'), findsOneWidget);
+      expect(find.text('未来任务'), findsNothing);
     });
 
     testWidgets('does not show removed tasks header and ai capture entry',
@@ -167,15 +215,13 @@ void main() {
       expect(find.text('背单词'), findsOneWidget);
     });
 
-    testWidgets('uses one controlled top inset below the glass app bar', (
+    testWidgets('does not keep legacy top inset below large title header', (
       tester,
     ) async {
       await tester.pumpWidget(
         _buildTestApp(const InboxPage()),
       );
       await tester.pump();
-      final pageContext = tester.element(find.byType(InboxPage));
-
       final contentPadding = tester.widget<SliverPadding>(
         find.byWidgetPredicate(
           (widget) =>
@@ -183,7 +229,7 @@ void main() {
               widget.padding ==
                   EdgeInsets.fromLTRB(
                     AppSpacing.none,
-                    AppPageLayoutTokens.headerActionContentInset(pageContext),
+                    AppSpacing.none,
                     AppSpacing.none,
                     AppSpacing.todayCaptureScrollBottom,
                   ),
@@ -207,7 +253,6 @@ void main() {
       await tester.pump();
 
       final scrollContext = tester.element(find.byType(CustomScrollView));
-      final pageContext = tester.element(find.byType(InboxPage));
       expect(MediaQuery.paddingOf(scrollContext).top, 0);
 
       final contentPadding = tester.widget<SliverPadding>(
@@ -217,7 +262,7 @@ void main() {
               widget.padding ==
                   EdgeInsets.fromLTRB(
                     AppSpacing.none,
-                    AppPageLayoutTokens.headerActionContentInset(pageContext),
+                    AppSpacing.none,
                     AppSpacing.none,
                     AppSpacing.todayCaptureScrollBottom,
                   ),

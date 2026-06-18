@@ -1,0 +1,186 @@
+import 'package:allflow/core/theme/app_large_title_tokens.dart';
+import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('includes safe-area top padding in header extents', (tester) async {
+    await tester.pumpWidget(
+      _buildHarness(
+        mediaQuery: const MediaQueryData(
+          size: Size(390, 844),
+          padding: EdgeInsets.only(top: 24),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSize(find.byType(SliverPersistentHeader)).height,
+      AppLargeTitleTokens.expandedHeight + 24,
+    );
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pump();
+
+    expect(
+      tester.getSize(find.byType(SliverPersistentHeader)).height,
+      AppLargeTitleTokens.collapsedHeight + 24,
+    );
+  });
+
+  testWidgets('uses segmented title opacity and translated large title', (
+    tester,
+  ) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_buildHarness(controller: controller));
+
+    expect(_opacity(tester, AppLargeTitleSliverHeader.largeTitleKey), 1);
+    expect(_opacity(tester, AppLargeTitleSliverHeader.subtitleKey), 1);
+    expect(_opacity(tester, AppLargeTitleSliverHeader.navTitleKey), 0);
+
+    final collapseRange = AppLargeTitleTokens.expandedHeight -
+        AppLargeTitleTokens.collapsedHeight;
+    controller.jumpTo(collapseRange / 2);
+    await tester.pump();
+
+    expect(
+      _opacity(tester, AppLargeTitleSliverHeader.largeTitleKey),
+      closeTo(0.325, 0.001),
+    );
+    expect(
+      _opacity(tester, AppLargeTitleSliverHeader.navTitleKey),
+      closeTo(0.5 / 5.5, 0.001),
+    );
+    final transform = tester.widget<Transform>(
+      find.byKey(AppLargeTitleSliverHeader.largeTitleTransformKey),
+    );
+    expect(
+      transform.transform.getTranslation().y,
+      closeTo(-AppLargeTitleTokens.largeTitleTranslation / 2, 0.001),
+    );
+
+    controller.jumpTo(collapseRange);
+    await tester.pump();
+
+    expect(_opacity(tester, AppLargeTitleSliverHeader.largeTitleKey), 0);
+    expect(_opacity(tester, AppLargeTitleSliverHeader.navTitleKey), 1);
+  });
+
+  testWidgets('clamps progress and handles zero collapse range', (tester) async {
+    final controller = ScrollController(initialScrollOffset: 1000);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _buildHarness(
+        controller: controller,
+        expandedHeight: AppLargeTitleTokens.collapsedHeight,
+      ),
+    );
+
+    final largeOpacity =
+        _opacity(tester, AppLargeTitleSliverHeader.largeTitleKey);
+    final navOpacity = _opacity(tester, AppLargeTitleSliverHeader.navTitleKey);
+    expect(largeOpacity, inInclusiveRange(0, 1));
+    expect(navOpacity, inInclusiveRange(0, 1));
+    expect(largeOpacity.isFinite, isTrue);
+    expect(navOpacity.isFinite, isTrue);
+  });
+
+  testWidgets('keeps centered title clear of leading and actions', (
+    tester,
+  ) async {
+    final controller = ScrollController(
+      initialScrollOffset: AppLargeTitleTokens.expandedHeight -
+          AppLargeTitleTokens.collapsedHeight,
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _buildHarness(
+        controller: controller,
+        leading: const SizedBox(width: 48, child: Text('L')),
+        actions: const [
+          SizedBox(width: 48, child: Text('A')),
+          SizedBox(width: 48, child: Text('B')),
+        ],
+      ),
+    );
+
+    final titleRect =
+        tester.getRect(find.byKey(AppLargeTitleSliverHeader.navTitleKey));
+    final actionsRect =
+        tester.getRect(find.byKey(AppLargeTitleSliverHeader.actionsKey));
+    final screenCenter = tester.getSize(find.byType(MaterialApp)).width / 2;
+
+    expect(titleRect.center.dx, closeTo(screenCenter, 0.1));
+    expect(titleRect.right, lessThanOrEqualTo(actionsRect.left));
+  });
+
+  testWidgets('shows solid translucent background and hairline after scroll', (
+    tester,
+  ) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(_buildHarness(controller: controller));
+
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(
+      _opacity(tester, AppLargeTitleSliverHeader.backgroundKey),
+      0,
+    );
+    expect(
+      _opacity(tester, AppLargeTitleSliverHeader.hairlineKey),
+      0,
+    );
+
+    controller.jumpTo(10);
+    await tester.pump();
+
+    expect(
+      _opacity(tester, AppLargeTitleSliverHeader.backgroundKey),
+      greaterThan(0),
+    );
+    expect(
+      _opacity(tester, AppLargeTitleSliverHeader.hairlineKey),
+      greaterThan(0),
+    );
+    expect(
+      find.byKey(AppLargeTitleSliverHeader.actionsKey),
+      findsOneWidget,
+    );
+  });
+}
+
+double _opacity(WidgetTester tester, Key key) {
+  return tester.widget<Opacity>(find.byKey(key)).opacity;
+}
+
+Widget _buildHarness({
+  ScrollController? controller,
+  MediaQueryData mediaQuery = const MediaQueryData(size: Size(390, 844)),
+  double expandedHeight = AppLargeTitleTokens.expandedHeight,
+  Widget? leading,
+  List<Widget> actions = const [
+    SizedBox(width: 48, child: Text('A')),
+  ],
+}) {
+  return MaterialApp(
+    home: MediaQuery(
+      data: mediaQuery,
+      child: Scaffold(
+        body: CustomScrollView(
+          controller: controller,
+          slivers: [
+            AppLargeTitleSliverHeader(
+              title: '收集箱',
+              subtitle: '1 逾期 · 1 今天 · 3 待完成',
+              leading: leading,
+              actions: actions,
+              expandedHeight: expandedHeight,
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 1600)),
+          ],
+        ),
+      ),
+    ),
+  );
+}

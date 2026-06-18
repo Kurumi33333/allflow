@@ -8,6 +8,7 @@ import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
 import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
 import 'package:allflow/shared/widgets/app_notification_dot.dart';
 import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
+import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/animations/app_lottie_loader.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
@@ -23,12 +24,14 @@ void main() {
 
     expect(find.text('收集箱'), findsWidgets);
     expect(find.text('page-0'), findsOneWidget);
+    expect(find.byType(AppGlassAppBar), findsNothing);
 
     await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
     await tester.pumpAndSettle();
 
     expect(find.text('日历'), findsWidgets);
     expect(find.text('page-1'), findsOneWidget);
+    expect(find.byType(AppGlassAppBar), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('bottom-tab-spaces')));
     await tester.pumpAndSettle();
