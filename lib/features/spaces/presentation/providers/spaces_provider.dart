@@ -105,14 +105,48 @@ class SpacesNotifier extends AsyncNotifier<List<Space>> {
     final repo = ref.watch(spaceRepositoryProvider);
     final userId = _currentSpaceUserId();
     _watchSub?.cancel();
-    _watchSub = repo.watchAll(userId: userId).listen((spaces) {
-      state = AsyncValue.data(spaces);
-    });
+    final initial = Completer<List<Space>>();
+    _watchSub = repo.watchAll(userId: userId).listen(
+      (spaces) {
+        if (!initial.isCompleted) {
+          initial.complete(spaces);
+          return;
+        }
+        _publishIfChanged(spaces);
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        if (!initial.isCompleted) {
+          initial.completeError(error, stackTrace);
+          return;
+        }
+        state = AsyncValue.error(error, stackTrace);
+      },
+    );
     ref.onDispose(() {
       _watchSub?.cancel();
       _watchSub = null;
     });
-    return repo.getAll(userId: userId);
+    return initial.future;
+  }
+
+  void _publishIfChanged(List<Space> spaces) {
+    final current = state.value;
+    if (_sameSnapshot(current, spaces)) return;
+    state = AsyncValue.data(spaces);
+  }
+
+  bool _sameSnapshot(List<Space>? current, List<Space> next) {
+    if (current == null || current.length != next.length) return false;
+    for (var index = 0; index < current.length; index++) {
+      final before = current[index];
+      final after = next[index];
+      if (before.id != after.id ||
+          before.updatedAt != after.updatedAt ||
+          before.memberCount != after.memberCount) {
+        return false;
+      }
+    }
+    return true;
   }
 
   Future<void> addSpace(Space space) async {

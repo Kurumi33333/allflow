@@ -21,6 +21,12 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   Future<LocalTask?> getById(String id) =>
       (select(localTasks)..where((t) => t.id.equals(id))).getSingleOrNull();
 
+  Future<List<LocalTask>> getByIds(Iterable<String> ids) {
+    final values = ids.toList(growable: false);
+    if (values.isEmpty) return Future.value(const []);
+    return (select(localTasks)..where((t) => t.id.isIn(values))).get();
+  }
+
   Future<List<LocalTask>> getByDate(DateTime date) {
     final start = DateTime(date.year, date.month, date.day);
     final end = start.add(const Duration(days: 1));
@@ -44,6 +50,13 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
 
   Future<int> insert(LocalTasksCompanion entry) =>
       into(localTasks).insert(entry);
+
+  Future<void> upsertAll(List<LocalTasksCompanion> entries) {
+    if (entries.isEmpty) return Future.value();
+    return batch((batch) {
+      batch.insertAllOnConflictUpdate(localTasks, entries);
+    });
+  }
 
   Future<bool> updateRow(LocalTasksCompanion entry) =>
       update(localTasks).replace(entry);

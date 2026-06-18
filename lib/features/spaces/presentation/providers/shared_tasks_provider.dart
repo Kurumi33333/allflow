@@ -91,14 +91,48 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
   Future<List<SharedTask>> build() async {
     final repo = ref.watch(sharedTaskRepositoryProvider);
     _watchSub?.cancel();
-    _watchSub = repo.watchVisible(userId: _currentUserId()).listen((tasks) {
-      state = AsyncValue.data(tasks);
-    });
+    final initial = Completer<List<SharedTask>>();
+    _watchSub = repo.watchVisible(userId: _currentUserId()).listen(
+      (tasks) {
+        if (!initial.isCompleted) {
+          initial.complete(tasks);
+          return;
+        }
+        _publishIfChanged(tasks);
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        if (!initial.isCompleted) {
+          initial.completeError(error, stackTrace);
+          return;
+        }
+        state = AsyncValue.error(error, stackTrace);
+      },
+    );
     ref.onDispose(() {
       _watchSub?.cancel();
       _watchSub = null;
     });
-    return repo.getVisible(userId: _currentUserId());
+    return initial.future;
+  }
+
+  void _publishIfChanged(List<SharedTask> tasks) {
+    final current = state.value;
+    if (_sameSnapshot(current, tasks)) return;
+    state = AsyncValue.data(tasks);
+  }
+
+  bool _sameSnapshot(List<SharedTask>? current, List<SharedTask> next) {
+    if (current == null || current.length != next.length) return false;
+    for (var index = 0; index < current.length; index++) {
+      final before = current[index];
+      final after = next[index];
+      if (before.id != after.id ||
+          before.updatedAt != after.updatedAt ||
+          before.pulledCount != after.pulledCount) {
+        return false;
+      }
+    }
+    return true;
   }
 
   String _currentUserId() => _currentSharedTaskUserId();

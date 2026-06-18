@@ -9,6 +9,22 @@ class SyncOperationDao extends DatabaseAccessor<AppDatabase>
     with _$SyncOperationDaoMixin {
   SyncOperationDao(super.db);
 
+  Future<List<SyncOperation>> getOutstanding() => (select(syncOperations)
+        ..where(
+          (t) => t.status.equals('pending') | t.status.equals('failed'),
+        )
+        ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+      .get();
+
+  Future<List<SyncOperation>> getByEntityTypes(Iterable<String> entityTypes) {
+    final values = entityTypes.toList(growable: false);
+    if (values.isEmpty) return Future.value(const []);
+    return (select(syncOperations)
+          ..where((t) => t.entityType.isIn(values))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .get();
+  }
+
   /// Fetch ops ready to push.
   /// - status == 'pending' 直接返回
   /// - status == 'failed' 仅当退避窗口已过期时返回（避免每次 push 都重试）
@@ -83,6 +99,13 @@ class SyncOperationDao extends DatabaseAccessor<AppDatabase>
 
   Future<int> enqueue(SyncOperationsCompanion entry) =>
       into(syncOperations).insert(entry);
+
+  Future<void> enqueueAll(List<SyncOperationsCompanion> entries) {
+    if (entries.isEmpty) return Future.value();
+    return batch((batch) {
+      batch.insertAll(syncOperations, entries);
+    });
+  }
 
   Future<int> markSuccess(String id) =>
       (update(syncOperations)..where((t) => t.id.equals(id)))

@@ -54,6 +54,10 @@ class _MyAppState extends ConsumerState<MyApp> {
   void initState() {
     super.initState();
     _appliedReduceMotion = ref.read(settingsProvider).reduceMotion;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(syncBootstrapProvider);
+    });
   }
 
   @override
@@ -75,7 +79,6 @@ class _MyAppState extends ConsumerState<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(syncBootstrapProvider);
     ref.listen<bool>(
       settingsProvider.select((value) => value.reduceMotion),
       (previous, next) => _scheduleReduceMotion(next),
