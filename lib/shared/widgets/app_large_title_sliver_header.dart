@@ -47,6 +47,8 @@ class AppLargeTitleSliverHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return SliverPersistentHeader(
       pinned: true,
       delegate: _AppLargeTitleHeaderDelegate(
@@ -57,6 +59,13 @@ class AppLargeTitleSliverHeader extends StatelessWidget {
         expandedHeight: expandedHeight,
         collapsedHeight: collapsedHeight,
         topPadding: topPadding,
+        surfaceColor: isDark ? AppColors.darkSurface : AppColors.background,
+        titleColor: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+        subtitleColor:
+            isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+        hairlineColor: theme.colorScheme.onSurface.withValues(
+          alpha: AppLargeTitleTokens.hairlineColorOpacity,
+        ),
       ),
     );
   }
@@ -71,6 +80,10 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.expandedHeight,
     required this.collapsedHeight,
     required this.topPadding,
+    required this.surfaceColor,
+    required this.titleColor,
+    required this.subtitleColor,
+    required this.hairlineColor,
   });
 
   final String title;
@@ -80,6 +93,10 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
   final double expandedHeight;
   final double collapsedHeight;
   final double topPadding;
+  final Color surfaceColor;
+  final Color titleColor;
+  final Color subtitleColor;
+  final Color hairlineColor;
 
   @override
   double get minExtent => topPadding + collapsedHeight;
@@ -110,16 +127,6 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
       overlapsContent: overlapsContent,
     );
     final hairlineHeight = 1 / MediaQuery.devicePixelRatioOf(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.background;
-    final hairlineColor = Theme.of(context)
-        .colorScheme
-        .onSurface
-        .withValues(alpha: AppLargeTitleTokens.hairlineColorOpacity);
-    final titleColor =
-        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
-    final subtitleColor =
-        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
     final leadingWidth = leading == null ? 0.0 : AppLargeTitleTokens.actionSize;
     final actionsWidth = AppLargeTitleTokens.actionGroupWidth(actions.length);
     final sideReserve = AppLargeTitleTokens.horizontalPadding +
@@ -264,6 +271,10 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
         actions != oldDelegate.actions ||
         expandedHeight != oldDelegate.expandedHeight ||
         collapsedHeight != oldDelegate.collapsedHeight ||
-        topPadding != oldDelegate.topPadding;
+        topPadding != oldDelegate.topPadding ||
+        surfaceColor != oldDelegate.surfaceColor ||
+        titleColor != oldDelegate.titleColor ||
+        subtitleColor != oldDelegate.subtitleColor ||
+        hairlineColor != oldDelegate.hairlineColor;
   }
 }

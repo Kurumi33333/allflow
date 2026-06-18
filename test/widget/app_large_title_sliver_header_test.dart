@@ -1,5 +1,7 @@
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
+import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:flutter/material.dart';
@@ -103,6 +105,54 @@ void main() {
 
     expect(_opacity(tester, AppLargeTitleSliverHeader.largeTitleKey), 0);
     expect(_opacity(tester, AppLargeTitleSliverHeader.navTitleKey), 1);
+  });
+
+  testWidgets('updates title color when theme changes', (tester) async {
+    Widget buildApp(ThemeMode themeMode) {
+      return MaterialApp(
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: themeMode,
+        home: const Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              AppLargeTitleSliverHeader(title: '我的'),
+              SliverToBoxAdapter(child: SizedBox(height: 1600)),
+            ],
+          ),
+        ),
+      );
+    }
+
+    await tester.pumpWidget(buildApp(ThemeMode.light));
+    expect(
+      tester
+          .widget<Text>(
+            find.descendant(
+              of: find.byKey(AppLargeTitleSliverHeader.largeTitleKey),
+              matching: find.byType(Text),
+            ),
+          )
+          .style
+          ?.color,
+      AppColors.textPrimary,
+    );
+
+    await tester.pumpWidget(buildApp(ThemeMode.dark));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<Text>(
+            find.descendant(
+              of: find.byKey(AppLargeTitleSliverHeader.largeTitleKey),
+              matching: find.byType(Text),
+            ),
+          )
+          .style
+          ?.color,
+      AppColors.darkTextPrimary,
+    );
   });
 
   testWidgets('clamps progress and handles zero collapse range',
