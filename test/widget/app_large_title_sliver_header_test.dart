@@ -121,12 +121,20 @@ void main() {
     expect(titleRect.right, lessThanOrEqualTo(actionsRect.left));
   });
 
-  testWidgets('shows solid translucent background and hairline after scroll', (
+  testWidgets('shows hairline only when collapsed content overlaps header', (
     tester,
   ) async {
     final controller = ScrollController();
     addTearDown(controller.dispose);
-    await tester.pumpWidget(_buildHarness(controller: controller));
+    await tester.pumpWidget(
+      _buildHarness(
+        controller: controller,
+        mediaQuery: const MediaQueryData(
+          size: Size(390, 844),
+          devicePixelRatio: 2,
+        ),
+      ),
+    );
 
     expect(find.byType(BackdropFilter), findsNothing);
     expect(
@@ -138,7 +146,9 @@ void main() {
       0,
     );
 
-    controller.jumpTo(10);
+    final collapseRange = AppLargeTitleTokens.expandedHeight -
+        AppLargeTitleTokens.collapsedHeight;
+    controller.jumpTo(collapseRange * 0.9);
     await tester.pump();
 
     expect(
@@ -147,8 +157,35 @@ void main() {
     );
     expect(
       _opacity(tester, AppLargeTitleSliverHeader.hairlineKey),
-      greaterThan(0),
+      0,
     );
+
+    controller.jumpTo(collapseRange + 20);
+    await tester.pump();
+
+    expect(
+      _opacity(tester, AppLargeTitleSliverHeader.hairlineKey),
+      1,
+    );
+    final hairlinePositioned = tester.widget<Positioned>(
+      find.ancestor(
+        of: find.byKey(AppLargeTitleSliverHeader.hairlineKey),
+        matching: find.byType(Positioned),
+      ),
+    );
+    expect(hairlinePositioned.height, 0.5);
+    final hairline = tester.widget<ColoredBox>(
+      find.descendant(
+        of: find.byKey(AppLargeTitleSliverHeader.hairlineKey),
+        matching: find.byType(ColoredBox),
+      ),
+    );
+    final expectedColor = Theme.of(
+      tester.element(find.byType(AppLargeTitleSliverHeader)),
+    ).colorScheme.onSurface.withValues(
+          alpha: AppLargeTitleTokens.hairlineColorOpacity,
+        );
+    expect(hairline.color, expectedColor);
     expect(
       find.byKey(AppLargeTitleSliverHeader.actionsKey),
       findsOneWidget,

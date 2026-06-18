@@ -280,7 +280,7 @@ void main() {
               widget.padding ==
                   EdgeInsets.fromLTRB(
                     AppSpacing.none,
-                    AppSpacing.none,
+                    AppSpacing.sm,
                     AppSpacing.none,
                     AppSpacing.todayCaptureScrollBottom,
                   ),
@@ -315,7 +315,7 @@ void main() {
               widget.padding ==
                   EdgeInsets.fromLTRB(
                     AppSpacing.none,
-                    AppSpacing.none,
+                    AppSpacing.sm,
                     AppSpacing.none,
                     AppSpacing.todayCaptureScrollBottom,
                   ),
