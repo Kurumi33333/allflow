@@ -143,6 +143,37 @@ void main() {
     expect(find.byKey(AppSlideCapsuleAction.laneKey), findsOneWidget);
   });
 
+  testWidgets('dark task row surface matches sampled Reminders card grey',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.dark(),
+        home: Scaffold(
+          body: SlidableAutoCloseBehavior(
+            child: AppSlidableTaskRow(
+              taskId: 'dark-task',
+              completed: false,
+              onCompleteToggle: () {},
+              onEdit: () {},
+              onDelete: () {},
+              child: const ListTile(title: Text('任务')),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final surface = tester.widget<Container>(
+      find.byKey(AppSlidableTaskRow.surfaceKey),
+    );
+    final decoration = surface.decoration;
+    expect(decoration, isA<ShapeDecoration>());
+    expect(
+      (decoration! as ShapeDecoration).color,
+      AppColors.darkTaskCardSurface,
+    );
+  });
+
   testWidgets('circular action fits narrow action lane without overflow',
       (tester) async {
     final narrowWidth = AppSlidableTokens.actionPaneWidth(1);

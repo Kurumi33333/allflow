@@ -78,7 +78,8 @@ class AppTaskCard extends StatelessWidget {
       margin: margin,
       padding: padding ?? const EdgeInsets.all(AppSpacing.cardPaddingLarge),
       borderRadius: borderRadius ?? AppRadius.taskCard,
-      backgroundColor: backgroundColor,
+      backgroundColor: backgroundColor ??
+          (isDark ? AppColors.darkTaskCardSurface : AppColors.card),
       borderColor: borderColor,
       shadow: shadow,
       showShadow: showShadow,

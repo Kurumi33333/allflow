@@ -6,8 +6,12 @@ abstract final class InboxTaskRowTokens {
   static const double contentVerticalGap = AppSpacing.none;
   static const double metaTextLift = AppSpacing.xs;
   static const double rowContentGap = AppSpacing.none;
+  static const double rowHorizontalPadding = AppSpacing.xs2;
+  static const double rowVerticalPadding = AppSpacing.xs;
   static const double checkboxTapTargetSize = AppSpacing.xl + AppSpacing.sm;
-  static const double titleCenterBandHeight = checkboxTapTargetSize;
+  static const double titleCenterBandHeight =
+      checkboxTapTargetSize - AppSpacing.xs;
+  static const double defaultSurfaceHeight = AppSpacing.xxl + AppSpacing.md;
   static const double checkboxVisualSize = AppSpacing.md + AppSpacing.xs;
   static const double checkboxCornerRadius = AppSpacing.xs2;
   static const double checkboxCheckStrokeWidth = AppSpacing.micro;
