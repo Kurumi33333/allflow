@@ -249,7 +249,7 @@ void main() {
     expect(titleRect.center.dx, lessThan(screenCenter));
   });
 
-  testWidgets('shows hairline only when collapsed content overlaps header', (
+  testWidgets('keeps direct header chrome without background mask', (
     tester,
   ) async {
     final controller = ScrollController();
@@ -265,27 +265,7 @@ void main() {
     );
 
     expect(find.byType(BackdropFilter), findsNothing);
-    final surface = tester.widget<ColoredBox>(
-      find.descendant(
-        of: find.byKey(AppLargeTitleSliverHeader.backgroundKey),
-        matching: find.byType(ColoredBox),
-      ),
-    );
-    expect(surface.color, AppColors.background);
-    final backgroundPositioned = tester.widget<Positioned>(
-      find.ancestor(
-        of: find.byKey(AppLargeTitleSliverHeader.backgroundKey),
-        matching: find.byType(Positioned),
-      ),
-    );
-    expect(
-      backgroundPositioned.height,
-      AppLargeTitleTokens.collapsedHeight,
-    );
-    expect(
-      _opacity(tester, AppLargeTitleSliverHeader.backgroundKey),
-      0,
-    );
+    expect(find.byKey(AppLargeTitleSliverHeader.backgroundKey), findsNothing);
     expect(
       _opacity(tester, AppLargeTitleSliverHeader.hairlineKey),
       0,
@@ -296,10 +276,7 @@ void main() {
     controller.jumpTo(collapseRange * 0.9);
     await tester.pump();
 
-    expect(
-      _opacity(tester, AppLargeTitleSliverHeader.backgroundKey),
-      greaterThan(0),
-    );
+    expect(find.byKey(AppLargeTitleSliverHeader.backgroundKey), findsNothing);
     expect(
       _opacity(tester, AppLargeTitleSliverHeader.hairlineKey),
       0,

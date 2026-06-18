@@ -17,6 +17,7 @@ import 'package:allflow/features/tasks/presentation/widgets/review_drafts_action
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
+import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -578,38 +579,30 @@ void main() {
     );
   });
 
-  testWidgets('Review drafts top header uses collapsing solid surface', (
+  testWidgets('Review drafts masks scroll content behind overlay chrome', (
     tester,
   ) async {
     await tester.pumpWidget(_buildTestApp(const ReviewDraftsPage()));
     await tester.pumpAndSettle();
 
-    final surface = tester.widget<ColoredBox>(
-      find.descendant(
-        of: find.byKey(AppLargeTitleSliverHeader.backgroundKey),
-        matching: find.byType(ColoredBox),
-      ),
-    );
-    final backgroundPositioned = tester.widget<Positioned>(
-      find.ancestor(
-        of: find.byKey(AppLargeTitleSliverHeader.backgroundKey),
-        matching: find.byType(Positioned),
-      ),
-    );
-
     expect(find.byType(AppLargeTitleSliverHeader), findsOneWidget);
-    expect(surface.color, AppColors.background);
+    expect(find.byKey(AppLargeTitleSliverHeader.backgroundKey), findsNothing);
     expect(
-      backgroundPositioned.height,
-      AppLargeTitleTokens.collapsedHeight,
+        find.byKey(AppLargeTitlePageScaffold.contentMaskKey), findsOneWidget);
+    expect(
+      find.byKey(AppLargeTitlePageScaffold.overlayChromeKey),
+      findsOneWidget,
     );
+    final contentMask = tester.widget<ShaderMask>(
+      find.byKey(AppLargeTitlePageScaffold.contentMaskKey),
+    );
+    expect(contentMask.blendMode, BlendMode.dstIn);
     expect(
-      tester
-          .widget<Opacity>(
-            find.byKey(AppLargeTitleSliverHeader.backgroundKey),
-          )
-          .opacity,
-      0,
+      find.descendant(
+        of: find.byKey(AppLargeTitlePageScaffold.overlayChromeKey),
+        matching: find.byTooltip('更多'),
+      ),
+      findsOneWidget,
     );
   });
 
