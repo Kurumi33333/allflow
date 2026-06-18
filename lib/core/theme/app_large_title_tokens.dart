@@ -10,7 +10,6 @@ abstract final class AppLargeTitleTokens {
   static const double largeTitleFadeMultiplier = 1.35;
   static const double navTitleFadeStart = 0.45;
   static const double navTitleFadeRange = 0.55;
-  static const double collapsedBackgroundOpacity = 0.92;
   static const double hairlineFadeStart = 0.78;
   static const double hairlineFadeRange = 0.22;
   static const double hairlineColorOpacity = 0.06;

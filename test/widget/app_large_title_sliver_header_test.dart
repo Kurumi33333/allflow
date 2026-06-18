@@ -1,4 +1,6 @@
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
+import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -168,6 +170,17 @@ void main() {
     );
 
     expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.byType(AppEdgeFadeOverlay), findsOneWidget);
+    final fadeDecoration = tester
+        .widget<Container>(
+          find.descendant(
+            of: find.byKey(AppLargeTitleSliverHeader.backgroundKey),
+            matching: find.byType(Container),
+          ),
+        )
+        .decoration! as BoxDecoration;
+    final fadeGradient = fadeDecoration.gradient as LinearGradient;
+    expect(fadeGradient.stops, AppPageLayoutTokens.topActionFadeStops);
     expect(
       _opacity(tester, AppLargeTitleSliverHeader.backgroundKey),
       0,

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
 import 'package:flutter/material.dart';
 
 class AppLargeTitleSliverHeader extends StatelessWidget {
@@ -130,10 +131,9 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
         Opacity(
           key: AppLargeTitleSliverHeader.backgroundKey,
           opacity: progress,
-          child: ColoredBox(
-            color: surfaceColor.withValues(
-              alpha: AppLargeTitleTokens.collapsedBackgroundOpacity,
-            ),
+          child: AppEdgeFadeOverlay(
+            direction: AppEdgeFadeDirection.top,
+            surfaceColor: surfaceColor,
           ),
         ),
         Positioned(
