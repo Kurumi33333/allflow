@@ -225,7 +225,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
                   AppSpacing.none,
-                  AppSpacing.none,
+                  AppSpacing.sm,
                   AppSpacing.none,
                   bottomPadding,
                 ),

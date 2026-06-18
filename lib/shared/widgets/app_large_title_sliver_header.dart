@@ -25,6 +25,17 @@ class AppLargeTitleSliverHeader extends StatelessWidget {
   static const actionsKey = Key('app-large-title-actions');
   static const largeTitleTransformKey = Key('app-large-title-transform');
 
+  static double hairlineOpacity({
+    required double progress,
+    required bool overlapsContent,
+  }) {
+    if (!overlapsContent) return 0;
+    return ((progress - AppLargeTitleTokens.hairlineFadeStart) /
+            AppLargeTitleTokens.hairlineFadeRange)
+        .clamp(0.0, 1.0)
+        .toDouble();
+  }
+
   final String title;
   final String subtitle;
   final Widget? leading;
@@ -93,9 +104,17 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
                 AppLargeTitleTokens.navTitleFadeRange)
             .clamp(0.0, 1.0)
             .toDouble();
+    final hairlineOpacity = AppLargeTitleSliverHeader.hairlineOpacity(
+      progress: progress,
+      overlapsContent: overlapsContent,
+    );
+    final hairlineHeight = 1 / MediaQuery.devicePixelRatioOf(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surfaceColor = isDark ? AppColors.darkSurface : AppColors.background;
-    final hairlineColor = isDark ? AppColors.darkBorder : AppColors.border;
+    final hairlineColor = Theme.of(context)
+        .colorScheme
+        .onSurface
+        .withValues(alpha: AppLargeTitleTokens.hairlineColorOpacity);
     final titleColor =
         isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
     final subtitleColor =
@@ -218,10 +237,10 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
           left: 0,
           right: 0,
           bottom: 0,
-          height: AppLargeTitleTokens.hairlineWidth,
+          height: hairlineHeight,
           child: Opacity(
             key: AppLargeTitleSliverHeader.hairlineKey,
-            opacity: progress > 0 ? progress : 0,
+            opacity: hairlineOpacity,
             child: ColoredBox(color: hairlineColor),
           ),
         ),
