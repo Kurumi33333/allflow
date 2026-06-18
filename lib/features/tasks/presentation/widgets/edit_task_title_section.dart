@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
@@ -157,37 +158,30 @@ class _EditTaskSwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
-          child: Row(
-            children: [
-              Icon(
-                icon,
+    return AppPressableSurface(
+      onPressed: onTap,
+      alignment: Alignment.centerLeft,
+      constraints: const BoxConstraints(minHeight: 52),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+            size: 20,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              title,
+              style: AppTypography.cardTitle.copyWith(
                 color:
                     isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                size: 20,
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  title,
-                  style: AppTypography.cardTitle.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Switch(value: value, onChanged: (_) => onTap()),
-            ],
+            ),
           ),
-        ),
+          const SizedBox(width: AppSpacing.sm),
+          Switch(value: value, onChanged: (_) => onTap()),
+        ],
       ),
     );
   }

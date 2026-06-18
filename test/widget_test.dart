@@ -2,8 +2,8 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
-import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/features/auth/presentation/pages/register_page.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
@@ -18,8 +18,6 @@ import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
-import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
-import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
@@ -437,51 +435,62 @@ void main() {
     expect(find.text('确认草稿'), findsOneWidget);
     expect(find.text('加入我的待办'), findsOneWidget);
     expect(find.text('发布到空间'), findsOneWidget);
+    expect(find.text('原始'), findsNothing);
+    expect(find.text('返回值'), findsNothing);
+    expect(find.byTooltip('返回'), findsOneWidget);
+    expect(find.byTooltip('更多'), findsOneWidget);
+    expect(find.byTooltip('关闭'), findsNothing);
+
+    await tester.tap(find.byTooltip('更多'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('原始'), findsOneWidget);
     expect(find.text('返回值'), findsOneWidget);
   });
 
-  testWidgets('Review drafts header actions align with close control', (
+  testWidgets('Review drafts header uses left back and right menu action', (
     tester,
   ) async {
     await tester.pumpWidget(_buildTestApp(const ReviewDraftsPage()));
     await tester.pumpAndSettle();
-
-    final closeRect = tester.getRect(find.byTooltip('关闭'));
-    final sourceRect = tester.getRect(_appButtonWithLabel('原始'));
-    final responseRect = tester.getRect(_appButtonWithLabel('返回值'));
-
-    expect(
-      sourceRect.center.dy,
-      moreOrLessEquals(closeRect.center.dy, epsilon: precisionErrorTolerance),
+    await tester.drag(
+      find.byType(CustomScrollView),
+      const Offset(0, -AppLargeTitleTokens.expandedHeight),
     );
+    await tester.pump();
+
+    final backRect = tester.getRect(find.byTooltip('返回'));
+    final moreRect = tester.getRect(find.byTooltip('更多'));
+    final titleRect = tester.getRect(
+      find.byKey(AppLargeTitleSliverHeader.navTitleKey),
+    );
+
     expect(
-      responseRect.center.dy,
-      moreOrLessEquals(closeRect.center.dy, epsilon: precisionErrorTolerance),
+      moreRect.center.dy,
+      moreOrLessEquals(backRect.center.dy, epsilon: precisionErrorTolerance),
     );
     expect(find.textContaining('AI 从文本中识别出'), findsOneWidget);
-    expect(responseRect.right, lessThan(closeRect.left));
+    expect(find.byTooltip('关闭'), findsNothing);
+    expect(find.text('原始'), findsNothing);
+    expect(find.text('返回值'), findsNothing);
+    expect(backRect.left, AppLargeTitleTokens.horizontalPadding);
+    expect(backRect.right, lessThan(titleRect.left));
+    expect(moreRect.left, greaterThan(titleRect.right));
     expect(
-      closeRect.left - responseRect.right,
-      greaterThanOrEqualTo(AppSpacing.sm),
+      moreRect.right,
+      lessThanOrEqualTo(
+        tester.getSize(find.byType(MaterialApp)).width -
+            AppLargeTitleTokens.horizontalPadding,
+      ),
     );
     expect(
-      sourceRect.height,
+      moreRect.height,
       lessThanOrEqualTo(AppActionTokens.iconBtnSizeMd),
     );
     expect(
-        sourceRect.height,
-        greaterThanOrEqualTo(
-          AppActionTokens.buttonHeight(AppActionSize.sm),
-        ));
-    expect(
-      responseRect.height,
-      lessThanOrEqualTo(AppActionTokens.iconBtnSizeMd),
+      moreRect.width,
+      AppActionTokens.iconBtnSizeMd,
     );
-    expect(
-        responseRect.height,
-        greaterThanOrEqualTo(
-          AppActionTokens.buttonHeight(AppActionSize.sm),
-        ));
   });
 
   testWidgets('Review drafts bottom actions use tokenized fade background', (
@@ -569,48 +578,39 @@ void main() {
     );
   });
 
-  testWidgets('Review drafts top header uses tokenized fade overlay', (
+  testWidgets('Review drafts top header uses collapsing solid surface', (
     tester,
   ) async {
     await tester.pumpWidget(_buildTestApp(const ReviewDraftsPage()));
     await tester.pumpAndSettle();
 
-    final container = tester.widget<Container>(
+    final surface = tester.widget<ColoredBox>(
       find.descendant(
         of: find.byKey(AppLargeTitleSliverHeader.backgroundKey),
-        matching: find.byType(Container),
+        matching: find.byType(ColoredBox),
       ),
     );
-    final decoration = container.decoration! as BoxDecoration;
-    final gradient = decoration.gradient as LinearGradient;
+    final backgroundPositioned = tester.widget<Positioned>(
+      find.ancestor(
+        of: find.byKey(AppLargeTitleSliverHeader.backgroundKey),
+        matching: find.byType(Positioned),
+      ),
+    );
 
     expect(find.byType(AppLargeTitleSliverHeader), findsOneWidget);
-    expect(find.byKey(AppEdgeFadeOverlay.appBarKey), findsNothing);
-    expect(decoration.color, isNull);
-    expect(decoration.boxShadow, isNull);
-    expect(gradient.begin, Alignment.topCenter);
-    expect(gradient.end, Alignment.bottomCenter);
-    expect(gradient.stops, AppPageLayoutTokens.topActionFadeStops);
-    expect(AppPageLayoutTokens.topActionFadeTopOpacity, 0.92);
-    expect(AppPageLayoutTokens.topActionFadeMiddleOpacity, 0.72);
-    expect(AppPageLayoutTokens.topActionFadeBottomOpacity, 0.0);
-    expect(AppPageLayoutTokens.topActionFadeTopOpacity, lessThan(1.0));
+    expect(surface.color, AppColors.background);
     expect(
-      AppPageLayoutTokens.topActionFadeBottomOpacity,
-      lessThan(AppPageLayoutTokens.topActionFadeTopOpacity),
+      backgroundPositioned.height,
+      AppLargeTitleTokens.collapsedHeight,
     );
-    expect(gradient.colors, [
-      AppColors.background.withValues(
-        alpha: AppPageLayoutTokens.topActionFadeTopOpacity,
-      ),
-      AppColors.background.withValues(
-        alpha: AppPageLayoutTokens.topActionFadeMiddleOpacity,
-      ),
-      AppColors.background.withValues(
-        alpha: AppPageLayoutTokens.topActionFadeBottomOpacity,
-      ),
-    ]);
-    expect(find.byKey(AppEdgeFadeOverlay.scaffoldKey), findsNothing);
+    expect(
+      tester
+          .widget<Opacity>(
+            find.byKey(AppLargeTitleSliverHeader.backgroundKey),
+          )
+          .opacity,
+      0,
+    );
   });
 
   testWidgets('Review draft cards render without shadows', (tester) async {
@@ -631,12 +631,6 @@ void main() {
     expect(cardDecorations.every((decoration) => decoration.shadows == null),
         true);
   });
-}
-
-Finder _appButtonWithLabel(String label) {
-  return find.byWidgetPredicate(
-    (widget) => widget is AppButton && widget.label == label,
-  );
 }
 
 Widget _reviewDraftsActionsHarness(bool isDark) {

@@ -1,6 +1,8 @@
 import 'package:allflow/shared/widgets/app_press_motion.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:flutter/material.dart';
+import 'package:motor/motor.dart';
 
 class AppPressableSurface extends StatelessWidget {
   const AppPressableSurface({
@@ -20,6 +22,9 @@ class AppPressableSurface extends StatelessWidget {
     this.overlayColor,
     this.customBorder,
     this.clipBehavior = Clip.none,
+    this.pressScale,
+    this.pressOpacity,
+    this.pressMotionBuilder,
   });
 
   final Widget child;
@@ -37,6 +42,9 @@ class AppPressableSurface extends StatelessWidget {
   final Color? overlayColor;
   final ShapeBorder? customBorder;
   final Clip clipBehavior;
+  final double? pressScale;
+  final double? pressOpacity;
+  final Motion Function(BuildContext context)? pressMotionBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +126,12 @@ class AppPressableSurface extends StatelessWidget {
     }
 
     if (onPressed != null) {
-      current = AppPressMotion(child: current);
+      current = AppPressMotion(
+        pressScale: pressScale ?? AppMotion.pressScale,
+        pressOpacity: pressOpacity ?? AppMotion.pressOpacity,
+        motionBuilder: pressMotionBuilder,
+        child: current,
+      );
     }
 
     if (tooltip != null) {

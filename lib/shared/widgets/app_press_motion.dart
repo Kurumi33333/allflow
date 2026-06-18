@@ -11,10 +11,20 @@ class AppPressMotion extends StatefulWidget {
     super.key,
     required this.child,
     this.enabled = true,
+    this.pressScale = AppMotion.pressScale,
+    this.restScale = AppMotion.restScale,
+    this.pressOpacity = AppMotion.pressOpacity,
+    this.restOpacity = AppMotion.restOpacity,
+    this.motionBuilder,
   });
 
   final Widget child;
   final bool enabled;
+  final double pressScale;
+  final double restScale;
+  final double pressOpacity;
+  final double restOpacity;
+  final Motion Function(BuildContext context)? motionBuilder;
 
   @override
   State<AppPressMotion> createState() => _AppPressMotionState();
@@ -40,21 +50,21 @@ class _AppPressMotionState extends State<AppPressMotion> {
       onPointerUp: (_) => _setPressed(false),
       onPointerCancel: (_) => _setPressed(false),
       child: SingleMotionBuilder(
-        motion: AppMotion.buttonPressMotion(context),
-        value: _pressed ? AppMotion.pressScale : AppMotion.restScale,
+        motion: (widget.motionBuilder ?? AppMotion.buttonPressMotion)(context),
+        value: _pressed ? widget.pressScale : widget.restScale,
         child: widget.child,
         builder: (context, scale, child) {
-          final pressRange = AppMotion.restScale - AppMotion.pressScale;
+          final pressRange = widget.restScale - widget.pressScale;
           final progress = pressRange == 0
               ? AppMotion.hiddenProgress
-              : ((AppMotion.restScale - scale) / pressRange)
+              : ((widget.restScale - scale) / pressRange)
                   .clamp(
                     AppMotion.hiddenProgress,
                     AppMotion.visibleProgress,
                   )
                   .toDouble();
-          final opacity = AppMotion.restOpacity -
-              (AppMotion.restOpacity - AppMotion.pressOpacity) * progress;
+          final opacity = widget.restOpacity -
+              (widget.restOpacity - widget.pressOpacity) * progress;
           return Transform.scale(
             scale: scale,
             child: Opacity(

@@ -7,7 +7,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 
 class AppTaskCard extends StatelessWidget {
   const AppTaskCard({
@@ -175,39 +175,31 @@ class _DoneButton extends StatelessWidget {
         compact ? color.withValues(alpha: isDark ? 0.34 : 0.24) : color;
     const doneIconColor = AppColors.taskCompletedFg;
 
-    return Semantics(
-      button: true,
-      label: done ? '标记为未完成' : '标记为已完成',
-      child: SizedBox(
-        width: tapTarget,
-        height: tapTarget,
-        child: AppPressMotion(
-          enabled: onTap != null,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: Center(
-              child: Transform.scale(
-                scale: scale,
-                child: Container(
-                  width: size,
-                  height: size,
-                  decoration: ShapeDecoration(
-                    color: done ? doneBackground : Colors.transparent,
-                    shape: AppShapes.smoothRect(
-                      AppRadius.sm,
-                      side: BorderSide(
-                        color: done ? doneBorderColor : color,
-                        width: done ? 1.5 : 1.8,
-                      ),
-                    ),
+    return SizedBox(
+      width: tapTarget,
+      height: tapTarget,
+      child: AppPressableSurface(
+        onPressed: onTap,
+        semanticLabel: done ? '标记为未完成' : '标记为已完成',
+        child: Center(
+          child: Transform.scale(
+            scale: scale,
+            child: Container(
+              width: size,
+              height: size,
+              decoration: ShapeDecoration(
+                color: done ? doneBackground : Colors.transparent,
+                shape: AppShapes.smoothRect(
+                  AppRadius.sm,
+                  side: BorderSide(
+                    color: done ? doneBorderColor : color,
+                    width: done ? 1.5 : 1.8,
                   ),
-                  child: done
-                      ? Icon(AppIcons.check,
-                          size: iconSize, color: doneIconColor)
-                      : null,
                 ),
               ),
+              child: done
+                  ? Icon(AppIcons.check, size: iconSize, color: doneIconColor)
+                  : null,
             ),
           ),
         ),

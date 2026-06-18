@@ -1,5 +1,6 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_inline_header_search.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
@@ -71,6 +72,31 @@ void main() {
 
     final collapsingLeft = tester.getRect(searchButton).left;
     expect(collapsingLeft, greaterThan(expandedLeft));
+  });
+
+  testWidgets('search button keeps legacy press spring', (tester) async {
+    await tester.pumpWidget(_buildHost());
+
+    final searchButton = find.byType(AppIconButton);
+    final pressMotionFinder = find.descendant(
+      of: searchButton,
+      matching: find.byType(SingleMotionBuilder),
+    );
+    final initialBuilder =
+        tester.widget<SingleMotionBuilder>(pressMotionFinder);
+    expect(initialBuilder.motion, isA<CupertinoMotion>());
+    final initialMotion = initialBuilder.motion as CupertinoMotion;
+    expect(initialMotion.duration, AppMotion.searchPressSpring);
+    expect(initialMotion.bounce, AppMotion.searchPressBounce);
+
+    final gesture = await tester.startGesture(tester.getCenter(searchButton));
+    await tester.pump();
+
+    final pressedBuilder =
+        tester.widget<SingleMotionBuilder>(pressMotionFinder);
+    expect(pressedBuilder.value, AppMotion.searchPressScale);
+
+    await gesture.up();
   });
 
   testWidgets('expanded field keeps token gap and smooth rectangle shell', (

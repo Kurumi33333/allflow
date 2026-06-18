@@ -22,6 +22,7 @@ import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_motion_scale_fade_out.dart';
@@ -30,6 +31,8 @@ import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+enum _ReviewDraftsMenuAction { source, aiResponse }
 
 class ReviewDraftsPage extends ConsumerStatefulWidget {
   const ReviewDraftsPage({super.key, this.targetSpace});
@@ -180,29 +183,38 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
       title: l10n.draftsTitle,
       subtitle:
           '${l10n.draftsDetectedPrefix} $_activeDraftCount ${l10n.draftsDetectedSuffix}',
+      leading: AppHeaderRoundIconAction(
+        icon: AppIcons.arrow_back_ios_new,
+        tooltip: l10n.navBack,
+        onPressed: _closeAndReturn,
+      ),
       actions: [
-        AppButton(
-          onPressed: () => _showSourceDialog(
-              context, _resolveSourceText(draftsState.sourceText)),
-          leading: Icon(AppIcons.description_outlined, size: 16),
-          label: l10n.draftsViewSource,
-          variant: AppActionVariant.tertiary,
-          size: AppActionSize.sm,
-          expand: false,
-        ),
-        AppButton(
-          onPressed: () =>
-              showAiRawResponseDialog(context, draftsState.aiRawResponse),
-          leading: Icon(AppIcons.bug_report_outlined, size: 16),
-          label: l10n.draftsViewAiResponse,
-          variant: AppActionVariant.tertiary,
-          size: AppActionSize.sm,
-          expand: false,
-        ),
-        AppHeaderRoundIconAction(
-          icon: AppIcons.close,
-          tooltip: '关闭',
-          onPressed: _closeAndReturn,
+        AppHeaderRoundMenuAction<_ReviewDraftsMenuAction>(
+          icon: AppIcons.more,
+          tooltip: '更多',
+          items: [
+            AppHeaderRoundMenuActionItem(
+              value: _ReviewDraftsMenuAction.source,
+              label: l10n.draftsViewSource,
+              icon: AppIcons.description_outlined,
+            ),
+            AppHeaderRoundMenuActionItem(
+              value: _ReviewDraftsMenuAction.aiResponse,
+              label: l10n.draftsViewAiResponse,
+              icon: AppIcons.bug_report_outlined,
+            ),
+          ],
+          onSelected: (value) {
+            switch (value) {
+              case _ReviewDraftsMenuAction.source:
+                _showSourceDialog(
+                  context,
+                  _resolveSourceText(draftsState.sourceText),
+                );
+              case _ReviewDraftsMenuAction.aiResponse:
+                showAiRawResponseDialog(context, draftsState.aiRawResponse);
+            }
+          },
         ),
       ],
       slivers: [
