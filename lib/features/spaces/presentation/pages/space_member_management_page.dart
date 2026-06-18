@@ -3,7 +3,6 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
@@ -14,9 +13,8 @@ import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
-import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
+import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
-import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -38,10 +36,86 @@ class SpaceMemberManagementPage extends ConsumerWidget {
     final permission = ref.watch(spacePermissionProvider(space.id)).value ??
         const SpacePermission.member();
 
-    return AppPageScaffold(
-      safeArea: false,
-      extendBodyBehindAppBar: true,
-      appBar: AppGlassAppBar(title: l10n.spacesManageMembers),
+    final children = <Widget>[
+      if (permission.canManageMembers) ...[
+        _SectionTitle(label: l10n.spacesJoinRequests),
+        const SizedBox(height: AppSpacing.sm),
+        if (requests.isEmpty)
+          AppEmptyState(
+            icon: AppIcons.groups_outlined,
+            message: l10n.spacesNoJoinRequests,
+            variant: AppEmptyStateVariant.quiet,
+          )
+        else
+          for (final request in requests)
+            _MemberRow(
+              member: request,
+              roleLabel: _roleLabel(context, request.role),
+              statusLabel: l10n.spacesStatusPending,
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppButton(
+                    label: l10n.spacesReject,
+                    size: AppActionSize.sm,
+                    variant: AppActionVariant.danger,
+                    expand: false,
+                    onPressed: () =>
+                        ref.read(spacesProvider.notifier).rejectMember(
+                              spaceId: space.id,
+                              userId: request.userId,
+                            ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  AppButton(
+                    label: l10n.spacesApprove,
+                    size: AppActionSize.sm,
+                    expand: false,
+                    onPressed: () =>
+                        ref.read(spacesProvider.notifier).approveMember(
+                              spaceId: space.id,
+                              userId: request.userId,
+                            ),
+                  ),
+                ],
+              ),
+            ),
+        const SizedBox(height: AppSpacing.sectionGap),
+      ],
+      _SectionTitle(label: l10n.spacesMembersList),
+      const SizedBox(height: AppSpacing.sm),
+      if (members.isEmpty)
+        AppEmptyState(
+          icon: AppIcons.groups_outlined,
+          message: l10n.spacesNoMembers,
+          variant: AppEmptyStateVariant.quiet,
+        )
+      else
+        for (final member in members)
+          _MemberRow(
+            member: member,
+            roleLabel: _roleLabel(context, member.role),
+            trailing: _canManageMember(permission, member)
+                ? AppIconButton(
+                    icon: AppIcons.settings_outlined,
+                    tooltip: l10n.spacesMemberActions,
+                    semanticLabel: l10n.spacesMemberActions,
+                    variant: AppActionVariant.tertiary,
+                    size: AppActionSize.sm,
+                    shape: AppIconButtonShape.roundedRect,
+                    onPressed: () => _showMemberActions(
+                      context: context,
+                      ref: ref,
+                      permission: permission,
+                      member: member,
+                    ),
+                  )
+                : null,
+          ),
+    ];
+
+    return AppLargeTitlePageScaffold(
+      title: l10n.spacesManageMembers,
       leading: AppIconButton(
         icon: AppIcons.arrow_back_ios_new,
         tooltip: l10n.navBack,
@@ -50,91 +124,17 @@ class SpaceMemberManagementPage extends ConsumerWidget {
         size: AppActionSize.md,
         onPressed: () => Navigator.of(context).maybePop(),
       ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.pageHorizontal,
-          AppPageLayoutTokens.appBarHeaderActionContentInset(context),
-          AppSpacing.pageHorizontal,
-          AppSpacing.pageBottom,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.pageHorizontal,
+            AppSpacing.sm,
+            AppSpacing.pageHorizontal,
+            AppSpacing.pageBottom,
+          ),
+          sliver: SliverList.list(children: children),
         ),
-        children: [
-          if (permission.canManageMembers) ...[
-            _SectionTitle(label: l10n.spacesJoinRequests),
-            const SizedBox(height: AppSpacing.sm),
-            if (requests.isEmpty)
-              AppEmptyState(
-                icon: AppIcons.groups_outlined,
-                message: l10n.spacesNoJoinRequests,
-                variant: AppEmptyStateVariant.quiet,
-              )
-            else
-              for (final request in requests)
-                _MemberRow(
-                  member: request,
-                  roleLabel: _roleLabel(context, request.role),
-                  statusLabel: l10n.spacesStatusPending,
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AppButton(
-                        label: l10n.spacesReject,
-                        size: AppActionSize.sm,
-                        variant: AppActionVariant.danger,
-                        expand: false,
-                        onPressed: () =>
-                            ref.read(spacesProvider.notifier).rejectMember(
-                                  spaceId: space.id,
-                                  userId: request.userId,
-                                ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      AppButton(
-                        label: l10n.spacesApprove,
-                        size: AppActionSize.sm,
-                        expand: false,
-                        onPressed: () =>
-                            ref.read(spacesProvider.notifier).approveMember(
-                                  spaceId: space.id,
-                                  userId: request.userId,
-                                ),
-                      ),
-                    ],
-                  ),
-                ),
-            const SizedBox(height: AppSpacing.sectionGap),
-          ],
-          _SectionTitle(label: l10n.spacesMembersList),
-          const SizedBox(height: AppSpacing.sm),
-          if (members.isEmpty)
-            AppEmptyState(
-              icon: AppIcons.groups_outlined,
-              message: l10n.spacesNoMembers,
-              variant: AppEmptyStateVariant.quiet,
-            )
-          else
-            for (final member in members)
-              _MemberRow(
-                member: member,
-                roleLabel: _roleLabel(context, member.role),
-                trailing: _canManageMember(permission, member)
-                    ? AppIconButton(
-                        icon: AppIcons.settings_outlined,
-                        tooltip: l10n.spacesMemberActions,
-                        semanticLabel: l10n.spacesMemberActions,
-                        variant: AppActionVariant.tertiary,
-                        size: AppActionSize.sm,
-                        shape: AppIconButtonShape.roundedRect,
-                        onPressed: () => _showMemberActions(
-                          context: context,
-                          ref: ref,
-                          permission: permission,
-                          member: member,
-                        ),
-                      )
-                    : null,
-              ),
-        ],
-      ),
+      ],
     );
   }
 

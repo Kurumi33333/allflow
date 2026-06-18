@@ -26,6 +26,7 @@ class EditTaskContent extends StatelessWidget {
     required this.hasSourceText,
     required this.hasAiRawResponse,
     this.showCompletedToggle = true,
+    this.scrollable = true,
   });
 
   final Task task;
@@ -43,10 +44,62 @@ class EditTaskContent extends StatelessWidget {
   final bool hasSourceText;
   final bool hasAiRawResponse;
   final bool showCompletedToggle;
+  final bool scrollable;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final children = <Widget>[
+      EditTaskSectionCard(
+        isDark: isDark,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.cardPadding,
+          AppSpacing.cardPadding,
+          AppSpacing.cardPadding,
+          AppSpacing.sm,
+        ),
+        child: Column(
+          children: [
+            EditTaskTitleSection(
+              isDark: isDark,
+              titleController: titleController,
+            ),
+            EditTaskDivider(isDark: isDark),
+            EditTaskPropertiesSection(
+              isDark: isDark,
+              task: task,
+              onToggleImportant: onToggleImportant,
+              onToggleCompleted: onToggleCompleted,
+              showCompletedToggle: showCompletedToggle,
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: AppSpacing.sectionGap),
+      EditTaskScheduleSection(
+        isDark: isDark,
+        dueAt: dueAt,
+        reminderLeadMinutes: reminderLeadMinutes,
+        onPickDeadline: onPickDeadline,
+        onPickReminders: onPickReminders,
+      ),
+      const SizedBox(height: AppSpacing.sectionGap),
+      EditTaskNotesSection(
+        isDark: isDark,
+        note: task.note,
+        noNotesText: l10n.editTaskNoNotes,
+        onShowSourceText: onShowSourceText,
+        onShowAiRawResponse: onShowAiRawResponse,
+        showSourceTextAction: hasSourceText,
+        showAiRawAction: hasAiRawResponse,
+      ),
+    ];
+    if (!scrollable) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+    }
     return ListView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.pageHorizontal,
@@ -54,51 +107,7 @@ class EditTaskContent extends StatelessWidget {
         AppSpacing.pageHorizontal,
         AppSpacing.lg,
       ),
-      children: [
-        EditTaskSectionCard(
-          isDark: isDark,
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.cardPadding,
-            AppSpacing.cardPadding,
-            AppSpacing.cardPadding,
-            AppSpacing.sm,
-          ),
-          child: Column(
-            children: [
-              EditTaskTitleSection(
-                isDark: isDark,
-                titleController: titleController,
-              ),
-              EditTaskDivider(isDark: isDark),
-              EditTaskPropertiesSection(
-                isDark: isDark,
-                task: task,
-                onToggleImportant: onToggleImportant,
-                onToggleCompleted: onToggleCompleted,
-                showCompletedToggle: showCompletedToggle,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sectionGap),
-        EditTaskScheduleSection(
-          isDark: isDark,
-          dueAt: dueAt,
-          reminderLeadMinutes: reminderLeadMinutes,
-          onPickDeadline: onPickDeadline,
-          onPickReminders: onPickReminders,
-        ),
-        const SizedBox(height: AppSpacing.sectionGap),
-        EditTaskNotesSection(
-          isDark: isDark,
-          note: task.note,
-          noNotesText: l10n.editTaskNoNotes,
-          onShowSourceText: onShowSourceText,
-          onShowAiRawResponse: onShowAiRawResponse,
-          showSourceTextAction: hasSourceText,
-          showAiRawAction: hasAiRawResponse,
-        ),
-      ],
+      children: children,
     );
   }
 }

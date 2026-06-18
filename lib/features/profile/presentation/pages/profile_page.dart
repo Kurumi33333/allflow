@@ -12,7 +12,7 @@ import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
-import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:go_router/go_router.dart';
@@ -30,17 +30,8 @@ class ProfilePage extends StatelessWidget {
     final email = user?.email ?? l10n.settingsProfileEmail;
     final bottomInset = AppPageLayoutTokens.bottomInset(context);
 
-    return AppPageScaffold(
-      safeArea: false,
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.pageHorizontal,
-        AppPageLayoutTokens.headerActionContentInset(
-          context,
-          gap: AppPageLayoutTokens.headerSectionContentGap,
-        ),
-        AppSpacing.pageHorizontal,
-        bottomInset,
-      ),
+    return AppLargeTitlePageScaffold(
+      title: l10n.navProfile,
       actions: [
         AppHeaderRoundIconAction(
           icon: AppIcons.settings_outlined,
@@ -50,30 +41,42 @@ class ProfilePage extends StatelessWidget {
           ),
         ),
       ],
-      children: [
-        ProfileUserCard(
-          displayName: displayName,
-          email: email,
-          onLogout: () => _confirmLogout(context),
-        ),
-        const SizedBox(height: AppSpacing.sectionGap),
-        ProfileMenuSection(
-          title: l10n.profileSectionOther,
-          items: [
-            ProfileMenuItemData(
-              AppIcons.help_outline,
-              l10n.profileMenuHelp,
-              l10n.profileMenuHelpSubtitle,
-              ProfileMenuAction.help,
-            ),
-            ProfileMenuItemData(
-              AppIcons.info_outline,
-              l10n.profileMenuAbout,
-              l10n.profileMenuAboutSubtitle,
-              ProfileMenuAction.about,
-            ),
-          ],
-          onAction: _handleMenuAction,
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.pageHorizontal,
+            AppSpacing.sm,
+            AppSpacing.pageHorizontal,
+            bottomInset,
+          ),
+          sliver: SliverList.list(
+            children: [
+              ProfileUserCard(
+                displayName: displayName,
+                email: email,
+                onLogout: () => _confirmLogout(context),
+              ),
+              const SizedBox(height: AppSpacing.sectionGap),
+              ProfileMenuSection(
+                title: l10n.profileSectionOther,
+                items: [
+                  ProfileMenuItemData(
+                    AppIcons.help_outline,
+                    l10n.profileMenuHelp,
+                    l10n.profileMenuHelpSubtitle,
+                    ProfileMenuAction.help,
+                  ),
+                  ProfileMenuItemData(
+                    AppIcons.info_outline,
+                    l10n.profileMenuAbout,
+                    l10n.profileMenuAboutSubtitle,
+                    ProfileMenuAction.about,
+                  ),
+                ],
+                onAction: _handleMenuAction,
+              ),
+            ],
+          ),
         ),
       ],
     );

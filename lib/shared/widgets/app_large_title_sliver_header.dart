@@ -10,7 +10,7 @@ class AppLargeTitleSliverHeader extends StatelessWidget {
   const AppLargeTitleSliverHeader({
     super.key,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     this.leading,
     this.actions = const <Widget>[],
     this.expandedHeight = AppLargeTitleTokens.expandedHeight,
@@ -38,7 +38,7 @@ class AppLargeTitleSliverHeader extends StatelessWidget {
   }
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final Widget? leading;
   final List<Widget> actions;
   final double expandedHeight;
@@ -74,7 +74,7 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
   });
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final Widget? leading;
   final List<Widget> actions;
   final double expandedHeight;
@@ -153,12 +153,16 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
                   child: Opacity(
                     key: AppLargeTitleSliverHeader.navTitleKey,
                     opacity: navTitleOpacity,
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.navTitle.copyWith(color: titleColor),
-                    ),
+                    child: navTitleOpacity == 0
+                        ? const SizedBox.shrink()
+                        : Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.navTitle.copyWith(
+                              color: titleColor,
+                            ),
+                          ),
                   ),
                 ),
               ),
@@ -205,30 +209,34 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
                 Opacity(
                   key: AppLargeTitleSliverHeader.largeTitleKey,
                   opacity: largeTitleOpacity,
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.displayLarge.copyWith(
-                      color: titleColor,
+                  child: largeTitleOpacity == 0
+                      ? const SizedBox.shrink()
+                      : Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.displayLarge.copyWith(
+                            color: titleColor,
+                          ),
+                        ),
+                ),
+                if (subtitle != null && subtitle!.isNotEmpty) ...[
+                  const SizedBox(
+                    height: AppLargeTitleTokens.titleSubtitleGap,
+                  ),
+                  Opacity(
+                    key: AppLargeTitleSliverHeader.subtitleKey,
+                    opacity: largeTitleOpacity,
+                    child: Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: subtitleColor,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(
-                  height: AppLargeTitleTokens.titleSubtitleGap,
-                ),
-                Opacity(
-                  key: AppLargeTitleSliverHeader.subtitleKey,
-                  opacity: largeTitleOpacity,
-                  child: Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: subtitleColor,
-                    ),
-                  ),
-                ),
+                ],
               ],
             ),
           ),

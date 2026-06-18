@@ -15,8 +15,8 @@ import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
-import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
-import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -93,12 +93,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         _task.sourceText != null && _task.sourceText!.trim().isNotEmpty;
     final hasAiRawResponse =
         resolvedAiRaw != null && resolvedAiRaw.trim().isNotEmpty;
-    return AppPageScaffold(
-      safeArea: false,
-      extendBodyBehindAppBar: true,
-      appBar: AppGlassAppBar(
-        title: context.l10n.editTaskTitle,
-      ),
+    return AppLargeTitlePageScaffold(
+      title: context.l10n.editTaskTitle,
       leading: AppHeaderRoundIconAction(
         icon: AppIcons.arrow_back_ios_new,
         tooltip: '返回',
@@ -117,31 +113,45 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
           onPressed: _saveTask,
         ),
       ],
-      body: EditTaskContent(
-        task: _task,
-        isDark: isDark,
-        titleController: _titleController,
-        dueAt: _dueAt,
-        reminderLeadMinutes: _reminderLeadMinutes,
-        onSave: _saveTask,
-        onToggleImportant: () => setState(
-            () => _task = _task.copyWith(isImportant: !_task.isImportant)),
-        onToggleCompleted: () => setState(() {
-          final nextCompleted = !_task.isCompleted;
-          _task = _task.copyWith(
-            isCompleted: nextCompleted,
-            status: nextCompleted ? TaskStatus.completed : TaskStatus.pending,
-            completedAt: nextCompleted ? DateTime.now() : null,
-          );
-        }),
-        onPickDeadline: _pickDeadline,
-        onPickReminders: _pickReminders,
-        onShowSourceText: _showSourceTextDialog,
-        onShowAiRawResponse: () =>
-            showAiRawResponseDialog(context, resolvedAiRaw),
-        hasSourceText: hasSourceText,
-        hasAiRawResponse: hasAiRawResponse,
-      ),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.pageHorizontal,
+            AppSpacing.sm,
+            AppSpacing.pageHorizontal,
+            AppSpacing.lg,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: EditTaskContent(
+              task: _task,
+              isDark: isDark,
+              titleController: _titleController,
+              dueAt: _dueAt,
+              reminderLeadMinutes: _reminderLeadMinutes,
+              onSave: _saveTask,
+              onToggleImportant: () => setState(() =>
+                  _task = _task.copyWith(isImportant: !_task.isImportant)),
+              onToggleCompleted: () => setState(() {
+                final nextCompleted = !_task.isCompleted;
+                _task = _task.copyWith(
+                  isCompleted: nextCompleted,
+                  status:
+                      nextCompleted ? TaskStatus.completed : TaskStatus.pending,
+                  completedAt: nextCompleted ? DateTime.now() : null,
+                );
+              }),
+              onPickDeadline: _pickDeadline,
+              onPickReminders: _pickReminders,
+              onShowSourceText: _showSourceTextDialog,
+              onShowAiRawResponse: () =>
+                  showAiRawResponseDialog(context, resolvedAiRaw),
+              hasSourceText: hasSourceText,
+              hasAiRawResponse: hasAiRawResponse,
+              scrollable: false,
+            ),
+          ),
+        ),
+      ],
     );
   }
 

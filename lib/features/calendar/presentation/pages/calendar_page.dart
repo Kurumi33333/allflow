@@ -17,9 +17,10 @@ import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_inline_header_search.dart';
-import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:allflow/shared/widgets/app_skeleton.dart';
+import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -122,121 +123,125 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     final calendarSectionGap =
         _isCalendarExpanded ? AppSpacing.sectionGap : AppSpacing.xs;
 
-    return AppPageScaffold(
-      safeArea: false,
-      padding: EdgeInsets.zero,
-      body: MediaQuery.removePadding(
-        context: context,
-        removeTop: true,
-        child: Padding(
-          padding: EdgeInsets.only(
-            top: AppPageLayoutTokens.headerActionContentInset(context),
-          ),
-          child: tasksAsync.when(
-            skipLoadingOnRefresh: true,
-            skipLoadingOnReload: true,
-            data: (tasks) {
-              final normalizedQuery = _searchQuery.trim();
-              final isSearching = normalizedQuery.isNotEmpty;
-              final selectedDateTasks =
-                  ref.watch(selectedDateTasksProvider(_selectedDate));
-              final filteredTasks = isSearching
-                  ? searchTasks(tasks, normalizedQuery)
-                  : selectedDateTasks;
-              final taskCounts = ref.watch(calendarTaskCountsProvider);
-              return Column(
+    final slivers = tasksAsync.when(
+      skipLoadingOnRefresh: true,
+      skipLoadingOnReload: true,
+      data: (tasks) {
+        final normalizedQuery = _searchQuery.trim();
+        final isSearching = normalizedQuery.isNotEmpty;
+        final selectedDateTasks =
+            ref.watch(selectedDateTasksProvider(_selectedDate));
+        final filteredTasks = isSearching
+            ? searchTasks(tasks, normalizedQuery)
+            : selectedDateTasks;
+        final taskCounts = ref.watch(calendarTaskCountsProvider);
+        return <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pageHorizontal,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.pageHorizontal,
-                    ),
-                    child: CalendarMonthGrid(
-                      visibleMonth: _visibleMonth,
-                      selectedDate: _selectedDate,
-                      today: _normalizeDate(DateTime.now()),
-                      localeTag: _localeTag(context),
-                      taskCounts: taskCounts,
-                      isExpanded: _isCalendarExpanded,
-                      onSelectDate: _selectDate,
-                      onMonthChanged: _changeMonth,
-                      onToggleExpanded: () => setState(
-                        () => _isCalendarExpanded = !_isCalendarExpanded,
-                      ),
+                  const SizedBox(height: AppSpacing.sm),
+                  CalendarMonthGrid(
+                    visibleMonth: _visibleMonth,
+                    selectedDate: _selectedDate,
+                    today: _normalizeDate(DateTime.now()),
+                    localeTag: _localeTag(context),
+                    taskCounts: taskCounts,
+                    isExpanded: _isCalendarExpanded,
+                    onSelectDate: _selectDate,
+                    onMonthChanged: _changeMonth,
+                    onToggleExpanded: () => setState(
+                      () => _isCalendarExpanded = !_isCalendarExpanded,
                     ),
                   ),
                   SizedBox(height: calendarSectionGap),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.pageHorizontal,
-                    ),
-                    child: AppSectionHeader(
-                      title:
-                          isSearching ? l10n.commonSearch : _dayHeader(context),
-                      trailing: Text(
-                        l10n.calendarTaskCount(filteredTasks.length),
-                        style: AppTypography.captionBold.copyWith(
-                          color: isDark
-                              ? AppColors.darkTextTertiary
-                              : AppColors.textTertiary,
-                        ),
+                  AppSectionHeader(
+                    title:
+                        isSearching ? l10n.commonSearch : _dayHeader(context),
+                    trailing: Text(
+                      l10n.calendarTaskCount(filteredTasks.length),
+                      style: AppTypography.captionBold.copyWith(
+                        color: isDark
+                            ? AppColors.darkTextTertiary
+                            : AppColors.textTertiary,
                       ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.blockGap),
-                  Expanded(
-                    child: filteredTasks.isEmpty
-                        ? Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.pageHorizontal,
-                            ),
-                            child: AppEmptyState(
-                              icon: AppIcons.event_busy_outlined,
-                              message: l10n.calendarNoTasks,
-                              variant: AppEmptyStateVariant.quiet,
-                            ),
-                          )
-                        : CalendarTaskListSection(
-                            tasks: filteredTasks,
-                            now: DateTime.now(),
-                            onTaskTap: _openTask,
-                            onTaskCompleteTap: _toggleTaskComplete,
-                            onTaskDelete: _handleDeleteTap,
-                            horizontalInset: AppSpacing.pageHorizontal,
-                            bottomPadding: bottomInset + AppSpacing.xl,
-                          ),
-                  ),
-                ],
-              );
-            },
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.pageHorizontal,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppSkeletonHeader(),
-                  SizedBox(height: AppSpacing.sectionGap),
-                  AppSkeletonTaskList(),
                 ],
               ),
             ),
-            error: (_, __) => AppEmptyState(
-              icon: AppIcons.error_outline,
-              message: l10n.authUnknownError,
+          ),
+          if (filteredTasks.isEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pageHorizontal,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: AppEmptyState(
+                  icon: AppIcons.event_busy_outlined,
+                  message: l10n.calendarNoTasks,
+                  variant: AppEmptyStateVariant.quiet,
+                ),
+              ),
+            )
+          else
+            CalendarTaskListSliver(
+              tasks: filteredTasks,
+              now: DateTime.now(),
+              onTaskTap: _openTask,
+              onTaskCompleteTap: _toggleTaskComplete,
+              onTaskDelete: _handleDeleteTap,
+              horizontalInset: AppSpacing.pageHorizontal,
+              bottomPadding: bottomInset + AppSpacing.xl,
+            ),
+        ];
+      },
+      loading: () => const <Widget>[
+        SliverPadding(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.pageHorizontal,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: AppSpacing.sm),
+                AppSkeletonHeader(),
+                SizedBox(height: AppSpacing.sectionGap),
+                AppSkeletonTaskList(),
+              ],
             ),
           ),
         ),
-      ),
-      actions: [
-        AppInlineHeaderSearch(
-          query: _searchQuery,
-          hintText: l10n.commonSearch,
-          tooltip: l10n.commonSearch,
-          onQueryChanged: (value) => setState(() => _searchQuery = value),
+      ],
+      error: (_, __) => <Widget>[
+        SliverToBoxAdapter(
+          child: AppEmptyState(
+            icon: AppIcons.error_outline,
+            message: l10n.authUnknownError,
+          ),
         ),
       ],
+    );
+
+    return AppSlidableActionScope(
+      child: AppLargeTitlePageScaffold(
+        title: l10n.navCalendar,
+        actions: [
+          AppInlineHeaderSearch(
+            query: _searchQuery,
+            hintText: l10n.commonSearch,
+            tooltip: l10n.commonSearch,
+            onQueryChanged: (value) => setState(() => _searchQuery = value),
+          ),
+        ],
+        slivers: slivers,
+      ),
     );
   }
 }
