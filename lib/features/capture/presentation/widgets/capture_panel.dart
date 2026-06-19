@@ -1,0 +1,36 @@
+import 'package:allflow/features/capture/presentation/services/capture_image_recognition_service.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_flow.dart';
+import 'package:allflow/services/speech/speech_service.dart';
+import 'package:flutter/material.dart';
+
+class CapturePanel extends StatelessWidget {
+  const CapturePanel({
+    super.key,
+    required this.isActive,
+    required this.onDestinationOpening,
+    this.imagePicker,
+    this.imageRecognitionService,
+    this.recognizedImageTextSubmitter,
+    this.speech,
+  });
+
+  final bool isActive;
+  final VoidCallback onDestinationOpening;
+  final CaptureImagePicker? imagePicker;
+  final CaptureImageRecognitionService? imageRecognitionService;
+  final Future<void> Function(String text)? recognizedImageTextSubmitter;
+  final CaptureSpeechService? speech;
+
+  @override
+  Widget build(BuildContext context) {
+    return CaptureFlow(
+      isActive: isActive,
+      imagePicker: imagePicker,
+      imageRecognitionService: imageRecognitionService,
+      recognizedImageTextSubmitter: recognizedImageTextSubmitter,
+      speech: speech,
+      presentation: CaptureFlowPresentation.panel,
+      onDestinationOpening: onDestinationOpening,
+    );
+  }
+}

@@ -47,4 +47,20 @@ void main() {
     expect(service, contains('on PlatformException'));
     expect(service, contains('on MissingPluginException'));
   });
+
+  test('main navigation capture uses embedded panel without page route', () {
+    final holder = File(
+      'lib/features/navigation/presentation/pages/main_navigation_holder.dart',
+    ).readAsStringSync();
+    final shell = File(
+      'lib/features/navigation/presentation/widgets/main_navigation_shell.dart',
+    ).readAsStringSync();
+
+    expect(holder, contains('CapturePanel'));
+    expect(holder, isNot(contains('CapturePage')));
+    expect(holder, isNot(contains('appSecondaryPageRoute')));
+    expect(shell, contains('AppModalBottomPanel'));
+    expect(shell, isNot(contains('BackdropFilter')));
+    expect(shell, isNot(contains('ImageFiltered')));
+  });
 }
