@@ -1,20 +1,22 @@
-import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
+import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_panel.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
 import 'package:allflow/features/profile/presentation/pages/profile_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
-import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class MainNavigationHolder extends StatefulWidget {
+class MainNavigationHolder extends ConsumerStatefulWidget {
   const MainNavigationHolder({super.key});
 
   @override
-  State<MainNavigationHolder> createState() => _MainNavigationHolderState();
+  ConsumerState<MainNavigationHolder> createState() =>
+      _MainNavigationHolderState();
 }
 
-class _MainNavigationHolderState extends State<MainNavigationHolder> {
+class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
   static const _inboxIndex = 0;
   static const _calendarIndex = 1;
   static const _spacesIndex = 2;
@@ -22,6 +24,8 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
 
   int _selectedIndex = _inboxIndex;
   final Set<int> _visitedIndexes = {_inboxIndex};
+  bool _capturePanelCreated = false;
+  bool _capturePanelVisible = false;
 
   void _goToTab(int index) {
     if (index == _selectedIndex) return;
@@ -38,15 +42,23 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
   }
 
   void _openCapture() {
-    Navigator.of(context).push(
-      appSecondaryPageRoute(
-        builder: (_) => const CapturePage(),
-      ),
-    );
+    if (_capturePanelVisible) return;
+    setState(() {
+      _capturePanelCreated = true;
+      _capturePanelVisible = true;
+    });
+  }
+
+  void _closeCapture() {
+    if (!_capturePanelVisible) return;
+    setState(() => _capturePanelVisible = false);
   }
 
   @override
   Widget build(BuildContext context) {
+    final captureProcessing = ref.watch(
+      captureDraftsProvider.select((value) => value.isProcessing),
+    );
     return MainNavigationShell(
       selectedIndex: _selectedIndex,
       pages: [
@@ -67,6 +79,16 @@ class _MainNavigationHolderState extends State<MainNavigationHolder> {
       onTabSelected: _goToTab,
       onCaptureTap: _openCapture,
       onBackToHome: _goHome,
+      capturePanelVisible: _capturePanelVisible,
+      capturePanelDismissEnabled: !captureProcessing,
+      onCaptureDismiss: _closeCapture,
+      capturePanel: _capturePanelCreated
+          ? CapturePanel(
+              key: const Key('main-navigation-capture-panel'),
+              isActive: _capturePanelVisible,
+              onDestinationOpening: _closeCapture,
+            )
+          : null,
     );
   }
 }

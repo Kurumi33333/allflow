@@ -9,6 +9,7 @@ import 'package:allflow/features/spaces/presentation/providers/shared_tasks_prov
 import 'package:allflow/shared/widgets/app_bottom_nav.dart';
 import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
 import 'package:allflow/shared/widgets/app_motion_opacity.dart';
+import 'package:allflow/shared/widgets/app_modal_bottom_panel.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +23,10 @@ class MainNavigationShell extends StatefulWidget {
     required this.onTabSelected,
     required this.onCaptureTap,
     required this.onBackToHome,
+    this.capturePanel,
+    this.capturePanelVisible = false,
+    this.capturePanelDismissEnabled = true,
+    this.onCaptureDismiss,
     this.syncStatus,
     this.hasPendingSharedTasks,
   });
@@ -31,6 +36,10 @@ class MainNavigationShell extends StatefulWidget {
   final ValueChanged<int> onTabSelected;
   final VoidCallback onCaptureTap;
   final VoidCallback onBackToHome;
+  final Widget? capturePanel;
+  final bool capturePanelVisible;
+  final bool capturePanelDismissEnabled;
+  final VoidCallback? onCaptureDismiss;
   final SyncRuntimeStatus? syncStatus;
   final bool? hasPendingSharedTasks;
 
@@ -43,44 +52,64 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return PopScope(
-      canPop: widget.selectedIndex == 0,
+      canPop: !widget.capturePanelVisible && widget.selectedIndex == 0,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && widget.selectedIndex != 0) {
+        if (didPop) return;
+        if (widget.capturePanelVisible) {
+          if (widget.capturePanelDismissEnabled) {
+            widget.onCaptureDismiss?.call();
+          }
+          return;
+        }
+        if (widget.selectedIndex != 0) {
           widget.onBackToHome();
         }
       },
-      child: Scaffold(
-        backgroundColor: isDark ? AppColors.darkSurface : AppColors.background,
-        extendBody: true,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            AppMotionIndexedStack(
-              index: widget.selectedIndex,
-              children: widget.pages,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Scaffold(
+            backgroundColor:
+                isDark ? AppColors.darkSurface : AppColors.background,
+            extendBody: true,
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                AppMotionIndexedStack(
+                  index: widget.selectedIndex,
+                  children: widget.pages,
+                ),
+                _SyncStatusOverlay(
+                  statusOverride: widget.syncStatus,
+                ),
+                Positioned(
+                  right: AppSpacing.pageHorizontal,
+                  bottom:
+                      MediaQuery.paddingOf(context).bottom + 72 + AppSpacing.sm,
+                  child: _CaptureFab(onTap: widget.onCaptureTap),
+                ),
+              ],
             ),
-            _SyncStatusOverlay(
-              statusOverride: widget.syncStatus,
+            bottomNavigationBar: _NavigationBottomBar(
+              currentIndex: widget.selectedIndex,
+              hasPendingOverride: widget.hasPendingSharedTasks,
+              onTap: widget.onTabSelected,
             ),
-            Positioned(
-              right: AppSpacing.pageHorizontal,
-              bottom: MediaQuery.paddingOf(context).bottom + 72 + AppSpacing.sm,
-              child: _CaptureFab(onTap: widget.onCaptureTap),
+          ),
+          if (widget.capturePanel case final panel?)
+            AppModalBottomPanel(
+              visible: widget.capturePanelVisible,
+              dismissEnabled: widget.capturePanelDismissEnabled,
+              onDismiss: widget.onCaptureDismiss ?? _noop,
+              child: panel,
             ),
-            IgnorePointer(
-              child: const SizedBox.shrink(),
-            ),
-          ],
-        ),
-        bottomNavigationBar: _NavigationBottomBar(
-          currentIndex: widget.selectedIndex,
-          hasPendingOverride: widget.hasPendingSharedTasks,
-          onTap: widget.onTabSelected,
-        ),
+        ],
       ),
     );
   }
 }
+
+void _noop() {}
 
 class _SyncStatusOverlay extends StatelessWidget {
   const _SyncStatusOverlay({this.statusOverride});

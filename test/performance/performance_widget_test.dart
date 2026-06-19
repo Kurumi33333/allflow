@@ -5,6 +5,8 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_page_body.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_panel.dart';
+import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
@@ -14,6 +16,8 @@ import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
+import 'package:allflow/data/sync/sync_runtime_status.dart';
+import 'package:allflow/services/speech/speech_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -204,6 +208,31 @@ void main() {
 
     expect(result.elapsed, lessThan(PerformanceBudget.widgetHardLimit));
   });
+
+  testWidgets('main navigation opens capture panel within pump budget', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildTestApp(const _CapturePanelPerformanceHost()),
+    );
+    await tester.pump();
+
+    final result = await measureWidget(
+      'capture panel first frame',
+      () async {
+        await tester.tap(find.byKey(const Key('bottom-tab-capture')));
+        await tester.pump();
+      },
+    );
+
+    expect(
+      find.byKey(const Key('captureQuickAddTextField')),
+      findsOneWidget,
+    );
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.byType(ImageFiltered), findsNothing);
+    expect(result.elapsed, lessThan(PerformanceBudget.widgetHardLimit));
+  });
 }
 
 class _SettingsRouteHost extends StatelessWidget {
@@ -222,6 +251,72 @@ class _SettingsRouteHost extends StatelessWidget {
       ),
     );
   }
+}
+
+class _CapturePanelPerformanceHost extends StatefulWidget {
+  const _CapturePanelPerformanceHost();
+
+  @override
+  State<_CapturePanelPerformanceHost> createState() =>
+      _CapturePanelPerformanceHostState();
+}
+
+class _CapturePanelPerformanceHostState
+    extends State<_CapturePanelPerformanceHost> {
+  var _created = false;
+  var _visible = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MainNavigationShell(
+      selectedIndex: 0,
+      pages: const [
+        SizedBox.expand(),
+        SizedBox.shrink(),
+        SizedBox.shrink(),
+        SizedBox.shrink(),
+      ],
+      onTabSelected: (_) {},
+      onCaptureTap: () {
+        setState(() {
+          _created = true;
+          _visible = true;
+        });
+      },
+      onBackToHome: () {},
+      capturePanelVisible: _visible,
+      capturePanelDismissEnabled: true,
+      onCaptureDismiss: () => setState(() => _visible = false),
+      capturePanel: _created
+          ? CapturePanel(
+              isActive: _visible,
+              onDestinationOpening: () => setState(() => _visible = false),
+              speech: const _AvailableSpeech(),
+            )
+          : null,
+      syncStatus: const SyncRuntimeStatus.idle(),
+      hasPendingSharedTasks: false,
+    );
+  }
+}
+
+class _AvailableSpeech implements CaptureSpeechService {
+  const _AvailableSpeech();
+
+  @override
+  bool get isListening => false;
+
+  @override
+  Future<bool> initialize() async => true;
+
+  @override
+  Future<void> startListening({
+    required ValueChanged<String> onResult,
+    ValueChanged<String>? onPartial,
+  }) async {}
+
+  @override
+  Future<void> stopListening() async {}
 }
 
 Widget _buildTestApp(Widget home, {List<Override> overrides = const []}) {
