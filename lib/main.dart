@@ -16,6 +16,7 @@ import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/services/display/display_refresh_rate_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 late final SharedPreferences sharedPrefs;
@@ -54,6 +55,11 @@ class _MyAppState extends ConsumerState<MyApp> {
   void initState() {
     super.initState();
     _appliedReduceMotion = ref.read(settingsProvider).reduceMotion;
+    unawaited(
+      DisplayRefreshRateService.setHighRefreshRateEnabled(
+        ref.read(settingsProvider).highRefreshRate,
+      ),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(syncBootstrapProvider);
@@ -82,6 +88,12 @@ class _MyAppState extends ConsumerState<MyApp> {
     ref.listen<bool>(
       settingsProvider.select((value) => value.reduceMotion),
       (previous, next) => _scheduleReduceMotion(next),
+    );
+    ref.listen<bool>(
+      settingsProvider.select((value) => value.highRefreshRate),
+      (previous, next) {
+        unawaited(DisplayRefreshRateService.setHighRefreshRateEnabled(next));
+      },
     );
     final themeMode =
         ref.watch(settingsProvider.select((value) => value.themeMode));

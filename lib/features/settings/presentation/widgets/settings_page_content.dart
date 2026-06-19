@@ -26,6 +26,7 @@ class SettingsPageContent extends StatelessWidget {
     required this.onThemeModeSelected,
     required this.onDailySummaryEnabledChanged,
     required this.onReduceMotionChanged,
+    required this.onHighRefreshRateChanged,
     required this.onSaveSourceTextChanged,
     required this.onPickSummaryTime,
     required this.onAddReminder,
@@ -48,6 +49,7 @@ class SettingsPageContent extends StatelessWidget {
   final ValueChanged<ThemeMode> onThemeModeSelected;
   final ValueChanged<bool>? onDailySummaryEnabledChanged;
   final ValueChanged<bool>? onReduceMotionChanged;
+  final ValueChanged<bool>? onHighRefreshRateChanged;
   final ValueChanged<bool> onSaveSourceTextChanged;
   final Future<void> Function() onPickSummaryTime;
   final Future<void> Function(int minutes) onAddReminder;
@@ -90,6 +92,7 @@ class SettingsPageContent extends StatelessWidget {
                 onThemeModeSelected: onThemeModeSelected,
                 onDailySummaryEnabledChanged: onDailySummaryEnabledChanged,
                 onReduceMotionChanged: onReduceMotionChanged,
+                onHighRefreshRateChanged: onHighRefreshRateChanged,
                 onAddReminder: onAddReminder,
                 onRemoveReminder: onRemoveReminder,
                 onPickSummaryTime: onPickSummaryTime,

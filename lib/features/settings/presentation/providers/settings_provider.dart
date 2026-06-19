@@ -11,6 +11,7 @@ const _dailySummaryHourKey = 'settings.daily_summary_hour';
 const _dailySummaryMinuteKey = 'settings.daily_summary_minute';
 const _saveSourceTextKey = 'settings.save_source_text';
 const _reduceMotionKey = 'settings.reduce_motion';
+const _highRefreshRateKey = 'settings.high_refresh_rate';
 const _profileDisplayNameKey = 'settings.profile_display_name';
 const _profileEmailKey = 'settings.profile_email';
 const _reminderLeadMinutesKey = 'settings.reminder_lead_minutes';
@@ -25,6 +26,7 @@ class SettingsState {
     required this.dailySummaryTime,
     required this.saveSourceText,
     required this.reduceMotion,
+    required this.highRefreshRate,
     required this.displayName,
     required this.email,
     required this.reminderLeadMinutes,
@@ -35,6 +37,7 @@ class SettingsState {
   final TimeOfDay dailySummaryTime;
   final bool saveSourceText;
   final bool reduceMotion;
+  final bool highRefreshRate;
   final String displayName;
   final String email;
   final List<int> reminderLeadMinutes;
@@ -45,6 +48,7 @@ class SettingsState {
     TimeOfDay? dailySummaryTime,
     bool? saveSourceText,
     bool? reduceMotion,
+    bool? highRefreshRate,
     String? displayName,
     String? email,
     List<int>? reminderLeadMinutes,
@@ -55,6 +59,7 @@ class SettingsState {
       dailySummaryTime: dailySummaryTime ?? this.dailySummaryTime,
       saveSourceText: saveSourceText ?? this.saveSourceText,
       reduceMotion: reduceMotion ?? this.reduceMotion,
+      highRefreshRate: highRefreshRate ?? this.highRefreshRate,
       displayName: displayName ?? this.displayName,
       email: email ?? this.email,
       reminderLeadMinutes: reminderLeadMinutes ?? this.reminderLeadMinutes,
@@ -86,6 +91,7 @@ final class SettingsNotifier extends Notifier<SettingsState> {
           _readDailySummaryTime(prefs) ?? _defaultDailySummaryTime,
       saveSourceText: prefs.getBool(_saveSourceTextKey) ?? true,
       reduceMotion: prefs.getBool(_reduceMotionKey) ?? false,
+      highRefreshRate: prefs.getBool(_highRefreshRateKey) ?? true,
       displayName: _readStoredString(prefs, _profileDisplayNameKey) ??
           _displayNameFromUser(user) ??
           _defaultDisplayName,
@@ -185,6 +191,11 @@ final class SettingsNotifier extends Notifier<SettingsState> {
     await _prefs.setBool(_reduceMotionKey, value);
   }
 
+  Future<void> setHighRefreshRate(bool value) async {
+    state = state.copyWith(highRefreshRate: value);
+    await _prefs.setBool(_highRefreshRateKey, value);
+  }
+
   Future<void> setProfile({
     required String displayName,
     required String email,
@@ -226,6 +237,7 @@ final class SettingsNotifier extends Notifier<SettingsState> {
       dailySummaryTime: _defaultDailySummaryTime,
       saveSourceText: true,
       reduceMotion: false,
+      highRefreshRate: true,
       displayName: _displayNameFromUser(user) ?? _defaultDisplayName,
       email: _emailFromUser(user) ?? _defaultEmail,
       reminderLeadMinutes: List<int>.from(fallbackReminderLeadMinutes),
@@ -239,6 +251,7 @@ final class SettingsNotifier extends Notifier<SettingsState> {
         _dailySummaryMinuteKey, _defaultDailySummaryTime.minute);
     await _prefs.setBool(_saveSourceTextKey, true);
     await _prefs.setBool(_reduceMotionKey, false);
+    await _prefs.setBool(_highRefreshRateKey, true);
     await _prefs.setString(_profileDisplayNameKey, defaultState.displayName);
     await _prefs.setString(_profileEmailKey, defaultState.email);
     await _prefs.setStringList(
