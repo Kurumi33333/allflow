@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_task_stack_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
@@ -11,7 +12,9 @@ import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
+import 'package:allflow/shared/widgets/app_diff_task_list_motion.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:allflow/shared/widgets/app_stacked_task_list.dart';
 import 'package:allflow/shared/widgets/app_task_list_motion_item.dart';
 import 'package:figma_squircle/figma_squircle.dart';
@@ -67,6 +70,10 @@ void main() {
     expect(find.text('已完成任务5'), findsNothing);
     expect(find.text('更早'), findsNothing);
     expect(find.byType(SliverMainAxisGroup), findsOneWidget);
+    expect(
+      find.byType(AppDiffTaskSliverListMotion<Task>),
+      findsOneWidget,
+    );
     for (final item in tester.widgetList<AppTaskListMotionItem>(
       find.byType(AppTaskListMotionItem),
     )) {
@@ -846,7 +853,7 @@ void main() {
     expect(lastSurfaceBottom, lessThanOrEqualTo(revealBottom));
   });
 
-  testWidgets('pending stack uses physical card pose motion builders',
+  testWidgets('pending stack uses one flow-driven physical card pose',
       (tester) async {
     final now = DateTime(2026, 5, 29, 12);
     final pendingTasks = List.generate(
@@ -875,15 +882,64 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final stack = find.byType(AppStackedTaskList<Task>);
+    expect(
+      find.descendant(of: stack, matching: find.byType(Flow)),
+      findsOneWidget,
+    );
     expect(
       find.descendant(
-        of: find.byType(AppStackedTaskList<Task>),
+        of: stack,
         matching: find.byWidgetPredicate(
           (widget) => widget is MotionBuilder && widget is! SingleMotionBuilder,
         ),
       ),
-      findsWidgets,
+      findsNothing,
     );
+  });
+
+  testWidgets('large pending stack settles into lazy sliver rows',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final taskCount = InboxPageTokens.completedPageSize *
+        InboxPageTokens.completedLoadMoreStep *
+        AppTaskStackTokens.maxCollapsedItems;
+    final lastTaskIndex = taskCount - 1;
+    final pendingTasks = List.generate(
+      taskCount,
+      (index) => Task(
+        id: 'lazy-stack-pending-$index',
+        userId: 'user-1',
+        title: '懒构建任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                pending: pendingTasks,
+                now: now,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('懒构建任务$lastTaskIndex'), findsNothing);
+    expect(find.byType(Slidable).evaluate().length, lessThan(taskCount));
+
+    await tester.tap(find.bySemanticsLabel('展开今天剩余任务'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('懒构建任务$lastTaskIndex'), findsNothing);
+    expect(find.byType(AppDiffTaskSliverListMotion<Task>), findsWidgets);
+    expect(find.byType(Slidable).evaluate().length, lessThan(taskCount));
   });
 
   testWidgets('three-item pending groups stay as a regular list',
@@ -1084,6 +1140,27 @@ void main() {
     expect(pendingTitle.style?.color, AppColors.darkTextPrimary);
     expect(completedTitle.style?.color, AppColors.darkTextSecondary);
     expect(completedCount.style?.color, AppColors.darkTextTertiary);
+  });
+
+  testWidgets('inbox task row disables outer press motion only',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: InboxTaskRow(
+              title: '外层不缩放',
+              timeLabel: '今天',
+              onTap: () {},
+              onCheckboxTap: (_) {},
+              checkbox: const InboxTaskCheckbox(checked: false),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(AppPressMotion), findsOneWidget);
   });
 
   testWidgets('checkbox checkmark animates through motor progress',

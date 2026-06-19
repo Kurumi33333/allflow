@@ -21,8 +21,10 @@ class AppStackedTaskList<T> extends StatefulWidget {
     this.initiallyExpanded = false,
     this.expanded,
     this.onExpandedChanged,
+    this.onExpandedSettled,
     this.onOutgoingChanged,
     this.onOutgoingComplete,
+    this.renderExpandedList = true,
   });
 
   final List<T> items;
@@ -32,8 +34,10 @@ class AppStackedTaskList<T> extends StatefulWidget {
   final bool initiallyExpanded;
   final bool? expanded;
   final ValueChanged<bool>? onExpandedChanged;
+  final VoidCallback? onExpandedSettled;
   final ValueChanged<bool>? onOutgoingChanged;
   final ValueChanged<T>? onOutgoingComplete;
+  final bool renderExpandedList;
 
   static const expandedRevealKey = ValueKey('app-stacked-task-list-reveal');
 
@@ -41,37 +45,83 @@ class AppStackedTaskList<T> extends StatefulWidget {
   State<AppStackedTaskList<T>> createState() => _AppStackedTaskListState<T>();
 }
 
-class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>> {
+class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>>
+    with SingleTickerProviderStateMixin {
   late bool _expanded;
   bool _showExpandedList = false;
+  bool _transitioning = false;
+  late final BoundedSingleMotionController _progress;
 
   @override
   void initState() {
     super.initState();
-    _expanded = widget.initiallyExpanded;
-    _showExpandedList = widget.initiallyExpanded;
+    final expanded = widget.expanded ?? widget.initiallyExpanded;
+    _expanded = expanded;
+    _showExpandedList = expanded && widget.renderExpandedList;
+    _progress = BoundedSingleMotionController(
+      motion: const CupertinoMotion.bouncy(
+        duration: AppTaskStackTokens.taskStackExpand,
+        extraBounce: AppTaskStackTokens.taskStackBounce,
+        snapToEnd: true,
+      ),
+      vsync: this,
+      initialValue:
+          expanded ? AppMotion.visibleProgress : AppMotion.hiddenProgress,
+      lowerBound: AppMotion.hiddenProgress,
+      upperBound: AppMotion.visibleProgress,
+    )..addStatusListener(_handleMotionStatus);
   }
 
   @override
   void didUpdateWidget(covariant AppStackedTaskList<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_effectiveExpanded && _showExpandedList) {
-      _showExpandedList = false;
+    final oldExpanded = _expandedFor(oldWidget);
+    final expanded = _effectiveExpanded;
+    if (oldExpanded != expanded) {
+      _animateTo(expanded);
+    } else if (!expanded && _showExpandedList) {
+      setState(() => _showExpandedList = false);
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!AppMotion.systemReduced(context)) return;
+    _progress.value = _effectiveExpanded
+        ? AppMotion.visibleProgress
+        : AppMotion.hiddenProgress;
+    _transitioning = false;
+    _showExpandedList = _effectiveExpanded && widget.renderExpandedList;
+  }
+
+  @override
+  void dispose() {
+    _progress
+      ..removeStatusListener(_handleMotionStatus)
+      ..dispose();
+    super.dispose();
   }
 
   bool get _effectiveExpanded =>
       (widget.expanded ?? _expanded) || widget.outgoingItems.isNotEmpty;
 
+  bool _expandedFor(AppStackedTaskList<T> value) {
+    return (value.expanded ?? _expanded) || value.outgoingItems.isNotEmpty;
+  }
+
   @override
   Widget build(BuildContext context) {
     final expanded = _effectiveExpanded;
     if (AppMotion.systemReduced(context)) {
+      if (expanded && widget.renderExpandedList) {
+        return _buildExpandedList(context);
+      }
       return expanded
-          ? _buildExpandedList(context)
+          ? _buildPhysicsStack(context, expanded: true)
           : _buildStaticStack(context);
     }
-    if (expanded && _showExpandedList) {
+    if (expanded && _showExpandedList && widget.renderExpandedList) {
       return _buildExpandedList(context);
     }
 
@@ -83,60 +133,114 @@ class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>> {
     required bool expanded,
   }) {
     final itemCount = widget.items.length;
-    final targetHeight =
-        expanded ? _expandedHeight(itemCount) : _collapsedHeight(itemCount);
-    final initialHeight =
-        expanded ? _collapsedHeight(itemCount) : _expandedHeight(itemCount);
+    final previewLimit = _transitioning || expanded
+        ? widget.items.length
+        : AppTaskStackTokens.maxCollapsedItems;
+    final previewItems =
+        widget.items.take(previewLimit).toList(growable: false);
+    final expandedHeight = _expandedHeight(itemCount);
 
-    return SingleMotionBuilder(
-      motion: AppMotion.taskStackMotion(context, expanded: expanded),
-      value: targetHeight,
-      from: initialHeight,
-      onAnimationStatusChanged: (status) {
-        // motor 的 bouncy 弹簧在展开方向落定时上报的是 dismissed 而非
-        // completed，两个终止态都视为「动画结束」，否则永远切不回真实列表。
-        final settled = status == AnimationStatus.completed ||
-            status == AnimationStatus.dismissed;
-        if (!settled || !expanded || !mounted) {
-          return;
-        }
-        setState(() => _showExpandedList = true);
-      },
-      builder: (context, height, child) {
-        return ClipRect(
-          child: Align(
-            key: AppStackedTaskList.expandedRevealKey,
-            alignment: Alignment.topCenter,
-            heightFactor: _heightFactorFor(height, itemCount),
-            child: SizedBox(
-              height: _expandedHeight(itemCount),
-              child: child,
+    final animatedCards = Flow(
+      delegate: _StackCardsFlowDelegate(
+        progress: _progress,
+        itemCount: previewItems.length,
+      ),
+      children: [
+        for (final item in previewItems)
+          RepaintBoundary(child: widget.builder(context, item)),
+      ],
+    );
+
+    return Stack(
+      children: [
+        AnimatedBuilder(
+          animation: _progress,
+          child: SizedBox(
+            height: expandedHeight,
+            child: animatedCards,
+          ),
+          builder: (context, child) {
+            final height = _lerp(
+              _collapsedHeight(itemCount),
+              expandedHeight,
+              _progress.value,
+            );
+            return ClipRect(
+              child: Align(
+                key: AppStackedTaskList.expandedRevealKey,
+                alignment: Alignment.topCenter,
+                heightFactor: _heightFactorFor(height, itemCount),
+                child: child,
+              ),
+            );
+          },
+        ),
+        if (!expanded)
+          Positioned.fill(
+            child: AppPressableSurface(
+              onPressed: () => _setExpanded(true),
+              semanticLabel: '展开待办任务堆叠',
+              clipBehavior: Clip.none,
+              padding: EdgeInsets.zero,
+              child: const SizedBox.expand(),
             ),
           ),
-        );
-      },
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          for (var index = itemCount - 1; index >= 0; index -= 1)
-            _StackPositionedCard(
-              motion: AppMotion.taskStackMotion(context, expanded: expanded),
-              expanded: expanded,
-              index: index,
-              child: widget.builder(context, widget.items[index]),
-            ),
-          if (!expanded)
-            Positioned.fill(
-              child: AppPressableSurface(
-                onPressed: () => _setExpanded(true),
-                semanticLabel: '展开待办任务堆叠',
-                clipBehavior: Clip.none,
-                padding: EdgeInsets.zero,
-                child: const SizedBox.expand(),
-              ),
-            ),
-        ],
-      ),
+      ],
+    );
+  }
+
+  void _animateTo(bool expanded) {
+    _showExpandedList = false;
+    if (AppMotion.systemReduced(context)) {
+      _progress.value =
+          expanded ? AppMotion.visibleProgress : AppMotion.hiddenProgress;
+      _transitioning = false;
+      _showExpandedList = expanded && widget.renderExpandedList;
+      return;
+    }
+    setState(() => _transitioning = true);
+    _progress.motion = AppMotion.taskStackMotion(
+      context,
+      expanded: expanded,
+    );
+    if (expanded) {
+      _progress.forward();
+    } else {
+      _progress.reverse();
+    }
+  }
+
+  void _handleMotionStatus(AnimationStatus status) {
+    final settled = status == AnimationStatus.completed ||
+        status == AnimationStatus.dismissed;
+    if (!settled || !mounted || !_transitioning) return;
+    setState(() {
+      _transitioning = false;
+      _showExpandedList = _effectiveExpanded && widget.renderExpandedList;
+    });
+    if (_effectiveExpanded) {
+      widget.onExpandedSettled?.call();
+    }
+  }
+
+  double _heightFactorFor(double height, int itemCount) {
+    final expandedHeight = _expandedHeight(itemCount);
+    if (expandedHeight <= AppMotion.hiddenProgress) {
+      return AppMotion.hiddenProgress;
+    }
+    return (height / expandedHeight)
+        .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
+        .toDouble();
+  }
+
+  Widget _buildExpandedList(BuildContext context) {
+    return AppDiffTaskListMotion<T>(
+      items: widget.items,
+      outgoingItems: widget.outgoingItems,
+      itemKey: widget.itemKey,
+      onOutgoingChanged: widget.onOutgoingChanged,
+      onOutgoingComplete: widget.onOutgoingComplete,
+      builder: widget.builder,
     );
   }
 
@@ -177,92 +281,70 @@ class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>> {
     );
   }
 
-  double _heightFactorFor(double height, int itemCount) {
-    final expandedHeight = _expandedHeight(itemCount);
-    if (expandedHeight <= AppMotion.hiddenProgress) {
-      return AppMotion.hiddenProgress;
-    }
-    return (height / expandedHeight)
-        .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
-        .toDouble();
-  }
-
-  Widget _buildExpandedList(BuildContext context) {
-    return AppDiffTaskListMotion<T>(
-      items: widget.items,
-      outgoingItems: widget.outgoingItems,
-      itemKey: widget.itemKey,
-      onOutgoingChanged: widget.onOutgoingChanged,
-      onOutgoingComplete: widget.onOutgoingComplete,
-      builder: widget.builder,
-    );
-  }
-
   void _setExpanded(bool value) {
-    _showExpandedList = false;
     if (widget.expanded != null) {
       widget.onExpandedChanged?.call(value);
       return;
     }
     setState(() => _expanded = value);
+    _animateTo(value);
   }
 }
 
-class _StackPositionedCard extends StatelessWidget {
-  const _StackPositionedCard({
-    required this.motion,
-    required this.expanded,
-    required this.index,
-    required this.child,
-  });
+class _StackCardsFlowDelegate extends FlowDelegate {
+  _StackCardsFlowDelegate({
+    required this.progress,
+    required this.itemCount,
+  }) : super(repaint: progress);
 
-  final Motion motion;
-  final bool expanded;
-  final int index;
-  final Widget child;
+  final Animation<double> progress;
+  final int itemCount;
 
   @override
-  Widget build(BuildContext context) {
-    final targetPose =
-        expanded ? _expandedPoseFor(index) : _collapsedPoseFor(index);
-    final initialPose =
-        expanded ? _collapsedPoseFor(index) : _expandedPoseFor(index);
+  BoxConstraints getConstraintsForChild(
+    int index,
+    BoxConstraints constraints,
+  ) {
+    return BoxConstraints.tightFor(width: constraints.maxWidth);
+  }
 
-    return MotionBuilder<_StackCardPose>(
-      motion: motion,
-      value: targetPose,
-      from: initialPose,
-      converter: const _StackCardPoseConverter(),
-      builder: (context, pose, child) {
-        final visible =
-            pose.opacity > AppTaskStackTokens.motionEndpointTolerance;
-        return Positioned(
-          top: pose.top,
-          left: AppMotion.hiddenProgress,
-          right: AppMotion.hiddenProgress,
-          child: IgnorePointer(
-            ignoring: !visible,
-            child: ExcludeSemantics(
-              excluding: !visible,
-              child: Transform.scale(
-                alignment: Alignment.topCenter,
-                scale: pose.scale,
-                child: Opacity(
-                  opacity: pose.opacity
-                      .clamp(
-                        AppMotion.hiddenProgress,
-                        AppMotion.visibleProgress,
-                      )
-                      .toDouble(),
-                  child: child,
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-      child: child,
-    );
+  @override
+  void paintChildren(FlowPaintingContext context) {
+    final rawProgress = progress.value;
+    final opacityProgress = rawProgress
+        .clamp(
+          AppMotion.hiddenProgress,
+          AppMotion.visibleProgress,
+        )
+        .toDouble();
+    for (var index = itemCount - 1; index >= 0; index -= 1) {
+      final collapsed = _collapsedPoseFor(index);
+      final expanded = _expandedPoseFor(index);
+      final top = _lerp(collapsed.top, expanded.top, rawProgress);
+      final scale = _lerp(collapsed.scale, expanded.scale, rawProgress);
+      final opacity =
+          _lerp(collapsed.opacity, expanded.opacity, opacityProgress).clamp(
+        AppMotion.hiddenProgress,
+        AppMotion.visibleProgress,
+      );
+      final childWidth =
+          context.getChildSize(index)?.width ?? context.size.width;
+      final horizontalInset = (context.size.width - childWidth * scale) / 2;
+      final transform = Matrix4.identity()
+        ..translateByDouble(horizontalInset, top, 0, 1)
+        ..scaleByDouble(scale, scale, 1, 1);
+      context.paintChild(
+        index,
+        transform: transform,
+        opacity: opacity.toDouble(),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _StackCardsFlowDelegate oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.itemCount != itemCount;
   }
 }
 
@@ -287,24 +369,6 @@ class _StackCardPose {
 
   @override
   int get hashCode => Object.hash(top, scale, opacity);
-}
-
-class _StackCardPoseConverter extends MotionConverter<_StackCardPose> {
-  const _StackCardPoseConverter();
-
-  @override
-  List<double> normalize(_StackCardPose value) {
-    return [value.top, value.scale, value.opacity];
-  }
-
-  @override
-  _StackCardPose denormalize(List<double> values) {
-    return _StackCardPose(
-      top: values[0],
-      scale: values[1],
-      opacity: values[2],
-    );
-  }
 }
 
 _StackCardPose _expandedPoseFor(int index) {
@@ -360,4 +424,8 @@ double _collapsedHeight(int itemCount) {
 
 double _expandedHeight(int itemCount) {
   return AppTaskStackTokens.expandedItemStride * itemCount;
+}
+
+double _lerp(double begin, double end, double progress) {
+  return begin + (end - begin) * progress;
 }

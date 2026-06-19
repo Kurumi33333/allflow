@@ -1,8 +1,8 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
-import 'package:allflow/shared/widgets/app_top_fade_mask.dart';
 import 'package:flutter/material.dart';
 
 class AppLargeTitlePageScaffold extends StatefulWidget {
@@ -115,8 +115,8 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
         ],
       ),
     );
-    final maskedScrollView = _LargeTitleContentMask(
-      child: scrollView,
+    final topFadeOverlay = _LargeTitleTopFadeOverlay(
+      backgroundColor: effectiveBackground,
     );
     final chromeOverlay = _LargeTitleOverlayChrome(
       title: widget.title,
@@ -133,7 +133,8 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          maskedScrollView,
+          scrollView,
+          topFadeOverlay,
           ...widget.overlays,
           chromeOverlay,
         ],
@@ -142,21 +143,37 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
   }
 }
 
-class _LargeTitleContentMask extends StatelessWidget {
-  const _LargeTitleContentMask({
-    required this.child,
+class _LargeTitleTopFadeOverlay extends StatelessWidget {
+  const _LargeTitleTopFadeOverlay({
+    required this.backgroundColor,
   });
 
-  final Widget child;
+  final Color backgroundColor;
 
   @override
   Widget build(BuildContext context) {
     final fadeHeight = MediaQuery.paddingOf(context).top +
         AppLargeTitleTokens.topFadeContentExtent;
-    return AppTopFadeMask(
+    return Positioned(
       key: AppLargeTitlePageScaffold.contentMaskKey,
-      fadeHeight: fadeHeight,
-      child: child,
+      left: 0,
+      right: 0,
+      top: 0,
+      height: fadeHeight,
+      child: IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                backgroundColor,
+                backgroundColor.withValues(alpha: AppMotion.hiddenProgress),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -18,7 +18,6 @@ import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
-import 'package:allflow/shared/widgets/app_top_fade_mask.dart';
 import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
@@ -560,7 +559,8 @@ void main() {
     );
   });
 
-  testWidgets('Review drafts masks scroll content behind overlay chrome', (
+  testWidgets('Review drafts overlays top fade without masking scroll content',
+      (
     tester,
   ) async {
     await tester.pumpWidget(_buildTestApp(const ReviewDraftsPage()));
@@ -574,24 +574,35 @@ void main() {
       find.byKey(AppLargeTitlePageScaffold.overlayChromeKey),
       findsOneWidget,
     );
-    final contentMask = tester.widget<AppTopFadeMask>(
+    final topFade = tester.widget<Positioned>(
       find.byKey(AppLargeTitlePageScaffold.contentMaskKey),
     );
     final maskContext = tester.element(
       find.byKey(AppLargeTitlePageScaffold.contentMaskKey),
     );
     expect(
-      contentMask.fadeHeight,
+      topFade.height,
       MediaQuery.paddingOf(maskContext).top +
           AppLargeTitleTokens.topFadeContentExtent,
     );
-    final shaderMask = tester.widget<ShaderMask>(
+    final fadeDecoration = tester.widget<DecoratedBox>(
       find.descendant(
         of: find.byKey(AppLargeTitlePageScaffold.contentMaskKey),
-        matching: find.byKey(AppTopFadeMask.contentShaderKey),
+        matching: find.byType(DecoratedBox),
       ),
     );
-    expect(shaderMask.blendMode, BlendMode.dstIn);
+    final gradient = fadeDecoration.decoration as BoxDecoration;
+    final linearGradient = gradient.gradient as LinearGradient;
+    expect(linearGradient.begin, Alignment.topCenter);
+    expect(linearGradient.end, Alignment.bottomCenter);
+    expect(linearGradient.colors.last.a, 0);
+    expect(
+      find.descendant(
+        of: find.byType(AppLargeTitlePageScaffold),
+        matching: find.byType(ShaderMask),
+      ),
+      findsNothing,
+    );
     expect(find.byType(BackdropFilter), findsNothing);
     expect(
       find.descendant(

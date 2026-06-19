@@ -180,22 +180,20 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
           ),
         if (showPendingSection) ...[
           for (final group in pendingGroups)
-            SliverToBoxAdapter(
-              child: _InboxPendingGroup(
-                group: group,
-                now: widget.now,
-                outgoingTasks: _pendingOutgoingTasksFor(group.bucket),
-                horizontalInset: widget.horizontalInset,
-                onOutgoingChanged: (hasOutgoing) => _setPendingGroupOutgoing(
-                  group.bucket,
-                  hasOutgoing,
-                ),
-                onOutgoingComplete: _removePendingOutgoing,
-                onTaskOpen: widget.onTaskOpen,
-                onTaskComplete: _handleCompleteTap,
-                onTaskDelete: widget.onTaskDelete,
-                onTaskSendToSpace: widget.onTaskSendToSpace,
+            _InboxPendingGroup(
+              group: group,
+              now: widget.now,
+              outgoingTasks: _pendingOutgoingTasksFor(group.bucket),
+              horizontalInset: widget.horizontalInset,
+              onOutgoingChanged: (hasOutgoing) => _setPendingGroupOutgoing(
+                group.bucket,
+                hasOutgoing,
               ),
+              onOutgoingComplete: _removePendingOutgoing,
+              onTaskOpen: widget.onTaskOpen,
+              onTaskComplete: _handleCompleteTap,
+              onTaskDelete: widget.onTaskDelete,
+              onTaskSendToSpace: widget.onTaskSendToSpace,
             ),
           if (showCompletedSection)
             const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md3)),
@@ -230,35 +228,31 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
               child: const SizedBox(height: AppSpacing.sm),
             ),
           ),
-          SliverToBoxAdapter(
-            child: AppMotionReveal(
-              visible: _showCompleted,
-              child: AppDiffTaskListMotion<Task>(
-                key: const ValueKey('completed-diff-list'),
-                items: completedVisible,
-                outgoingItems: _completedOutgoingTasks,
-                itemKey: (task) => task.id,
-                onOutgoingChanged: (hasOutgoing) {
-                  if (_completedHasOutgoing == hasOutgoing) return;
-                  setState(() => _completedHasOutgoing = hasOutgoing);
-                },
-                onOutgoingComplete: _removeCompletedOutgoing,
-                builder: (context, task) {
-                  return RepaintBoundary(
-                    child: _InboxCompletedRow(
-                      task: task,
-                      onTap: () => widget.onTaskOpen(task),
-                      onCompleteTap: (center) =>
-                          _handleCompleteTap(task, center),
-                      onDelete: () => widget.onTaskDelete(task),
-                      horizontalInset: widget.horizontalInset,
-                      showBottomDivider: task.id != lastCompletedVisibleId,
-                    ),
-                  );
-                },
-              ),
+          if (_showCompleted)
+            AppDiffTaskSliverListMotion<Task>(
+              key: const ValueKey('completed-diff-list'),
+              items: completedVisible,
+              outgoingItems: _completedOutgoingTasks,
+              itemKey: (task) => task.id,
+              estimatedExtent: AppTaskStackTokens.expandedItemStride,
+              onOutgoingChanged: (hasOutgoing) {
+                if (_completedHasOutgoing == hasOutgoing) return;
+                setState(() => _completedHasOutgoing = hasOutgoing);
+              },
+              onOutgoingComplete: _removeCompletedOutgoing,
+              builder: (context, task) {
+                return RepaintBoundary(
+                  child: _InboxCompletedRow(
+                    task: task,
+                    onTap: () => widget.onTaskOpen(task),
+                    onCompleteTap: (center) => _handleCompleteTap(task, center),
+                    onDelete: () => widget.onTaskDelete(task),
+                    horizontalInset: widget.horizontalInset,
+                    showBottomDivider: task.id != lastCompletedVisibleId,
+                  ),
+                );
+              },
             ),
-          ),
           if (_showCompleted && hasMore)
             SliverToBoxAdapter(
               child: _LoadMoreButton(
@@ -341,6 +335,7 @@ class _InboxPendingGroup extends StatefulWidget {
 
 class _InboxPendingGroupState extends State<_InboxPendingGroup> {
   bool _stackExpanded = false;
+  bool _stackSettled = false;
 
   @override
   void didUpdateWidget(covariant _InboxPendingGroup oldWidget) {
@@ -348,6 +343,7 @@ class _InboxPendingGroupState extends State<_InboxPendingGroup> {
     if (_taskCountWithOutgoing <= AppTaskStackTokens.maxCollapsedItems &&
         _stackExpanded) {
       _stackExpanded = false;
+      _stackSettled = false;
     }
   }
 
@@ -360,55 +356,131 @@ class _InboxPendingGroupState extends State<_InboxPendingGroup> {
         '${widget.group.label} ${widget.group.tasks.length + widget.outgoingTasks.length}';
     final stackable =
         _taskCountWithOutgoing > AppTaskStackTokens.maxCollapsedItems;
-    return Column(
+    final reducedMotion = AppMotion.systemReduced(context);
+    final pinnedTasks = widget.group.tasks
+        .take(AppTaskStackTokens.pinnedVisibleCount)
+        .toList(growable: false);
+    final stackedTasks = widget.group.tasks
+        .skip(AppTaskStackTokens.pinnedVisibleCount)
+        .toList(growable: false);
+    final showExpandedSliver =
+        stackable && _stackExpanded && (_stackSettled || reducedMotion);
+
+    return SliverMainAxisGroup(
       key: ValueKey('inbox-pending-group-${widget.group.bucket.name}'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            widget.horizontalInset + AppSpacing.xs2,
-            AppSpacing.xs,
-            widget.horizontalInset + AppSpacing.xs2,
-            AppSpacing.xs,
-          ),
-          child: Row(
-            children: [
-              Text(
-                heading,
-                style: AppTypography.captionBold.copyWith(
-                  color: _pendingGroupColor(context, widget.group.bucket),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              widget.horizontalInset + AppSpacing.xs2,
+              AppSpacing.xs,
+              widget.horizontalInset + AppSpacing.xs2,
+              AppSpacing.xs,
+            ),
+            child: Row(
+              children: [
+                Text(
+                  heading,
+                  style: AppTypography.captionBold.copyWith(
+                    color: _pendingGroupColor(context, widget.group.bucket),
+                  ),
                 ),
-              ),
-              if (stackable) ...[
-                const Spacer(),
-                _PendingStackToggle(
-                  label: widget.group.label,
-                  expanded: _stackExpanded,
-                  onTap: () => setState(() {
-                    _stackExpanded = !_stackExpanded;
-                  }),
-                ),
+                if (stackable) ...[
+                  const Spacer(),
+                  _PendingStackToggle(
+                    label: widget.group.label,
+                    expanded: _stackExpanded,
+                    onTap: () => _setStackExpanded(!_stackExpanded),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
-        _InboxPendingTaskList(
-          group: widget.group,
-          now: widget.now,
-          outgoingTasks: widget.outgoingTasks,
-          stackExpanded: _stackExpanded,
-          onStackExpandedChanged: (value) =>
-              setState(() => _stackExpanded = value),
-          horizontalInset: widget.horizontalInset,
-          onOutgoingChanged: widget.onOutgoingChanged,
-          onOutgoingComplete: widget.onOutgoingComplete,
-          onTaskOpen: widget.onTaskOpen,
-          onTaskComplete: widget.onTaskComplete,
-          onTaskDelete: widget.onTaskDelete,
-          onTaskSendToSpace: widget.onTaskSendToSpace,
-        ),
+        if (!stackable)
+          AppDiffTaskSliverListMotion<Task>(
+            key: ValueKey('pending-diff-list-${widget.group.bucket.name}'),
+            items: widget.group.tasks,
+            outgoingItems: widget.outgoingTasks,
+            itemKey: (task) => task.id,
+            estimatedExtent: AppTaskStackTokens.expandedItemStride,
+            onOutgoingChanged: widget.onOutgoingChanged,
+            onOutgoingComplete: widget.onOutgoingComplete,
+            builder: _buildRow,
+          ),
+        if (stackable) ...[
+          AppDiffTaskSliverListMotion<Task>(
+            key: ValueKey(
+              'pending-diff-list-${widget.group.bucket.name}-pinned',
+            ),
+            items: pinnedTasks,
+            outgoingItems: widget.outgoingTasks,
+            itemKey: (task) => task.id,
+            estimatedExtent: AppTaskStackTokens.expandedItemStride,
+            onOutgoingChanged: widget.onOutgoingChanged,
+            onOutgoingComplete: widget.onOutgoingComplete,
+            builder: _buildRow,
+          ),
+          SliverToBoxAdapter(
+            child: Offstage(
+              offstage: showExpandedSliver,
+              child: AppStackedTaskList<Task>(
+                key: ValueKey('pending-stack-${widget.group.bucket.name}'),
+                items: showExpandedSliver ? const [] : stackedTasks,
+                outgoingItems: widget.outgoingTasks,
+                expanded: _stackExpanded,
+                onExpandedChanged: _setStackExpanded,
+                onExpandedSettled: () {
+                  if (!mounted || !_stackExpanded || _stackSettled) return;
+                  setState(() => _stackSettled = true);
+                },
+                itemKey: (task) => task.id,
+                onOutgoingChanged: widget.onOutgoingChanged,
+                onOutgoingComplete: widget.onOutgoingComplete,
+                renderExpandedList: false,
+                builder: _buildRow,
+              ),
+            ),
+          ),
+          if (showExpandedSliver)
+            AppDiffTaskSliverListMotion<Task>(
+              key: ValueKey(
+                'pending-diff-sliver-${widget.group.bucket.name}-stacked',
+              ),
+              items: stackedTasks,
+              outgoingItems: widget.outgoingTasks,
+              itemKey: (task) => task.id,
+              estimatedExtent: AppTaskStackTokens.expandedItemStride,
+              onOutgoingChanged: widget.onOutgoingChanged,
+              onOutgoingComplete: widget.onOutgoingComplete,
+              builder: _buildRow,
+            ),
+        ],
       ],
     );
+  }
+
+  Widget _buildRow(BuildContext context, Task task) {
+    return RepaintBoundary(
+      child: _InboxPendingRow(
+        task: task,
+        now: widget.now,
+        onTap: () => widget.onTaskOpen(task),
+        onCompleteTap: (center) => widget.onTaskComplete(task, center),
+        onDelete: () => widget.onTaskDelete(task),
+        onSendToSpace: widget.onTaskSendToSpace != null
+            ? () => widget.onTaskSendToSpace!(task)
+            : null,
+        horizontalInset: widget.horizontalInset,
+      ),
+    );
+  }
+
+  void _setStackExpanded(bool value) {
+    setState(() {
+      _stackExpanded = value;
+      _stackSettled = false;
+    });
   }
 }
 
@@ -438,99 +510,6 @@ class _PendingStackToggle extends StatelessWidget {
         expanded ? AppIcons.keyboard_arrow_up : AppIcons.keyboard_arrow_down,
         size: AppTaskStackTokens.collapseControlIconSize,
         color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-      ),
-    );
-  }
-}
-
-class _InboxPendingTaskList extends StatelessWidget {
-  const _InboxPendingTaskList({
-    required this.group,
-    required this.now,
-    required this.outgoingTasks,
-    required this.stackExpanded,
-    required this.onStackExpandedChanged,
-    required this.horizontalInset,
-    required this.onOutgoingChanged,
-    required this.onOutgoingComplete,
-    required this.onTaskOpen,
-    required this.onTaskComplete,
-    required this.onTaskDelete,
-    this.onTaskSendToSpace,
-  });
-
-  final PendingTimeGroup group;
-  final DateTime now;
-  final List<Task> outgoingTasks;
-  final bool stackExpanded;
-  final ValueChanged<bool> onStackExpandedChanged;
-  final double horizontalInset;
-  final ValueChanged<bool> onOutgoingChanged;
-  final void Function(Task task) onOutgoingComplete;
-  final void Function(Task task) onTaskOpen;
-  final void Function(Task task, Offset checkboxCenter) onTaskComplete;
-  final void Function(Task task) onTaskDelete;
-  final void Function(Task task)? onTaskSendToSpace;
-
-  @override
-  Widget build(BuildContext context) {
-    final taskCountWithOutgoing = group.tasks.length + outgoingTasks.length;
-    if (taskCountWithOutgoing <= AppTaskStackTokens.maxCollapsedItems) {
-      return AppDiffTaskListMotion<Task>(
-        key: ValueKey('pending-diff-list-${group.bucket.name}'),
-        items: group.tasks,
-        outgoingItems: outgoingTasks,
-        itemKey: (task) => task.id,
-        onOutgoingChanged: onOutgoingChanged,
-        onOutgoingComplete: onOutgoingComplete,
-        builder: _buildRow,
-      );
-    }
-
-    final pinnedTasks = group.tasks
-        .take(AppTaskStackTokens.pinnedVisibleCount)
-        .toList(growable: false);
-    final stackedTasks = group.tasks
-        .skip(AppTaskStackTokens.pinnedVisibleCount)
-        .toList(growable: false);
-
-    return Column(
-      children: [
-        AppDiffTaskListMotion<Task>(
-          key: ValueKey('pending-diff-list-${group.bucket.name}-pinned'),
-          items: pinnedTasks,
-          outgoingItems: outgoingTasks,
-          itemKey: (task) => task.id,
-          onOutgoingChanged: onOutgoingChanged,
-          onOutgoingComplete: onOutgoingComplete,
-          builder: _buildRow,
-        ),
-        AppStackedTaskList<Task>(
-          key: ValueKey('pending-stack-${group.bucket.name}'),
-          items: stackedTasks,
-          outgoingItems: outgoingTasks,
-          expanded: stackExpanded,
-          onExpandedChanged: onStackExpandedChanged,
-          itemKey: (task) => task.id,
-          onOutgoingChanged: onOutgoingChanged,
-          onOutgoingComplete: onOutgoingComplete,
-          builder: _buildRow,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildRow(BuildContext context, Task task) {
-    return RepaintBoundary(
-      child: _InboxPendingRow(
-        task: task,
-        now: now,
-        onTap: () => onTaskOpen(task),
-        onCompleteTap: (center) => onTaskComplete(task, center),
-        onDelete: () => onTaskDelete(task),
-        onSendToSpace:
-            onTaskSendToSpace != null ? () => onTaskSendToSpace!(task) : null,
-        horizontalInset: horizontalInset,
       ),
     );
   }

@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,7 +24,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 late final SharedPreferences sharedPrefs;
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  _RuntimeDiagnostics.install(binding);
   await initializeDateFormatting('zh_CN');
   sharedPrefs = await SharedPreferences.getInstance();
   await Supabase.initialize(
@@ -56,8 +59,9 @@ class _MyAppState extends ConsumerState<MyApp> {
     super.initState();
     _appliedReduceMotion = ref.read(settingsProvider).reduceMotion;
     unawaited(
-      DisplayRefreshRateService.setHighRefreshRateEnabled(
+      _applyHighRefreshRate(
         ref.read(settingsProvider).highRefreshRate,
+        source: 'startup',
       ),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -92,7 +96,7 @@ class _MyAppState extends ConsumerState<MyApp> {
     ref.listen<bool>(
       settingsProvider.select((value) => value.highRefreshRate),
       (previous, next) {
-        unawaited(DisplayRefreshRateService.setHighRefreshRateEnabled(next));
+        unawaited(_applyHighRefreshRate(next, source: 'settings'));
       },
     );
     final themeMode =
@@ -116,5 +120,79 @@ class _MyAppState extends ConsumerState<MyApp> {
         routerConfig: widget.routerConfig,
       ),
     );
+  }
+
+  Future<void> _applyHighRefreshRate(
+    bool enabled, {
+    required String source,
+  }) async {
+    final applied =
+        await DisplayRefreshRateService.setHighRefreshRateEnabled(enabled);
+    final snapshot = await DisplayRefreshRateService.getRefreshRateSnapshot();
+    _RuntimeDiagnostics.logRefreshRate(
+      enabled: enabled,
+      applied: applied,
+      source: source,
+      snapshot: snapshot,
+    );
+  }
+}
+
+abstract final class _RuntimeDiagnostics {
+  const _RuntimeDiagnostics._();
+
+  static const int _durationFractionDigits = 2;
+  static const int _refreshRateFractionDigits = 1;
+
+  static bool _frameLoggerInstalled = false;
+
+  static void install(WidgetsBinding binding) {
+    if (kReleaseMode || _frameLoggerInstalled) return;
+    _frameLoggerInstalled = true;
+    binding.addTimingsCallback(_logFrameTimings);
+    debugPrint('[allflow.perf] frame timing logger enabled');
+  }
+
+  static void logRefreshRate({
+    required bool enabled,
+    required bool applied,
+    required String source,
+    required DisplayRefreshRateSnapshot? snapshot,
+  }) {
+    if (kReleaseMode) return;
+    if (snapshot == null) {
+      debugPrint(
+        '[allflow.display] source=$source highRefresh=$enabled '
+        'applied=$applied snapshot=unavailable',
+      );
+      return;
+    }
+    debugPrint(
+      '[allflow.display] source=$source highRefresh=$enabled applied=$applied '
+      'current=${_formatRefreshRate(snapshot.currentRefreshRate)} '
+      'preferred=${_formatRefreshRate(snapshot.preferredRefreshRate)} '
+      'highest=${_formatRefreshRate(snapshot.highestRefreshRate)}',
+    );
+  }
+
+  static void _logFrameTimings(List<FrameTiming> timings) {
+    for (final timing in timings) {
+      debugPrint(
+        '[allflow.frame] build=${_formatDuration(timing.buildDuration)} '
+        'raster=${_formatDuration(timing.rasterDuration)} '
+        'total=${_formatDuration(timing.totalSpan)}',
+      );
+    }
+  }
+
+  static String _formatDuration(Duration duration) {
+    final milliseconds =
+        duration.inMicroseconds / Duration.microsecondsPerMillisecond;
+    return '${milliseconds.toStringAsFixed(_durationFractionDigits)}ms';
+  }
+
+  static String _formatRefreshRate(double value) {
+    if (value <= 0) return 'system-default';
+    return '${value.toStringAsFixed(_refreshRateFractionDigits)}Hz';
   }
 }
