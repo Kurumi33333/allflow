@@ -107,6 +107,13 @@ void main() {
         find.byKey(AppLargeTitlePageScaffold.overlayChromeKey),
         findsOneWidget,
       );
+      expect(
+        find.descendant(
+          of: find.byType(AppLargeTitlePageScaffold),
+          matching: find.byType(ShaderMask),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('shows global inbox statistics and keeps them during search', (

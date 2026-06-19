@@ -18,6 +18,10 @@ class MainActivity : FlutterFragmentActivity() {
                     result.success(applyHighRefreshRate(enabled))
                 }
 
+                "getRefreshRateSnapshot" -> {
+                    result.success(refreshRateSnapshot())
+                }
+
                 else -> result.notImplemented()
             }
         }
@@ -34,13 +38,17 @@ class MainActivity : FlutterFragmentActivity() {
         return targetRefreshRate > DEFAULT_REFRESH_RATE
     }
 
+    private fun refreshRateSnapshot(): Map<String, Any> {
+        val activeDisplay = activeDisplay()
+        return mapOf(
+            "currentRefreshRate" to (activeDisplay?.refreshRate ?: DEFAULT_REFRESH_RATE).toDouble(),
+            "preferredRefreshRate" to window.attributes.preferredRefreshRate.toDouble(),
+            "highestRefreshRate" to highestRefreshRate().toDouble(),
+        )
+    }
+
     private fun highestRefreshRate(): Float {
-        val activeDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            display
-        } else {
-            @Suppress("DEPRECATION")
-            windowManager.defaultDisplay
-        } ?: return DEFAULT_REFRESH_RATE
+        val activeDisplay = activeDisplay() ?: return DEFAULT_REFRESH_RATE
 
         val fallback = activeDisplay.refreshRate.coerceAtLeast(DEFAULT_REFRESH_RATE)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
@@ -59,6 +67,14 @@ class MainActivity : FlutterFragmentActivity() {
         val candidateModes = sameSizeModes.ifEmpty { supportedModes.toList() }
         return candidateModes.maxOf { mode -> mode.refreshRate }.coerceAtLeast(fallback)
     }
+
+    private fun activeDisplay() =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            display
+        } else {
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay
+        }
 
     private companion object {
         const val DISPLAY_REFRESH_RATE_CHANNEL = "allflow/display_refresh_rate"

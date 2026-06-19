@@ -75,6 +75,7 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
     return AppPressableSurface(
       onPressed: widget.onTap,
       semanticLabel: '打开任务',
+      pressFeedback: AppPressFeedback.none,
       clipBehavior: Clip.none,
       padding: widget.padding ??
           const EdgeInsets.symmetric(

@@ -4,6 +4,11 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 
+enum AppPressFeedback {
+  motion,
+  none,
+}
+
 class AppPressableSurface extends StatelessWidget {
   const AppPressableSurface({
     super.key,
@@ -25,6 +30,7 @@ class AppPressableSurface extends StatelessWidget {
     this.pressScale,
     this.pressOpacity,
     this.pressMotionBuilder,
+    this.pressFeedback = AppPressFeedback.motion,
   });
 
   final Widget child;
@@ -45,6 +51,7 @@ class AppPressableSurface extends StatelessWidget {
   final double? pressScale;
   final double? pressOpacity;
   final Motion Function(BuildContext context)? pressMotionBuilder;
+  final AppPressFeedback pressFeedback;
 
   @override
   Widget build(BuildContext context) {
@@ -125,7 +132,7 @@ class AppPressableSurface extends StatelessWidget {
       }
     }
 
-    if (onPressed != null) {
+    if (onPressed != null && pressFeedback == AppPressFeedback.motion) {
       current = AppPressMotion(
         pressScale: pressScale ?? AppMotion.pressScale,
         pressOpacity: pressOpacity ?? AppMotion.pressOpacity,
