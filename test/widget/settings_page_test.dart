@@ -110,6 +110,7 @@ void main() {
       ('应用主题', '跟随系统'),
       ('默认提醒', '1 个提醒'),
       ('减少动态效果', null),
+      ('高刷新率', null),
       ('每日摘要', null),
       ('保存原始文本', null),
       ('AI 解析隐私', null),
@@ -440,6 +441,25 @@ void main() {
     );
     expect(container.read(settingsProvider).reminderLeadMinutes,
         isNot(contains(1440)));
+  });
+
+  testWidgets('high refresh rate setting defaults on and persists',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    expect(container.read(settingsProvider).highRefreshRate, isTrue);
+
+    await container.read(settingsProvider.notifier).setHighRefreshRate(false);
+
+    expect(container.read(settingsProvider).highRefreshRate, isFalse);
+    expect(prefs.getBool('settings.high_refresh_rate'), isFalse);
   });
 
   testWidgets('settings notification debug detail sends test notification',

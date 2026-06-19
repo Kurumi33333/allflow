@@ -124,6 +124,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ? null
           : (value) => _runPreferenceWrite(
               () => ref.read(settingsProvider.notifier).setReduceMotion(value)),
+      onHighRefreshRateChanged: _isSaving
+          ? null
+          : (value) => _runPreferenceWrite(() =>
+              ref.read(settingsProvider.notifier).setHighRefreshRate(value)),
       onSaveSourceTextChanged: (value) => _runPreferenceWrite(
           () => ref.read(settingsProvider.notifier).setSaveSourceText(value)),
       onPickSummaryTime: _pickSummaryTime,

@@ -509,8 +509,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String spacesSummaryWithSharedTasks(
-      Object spacesCount, Object sharedTaskCount) {
+  String spacesSummaryWithSharedTasks(Object spacesCount, Object sharedTaskCount) {
     return '$spacesCount 个空间 · $sharedTaskCount 条共享任务';
   }
 
@@ -690,6 +689,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsReduceMotion => '减少动态效果';
 
   @override
+  String get settingsHighRefreshRate => '高刷新率';
+
+  @override
   String get settingsDailySummary => '每日摘要';
 
   @override
@@ -804,8 +806,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permissionGuideTitle => '开启通知提醒';
 
   @override
-  String get permissionGuideDescription =>
-      'allflow 需要通知权限来提醒你即将到来的任务截止事项。开启后，你将收到：';
+  String get permissionGuideDescription => 'allflow 需要通知权限来提醒你即将到来的任务截止事项。开启后，你将收到：';
 
   @override
   String get permissionGuideFeature1 => '截止前 1 天提醒';

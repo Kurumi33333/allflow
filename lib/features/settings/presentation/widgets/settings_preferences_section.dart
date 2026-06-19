@@ -23,6 +23,7 @@ class SettingsPreferencesSection extends StatelessWidget {
     required this.onThemeModeSelected,
     required this.onDailySummaryEnabledChanged,
     required this.onReduceMotionChanged,
+    required this.onHighRefreshRateChanged,
     required this.onAddReminder,
     required this.onRemoveReminder,
     required this.onPickSummaryTime,
@@ -37,6 +38,7 @@ class SettingsPreferencesSection extends StatelessWidget {
   final ValueChanged<ThemeMode> onThemeModeSelected;
   final ValueChanged<bool>? onDailySummaryEnabledChanged;
   final ValueChanged<bool>? onReduceMotionChanged;
+  final ValueChanged<bool>? onHighRefreshRateChanged;
   final Future<void> Function(int minutes) onAddReminder;
   final ValueChanged<int> onRemoveReminder;
   final Future<void> Function() onPickSummaryTime;
@@ -131,6 +133,19 @@ class SettingsPreferencesSection extends StatelessWidget {
             title: l10n.settingsReduceMotion,
             value: state.reduceMotion,
             onChanged: onReduceMotionChanged,
+            dense: true,
+          ),
+          Divider(
+            height: 1,
+            indent: AppActionTokens.settingsDividerIndent,
+            color: dividerColor,
+          ),
+          SettingsSwitchRow(
+            isDark: isDark,
+            icon: AppIcons.bolt_outlined,
+            title: l10n.settingsHighRefreshRate,
+            value: state.highRefreshRate,
+            onChanged: onHighRefreshRateChanged,
             dense: true,
           ),
           Divider(
