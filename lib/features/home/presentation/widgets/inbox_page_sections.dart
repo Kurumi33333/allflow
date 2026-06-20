@@ -236,15 +236,13 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
               },
               onOutgoingComplete: _removeCompletedOutgoing,
               builder: (context, task) {
-                return RepaintBoundary(
-                  child: InboxCompletedRow(
-                    task: task,
-                    onTap: () => widget.onTaskOpen(task),
-                    onCompleteTap: (center) => _handleCompleteTap(task, center),
-                    onDelete: () => widget.onTaskDelete(task),
-                    horizontalInset: widget.horizontalInset,
-                    showBottomDivider: task.id != lastCompletedVisibleId,
-                  ),
+                return InboxCompletedRow(
+                  task: task,
+                  onTap: () => widget.onTaskOpen(task),
+                  onCompleteTap: (center) => _handleCompleteTap(task, center),
+                  onDelete: () => widget.onTaskDelete(task),
+                  horizontalInset: widget.horizontalInset,
+                  showBottomDivider: task.id != lastCompletedVisibleId,
                 );
               },
             ),

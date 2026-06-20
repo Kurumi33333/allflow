@@ -769,6 +769,48 @@ void main() {
     expect(find.text('收起任务3'), findsOneWidget);
   });
 
+  testWidgets('pending stack collapse overshoots then rebounds',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      5,
+      (index) => Task(
+        id: 'collapse-bounce-stack-$index',
+        userId: 'user-1',
+        title: '收起回弹任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(pending: pendingTasks, now: now),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('展开今天剩余任务'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('收起今天剩余任务'));
+    await tester.pump();
+
+    final sampledTops = <double>[];
+    for (var frame = 0; frame < 40; frame += 1) {
+      await tester.pump(const Duration(milliseconds: 16));
+      sampledTops.add(tester.getTopLeft(find.text('收起回弹任务4')).dy);
+    }
+    await tester.pumpAndSettle();
+    final settledTop = tester.getTopLeft(find.text('收起回弹任务4')).dy;
+
+    expect(sampledTops.any((top) => top < settledTop - 0.5), true);
+  });
+
   testWidgets('pending stack expand drives an intermediate height reveal',
       (tester) async {
     final now = DateTime(2026, 5, 29, 12);
@@ -857,8 +899,7 @@ void main() {
     expect(movingTop, lessThan(expandedTop));
   });
 
-  testWidgets('lazy tail card fades in continuously during stack expansion',
-      (tester) async {
+  testWidgets('lazy tail card reveals without opacity layers', (tester) async {
     final now = DateTime(2026, 5, 29, 12);
     final pendingTasks = List.generate(
       8,
@@ -884,25 +925,30 @@ void main() {
     await tester.pumpAndSettle();
 
     final tailText = find.text('尾部过渡任务5');
-    final tailOpacity = find.ancestor(
+    final tailScale = find.ancestor(
       of: tailText,
-      matching: find.byType(Opacity),
+      matching: find.byType(ScaleTransition),
     );
-    expect(tester.widget<Opacity>(tailOpacity.first).opacity, 0);
+    expect(tailScale, findsOneWidget);
+    expect(
+      tester.widget<ScaleTransition>(tailScale.first).child,
+      isA<RepaintBoundary>(),
+    );
 
     await tester.tap(find.bySemanticsLabel('展开今天剩余任务'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
-    final movingOpacity = tester.widget<Opacity>(tailOpacity.first).opacity;
-    expect(movingOpacity, greaterThan(AppMotion.hiddenProgress));
-    expect(movingOpacity, lessThan(AppMotion.visibleProgress));
+    final movingScale =
+        tester.widget<ScaleTransition>(tailScale.first).scale.value;
+    expect(movingScale, greaterThan(AppTaskStackTokens.thirdCardScale));
+    expect(movingScale, lessThan(AppMotion.restScale));
 
     await tester.pumpAndSettle();
     expect(
-      tester.widget<Opacity>(tailOpacity.first).opacity,
+      tester.widget<ScaleTransition>(tailScale.first).scale.value,
       closeTo(
-        AppMotion.visibleProgress,
+        AppMotion.restScale,
         AppTaskStackTokens.motionEndpointTolerance,
       ),
     );

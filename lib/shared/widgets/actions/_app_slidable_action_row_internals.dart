@@ -141,7 +141,7 @@ class _AppSlidableMovingSurface extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: horizontalInset),
       child: Container(
         key: AppSlidableTaskRow.surfaceKey,
-        clipBehavior: Clip.antiAlias,
+        clipBehavior: Clip.none,
         decoration: ShapeDecoration(
           color:
               isDark ? AppColors.darkTaskCardSurface : AppColors.surfaceRaised,

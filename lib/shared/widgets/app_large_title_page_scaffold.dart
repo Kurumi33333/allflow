@@ -38,14 +38,15 @@ class AppLargeTitlePageScaffold extends StatefulWidget {
 }
 
 class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
-  double _collapseProgress = 0;
+  late final ValueNotifier<double> _collapseProgress;
 
   @override
   void initState() {
     super.initState();
     widget.controller?.addListener(_handleControllerScroll);
-    _collapseProgress =
-        _progressForOffset(widget.controller?.initialScrollOffset ?? 0);
+    _collapseProgress = ValueNotifier(
+      _progressForOffset(widget.controller?.initialScrollOffset ?? 0),
+    );
   }
 
   @override
@@ -62,6 +63,7 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
   @override
   void dispose() {
     widget.controller?.removeListener(_handleControllerScroll);
+    _collapseProgress.dispose();
     super.dispose();
   }
 
@@ -78,8 +80,8 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
 
   void _updateProgress(double offset) {
     final nextProgress = _progressForOffset(offset);
-    if ((nextProgress - _collapseProgress).abs() < 0.001) return;
-    setState(() => _collapseProgress = nextProgress);
+    if ((nextProgress - _collapseProgress.value).abs() < 0.001) return;
+    _collapseProgress.value = nextProgress;
   }
 
   double _progressForOffset(double offset) {
@@ -118,12 +120,15 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
     final topFadeOverlay = _LargeTitleTopFadeOverlay(
       backgroundColor: effectiveBackground,
     );
-    final chromeOverlay = _LargeTitleOverlayChrome(
-      title: widget.title,
-      leading: widget.leading,
-      actions: widget.actions,
-      progress: _collapseProgress,
-      titleColor: titleColor,
+    final chromeOverlay = ValueListenableBuilder<double>(
+      valueListenable: _collapseProgress,
+      builder: (context, progress, child) => _LargeTitleOverlayChrome(
+        title: widget.title,
+        leading: widget.leading,
+        actions: widget.actions,
+        progress: progress,
+        titleColor: titleColor,
+      ),
     );
 
     return AppPageScaffold(
