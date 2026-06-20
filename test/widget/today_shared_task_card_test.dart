@@ -1,5 +1,7 @@
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_shared_task_card.dart';
+import 'package:allflow/core/theme/app_theme.dart';
+import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/shared/widgets/shared_task_card.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
@@ -15,8 +17,12 @@ void main() {
   testWidgets('uses shared card and spacing tokens', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('zh', 'CN'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(
-          body: InboxSharedTaskCard(
+          body: SharedTaskCard(
             task: SharedTask(
               id: 'shared-1',
               title: '小组作业',
@@ -36,22 +42,23 @@ void main() {
 
     expect(
       appCard.margin,
-      const EdgeInsets.only(bottom: AppSpacing.md3),
+      const EdgeInsets.only(bottom: AppSpacing.md),
     );
     expect(
       appCard.padding,
-      const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.md3,
-      ),
+      const EdgeInsets.all(AppSpacing.cardPaddingLarge),
     );
   });
 
   testWidgets('marks important shared tasks with meta badge', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('zh', 'CN'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(
-          body: InboxSharedTaskCard(
+          body: SharedTaskCard(
             task: SharedTask(
               id: 'shared-important',
               title: '重要小组作业',

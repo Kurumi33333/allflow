@@ -1,5 +1,4 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
@@ -20,17 +19,17 @@ import 'package:allflow/features/tasks/presentation/widgets/review_drafts_space_
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
-import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_motion_scale_fade_out.dart';
+import 'package:allflow/shared/widgets/app_source_text_dialog.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:allflow/core/auth/current_user.dart';
 
 enum _ReviewDraftsMenuAction { source, aiResponse }
 
@@ -261,35 +260,10 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
   }
 
   Future<void> _showSourceDialog(BuildContext context, String text) async {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor:
-            isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
-        title: Text(context.l10n.draftsSourceSummary),
-        content: SizedBox(
-          width: 520,
-          child: SingleChildScrollView(
-            child: SelectableText(
-              text,
-              style: AppTypography.bodyMedium.copyWith(
-                color:
-                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-              ),
-            ),
-          ),
-        ),
-        actions: [
-          AppButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            label: context.l10n.commonClose,
-            variant: AppActionVariant.tertiary,
-            size: AppActionSize.sm,
-            expand: false,
-          ),
-        ],
-      ),
+    await showAppSourceTextDialog(
+      context,
+      title: context.l10n.draftsSourceSummary,
+      text: text,
     );
   }
 
@@ -305,7 +279,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
       );
       return;
     }
-    final userId = _currentUserId();
+    final userId = currentUserIdOrLocal();
     final sharedTaskRepo = ref.read(sharedTaskRepositoryProvider);
     final publishableSpaces = <Space>[];
     for (final space in spaces) {
@@ -333,21 +307,16 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
   }
 
   Future<void> _postDraftToSpace(Task draft, Space selected) async {
-    final userId = _currentUserId();
+    final userId = currentUserIdOrLocal();
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    final sharedTask = SharedTask(
-      id: '',
-      title: draft.title,
+    final sharedTask = SharedTask.fromTask(
+      draft,
       spaceId: selected.id,
       spaceName: selected.name,
-      dueAt: draft.dueAt,
-      isImportant: draft.isImportant,
-      note: draft.note,
-      sourceText: draft.sourceText,
       createdBy: userId,
-      postedBy: _publisherName(),
+      postedBy: publisherNameFrom(ref.read(settingsProvider).displayName),
     );
     await ref.read(sharedTasksProvider.notifier).addSharedTask(sharedTask);
     if (mounted) {
@@ -362,18 +331,6 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     }
   }
 
-  String _currentUserId() {
-    try {
-      return Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
-    } catch (_) {
-      return 'local_user';
-    }
-  }
-
-  String _publisherName() {
-    final name = ref.read(settingsProvider).displayName.trim();
-    return name.isEmpty ? _currentUserId() : name;
-  }
 
   Future<void> _pickDraftDate(int index, Task task) async {
     final pickedDate = await showDatePicker(

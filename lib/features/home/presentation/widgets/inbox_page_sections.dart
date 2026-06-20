@@ -1,23 +1,19 @@
-import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_task_stack_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_completed_section.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_pending_group.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_pending_time_logic.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_section_head.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
 import 'package:allflow/models/task.dart';
-import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
-import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_diff_task_list_motion.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
-import 'package:allflow/shared/widgets/app_stacked_task_list.dart';
 import 'package:flutter/material.dart';
 
 class InboxTasksSection extends StatefulWidget {
@@ -103,7 +99,6 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
   }
 
   void _handleCompleteTap(Task task, Offset checkboxCenter) {
-    // 已完成 → 取消勾选：立即生效。
     if (task.isCompleted) {
       if (!AppMotion.reduced(context)) {
         setState(() {
@@ -128,11 +123,11 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
 
   void _removePendingOutgoing(Task task) {
     if (_pendingOutgoingTasks.every((item) => item.id != task.id)) return;
-    final bucket = _bucketForPendingTask(task, widget.now);
+    final bucket = bucketForPendingTask(task, widget.now);
     setState(() {
       _pendingOutgoingTasks.removeWhere((item) => item.id == task.id);
       _pendingOutgoingByBucket[bucket] = _pendingOutgoingTasks
-          .any((item) => _bucketForPendingTask(item, widget.now) == bucket);
+          .any((item) => bucketForPendingTask(item, widget.now) == bucket);
       _pendingHasOutgoing =
           _pendingOutgoingByBucket.values.any((value) => value);
     });
@@ -180,7 +175,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
           ),
         if (showPendingSection) ...[
           for (final group in pendingGroups)
-            _InboxPendingGroup(
+            InboxPendingGroup(
               group: group,
               now: widget.now,
               outgoingTasks: _pendingOutgoingTasksFor(group.bucket),
@@ -214,7 +209,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                       : AppColors.textTertiary,
                   fontWeight: FontWeight.w600,
                 ),
-                trailingWidget: _CompletedSectionToggle(
+                trailingWidget: InboxCompletedSectionToggle(
                   count: completedAll.length,
                   isExpanded: _showCompleted,
                   onTap: _toggleCompleted,
@@ -242,7 +237,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
               onOutgoingComplete: _removeCompletedOutgoing,
               builder: (context, task) {
                 return RepaintBoundary(
-                  child: _InboxCompletedRow(
+                  child: InboxCompletedRow(
                     task: task,
                     onTap: () => widget.onTaskOpen(task),
                     onCompleteTap: (center) => _handleCompleteTap(task, center),
@@ -255,7 +250,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
             ),
           if (_showCompleted && hasMore)
             SliverToBoxAdapter(
-              child: _LoadMoreButton(
+              child: InboxLoadMoreButton(
                 onTap: () => setState(() {
                   _visibleCount += InboxPageTokens.completedLoadMoreStep;
                 }),
@@ -269,7 +264,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
   List<Task> _pendingOutgoingTasksFor(PendingTimeBucket bucket) {
     return [
       for (final task in _pendingOutgoingTasks)
-        if (_bucketForPendingTask(task, widget.now) == bucket) task,
+        if (bucketForPendingTask(task, widget.now) == bucket) task,
     ];
   }
 
@@ -284,12 +279,12 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
     ];
     final existingBuckets = groups.map((group) => group.bucket).toSet();
     for (final task in _pendingOutgoingTasks) {
-      final bucket = _bucketForPendingTask(task, widget.now);
+      final bucket = bucketForPendingTask(task, widget.now);
       if (existingBuckets.contains(bucket)) continue;
       groups.add(
         PendingTimeGroup(
           bucket: bucket,
-          label: _pendingBucketLabel(bucket),
+          label: pendingBucketLabel(bucket),
           tasks: const [],
         ),
       );
@@ -301,489 +296,5 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
           .compareTo(PendingTimeBucket.values.indexOf(b.bucket)),
     );
     return groups;
-  }
-}
-
-class _InboxPendingGroup extends StatefulWidget {
-  const _InboxPendingGroup({
-    required this.group,
-    required this.now,
-    required this.outgoingTasks,
-    required this.horizontalInset,
-    required this.onOutgoingChanged,
-    required this.onOutgoingComplete,
-    required this.onTaskOpen,
-    required this.onTaskComplete,
-    required this.onTaskDelete,
-    this.onTaskSendToSpace,
-  });
-
-  final PendingTimeGroup group;
-  final DateTime now;
-  final List<Task> outgoingTasks;
-  final double horizontalInset;
-  final ValueChanged<bool> onOutgoingChanged;
-  final void Function(Task task) onOutgoingComplete;
-  final void Function(Task task) onTaskOpen;
-  final void Function(Task task, Offset checkboxCenter) onTaskComplete;
-  final void Function(Task task) onTaskDelete;
-  final void Function(Task task)? onTaskSendToSpace;
-
-  @override
-  State<_InboxPendingGroup> createState() => _InboxPendingGroupState();
-}
-
-class _InboxPendingGroupState extends State<_InboxPendingGroup> {
-  bool _stackExpanded = false;
-  bool _stackSettled = false;
-
-  @override
-  void didUpdateWidget(covariant _InboxPendingGroup oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (_taskCountWithOutgoing <= AppTaskStackTokens.maxCollapsedItems &&
-        _stackExpanded) {
-      _stackExpanded = false;
-      _stackSettled = false;
-    }
-  }
-
-  int get _taskCountWithOutgoing =>
-      widget.group.tasks.length + widget.outgoingTasks.length;
-
-  @override
-  Widget build(BuildContext context) {
-    final heading =
-        '${widget.group.label} ${widget.group.tasks.length + widget.outgoingTasks.length}';
-    final stackable =
-        _taskCountWithOutgoing > AppTaskStackTokens.maxCollapsedItems;
-    final reducedMotion = AppMotion.systemReduced(context);
-    final pinnedTasks = widget.group.tasks
-        .take(AppTaskStackTokens.pinnedVisibleCount)
-        .toList(growable: false);
-    final stackedTasks = widget.group.tasks
-        .skip(AppTaskStackTokens.pinnedVisibleCount)
-        .toList(growable: false);
-    final showExpandedSliver =
-        stackable && _stackExpanded && (_stackSettled || reducedMotion);
-
-    return SliverMainAxisGroup(
-      key: ValueKey('inbox-pending-group-${widget.group.bucket.name}'),
-      slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              widget.horizontalInset + AppSpacing.xs2,
-              AppSpacing.xs,
-              widget.horizontalInset + AppSpacing.xs2,
-              AppSpacing.xs,
-            ),
-            child: Row(
-              children: [
-                Text(
-                  heading,
-                  style: AppTypography.captionBold.copyWith(
-                    color: _pendingGroupColor(context, widget.group.bucket),
-                  ),
-                ),
-                if (stackable) ...[
-                  const Spacer(),
-                  _PendingStackToggle(
-                    label: widget.group.label,
-                    expanded: _stackExpanded,
-                    onTap: () => _setStackExpanded(!_stackExpanded),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-        if (!stackable)
-          AppDiffTaskSliverListMotion<Task>(
-            key: ValueKey('pending-diff-list-${widget.group.bucket.name}'),
-            items: widget.group.tasks,
-            outgoingItems: widget.outgoingTasks,
-            itemKey: (task) => task.id,
-            estimatedExtent: AppTaskStackTokens.expandedItemStride,
-            onOutgoingChanged: widget.onOutgoingChanged,
-            onOutgoingComplete: widget.onOutgoingComplete,
-            builder: _buildRow,
-          ),
-        if (stackable) ...[
-          AppDiffTaskSliverListMotion<Task>(
-            key: ValueKey(
-              'pending-diff-list-${widget.group.bucket.name}-pinned',
-            ),
-            items: pinnedTasks,
-            outgoingItems: widget.outgoingTasks,
-            itemKey: (task) => task.id,
-            estimatedExtent: AppTaskStackTokens.expandedItemStride,
-            onOutgoingChanged: widget.onOutgoingChanged,
-            onOutgoingComplete: widget.onOutgoingComplete,
-            builder: _buildRow,
-          ),
-          SliverToBoxAdapter(
-            child: Offstage(
-              offstage: showExpandedSliver,
-              child: AppStackedTaskList<Task>(
-                key: ValueKey('pending-stack-${widget.group.bucket.name}'),
-                items: showExpandedSliver ? const [] : stackedTasks,
-                outgoingItems: widget.outgoingTasks,
-                expanded: _stackExpanded,
-                onExpandedChanged: _setStackExpanded,
-                onExpandedSettled: () {
-                  if (!mounted || !_stackExpanded || _stackSettled) return;
-                  setState(() => _stackSettled = true);
-                },
-                itemKey: (task) => task.id,
-                onOutgoingChanged: widget.onOutgoingChanged,
-                onOutgoingComplete: widget.onOutgoingComplete,
-                renderExpandedList: false,
-                builder: _buildRow,
-              ),
-            ),
-          ),
-          if (showExpandedSliver)
-            AppDiffTaskSliverListMotion<Task>(
-              key: ValueKey(
-                'pending-diff-sliver-${widget.group.bucket.name}-stacked',
-              ),
-              items: stackedTasks,
-              outgoingItems: widget.outgoingTasks,
-              itemKey: (task) => task.id,
-              estimatedExtent: AppTaskStackTokens.expandedItemStride,
-              onOutgoingChanged: widget.onOutgoingChanged,
-              onOutgoingComplete: widget.onOutgoingComplete,
-              builder: _buildRow,
-            ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildRow(BuildContext context, Task task) {
-    return RepaintBoundary(
-      child: _InboxPendingRow(
-        task: task,
-        now: widget.now,
-        onTap: () => widget.onTaskOpen(task),
-        onCompleteTap: (center) => widget.onTaskComplete(task, center),
-        onDelete: () => widget.onTaskDelete(task),
-        onSendToSpace: widget.onTaskSendToSpace != null
-            ? () => widget.onTaskSendToSpace!(task)
-            : null,
-        horizontalInset: widget.horizontalInset,
-      ),
-    );
-  }
-
-  void _setStackExpanded(bool value) {
-    setState(() {
-      _stackExpanded = value;
-      _stackSettled = false;
-    });
-  }
-}
-
-class _PendingStackToggle extends StatelessWidget {
-  const _PendingStackToggle({
-    required this.label,
-    required this.expanded,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool expanded;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return AppPressableSurface(
-      onPressed: onTap,
-      semanticLabel: expanded ? '收起$label剩余任务' : '展开$label剩余任务',
-      clipBehavior: Clip.none,
-      constraints: const BoxConstraints.tightFor(
-        width: AppTaskStackTokens.collapseControlTapSize,
-        height: AppTaskStackTokens.collapseControlTapSize,
-      ),
-      child: Icon(
-        expanded ? AppIcons.keyboard_arrow_up : AppIcons.keyboard_arrow_down,
-        size: AppTaskStackTokens.collapseControlIconSize,
-        color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-      ),
-    );
-  }
-}
-
-class _InboxPendingRow extends StatelessWidget {
-  const _InboxPendingRow({
-    required this.task,
-    required this.now,
-    required this.onTap,
-    required this.onCompleteTap,
-    required this.onDelete,
-    required this.horizontalInset,
-    this.onSendToSpace,
-  });
-
-  final Task task;
-  final DateTime now;
-  final VoidCallback onTap;
-  final void Function(Offset checkboxCenter) onCompleteTap;
-  final VoidCallback onDelete;
-  final double horizontalInset;
-  final VoidCallback? onSendToSpace;
-
-  @override
-  Widget build(BuildContext context) {
-    final timeMeta = _buildPendingTimeMeta(task, now);
-
-    return AppSlidableTaskRow(
-      taskId: task.id,
-      completed: false,
-      onCompleteToggle: () => onCompleteTap(Offset.zero),
-      onEdit: onTap,
-      onDelete: onDelete,
-      onSendToSpace: onSendToSpace,
-      horizontalSurfaceInset: horizontalInset,
-      child: InboxTaskRow(
-        title: task.title,
-        timeLabel: timeMeta.label,
-        onTap: onTap,
-        onCheckboxTap: onCompleteTap,
-        timeColor: timeMeta.color,
-        isCollaborative: task.isCollaborative,
-        isOverdue: timeMeta.isOverdue,
-        isImportant: task.isImportant,
-        checkbox: const InboxTaskCheckbox(checked: false),
-      ),
-    );
-  }
-}
-
-class _InboxCompletedRow extends StatelessWidget {
-  const _InboxCompletedRow({
-    required this.task,
-    required this.onTap,
-    required this.onCompleteTap,
-    required this.onDelete,
-    required this.horizontalInset,
-    required this.showBottomDivider,
-  });
-
-  final Task task;
-  final VoidCallback onTap;
-  final void Function(Offset checkboxCenter) onCompleteTap;
-  final VoidCallback onDelete;
-  final double horizontalInset;
-  final bool showBottomDivider;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textTheme = Theme.of(context).textTheme;
-    return AppSlidableTaskRow(
-      taskId: task.id,
-      completed: true,
-      onCompleteToggle: () => onCompleteTap(Offset.zero),
-      onEdit: onTap,
-      onDelete: onDelete,
-      surfaceStyle: AppSlidableSurfaceStyle.divider,
-      horizontalSurfaceInset: horizontalInset,
-      showBottomDivider: showBottomDivider,
-      child: InboxTaskRow(
-        title: task.title,
-        timeLabel: formatTaskSubtitle(task.dueAt),
-        onTap: onTap,
-        onCheckboxTap: onCompleteTap,
-        isCollaborative: task.isCollaborative,
-        isImportant: task.isImportant,
-        metaBadgeMuted: true,
-        padding: const EdgeInsets.symmetric(
-          horizontal: InboxTaskRowTokens.rowHorizontalPadding,
-          vertical: InboxTaskRowTokens.rowVerticalPadding,
-        ),
-        checkboxSemanticLabel: '标记为未完成',
-        titleStyle: (textTheme.titleLarge ?? AppTypography.titleLarge).copyWith(
-          fontSize:
-              ((textTheme.titleLarge ?? AppTypography.titleLarge).fontSize ??
-                      AppTypography.titleLarge.fontSize!) +
-                  1,
-          color: isDark
-              ? AppColors.darkTextSecondary
-              : AppColors.completedText.withValues(
-                  alpha: InboxPageTokens.completedTitleAlpha,
-                ),
-          fontWeight: FontWeight.w500,
-        ),
-        timeColor: isDark
-            ? AppColors.darkTextTertiary
-            : AppColors.completedMeta.withValues(
-                alpha: InboxPageTokens.completedTimeAlpha,
-              ),
-        checkbox: const InboxTaskCheckbox(
-          checked: true,
-          borderColor: AppColors.completedIcon,
-          fillColor: AppColors.completedIcon,
-          checkColor: Colors.white,
-        ),
-      ),
-    );
-  }
-}
-
-Color _pendingGroupColor(BuildContext context, PendingTimeBucket bucket) {
-  if (bucket == PendingTimeBucket.overdue) {
-    return AppColors.error
-        .withValues(alpha: InboxPageTokens.overdueAccentAlpha);
-  }
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  return isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
-}
-
-PendingTimeBucket _bucketForPendingTask(Task task, DateTime now) {
-  final today = DateTime(now.year, now.month, now.day);
-  final tomorrow = today.add(const Duration(days: 1));
-  final dueDay = DateTime(task.dueAt.year, task.dueAt.month, task.dueAt.day);
-  if (dueDay.isBefore(today)) return PendingTimeBucket.overdue;
-  if (dueDay == today) {
-    return task.dueAt.isBefore(now)
-        ? PendingTimeBucket.overdue
-        : PendingTimeBucket.today;
-  }
-  if (dueDay == tomorrow) return PendingTimeBucket.tomorrow;
-  return PendingTimeBucket.later;
-}
-
-String _pendingBucketLabel(PendingTimeBucket bucket) {
-  return switch (bucket) {
-    PendingTimeBucket.overdue => '逾期',
-    PendingTimeBucket.today => '今天',
-    PendingTimeBucket.tomorrow => '明天',
-    PendingTimeBucket.later => '之后',
-  };
-}
-
-class _CompletedSectionToggle extends StatelessWidget {
-  const _CompletedSectionToggle({
-    required this.count,
-    required this.isExpanded,
-    required this.onTap,
-  });
-
-  final int count;
-  final bool isExpanded;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textTheme = Theme.of(context).textTheme;
-    return AppPressableSurface(
-      onPressed: onTap,
-      semanticLabel: isExpanded ? '收起已完成任务' : '展开已完成任务',
-      clipBehavior: Clip.none,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.none,
-        vertical: AppSpacing.none,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            '$count',
-            style:
-                (textTheme.titleMedium ?? AppTypography.titleMedium).copyWith(
-              color:
-                  isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.micro),
-          Icon(
-            isExpanded
-                ? AppIcons.keyboard_arrow_up
-                : AppIcons.keyboard_arrow_down,
-            size: AppSpacing.md2,
-            color:
-                isDark ? AppColors.darkTextTertiary : AppColors.completedArrow,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-_PendingTimeMeta _buildPendingTimeMeta(Task task, DateTime now) {
-  final today = DateTime(now.year, now.month, now.day);
-  final tomorrow = today.add(const Duration(days: 1));
-  final dueDay = DateTime(task.dueAt.year, task.dueAt.month, task.dueAt.day);
-
-  if (dueDay.isBefore(today) || (dueDay == today && task.dueAt.isBefore(now))) {
-    return _PendingTimeMeta(
-      label: formatTaskSubtitle(task.dueAt),
-      color:
-          AppColors.error.withValues(alpha: InboxPageTokens.overdueAccentAlpha),
-      isOverdue: true,
-    );
-  }
-  if (dueDay == today || dueDay == tomorrow) {
-    return _PendingTimeMeta(
-      label: formatTaskSubtitle(task.dueAt, now: now),
-      color: AppColors.primary,
-      isOverdue: false,
-    );
-  }
-  return _PendingTimeMeta(
-    label: formatTaskSubtitle(task.dueAt),
-    color: AppColors.primary,
-    isOverdue: false,
-  );
-}
-
-class _PendingTimeMeta {
-  const _PendingTimeMeta({
-    required this.label,
-    required this.color,
-    required this.isOverdue,
-  });
-
-  final String label;
-  final Color color;
-  final bool isOverdue;
-}
-
-class _LoadMoreButton extends StatelessWidget {
-  const _LoadMoreButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
-      child: Center(
-        child: AppPressableSurface(
-          onPressed: onTap,
-          semanticLabel: '查看更多已完成任务',
-          clipBehavior: Clip.none,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xs,
-          ),
-          child: Text(
-            '查看更多',
-            style:
-                (textTheme.titleMedium ?? AppTypography.titleMedium).copyWith(
-              color:
-                  isDark ? AppColors.darkTextTertiary : AppColors.completedMeta,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

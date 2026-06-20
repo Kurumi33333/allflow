@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/features/spaces/data/shared_task_repository.dart';
@@ -12,14 +12,6 @@ final sharedTaskRepositoryProvider = Provider<SharedTaskRepository>((ref) {
   return SharedTaskRepository(ref.watch(appDatabaseProvider));
 });
 
-String _currentSharedTaskUserId() {
-  try {
-    return Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
-  } catch (_) {
-    return 'local_user';
-  }
-}
-
 final sharedTasksProvider =
     AsyncNotifierProvider<SharedTasksNotifier, List<SharedTask>>(
   SharedTasksNotifier.new,
@@ -27,7 +19,7 @@ final sharedTasksProvider =
 
 final ignoredSharedTasksProvider = StreamProvider<List<SharedTask>>((ref) {
   final repo = ref.watch(sharedTaskRepositoryProvider);
-  return repo.watchIgnored(userId: _currentSharedTaskUserId());
+  return repo.watchIgnored(userId: currentUserIdOrLocal());
 });
 
 final _sharedTasksBySpaceStreamProvider =
@@ -35,7 +27,7 @@ final _sharedTasksBySpaceStreamProvider =
   final repo = ref.watch(sharedTaskRepositoryProvider);
   return repo.watchVisibleBySpace(
     spaceId: spaceId,
-    userId: _currentSharedTaskUserId(),
+    userId: currentUserIdOrLocal(),
   );
 });
 
@@ -59,7 +51,7 @@ final _ignoredSharedTasksBySpaceStreamProvider =
   final repo = ref.watch(sharedTaskRepositoryProvider);
   return repo.watchIgnoredBySpace(
     spaceId: spaceId,
-    userId: _currentSharedTaskUserId(),
+    userId: currentUserIdOrLocal(),
   );
 });
 
@@ -81,7 +73,7 @@ final ignoredSharedTasksBySpaceProvider =
 final sharedTaskCanManageProvider =
     FutureProvider.family<bool, SharedTask>((ref, task) {
   final repo = ref.watch(sharedTaskRepositoryProvider);
-  return repo.canManage(task: task, userId: _currentSharedTaskUserId());
+  return repo.canManage(task: task, userId: currentUserIdOrLocal());
 });
 
 class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
@@ -135,7 +127,7 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
     return true;
   }
 
-  String _currentUserId() => _currentSharedTaskUserId();
+  String _currentUserId() => currentUserIdOrLocal();
 
   Future<Task> pullTask(SharedTask task) async {
     final userId = _currentUserId();

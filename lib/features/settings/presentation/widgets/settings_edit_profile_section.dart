@@ -38,19 +38,18 @@ class SettingsEditProfileSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      padding: EdgeInsets.zero,
-      borderRadius: AppRadius.pageOptionCard,
-      showShadow: false,
-      backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
-      child: SettingsActionRow(
-        isDark: isDark,
-        icon: AppIcons.person_outline,
-        title: l10n.settingsProfileDetails,
-        trailingValue: displayName,
-        onTap: () => _openProfileDetail(context),
-        trailing: SettingsChevron(isDark: isDark),
-      ),
+    return SettingsSectionCard(
+      isDark: isDark,
+      children: [
+        SettingsActionRow(
+          isDark: isDark,
+          icon: AppIcons.person_outline,
+          title: l10n.settingsProfileDetails,
+          trailingValue: displayName,
+          onTap: () => _openProfileDetail(context),
+          trailing: SettingsChevron(isDark: isDark),
+        ),
+      ],
     );
   }
 
@@ -64,7 +63,6 @@ class SettingsEditProfileSection extends StatelessWidget {
             borderRadius: AppRadius.pageOptionCard,
             showShadow: false,
             child: _ProfileForm(
-              isDark: isDark,
               l10n: l10n,
               isSaving: isSaving,
               profileFormKey: profileFormKey,
@@ -82,7 +80,6 @@ class SettingsEditProfileSection extends StatelessWidget {
 
 class _ProfileForm extends StatelessWidget {
   const _ProfileForm({
-    required this.isDark,
     required this.l10n,
     required this.isSaving,
     required this.profileFormKey,
@@ -92,7 +89,6 @@ class _ProfileForm extends StatelessWidget {
     required this.onSaveProfile,
   });
 
-  final bool isDark;
   final AppLocalizations l10n;
   final bool isSaving;
   final GlobalKey<FormState> profileFormKey;
@@ -103,6 +99,7 @@ class _ProfileForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Form(
       key: profileFormKey,
       child: Column(
@@ -111,14 +108,11 @@ class _ProfileForm extends StatelessWidget {
           Text(
             l10n.settingsAccountDetails,
             style: AppTypography.captionBold.copyWith(
-              color: isDark
-                  ? AppColors.darkTextSecondary
-                  : AppColors.textSecondary,
+              color: colors.textSecondary,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
           _StyledTextField(
-            isDark: isDark,
             controller: displayNameController,
             label: l10n.registerNameLabel,
             validator: (value) {
@@ -130,7 +124,6 @@ class _ProfileForm extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           _StyledTextField(
-            isDark: isDark,
             controller: emailController,
             label: l10n.registerEmailLabel,
             keyboardType: TextInputType.emailAddress,
@@ -174,14 +167,12 @@ class _ProfileForm extends StatelessWidget {
 
 class _StyledTextField extends StatelessWidget {
   const _StyledTextField({
-    required this.isDark,
     required this.controller,
     required this.label,
     this.keyboardType,
     this.validator,
   });
 
-  final bool isDark;
   final TextEditingController controller;
   final String label;
   final TextInputType? keyboardType;
@@ -189,13 +180,14 @@ class _StyledTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Container(
       decoration: ShapeDecoration(
-        color: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
+        color: colors.surfaceRaised,
         shape: AppShapes.smoothRect(
           AppRadius.input,
           side: BorderSide(
-            color: isDark ? AppColors.darkBorder : AppColors.border,
+            color: colors.border,
           ),
         ),
       ),
@@ -204,12 +196,12 @@ class _StyledTextField extends StatelessWidget {
         keyboardType: keyboardType,
         validator: validator,
         style: AppTypography.bodyLarge.copyWith(
-          color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+          color: colors.textPrimary,
         ),
         decoration: InputDecoration(
           labelText: label,
           labelStyle: AppTypography.captionBold.copyWith(
-            color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+            color: colors.textTertiary,
           ),
           border: InputBorder.none,
           enabledBorder: InputBorder.none,

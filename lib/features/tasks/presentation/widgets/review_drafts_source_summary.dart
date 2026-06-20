@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/app_source_text_dialog.dart';
 
 const int _sourcePreviewMaxLines = 2;
 const int _sourcePreviewCharacterThreshold = 80;
@@ -100,38 +101,10 @@ class ReviewDraftsSourceSummary extends StatelessWidget {
     BuildContext context,
     String displayText,
   ) async {
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) {
-        final isDark = Theme.of(ctx).brightness == Brightness.dark;
-        return AlertDialog(
-          backgroundColor:
-              isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
-          title: const Text('原始内容'),
-          content: SizedBox(
-            width: 520,
-            child: SingleChildScrollView(
-              child: SelectableText(
-                displayText,
-                style: AppTypography.bodyMedium.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextPrimary
-                      : AppColors.textPrimary,
-                ),
-              ),
-            ),
-          ),
-          actions: [
-            AppButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              label: '关闭',
-              variant: AppActionVariant.tertiary,
-              size: AppActionSize.sm,
-              expand: false,
-            ),
-          ],
-        );
-      },
+    await showAppSourceTextDialog(
+      context,
+      title: '原始内容',
+      text: displayText,
     );
   }
 }

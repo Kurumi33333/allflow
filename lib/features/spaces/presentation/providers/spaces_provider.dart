@@ -5,7 +5,7 @@ import 'package:allflow/models/space.dart';
 import 'package:allflow/models/space_member.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/features/spaces/data/space_repository.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:allflow/core/auth/current_user.dart';
 
 final spaceRepositoryProvider = Provider<SpaceRepository>((ref) {
   return SpaceRepository(ref.watch(appDatabaseProvider));
@@ -29,13 +29,13 @@ final spaceJoinRequestsProvider =
 
 final pendingSpaceApplicationsProvider = StreamProvider<List<Space>>((ref) {
   final repo = ref.watch(spaceRepositoryProvider);
-  return repo.watchPendingApplications(_currentSpaceUserId());
+  return repo.watchPendingApplications(currentUserIdOrLocal());
 });
 
 final spacePermissionProvider =
     FutureProvider.family<SpacePermission, String>((ref, spaceId) async {
   final repo = ref.watch(spaceRepositoryProvider);
-  final userId = _currentSpaceUserId();
+  final userId = currentUserIdOrLocal();
   final member = await repo.getMember(spaceId: spaceId, userId: userId);
   final space = await repo.getById(spaceId);
   final isOwner =
@@ -89,21 +89,13 @@ class SpacePermission {
   final bool canAssignAdmin;
 }
 
-String _currentSpaceUserId() {
-  try {
-    return Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
-  } catch (_) {
-    return 'local_user';
-  }
-}
-
 class SpacesNotifier extends AsyncNotifier<List<Space>> {
   StreamSubscription<List<Space>>? _watchSub;
 
   @override
   Future<List<Space>> build() async {
     final repo = ref.watch(spaceRepositoryProvider);
-    final userId = _currentSpaceUserId();
+    final userId = currentUserIdOrLocal();
     _watchSub?.cancel();
     final initial = Completer<List<Space>>();
     _watchSub = repo.watchAll(userId: userId).listen(
@@ -197,7 +189,7 @@ class SpacesNotifier extends AsyncNotifier<List<Space>> {
     await repo.approveMember(
       spaceId: spaceId,
       userId: userId,
-      actorUserId: _currentSpaceUserId(),
+      actorUserId: currentUserIdOrLocal(),
     );
     _invalidateMembers(spaceId);
   }
@@ -210,7 +202,7 @@ class SpacesNotifier extends AsyncNotifier<List<Space>> {
     await repo.rejectMember(
       spaceId: spaceId,
       userId: userId,
-      actorUserId: _currentSpaceUserId(),
+      actorUserId: currentUserIdOrLocal(),
     );
     _invalidateMembers(spaceId);
   }
@@ -223,7 +215,7 @@ class SpacesNotifier extends AsyncNotifier<List<Space>> {
     await repo.removeMember(
       spaceId: spaceId,
       userId: userId,
-      actorUserId: _currentSpaceUserId(),
+      actorUserId: currentUserIdOrLocal(),
     );
     _invalidateMembers(spaceId);
   }
@@ -238,7 +230,7 @@ class SpacesNotifier extends AsyncNotifier<List<Space>> {
       spaceId: spaceId,
       userId: userId,
       role: role,
-      actorUserId: _currentSpaceUserId(),
+      actorUserId: currentUserIdOrLocal(),
     );
     _invalidateMembers(spaceId);
   }
@@ -251,7 +243,7 @@ class SpacesNotifier extends AsyncNotifier<List<Space>> {
     final updated = await repo.transferOwnership(
       spaceId: spaceId,
       newOwnerUserId: userId,
-      actorUserId: _currentSpaceUserId(),
+      actorUserId: currentUserIdOrLocal(),
     );
     final current = state.value ?? [];
     state = AsyncValue.data([

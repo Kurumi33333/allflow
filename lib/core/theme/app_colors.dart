@@ -106,4 +106,165 @@ abstract final class AppColors {
   static const Color darkTextPrimary = Color(0xFFF4F6FA);
   static const Color darkTextSecondary = Color(0xFFBDC4D1);
   static const Color darkTextTertiary = Color(0xFF8E96A8);
+
+  static AppColorsExtension of(BuildContext context) {
+    return Theme.of(context).extension<AppColorsExtension>() ??
+        AppColorsExtension.light;
+  }
+}
+
+class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
+  const AppColorsExtension({
+    required this.primary,
+    required this.primaryLight,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textTertiary,
+    required this.surface,
+    required this.surfaceRaised,
+    required this.surfaceSecondary,
+    required this.surfaceMuted,
+    required this.border,
+    required this.borderSubtle,
+    required this.error,
+    required this.errorSoft,
+    required this.success,
+    required this.successSoft,
+    required this.warning,
+    required this.warningSoft,
+    required this.taskCardSurface,
+  });
+
+  final Color primary;
+  final Color primaryLight;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color textTertiary;
+  final Color surface;
+  final Color surfaceRaised;
+  final Color surfaceSecondary;
+  final Color surfaceMuted;
+  final Color border;
+  final Color borderSubtle;
+  final Color error;
+  final Color errorSoft;
+  final Color success;
+  final Color successSoft;
+  final Color warning;
+  final Color warningSoft;
+  final Color taskCardSurface;
+
+  static const light = AppColorsExtension(
+    primary: AppColors.primary,
+    primaryLight: AppColors.primaryLight,
+    textPrimary: AppColors.textPrimary,
+    textSecondary: AppColors.textSecondary,
+    textTertiary: AppColors.textTertiary,
+    surface: AppColors.background,
+    surfaceRaised: AppColors.card,
+    surfaceSecondary: AppColors.surfaceSecondary,
+    surfaceMuted: AppColors.surfaceMuted,
+    border: AppColors.border,
+    borderSubtle: AppColors.borderSubtle,
+    error: AppColors.danger,
+    errorSoft: AppColors.errorSoft,
+    success: AppColors.success,
+    successSoft: AppColors.successSoft,
+    warning: AppColors.warning,
+    warningSoft: AppColors.warningSoft,
+    taskCardSurface: AppColors.card,
+  );
+
+  static const dark = AppColorsExtension(
+    primary: AppColors.darkPrimary,
+    primaryLight: AppColors.darkPrimaryLight,
+    textPrimary: AppColors.darkTextPrimary,
+    textSecondary: AppColors.darkTextSecondary,
+    textTertiary: AppColors.darkTextTertiary,
+    surface: AppColors.darkSurface,
+    surfaceRaised: AppColors.darkSurfaceRaised,
+    surfaceSecondary: AppColors.darkSurfaceSecondary,
+    surfaceMuted: AppColors.darkSurfaceMuted,
+    border: AppColors.darkBorder,
+    borderSubtle: AppColors.darkBorder,
+    error: AppColors.darkError,
+    errorSoft: AppColors.darkErrorSoft,
+    success: AppColors.darkSuccess,
+    successSoft: AppColors.darkSuccessSoft,
+    warning: AppColors.darkWarning,
+    warningSoft: AppColors.darkWarningSoft,
+    taskCardSurface: AppColors.darkTaskCardSurface,
+  );
+
+  @override
+  AppColorsExtension copyWith({
+    Color? primary,
+    Color? primaryLight,
+    Color? textPrimary,
+    Color? textSecondary,
+    Color? textTertiary,
+    Color? surface,
+    Color? surfaceRaised,
+    Color? surfaceSecondary,
+    Color? surfaceMuted,
+    Color? border,
+    Color? borderSubtle,
+    Color? error,
+    Color? errorSoft,
+    Color? success,
+    Color? successSoft,
+    Color? warning,
+    Color? warningSoft,
+    Color? taskCardSurface,
+  }) {
+    return AppColorsExtension(
+      primary: primary ?? this.primary,
+      primaryLight: primaryLight ?? this.primaryLight,
+      textPrimary: textPrimary ?? this.textPrimary,
+      textSecondary: textSecondary ?? this.textSecondary,
+      textTertiary: textTertiary ?? this.textTertiary,
+      surface: surface ?? this.surface,
+      surfaceRaised: surfaceRaised ?? this.surfaceRaised,
+      surfaceSecondary: surfaceSecondary ?? this.surfaceSecondary,
+      surfaceMuted: surfaceMuted ?? this.surfaceMuted,
+      border: border ?? this.border,
+      borderSubtle: borderSubtle ?? this.borderSubtle,
+      error: error ?? this.error,
+      errorSoft: errorSoft ?? this.errorSoft,
+      success: success ?? this.success,
+      successSoft: successSoft ?? this.successSoft,
+      warning: warning ?? this.warning,
+      warningSoft: warningSoft ?? this.warningSoft,
+      taskCardSurface: taskCardSurface ?? this.taskCardSurface,
+    );
+  }
+
+  @override
+  AppColorsExtension lerp(
+    covariant ThemeExtension<AppColorsExtension>? other,
+    double t,
+  ) {
+    if (other is! AppColorsExtension) return this;
+    return AppColorsExtension(
+      primary: Color.lerp(primary, other.primary, t)!,
+      primaryLight: Color.lerp(primaryLight, other.primaryLight, t)!,
+      textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
+      textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
+      textTertiary: Color.lerp(textTertiary, other.textTertiary, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      surfaceRaised: Color.lerp(surfaceRaised, other.surfaceRaised, t)!,
+      surfaceSecondary:
+          Color.lerp(surfaceSecondary, other.surfaceSecondary, t)!,
+      surfaceMuted: Color.lerp(surfaceMuted, other.surfaceMuted, t)!,
+      border: Color.lerp(border, other.border, t)!,
+      borderSubtle: Color.lerp(borderSubtle, other.borderSubtle, t)!,
+      error: Color.lerp(error, other.error, t)!,
+      errorSoft: Color.lerp(errorSoft, other.errorSoft, t)!,
+      success: Color.lerp(success, other.success, t)!,
+      successSoft: Color.lerp(successSoft, other.successSoft, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      warningSoft: Color.lerp(warningSoft, other.warningSoft, t)!,
+      taskCardSurface: Color.lerp(taskCardSurface, other.taskCardSurface, t)!,
+    );
+  }
 }

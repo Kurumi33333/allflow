@@ -2,6 +2,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/calendar/presentation/widgets/calendar_date_math.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_heat_day_cell.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_header.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
@@ -40,7 +41,6 @@ class CalendarMonthGrid extends StatefulWidget {
 }
 
 class _CalendarMonthGridState extends State<CalendarMonthGrid> {
-  static const _daysPerWeek = 7;
   static final _referenceMonday = DateTime(2024, 1, 1);
   var _showExpandedBody = false;
 
@@ -61,12 +61,12 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final monthDates = _visibleDates(widget.visibleMonth);
-    final selectedWeekDates = _selectedWeekDates(widget.selectedDate);
+    final monthDates = calendarVisibleDates(widget.visibleMonth);
+    final selectedWeekDates = calendarSelectedWeekDates(widget.selectedDate);
     final visibleDates = _showExpandedBody ? monthDates : selectedWeekDates;
-    final monthWeekCount = monthDates.length ~/ _daysPerWeek;
+    final monthWeekCount = monthDates.length ~/ calendarDaysPerWeek;
     final maxCount = monthDates
-        .where((date) => _isSameMonth(date, widget.visibleMonth))
+        .where((date) => isSameMonth(date, widget.visibleMonth))
         .fold<int>(0, (max, date) {
       final count = widget.taskCounts[date] ?? 0;
       return count > max ? count : max;
@@ -120,11 +120,14 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
           const SizedBox(height: AppSpacing.xs),
           LayoutBuilder(
             builder: (context, constraints) {
-              final selectedWeekIndex = _selectedWeekIndex(
+              final selectedWeekIndex = calendarSelectedWeekIndex(
                 monthDates,
                 widget.selectedDate,
               );
-              final rowStride = _calendarRowStride(constraints.maxWidth);
+              final rowStride = calendarRowStride(
+                constraints.maxWidth,
+                spacing: AppSpacing.xs,
+              );
 
               return SingleMotionBuilder(
                 key: CalendarMonthGrid.dropdownMotionKey,
@@ -175,7 +178,7 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
                   ),
                   itemCount: visibleDates.length,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: _daysPerWeek,
+                    crossAxisCount: calendarDaysPerWeek,
                     crossAxisSpacing: AppSpacing.xs,
                     mainAxisSpacing: AppSpacing.xs,
                     childAspectRatio: 1,
@@ -189,9 +192,9 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
                       count: widget.taskCounts[date] ?? 0,
                       maxCount: maxCount,
                       isDark: isDark,
-                      isInVisibleMonth: _isSameMonth(date, widget.visibleMonth),
-                      isSelected: _isSameDay(date, widget.selectedDate),
-                      isToday: _isSameDay(date, widget.today),
+                      isInVisibleMonth: isSameMonth(date, widget.visibleMonth),
+                      isSelected: isSameDay(date, widget.selectedDate),
+                      isToday: isSameDay(date, widget.today),
                       isExpanded: widget.isExpanded,
                       onTap: () => widget.onSelectDate(date),
                     );
@@ -207,68 +210,10 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
 
   List<String> _weekdayLabels() {
     return List.generate(
-      _daysPerWeek,
+      calendarDaysPerWeek,
       (index) => DateFormat.E(widget.localeTag).format(
         _referenceMonday.add(Duration(days: index)),
       ),
     );
-  }
-
-  List<DateTime> _visibleDates(DateTime month) {
-    final monthStart = DateTime(month.year, month.month, 1);
-    final monthEnd = DateTime(month.year, month.month + 1, 0);
-    final gridStart = monthStart.subtract(
-      Duration(days: monthStart.weekday - DateTime.monday),
-    );
-    final gridEnd = monthEnd.add(
-      Duration(days: DateTime.sunday - monthEnd.weekday),
-    );
-    final totalDays = gridEnd.difference(gridStart).inDays + 1;
-
-    return List.generate(
-      totalDays,
-      (index) => DateTime(
-        gridStart.year,
-        gridStart.month,
-        gridStart.day + index,
-      ),
-    );
-  }
-
-  List<DateTime> _selectedWeekDates(DateTime selectedDate) {
-    final weekStart = selectedDate.subtract(
-      Duration(days: selectedDate.weekday - DateTime.monday),
-    );
-    return List.generate(
-      _daysPerWeek,
-      (index) => DateTime(
-        weekStart.year,
-        weekStart.month,
-        weekStart.day + index,
-      ),
-    );
-  }
-
-  bool _isSameMonth(DateTime a, DateTime b) {
-    return a.year == b.year && a.month == b.month;
-  }
-
-  bool _isSameDay(DateTime a, DateTime b) {
-    return a.year == b.year && a.month == b.month && a.day == b.day;
-  }
-
-  int _selectedWeekIndex(List<DateTime> monthDates, DateTime selectedDate) {
-    final index = monthDates.indexWhere(
-      (date) => _isSameDay(date, selectedDate),
-    );
-    if (index < 0) return 0;
-    return index ~/ _daysPerWeek;
-  }
-
-  double _calendarRowStride(double width) {
-    if (!width.isFinite || width <= 0) return 0;
-    final gridGap = AppSpacing.xs * (_daysPerWeek - 1);
-    final cellExtent = (width - gridGap) / _daysPerWeek;
-    return cellExtent + AppSpacing.xs;
   }
 }

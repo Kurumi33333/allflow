@@ -216,6 +216,9 @@ abstract final class AppTheme {
           TargetPlatform.fuchsia: _FadePageTransitionsBuilder(),
         },
       ),
+      extensions: [
+        isDark ? AppColorsExtension.dark : AppColorsExtension.light,
+      ],
     );
   }
 }

@@ -29,10 +29,9 @@ class SettingsRemindersPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sectionTitleColor =
-        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
-    final helperColor =
-        isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
+    final colors = AppColors.of(context);
+    final sectionTitleColor = colors.textSecondary;
+    final helperColor = colors.textTertiary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,7 +48,6 @@ class SettingsRemindersPanel extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         for (final value in fallbackReminderLeadMinutes)
           _ReminderRuleRow(
-            isDark: isDark,
             label: formatReminderLead(value),
           ),
         const SizedBox(height: AppSpacing.md),
@@ -95,19 +93,16 @@ class SettingsRemindersPanel extends StatelessWidget {
 
 class _ReminderRuleRow extends StatelessWidget {
   const _ReminderRuleRow({
-    required this.isDark,
     required this.label,
   });
 
-  final bool isDark;
   final String label;
 
   @override
   Widget build(BuildContext context) {
-    final textColor =
-        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
-    final metaColor =
-        isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
+    final colors = AppColors.of(context);
+    final textColor = colors.textPrimary;
+    final metaColor = colors.textTertiary;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),

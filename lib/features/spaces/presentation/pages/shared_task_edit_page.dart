@@ -12,9 +12,10 @@ import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_source_text_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:allflow/core/auth/current_user.dart';
 
 class SharedTaskEditPage extends ConsumerStatefulWidget {
   const SharedTaskEditPage({
@@ -63,7 +64,7 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
         : widget.initialDraft ??
             Task(
               id: 'new_shared_${DateTime.now().millisecondsSinceEpoch}',
-              userId: _currentUserId(),
+              userId: currentUserIdOrLocal(),
               title: '',
               dueAt: _dueAt,
               courseName: widget.space.name,
@@ -77,14 +78,6 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
   void dispose() {
     _titleController.dispose();
     super.dispose();
-  }
-
-  String _currentUserId() {
-    try {
-      return Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
-    } catch (_) {
-      return 'local_user';
-    }
   }
 
   @override
@@ -149,7 +142,7 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
   Future<void> _save() async {
     final title = _titleController.text.trim();
     if (title.isEmpty) return;
-    final userId = _currentUserId();
+    final userId = currentUserIdOrLocal();
     final existing = widget.initialSharedTask;
     final sharedTask = SharedTask(
       id: existing?.id ?? '',
@@ -241,28 +234,18 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
   }
 
   Future<void> _showSourceTextDialog() async {
-    await _showTextDialog(title: '原文', text: _draft.sourceText ?? '暂无原文。');
-  }
-
-  Future<void> _showAiRawResponseDialog() async {
-    await _showTextDialog(
-      title: '识别结果',
-      text: widget.aiRawResponse ?? '暂无识别结果。',
+    await showAppSourceTextDialog(
+      context,
+      title: '原文',
+      text: _draft.sourceText ?? '暂无原文。',
     );
   }
 
-  Future<void> _showTextDialog({required String title, required String text}) {
-    return showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: SizedBox(
-          width: 520,
-          child: SingleChildScrollView(
-            child: SelectableText(text),
-          ),
-        ),
-      ),
+  Future<void> _showAiRawResponseDialog() async {
+    await showAppSourceTextDialog(
+      context,
+      title: '识别结果',
+      text: widget.aiRawResponse ?? '暂无识别结果。',
     );
   }
 }

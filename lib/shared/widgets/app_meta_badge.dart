@@ -49,7 +49,7 @@ class AppMetaBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = _resolveColors(Theme.of(context).brightness);
+    final colors = _resolveColors(context);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.xs2,
@@ -87,28 +87,29 @@ class AppMetaBadge extends StatelessWidget {
     );
   }
 
-  (Color, Color) _resolveColors(Brightness brightness) {
-    final isDark = brightness == Brightness.dark;
+  (Color, Color) _resolveColors(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     return switch (variant) {
       AppMetaBadgeVariant.neutral => (
-          isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
-          isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+          colors.surfaceMuted,
+          colors.textSecondary,
         ),
       AppMetaBadgeVariant.collaborative => (
           isDark ? AppColors.darkPrimaryLight : AppColors.sharedBg,
           isDark ? AppColors.darkPrimary : AppColors.sharedFg,
         ),
       AppMetaBadgeVariant.overdue => (
-          isDark ? AppColors.darkErrorSoft : AppColors.taskOverdueBg,
-          isDark ? AppColors.darkError : AppColors.taskOverdueFg,
+          colors.errorSoft,
+          colors.error,
         ),
       AppMetaBadgeVariant.important => (
-          isDark ? AppColors.darkWarningSoft : AppColors.warningSoft,
-          isDark ? AppColors.darkWarning : AppColors.warning,
+          colors.warningSoft,
+          colors.warning,
         ),
       AppMetaBadgeVariant.muted => (
-          isDark ? AppColors.darkSurfaceMuted : AppColors.taskCompletedBg,
-          isDark ? AppColors.darkTextTertiary : AppColors.taskCompletedFg,
+          colors.surfaceMuted,
+          colors.textTertiary,
         ),
     };
   }

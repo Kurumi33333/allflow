@@ -1,10 +1,8 @@
-import 'dart:math' as math;
-
-import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_progress_panel_tokens.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_progress_ring.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
@@ -101,115 +99,6 @@ class InboxProgressPanelActiveState extends StatelessWidget {
   }
 }
 
-class InboxProgressRing extends StatelessWidget {
-  const InboxProgressRing({
-    super.key,
-    required this.done,
-    required this.total,
-    required this.progress,
-    required this.size,
-  });
-
-  final int done;
-  final int total;
-  final double progress;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final percent =
-        total <= 0 ? 0 : ((done / total) * 100).round().clamp(0, 100);
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CustomPaint(
-            size: Size.square(size),
-            painter: _RingPainter(progress: progress),
-          ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '$percent%',
-                  style: (textTheme.titleMedium ?? AppTypography.titleMedium)
-                      .copyWith(
-                    fontWeight: FontWeight.w500,
-                    height: InboxProgressPanelTokens.ringTextHeight,
-                  ),
-                ),
-                const Gap(AppSpacing.xs),
-                Text(
-                  '$done/$total 已完成',
-                  style:
-                      (textTheme.labelSmall ?? AppTypography.caption).copyWith(
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RingPainter extends CustomPainter {
-  _RingPainter({required this.progress});
-
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final stroke = size.width * InboxProgressPanelTokens.ringStrokeFactor;
-    final radius = (math.min(size.width, size.height) - stroke) / 2;
-
-    final bgPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = stroke
-      ..color = AppColors.borderSubtle;
-
-    final fgPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = stroke
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [AppColors.primaryHover, AppColors.primaryStrong],
-      ).createShader(Rect.fromCircle(center: center, radius: radius));
-
-    const start = -math.pi / 2;
-    const sweepBase = math.pi * 2;
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      start,
-      sweepBase,
-      false,
-      bgPaint,
-    );
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      start,
-      sweepBase * progress.clamp(0.0, 1.0),
-      false,
-      fgPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _RingPainter oldDelegate) =>
-      oldDelegate.progress != progress;
-}
 
 class InboxProgressCountBlock extends StatelessWidget {
   const InboxProgressCountBlock({

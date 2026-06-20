@@ -1,8 +1,7 @@
 import 'dart:async';
 
+import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
-import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/notifications/data/reminder_repository.dart';
@@ -13,13 +12,12 @@ import 'package:allflow/features/tasks/presentation/widgets/edit_task_content.da
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_reminder_picker.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
-import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_source_text_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class EditTaskPage extends ConsumerStatefulWidget {
   const EditTaskPage({
@@ -50,7 +48,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
   @override
   void initState() {
     super.initState();
-    final currentUserId = _resolveCurrentUserId();
+    final currentUserId = currentUserIdOrLocal();
     _task = widget.task ??
         widget.initialDraft ??
         Task(
@@ -63,14 +61,6 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     _titleController = TextEditingController(text: _task.title);
     if (widget.task != null) {
       unawaited(_loadTaskReminders());
-    }
-  }
-
-  String _resolveCurrentUserId() {
-    try {
-      return Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
-    } catch (_) {
-      return 'local_user';
     }
   }
 
@@ -238,35 +228,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         (_task.sourceText == null || _task.sourceText!.trim().isEmpty)
             ? '暂无原文。'
             : _task.sourceText!;
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) {
-        final isDark = Theme.of(ctx).brightness == Brightness.dark;
-        return AlertDialog(
-          backgroundColor:
-              isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
-          title: const Text('原文'),
-          content: SizedBox(
-            width: 520,
-            child: SingleChildScrollView(
-              child: SelectableText(
-                source,
-                style: const TextStyle(fontSize: 14, height: 1.5),
-              ),
-            ),
-          ),
-          actions: [
-            AppButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              label: '关闭',
-              variant: AppActionVariant.tertiary,
-              size: AppActionSize.sm,
-              expand: false,
-            ),
-          ],
-        );
-      },
-    );
+    await showAppSourceTextDialog(context, title: '原文', text: source);
   }
 
   Future<void> _confirmDelete() async {
