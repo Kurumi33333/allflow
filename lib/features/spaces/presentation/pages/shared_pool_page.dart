@@ -6,7 +6,7 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
-import 'package:allflow/features/spaces/presentation/widgets/shared_pool_task_card.dart';
+import 'package:allflow/shared/widgets/shared_task_card.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
@@ -33,7 +33,6 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     return AppLargeTitlePageScaffold(
       title: l10n.spacesSharedPool,
@@ -68,9 +67,8 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
               itemCount: _tasks.length,
               itemBuilder: (context, index) {
                 final task = _tasks[index];
-                return SharedPoolTaskCard(
+                return SharedTaskCard(
                   task: task,
-                  isDark: isDark,
                   onIgnore: () => _ignoreTask(task),
                   onAdd: () => _pullTask(task),
                 );

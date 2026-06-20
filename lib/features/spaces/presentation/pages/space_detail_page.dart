@@ -3,32 +3,30 @@ import 'package:flutter/services.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/shared/widgets/actions/app_capture_fab.dart';
+import 'package:allflow/features/spaces/presentation/widgets/rename_space_dialog.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/space_member_management_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/shared_task_edit_page.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
-import 'package:allflow/features/spaces/presentation/widgets/space_detail_task_card.dart';
+import 'package:allflow/shared/widgets/shared_task_card.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
-import 'package:allflow/shared/widgets/app_dialog_action_row.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
-import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_skeleton.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:allflow/core/auth/current_user.dart';
 
 enum _SpaceDetailMenuAction { inviteCode, members, rename, delete }
 
@@ -79,21 +77,13 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     setState(() => _showIgnoredTasks = false);
   }
 
-  String _currentUserId() {
-    try {
-      return Supabase.instance.client.auth.currentUser?.id ?? 'local_user';
-    } catch (_) {
-      return 'local_user';
-    }
-  }
-
   Future<void> _refreshPublishPermission() async {
     final requestId = ++_permissionRequestId;
     var allowed = false;
     try {
       allowed = await ref.read(sharedTaskRepositoryProvider).canPublish(
             spaceId: _space.id,
-            userId: _currentUserId(),
+            userId: currentUserIdOrLocal(),
           );
     } catch (_) {
       allowed = false;
@@ -133,7 +123,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
   }
 
   Future<void> _renameSpace() async {
-    final nextName = await _showRenameSpaceDialog(context, _space.name);
+    final nextName = await showRenameSpaceDialog(context, _space.name);
     if (nextName == null || !mounted) return;
     await ref.read(spacesProvider.notifier).renameSpace(
           id: _space.id,
@@ -207,7 +197,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     final activeTasksLoading =
         _showIgnoredTasks ? ignoredTasksAsync.isLoading : tasksAsync.isLoading;
     final permission = ref.watch(spacePermissionProvider(_space.id)).value;
-    final currentUserId = _currentUserId();
+    final currentUserId = currentUserIdOrLocal();
     final canManageSpaceTasks = permission?.canManageMembers == true;
     final isActiveMember = permission?.status?.name == 'active';
     final inviteCode = _space.resolvedInviteCode;
@@ -346,9 +336,8 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
                   (permission == null &&
                       (ref.watch(sharedTaskCanManageProvider(task)).value ??
                           false));
-              return SpaceDetailTaskCard(
+              return SharedTaskCard(
                 task: task,
-                isDark: isDark,
                 ignored: _showIgnoredTasks,
                 canManage: canManage,
                 onIgnore: () => _ignoreTask(task),
@@ -367,24 +356,10 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
             right: AppSpacing.pageHorizontal,
             bottom: MediaQuery.paddingOf(context).bottom +
                 AppSpacing.pageHorizontal,
-            child: AppIconButton(
+            child: AppCaptureFab(
               onPressed: _openCreateSharedTask,
               tooltip: l10n.sharedTaskCreateTitle,
               semanticLabel: l10n.sharedTaskCreateTitle,
-              icon: AppIcons.plus,
-              variant: AppActionVariant.primary,
-              size: AppActionSize.lg,
-              buttonSize: AppActionTokens.captureFabSize,
-              iconSize: AppActionTokens.captureFabIconSize,
-              shadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(
-                    alpha: AppActionTokens.captureFabShadowAlpha,
-                  ),
-                  blurRadius: AppActionTokens.captureFabShadowBlurRadius,
-                  offset: AppActionTokens.captureFabShadowOffset,
-                ),
-              ],
             ),
           ),
       ],
@@ -392,63 +367,3 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
   }
 }
 
-Future<String?> _showRenameSpaceDialog(
-  BuildContext context,
-  String currentName,
-) {
-  return showDialog<String>(
-    context: context,
-    builder: (_) => _RenameSpaceDialog(currentName: currentName),
-  );
-}
-
-class _RenameSpaceDialog extends StatefulWidget {
-  const _RenameSpaceDialog({required this.currentName});
-
-  final String currentName;
-
-  @override
-  State<_RenameSpaceDialog> createState() => _RenameSpaceDialogState();
-}
-
-class _RenameSpaceDialogState extends State<_RenameSpaceDialog> {
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.currentName);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return AlertDialog(
-      shape: AppShapes.smoothRect(AppRadius.dialog),
-      title: Text(l10n.spacesRename),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        decoration: InputDecoration(labelText: l10n.spacesNameLabel),
-      ),
-      actions: [
-        AppDialogActionRow(
-          cancelLabel: l10n.commonCancel,
-          confirmLabel: l10n.commonSave,
-          onCancel: () => Navigator.of(context).pop(),
-          onConfirm: () {
-            final name = _controller.text.trim();
-            if (name.isEmpty) return;
-            Navigator.of(context).pop(name);
-          },
-        ),
-      ],
-    );
-  }
-}

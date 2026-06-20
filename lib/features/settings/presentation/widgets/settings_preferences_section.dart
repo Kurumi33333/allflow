@@ -3,11 +3,13 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_daily_summary_panel.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_interactive_sections.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_notification_debug_panel.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_theme_selector.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_reminders_panel.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
-import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,14 +51,10 @@ class SettingsPreferencesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final dividerColor = isDark ? AppColors.darkBorder : AppColors.borderSubtle;
 
-    return AppCard(
-      padding: EdgeInsets.zero,
-      borderRadius: AppRadius.pageOptionCard,
-      showShadow: false,
-      backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
-      child: Column(
-        children: [
-          SettingsActionRow(
+    return SettingsSectionCard(
+      isDark: isDark,
+      children: [
+        SettingsActionRow(
             isDark: isDark,
             icon: AppIcons.palette_outlined,
             title: l10n.settingsAppTheme,
@@ -180,7 +178,6 @@ class SettingsPreferencesSection extends StatelessWidget {
             dense: true,
           ),
         ],
-      ),
     );
   }
 
@@ -220,109 +217,3 @@ class SettingsPreferencesSection extends StatelessWidget {
   }
 }
 
-class SettingsDailySummaryPanel extends StatelessWidget {
-  const SettingsDailySummaryPanel({
-    super.key,
-    required this.isDark,
-    required this.enabled,
-    required this.timeLabel,
-    required this.onEnabledChanged,
-    required this.onPickSummaryTime,
-  });
-
-  final bool isDark;
-  final bool enabled;
-  final String timeLabel;
-  final ValueChanged<bool>? onEnabledChanged;
-  final Future<void> Function() onPickSummaryTime;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        AppCard(
-          padding: EdgeInsets.zero,
-          borderRadius: AppRadius.pageOptionCard,
-          showShadow: false,
-          backgroundColor:
-              isDark ? AppColors.darkSurfaceRaised : AppColors.card,
-          child: SettingsSwitchRow(
-            isDark: isDark,
-            icon: AppIcons.summarize_outlined,
-            title: '启用每日摘要',
-            value: enabled,
-            onChanged: onEnabledChanged,
-            dense: true,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.blockGap),
-        AppCard(
-          padding: EdgeInsets.zero,
-          borderRadius: AppRadius.pageOptionCard,
-          showShadow: false,
-          backgroundColor:
-              isDark ? AppColors.darkSurfaceRaised : AppColors.card,
-          child: SettingsActionRow(
-            isDark: isDark,
-            icon: AppIcons.schedule_outlined,
-            title: '摘要时间',
-            trailingValue: timeLabel,
-            onTap: onPickSummaryTime,
-            trailing: SettingsChevron(isDark: isDark),
-            dense: true,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class SettingsNotificationDebugPanel extends StatefulWidget {
-  const SettingsNotificationDebugPanel({
-    super.key,
-    required this.onSendDebugNotification,
-  });
-
-  final Future<bool> Function() onSendDebugNotification;
-
-  @override
-  State<SettingsNotificationDebugPanel> createState() =>
-      _SettingsNotificationDebugPanelState();
-}
-
-class _SettingsNotificationDebugPanelState
-    extends State<SettingsNotificationDebugPanel> {
-  bool _isSending = false;
-
-  Future<void> _send() async {
-    if (_isSending) return;
-    setState(() => _isSending = true);
-    try {
-      final sent = await widget.onSendDebugNotification();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(sent ? '测试通知已发送' : '通知权限未开启'),
-        ),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isSending = false);
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AppButton(
-      label: '发送测试通知',
-      loading: _isSending,
-      onPressed: _isSending ? null : _send,
-    );
-  }
-}

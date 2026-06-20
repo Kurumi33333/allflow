@@ -209,7 +209,7 @@ class CaptureDraftBuilder {
       final m = int.tryParse(hhmm.group(2)!);
       if (h != null && m != null) {
         return TimeOfDay(
-          hour: _to24Hour(h, normalized),
+          hour: CaptureTimeRuleParser.to24Hour(h, normalized),
           minute: m.clamp(0, 59).toInt(),
         );
       }
@@ -219,7 +219,7 @@ class CaptureDraftBuilder {
     if (halfMatch != null) {
       final h = int.tryParse(halfMatch.group(1)!);
       if (h != null) {
-        return TimeOfDay(hour: _to24Hour(h, normalized), minute: 30);
+        return TimeOfDay(hour: CaptureTimeRuleParser.to24Hour(h, normalized), minute: 30);
       }
     }
 
@@ -230,7 +230,7 @@ class CaptureDraftBuilder {
       final m = int.tryParse(dotMinute.group(2)!);
       if (h != null && m != null) {
         return TimeOfDay(
-          hour: _to24Hour(h, normalized),
+          hour: CaptureTimeRuleParser.to24Hour(h, normalized),
           minute: m.clamp(0, 59).toInt(),
         );
       }
@@ -240,28 +240,12 @@ class CaptureDraftBuilder {
     if (dotOnly != null) {
       final h = int.tryParse(dotOnly.group(1)!);
       if (h != null) {
-        return TimeOfDay(hour: _to24Hour(h, normalized), minute: 0);
+        return TimeOfDay(hour: CaptureTimeRuleParser.to24Hour(h, normalized), minute: 0);
       }
     }
     return null;
   }
 
-  int _to24Hour(int hour, String text) {
-    var h = hour.clamp(0, 23).toInt();
-    if (RegExp(r'凌晨\s*12点|午夜\s*12点').hasMatch(text)) return 0;
-    if (RegExp(r'中午\s*12点').hasMatch(text)) return 12;
-    if (RegExp(r'晚上\s*12点|今晚\s*12点').hasMatch(text)) return 23;
-    final hasPm = RegExp(r'下午|晚上|傍晚|晚间').hasMatch(text);
-    final hasNoon = RegExp(r'中午').hasMatch(text);
-    final hasAm = RegExp(r'上午|早上|清晨|凌晨').hasMatch(text);
-
-    if (hasPm || hasNoon) {
-      if (h < 12) h += 12;
-    } else if (hasAm && h == 12) {
-      h = 0;
-    }
-    return h;
-  }
 
   String? _mergeNote(String? note, String sourceSummary) {
     final cleanNote = note?.trim() ?? '';

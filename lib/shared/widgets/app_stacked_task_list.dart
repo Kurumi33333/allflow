@@ -2,6 +2,7 @@ import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_task_stack_tokens.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/app_diff_task_list_motion.dart';
+import 'package:allflow/shared/widgets/app_stacked_task_list_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 
@@ -138,10 +139,10 @@ class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>>
         : AppTaskStackTokens.maxCollapsedItems;
     final previewItems =
         widget.items.take(previewLimit).toList(growable: false);
-    final expandedHeight = _expandedHeight(itemCount);
+    final fullHeight = expandedHeight(itemCount);
 
     final animatedCards = Flow(
-      delegate: _StackCardsFlowDelegate(
+      delegate: StackCardsFlowDelegate(
         progress: _progress,
         itemCount: previewItems.length,
       ),
@@ -156,13 +157,13 @@ class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>>
         AnimatedBuilder(
           animation: _progress,
           child: SizedBox(
-            height: expandedHeight,
+            height: fullHeight,
             child: animatedCards,
           ),
           builder: (context, child) {
-            final height = _lerp(
-              _collapsedHeight(itemCount),
-              expandedHeight,
+            final height = stackLerp(
+              collapsedHeight(itemCount),
+              fullHeight,
               _progress.value,
             );
             return ClipRect(
@@ -224,11 +225,11 @@ class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>>
   }
 
   double _heightFactorFor(double height, int itemCount) {
-    final expandedHeight = _expandedHeight(itemCount);
-    if (expandedHeight <= AppMotion.hiddenProgress) {
+    final fullHeight = expandedHeight(itemCount);
+    if (fullHeight <= AppMotion.hiddenProgress) {
       return AppMotion.hiddenProgress;
     }
-    return (height / expandedHeight)
+    return (height / fullHeight)
         .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
         .toDouble();
   }
@@ -249,20 +250,20 @@ class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>>
         .take(AppTaskStackTokens.maxCollapsedItems)
         .toList(growable: false);
     return SizedBox(
-      height: _collapsedHeight(widget.items.length),
+      height: collapsedHeight(widget.items.length),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           for (var index = visibleItems.length - 1; index >= 0; index -= 1)
             Positioned(
-              top: _collapsedTopFor(index),
+              top: collapsedTopFor(index),
               left: AppMotion.hiddenProgress,
               right: AppMotion.hiddenProgress,
               child: Transform.scale(
                 alignment: Alignment.topCenter,
-                scale: _collapsedScaleFor(index),
+                scale: collapsedScaleFor(index),
                 child: Opacity(
-                  opacity: _collapsedOpacityFor(index),
+                  opacity: collapsedOpacityFor(index),
                   child: widget.builder(context, visibleItems[index]),
                 ),
               ),
@@ -289,143 +290,4 @@ class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>>
     setState(() => _expanded = value);
     _animateTo(value);
   }
-}
-
-class _StackCardsFlowDelegate extends FlowDelegate {
-  _StackCardsFlowDelegate({
-    required this.progress,
-    required this.itemCount,
-  }) : super(repaint: progress);
-
-  final Animation<double> progress;
-  final int itemCount;
-
-  @override
-  BoxConstraints getConstraintsForChild(
-    int index,
-    BoxConstraints constraints,
-  ) {
-    return BoxConstraints.tightFor(width: constraints.maxWidth);
-  }
-
-  @override
-  void paintChildren(FlowPaintingContext context) {
-    final rawProgress = progress.value;
-    final opacityProgress = rawProgress
-        .clamp(
-          AppMotion.hiddenProgress,
-          AppMotion.visibleProgress,
-        )
-        .toDouble();
-    for (var index = itemCount - 1; index >= 0; index -= 1) {
-      final collapsed = _collapsedPoseFor(index);
-      final expanded = _expandedPoseFor(index);
-      final top = _lerp(collapsed.top, expanded.top, rawProgress);
-      final scale = _lerp(collapsed.scale, expanded.scale, rawProgress);
-      final opacity =
-          _lerp(collapsed.opacity, expanded.opacity, opacityProgress).clamp(
-        AppMotion.hiddenProgress,
-        AppMotion.visibleProgress,
-      );
-      final childWidth =
-          context.getChildSize(index)?.width ?? context.size.width;
-      final horizontalInset = (context.size.width - childWidth * scale) / 2;
-      final transform = Matrix4.identity()
-        ..translateByDouble(horizontalInset, top, 0, 1)
-        ..scaleByDouble(scale, scale, 1, 1);
-      context.paintChild(
-        index,
-        transform: transform,
-        opacity: opacity.toDouble(),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _StackCardsFlowDelegate oldDelegate) {
-    return oldDelegate.progress != progress ||
-        oldDelegate.itemCount != itemCount;
-  }
-}
-
-class _StackCardPose {
-  const _StackCardPose({
-    required this.top,
-    required this.scale,
-    required this.opacity,
-  });
-
-  final double top;
-  final double scale;
-  final double opacity;
-
-  @override
-  bool operator ==(Object other) {
-    return other is _StackCardPose &&
-        other.top == top &&
-        other.scale == scale &&
-        other.opacity == opacity;
-  }
-
-  @override
-  int get hashCode => Object.hash(top, scale, opacity);
-}
-
-_StackCardPose _expandedPoseFor(int index) {
-  return _StackCardPose(
-    top: AppTaskStackTokens.expandedItemStride * index,
-    scale: AppMotion.restScale,
-    opacity: AppMotion.visibleProgress,
-  );
-}
-
-_StackCardPose _collapsedPoseFor(int index) {
-  return _StackCardPose(
-    top: _collapsedTopFor(index),
-    scale: _collapsedScaleFor(index),
-    opacity: _collapsedOpacityFor(index),
-  );
-}
-
-double _collapsedTopFor(int index) {
-  final visibleIndex = _visibleStackIndexFor(index);
-  return AppTaskStackTokens.backCardOffset * visibleIndex;
-}
-
-double _collapsedScaleFor(int index) {
-  return switch (_visibleStackIndexFor(index)) {
-    0 => AppMotion.restScale,
-    1 => AppTaskStackTokens.secondCardScale,
-    _ => AppTaskStackTokens.thirdCardScale,
-  };
-}
-
-double _collapsedOpacityFor(int index) {
-  if (index >= AppTaskStackTokens.maxCollapsedItems) {
-    return AppMotion.hiddenProgress;
-  }
-  return switch (index) {
-    0 => AppMotion.visibleProgress,
-    1 => AppTaskStackTokens.secondCardOpacity,
-    _ => AppTaskStackTokens.thirdCardOpacity,
-  };
-}
-
-int _visibleStackIndexFor(int index) {
-  return index.clamp(0, AppTaskStackTokens.maxCollapsedItems - 1);
-}
-
-double _collapsedHeight(int itemCount) {
-  if (itemCount <= 0) return AppMotion.hiddenProgress;
-  final visibleCount = itemCount.clamp(1, AppTaskStackTokens.maxCollapsedItems);
-  return AppTaskStackTokens.expandedItemStride +
-      AppTaskStackTokens.backCardOffset * (visibleCount - 1);
-}
-
-double _expandedHeight(int itemCount) {
-  return AppTaskStackTokens.expandedItemStride * itemCount;
-}
-
-double _lerp(double begin, double end, double progress) {
-  return begin + (end - begin) * progress;
 }

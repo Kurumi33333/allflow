@@ -11,6 +11,8 @@ import 'package:allflow/models/task.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+part '_shared_task_repository_reads.dart';
+
 class SharedTaskPermissionException implements Exception {
   const SharedTaskPermissionException(this.message);
 
@@ -31,167 +33,6 @@ class SharedTaskRepository {
   SharedTaskDao get _dao => _db.sharedTaskDao;
   SyncOperationWriter get _syncWriter =>
       SyncOperationWriter(_db.syncOperationDao);
-
-  Future<List<SharedTask>> getVisible({required String userId}) async {
-    final tasks = await _dao.getAll();
-    final receipts = await _dao.getReceiptsByUser(userId);
-    return _filterAccessibleTasks(
-      _visibleTasks(tasks: tasks, receipts: receipts),
-      userId: userId,
-    );
-  }
-
-  Stream<List<SharedTask>> watchVisible({required String userId}) {
-    return _watchForUser(
-      userId: userId,
-      project: _visibleTasks,
-    ).asyncMap((tasks) => _filterAccessibleTasks(tasks, userId: userId));
-  }
-
-  Future<List<SharedTask>> getIgnored({required String userId}) async {
-    final tasks = await _dao.getAll();
-    final receipts = await _dao.getReceiptsByUser(userId);
-    return _filterAccessibleTasks(
-      _ignoredTasks(tasks: tasks, receipts: receipts),
-      userId: userId,
-    );
-  }
-
-  Stream<List<SharedTask>> watchIgnored({required String userId}) {
-    return _watchForUser(
-      userId: userId,
-      project: _ignoredTasks,
-    ).asyncMap((tasks) => _filterAccessibleTasks(tasks, userId: userId));
-  }
-
-  Future<List<SharedTask>> getVisibleBySpace({
-    required String spaceId,
-    required String userId,
-  }) async {
-    final tasks = await _dao.getBySpaceId(spaceId);
-    final receipts = await _dao.getReceiptsByUser(userId);
-    return _filterAccessibleTasks(
-      _visibleTasks(tasks: tasks, receipts: receipts),
-      userId: userId,
-    );
-  }
-
-  Stream<List<SharedTask>> watchVisibleBySpace({
-    required String spaceId,
-    required String userId,
-  }) {
-    return _watchForUser(
-      userId: userId,
-      spaceId: spaceId,
-      project: _visibleTasks,
-    ).asyncMap((tasks) => _filterAccessibleTasks(tasks, userId: userId));
-  }
-
-  Future<List<SharedTask>> getIgnoredBySpace({
-    required String spaceId,
-    required String userId,
-  }) async {
-    final tasks = await _dao.getBySpaceId(spaceId);
-    final receipts = await _dao.getReceiptsByUser(userId);
-    return _filterAccessibleTasks(
-      _ignoredTasks(tasks: tasks, receipts: receipts),
-      userId: userId,
-    );
-  }
-
-  Stream<List<SharedTask>> watchIgnoredBySpace({
-    required String spaceId,
-    required String userId,
-  }) {
-    return _watchForUser(
-      userId: userId,
-      spaceId: spaceId,
-      project: _ignoredTasks,
-    ).asyncMap((tasks) => _filterAccessibleTasks(tasks, userId: userId));
-  }
-
-  List<SharedTask> _visibleTasks({
-    required List<LocalSharedTask> tasks,
-    required List<LocalSharedTaskReceipt> receipts,
-  }) {
-    final hiddenIds = receipts
-        .where((receipt) => receipt.status != 'pending')
-        .map((receipt) => receipt.sharedTaskId)
-        .toSet();
-    return tasks
-        .where((task) => !hiddenIds.contains(task.id))
-        .map(localSharedTaskToModel)
-        .toList();
-  }
-
-  List<SharedTask> _ignoredTasks({
-    required List<LocalSharedTask> tasks,
-    required List<LocalSharedTaskReceipt> receipts,
-  }) {
-    final ignoredIds = receipts
-        .where((receipt) => receipt.status == 'ignored')
-        .map((receipt) => receipt.sharedTaskId)
-        .toSet();
-    return tasks
-        .where((task) => ignoredIds.contains(task.id))
-        .map(localSharedTaskToModel)
-        .toList();
-  }
-
-  Stream<List<SharedTask>> _watchForUser({
-    required String userId,
-    String? spaceId,
-    required List<SharedTask> Function({
-      required List<LocalSharedTask> tasks,
-      required List<LocalSharedTaskReceipt> receipts,
-    }) project,
-  }) {
-    late List<LocalSharedTask> latestTasks;
-    late List<LocalSharedTaskReceipt> latestReceipts;
-    var hasTasks = false;
-    var hasReceipts = false;
-
-    final controller = StreamController<List<SharedTask>>();
-    late StreamSubscription<List<LocalSharedTask>> taskSub;
-    late StreamSubscription<List<LocalSharedTaskReceipt>> receiptSub;
-
-    void emitIfReady() {
-      if (!hasTasks || !hasReceipts) return;
-      controller.add(
-        project(
-          tasks: latestTasks,
-          receipts: latestReceipts,
-        ),
-      );
-    }
-
-    controller.onListen = () {
-      final taskStream =
-          spaceId == null ? _dao.watchAll() : _dao.watchBySpaceId(spaceId);
-      taskSub = taskStream.listen(
-        (tasks) {
-          latestTasks = tasks;
-          hasTasks = true;
-          emitIfReady();
-        },
-        onError: controller.addError,
-      );
-      receiptSub = _dao.watchReceiptsByUser(userId).listen(
-        (receipts) {
-          latestReceipts = receipts;
-          hasReceipts = true;
-          emitIfReady();
-        },
-        onError: controller.addError,
-      );
-    };
-    controller.onCancel = () async {
-      await taskSub.cancel();
-      await receiptSub.cancel();
-    };
-
-    return controller.stream;
-  }
 
   Future<Task> pullToTodo(SharedTask task, {required String userId}) async {
     final now = DateTime.now();
@@ -248,34 +89,43 @@ class SharedTaskRepository {
     required String spaceId,
     required String userId,
   }) async {
-    final space = await _db.spaceDao.getById(spaceId);
-    if (space == null || space.deletedAt != null) return false;
-    final member = await _db.spaceDao.getMemberBySpaceAndUser(
-      spaceId: spaceId,
-      userId: userId,
-    );
-    final ownsSpace = space.ownerId == userId;
-    final isActiveMember = member?.status == 'active' || ownsSpace;
-    if (space.type == 'group') return isActiveMember;
-    return ownsSpace || _isActiveAdmin(member);
+    final access = await _resolveSpaceAccess(spaceId: spaceId, userId: userId);
+    if (access == null) return false;
+    if (access.spaceType == 'group') return access.isActiveMember;
+    return access.ownsSpace || _isActiveAdmin(access.member);
   }
 
   Future<bool> canManage({
     required SharedTask task,
     required String userId,
   }) async {
-    final space = await _db.spaceDao.getById(task.spaceId);
-    if (space == null || space.deletedAt != null) return false;
+    final access =
+        await _resolveSpaceAccess(spaceId: task.spaceId, userId: userId);
+    if (access == null) return false;
+    if (task.createdBy == userId &&
+        (access.member == null || access.isActiveMember)) {
+      return true;
+    }
+    return access.ownsSpace || _isActiveAdmin(access.member);
+  }
+
+  Future<_SpaceAccess?> _resolveSpaceAccess({
+    required String spaceId,
+    required String userId,
+  }) async {
+    final space = await _db.spaceDao.getById(spaceId);
+    if (space == null || space.deletedAt != null) return null;
     final member = await _db.spaceDao.getMemberBySpaceAndUser(
-      spaceId: task.spaceId,
+      spaceId: spaceId,
       userId: userId,
     );
     final ownsSpace = space.ownerId == userId;
-    final isActiveMember = member?.status == 'active' || ownsSpace;
-    if (task.createdBy == userId && (member == null || isActiveMember)) {
-      return true;
-    }
-    return ownsSpace || _isActiveAdmin(member);
+    return _SpaceAccess(
+      spaceType: space.type,
+      member: member,
+      ownsSpace: ownsSpace,
+      isActiveMember: member?.status == 'active' || ownsSpace,
+    );
   }
 
   Future<SharedTask> create(SharedTask task, {required String userId}) async {
@@ -286,28 +136,12 @@ class SharedTaskRepository {
     if (!allowed) {
       throw const SharedTaskPermissionException('没有权限向该空间发布协同任务');
     }
-    final id = task.id.isEmpty ? _uuid.v4() : task.id;
     final now = DateTime.now();
-    final created = SharedTask(
-      id: id,
-      title: task.title,
-      spaceId: task.spaceId,
-      spaceName: task.spaceName,
-      dueAt: task.dueAt,
-      isImportant: task.isImportant,
-      note: task.note,
-      sourceText: task.sourceText,
-      sourceVisible: task.sourceVisible,
-      createdBy: task.createdBy,
-      updatedBy: task.updatedBy,
-      pulledCount: task.pulledCount,
-      postedBy: task.postedBy,
-      deletedAt: task.deletedAt,
-      createdAt: task.createdAt,
-      updatedAt: task.updatedAt,
+    final created = task.copyWith(
+      id: task.id.isEmpty ? _uuid.v4() : task.id,
+      updatedAt: now,
     );
-    final entry = sharedTaskToCompanion(created);
-    await _dao.insert(entry);
+    await _dao.insert(sharedTaskToCompanion(created));
     await _syncWriter.enqueueOrMerge(
       entityType: _sharedTaskEntityType,
       entityId: created.id,
@@ -324,24 +158,7 @@ class SharedTaskRepository {
       throw const SharedTaskPermissionException('没有权限管理该协同任务');
     }
     final now = DateTime.now();
-    final updated = SharedTask(
-      id: task.id,
-      title: task.title,
-      spaceId: task.spaceId,
-      spaceName: task.spaceName,
-      dueAt: task.dueAt,
-      isImportant: task.isImportant,
-      note: task.note,
-      sourceText: task.sourceText,
-      sourceVisible: task.sourceVisible,
-      createdBy: task.createdBy,
-      updatedBy: userId,
-      pulledCount: task.pulledCount,
-      postedBy: task.postedBy,
-      deletedAt: task.deletedAt,
-      createdAt: task.createdAt,
-      updatedAt: now,
-    );
+    final updated = task.copyWith(updatedBy: userId, updatedAt: now);
     await _dao.insert(sharedTaskToCompanion(updated));
     await _syncWriter.enqueueOrMerge(
       entityType: _sharedTaskEntityType,
@@ -359,22 +176,9 @@ class SharedTaskRepository {
       throw const SharedTaskPermissionException('没有权限管理该协同任务');
     }
     final now = DateTime.now();
-    final deleted = SharedTask(
-      id: task.id,
-      title: task.title,
-      spaceId: task.spaceId,
-      spaceName: task.spaceName,
-      dueAt: task.dueAt,
-      isImportant: task.isImportant,
-      note: task.note,
-      sourceText: task.sourceText,
-      sourceVisible: task.sourceVisible,
-      createdBy: task.createdBy,
+    final deleted = task.copyWith(
       updatedBy: userId,
-      pulledCount: task.pulledCount,
-      postedBy: task.postedBy,
       deletedAt: now,
-      createdAt: task.createdAt,
       updatedAt: now,
     );
     await _dao.insert(sharedTaskToCompanion(deleted));
@@ -432,35 +236,18 @@ class SharedTaskRepository {
   }
 
   bool _isAdminRole(String? role) => role == 'owner' || role == 'admin';
+}
 
-  Future<List<SharedTask>> _filterAccessibleTasks(
-    List<SharedTask> tasks, {
-    required String userId,
-  }) async {
-    if (tasks.isEmpty) return const [];
-    final taskSpaceIds = tasks.map((task) => task.spaceId).toSet();
-    final spaces = await _db.spaceDao.getAll();
-    final spacesById = {
-      for (final space in spaces)
-        if (taskSpaceIds.contains(space.id)) space.id: space,
-    };
-    final activeMemberships = await _db.spaceDao.getActiveMembers();
-    final activeSpaceIdsForUser = {
-      for (final member in activeMemberships)
-        if (member.userId == userId) member.spaceId,
-    };
-    final visible = <SharedTask>[];
-    for (final task in tasks) {
-      final space = spacesById[task.spaceId];
-      if (space == null) continue;
-      if (space.ownerId == userId) {
-        visible.add(task);
-        continue;
-      }
-      if (activeSpaceIdsForUser.contains(task.spaceId)) {
-        visible.add(task);
-      }
-    }
-    return visible;
-  }
+class _SpaceAccess {
+  const _SpaceAccess({
+    required this.spaceType,
+    required this.member,
+    required this.ownsSpace,
+    required this.isActiveMember,
+  });
+
+  final String spaceType;
+  final LocalSpaceMember? member;
+  final bool ownsSpace;
+  final bool isActiveMember;
 }

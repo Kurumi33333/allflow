@@ -1,6 +1,4 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
-import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/providers/sync_provider.dart';
@@ -11,7 +9,7 @@ import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
 import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:allflow/shared/widgets/app_modal_bottom_panel.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
-import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_capture_fab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -86,7 +84,11 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                   right: AppSpacing.pageHorizontal,
                   bottom:
                       MediaQuery.paddingOf(context).bottom + 72 + AppSpacing.sm,
-                  child: _CaptureFab(onTap: widget.onCaptureTap),
+                  child: AppCaptureFab(
+                  onPressed: widget.onCaptureTap,
+                  tooltip: 'capture',
+                  semanticLabel: 'capture',
+                ),
                 ),
               ],
             ),
@@ -213,32 +215,3 @@ class _AppBottomNavView extends StatelessWidget {
   }
 }
 
-class _CaptureFab extends StatelessWidget {
-  const _CaptureFab({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppIconButton(
-      key: const Key('bottom-tab-capture'),
-      onPressed: onTap,
-      tooltip: 'capture',
-      icon: AppIcons.plus,
-      variant: AppActionVariant.primary,
-      size: AppActionSize.lg,
-      buttonSize: AppActionTokens.captureFabSize,
-      iconSize: AppActionTokens.captureFabIconSize,
-      shadow: [
-        BoxShadow(
-          color: AppColors.primary.withValues(
-            alpha: AppActionTokens.captureFabShadowAlpha,
-          ),
-          blurRadius: AppActionTokens.captureFabShadowBlurRadius,
-          offset: AppActionTokens.captureFabShadowOffset,
-        ),
-      ],
-      semanticLabel: 'capture',
-    );
-  }
-}

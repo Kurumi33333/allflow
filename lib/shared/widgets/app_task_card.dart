@@ -55,14 +55,14 @@ class AppTaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final done = isDone || isCompleted;
     final titleColor = done
-        ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
-        : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary);
+        ? colors.textTertiary
+        : colors.textPrimary;
     final metaColor = done
-        ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
-        : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary);
+        ? colors.textTertiary
+        : colors.textSecondary;
     final baseTitleStyle =
         compact ? AppTypography.bodyMedium : AppTypography.cardTitle;
     final baseMetaStyle = compact ? AppTypography.caption : AppTypography.meta;
@@ -78,8 +78,7 @@ class AppTaskCard extends StatelessWidget {
       margin: margin,
       padding: padding ?? const EdgeInsets.all(AppSpacing.cardPaddingLarge),
       borderRadius: borderRadius ?? AppRadius.taskCard,
-      backgroundColor: backgroundColor ??
-          (isDark ? AppColors.darkTaskCardSurface : AppColors.card),
+      backgroundColor: backgroundColor ?? colors.taskCardSurface,
       borderColor: borderColor,
       shadow: shadow,
       showShadow: showShadow,
@@ -163,9 +162,10 @@ class _DoneButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final color = done
-        ? (isDark ? AppColors.darkSuccess : AppColors.success)
-        : (isDark ? AppColors.darkBorder : AppColors.border);
+        ? colors.success
+        : colors.border;
     final size = compact ? AppSpacing.lg : AppSpacing.lg + AppSpacing.xs;
     final iconSize = compact ? AppSpacing.md : AppSpacing.md3;
     final tapTarget = compact ? 40.0 : 48.0;
