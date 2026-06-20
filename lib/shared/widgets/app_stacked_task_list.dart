@@ -208,34 +208,21 @@ class _AppStackedTaskPose extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: progress,
-      child: child,
-      builder: (context, child) {
-        final rawProgress = progress.value;
-        final opacityProgress = rawProgress
-            .clamp(
-              AppMotion.hiddenProgress,
-              AppMotion.visibleProgress,
-            )
-            .toDouble();
-        final scale = stackLerp(
-          collapsedScaleFor(index),
-          AppMotion.restScale,
-          rawProgress,
-        );
-        final opacity = stackLerp(
-          collapsedOpacityFor(index),
-          AppMotion.visibleProgress,
-          opacityProgress,
-        ).clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress).toDouble();
-        return Transform.scale(
-          alignment: Alignment.topCenter,
-          scale: scale,
-          child: Opacity(opacity: opacity, child: child),
-        );
-      },
+    if (index == 0) return child;
+
+    final scale = progress.drive(
+      Tween<double>(
+        begin: collapsedScaleFor(index),
+        end: AppMotion.restScale,
+      ),
     );
+    final scaledChild = ScaleTransition(
+      alignment: Alignment.topCenter,
+      scale: scale,
+      child: child,
+    );
+
+    return scaledChild;
   }
 }
 
@@ -301,6 +288,7 @@ class _RenderAppStackedTaskSliver extends RenderSliverList {
     required int itemCount,
     required VoidCallback? onCollapsedTap,
   })  : _progress = progress,
+        _extentProgress = _clampProgress(progress.value),
         _itemCount = itemCount,
         _onCollapsedTap = onCollapsedTap {
     _tapRecognizer = TapGestureRecognizer(debugOwner: this)
@@ -311,10 +299,12 @@ class _RenderAppStackedTaskSliver extends RenderSliverList {
 
   Animation<double> get progress => _progress;
   Animation<double> _progress;
+  double _extentProgress;
   set progress(Animation<double> value) {
     if (identical(_progress, value)) return;
     if (attached) _progress.removeListener(_handleProgressChanged);
     _progress = value;
+    _extentProgress = _clampProgress(value.value);
     if (attached) _progress.addListener(_handleProgressChanged);
     markNeedsLayout();
   }
@@ -363,7 +353,36 @@ class _RenderAppStackedTaskSliver extends RenderSliverList {
     super.dispose();
   }
 
-  void _handleProgressChanged() => markNeedsLayout();
+  static double _clampProgress(double value) {
+    return value
+        .clamp(
+          AppMotion.hiddenProgress,
+          AppMotion.visibleProgress,
+        )
+        .toDouble();
+  }
+
+  void _handleProgressChanged() {
+    final next = _clampProgress(_progress.value);
+    switch (_progress.status) {
+      case AnimationStatus.forward:
+        if (next > _extentProgress) _extentProgress = next;
+      case AnimationStatus.reverse:
+        if (next < _extentProgress) _extentProgress = next;
+      case AnimationStatus.completed:
+        _extentProgress = AppMotion.visibleProgress;
+      case AnimationStatus.dismissed:
+        _extentProgress = AppMotion.hiddenProgress;
+    }
+    markNeedsLayout();
+  }
+
+  @override
+  bool paintsChild(RenderBox child) {
+    return super.paintsChild(child) &&
+        (indexOf(child) < AppTaskStackTokens.maxCollapsedItems ||
+            _progress.value > AppTaskStackTokens.motionEndpointTolerance);
+  }
 
   @override
   void performLayout() {
@@ -374,13 +393,10 @@ class _RenderAppStackedTaskSliver extends RenderSliverList {
       return;
     }
 
-    final geometryProgress = _progress.value
-        .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
-        .toDouble();
     final animatedExtent = stackLerp(
       collapsedHeight(_itemCount),
       expandedHeight(_itemCount),
-      geometryProgress,
+      _extentProgress,
     );
     final paintExtent = calculatePaintOffset(
       constraints,
@@ -430,7 +446,8 @@ class _RenderAppStackedTaskSliver extends RenderSliverList {
     var child = lastChild;
     while (child != null) {
       final mainAxisPosition = childMainAxisPosition(child);
-      if (mainAxisPosition < geometry!.paintExtent &&
+      if (paintsChild(child) &&
+          mainAxisPosition < geometry!.paintExtent &&
           mainAxisPosition + paintExtentOf(child) > 0) {
         context.paintChild(
           child,

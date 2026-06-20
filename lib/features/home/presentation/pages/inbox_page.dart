@@ -135,7 +135,6 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     );
   }
 
-
   Future<void> _handleDeleteTap(Task task) async {
     final l10n = context.l10n;
     final confirmed = await showAppConfirmDialog(
@@ -174,55 +173,52 @@ class _InboxPageState extends ConsumerState<InboxPage> {
         '${baseBuckets.pendingCount} 待完成';
 
     return AppSlidableActionScope(
-      child: RepaintBoundary(
-        child: AppLargeTitlePageScaffold(
-          title: '收集箱',
-          subtitle: subtitle,
-          backgroundColor:
-              isDark ? AppColors.darkSurface : AppColors.background,
-          actions: [
-            AppInlineHeaderSearch(
-              query: _searchQuery,
-              hintText: context.l10n.commonSearch,
-              tooltip: context.l10n.commonSearch,
-              onQueryChanged: (value) => setState(() => _searchQuery = value),
+      child: AppLargeTitlePageScaffold(
+        title: '收集箱',
+        subtitle: subtitle,
+        backgroundColor: isDark ? AppColors.darkSurface : AppColors.background,
+        actions: [
+          AppInlineHeaderSearch(
+            query: _searchQuery,
+            hintText: context.l10n.commonSearch,
+            tooltip: context.l10n.commonSearch,
+            onQueryChanged: (value) => setState(() => _searchQuery = value),
+          ),
+          AppHeaderRoundIconAction(
+            icon: AppIcons.more,
+            tooltip: '更多',
+            semanticLabel: '更多',
+            onPressed: () {},
+          ),
+        ],
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.none,
+              AppSpacing.sm,
+              AppSpacing.none,
+              bottomPadding,
             ),
-            AppHeaderRoundIconAction(
-              icon: AppIcons.more,
-              tooltip: '更多',
-              semanticLabel: '更多',
-              onPressed: () {},
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                InboxTasksSection(
+                  pendingGroups: buckets.pendingGroups,
+                  pendingCount: buckets.pendingCount,
+                  todayPendingCount: buckets.todayPendingCount,
+                  overduePendingCount: buckets.overduePendingCount,
+                  completed: completed,
+                  now: now,
+                  emptyMessage: emptyMessage,
+                  onTaskOpen: _openTask,
+                  onTaskComplete: _handleCompleteTap,
+                  onTaskDelete: _handleDeleteTap,
+                  onTaskSendToSpace: _handleSendToSpace,
+                  horizontalInset: AppSpacing.pageHorizontal,
+                ),
+              ],
             ),
-          ],
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.none,
-                AppSpacing.sm,
-                AppSpacing.none,
-                bottomPadding,
-              ),
-              sliver: SliverMainAxisGroup(
-                slivers: [
-                  InboxTasksSection(
-                    pendingGroups: buckets.pendingGroups,
-                    pendingCount: buckets.pendingCount,
-                    todayPendingCount: buckets.todayPendingCount,
-                    overduePendingCount: buckets.overduePendingCount,
-                    completed: completed,
-                    now: now,
-                    emptyMessage: emptyMessage,
-                    onTaskOpen: _openTask,
-                    onTaskComplete: _handleCompleteTap,
-                    onTaskDelete: _handleDeleteTap,
-                    onTaskSendToSpace: _handleSendToSpace,
-                    horizontalInset: AppSpacing.pageHorizontal,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
