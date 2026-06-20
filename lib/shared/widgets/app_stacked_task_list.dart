@@ -1,9 +1,10 @@
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_task_stack_tokens.dart';
-import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/app_diff_task_list_motion.dart';
 import 'package:allflow/shared/widgets/app_stacked_task_list_layout.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:motor/motor.dart';
 
 typedef AppStackedTaskItemKey<T> = String Function(T item);
@@ -12,8 +13,9 @@ typedef AppStackedTaskItemBuilder<T> = Widget Function(
   T item,
 );
 
-class AppStackedTaskList<T> extends StatefulWidget {
-  const AppStackedTaskList({
+/// Lazy sliver that keeps one render tree throughout stack expand/collapse.
+class AppStackedTaskSliver<T> extends StatefulWidget {
+  const AppStackedTaskSliver({
     super.key,
     required this.items,
     required this.itemKey,
@@ -25,7 +27,6 @@ class AppStackedTaskList<T> extends StatefulWidget {
     this.onExpandedSettled,
     this.onOutgoingChanged,
     this.onOutgoingComplete,
-    this.renderExpandedList = true,
   });
 
   final List<T> items;
@@ -38,27 +39,45 @@ class AppStackedTaskList<T> extends StatefulWidget {
   final VoidCallback? onExpandedSettled;
   final ValueChanged<bool>? onOutgoingChanged;
   final ValueChanged<T>? onOutgoingComplete;
-  final bool renderExpandedList;
 
-  static const expandedRevealKey = ValueKey('app-stacked-task-list-reveal');
+  static const expandedRevealKey = ValueKey(
+    'app-stacked-task-sliver-reveal',
+  );
 
   @override
-  State<AppStackedTaskList<T>> createState() => _AppStackedTaskListState<T>();
+  State<AppStackedTaskSliver<T>> createState() =>
+      _AppStackedTaskSliverState<T>();
 }
 
-class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>>
-    with SingleTickerProviderStateMixin {
+class _AppStackedTaskSliverState<T> extends State<AppStackedTaskSliver<T>>
+    with
+        SingleTickerProviderStateMixin,
+        AppDiffMotionTracking<T, AppStackedTaskSliver<T>> {
   late bool _expanded;
-  bool _showExpandedList = false;
   bool _transitioning = false;
   late final BoundedSingleMotionController _progress;
+
+  @override
+  AppDiffItemKey<T> get diffItemKey => widget.itemKey;
+  @override
+  List<T> get diffItems => widget.items;
+  @override
+  List<T> get diffOutgoingItems => widget.outgoingItems;
+  @override
+  bool get diffAnimateInsert => true;
+  @override
+  bool get diffAnimateRemove => true;
+  @override
+  ValueChanged<bool>? get diffOnOutgoingChanged => widget.onOutgoingChanged;
+  @override
+  ValueChanged<T>? get diffOnOutgoingComplete => widget.onOutgoingComplete;
 
   @override
   void initState() {
     super.initState();
     final expanded = widget.expanded ?? widget.initiallyExpanded;
     _expanded = expanded;
-    _showExpandedList = expanded && widget.renderExpandedList;
+    diffPreviousItems = mapItems(widget.items);
     _progress = BoundedSingleMotionController(
       motion: const CupertinoMotion.bouncy(
         duration: AppTaskStackTokens.taskStackExpand,
@@ -74,15 +93,14 @@ class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>>
   }
 
   @override
-  void didUpdateWidget(covariant AppStackedTaskList<T> oldWidget) {
+  void didUpdateWidget(covariant AppStackedTaskSliver<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     final oldExpanded = _expandedFor(oldWidget);
     final expanded = _effectiveExpanded;
     if (oldExpanded != expanded) {
       _animateTo(expanded);
-    } else if (!expanded && _showExpandedList) {
-      setState(() => _showExpandedList = false);
     }
+    diffDidUpdateWidget();
   }
 
   @override
@@ -93,11 +111,11 @@ class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>>
         ? AppMotion.visibleProgress
         : AppMotion.hiddenProgress;
     _transitioning = false;
-    _showExpandedList = _effectiveExpanded && widget.renderExpandedList;
   }
 
   @override
   void dispose() {
+    diffDispose();
     _progress
       ..removeStatusListener(_handleMotionStatus)
       ..dispose();
@@ -107,99 +125,55 @@ class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>>
   bool get _effectiveExpanded =>
       (widget.expanded ?? _expanded) || widget.outgoingItems.isNotEmpty;
 
-  bool _expandedFor(AppStackedTaskList<T> value) {
+  bool _expandedFor(AppStackedTaskSliver<T> value) {
     return (value.expanded ?? _expanded) || value.outgoingItems.isNotEmpty;
   }
 
   @override
   Widget build(BuildContext context) {
-    final expanded = _effectiveExpanded;
-    if (AppMotion.systemReduced(context)) {
-      if (expanded && widget.renderExpandedList) {
-        return _buildExpandedList(context);
-      }
-      return expanded
-          ? _buildPhysicsStack(context, expanded: true)
-          : _buildStaticStack(context);
-    }
-    if (expanded && _showExpandedList && widget.renderExpandedList) {
-      return _buildExpandedList(context);
-    }
-
-    return _buildPhysicsStack(context, expanded: expanded);
-  }
-
-  Widget _buildPhysicsStack(
-    BuildContext context, {
-    required bool expanded,
-  }) {
-    final itemCount = widget.items.length;
-    final previewLimit = _transitioning || expanded
-        ? widget.items.length
-        : AppTaskStackTokens.maxCollapsedItems;
-    final previewItems =
-        widget.items.take(previewLimit).toList(growable: false);
-    final fullHeight = expandedHeight(itemCount);
-
-    final animatedCards = Flow(
-      delegate: StackCardsFlowDelegate(
+    return buildDiffSliver(
+      widget.builder,
+      (itemCount, itemBuilder, revision) => _AppStackedSliverLayout(
+        key: AppStackedTaskSliver.expandedRevealKey,
         progress: _progress,
-        itemCount: previewItems.length,
-      ),
-      children: [
-        for (final item in previewItems)
-          RepaintBoundary(child: widget.builder(context, item)),
-      ],
-    );
-
-    return Stack(
-      children: [
-        AnimatedBuilder(
-          animation: _progress,
-          child: SizedBox(
-            height: fullHeight,
-            child: animatedCards,
-          ),
-          builder: (context, child) {
-            final height = stackLerp(
-              collapsedHeight(itemCount),
-              fullHeight,
-              _progress.value,
-            );
-            return ClipRect(
-              child: Align(
-                key: AppStackedTaskList.expandedRevealKey,
-                alignment: Alignment.topCenter,
-                heightFactor: _heightFactorFor(height, itemCount),
-                child: child,
-              ),
+        itemCount: itemCount,
+        onCollapsedTap: _effectiveExpanded ? null : () => _setExpanded(true),
+        delegate: _AppStackedTaskSliverDelegate(
+          revision: revision,
+          itemCount: itemCount,
+          itemBuilder: (context, index) {
+            final child = itemBuilder(context, index);
+            if (child == null) return null;
+            return _AppStackedTaskPose(
+              key: child.key,
+              index: index,
+              progress: _progress,
+              child: RepaintBoundary(child: child),
             );
           },
         ),
-        if (!expanded)
-          Positioned.fill(
-            child: AppPressableSurface(
-              onPressed: () => _setExpanded(true),
-              semanticLabel: '展开待办任务堆叠',
-              clipBehavior: Clip.none,
-              padding: EdgeInsets.zero,
-              child: const SizedBox.expand(),
-            ),
-          ),
-      ],
+      ),
     );
   }
 
+  void _setExpanded(bool value) {
+    if (widget.expanded != null) {
+      widget.onExpandedChanged?.call(value);
+      return;
+    }
+    setState(() => _expanded = value);
+    _animateTo(value);
+  }
+
   void _animateTo(bool expanded) {
-    _showExpandedList = false;
     if (AppMotion.systemReduced(context)) {
       _progress.value =
           expanded ? AppMotion.visibleProgress : AppMotion.hiddenProgress;
       _transitioning = false;
-      _showExpandedList = expanded && widget.renderExpandedList;
+      if (expanded) widget.onExpandedSettled?.call();
       return;
     }
-    setState(() => _transitioning = true);
+    _transitioning = true;
     _progress.motion = AppMotion.taskStackMotion(
       context,
       expanded: expanded,
@@ -215,79 +189,284 @@ class _AppStackedTaskListState<T> extends State<AppStackedTaskList<T>>
     final settled = status == AnimationStatus.completed ||
         status == AnimationStatus.dismissed;
     if (!settled || !mounted || !_transitioning) return;
-    setState(() {
-      _transitioning = false;
-      _showExpandedList = _effectiveExpanded && widget.renderExpandedList;
-    });
-    if (_effectiveExpanded) {
-      widget.onExpandedSettled?.call();
-    }
+    _transitioning = false;
+    if (_effectiveExpanded) widget.onExpandedSettled?.call();
   }
+}
 
-  double _heightFactorFor(double height, int itemCount) {
-    final fullHeight = expandedHeight(itemCount);
-    if (fullHeight <= AppMotion.hiddenProgress) {
-      return AppMotion.hiddenProgress;
-    }
-    return (height / fullHeight)
-        .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
-        .toDouble();
+class _AppStackedTaskPose extends StatelessWidget {
+  const _AppStackedTaskPose({
+    super.key,
+    required this.index,
+    required this.progress,
+    required this.child,
+  });
+
+  final int index;
+  final Animation<double> progress;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: progress,
+      child: child,
+      builder: (context, child) {
+        final rawProgress = progress.value;
+        final opacityProgress = rawProgress
+            .clamp(
+              AppMotion.hiddenProgress,
+              AppMotion.visibleProgress,
+            )
+            .toDouble();
+        final scale = stackLerp(
+          collapsedScaleFor(index),
+          AppMotion.restScale,
+          rawProgress,
+        );
+        final opacity = stackLerp(
+          collapsedOpacityFor(index),
+          AppMotion.visibleProgress,
+          opacityProgress,
+        ).clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress).toDouble();
+        return Transform.scale(
+          alignment: Alignment.topCenter,
+          scale: scale,
+          child: Opacity(opacity: opacity, child: child),
+        );
+      },
+    );
   }
+}
 
-  Widget _buildExpandedList(BuildContext context) {
-    return AppDiffTaskListMotion<T>(
-      items: widget.items,
-      outgoingItems: widget.outgoingItems,
-      itemKey: widget.itemKey,
-      onOutgoingChanged: widget.onOutgoingChanged,
-      onOutgoingComplete: widget.onOutgoingComplete,
-      builder: widget.builder,
+class _AppStackedSliverLayout extends SliverMultiBoxAdaptorWidget {
+  const _AppStackedSliverLayout({
+    super.key,
+    required super.delegate,
+    required this.progress,
+    required this.itemCount,
+    required this.onCollapsedTap,
+  });
+
+  final Animation<double> progress;
+  final int itemCount;
+  final VoidCallback? onCollapsedTap;
+
+  @override
+  RenderSliverMultiBoxAdaptor createRenderObject(BuildContext context) {
+    final element = context as SliverMultiBoxAdaptorElement;
+    return _RenderAppStackedTaskSliver(
+      childManager: element,
+      progress: progress,
+      itemCount: itemCount,
+      onCollapsedTap: onCollapsedTap,
     );
   }
 
-  Widget _buildStaticStack(BuildContext context) {
-    final visibleItems = widget.items
-        .take(AppTaskStackTokens.maxCollapsedItems)
-        .toList(growable: false);
-    return SizedBox(
-      height: collapsedHeight(widget.items.length),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          for (var index = visibleItems.length - 1; index >= 0; index -= 1)
-            Positioned(
-              top: collapsedTopFor(index),
-              left: AppMotion.hiddenProgress,
-              right: AppMotion.hiddenProgress,
-              child: Transform.scale(
-                alignment: Alignment.topCenter,
-                scale: collapsedScaleFor(index),
-                child: Opacity(
-                  opacity: collapsedOpacityFor(index),
-                  child: widget.builder(context, visibleItems[index]),
-                ),
-              ),
-            ),
-          Positioned.fill(
-            child: AppPressableSurface(
-              onPressed: () => _setExpanded(true),
-              semanticLabel: '展开待办任务堆叠',
-              clipBehavior: Clip.none,
-              padding: EdgeInsets.zero,
-              child: const SizedBox.expand(),
-            ),
-          ),
-        ],
-      ),
-    );
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderAppStackedTaskSliver renderObject,
+  ) {
+    renderObject
+      ..progress = progress
+      ..itemCount = itemCount
+      ..onCollapsedTap = onCollapsedTap;
+  }
+}
+
+class _AppStackedTaskSliverDelegate extends SliverChildBuilderDelegate {
+  _AppStackedTaskSliverDelegate({
+    required this.revision,
+    required int itemCount,
+    required NullableIndexedWidgetBuilder itemBuilder,
+  }) : super(
+          itemBuilder,
+          childCount: itemCount,
+          addRepaintBoundaries: false,
+        );
+
+  final Object revision;
+
+  @override
+  bool shouldRebuild(covariant _AppStackedTaskSliverDelegate oldDelegate) {
+    return revision != oldDelegate.revision;
+  }
+}
+
+class _RenderAppStackedTaskSliver extends RenderSliverList {
+  _RenderAppStackedTaskSliver({
+    required super.childManager,
+    required Animation<double> progress,
+    required int itemCount,
+    required VoidCallback? onCollapsedTap,
+  })  : _progress = progress,
+        _itemCount = itemCount,
+        _onCollapsedTap = onCollapsedTap {
+    _tapRecognizer = TapGestureRecognizer(debugOwner: this)
+      ..onTap = _onCollapsedTap;
   }
 
-  void _setExpanded(bool value) {
-    if (widget.expanded != null) {
-      widget.onExpandedChanged?.call(value);
+  late final TapGestureRecognizer _tapRecognizer;
+
+  Animation<double> get progress => _progress;
+  Animation<double> _progress;
+  set progress(Animation<double> value) {
+    if (identical(_progress, value)) return;
+    if (attached) _progress.removeListener(_handleProgressChanged);
+    _progress = value;
+    if (attached) _progress.addListener(_handleProgressChanged);
+    markNeedsLayout();
+  }
+
+  int get itemCount => _itemCount;
+  int _itemCount;
+  set itemCount(int value) {
+    if (_itemCount == value) return;
+    _itemCount = value;
+    markNeedsLayout();
+  }
+
+  VoidCallback? get onCollapsedTap => _onCollapsedTap;
+  VoidCallback? _onCollapsedTap;
+  set onCollapsedTap(VoidCallback? value) {
+    if (_onCollapsedTap == value) return;
+    _onCollapsedTap = value;
+    _tapRecognizer.onTap = value;
+  }
+
+  bool get _acceptsCollapsedTap =>
+      _onCollapsedTap != null &&
+      _progress.value <
+          AppMotion.visibleProgress -
+              AppTaskStackTokens.motionEndpointTolerance;
+
+  bool get _blocksChildInteraction =>
+      _progress.value <
+      AppMotion.visibleProgress - AppTaskStackTokens.motionEndpointTolerance;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _progress.addListener(_handleProgressChanged);
+  }
+
+  @override
+  void detach() {
+    _progress.removeListener(_handleProgressChanged);
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _tapRecognizer.dispose();
+    super.dispose();
+  }
+
+  void _handleProgressChanged() => markNeedsLayout();
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final currentGeometry = geometry;
+    if (currentGeometry == null ||
+        currentGeometry.scrollOffsetCorrection != null) {
       return;
     }
-    setState(() => _expanded = value);
-    _animateTo(value);
+
+    final geometryProgress = _progress.value
+        .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
+        .toDouble();
+    final animatedExtent = stackLerp(
+      collapsedHeight(_itemCount),
+      expandedHeight(_itemCount),
+      geometryProgress,
+    );
+    final paintExtent = calculatePaintOffset(
+      constraints,
+      from: AppMotion.hiddenProgress,
+      to: animatedExtent,
+    );
+    final cacheExtent = calculateCacheOffset(
+      constraints,
+      from: AppMotion.hiddenProgress,
+      to: animatedExtent,
+    );
+
+    geometry = currentGeometry.copyWith(
+      scrollExtent: animatedExtent,
+      paintExtent: paintExtent,
+      layoutExtent: paintExtent,
+      maxPaintExtent: animatedExtent,
+      hitTestExtent: paintExtent,
+      cacheExtent: cacheExtent,
+      visible: paintExtent > AppMotion.hiddenProgress,
+      hasVisualOverflow: animatedExtent > constraints.remainingPaintExtent ||
+          constraints.scrollOffset > AppMotion.hiddenProgress,
+    );
+  }
+
+  @override
+  double childMainAxisPosition(RenderBox child) {
+    final index = indexOf(child);
+    final expandedTop = childScrollOffset(child) ?? expandedPoseFor(index).top;
+    return stackLerp(
+          collapsedTopFor(index),
+          expandedTop,
+          _progress.value,
+        ) -
+        constraints.scrollOffset;
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (firstChild == null || geometry!.paintExtent <= 0) return;
+    assert(
+      constraints.axis == Axis.vertical &&
+          constraints.axisDirection == AxisDirection.down,
+      'AppStackedTaskSliver supports a downward vertical viewport.',
+    );
+
+    var child = lastChild;
+    while (child != null) {
+      final mainAxisPosition = childMainAxisPosition(child);
+      if (mainAxisPosition < geometry!.paintExtent &&
+          mainAxisPosition + paintExtentOf(child) > 0) {
+        context.paintChild(
+          child,
+          offset + Offset(0, mainAxisPosition),
+        );
+      }
+      child = childBefore(child);
+    }
+  }
+
+  @override
+  bool hitTestChildren(
+    SliverHitTestResult result, {
+    required double mainAxisPosition,
+    required double crossAxisPosition,
+  }) {
+    if (_blocksChildInteraction) return false;
+    return super.hitTestChildren(
+      result,
+      mainAxisPosition: mainAxisPosition,
+      crossAxisPosition: crossAxisPosition,
+    );
+  }
+
+  @override
+  bool hitTestSelf({
+    required double mainAxisPosition,
+    required double crossAxisPosition,
+  }) {
+    return _acceptsCollapsedTap;
+  }
+
+  @override
+  void handleEvent(PointerEvent event, covariant SliverHitTestEntry entry) {
+    if (event is PointerDownEvent && _acceptsCollapsedTap) {
+      _tapRecognizer.addPointer(event);
+    }
   }
 }

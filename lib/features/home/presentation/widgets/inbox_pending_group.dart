@@ -1,6 +1,5 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_task_stack_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -47,7 +46,6 @@ class InboxPendingGroup extends StatefulWidget {
 
 class _InboxPendingGroupState extends State<InboxPendingGroup> {
   bool _stackExpanded = false;
-  bool _stackSettled = false;
 
   @override
   void didUpdateWidget(covariant InboxPendingGroup oldWidget) {
@@ -55,7 +53,6 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
     if (_taskCountWithOutgoing <= AppTaskStackTokens.maxCollapsedItems &&
         _stackExpanded) {
       _stackExpanded = false;
-      _stackSettled = false;
     }
   }
 
@@ -68,16 +65,12 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
         '${widget.group.label} ${widget.group.tasks.length + widget.outgoingTasks.length}';
     final stackable =
         _taskCountWithOutgoing > AppTaskStackTokens.maxCollapsedItems;
-    final reducedMotion = AppMotion.systemReduced(context);
     final pinnedTasks = widget.group.tasks
         .take(AppTaskStackTokens.pinnedVisibleCount)
         .toList(growable: false);
     final stackedTasks = widget.group.tasks
         .skip(AppTaskStackTokens.pinnedVisibleCount)
         .toList(growable: false);
-    final showExpandedSliver =
-        stackable && _stackExpanded && (_stackSettled || reducedMotion);
-
     return SliverMainAxisGroup(
       key: ValueKey('inbox-pending-group-${widget.group.bucket.name}'),
       slivers: [
@@ -133,66 +126,38 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
             onOutgoingComplete: widget.onOutgoingComplete,
             builder: _buildRow,
           ),
-          SliverToBoxAdapter(
-            child: Offstage(
-              offstage: showExpandedSliver,
-              child: AppStackedTaskList<Task>(
-                key: ValueKey('pending-stack-${widget.group.bucket.name}'),
-                items: showExpandedSliver ? const [] : stackedTasks,
-                outgoingItems: widget.outgoingTasks,
-                expanded: _stackExpanded,
-                onExpandedChanged: _setStackExpanded,
-                onExpandedSettled: () {
-                  if (!mounted || !_stackExpanded || _stackSettled) return;
-                  setState(() => _stackSettled = true);
-                },
-                itemKey: (task) => task.id,
-                onOutgoingChanged: widget.onOutgoingChanged,
-                onOutgoingComplete: widget.onOutgoingComplete,
-                renderExpandedList: false,
-                builder: _buildRow,
-              ),
-            ),
+          AppStackedTaskSliver<Task>(
+            key: ValueKey('pending-stack-${widget.group.bucket.name}'),
+            items: stackedTasks,
+            outgoingItems: widget.outgoingTasks,
+            expanded: _stackExpanded,
+            onExpandedChanged: _setStackExpanded,
+            itemKey: (task) => task.id,
+            onOutgoingChanged: widget.onOutgoingChanged,
+            onOutgoingComplete: widget.onOutgoingComplete,
+            builder: _buildRow,
           ),
-          if (showExpandedSliver)
-            AppDiffTaskSliverListMotion<Task>(
-              key: ValueKey(
-                'pending-diff-sliver-${widget.group.bucket.name}-stacked',
-              ),
-              items: stackedTasks,
-              outgoingItems: widget.outgoingTasks,
-              itemKey: (task) => task.id,
-              estimatedExtent: AppTaskStackTokens.expandedItemStride,
-              onOutgoingChanged: widget.onOutgoingChanged,
-              onOutgoingComplete: widget.onOutgoingComplete,
-              builder: _buildRow,
-            ),
         ],
       ],
     );
   }
 
   Widget _buildRow(BuildContext context, Task task) {
-    return RepaintBoundary(
-      child: _InboxPendingRow(
-        task: task,
-        now: widget.now,
-        onTap: () => widget.onTaskOpen(task),
-        onCompleteTap: (center) => widget.onTaskComplete(task, center),
-        onDelete: () => widget.onTaskDelete(task),
-        onSendToSpace: widget.onTaskSendToSpace != null
-            ? () => widget.onTaskSendToSpace!(task)
-            : null,
-        horizontalInset: widget.horizontalInset,
-      ),
+    return _InboxPendingRow(
+      task: task,
+      now: widget.now,
+      onTap: () => widget.onTaskOpen(task),
+      onCompleteTap: (center) => widget.onTaskComplete(task, center),
+      onDelete: () => widget.onTaskDelete(task),
+      onSendToSpace: widget.onTaskSendToSpace != null
+          ? () => widget.onTaskSendToSpace!(task)
+          : null,
+      horizontalInset: widget.horizontalInset,
     );
   }
 
   void _setStackExpanded(bool value) {
-    setState(() {
-      _stackExpanded = value;
-      _stackSettled = false;
-    });
+    setState(() => _stackExpanded = value);
   }
 }
 

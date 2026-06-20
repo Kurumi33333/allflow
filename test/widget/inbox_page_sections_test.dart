@@ -16,9 +16,11 @@ import 'package:allflow/shared/widgets/app_diff_task_list_motion.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:allflow/shared/widgets/app_stacked_task_list.dart';
+import 'package:allflow/shared/widgets/app_stacked_task_list_layout.dart';
 import 'package:allflow/shared/widgets/app_task_list_motion_item.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -520,7 +522,7 @@ void main() {
     expect(find.text('堆叠任务0'), findsOneWidget);
     expect(find.text('堆叠任务1'), findsOneWidget);
     expect(find.text('堆叠任务2'), findsOneWidget);
-    expect(find.byType(AppStackedTaskList<Task>), findsOneWidget);
+    expect(find.byType(AppStackedTaskSliver<Task>), findsOneWidget);
     expect(find.text('堆叠任务3'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('堆叠任务0')).dy,
@@ -574,7 +576,7 @@ void main() {
     expect(
       find.ancestor(
         of: find.text('高度任务2'),
-        matching: find.byType(AppStackedTaskList<Task>),
+        matching: find.byType(AppStackedTaskSliver<Task>),
       ),
       findsOneWidget,
     );
@@ -671,6 +673,41 @@ void main() {
     expect(find.text('展开任务3'), findsOneWidget);
   });
 
+  testWidgets('tapping stacked card surface expands the group', (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      4,
+      (index) => Task(
+        id: 'surface-expand-stack-$index',
+        userId: 'user-1',
+        title: '堆叠点击任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(pending: pendingTasks, now: now),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final stackedSurface = find.ancestor(
+      of: find.text('堆叠点击任务2'),
+      matching: find.byKey(AppSlidableTaskRow.surfaceKey),
+    );
+    await tester.tapAt(tester.getCenter(stackedSurface));
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('收起今天剩余任务'), findsOneWidget);
+  });
+
   testWidgets('expanded pending stack can collapse back to three cards',
       (tester) async {
     final now = DateTime(2026, 5, 29, 12);
@@ -711,11 +748,19 @@ void main() {
     await tester.tap(find.bySemanticsLabel('收起今天剩余任务'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 40));
-    final reveal = tester.widget<Align>(
-      find.byKey(AppStackedTaskList.expandedRevealKey),
+    final reveal = tester.renderObject<RenderSliver>(
+      find.byKey(AppStackedTaskSliver.expandedRevealKey),
     );
-    expect(reveal.heightFactor, greaterThan(AppMotion.hiddenProgress));
-    expect(reveal.heightFactor, lessThan(AppMotion.visibleProgress));
+    final stackedCount =
+        pendingTasks.length - AppTaskStackTokens.pinnedVisibleCount;
+    expect(
+      reveal.geometry!.scrollExtent,
+      greaterThan(collapsedHeight(stackedCount)),
+    );
+    expect(
+      reveal.geometry!.scrollExtent,
+      lessThan(expandedHeight(stackedCount)),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('收起任务0'), findsOneWidget);
@@ -753,15 +798,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final revealFinder = find.byKey(AppStackedTaskSliver.expandedRevealKey);
+    final collapsedExtent =
+        tester.renderObject<RenderSliver>(revealFinder).geometry!.scrollExtent;
+
     await tester.tap(find.bySemanticsLabel('展开今天剩余任务'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 40));
 
-    final reveal = tester.widget<Align>(
-      find.byKey(AppStackedTaskList.expandedRevealKey),
+    final reveal = tester.renderObject<RenderSliver>(revealFinder);
+    final stackedCount =
+        pendingTasks.length - AppTaskStackTokens.pinnedVisibleCount;
+    expect(reveal.geometry!.scrollExtent, greaterThan(collapsedExtent));
+    expect(
+      reveal.geometry!.scrollExtent,
+      lessThan(expandedHeight(stackedCount)),
     );
-    expect(reveal.heightFactor, greaterThan(AppMotion.hiddenProgress));
-    expect(reveal.heightFactor, lessThan(AppMotion.visibleProgress));
   });
 
   testWidgets('pending stack spring moves lower cards into list position',
@@ -805,6 +857,57 @@ void main() {
     expect(movingTop, lessThan(expandedTop));
   });
 
+  testWidgets('lazy tail card fades in continuously during stack expansion',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final pendingTasks = List.generate(
+      8,
+      (index) => Task(
+        id: 'tail-fade-stack-$index',
+        userId: 'user-1',
+        title: '尾部过渡任务$index',
+        dueAt: now.add(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(pending: pendingTasks, now: now),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final tailText = find.text('尾部过渡任务5');
+    final tailOpacity = find.ancestor(
+      of: tailText,
+      matching: find.byType(Opacity),
+    );
+    expect(tester.widget<Opacity>(tailOpacity.first).opacity, 0);
+
+    await tester.tap(find.bySemanticsLabel('展开今天剩余任务'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    final movingOpacity = tester.widget<Opacity>(tailOpacity.first).opacity;
+    expect(movingOpacity, greaterThan(AppMotion.hiddenProgress));
+    expect(movingOpacity, lessThan(AppMotion.visibleProgress));
+
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Opacity>(tailOpacity.first).opacity,
+      closeTo(
+        AppMotion.visibleProgress,
+        AppTaskStackTokens.motionEndpointTolerance,
+      ),
+    );
+  });
+
   testWidgets('pending stack reveal fully contains the last expanded card',
       (tester) async {
     final now = DateTime(2026, 5, 29, 12);
@@ -838,9 +941,14 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 360));
 
-    final revealBottom = tester
-        .getBottomLeft(find.byKey(AppStackedTaskList.expandedRevealKey))
-        .dy;
+    final reveal = tester.renderObject<RenderSliver>(
+      find.byKey(AppStackedTaskSliver.expandedRevealKey),
+    );
+    final revealOrigin = MatrixUtils.transformPoint(
+      reveal.getTransformTo(null),
+      Offset.zero,
+    ).dy;
+    final revealBottom = revealOrigin + reveal.geometry!.paintExtent;
     final lastSurfaceBottom = tester
         .getBottomLeft(
           find.ancestor(
@@ -853,7 +961,7 @@ void main() {
     expect(lastSurfaceBottom, lessThanOrEqualTo(revealBottom));
   });
 
-  testWidgets('pending stack uses one flow-driven physical card pose',
+  testWidgets('pending stack uses lazy sliver-driven physical card pose',
       (tester) async {
     final now = DateTime(2026, 5, 29, 12);
     final pendingTasks = List.generate(
@@ -882,9 +990,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final stack = find.byType(AppStackedTaskList<Task>);
+    final stack = find.byType(AppStackedTaskSliver<Task>);
     expect(
-      find.descendant(of: stack, matching: find.byType(Flow)),
+        find.descendant(of: stack, matching: find.byType(Flow)), findsNothing);
+    expect(
+      find.byKey(AppStackedTaskSliver.expandedRevealKey),
       findsOneWidget,
     );
     expect(
@@ -935,10 +1045,15 @@ void main() {
     expect(find.byType(Slidable).evaluate().length, lessThan(taskCount));
 
     await tester.tap(find.bySemanticsLabel('展开今天剩余任务'));
+    await tester.pump();
+
+    expect(find.text('懒构建任务$lastTaskIndex'), findsNothing);
+    expect(find.byType(Slidable).evaluate().length, lessThan(taskCount));
+
     await tester.pumpAndSettle();
 
     expect(find.text('懒构建任务$lastTaskIndex'), findsNothing);
-    expect(find.byType(AppDiffTaskSliverListMotion<Task>), findsWidgets);
+    expect(find.byType(AppStackedTaskSliver<Task>), findsOneWidget);
     expect(find.byType(Slidable).evaluate().length, lessThan(taskCount));
   });
 
@@ -971,7 +1086,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(AppStackedTaskList<Task>), findsNothing);
+    expect(find.byType(AppStackedTaskSliver<Task>), findsNothing);
     expect(find.text('普通任务0'), findsOneWidget);
     expect(find.text('普通任务1'), findsOneWidget);
     expect(find.text('普通任务2'), findsOneWidget);
@@ -1046,7 +1161,7 @@ void main() {
 
     expect(
       find.descendant(
-        of: find.byType(AppStackedTaskList<Task>),
+        of: find.byType(AppStackedTaskSliver<Task>),
         matching: find.byType(SingleMotionBuilder),
       ),
       findsNothing,

@@ -1,6 +1,6 @@
 part of 'app_diff_task_list_motion.dart';
 
-mixin _DiffMotionTracking<T, W extends StatefulWidget> on State<W> {
+mixin AppDiffMotionTracking<T, W extends StatefulWidget> on State<W> {
   final diffOutgoing = <String, _DiffOutgoingItem<T>>{};
   final diffInsertedIds = <String>{};
   final diffSettledOutgoingIds = <String>{};
@@ -16,7 +16,7 @@ mixin _DiffMotionTracking<T, W extends StatefulWidget> on State<W> {
   ValueChanged<bool>? get diffOnOutgoingChanged;
   ValueChanged<T>? get diffOnOutgoingComplete;
 
-  List<_DiffEntry<T>> buildEntries() {
+  List<_DiffEntry<T>> _buildEntries() {
     return <_DiffEntry<T>>[
       for (var index = 0; index < diffItems.length; index += 1)
         _DiffEntry.current(
@@ -33,7 +33,10 @@ mixin _DiffMotionTracking<T, W extends StatefulWidget> on State<W> {
     ]..sort((a, b) => a.index.compareTo(b.index));
   }
 
-  Widget buildMotionItem(_DiffEntry<T> entry, AppDiffItemBuilder<T> builder) {
+  Widget _buildMotionItem(
+    _DiffEntry<T> entry,
+    AppDiffItemBuilder<T> builder,
+  ) {
     return AppTaskListMotionItem(
       key: ValueKey('diff-${entry.id}-${entry.isOutgoing}'),
       animate: entry.isOutgoing
@@ -45,6 +48,24 @@ mixin _DiffMotionTracking<T, W extends StatefulWidget> on State<W> {
     );
   }
 
+  Widget buildDiffSliver(
+    AppDiffItemBuilder<T> builder,
+    Widget Function(
+      int itemCount,
+      NullableIndexedWidgetBuilder itemBuilder,
+      Object revision,
+    ) sliverBuilder,
+  ) {
+    final entries = _buildEntries();
+    return sliverBuilder(
+      entries.length,
+      (context, index) => _buildMotionItem(entries[index], builder),
+      Object.hashAll(
+        entries.map((entry) => Object.hash(entry.id, entry.isOutgoing)),
+      ),
+    );
+  }
+
   Map<String, T> mapItems(List<T> items) {
     return {for (final item in items) diffItemKey(item): item};
   }
@@ -52,8 +73,7 @@ mixin _DiffMotionTracking<T, W extends StatefulWidget> on State<W> {
   void diffDidUpdateWidget() {
     final previous = diffPreviousItems;
     final current = mapItems(diffItems);
-    final requestedOutgoingIds =
-        diffOutgoingItems.map(diffItemKey).toSet();
+    final requestedOutgoingIds = diffOutgoingItems.map(diffItemKey).toSet();
     diffSettledOutgoingIds
         .removeWhere((id) => !requestedOutgoingIds.contains(id));
 
