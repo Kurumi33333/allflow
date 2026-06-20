@@ -72,7 +72,9 @@ void main() {
       expect(inboxSections, isNot(contains('_InboxPendingTaskList')));
       expect(inboxSections, isNot(contains('AppDiffTaskListMotion<Task>')));
       expect(stackList, contains('BoundedSingleMotionController'));
-      expect(stackList, contains('FlowDelegate'));
+      expect(stackList, contains('RenderSliverList'));
+      expect(stackList, contains('SliverChildBuilderDelegate'));
+      expect(stackList, isNot(contains('Flow(')));
       expect(stackList, isNot(contains('MotionBuilder<')));
     });
 

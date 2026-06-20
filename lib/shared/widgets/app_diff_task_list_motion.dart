@@ -78,7 +78,7 @@ class AppDiffTaskSliverListMotion<T> extends StatefulWidget {
 
 class _AppDiffTaskSliverListMotionState<T>
     extends State<AppDiffTaskSliverListMotion<T>>
-    with _DiffMotionTracking<T, AppDiffTaskSliverListMotion<T>> {
+    with AppDiffMotionTracking<T, AppDiffTaskSliverListMotion<T>> {
   @override
   AppDiffItemKey<T> get diffItemKey => widget.itemKey;
   @override
@@ -114,13 +114,13 @@ class _AppDiffTaskSliverListMotionState<T>
 
   @override
   Widget build(BuildContext context) {
-    final entries = buildEntries();
+    final entries = _buildEntries();
     return SuperSliverList(
       extentEstimation: widget.estimatedExtent == null
           ? null
           : (_, __) => widget.estimatedExtent!,
       delegate: SliverChildBuilderDelegate(
-        (context, index) => buildMotionItem(entries[index], widget.builder),
+        (context, index) => _buildMotionItem(entries[index], widget.builder),
         childCount: entries.length,
       ),
     );
@@ -128,7 +128,7 @@ class _AppDiffTaskSliverListMotionState<T>
 }
 
 class _AppDiffTaskListMotionState<T> extends State<AppDiffTaskListMotion<T>>
-    with _DiffMotionTracking<T, AppDiffTaskListMotion<T>> {
+    with AppDiffMotionTracking<T, AppDiffTaskListMotion<T>> {
   @override
   AppDiffItemKey<T> get diffItemKey => widget.itemKey;
   @override
@@ -176,11 +176,10 @@ class _AppDiffTaskListMotionState<T> extends State<AppDiffTaskListMotion<T>>
 
   @override
   Widget build(BuildContext context) {
-    final entries = buildEntries();
+    final entries = _buildEntries();
     return Column(
       children: [
-        for (final entry in entries)
-          buildMotionItem(entry, widget.builder),
+        for (final entry in entries) _buildMotionItem(entry, widget.builder),
       ],
     );
   }
