@@ -225,6 +225,9 @@ void main() {
       final lottieLoader = File(
         'lib/shared/widgets/animations/app_lottie_loader.dart',
       ).readAsStringSync();
+      final permissionGuide = File(
+        'lib/features/onboarding/presentation/pages/permission_guide_page.dart',
+      ).readAsStringSync();
 
       expect(topFade, isNot(contains('ShaderMask')));
       expect(largeTitle, isNot(contains('Opacity(')));
@@ -236,6 +239,40 @@ void main() {
       expect(lottieLoader, contains('Timer.periodic'));
       expect(lottieLoader, contains('FrameRate.composition'));
       expect(lottieLoader, contains('AlwaysStoppedAnimation'));
+      expect(permissionGuide, contains('RepaintBoundary('));
+    });
+
+    test('keyboard insets do not relayout main large-title pages', () {
+      final pageScaffold = File(
+        'lib/shared/widgets/app_page_scaffold.dart',
+      ).readAsStringSync();
+      final largeTitleScaffold = File(
+        'lib/shared/widgets/app_large_title_page_scaffold.dart',
+      ).readAsStringSync();
+      final navigationShell = File(
+        'lib/features/navigation/presentation/widgets/main_navigation_shell.dart',
+      ).readAsStringSync();
+      final bottomNav = File(
+        'lib/shared/widgets/app_bottom_nav.dart',
+      ).readAsStringSync();
+
+      expect(pageScaffold, contains('resizeToAvoidBottomInset'));
+      expect(
+        largeTitleScaffold,
+        contains('resizeToAvoidBottomInset: false'),
+      );
+      expect(
+        navigationShell,
+        contains('resizeToAvoidBottomInset: false'),
+      );
+      expect(
+        navigationShell,
+        contains('MediaQuery.viewPaddingOf(context).bottom'),
+      );
+      expect(
+        bottomNav,
+        contains('MediaQuery.viewPaddingOf(context).bottom'),
+      );
     });
 
     test('keeps page navigation on shared motion routes', () {

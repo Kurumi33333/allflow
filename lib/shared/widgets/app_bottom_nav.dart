@@ -19,7 +19,7 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       key: const Key('bottom-tab-bar'),

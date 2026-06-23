@@ -46,17 +46,20 @@ void main() {
     expect(find.byKey(AppInlineHeaderSearch.motionKey), findsOneWidget);
   });
 
-  testWidgets('expansion keeps editable field off hot animation frames', (
+  testWidgets('tap focuses editable field before spring settles', (
     tester,
   ) async {
     await tester.pumpWidget(_buildHost());
 
     await tester.tap(find.byTooltip('搜索'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 90));
 
     expect(find.byKey(AppInlineHeaderSearch.fieldShellKey), findsOneWidget);
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).focusNode?.hasFocus,
+      isTrue,
+    );
     expect(
       find.descendant(
         of: find.byKey(AppInlineHeaderSearch.fieldShellKey),
@@ -64,12 +67,37 @@ void main() {
       ),
       findsNothing,
     );
-
-    await tester.pumpAndSettle();
-    expect(find.byType(TextField), findsOneWidget);
   });
 
-  testWidgets('hint stays horizontally fixed when editable field appears', (
+  testWidgets('editable keeps fixed constraints while shell animates', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildHost());
+
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pump();
+
+    final motion = tester.widget<SingleMotionBuilder>(
+      find.byKey(AppInlineHeaderSearch.motionKey),
+    );
+    final editor = find.byType(TextField);
+    final shell = find.byKey(AppInlineHeaderSearch.fieldShellKey);
+    final initialEditorWidth = tester.getSize(editor).width;
+    final initialShellWidth = tester.getSize(shell).width;
+    expect(motion.child, isNotNull);
+
+    await tester.pump(AppMotion.fast);
+
+    expect(tester.getSize(editor).width, initialEditorWidth);
+    expect(tester.getSize(shell).width, greaterThan(initialShellWidth));
+
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(editor).width, initialEditorWidth);
+    expect(tester.getSize(shell).width, initialEditorWidth);
+  });
+
+  testWidgets('hint stays horizontally fixed while spring settles', (
     tester,
   ) async {
     await tester.pumpWidget(_buildHost());

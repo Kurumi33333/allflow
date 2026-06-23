@@ -70,6 +70,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             backgroundColor:
                 isDark ? AppColors.darkSurface : AppColors.background,
             extendBody: true,
+            resizeToAvoidBottomInset: false,
             body: Stack(
               fit: StackFit.expand,
               children: [
@@ -82,8 +83,9 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                 ),
                 Positioned(
                   right: AppSpacing.pageHorizontal,
-                  bottom:
-                      MediaQuery.paddingOf(context).bottom + 72 + AppSpacing.sm,
+                  bottom: MediaQuery.viewPaddingOf(context).bottom +
+                      72 +
+                      AppSpacing.sm,
                   child: AppCaptureFab(
                     buttonKey: const Key('bottom-tab-capture'),
                     onPressed: widget.onCaptureTap,

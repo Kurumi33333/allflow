@@ -136,6 +136,7 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
     return AppPageScaffold(
       safeArea: false,
       padding: EdgeInsets.zero,
+      resizeToAvoidBottomInset: false,
       backgroundColor: effectiveBackground,
       body: Stack(
         fit: StackFit.expand,
