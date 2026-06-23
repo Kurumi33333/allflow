@@ -65,7 +65,7 @@ void main() {
       expect(largeTitleScaffold, isNot(contains('ShaderMask')));
       expect(largeTitleScaffold, isNot(contains('BackdropFilter')));
       expect(largeTitleScaffold, isNot(contains('ImageFiltered')));
-      expect(largeTitleScaffold, contains('LinearGradient'));
+      expect(largeTitleScaffold, contains('AppEdgeFadeGradient'));
       expect(largeTitleScaffold, contains('DecoratedBox'));
 
       expect(inboxSections, contains('AppDiffTaskSliverListMotion<Task>'));
@@ -78,10 +78,12 @@ void main() {
       expect(stackList, isNot(contains('MotionBuilder<')));
     });
 
-    test('main runtime diagnostics logs refresh rate and frame timing', () {
+    test('main runtime diagnostics keeps per-frame logging opt-in', () {
       final main = File('lib/main.dart').readAsStringSync();
 
       expect(main, contains('addTimingsCallback'));
+      expect(main, contains("'ALLFLOW_LOG_FRAME_TIMINGS'"));
+      expect(main, contains('!_frameTimingsEnabled'));
       expect(
           main, contains('DisplayRefreshRateService.getRefreshRateSnapshot'));
       expect(main, contains('FrameTiming'));
@@ -94,8 +96,10 @@ void main() {
         'lib${Platform.pathSeparator}core${Platform.pathSeparator}theme${Platform.pathSeparator}app_motion.dart',
         'lib${Platform.pathSeparator}core${Platform.pathSeparator}theme${Platform.pathSeparator}app_task_stack_tokens.dart',
         'lib${Platform.pathSeparator}features${Platform.pathSeparator}capture${Platform.pathSeparator}presentation${Platform.pathSeparator}widgets${Platform.pathSeparator}capture_flow.dart',
+        'lib${Platform.pathSeparator}features${Platform.pathSeparator}capture${Platform.pathSeparator}presentation${Platform.pathSeparator}widgets${Platform.pathSeparator}capture_tokens.dart',
         'lib${Platform.pathSeparator}features${Platform.pathSeparator}settings${Platform.pathSeparator}presentation${Platform.pathSeparator}widgets${Platform.pathSeparator}settings_interactive_sections.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}actions${Platform.pathSeparator}app_slidable_action_row.dart',
+        'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}actions${Platform.pathSeparator}_app_slidable_action_row_internals.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_motion_opacity.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_motion_indexed_stack.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_motion_blurred_transition.dart',
@@ -133,6 +137,105 @@ void main() {
       }
 
       expect(hits, isEmpty);
+    });
+
+    test('keeps dynamic page collections lazy', () {
+      final expectedBuilders = {
+        'lib/features/tasks/presentation/pages/review_drafts_page.dart',
+        'lib/features/spaces/presentation/pages/shared_pool_page.dart',
+        'lib/features/spaces/presentation/pages/spaces_page.dart',
+        'lib/features/spaces/presentation/pages/space_detail_page.dart',
+        'lib/features/spaces/presentation/pages/space_member_management_page.dart',
+        'lib/features/calendar/presentation/widgets/calendar_task_list_section.dart',
+      };
+
+      for (final path in expectedBuilders) {
+        final source = File(path).readAsStringSync();
+        expect(source, contains('SliverList.builder'), reason: path);
+      }
+
+      final calendarList = File(
+        'lib/features/calendar/presentation/widgets/calendar_task_list_section.dart',
+      ).readAsStringSync();
+      expect(calendarList, contains('completed.length'));
+      expect(calendarList, isNot(contains('InboxCompletedGroup(')));
+      expect(calendarList, isNot(contains('AppTaskListMotionItem(')));
+    });
+
+    test('disposes scoped provider families after pages leave', () {
+      final calendarProviders = File(
+        'lib/features/calendar/presentation/providers/calendar_tasks_provider.dart',
+      ).readAsStringSync();
+      final spaceProviders = File(
+        'lib/features/spaces/presentation/providers/spaces_provider.dart',
+      ).readAsStringSync();
+      final sharedTaskProviders = File(
+        'lib/features/spaces/presentation/providers/shared_tasks_provider.dart',
+      ).readAsStringSync();
+
+      expect(calendarProviders, contains('Provider.autoDispose.family'));
+      expect(spaceProviders, contains('StreamProvider.autoDispose'));
+      expect(spaceProviders, contains('FutureProvider.autoDispose'));
+      expect(spaceProviders, contains('.family<'));
+      expect(
+        sharedTaskProviders,
+        contains('StreamProvider.autoDispose'),
+      );
+      expect(
+        sharedTaskProviders,
+        contains('FutureProvider.autoDispose'),
+      );
+      expect(sharedTaskProviders, contains('.family<'));
+      expect(
+        sharedTaskProviders,
+        contains('Provider.autoDispose'),
+      );
+    });
+
+    test('inactive tab pages stop tickers after transition', () {
+      final source = File(
+        'lib/shared/widgets/app_motion_indexed_stack.dart',
+      ).readAsStringSync();
+
+      expect(source, contains('Offstage('));
+      expect(source, contains('TickerMode('));
+      expect(source, contains('enabled: widget.animate ? _rendered'));
+      expect(source, isNot(contains('maintainAnimation: true')));
+    });
+
+    test('scroll hot paths avoid full-content raster effects', () {
+      final topFade = File(
+        'lib/shared/widgets/app_top_fade_mask.dart',
+      ).readAsStringSync();
+      final largeTitle = File(
+        'lib/shared/widgets/app_large_title_sliver_header.dart',
+      ).readAsStringSync();
+      final card = File(
+        'lib/shared/widgets/app_card.dart',
+      ).readAsStringSync();
+      final captureFab = File(
+        'lib/shared/widgets/actions/app_capture_fab.dart',
+      ).readAsStringSync();
+      final inlineSearch = File(
+        'lib/shared/widgets/app_inline_header_search.dart',
+      ).readAsStringSync();
+      final calendarGrid = File(
+        'lib/features/calendar/presentation/widgets/calendar_month_grid.dart',
+      ).readAsStringSync();
+      final lottieLoader = File(
+        'lib/shared/widgets/animations/app_lottie_loader.dart',
+      ).readAsStringSync();
+
+      expect(topFade, isNot(contains('ShaderMask')));
+      expect(largeTitle, isNot(contains('Opacity(')));
+      expect(card, contains('AppMotion.reduceExpensiveEffects(context)'));
+      expect(captureFab, contains('AppMotion.reduceExpensiveEffects(context)'));
+      expect(inlineSearch, isNot(contains('Opacity(')));
+      expect(calendarGrid, contains('RepaintBoundary('));
+      expect(calendarGrid, contains('OverflowBox('));
+      expect(lottieLoader, contains('Timer.periodic'));
+      expect(lottieLoader, contains('FrameRate.composition'));
+      expect(lottieLoader, contains('AlwaysStoppedAnimation'));
     });
 
     test('keeps page navigation on shared motion routes', () {

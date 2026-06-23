@@ -34,9 +34,8 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
     final spaces = spacesAsync.valueOrNull ?? const [];
     final pendingApplications =
         ref.watch(pendingSpaceApplicationsProvider).valueOrNull ?? const [];
-    final sharedTasks = ref.watch(sharedTasksProvider).valueOrNull ?? const [];
     final pendingSharedTaskSpaceIds =
-        sharedTasks.map((task) => task.spaceId).toSet();
+        ref.watch(pendingSharedTaskSpaceIdsProvider).values;
     final bottomInset = AppPageLayoutTokens.bottomInset(context);
     final rows = [...spaces, ...pendingApplications];
     void openSpace(Space space) {

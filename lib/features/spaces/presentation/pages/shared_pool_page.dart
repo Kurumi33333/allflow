@@ -20,9 +20,6 @@ class SharedPoolPage extends ConsumerStatefulWidget {
 }
 
 class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
-  List<SharedTask> get _tasks =>
-      ref.watch(sharedTasksProvider).value ?? const [];
-
   void _ignoreTask(SharedTask task) {
     ref.read(sharedTasksProvider.notifier).ignoreTask(task.id);
   }
@@ -34,6 +31,7 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final tasks = ref.watch(sharedTasksProvider).value ?? const <SharedTask>[];
     return AppLargeTitlePageScaffold(
       title: l10n.spacesSharedPool,
       leading: AppHeaderRoundIconAction(
@@ -42,7 +40,7 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
         onPressed: () => Navigator.of(context).maybePop(),
       ),
       slivers: [
-        if (_tasks.isEmpty)
+        if (tasks.isEmpty)
           SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
@@ -64,9 +62,9 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
               AppSpacing.pageHorizontal,
             ),
             sliver: SliverList.builder(
-              itemCount: _tasks.length,
+              itemCount: tasks.length,
               itemBuilder: (context, index) {
-                final task = _tasks[index];
+                final task = tasks[index];
                 return SharedTaskCard(
                   task: task,
                   onIgnore: () => _ignoreTask(task),

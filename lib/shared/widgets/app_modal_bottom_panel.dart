@@ -250,7 +250,8 @@ class _AppModalBottomPanelState extends State<AppModalBottomPanel>
                                               .dragHandleHeight,
                                           decoration: BoxDecoration(
                                             color: handleColor,
-                                            borderRadius: BorderRadius.circular(
+                                            borderRadius:
+                                                AppShapes.smoothBorderRadius(
                                               AppBottomPanelTokens
                                                       .dragHandleHeight /
                                                   2,

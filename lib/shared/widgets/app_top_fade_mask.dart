@@ -6,6 +6,7 @@ class AppTopFadeMask extends StatelessWidget {
     super.key,
     required this.fadeHeight,
     required this.child,
+    this.backgroundColor,
   });
 
   static const scaffoldKey = ValueKey('app-top-fade-mask-scaffold');
@@ -13,21 +14,34 @@ class AppTopFadeMask extends StatelessWidget {
 
   final double fadeHeight;
   final Widget child;
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
-    return ShaderMask(
-      key: contentShaderKey,
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (rect) {
-        final fadeStop = (fadeHeight / rect.height).clamp(0.0, 1.0);
-        return AppEdgeFadeGradient.vertical(
-          direction: AppEdgeFadeDirection.bottom,
-          color: Colors.black,
-          stopScale: fadeStop,
-        ).createShader(rect);
-      },
-      child: child,
+    final overlayColor =
+        backgroundColor ?? Theme.of(context).scaffoldBackgroundColor;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        child,
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: fadeHeight,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              key: contentShaderKey,
+              decoration: BoxDecoration(
+                gradient: AppEdgeFadeGradient.vertical(
+                  direction: AppEdgeFadeDirection.top,
+                  color: overlayColor,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

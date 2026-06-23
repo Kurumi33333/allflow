@@ -4,7 +4,7 @@ import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_completed_section.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
 import 'package:allflow/models/task.dart';
@@ -55,7 +55,7 @@ void main() {
     );
     await tester.pump(AppMotion.taskStateFade);
 
-    expect(find.byType(InboxCompletedGroup), findsOneWidget);
+    expect(find.byType(InboxCompletedRow), findsNWidgets(2));
     expect(find.byType(InboxCard), findsNothing);
     expect(find.byType(InboxTaskRow), findsNWidgets(2));
     for (final row in tester.widgetList<InboxTaskRow>(
@@ -121,7 +121,7 @@ void main() {
 
     expect(find.byType(InboxTaskRow), findsOneWidget);
     expect(find.byType(InboxCard), findsNothing);
-    expect(find.byType(InboxCompletedGroup), findsNothing);
+    expect(find.byType(InboxCompletedRow), findsNothing);
     final surface = tester.widget<Container>(
       find.byKey(AppSlidableTaskRow.surfaceKey),
     );

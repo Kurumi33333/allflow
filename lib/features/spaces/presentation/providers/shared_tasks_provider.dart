@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/models/shared_task.dart';
@@ -17,13 +18,14 @@ final sharedTasksProvider =
   SharedTasksNotifier.new,
 );
 
-final ignoredSharedTasksProvider = StreamProvider<List<SharedTask>>((ref) {
+final ignoredSharedTasksProvider =
+    StreamProvider.autoDispose<List<SharedTask>>((ref) {
   final repo = ref.watch(sharedTaskRepositoryProvider);
   return repo.watchIgnored(userId: currentUserIdOrLocal());
 });
 
 final _sharedTasksBySpaceStreamProvider =
-    StreamProvider.family<List<SharedTask>, String>((ref, spaceId) {
+    StreamProvider.autoDispose.family<List<SharedTask>, String>((ref, spaceId) {
   final repo = ref.watch(sharedTaskRepositoryProvider);
   return repo.watchVisibleBySpace(
     spaceId: spaceId,
@@ -31,8 +33,8 @@ final _sharedTasksBySpaceStreamProvider =
   );
 });
 
-final sharedTasksBySpaceProvider =
-    Provider.family<AsyncValue<List<SharedTask>>, String>((ref, spaceId) {
+final sharedTasksBySpaceProvider = Provider.autoDispose
+    .family<AsyncValue<List<SharedTask>>, String>((ref, spaceId) {
   final scoped = ref.watch(_sharedTasksBySpaceStreamProvider(spaceId));
   if (scoped.hasValue) return scoped;
   final global = ref.watch(sharedTasksProvider);
@@ -47,7 +49,7 @@ final sharedTasksBySpaceProvider =
 });
 
 final _ignoredSharedTasksBySpaceStreamProvider =
-    StreamProvider.family<List<SharedTask>, String>((ref, spaceId) {
+    StreamProvider.autoDispose.family<List<SharedTask>, String>((ref, spaceId) {
   final repo = ref.watch(sharedTaskRepositoryProvider);
   return repo.watchIgnoredBySpace(
     spaceId: spaceId,
@@ -55,8 +57,8 @@ final _ignoredSharedTasksBySpaceStreamProvider =
   );
 });
 
-final ignoredSharedTasksBySpaceProvider =
-    Provider.family<AsyncValue<List<SharedTask>>, String>((ref, spaceId) {
+final ignoredSharedTasksBySpaceProvider = Provider.autoDispose
+    .family<AsyncValue<List<SharedTask>>, String>((ref, spaceId) {
   final scoped = ref.watch(_ignoredSharedTasksBySpaceStreamProvider(spaceId));
   if (scoped.hasValue) return scoped;
   final global = ref.watch(ignoredSharedTasksProvider);
@@ -71,10 +73,45 @@ final ignoredSharedTasksBySpaceProvider =
 });
 
 final sharedTaskCanManageProvider =
-    FutureProvider.family<bool, SharedTask>((ref, task) {
+    FutureProvider.autoDispose.family<bool, SharedTask>((ref, task) {
   final repo = ref.watch(sharedTaskRepositoryProvider);
   return repo.canManage(task: task, userId: currentUserIdOrLocal());
 });
+
+final sharedTaskCanPublishProvider =
+    FutureProvider.autoDispose.family<bool, String>((ref, spaceId) {
+  final repo = ref.watch(sharedTaskRepositoryProvider);
+  return repo.canPublish(
+    spaceId: spaceId,
+    userId: currentUserIdOrLocal(),
+  );
+});
+
+final pendingSharedTaskSpaceIdsProvider =
+    Provider.autoDispose<SharedTaskSpaceIds>((ref) {
+  final tasks = ref.watch(sharedTasksProvider).valueOrNull ?? const [];
+  return SharedTaskSpaceIds({
+    for (final task in tasks) task.spaceId,
+  });
+});
+
+class SharedTaskSpaceIds {
+  SharedTaskSpaceIds(Set<String> values) : _values = Set.unmodifiable(values);
+
+  final Set<String> _values;
+
+  Set<String> get values => _values;
+
+  bool contains(String spaceId) => _values.contains(spaceId);
+
+  @override
+  bool operator ==(Object other) {
+    return other is SharedTaskSpaceIds && setEquals(_values, other._values);
+  }
+
+  @override
+  int get hashCode => Object.hashAllUnordered(_values);
+}
 
 class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
   StreamSubscription<List<SharedTask>>? _watchSub;

@@ -43,7 +43,8 @@ bool isSameDay(DateTime a, DateTime b) {
   return a.year == b.year && a.month == b.month && a.day == b.day;
 }
 
-int calendarSelectedWeekIndex(List<DateTime> monthDates, DateTime selectedDate) {
+int calendarSelectedWeekIndex(
+    List<DateTime> monthDates, DateTime selectedDate) {
   final index = monthDates.indexWhere(
     (date) => isSameDay(date, selectedDate),
   );
@@ -56,4 +57,13 @@ double calendarRowStride(double width, {required double spacing}) {
   final gridGap = spacing * (calendarDaysPerWeek - 1);
   final cellExtent = (width - gridGap) / calendarDaysPerWeek;
   return cellExtent + spacing;
+}
+
+double calendarGridHeight(
+  double width, {
+  required int rowCount,
+  required double spacing,
+}) {
+  if (rowCount <= 0) return 0;
+  return calendarRowStride(width, spacing: spacing) * rowCount - spacing;
 }

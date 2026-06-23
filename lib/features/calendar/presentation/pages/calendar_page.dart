@@ -10,7 +10,6 @@ import 'package:allflow/features/calendar/presentation/widgets/calendar_task_lis
 import 'package:allflow/features/calendar/presentation/providers/calendar_tasks_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
-import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/features/tasks/utils/task_search.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
@@ -118,23 +117,21 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
-    final tasksAsync = ref.watch(todayTasksProvider);
+    final calendarDataAsync =
+        ref.watch(calendarPageDataProvider(_selectedDate));
     final bottomInset = AppPageLayoutTokens.bottomInset(context);
     final calendarSectionGap =
         _isCalendarExpanded ? AppSpacing.sectionGap : AppSpacing.xs;
 
-    final slivers = tasksAsync.when(
+    final slivers = calendarDataAsync.when(
       skipLoadingOnRefresh: true,
       skipLoadingOnReload: true,
-      data: (tasks) {
+      data: (data) {
         final normalizedQuery = _searchQuery.trim();
         final isSearching = normalizedQuery.isNotEmpty;
-        final selectedDateTasks =
-            ref.watch(selectedDateTasksProvider(_selectedDate));
         final filteredTasks = isSearching
-            ? searchTasks(tasks, normalizedQuery)
-            : selectedDateTasks;
-        final taskCounts = ref.watch(calendarTaskCountsProvider);
+            ? searchTasks(data.tasks, normalizedQuery)
+            : data.selectedTasks;
         return <Widget>[
           SliverPadding(
             padding: const EdgeInsets.symmetric(
@@ -150,7 +147,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                     selectedDate: _selectedDate,
                     today: _normalizeDate(DateTime.now()),
                     localeTag: _localeTag(context),
-                    taskCounts: taskCounts,
+                    taskCounts: data.taskCounts,
                     isExpanded: _isCalendarExpanded,
                     onSelectDate: _selectDate,
                     onMonthChanged: _changeMonth,

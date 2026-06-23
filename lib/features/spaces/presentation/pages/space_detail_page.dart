@@ -40,16 +40,13 @@ class SpaceDetailPage extends ConsumerStatefulWidget {
 }
 
 class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
-  bool _canPublish = false;
   bool _showIgnoredTasks = false;
-  int _permissionRequestId = 0;
   late Space _space;
 
   @override
   void initState() {
     super.initState();
     _space = widget.space;
-    _refreshPublishPermission();
   }
 
   @override
@@ -57,9 +54,6 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.space != widget.space) {
       _space = widget.space;
-    }
-    if (oldWidget.space.id != widget.space.id) {
-      _refreshPublishPermission();
     }
   }
 
@@ -75,21 +69,6 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     await ref.read(sharedTasksProvider.notifier).restoreIgnoredTask(task);
     if (!mounted) return;
     setState(() => _showIgnoredTasks = false);
-  }
-
-  Future<void> _refreshPublishPermission() async {
-    final requestId = ++_permissionRequestId;
-    var allowed = false;
-    try {
-      allowed = await ref.read(sharedTaskRepositoryProvider).canPublish(
-            spaceId: _space.id,
-            userId: currentUserIdOrLocal(),
-          );
-    } catch (_) {
-      allowed = false;
-    }
-    if (!mounted || requestId != _permissionRequestId) return;
-    setState(() => _canPublish = allowed);
   }
 
   void _openCreateSharedTask() {
@@ -197,6 +176,8 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     final activeTasksLoading =
         _showIgnoredTasks ? ignoredTasksAsync.isLoading : tasksAsync.isLoading;
     final permission = ref.watch(spacePermissionProvider(_space.id)).value;
+    final canPublish =
+        ref.watch(sharedTaskCanPublishProvider(_space.id)).value ?? false;
     final currentUserId = currentUserIdOrLocal();
     final canManageSpaceTasks = permission?.canManageMembers == true;
     final isActiveMember = permission?.status?.name == 'active';
@@ -331,15 +312,13 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
             itemCount: activeTasks.length,
             itemBuilder: (context, index) {
               final task = activeTasks[index];
-              final canManage = canManageSpaceTasks ||
-                  (task.createdBy == currentUserId && isActiveMember) ||
-                  (permission == null &&
-                      (ref.watch(sharedTaskCanManageProvider(task)).value ??
-                          false));
-              return SharedTaskCard(
+              return _SpaceDetailSharedTaskCard(
                 task: task,
                 ignored: _showIgnoredTasks,
-                canManage: canManage,
+                canManageSpaceTasks: canManageSpaceTasks,
+                isActiveMember: isActiveMember,
+                permissionUnknown: permission == null,
+                currentUserId: currentUserId,
                 onIgnore: () => _ignoreTask(task),
                 onAdd: () => _pullTask(task),
                 onRestore: () => _restoreTask(task),
@@ -351,7 +330,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
         ),
       ],
       overlays: [
-        if (_canPublish)
+        if (canPublish)
           Positioned(
             right: AppSpacing.pageHorizontal,
             bottom: MediaQuery.paddingOf(context).bottom +
@@ -367,3 +346,48 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
   }
 }
 
+class _SpaceDetailSharedTaskCard extends ConsumerWidget {
+  const _SpaceDetailSharedTaskCard({
+    required this.task,
+    required this.ignored,
+    required this.canManageSpaceTasks,
+    required this.isActiveMember,
+    required this.permissionUnknown,
+    required this.currentUserId,
+    required this.onIgnore,
+    required this.onAdd,
+    required this.onRestore,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final SharedTask task;
+  final bool ignored;
+  final bool canManageSpaceTasks;
+  final bool isActiveMember;
+  final bool permissionUnknown;
+  final String currentUserId;
+  final VoidCallback onIgnore;
+  final VoidCallback onAdd;
+  final VoidCallback onRestore;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final canManage = canManageSpaceTasks ||
+        (task.createdBy == currentUserId && isActiveMember) ||
+        (permissionUnknown &&
+            (ref.watch(sharedTaskCanManageProvider(task)).value ?? false));
+    return SharedTaskCard(
+      task: task,
+      ignored: ignored,
+      canManage: canManage,
+      onIgnore: onIgnore,
+      onAdd: onAdd,
+      onRestore: onRestore,
+      onEdit: onEdit,
+      onDelete: onDelete,
+    );
+  }
+}

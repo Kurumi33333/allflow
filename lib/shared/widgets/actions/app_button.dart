@@ -92,7 +92,7 @@ class AppButton extends StatelessWidget {
       overlayColor: style.overlayColor,
       constraints: BoxConstraints(minHeight: height),
       padding: AppActionTokens.buttonPadding(size),
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: Clip.none,
       child: content,
     );
 

@@ -154,6 +154,17 @@ void main() {
       find.byKey(CalendarMonthGrid.dropdownMotionKey),
     );
     expect(motion.motion, isA<CupertinoMotion>());
+    expect(
+      find.byKey(CalendarMonthGrid.repaintBoundaryKey),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(CalendarMonthGrid.viewportKey),
+        matching: find.byType(OverflowBox),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byTooltip('展开'));
     await tester.pump();
@@ -202,7 +213,7 @@ void main() {
     expect(find.text('英语答辩'), findsNothing);
 
     await tester.tap(find.byTooltip('搜索'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '英语');
 
     await tester.pump();

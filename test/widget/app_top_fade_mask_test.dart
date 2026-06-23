@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('uses only ShaderMask for top fade', (tester) async {
+  testWidgets('uses a bounded overlay gradient for top fade', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -19,10 +19,11 @@ void main() {
       ),
     );
 
-    final mask = tester.widget<ShaderMask>(
+    final overlay = tester.widget<DecoratedBox>(
       find.byKey(AppTopFadeMask.contentShaderKey),
     );
-    expect(mask.blendMode, BlendMode.dstIn);
+    expect((overlay.decoration as BoxDecoration).gradient, isNotNull);
+    expect(find.byType(ShaderMask), findsNothing);
     expect(find.byType(BackdropFilter), findsNothing);
     expect(
       AppPageLayoutTokens.edgeFadeCurveStops,
@@ -38,9 +39,52 @@ void main() {
       AppLargeTitleTokens.topFadeContentExtent,
       AppLargeTitleTokens.expandedHeight + AppSpacing.lg,
     );
+    expect(
+      AppLargeTitleTokens.topFadeSolidExtent,
+      AppLargeTitleTokens.collapsedHeight,
+    );
+    expect(AppLargeTitleTokens.topFadeTailExtent, AppSpacing.md4);
+    expect(
+      AppLargeTitleTokens.topFadeOverlayExtent,
+      AppLargeTitleTokens.collapsedHeight + AppSpacing.md4,
+    );
   });
 
-  test('shared edge fade reverses endpoints', () {
+  testWidgets('normal top fade ends at header action edge', (tester) async {
+    late BuildContext testContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            testContext = context;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(
+      AppPageLayoutTokens.topActionFadeHeight(
+        testContext,
+        extendBodyBehindAppBar: false,
+      ),
+      AppPageLayoutTokens.appBarBodyHeaderActionContentInset(
+        gap: AppSpacing.none,
+      ),
+    );
+    expect(
+      AppPageLayoutTokens.topActionFadeHeight(
+        testContext,
+        extendBodyBehindAppBar: true,
+      ),
+      AppPageLayoutTokens.appBarHeaderActionContentInset(
+        testContext,
+        gap: AppSpacing.none,
+      ),
+    );
+  });
+
+  test('shared top fade is stronger without changing bottom fade', () {
     final top = AppEdgeFadeGradient.vertical(
       direction: AppEdgeFadeDirection.top,
       color: Colors.black,
@@ -54,6 +98,8 @@ void main() {
     expect(top.colors.last.a, 0);
     expect(bottom.colors.first.a, 0);
     expect(bottom.colors.last.a, 1);
+    expect(top.colors[4].a, greaterThan(0.6));
+    expect(top.colors[4].a, greaterThan(bottom.colors[4].a));
     expect(top.stops, bottom.stops);
   });
 }

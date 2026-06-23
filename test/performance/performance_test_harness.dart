@@ -14,6 +14,7 @@ abstract final class PerformanceBudget {
   static const widgetHardLimit = Duration(seconds: 2);
   static const dataHardLimit = Duration(seconds: 3);
   static const maxInitialVisibleRows = 60;
+  static const double settingsScrollDelta = 200;
 }
 
 class PerformanceResult {

@@ -16,6 +16,10 @@ abstract final class AppLargeTitleTokens {
   static const double actionGap = AppSpacing.sm;
   static const double horizontalPadding = AppSpacing.pageHorizontal;
   static const double actionSize = AppActionTokens.iconBtnSizeMd;
+  static const double topFadeSolidExtent = collapsedHeight;
+  static const double topFadeTailExtent = AppSpacing.md4;
+  static const double topFadeOverlayExtent =
+      topFadeSolidExtent + topFadeTailExtent;
   static const double topFadeContentExtent = expandedHeight + AppSpacing.lg;
 
   static double actionGroupWidth(int count) {

@@ -2,6 +2,8 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/data/local/app_database.dart';
@@ -114,6 +116,33 @@ void main() {
         ),
         findsNothing,
       );
+      final fade = find.byKey(AppLargeTitlePageScaffold.contentMaskKey);
+      final solidFade =
+          find.byKey(AppLargeTitlePageScaffold.contentFadeSolidKey);
+      final fadeTail = find.byKey(AppLargeTitlePageScaffold.contentFadeTailKey);
+      final largeTitle = find.descendant(
+        of: find.byKey(AppLargeTitleSliverHeader.largeTitleKey),
+        matching: find.text('收集箱'),
+      );
+      final maskContext = tester.element(
+        find.byKey(AppLargeTitlePageScaffold.contentMaskKey),
+      );
+      expect(
+        tester.getSize(fade).height,
+        MediaQuery.paddingOf(maskContext).top +
+            AppLargeTitleTokens.topFadeOverlayExtent,
+      );
+      expect(tester.getSize(solidFade).width, tester.getSize(fade).width);
+      expect(tester.getSize(fadeTail).width, tester.getSize(fade).width);
+      expect(
+        tester.getRect(fadeTail).bottom,
+        lessThanOrEqualTo(tester.getRect(largeTitle).top),
+      );
+      final tailDecoration =
+          tester.widget<DecoratedBox>(fadeTail).decoration as BoxDecoration;
+      final tailGradient = tailDecoration.gradient as LinearGradient;
+      expect(tailGradient.colors.first.a, 1);
+      expect(tailGradient.colors.last.a, 0);
     });
 
     testWidgets('shows global inbox statistics and keeps them during search', (
@@ -159,7 +188,7 @@ void main() {
       expect(headerSubtitle, findsOneWidget);
 
       await tester.tap(find.byTooltip('搜索'));
-      await tester.pump();
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '今天任务');
       await tester.pump(const Duration(milliseconds: 350));
 
@@ -206,21 +235,27 @@ void main() {
       await tester.pump();
 
       expect(
-        tester
-            .widget<Opacity>(
-              find.byKey(AppLargeTitleSliverHeader.largeTitleKey),
-            )
-            .opacity,
+        _largeTitleOpacity(
+          tester,
+          AppLargeTitleSliverHeader.largeTitleKey,
+        ),
         0,
       );
       expect(
-        tester
-            .widget<Opacity>(
-              find.byKey(AppLargeTitleSliverHeader.navTitleKey),
-            )
-            .opacity,
+        _largeTitleOpacity(
+          tester,
+          AppLargeTitleSliverHeader.navTitleKey,
+        ),
         1,
       );
+      final tailDecoration = tester
+          .widget<DecoratedBox>(
+            find.byKey(AppLargeTitlePageScaffold.contentFadeTailKey),
+          )
+          .decoration as BoxDecoration;
+      final tailGradient = tailDecoration.gradient as LinearGradient;
+      expect(tailGradient.colors.first.a, 1);
+      expect(tailGradient.colors.last.a, 0);
       expect(find.text('任务 0'), findsOneWidget);
     });
 
@@ -264,8 +299,11 @@ void main() {
       await tester.pump();
 
       await tester.tap(find.byTooltip('搜索'));
-      await tester.pump();
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '英语');
+      await tester.pump(
+        AppActionTokens.inlineSearchDebounce + const Duration(milliseconds: 1),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byType(AlertDialog), findsNothing);
@@ -442,6 +480,15 @@ void main() {
       expect(_FakeTaskActionsNotifier.setCompleteCallCount, 1);
     });
   });
+}
+
+double _largeTitleOpacity(WidgetTester tester, Key key) {
+  final text = find.descendant(
+    of: find.byKey(key),
+    matching: find.byType(Text),
+  );
+  if (text.evaluate().isEmpty) return 0;
+  return tester.widget<Text>(text).style?.color?.a ?? 1;
 }
 
 Widget _buildTestApp(Widget home, {List<Override> overrides = const []}) {

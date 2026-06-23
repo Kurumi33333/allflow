@@ -75,6 +75,7 @@ class AppPageScaffold extends StatelessWidget {
               context,
               extendBodyBehindAppBar: extendBodyBehindAppBar,
             ),
+            backgroundColor: effectiveBackgroundColor,
             child: content,
           )
         : content;

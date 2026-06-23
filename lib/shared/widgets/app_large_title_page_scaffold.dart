@@ -1,6 +1,6 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
-import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/shared/widgets/app_edge_fade.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +20,8 @@ class AppLargeTitlePageScaffold extends StatefulWidget {
   });
 
   static const contentMaskKey = Key('app-large-title-content-mask');
+  static const contentFadeSolidKey = Key('app-large-title-content-fade-solid');
+  static const contentFadeTailKey = Key('app-large-title-content-fade-tail');
   static const overlayChromeKey = Key('app-large-title-overlay-chrome');
 
   final String title;
@@ -157,8 +159,8 @@ class _LargeTitleTopFadeOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fadeHeight = MediaQuery.paddingOf(context).top +
-        AppLargeTitleTokens.topFadeContentExtent;
+    final topPadding = MediaQuery.paddingOf(context).top;
+    final fadeHeight = topPadding + AppLargeTitleTokens.topFadeOverlayExtent;
     return Positioned(
       key: AppLargeTitlePageScaffold.contentMaskKey,
       left: 0,
@@ -166,17 +168,29 @@ class _LargeTitleTopFadeOverlay extends StatelessWidget {
       top: 0,
       height: fadeHeight,
       child: IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                backgroundColor,
-                backgroundColor.withValues(alpha: AppMotion.hiddenProgress),
-              ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: topPadding + AppLargeTitleTokens.topFadeSolidExtent,
+              child: ColoredBox(
+                key: AppLargeTitlePageScaffold.contentFadeSolidKey,
+                color: backgroundColor,
+              ),
             ),
-          ),
+            SizedBox(
+              height: AppLargeTitleTokens.topFadeTailExtent,
+              child: DecoratedBox(
+                key: AppLargeTitlePageScaffold.contentFadeTailKey,
+                decoration: BoxDecoration(
+                  gradient: AppEdgeFadeGradient.vertical(
+                    direction: AppEdgeFadeDirection.top,
+                    color: backgroundColor,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -143,11 +143,14 @@ abstract final class _RuntimeDiagnostics {
 
   static const int _durationFractionDigits = 2;
   static const int _refreshRateFractionDigits = 1;
+  static const bool _frameTimingsEnabled = bool.fromEnvironment(
+    'ALLFLOW_LOG_FRAME_TIMINGS',
+  );
 
   static bool _frameLoggerInstalled = false;
 
   static void install(WidgetsBinding binding) {
-    if (kReleaseMode || _frameLoggerInstalled) return;
+    if (kReleaseMode || !_frameTimingsEnabled || _frameLoggerInstalled) return;
     _frameLoggerInstalled = true;
     binding.addTimingsCallback(_logFrameTimings);
     debugPrint('[allflow.perf] frame timing logger enabled');

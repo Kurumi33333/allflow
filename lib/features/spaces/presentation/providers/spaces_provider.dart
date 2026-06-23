@@ -15,25 +15,26 @@ final spacesProvider = AsyncNotifierProvider<SpacesNotifier, List<Space>>(
   SpacesNotifier.new,
 );
 
-final spaceMembersProvider =
-    StreamProvider.family<List<SpaceMember>, String>((ref, spaceId) {
+final spaceMembersProvider = StreamProvider.autoDispose
+    .family<List<SpaceMember>, String>((ref, spaceId) {
   final repo = ref.watch(spaceRepositoryProvider);
   return repo.watchMembers(spaceId);
 });
 
-final spaceJoinRequestsProvider =
-    StreamProvider.family<List<SpaceMember>, String>((ref, spaceId) {
+final spaceJoinRequestsProvider = StreamProvider.autoDispose
+    .family<List<SpaceMember>, String>((ref, spaceId) {
   final repo = ref.watch(spaceRepositoryProvider);
   return repo.watchJoinRequests(spaceId);
 });
 
-final pendingSpaceApplicationsProvider = StreamProvider<List<Space>>((ref) {
+final pendingSpaceApplicationsProvider =
+    StreamProvider.autoDispose<List<Space>>((ref) {
   final repo = ref.watch(spaceRepositoryProvider);
   return repo.watchPendingApplications(currentUserIdOrLocal());
 });
 
-final spacePermissionProvider =
-    FutureProvider.family<SpacePermission, String>((ref, spaceId) async {
+final spacePermissionProvider = FutureProvider.autoDispose
+    .family<SpacePermission, String>((ref, spaceId) async {
   final repo = ref.watch(spaceRepositoryProvider);
   final userId = currentUserIdOrLocal();
   final member = await repo.getMember(spaceId: spaceId, userId: userId);

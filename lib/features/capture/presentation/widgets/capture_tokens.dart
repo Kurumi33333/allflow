@@ -12,6 +12,8 @@ abstract final class CaptureTokens {
   static const int quickAddTextMaxLines = 5;
   static const int quickAddMaxInputLength = 4000;
   static const int quickAddExpandedInputThreshold = 24;
+  static const Duration processingOverlayTickInterval =
+      Duration(milliseconds: 200);
 
   static const double quickRoundActionSize = AppActionTokens.iconBtnSizeMd;
   static const double quickRoundActionIconSize =

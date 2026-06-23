@@ -583,13 +583,10 @@ void main() {
     expect(
       topFade.height,
       MediaQuery.paddingOf(maskContext).top +
-          AppLargeTitleTokens.topFadeContentExtent,
+          AppLargeTitleTokens.topFadeOverlayExtent,
     );
     final fadeDecoration = tester.widget<DecoratedBox>(
-      find.descendant(
-        of: find.byKey(AppLargeTitlePageScaffold.contentMaskKey),
-        matching: find.byType(DecoratedBox),
-      ),
+      find.byKey(AppLargeTitlePageScaffold.contentFadeTailKey),
     );
     final gradient = fadeDecoration.decoration as BoxDecoration;
     final linearGradient = gradient.gradient as LinearGradient;
