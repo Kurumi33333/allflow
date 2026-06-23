@@ -167,7 +167,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
         ? buckets.completed
         : _sortedCompletedTasks(buckets.completed);
     final emptyMessage = normalizedQuery.isEmpty ? '暂无待办' : '没有找到相关任务';
-    final bottomPadding = MediaQuery.paddingOf(context).bottom +
+    final bottomPadding = MediaQuery.viewPaddingOf(context).bottom +
         AppSpacing.todayCaptureScrollBottom;
     final subtitle = '${baseBuckets.overduePendingCount} 逾期 · '
         '${baseBuckets.todayPendingCount} 今天 · '

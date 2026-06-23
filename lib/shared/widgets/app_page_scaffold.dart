@@ -22,6 +22,7 @@ class AppPageScaffold extends StatelessWidget {
     this.backgroundColor,
     this.extendBody = false,
     this.extendBodyBehindAppBar = false,
+    this.resizeToAvoidBottomInset = true,
     @Deprecated('Use leading/actions so buttons stay in AppHeaderActionSlot.')
     this.topOverlay,
     @Deprecated('Use AppPageLayoutTokens through AppPageScaffold defaults.')
@@ -43,6 +44,7 @@ class AppPageScaffold extends StatelessWidget {
   final Color? backgroundColor;
   final bool extendBody;
   final bool extendBodyBehindAppBar;
+  final bool resizeToAvoidBottomInset;
   final Widget? topOverlay;
   final EdgeInsetsGeometry? topOverlayPadding;
   final AlignmentGeometry topOverlayAlignment;
@@ -112,6 +114,7 @@ class AppPageScaffold extends StatelessWidget {
       backgroundColor: effectiveBackgroundColor,
       extendBody: extendBody,
       extendBodyBehindAppBar: extendBodyBehindAppBar,
+      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       appBar: effectiveAppBar,
       floatingActionButton: floatingActionButton,
       bottomNavigationBar: bottomNavigationBar,

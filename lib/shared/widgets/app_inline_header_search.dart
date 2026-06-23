@@ -43,8 +43,6 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
   Timer? _debounceTimer;
   var _active = false;
   var _renderField = false;
-  var _editableReady = false;
-  var _focusAfterExpand = false;
 
   @override
   void initState() {
@@ -53,7 +51,6 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
     _focusNode = FocusNode()..addListener(_handleFocusChanged);
     _active = widget.query.trim().isNotEmpty;
     _renderField = _active;
-    _editableReady = _active;
   }
 
   @override
@@ -102,25 +99,17 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
         _active = value;
         if (value) {
           _renderField = true;
-          _editableReady = !focus || AppMotion.systemReduced(context);
-          _focusAfterExpand = focus;
-        } else {
-          _editableReady = false;
-          _focusAfterExpand = false;
         }
       });
       widget.onActiveChanged?.call(value);
     }
     if (!value || !focus) return;
-    if (_editableReady) {
-      _requestFocusAfterFrame();
-    }
+    _requestFocusAfterFrame();
   }
 
   void _requestFocusAfterFrame() {
-    _focusAfterExpand = false;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_active || !_editableReady) return;
+      if (!mounted || !_active) return;
       _focusNode.requestFocus();
     });
   }
@@ -130,15 +119,7 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
         status == AnimationStatus.dismissed;
     if (!settled || !mounted) return;
 
-    if (_active) {
-      if (!_editableReady) {
-        setState(() => _editableReady = true);
-      }
-      if (_focusAfterExpand) {
-        _requestFocusAfterFrame();
-      }
-      return;
-    }
+    if (_active) return;
 
     if (_renderField) {
       setState(() => _renderField = false);
@@ -163,6 +144,11 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
     final expandedWidth = AppActionTokens.inlineSearchExpandedWidth
         .clamp(AppActionTokens.inlineSearchCollapsedWidth, maxWidth)
         .toDouble();
+    final expandedFieldWidth = (expandedWidth -
+            AppActionTokens.inlineSearchCollapsedWidth -
+            AppActionTokens.inlineSearchFieldGap)
+        .clamp(AppMotion.hiddenProgress, double.infinity)
+        .toDouble();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor =
         isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
@@ -178,6 +164,16 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
       value:
           _active ? expandedWidth : AppActionTokens.inlineSearchCollapsedWidth,
       onAnimationStatusChanged: _handleMotionStatus,
+      child: _active
+          ? _InlineSearchEditable(
+              width: expandedFieldWidth,
+              controller: _controller,
+              focusNode: _focusNode,
+              hintText: widget.hintText,
+              textColor: textColor,
+              onChanged: _handleChanged,
+            )
+          : const SizedBox.shrink(),
       builder: (context, springWidth, child) {
         // 弹簧直接驱动宽度本身：过冲会越过全宽再回弹（物理回弹，非手算）。
         // 上限 clamp 到可用宽度只为防溢出，不影响正常屏下的回弹空间。
@@ -226,17 +222,15 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
                     width: fieldWidth,
                     child: ClipRect(
                       child: _renderField
-                          ? _InlineSearchField(
+                          ? _InlineSearchFieldShell(
+                              contentWidth: expandedFieldWidth,
                               controller: _controller,
-                              focusNode: _focusNode,
                               hintText: widget.hintText,
-                              textColor: textColor,
                               hintColor: hintColor,
                               fieldColor: fieldColor,
                               lineColor: lineColor,
                               progress: clamped,
-                              editable: _editableReady,
-                              onChanged: _handleChanged,
+                              editable: _active ? child : null,
                             )
                           : const SizedBox.shrink(),
                     ),
@@ -271,105 +265,132 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
   }
 }
 
-class _InlineSearchField extends StatelessWidget {
-  const _InlineSearchField({
+class _InlineSearchFieldShell extends StatelessWidget {
+  const _InlineSearchFieldShell({
+    required this.contentWidth,
     required this.controller,
-    required this.focusNode,
     required this.hintText,
-    required this.textColor,
     required this.hintColor,
     required this.fieldColor,
     required this.lineColor,
     required this.progress,
     required this.editable,
-    required this.onChanged,
   });
 
+  final double contentWidth;
   final TextEditingController controller;
-  final FocusNode focusNode;
   final String hintText;
-  final Color textColor;
   final Color hintColor;
   final Color fieldColor;
   final Color lineColor;
   final double progress;
-  final bool editable;
-  final ValueChanged<String> onChanged;
+  final Widget? editable;
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minWidth: AppActionTokens.inlineSearchFieldMinWidth,
-        minHeight: AppActionTokens.inlineSearchHeight,
-      ),
-      child: Material(
-        key: AppInlineHeaderSearch.fieldShellKey,
-        color: fieldColor.withValues(alpha: fieldColor.a * progress),
-        shape: AppShapes.smoothRect(
-          AppActionTokens.inlineSearchFieldRadius,
-          side: BorderSide(
-            color: lineColor.withValues(alpha: lineColor.a * progress),
-          ),
+    return Material(
+      key: AppInlineHeaderSearch.fieldShellKey,
+      color: fieldColor.withValues(alpha: fieldColor.a * progress),
+      shape: AppShapes.smoothRect(
+        AppActionTokens.inlineSearchFieldRadius,
+        side: BorderSide(
+          color: lineColor.withValues(alpha: lineColor.a * progress),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: controller,
-              builder: (context, value, child) {
-                if (value.text.isNotEmpty) return const SizedBox.shrink();
-                return child!;
-              },
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                  ),
-                  child: ExcludeSemantics(
-                    child: Text(
-                      key: AppInlineHeaderSearch.hintKey,
-                      hintText,
-                      maxLines: 1,
-                      overflow: TextOverflow.clip,
-                      style: AppTypography.bodyMedium.copyWith(
-                        color: hintColor.withValues(
-                          alpha: hintColor.a * progress,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: OverflowBox(
+        alignment: Alignment.centerLeft,
+        minWidth: contentWidth,
+        maxWidth: contentWidth,
+        minHeight: AppActionTokens.inlineSearchHeight,
+        maxHeight: AppActionTokens.inlineSearchHeight,
+        child: SizedBox(
+          width: contentWidth,
+          height: AppActionTokens.inlineSearchHeight,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller,
+                builder: (context, value, child) {
+                  if (value.text.isNotEmpty) return const SizedBox.shrink();
+                  return child!;
+                },
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
+                    child: ExcludeSemantics(
+                      child: Text(
+                        key: AppInlineHeaderSearch.hintKey,
+                        hintText,
+                        maxLines: 1,
+                        overflow: TextOverflow.clip,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: hintColor.withValues(
+                            alpha: hintColor.a * progress,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            if (editable)
-              TextField(
-                controller: controller,
-                focusNode: focusNode,
-                onChanged: onChanged,
-                maxLines: 1,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (_) => focusNode.unfocus(),
-                style: AppTypography.bodyMedium.copyWith(color: textColor),
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  filled: false,
-                  isDense: true,
-                  hintText: hintText,
-                  hintStyle: AppTypography.bodyMedium.copyWith(
-                    color: Colors.transparent,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.md3,
-                  ),
-                ),
-              ),
-          ],
+              if (editable != null) editable!,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InlineSearchEditable extends StatelessWidget {
+  const _InlineSearchEditable({
+    required this.width,
+    required this.controller,
+    required this.focusNode,
+    required this.hintText,
+    required this.textColor,
+    required this.onChanged,
+  });
+
+  final double width;
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final String hintText;
+  final Color textColor;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: AppActionTokens.inlineSearchHeight,
+      child: TextField(
+        controller: controller,
+        focusNode: focusNode,
+        onChanged: onChanged,
+        maxLines: 1,
+        textInputAction: TextInputAction.search,
+        onSubmitted: (_) => focusNode.unfocus(),
+        style: AppTypography.bodyMedium.copyWith(color: textColor),
+        decoration: InputDecoration(
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          filled: false,
+          isDense: true,
+          hintText: hintText,
+          hintStyle: AppTypography.bodyMedium.copyWith(
+            color: Colors.transparent,
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.md3,
+          ),
         ),
       ),
     );

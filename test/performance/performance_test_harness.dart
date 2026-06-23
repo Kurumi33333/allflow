@@ -8,6 +8,7 @@ abstract final class PerformanceBudget {
   const PerformanceBudget._();
 
   static const syncGood = Duration(milliseconds: 16);
+  static const frame90Fps = Duration(microseconds: 11111);
   static const syncWarning = Duration(milliseconds: 32);
   static const widgetWarning = Duration(milliseconds: 100);
   static const syncHardLimit = Duration(milliseconds: 250);
@@ -33,8 +34,8 @@ class PerformanceResult {
       elapsed > PerformanceBudget.widgetWarning;
 
   int get jankyFrameCount => frames.where((frame) {
-        return frame.buildDuration > PerformanceBudget.syncGood ||
-            frame.rasterDuration > PerformanceBudget.syncGood;
+        return frame.buildDuration > PerformanceBudget.frame90Fps ||
+            frame.rasterDuration > PerformanceBudget.frame90Fps;
       }).length;
 
   String get summary {
