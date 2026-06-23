@@ -37,7 +37,7 @@ class SettingsThemeSelector extends ConsumerWidget {
           child: Center(
             child: AppIconButton(
               icon: AppIcons.wb_sunny,
-              iconWidget: _ThemeModeAnimatedIcon(
+              iconWidget: _ThemeModeMotionIcon(
                 icon: effectiveMode == ThemeMode.dark
                     ? AppIcons.dark_mode
                     : AppIcons.wb_sunny,
@@ -76,16 +76,16 @@ class SettingsThemeSelector extends ConsumerWidget {
   }
 }
 
-class _ThemeModeAnimatedIcon extends StatefulWidget {
-  const _ThemeModeAnimatedIcon({required this.icon});
+class _ThemeModeMotionIcon extends StatefulWidget {
+  const _ThemeModeMotionIcon({required this.icon});
 
   final IconData icon;
 
   @override
-  State<_ThemeModeAnimatedIcon> createState() => _ThemeModeAnimatedIconState();
+  State<_ThemeModeMotionIcon> createState() => _ThemeModeMotionIconState();
 }
 
-class _ThemeModeAnimatedIconState extends State<_ThemeModeAnimatedIcon> {
+class _ThemeModeMotionIconState extends State<_ThemeModeMotionIcon> {
   static const double _iconTransitionScaleDelta = 0.08;
   static const double _iconTransitionTurns = 0.08;
 
@@ -99,7 +99,7 @@ class _ThemeModeAnimatedIconState extends State<_ThemeModeAnimatedIcon> {
   }
 
   @override
-  void didUpdateWidget(covariant _ThemeModeAnimatedIcon oldWidget) {
+  void didUpdateWidget(covariant _ThemeModeMotionIcon oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.icon == widget.icon) return;
     _previousIcon = oldWidget.icon;

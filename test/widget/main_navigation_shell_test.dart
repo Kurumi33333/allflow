@@ -30,6 +30,21 @@ void main() {
 
     expect(find.text('page-1'), findsOneWidget);
     expect(find.byType(AppGlassAppBar), findsNothing);
+    final hiddenPage = find.text('page-0', skipOffstage: false);
+    final hiddenOffstages = tester.widgetList<Offstage>(
+      find.ancestor(
+        of: hiddenPage,
+        matching: find.byType(Offstage, skipOffstage: false),
+      ),
+    );
+    expect(hiddenOffstages.any((widget) => widget.offstage), isTrue);
+    final hiddenTickers = tester.widgetList<TickerMode>(
+      find.ancestor(
+        of: hiddenPage,
+        matching: find.byType(TickerMode, skipOffstage: false),
+      ),
+    );
+    expect(hiddenTickers.any((widget) => !widget.enabled), isTrue);
 
     await tester.tap(find.byKey(const Key('bottom-tab-spaces')));
     await tester.pumpAndSettle();
@@ -76,6 +91,36 @@ void main() {
     expect(AppMotion.pageSwitchScaleValue(1), AppMotion.restScale);
     expect(AppMotion.pageSwitchOpacity(0), AppMotion.pageSwitchMinOpacity);
     expect(AppMotion.pageSwitchOpacity(1), AppMotion.restOpacity);
+  });
+
+  testWidgets('reverse tab switch paints incoming page above outgoing page', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: const _NavigationHarness(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bottom-tab-today')));
+    await tester.pump();
+
+    expect(find.text('page-0'), findsOneWidget);
+    expect(find.text('page-1'), findsOneWidget);
+
+    final transitionStack = tester.widget<Stack>(
+      find
+          .descendant(
+            of: find.byType(AppMotionIndexedStack),
+            matching: find.byType(Stack),
+          )
+          .first,
+    );
+    expect(transitionStack.children.last.key, const ValueKey<int>(0));
   });
 
   testWidgets('capture button does not change current tab', (tester) async {

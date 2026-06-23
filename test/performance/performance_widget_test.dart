@@ -4,18 +4,24 @@ import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
+import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_page_body.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_panel.dart';
 import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
+import 'package:allflow/features/spaces/presentation/pages/shared_pool_page.dart';
+import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_space_card.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/space.dart';
+import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
+import 'package:allflow/shared/widgets/shared_task_card.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/services/speech/speech_service.dart';
 import 'package:flutter/material.dart';
@@ -47,6 +53,15 @@ class _FakeSpacesNotifier extends SpacesNotifier {
 
   @override
   Future<List<Space>> build() async => _spaces;
+}
+
+class _FakeSharedTasksNotifier extends SharedTasksNotifier {
+  _FakeSharedTasksNotifier([this._tasks = const []]);
+
+  final List<SharedTask> _tasks;
+
+  @override
+  Future<List<SharedTask>> build() async => _tasks;
 }
 
 late SharedPreferences _prefs;
@@ -95,6 +110,10 @@ void main() {
           spacesProvider.overrideWith(
             () => _FakeSpacesNotifier(buildPerformanceSpaces(500)),
           ),
+          sharedTasksProvider.overrideWith(_FakeSharedTasksNotifier.new),
+          pendingSpaceApplicationsProvider.overrideWith(
+            (ref) => const Stream.empty(),
+          ),
         ],
       ),
     );
@@ -117,6 +136,10 @@ void main() {
           spacesProvider.overrideWith(
             () => _FakeSpacesNotifier(buildPerformanceSpaces(500)),
           ),
+          sharedTasksProvider.overrideWith(_FakeSharedTasksNotifier.new),
+          pendingSpaceApplicationsProvider.overrideWith(
+            (ref) => const Stream.empty(),
+          ),
         ],
       ),
     );
@@ -128,6 +151,59 @@ void main() {
     );
   });
 
+  testWidgets('calendar lazily builds 1000 task rows', (tester) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        Scaffold(
+          body: CalendarTaskListSection(
+            tasks: buildPerformanceTasks(1000),
+            now: DateTime(2026, 6, 3, 9),
+            onTaskTap: (_) {},
+            onTaskCompleteTap: (_, __) {},
+            onTaskDelete: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    final result = await measureWidget(
+      'calendar pump 1000 tasks',
+      () => tester.pump(),
+    );
+
+    expect(
+      find.byType(InboxTaskRow).evaluate().length,
+      lessThan(PerformanceBudget.maxInitialVisibleRows),
+    );
+    expect(result.elapsed, lessThan(PerformanceBudget.widgetHardLimit));
+  });
+
+  testWidgets('shared pool lazily builds 500 task cards', (tester) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        const SharedPoolPage(),
+        overrides: [
+          sharedTasksProvider.overrideWith(
+            () => _FakeSharedTasksNotifier(
+              buildPerformanceSharedTasks(500),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final result = await measureWidget(
+      'shared pool pump 500 tasks',
+      () => tester.pump(),
+    );
+
+    expect(
+      find.byType(SharedTaskCard).evaluate().length,
+      lessThan(PerformanceBudget.maxInitialVisibleRows),
+    );
+    expect(result.elapsed, lessThan(PerformanceBudget.widgetHardLimit));
+  });
+
   testWidgets('settings opens preference detail pages within pump budget',
       (tester) async {
     await tester.pumpWidget(_buildTestApp(const SettingsPage()));
@@ -136,20 +212,25 @@ void main() {
     final result = await measureWidget(
       'settings preference detail pages',
       () async {
-        await tester.tap(find.text('应用主题'));
-        await tester.pump();
-        await tester.tap(find.byTooltip('返回').last);
-        await tester.pump();
-        await tester.tap(find.text('默认提醒'));
-        await tester.pump();
-        await tester.tap(find.byTooltip('返回').last);
-        await tester.pump();
-        await tester.tap(find.text('AI 解析隐私'));
-        await tester.pump();
-        await tester.tap(find.byTooltip('返回').last);
-        await tester.pump();
-        await tester.tap(find.text('个人资料'));
-        await tester.pump();
+        Future<void> openAndClose(String label) async {
+          final target = find.text(label);
+          await tester.scrollUntilVisible(
+            target,
+            PerformanceBudget.settingsScrollDelta,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.tap(target);
+          await tester.pump();
+          tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+          await tester.pump();
+        }
+
+        await openAndClose('应用主题');
+        await openAndClose('默认提醒');
+        await openAndClose('通知测试');
+        await openAndClose('每日摘要');
+        await openAndClose('AI 解析隐私');
+        await openAndClose('个人资料');
       },
     );
 

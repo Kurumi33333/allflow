@@ -108,8 +108,11 @@ abstract final class AppColors {
   static const Color darkTextTertiary = Color(0xFF8E96A8);
 
   static AppColorsExtension of(BuildContext context) {
-    return Theme.of(context).extension<AppColorsExtension>() ??
-        AppColorsExtension.light;
+    final theme = Theme.of(context);
+    return theme.extension<AppColorsExtension>() ??
+        (theme.brightness == Brightness.dark
+            ? AppColorsExtension.dark
+            : AppColorsExtension.light);
   }
 }
 

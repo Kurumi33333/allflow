@@ -85,10 +85,11 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                   bottom:
                       MediaQuery.paddingOf(context).bottom + 72 + AppSpacing.sm,
                   child: AppCaptureFab(
-                  onPressed: widget.onCaptureTap,
-                  tooltip: 'capture',
-                  semanticLabel: 'capture',
-                ),
+                    buttonKey: const Key('bottom-tab-capture'),
+                    onPressed: widget.onCaptureTap,
+                    tooltip: 'capture',
+                    semanticLabel: 'capture',
+                  ),
                 ),
               ],
             ),
@@ -214,4 +215,3 @@ class _AppBottomNavView extends StatelessWidget {
     );
   }
 }
-

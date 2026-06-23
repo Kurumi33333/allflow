@@ -73,10 +73,17 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final captureState = ref.watch(captureDraftsProvider);
-    final fallbackAiRaw = (captureState.sourceText != null &&
-            captureState.sourceText == _task.sourceText)
-        ? captureState.aiRawResponse
+    final captureSource = ref.watch(
+      captureDraftsProvider.select(
+        (state) => (
+          sourceText: state.sourceText,
+          aiRawResponse: state.aiRawResponse,
+        ),
+      ),
+    );
+    final fallbackAiRaw = (captureSource.sourceText != null &&
+            captureSource.sourceText == _task.sourceText)
+        ? captureSource.aiRawResponse
         : null;
     final resolvedAiRaw = widget.aiRawResponse ?? fallbackAiRaw;
     final hasSourceText =

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
 import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
 import 'package:allflow/shared/widgets/app_motion_text_pulse.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -30,8 +31,6 @@ class _CaptureBlockingOverlayState extends State<CaptureBlockingOverlay> {
   static const int _stageOneEndSeconds = 3;
   static const int _stageTwoEndSeconds = 6;
   static const int _stageThreeEndSeconds = 9;
-  static const Duration _tickInterval = Duration(milliseconds: 200);
-
   late final DateTime _startedAt;
   Timer? _timer;
   Duration _elapsed = Duration.zero;
@@ -41,10 +40,12 @@ class _CaptureBlockingOverlayState extends State<CaptureBlockingOverlay> {
     super.initState();
     widget.freezeSignal.addListener(_handleFreezeSignal);
     _startedAt = DateTime.now();
-    _timer = Timer.periodic(_tickInterval, (timer) {
+    _timer =
+        Timer.periodic(CaptureTokens.processingOverlayTickInterval, (timer) {
       if (!mounted) return;
       setState(() {
-        final tickElapsed = _tickInterval * timer.tick;
+        final tickElapsed =
+            CaptureTokens.processingOverlayTickInterval * timer.tick;
         final wallElapsed = DateTime.now().difference(_startedAt);
         _elapsed = wallElapsed > tickElapsed ? wallElapsed : tickElapsed;
       });
@@ -174,7 +175,6 @@ class _CaptureProcessingCopySwitcher extends StatelessWidget {
           ? AppMotionBlurredTransition(
               transitionKey: stageIndex,
               alignment: AlignmentDirectional.center,
-              forceBlur: true,
               child: text,
             )
           : text,

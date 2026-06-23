@@ -1,12 +1,11 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_completed_section.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
-import 'package:allflow/shared/widgets/app_task_list_motion_item.dart';
 import 'package:flutter/material.dart';
 
 class CalendarTaskListSection extends StatelessWidget {
@@ -72,37 +71,38 @@ class CalendarTaskListSliver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pending = tasks.where((task) => !task.isCompleted).toList();
-    final completed = tasks.where((task) => task.isCompleted).toList();
+    final pending = <Task>[];
+    final completed = <Task>[];
+    for (final task in tasks) {
+      (task.isCompleted ? completed : pending).add(task);
+    }
     return SliverPadding(
       padding: EdgeInsets.only(bottom: bottomPadding),
       sliver: SliverList.builder(
         itemCount: pending.length +
             (pending.isNotEmpty && completed.isNotEmpty ? 1 : 0) +
-            (completed.isNotEmpty ? 1 : 0),
+            completed.length,
         itemBuilder: (context, index) {
           if (index < pending.length) {
             final task = pending[index];
             final meta = _buildPendingTimeMeta(task, now);
-            return AppTaskListMotionItem(
-              child: AppSlidableTaskRow(
-                taskId: task.id,
-                completed: false,
-                onCompleteToggle: () => onTaskCompleteTap(task, Offset.zero),
-                onEdit: () => onTaskTap(task),
-                onDelete: () => onTaskDelete(task),
-                horizontalSurfaceInset: horizontalInset,
-                child: InboxTaskRow(
-                  title: task.title,
-                  timeLabel: meta.label,
-                  onTap: () => onTaskTap(task),
-                  onCheckboxTap: (center) => onTaskCompleteTap(task, center),
-                  timeColor: meta.color,
-                  isCollaborative: task.isCollaborative,
-                  isOverdue: meta.isOverdue,
-                  isImportant: task.isImportant,
-                  checkbox: const InboxTaskCheckbox(checked: false),
-                ),
+            return AppSlidableTaskRow(
+              taskId: task.id,
+              completed: false,
+              onCompleteToggle: () => onTaskCompleteTap(task, Offset.zero),
+              onEdit: () => onTaskTap(task),
+              onDelete: () => onTaskDelete(task),
+              horizontalSurfaceInset: horizontalInset,
+              child: InboxTaskRow(
+                title: task.title,
+                timeLabel: meta.label,
+                onTap: () => onTaskTap(task),
+                onCheckboxTap: (center) => onTaskCompleteTap(task, center),
+                timeColor: meta.color,
+                isCollaborative: task.isCollaborative,
+                isOverdue: meta.isOverdue,
+                isImportant: task.isImportant,
+                checkbox: const InboxTaskCheckbox(checked: false),
               ),
             );
           }
@@ -111,13 +111,17 @@ class CalendarTaskListSliver extends StatelessWidget {
               index == pending.length) {
             return const SizedBox(height: AppSpacing.sm);
           }
-          return InboxCompletedGroup(
-            tasks: completed,
-            onTap: onTaskTap,
-            onCompleteTap: onTaskCompleteTap,
-            onDelete: onTaskDelete,
-            useGroupCard: false,
+          final completedIndex = index -
+              pending.length -
+              (pending.isNotEmpty && completed.isNotEmpty ? 1 : 0);
+          final task = completed[completedIndex];
+          return InboxCompletedRow(
+            task: task,
+            onTap: () => onTaskTap(task),
+            onCompleteTap: (center) => onTaskCompleteTap(task, center),
+            onDelete: () => onTaskDelete(task),
             horizontalInset: horizontalInset,
+            showBottomDivider: completedIndex < completed.length - 1,
           );
         },
       ),

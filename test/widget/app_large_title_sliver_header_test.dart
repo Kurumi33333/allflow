@@ -261,7 +261,12 @@ void main() {
 }
 
 double _opacity(WidgetTester tester, Key key) {
-  return tester.widget<Opacity>(find.byKey(key)).opacity;
+  final text = find.descendant(
+    of: find.byKey(key),
+    matching: find.byType(Text),
+  );
+  if (text.evaluate().isEmpty) return 0;
+  return tester.widget<Text>(text).style?.color?.a ?? 1;
 }
 
 Widget _buildHarness({

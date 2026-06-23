@@ -29,7 +29,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 把 partition + completed 排序结果缓存到 provider 层。
 /// 任务列表不变时 build() 不再重复 O(n log n) 排序分组。
-final inboxBucketsProvider = Provider<InboxTaskBuckets>((ref) {
+final inboxBucketsProvider = Provider.autoDispose<InboxTaskBuckets>((ref) {
   final tasks = ref.watch(todayTasksProvider).value ?? const <Task>[];
   final raw = partitionInboxTasks(tasks, DateTime.now());
   final completed = [...raw.completed];
@@ -54,8 +54,6 @@ class _InboxPageState extends ConsumerState<InboxPage> {
   final _completionQueue = <String, Future<void>>{};
   Timer? _snackBarDismissTimer;
   var _searchQuery = '';
-
-  List<Task> get _tasks => ref.watch(todayTasksProvider).value ?? const [];
 
   Future<void> _setComplete(Task task, bool isCompleted) async {
     final id = task.id;
@@ -159,9 +157,12 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     final now = DateTime.now();
     final baseBuckets = ref.watch(inboxBucketsProvider);
     final normalizedQuery = _searchQuery.trim();
+    final searchSource = normalizedQuery.isEmpty
+        ? const <Task>[]
+        : ref.watch(todayTasksProvider).value ?? const <Task>[];
     final buckets = normalizedQuery.isEmpty
         ? baseBuckets
-        : partitionInboxTasks(searchTasks(_tasks, normalizedQuery), now);
+        : partitionInboxTasks(searchTasks(searchSource, normalizedQuery), now);
     final completed = normalizedQuery.isEmpty
         ? buckets.completed
         : _sortedCompletedTasks(buckets.completed);

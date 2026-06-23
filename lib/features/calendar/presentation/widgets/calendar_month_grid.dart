@@ -35,6 +35,8 @@ class CalendarMonthGrid extends StatefulWidget {
   final VoidCallback onToggleExpanded;
 
   static const dropdownMotionKey = Key('calendar-dropdown-motion');
+  static const viewportKey = Key('calendar-dropdown-viewport');
+  static const repaintBoundaryKey = Key('calendar-grid-repaint-boundary');
 
   @override
   State<CalendarMonthGrid> createState() => _CalendarMonthGridState();
@@ -128,6 +130,18 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
                 constraints.maxWidth,
                 spacing: AppSpacing.xs,
               );
+              final collapsedHeight = calendarGridHeight(
+                constraints.maxWidth,
+                rowCount: 1,
+                spacing: AppSpacing.xs,
+              );
+              final expandedHeight = calendarGridHeight(
+                constraints.maxWidth,
+                rowCount: monthWeekCount,
+                spacing: AppSpacing.xs,
+              );
+              final bodyHeight =
+                  _showExpandedBody ? expandedHeight : collapsedHeight;
 
               return SingleMotionBuilder(
                 key: CalendarMonthGrid.dropdownMotionKey,
@@ -149,12 +163,10 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
                         AppMotion.visibleProgress,
                       )
                       .toDouble();
-                  final collapsedFactor = 1 / monthWeekCount;
-                  final heightFactor = _showExpandedBody
-                      ? collapsedFactor +
-                          (AppMotion.visibleProgress - collapsedFactor) *
-                              clamped
-                      : AppMotion.visibleProgress;
+                  final viewportHeight = _showExpandedBody
+                      ? collapsedHeight +
+                          (expandedHeight - collapsedHeight) * clamped
+                      : collapsedHeight;
                   final yOffset = _showExpandedBody
                       ? -selectedWeekIndex *
                           rowStride *
@@ -162,43 +174,58 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
                       : AppMotion.hiddenProgress;
 
                   return ClipRect(
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      heightFactor: heightFactor,
-                      child: Transform.translate(
-                        offset: Offset(0, yOffset),
-                        child: child,
+                    child: SizedBox(
+                      key: CalendarMonthGrid.viewportKey,
+                      height: viewportHeight,
+                      child: OverflowBox(
+                        alignment: Alignment.topCenter,
+                        minWidth: constraints.maxWidth,
+                        maxWidth: constraints.maxWidth,
+                        minHeight: bodyHeight,
+                        maxHeight: bodyHeight,
+                        child: Transform.translate(
+                          offset: Offset(0, yOffset),
+                          child: child,
+                        ),
                       ),
                     ),
                   );
                 },
-                child: AppEmbeddedGridView(
-                  key: ValueKey(
-                    '${widget.visibleMonth.year}-${widget.visibleMonth.month}',
+                child: RepaintBoundary(
+                  key: CalendarMonthGrid.repaintBoundaryKey,
+                  child: SizedBox(
+                    height: bodyHeight,
+                    child: AppEmbeddedGridView(
+                      key: ValueKey(
+                        '${widget.visibleMonth.year}-${widget.visibleMonth.month}',
+                      ),
+                      itemCount: visibleDates.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: calendarDaysPerWeek,
+                        crossAxisSpacing: AppSpacing.xs,
+                        mainAxisSpacing: AppSpacing.xs,
+                        childAspectRatio: 1,
+                      ),
+                      itemBuilder: (context, index) {
+                        final date = visibleDates[index];
+                        return CalendarHeatDayCell(
+                          key: ValueKey(date.toIso8601String()),
+                          date: date,
+                          localeTag: widget.localeTag,
+                          count: widget.taskCounts[date] ?? 0,
+                          maxCount: maxCount,
+                          isDark: isDark,
+                          isInVisibleMonth:
+                              isSameMonth(date, widget.visibleMonth),
+                          isSelected: isSameDay(date, widget.selectedDate),
+                          isToday: isSameDay(date, widget.today),
+                          isExpanded: widget.isExpanded,
+                          onTap: () => widget.onSelectDate(date),
+                        );
+                      },
+                    ),
                   ),
-                  itemCount: visibleDates.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: calendarDaysPerWeek,
-                    crossAxisSpacing: AppSpacing.xs,
-                    mainAxisSpacing: AppSpacing.xs,
-                    childAspectRatio: 1,
-                  ),
-                  itemBuilder: (context, index) {
-                    final date = visibleDates[index];
-                    return CalendarHeatDayCell(
-                      key: ValueKey(date.toIso8601String()),
-                      date: date,
-                      localeTag: widget.localeTag,
-                      count: widget.taskCounts[date] ?? 0,
-                      maxCount: maxCount,
-                      isDark: isDark,
-                      isInVisibleMonth: isSameMonth(date, widget.visibleMonth),
-                      isSelected: isSameDay(date, widget.selectedDate),
-                      isToday: isSameDay(date, widget.today),
-                      isExpanded: widget.isExpanded,
-                      onTap: () => widget.onSelectDate(date),
-                    );
-                  },
                 ),
               );
             },

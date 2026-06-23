@@ -46,6 +46,49 @@ void main() {
     expect(find.byKey(AppInlineHeaderSearch.motionKey), findsOneWidget);
   });
 
+  testWidgets('expansion keeps editable field off hot animation frames', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildHost());
+
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 90));
+
+    expect(find.byKey(AppInlineHeaderSearch.fieldShellKey), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(AppInlineHeaderSearch.fieldShellKey),
+        matching: find.byType(Opacity),
+      ),
+      findsNothing,
+    );
+
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('hint stays horizontally fixed when editable field appears', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildHost());
+
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pump();
+
+    final shell = find.byKey(AppInlineHeaderSearch.fieldShellKey);
+    final hint = find.byKey(AppInlineHeaderSearch.hintKey);
+    final beforeFocusInset =
+        tester.getTopLeft(hint).dx - tester.getTopLeft(shell).dx;
+
+    await tester.pumpAndSettle();
+
+    final afterFocusInset =
+        tester.getTopLeft(hint).dx - tester.getTopLeft(shell).dx;
+    expect(afterFocusInset, beforeFocusInset);
+  });
+
   testWidgets('button position animates during expand and collapse', (
     tester,
   ) async {
@@ -119,7 +162,7 @@ void main() {
   testWidgets('empty query collapses when focus is lost', (tester) async {
     await tester.pumpWidget(_buildHost());
     await tester.tap(find.byTooltip('搜索'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     tester.widget<TextField>(find.byType(TextField)).focusNode?.unfocus();
     await tester.pumpAndSettle();
@@ -132,9 +175,11 @@ void main() {
   ) async {
     await tester.pumpWidget(_buildHost());
     await tester.tap(find.byTooltip('搜索'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '英语');
     await tester.pump();
+
+    expect(find.byKey(AppInlineHeaderSearch.hintKey), findsNothing);
 
     tester.widget<TextField>(find.byType(TextField)).focusNode?.unfocus();
     await tester.pumpAndSettle();
@@ -147,7 +192,7 @@ void main() {
   ) async {
     await tester.pumpWidget(_buildHost());
     await tester.tap(find.byTooltip('搜索'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '英语');
     await tester.pump();
 
@@ -157,12 +202,19 @@ void main() {
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.focusNode?.hasFocus, isFalse);
     expect(find.byType(TextField), findsOneWidget);
+
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).focusNode?.hasFocus,
+      isTrue,
+    );
   });
 
   testWidgets('search keyboard action exits typing state', (tester) async {
     await tester.pumpWidget(_buildHost());
     await tester.tap(find.byTooltip('搜索'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '英语');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();

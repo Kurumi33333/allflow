@@ -1233,13 +1233,14 @@ void main() {
     expect(find.byTooltip('返回'), findsOneWidget);
     expect(find.byTooltip('保存'), findsOneWidget);
     expect(find.byKey(AppTopFadeMask.scaffoldKey), findsOneWidget);
-    final shaderMask = tester.widget<ShaderMask>(
+    final fadeOverlay = tester.widget<DecoratedBox>(
       find.descendant(
         of: find.byKey(AppTopFadeMask.scaffoldKey),
         matching: find.byKey(AppTopFadeMask.contentShaderKey),
       ),
     );
-    expect(shaderMask.blendMode, BlendMode.dstIn);
+    expect((fadeOverlay.decoration as BoxDecoration).gradient, isNotNull);
+    expect(find.byType(ShaderMask), findsNothing);
   });
 
   testWidgets('AppHeaderActionSlot fixes leading and actions positions', (

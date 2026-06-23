@@ -11,6 +11,7 @@ abstract final class AppPageLayoutTokens {
   static const double defaultBottomInsetExtra = 136;
   static const double headerActionContentGap = AppSpacing.md;
   static const double headerSectionContentGap = AppSpacing.sectionGap;
+  static const double topFadeOpacityPower = 0.68;
   static const List<double> edgeFadeCurveStops = [
     0.0,
     0.125,
@@ -50,7 +51,7 @@ abstract final class AppPageLayoutTokens {
     final contentInset = extendBodyBehindAppBar
         ? appBarHeaderActionContentInset(context)
         : appBarBodyHeaderActionContentInset();
-    return contentInset + AppSpacing.sectionGap;
+    return contentInset - headerActionContentGap;
   }
 
   static double topOverlayInset(BuildContext context) {

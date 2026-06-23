@@ -83,9 +83,8 @@ class AppLargeTitleCollapsedChrome extends StatelessWidget {
       children: [
         LayoutId(
           id: _CollapsedHeaderSlot.title,
-          child: Opacity(
+          child: KeyedSubtree(
             key: AppLargeTitleSliverHeader.navTitleKey,
-            opacity: titleOpacity,
             child: titleOpacity == 0
                 ? const SizedBox.shrink()
                 : Text(
@@ -93,7 +92,7 @@ class AppLargeTitleCollapsedChrome extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.navTitle.copyWith(
-                      color: titleColor,
+                      color: titleColor.withValues(alpha: titleOpacity),
                     ),
                   ),
           ),
@@ -210,9 +209,8 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Opacity(
+                KeyedSubtree(
                   key: AppLargeTitleSliverHeader.largeTitleKey,
-                  opacity: largeTitleOpacity,
                   child: largeTitleOpacity == 0
                       ? const SizedBox.shrink()
                       : Text(
@@ -220,7 +218,9 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.displayLarge.copyWith(
-                            color: titleColor,
+                            color: titleColor.withValues(
+                              alpha: largeTitleOpacity,
+                            ),
                           ),
                         ),
                 ),
@@ -228,15 +228,16 @@ class _AppLargeTitleHeaderDelegate extends SliverPersistentHeaderDelegate {
                   const SizedBox(
                     height: AppLargeTitleTokens.titleSubtitleGap,
                   ),
-                  Opacity(
+                  KeyedSubtree(
                     key: AppLargeTitleSliverHeader.subtitleKey,
-                    opacity: largeTitleOpacity,
                     child: Text(
                       subtitle!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.bodySmall.copyWith(
-                        color: subtitleColor,
+                        color: subtitleColor.withValues(
+                          alpha: largeTitleOpacity,
+                        ),
                       ),
                     ),
                   ),

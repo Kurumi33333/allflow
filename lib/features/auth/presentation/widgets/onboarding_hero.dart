@@ -3,6 +3,7 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
@@ -59,12 +60,14 @@ class OnboardingHero extends StatelessWidget {
                 ],
               ),
               shape: AppShapes.smoothRect(AppRadius.sm),
-              shadows: AppShadows.tinted(
-                theme.colorScheme.primary,
-                blur: 20,
-                y: 10,
-                alpha: 0.18,
-              ),
+              shadows: AppMotion.reduceExpensiveEffects(context)
+                  ? null
+                  : AppShadows.tinted(
+                      theme.colorScheme.primary,
+                      blur: 20,
+                      y: 10,
+                      alpha: 0.18,
+                    ),
             ),
             child: Stack(
               alignment: Alignment.center,
