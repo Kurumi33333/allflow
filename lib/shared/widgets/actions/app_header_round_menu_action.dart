@@ -3,6 +3,8 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter/material.dart';
 
+enum AppHeaderRoundMenuPlacement { below, above }
+
 class AppHeaderRoundMenuActionItem<T> {
   const AppHeaderRoundMenuActionItem({
     required this.value,
@@ -23,11 +25,15 @@ class AppHeaderRoundMenuAction<T> extends StatelessWidget {
     required this.items,
     required this.onSelected,
     this.semanticLabel,
+    this.requestFocus,
+    this.placement = AppHeaderRoundMenuPlacement.below,
   });
 
   final IconData icon;
   final String tooltip;
   final String? semanticLabel;
+  final bool? requestFocus;
+  final AppHeaderRoundMenuPlacement placement;
   final List<AppHeaderRoundMenuActionItem<T>> items;
   final ValueChanged<T> onSelected;
 
@@ -49,6 +55,7 @@ class AppHeaderRoundMenuAction<T> extends StatelessWidget {
     final selected = await showMenu<T>(
       context: context,
       position: _menuPosition(context),
+      requestFocus: requestFocus,
       items: [
         for (final item in items)
           PopupMenuItem<T>(
@@ -80,11 +87,20 @@ class AppHeaderRoundMenuAction<T> extends StatelessWidget {
       button.size.bottomRight(Offset.zero),
       ancestor: overlay,
     );
+    final menuPadding = PopupMenuTheme.of(context)
+            .menuPadding
+            ?.resolve(Directionality.of(context)) ??
+        const EdgeInsets.symmetric(vertical: AppSpacing.sm);
+    final menuHeight =
+        menuPadding.vertical + items.length * kMinInteractiveDimension;
+    final menuTop = placement == AppHeaderRoundMenuPlacement.above
+        ? topLeft.dy - AppSpacing.sm - menuHeight
+        : bottomRight.dy + AppSpacing.sm;
     return RelativeRect.fromLTRB(
       topLeft.dx,
-      bottomRight.dy + AppSpacing.sm,
+      menuTop,
       overlay.size.width - bottomRight.dx,
-      overlay.size.height - bottomRight.dy,
+      overlay.size.height - topLeft.dy,
     );
   }
 }

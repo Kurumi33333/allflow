@@ -9,6 +9,7 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
     if (existing != null) return existing;
     final future = _speech.stopListening();
     _stopListeningFuture = future.whenComplete(() {
+      _setVoiceState(_CaptureVoiceState.idle);
       if (identical(_stopListeningFuture, future)) {
         _stopListeningFuture = null;
       }
@@ -24,12 +25,14 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
     final service = _speech;
     if (service.isListening) return;
     _isStartingVoiceCapture = true;
+    _setVoiceState(_CaptureVoiceState.starting);
     try {
       _acceptSpeechResults = false;
       final ok =
           _speechAvailable == true ? true : await _initializeSpeech(service);
       if (!mounted || _isDisposing) return;
       if (!ok) {
+        _setVoiceState(_CaptureVoiceState.idle);
         setState(() => _speechAvailable = false);
         showAppFeedbackSnackBar(context, context.l10n.captureVoiceInitFailed);
         return;
@@ -38,13 +41,17 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
         setState(() => _speechAvailable = true);
       }
       _acceptSpeechResults = true;
-      showAppFeedbackSnackBar(context, context.l10n.captureVoiceListening);
       final started = await _startSpeechListening(service);
       if (!mounted || _isDisposing) return;
       if (!started) {
         _acceptSpeechResults = false;
+        _setVoiceState(_CaptureVoiceState.idle);
         setState(() => _speechAvailable = false);
         showAppFeedbackSnackBar(context, context.l10n.captureVoiceInitFailed);
+        return;
+      }
+      if (_voiceState == _CaptureVoiceState.starting) {
+        _setVoiceState(_CaptureVoiceState.listening);
       }
     } finally {
       _isStartingVoiceCapture = false;
@@ -71,15 +78,39 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
 
   Future<bool> _startSpeechListening(CaptureSpeechService service) async {
     try {
-      await service.startListening(
+      return await service.startListening(
         onPartial: (text) {
           _handleSpeechText(text, finalResult: false);
         },
         onResult: (text) {
           _handleSpeechText(text, finalResult: true);
         },
+        onListeningChanged: (listening) {
+          if (!mounted || _isDisposing) return;
+          final stoppedUnexpectedly = !listening &&
+              _acceptSpeechResults &&
+              _voiceState != _CaptureVoiceState.idle;
+          if (stoppedUnexpectedly) {
+            _acceptSpeechResults = false;
+            showAppFeedbackSnackBar(
+              context,
+              context.l10n.captureVoiceRecognitionFailed,
+            );
+          }
+          _setVoiceState(listening
+              ? _CaptureVoiceState.listening
+              : _CaptureVoiceState.idle);
+        },
+        onError: () {
+          if (!mounted || _isDisposing) return;
+          _acceptSpeechResults = false;
+          _setVoiceState(_CaptureVoiceState.idle);
+          showAppFeedbackSnackBar(
+            context,
+            context.l10n.captureVoiceRecognitionFailed,
+          );
+        },
       );
-      return true;
     } on PlatformException {
       return false;
     } on MissingPluginException {

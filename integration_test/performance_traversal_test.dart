@@ -389,10 +389,13 @@ class _AvailableSpeech implements CaptureSpeechService {
   Future<bool> initialize() async => true;
 
   @override
-  Future<void> startListening({
+  Future<bool> startListening({
     required ValueChanged<String> onResult,
     ValueChanged<String>? onPartial,
-  }) async {}
+    ValueChanged<bool>? onListeningChanged,
+    VoidCallback? onError,
+  }) async =>
+      true;
 
   @override
   Future<void> stopListening() async {}

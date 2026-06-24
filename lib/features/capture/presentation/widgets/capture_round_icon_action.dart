@@ -13,6 +13,7 @@ class CaptureRoundIconAction extends StatelessWidget {
     this.semanticLabel,
     this.onPressed,
     this.size = CaptureRoundIconActionSize.standard,
+    this.selected = false,
   });
 
   final IconData icon;
@@ -20,6 +21,7 @@ class CaptureRoundIconAction extends StatelessWidget {
   final String? semanticLabel;
   final VoidCallback? onPressed;
   final CaptureRoundIconActionSize size;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +40,7 @@ class CaptureRoundIconAction extends StatelessWidget {
       tooltip: tooltip,
       semanticLabel: semanticLabel,
       onPressed: onPressed,
-      variant: AppActionVariant.secondary,
+      variant: selected ? AppActionVariant.primary : AppActionVariant.secondary,
       size: AppActionSize.md,
       shape: AppIconButtonShape.circle,
       buttonSize: resolvedButtonSize,

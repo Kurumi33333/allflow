@@ -37,8 +37,9 @@ void main() {
     await _pumpPanelMotion(tester);
     expect(find.byType(CapturePage), findsNothing);
     expect(find.text('current-page'), findsOneWidget);
-    expect(find.byTooltip('拍照'), findsOneWidget);
-    expect(find.byTooltip('相册'), findsOneWidget);
+    expect(find.byTooltip('添加附件'), findsOneWidget);
+    expect(find.text('拍照'), findsNothing);
+    expect(find.text('相册'), findsNothing);
     expect(find.byType(BackdropFilter), findsNothing);
     expect(find.byType(ImageFiltered), findsNothing);
   });
@@ -274,12 +275,16 @@ class _FakeSpeech implements CaptureSpeechService {
   Future<bool> initialize() async => true;
 
   @override
-  Future<void> startListening({
+  Future<bool> startListening({
     required ValueChanged<String> onResult,
     ValueChanged<String>? onPartial,
+    ValueChanged<bool>? onListeningChanged,
+    VoidCallback? onError,
   }) async {
     _listening = true;
     _partial = onPartial;
+    onListeningChanged?.call(true);
+    return true;
   }
 
   @override
