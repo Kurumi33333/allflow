@@ -285,7 +285,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get capturePrivacyNotice => 'Your input is processed by AI to identify titles and deadlines. Nothing is stored without your confirmation.';
 
   @override
-  String get captureQuickAddHint => 'Quick add, for example: submit proposal tomorrow';
+  String get captureQuickAddHint => 'Quick add a task…';
 
   @override
   String get captureEmptyQuickAdd => 'Please enter a task first.';
@@ -863,7 +863,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureVoiceInitFailed => 'System voice recognition is not installed or enabled on this device';
 
   @override
+  String get captureVoiceStarting => 'Starting voice recognition...';
+
+  @override
   String get captureVoiceListening => 'Listening, please speak...';
+
+  @override
+  String get captureVoiceRecognitionFailed => 'Voice recognition could not start. Check the system speech service and microphone permission.';
 
   @override
   String get captureProcessingTitle => 'Parsing tasks';

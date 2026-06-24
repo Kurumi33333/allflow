@@ -105,7 +105,7 @@
   "captureManualEntry": "Manual Entry",
   "captureManualEntrySubtitle": "Fill in the details yourself",
   "capturePrivacyNotice": "Your input is processed by AI to identify titles and deadlines. Nothing is stored without your confirmation.",
-  "captureQuickAddHint": "Quick add, for example: submit proposal tomorrow",
+  "captureQuickAddHint": "Quick add a task…",
   "captureEmptyQuickAdd": "Please enter a task first.",
   "captureInputTooLong": "Content is too long, kept the first {maxLength} characters.",
   "@captureInputTooLong": {
@@ -339,7 +339,9 @@
   "captureAiNoTaskFallback": "AI detected no reliable tasks, converted to manual drafts.",
   "captureAiParseFallback": "AI parsing failed, converted to manual drafts.",
   "captureVoiceInitFailed": "System voice recognition is not installed or enabled on this device",
+  "captureVoiceStarting": "Starting voice recognition...",
   "captureVoiceListening": "Listening, please speak...",
+  "captureVoiceRecognitionFailed": "Voice recognition could not start. Check the system speech service and microphone permission.",
   "captureProcessingTitle": "Parsing tasks",
   "captureProcessingSubtitle": "Usually takes just a few seconds",
   "captureTimeRecognized": "Time recognized: {time}",

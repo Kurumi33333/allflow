@@ -2,6 +2,7 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -86,6 +87,50 @@ void main() {
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
     expect(voiceTapped, isTrue);
+  });
+
+  testWidgets('attachment menu does not take focus from the input',
+      (tester) async {
+    final controller = TextEditingController();
+    final focusNode = FocusNode();
+    addTearDown(controller.dispose);
+    addTearDown(focusNode.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CaptureQuickAddSection(
+            isDark: false,
+            hintText: '输入任务',
+            submitText: '智能创建任务',
+            emptyMessage: '请输入任务内容',
+            controller: controller,
+            focusNode: focusNode,
+            onInputChanged: (_) {},
+            recognitionHint: '',
+            hasRecognizedDueAt: false,
+            onVoiceTap: () {},
+            onSubmit: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(focusNode.hasFocus, isTrue);
+    final attachmentMenu = tester.widget<AppHeaderRoundMenuAction>(
+      find.byKey(const Key('captureQuickAddAttachmentButton')),
+    );
+    expect(attachmentMenu.placement, AppHeaderRoundMenuPlacement.above);
+
+    await tester.tap(find.byTooltip('添加附件'));
+    await tester.pumpAndSettle();
+
+    expect(focusNode.hasFocus, isTrue);
+    expect(find.text('拍照'), findsOneWidget);
+    expect(find.text('相册'), findsOneWidget);
+
+    await tester.tap(find.text('拍照'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('voice button can be disabled when recognition is unavailable',

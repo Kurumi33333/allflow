@@ -638,7 +638,7 @@ abstract class AppLocalizations {
   /// No description provided for @captureQuickAddHint.
   ///
   /// In en, this message translates to:
-  /// **'Quick add, for example: submit proposal tomorrow'**
+  /// **'Quick add a task…'**
   String get captureQuickAddHint;
 
   /// No description provided for @captureEmptyQuickAdd.
@@ -1739,11 +1739,23 @@ abstract class AppLocalizations {
   /// **'System voice recognition is not installed or enabled on this device'**
   String get captureVoiceInitFailed;
 
+  /// No description provided for @captureVoiceStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting voice recognition...'**
+  String get captureVoiceStarting;
+
   /// No description provided for @captureVoiceListening.
   ///
   /// In en, this message translates to:
   /// **'Listening, please speak...'**
   String get captureVoiceListening;
+
+  /// No description provided for @captureVoiceRecognitionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice recognition could not start. Check the system speech service and microphone permission.'**
+  String get captureVoiceRecognitionFailed;
 
   /// No description provided for @captureProcessingTitle.
   ///

@@ -19,7 +19,6 @@ import 'package:allflow/features/capture/presentation/widgets/capture_blocking_o
 import 'package:allflow/features/capture/presentation/widgets/capture_page_body.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_highlight_text_controller.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
-import 'package:allflow/features/capture/presentation/widgets/capture_square_option.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/spaces/presentation/pages/shared_task_edit_page.dart';
@@ -45,6 +44,8 @@ part '_capture_flow_image.dart';
 part '_capture_flow_submission.dart';
 
 enum CaptureFlowPresentation { page, panel }
+
+enum _CaptureVoiceState { idle, starting, listening }
 
 class CaptureFlow extends ConsumerStatefulWidget {
   const CaptureFlow({
@@ -96,6 +97,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
   );
   bool _isDisposing = false;
   bool _isStartingVoiceCapture = false;
+  _CaptureVoiceState _voiceState = _CaptureVoiceState.idle;
   bool _acceptSpeechResults = true;
   bool? _speechAvailable;
   Future<void>? _stopListeningFuture;
@@ -185,9 +187,15 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
         ref.watch(captureDraftsProvider.select((value) => value.isProcessing));
     final dueAt = _latestDecision.parseResult.dueAt;
     final hasRecognizedDueAt = dueAt != null;
-    final recognitionHint = hasRecognizedDueAt
-        ? l10n.captureTimeRecognized(_formatDueAtHint(dueAt))
-        : l10n.captureNoTimeHint;
+    final hasInput = _quickAddController.text.trim().isNotEmpty;
+    final recognitionHint = switch (_voiceState) {
+      _CaptureVoiceState.starting => l10n.captureVoiceStarting,
+      _CaptureVoiceState.listening => l10n.captureVoiceListening,
+      _CaptureVoiceState.idle => hasRecognizedDueAt
+          ? l10n.captureTimeRecognized(_formatDueAtHint(dueAt))
+          : (hasInput ? l10n.captureNoTimeHint : ''),
+    };
+    final isVoiceActive = _voiceState != _CaptureVoiceState.idle;
 
     if (widget.presentation == CaptureFlowPresentation.panel) {
       return _buildPanel(
@@ -195,6 +203,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
         isProcessing: isProcessing,
         recognitionHint: recognitionHint,
         hasRecognizedDueAt: hasRecognizedDueAt,
+        isVoiceActive: isVoiceActive,
       );
     }
 
@@ -229,6 +238,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                       quickAddSubmitText: l10n.captureSmartCreate,
                       recognitionHint: recognitionHint,
                       hasRecognizedDueAt: hasRecognizedDueAt,
+                      isVoiceActive: isVoiceActive,
                       voiceEnabled: _speechAvailable != false,
                       voiceUnavailableMessage: l10n.captureVoiceInitFailed,
                       onInputChanged: (_) => _refreshSmartDecision(),
@@ -264,9 +274,9 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
     required bool isProcessing,
     required String recognitionHint,
     required bool hasRecognizedDueAt,
+    required bool isVoiceActive,
   }) {
     final l10n = context.l10n;
-    final colorScheme = Theme.of(context).colorScheme;
     return Stack(
       key: const Key('capture-panel-content'),
       children: [
@@ -285,6 +295,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                 onInputChanged: (_) => _refreshSmartDecision(),
                 recognitionHint: recognitionHint,
                 hasRecognizedDueAt: hasRecognizedDueAt,
+                isVoiceActive: isVoiceActive,
                 voiceEnabled: _speechAvailable != false,
                 voiceUnavailableMessage: l10n.captureVoiceInitFailed,
                 onVoiceTap: () => unawaited(_startVoiceCapture()),
@@ -294,35 +305,10 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                     source: CaptureInputSource.typed,
                   ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sectionGap),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CaptureSquareOption(
-                    icon: AppIcons.camera_alt_outlined,
-                    iconColor: colorScheme.error,
-                    bgColor: colorScheme.errorContainer,
-                    title: l10n.capturePhoto,
-                    showLabel: false,
-                    isCircular: true,
-                    semanticsLabel: l10n.capturePhoto,
-                    tooltip: l10n.capturePhoto,
-                    onTap: () => unawaited(_captureImageFromCamera()),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  CaptureSquareOption(
-                    icon: AppIcons.image_outlined,
-                    iconColor: colorScheme.primary,
-                    bgColor: colorScheme.primaryContainer,
-                    title: l10n.captureGallery,
-                    showLabel: false,
-                    isCircular: true,
-                    semanticsLabel: l10n.captureGallery,
-                    tooltip: l10n.captureGallery,
-                    onTap: () => unawaited(_captureImageFromGallery()),
-                  ),
-                ],
+                photoText: l10n.capturePhoto,
+                galleryText: l10n.captureGallery,
+                onPhotoTap: () => unawaited(_captureImageFromCamera()),
+                onGalleryTap: () => unawaited(_captureImageFromGallery()),
               ),
             ],
           ),
@@ -341,6 +327,14 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
 
   void _freezeProcessingOverlay() {
     _processingOverlayFreezeSignal.value += 1;
+  }
+
+  void _setVoiceState(_CaptureVoiceState state) {
+    if (_voiceState == state) return;
+    _voiceState = state;
+    if (mounted && !_isDisposing) {
+      setState(() {});
+    }
   }
 
   void _refreshSmartDecision({bool rebuild = true}) {

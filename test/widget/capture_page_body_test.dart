@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets(
-      'photo and gallery are icon-only but still tappable with semantics',
+      'photo and gallery are collected in the quick add attachment menu',
       (tester) async {
     final controller = TextEditingController();
     var photoTapped = false;
@@ -40,15 +40,21 @@ void main() {
     );
     expect(find.text('拍照'), findsNothing);
     expect(find.text('相册'), findsNothing);
-    expect(find.byTooltip('拍照'), findsOneWidget);
-    expect(find.byTooltip('相册'), findsOneWidget);
+    expect(find.byTooltip('添加附件'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('拍照'));
-    await tester.pump();
+    await tester.tap(find.byTooltip('添加附件'));
+    await tester.pumpAndSettle();
+    expect(find.text('拍照'), findsOneWidget);
+    expect(find.text('相册'), findsOneWidget);
+
+    await tester.tap(find.text('拍照'));
+    await tester.pumpAndSettle();
     expect(photoTapped, isTrue);
 
-    await tester.tap(find.byTooltip('相册'));
-    await tester.pump();
+    await tester.tap(find.byTooltip('添加附件'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('相册'));
+    await tester.pumpAndSettle();
     expect(galleryTapped, isTrue);
   });
 

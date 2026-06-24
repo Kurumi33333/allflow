@@ -225,7 +225,10 @@ class _AppModalBottomPanelState extends State<AppModalBottomPanel>
                               ),
                               decoration: ShapeDecoration(
                                 color: panelColor,
-                                shape: AppShapes.smoothRect(AppRadius.sheet),
+                                shape: AppShapes.smoothRectOnly(
+                                  topLeft: AppRadius.sheet,
+                                  topRight: AppRadius.sheet,
+                                ),
                               ),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,

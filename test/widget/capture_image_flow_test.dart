@@ -37,7 +37,8 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byTooltip('相册'));
+    await _openAttachmentMenu(tester);
+    await tester.tap(find.text('相册'));
     await tester.pumpAndSettle();
 
     expect(find.text('OCR 文本预览'), findsNothing);
@@ -62,7 +63,8 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byTooltip('拍照'));
+    await _openAttachmentMenu(tester);
+    await tester.tap(find.text('拍照'));
     await tester.pumpAndSettle();
 
     expect(find.text('OCR 文本预览'), findsNothing);
@@ -81,7 +83,8 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byTooltip('相册'));
+    await _openAttachmentMenu(tester);
+    await tester.tap(find.text('相册'));
     await tester.pumpAndSettle();
 
     expect(find.byType(CapturePage), findsOneWidget);
@@ -100,7 +103,8 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byTooltip('相册'));
+    await _openAttachmentMenu(tester);
+    await tester.tap(find.text('相册'));
     await tester.pumpAndSettle();
 
     expect(find.byType(CapturePage), findsOneWidget);
@@ -123,7 +127,8 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byTooltip('相册'));
+    await _openAttachmentMenu(tester);
+    await tester.tap(find.text('相册'));
     await tester.pump();
 
     expect(find.text('图片选择器未就绪，请重启应用'), findsOneWidget);
@@ -143,7 +148,8 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byTooltip('拍照'));
+    await _openAttachmentMenu(tester);
+    await tester.tap(find.text('拍照'));
     await tester.pump();
 
     expect(find.text('当前设备不支持拍照，请改用相册'), findsOneWidget);
@@ -170,7 +176,8 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byTooltip('相册'));
+    await _openAttachmentMenu(tester);
+    await tester.tap(find.text('相册'));
     await tester.pumpAndSettle();
 
     expect(find.text('OCR 文本预览'), findsNothing);
@@ -193,9 +200,14 @@ void main() {
     await tester.pump();
 
     expect(find.text('正在解析任务'), findsNothing);
-    expect(find.byTooltip('相册'), findsOneWidget);
+    expect(find.byTooltip('添加附件'), findsOneWidget);
     expect(prefs.getBool('capture.processing'), isNull);
   });
+}
+
+Future<void> _openAttachmentMenu(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('添加附件'));
+  await tester.pumpAndSettle();
 }
 
 Widget _buildTestApp(SharedPreferences prefs, Widget home) {

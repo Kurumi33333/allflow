@@ -1,14 +1,17 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/features/capture/presentation/services/capture_input_sanitizer.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'capture_tokens.dart';
+
+enum _CaptureAttachmentAction { photo, gallery }
 
 class CaptureQuickAddSection extends StatefulWidget {
   const CaptureQuickAddSection({
@@ -21,11 +24,16 @@ class CaptureQuickAddSection extends StatefulWidget {
     required this.onInputChanged,
     required this.recognitionHint,
     required this.hasRecognizedDueAt,
+    this.isVoiceActive = false,
     required this.onVoiceTap,
     required this.onSubmit,
     this.voiceEnabled = true,
     this.voiceUnavailableMessage = '语音输入不可用',
     this.focusNode,
+    this.onPhotoTap,
+    this.onGalleryTap,
+    this.photoText = '拍照',
+    this.galleryText = '相册',
   });
 
   final bool isDark;
@@ -36,11 +44,16 @@ class CaptureQuickAddSection extends StatefulWidget {
   final ValueChanged<String> onInputChanged;
   final String recognitionHint;
   final bool hasRecognizedDueAt;
+  final bool isVoiceActive;
   final VoidCallback onVoiceTap;
   final VoidCallback onSubmit;
   final bool voiceEnabled;
   final String voiceUnavailableMessage;
   final FocusNode? focusNode;
+  final VoidCallback? onPhotoTap;
+  final VoidCallback? onGalleryTap;
+  final String photoText;
+  final String galleryText;
 
   @override
   State<CaptureQuickAddSection> createState() => _CaptureQuickAddSectionState();
@@ -94,13 +107,44 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
       key: const Key('captureQuickAddVoiceButton'),
       tooltip: widget.voiceEnabled ? '语音输入' : widget.voiceUnavailableMessage,
       icon: AppIcons.mic_none_outlined,
+      semanticLabel: widget.isVoiceActive ? widget.recognitionHint : null,
+      selected: widget.isVoiceActive,
       onPressed: widget.voiceEnabled ? widget.onVoiceTap : null,
     );
     final submitButton = CaptureRoundIconAction(
       key: const Key('captureQuickAddSubmitButton'),
       tooltip: '提交任务',
-      icon: AppIcons.arrow_upward,
+      icon: AppIcons.send,
       onPressed: _canSubmit ? widget.onSubmit : null,
+    );
+    final attachmentButton = AppHeaderRoundMenuAction<_CaptureAttachmentAction>(
+      key: const Key('captureQuickAddAttachmentButton'),
+      icon: AppIcons.plus,
+      tooltip: '添加附件',
+      requestFocus: false,
+      placement: AppHeaderRoundMenuPlacement.above,
+      items: [
+        AppHeaderRoundMenuActionItem(
+          value: _CaptureAttachmentAction.photo,
+          label: widget.photoText,
+          icon: AppIcons.camera_alt_outlined,
+        ),
+        AppHeaderRoundMenuActionItem(
+          value: _CaptureAttachmentAction.gallery,
+          label: widget.galleryText,
+          icon: AppIcons.image_outlined,
+        ),
+      ],
+      onSelected: (action) {
+        switch (action) {
+          case _CaptureAttachmentAction.photo:
+            widget.onPhotoTap?.call();
+            break;
+          case _CaptureAttachmentAction.gallery:
+            widget.onGalleryTap?.call();
+            break;
+        }
+      },
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -132,7 +176,7 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
                       padding: EdgeInsets.only(
                         top: useExpandedInput ? AppSpacing.xs2 : 0,
                       ),
-                      child: _CaptureQuickAddLeadingIcon(isDark: isDark),
+                      child: attachmentButton,
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
@@ -174,35 +218,27 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
         ),
         if (widget.recognitionHint.trim().isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs2),
-          Text(
-            widget.recognitionHint,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.caption.copyWith(
-              color: widget.hasRecognizedDueAt
-                  ? AppColors.primary
-                  : (isDark
-                      ? AppColors.darkTextTertiary
-                      : AppColors.textTertiary),
+          Padding(
+            padding: const EdgeInsets.only(
+              left: AppSpacing.md3 +
+                  AppActionTokens.iconBtnSizeMd +
+                  AppSpacing.sm,
+            ),
+            child: Text(
+              widget.recognitionHint,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.caption.copyWith(
+                color: widget.hasRecognizedDueAt || widget.isVoiceActive
+                    ? AppColors.primary
+                    : (isDark
+                        ? AppColors.darkTextTertiary
+                        : AppColors.textTertiary),
+              ),
             ),
           ),
         ],
       ],
-    );
-  }
-}
-
-class _CaptureQuickAddLeadingIcon extends StatelessWidget {
-  const _CaptureQuickAddLeadingIcon({required this.isDark});
-
-  final bool isDark;
-
-  @override
-  Widget build(BuildContext context) {
-    return Icon(
-      AppIcons.bolt_outlined,
-      color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-      size: AppIconTokens.smPlus,
     );
   }
 }

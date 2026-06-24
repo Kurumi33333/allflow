@@ -95,8 +95,9 @@ void main() {
 
     expect(find.byType(CapturePage), findsOneWidget);
     expect(find.byTooltip('语音输入'), findsOneWidget);
-    expect(find.byTooltip('拍照'), findsOneWidget);
-    expect(find.byTooltip('相册'), findsOneWidget);
+    expect(find.byTooltip('添加附件'), findsOneWidget);
+    expect(find.text('拍照'), findsNothing);
+    expect(find.text('相册'), findsNothing);
   });
 
   testWidgets('Calendar page renders Chinese shell', (tester) async {

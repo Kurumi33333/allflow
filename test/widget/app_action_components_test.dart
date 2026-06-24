@@ -1171,6 +1171,34 @@ void main() {
     expect(selected, 'join');
   });
 
+  testWidgets('AppHeaderRoundMenuAction can open above its trigger',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: AppHeaderRoundMenuAction<String>(
+              icon: Icons.add,
+              tooltip: '附件操作',
+              placement: AppHeaderRoundMenuPlacement.above,
+              items: const [
+                AppHeaderRoundMenuActionItem(value: 'photo', label: '拍照'),
+                AppHeaderRoundMenuActionItem(value: 'gallery', label: '相册'),
+              ],
+              onSelected: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final triggerRect = tester.getRect(find.byTooltip('附件操作'));
+    await tester.tap(find.byTooltip('附件操作'));
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(find.text('相册')).bottom, lessThan(triggerRect.top));
+  });
+
   testWidgets('AppGlassAppBar only renders title chrome', (
     tester,
   ) async {

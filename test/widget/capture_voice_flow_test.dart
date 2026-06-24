@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/capture/presentation/services/capture_image_recognition_service.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/services/speech/speech_service.dart';
 import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
@@ -45,7 +48,77 @@ void main() {
           ?.text,
       '明天下午3点',
     );
+    expect(find.textContaining('已识别时间'), findsNothing);
+    speech.emitStopped();
+    await tester.pump();
     expect(find.textContaining('已识别时间'), findsOneWidget);
+  });
+
+  testWidgets('voice shows starting then listening state beside the input', (
+    tester,
+  ) async {
+    final startCompleter = Completer<bool>();
+    final speech = _FakeCaptureSpeechService(
+      startCompleter: startCompleter,
+    );
+    await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+
+    expect(find.text('正在启动语音识别...'), findsOneWidget);
+    expect(
+      tester
+          .widget<CaptureRoundIconAction>(
+            find.byKey(const Key('captureQuickAddVoiceButton')),
+          )
+          .selected,
+      isTrue,
+    );
+
+    startCompleter.complete(true);
+    await tester.pump();
+
+    expect(find.text('正在聆听，请说话...'), findsOneWidget);
+  });
+
+  testWidgets('speech status and error callbacks clear listening state', (
+    tester,
+  ) async {
+    final speech = _FakeCaptureSpeechService();
+    await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+    expect(find.text('正在聆听，请说话...'), findsOneWidget);
+
+    speech.emitStopped();
+    await tester.pump();
+    expect(find.text('正在聆听，请说话...'), findsNothing);
+    expect(
+      find.text('语音识别未能启动，请检查系统语音服务及麦克风权限'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+    speech.emitError();
+    await tester.pump();
+
+    expect(
+      find.text('语音识别未能启动，请检查系统语音服务及麦克风权限'),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<CaptureRoundIconAction>(
+            find.byKey(const Key('captureQuickAddVoiceButton')),
+          )
+          .selected,
+      isFalse,
+    );
   });
 
   testWidgets('final voice result fills input without auto submitting', (
@@ -265,7 +338,9 @@ void main() {
 
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
-    await tester.tap(find.byTooltip('拍照'));
+    await tester.tap(find.byTooltip('添加附件'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('拍照'));
     await tester.pump();
 
     expect(speech.stopCount, 1);
@@ -286,7 +361,9 @@ void main() {
 
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
-    await tester.tap(find.byTooltip('相册'));
+    await tester.tap(find.byTooltip('添加附件'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('相册'));
     await tester.pump();
 
     expect(speech.stopCount, 1);
@@ -345,17 +422,21 @@ class _FakeCaptureSpeechService implements CaptureSpeechService {
     this.initializeResult = true,
     this.initializeError,
     this.startError,
+    this.startCompleter,
   });
 
   final bool initializeResult;
   final Object? initializeError;
   final Object? startError;
+  final Completer<bool>? startCompleter;
   int initializeCount = 0;
   int startCount = 0;
   int stopCount = 0;
   bool _isListening = false;
   ValueChanged<String>? _onResult;
   ValueChanged<String>? _onPartial;
+  ValueChanged<bool>? _onListeningChanged;
+  VoidCallback? _onError;
 
   @override
   Future<bool> initialize() async {
@@ -366,22 +447,36 @@ class _FakeCaptureSpeechService implements CaptureSpeechService {
   }
 
   @override
-  Future<void> startListening({
+  Future<bool> startListening({
     required ValueChanged<String> onResult,
     ValueChanged<String>? onPartial,
+    ValueChanged<bool>? onListeningChanged,
+    VoidCallback? onError,
   }) async {
     startCount += 1;
     final error = startError;
     if (error != null) throw error;
-    _isListening = true;
     _onResult = onResult;
     _onPartial = onPartial;
+    _onListeningChanged = onListeningChanged;
+    _onError = onError;
+    final completer = startCompleter;
+    if (completer != null) {
+      final started = await completer.future;
+      _isListening = started;
+      _onListeningChanged?.call(started);
+      return started;
+    }
+    _isListening = true;
+    _onListeningChanged?.call(true);
+    return true;
   }
 
   @override
   Future<void> stopListening() async {
     stopCount += 1;
     _isListening = false;
+    _onListeningChanged?.call(false);
   }
 
   @override
@@ -393,5 +488,16 @@ class _FakeCaptureSpeechService implements CaptureSpeechService {
 
   void emitFinal(String text) {
     _onResult?.call(text);
+  }
+
+  void emitStopped() {
+    _isListening = false;
+    _onListeningChanged?.call(false);
+  }
+
+  void emitError() {
+    _isListening = false;
+    _onListeningChanged?.call(false);
+    _onError?.call();
   }
 }

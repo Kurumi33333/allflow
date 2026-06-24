@@ -1,5 +1,7 @@
 import 'package:allflow/core/theme/app_bottom_panel_tokens.dart';
+import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/shared/widgets/app_modal_bottom_panel.dart';
+import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -70,6 +72,22 @@ void main() {
     final bottom = tester.getBottomRight(surface).dy;
 
     expect(bottom, screenHeight);
+  });
+
+  testWidgets('panel keeps only top corners rounded', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: _PanelHarness()));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final surface = tester.widget<Container>(
+      find.byKey(AppModalBottomPanel.surfaceKey),
+    );
+    final shape =
+        (surface.decoration! as ShapeDecoration).shape as SmoothRectangleBorder;
+
+    expect(shape.borderRadius.topLeft.x, AppRadius.sheet);
+    expect(shape.borderRadius.topRight.x, AppRadius.sheet);
+    expect(shape.borderRadius.bottomLeft.x, 0);
+    expect(shape.borderRadius.bottomRight.x, 0);
   });
 }
 

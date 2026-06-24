@@ -285,7 +285,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get capturePrivacyNotice => '你的输入会交由 AI 提取标题与截止时间，未经确认不会保存个人内容。';
 
   @override
-  String get captureQuickAddHint => '快速添加，例如：明天提交方案';
+  String get captureQuickAddHint => '快速添加任务…';
 
   @override
   String get captureEmptyQuickAdd => '请先输入任务内容。';
@@ -863,7 +863,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureVoiceInitFailed => '当前设备未安装或未启用系统语音识别';
 
   @override
+  String get captureVoiceStarting => '正在启动语音识别...';
+
+  @override
   String get captureVoiceListening => '正在聆听，请说话...';
+
+  @override
+  String get captureVoiceRecognitionFailed => '语音识别未能启动，请检查系统语音服务及麦克风权限';
 
   @override
   String get captureProcessingTitle => '正在解析任务';

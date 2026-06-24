@@ -105,7 +105,7 @@
   "captureManualEntry": "手动录入",
   "captureManualEntrySubtitle": "自行填写任务详情",
   "capturePrivacyNotice": "你的输入会交由 AI 提取标题与截止时间，未经确认不会保存个人内容。",
-  "captureQuickAddHint": "快速添加，例如：明天提交方案",
+  "captureQuickAddHint": "快速添加任务…",
   "captureEmptyQuickAdd": "请先输入任务内容。",
   "captureInputTooLong": "内容过长，已保留前 {maxLength} 字。",
   "@captureInputTooLong": {
@@ -356,7 +356,9 @@
   "captureAiNoTaskFallback": "AI 未识别到可靠任务，已转为手动草稿。",
   "captureAiParseFallback": "AI 解析失败，已转为手动草稿。",
   "captureVoiceInitFailed": "当前设备未安装或未启用系统语音识别",
+  "captureVoiceStarting": "正在启动语音识别...",
   "captureVoiceListening": "正在聆听，请说话...",
+  "captureVoiceRecognitionFailed": "语音识别未能启动，请检查系统语音服务及麦克风权限",
   "captureProcessingTitle": "正在解析任务",
   "captureProcessingSubtitle": "通常只需要几秒钟，请稍候",
   "captureTimeRecognized": "已识别时间：{time}",
