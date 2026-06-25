@@ -99,8 +99,11 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
   bool _isDisposing = false;
   bool _isStartingVoiceCapture = false;
   _CaptureVoiceState _voiceState = _CaptureVoiceState.idle;
+  bool _voiceSessionActive = false;
+  bool _voiceStopRequested = false;
   bool _acceptSpeechResults = true;
   bool _speechHadResult = false;
+  Future<bool>? _speechWarmUpFuture;
   Future<void>? _stopListeningFuture;
   Timer? _highlightEntryTimer;
   Timer? _panelFocusTimer;
@@ -115,8 +118,10 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
     _quickAddController.setHighlightOpacity(1);
     _refreshSmartDecision(rebuild: false);
     if (widget.isActive) {
-      WidgetsBinding.instance
-          .addPostFrameCallback((_) => _focusAfterRouteEntry());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _focusAfterRouteEntry();
+        _prewarmSpeech();
+      });
     }
   }
 
@@ -127,6 +132,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
       _acceptSpeechResults = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _focusAfterRouteEntry();
+        _prewarmSpeech();
       });
     } else if (oldWidget.isActive && !widget.isActive) {
       _acceptSpeechResults = false;
@@ -255,7 +261,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                           source: CaptureInputSource.typed,
                         ),
                       ),
-                      onVoiceInputTap: () => unawaited(_startVoiceCapture()),
+                      onVoiceInputTap: () => unawaited(_toggleVoiceCapture()),
                       onPhotoTap: () => unawaited(_captureImageFromCamera()),
                       onGalleryTap: () => unawaited(_captureImageFromGallery()),
                     ),
@@ -305,7 +311,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                 isVoiceActive: isVoiceActive,
                 voiceEnabled: true,
                 voiceUnavailableMessage: l10n.captureVoiceInitFailed,
-                onVoiceTap: () => unawaited(_startVoiceCapture()),
+                onVoiceTap: () => unawaited(_toggleVoiceCapture()),
                 onSubmit: () => unawaited(
                   _submitSmartCreate(
                     _quickAddController.text.trim(),

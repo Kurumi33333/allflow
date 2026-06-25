@@ -49,6 +49,10 @@ void main() {
     expect(service, isNot(contains('_initializationFailed')));
     expect(service, contains('on PlatformException'));
     expect(service, contains('on MissingPluginException'));
+    expect(service, contains("errorMsg == 'error_client'"));
+    expect(service, contains('cancelListening'));
+    expect(service, contains('_speech.cancel()'));
+    expect(service, isNot(contains('return started')));
   });
 
   test('main navigation capture uses embedded panel without page route', () {

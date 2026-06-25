@@ -83,6 +83,36 @@ void main() {
     expect(find.text('正在聆听，请说话...'), findsOneWidget);
   });
 
+  testWidgets('tap while voice start is pending cancels late start', (
+    tester,
+  ) async {
+    final startCompleter = Completer<bool>();
+    final speech = _FakeCaptureSpeechService(
+      startCompleter: startCompleter,
+    );
+    await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+    expect(find.text('正在启动语音识别...'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+
+    expect(speech.stopCount, 1);
+    expect(speech.cancelCount, 1);
+
+    startCompleter.complete(true);
+    await tester.pump();
+    await tester.pump();
+
+    expect(speech.stopCount, 2);
+    expect(speech.cancelCount, 2);
+    expect(find.text('正在启动语音识别...'), findsNothing);
+    expect(find.text('正在聆听，请说话...'), findsNothing);
+  });
+
   testWidgets('speech status and error callbacks clear listening state', (
     tester,
   ) async {
@@ -155,6 +185,45 @@ void main() {
     expect(find.text('确认草稿'), findsNothing);
   });
 
+  testWidgets('voice ignores restart taps until previous stop completes', (
+    tester,
+  ) async {
+    final stopCompleter = Completer<void>();
+    final speech = _FakeCaptureSpeechService(
+      stopCompleter: stopCompleter,
+    );
+    await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+    speech.emitFinal('今天下午一点半进行答辩');
+    await tester.pump();
+
+    expect(speech.stopCount, 1);
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+
+    expect(speech.initializeCount, 1);
+    expect(speech.startCount, 1);
+
+    stopCompleter.complete();
+    await tester.pump();
+    await tester.pump();
+
+    expect(speech.initializeCount, 1);
+    expect(speech.startCount, 1);
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+    await tester.pump();
+
+    expect(speech.initializeCount, 1);
+    expect(speech.startCount, 2);
+    expect(find.text('正在聆听，请说话...'), findsOneWidget);
+  });
+
   testWidgets('voice init failure remains retryable', (tester) async {
     final speech = _FakeCaptureSpeechService(initializeResult: false);
     await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
@@ -163,14 +232,14 @@ void main() {
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
 
-    expect(speech.initializeCount, 1);
+    expect(speech.initializeCount, 2);
     expect(speech.startCount, 0);
     expect(find.text('当前设备未安装或未启用系统语音识别'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
 
-    expect(speech.initializeCount, 2);
+    expect(speech.initializeCount, 3);
   });
 
   testWidgets('voice init platform exception disables voice entry', (
@@ -188,7 +257,7 @@ void main() {
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
 
-    expect(speech.initializeCount, 1);
+    expect(speech.initializeCount, 2);
     expect(speech.startCount, 0);
     expect(tester.takeException(), isNull);
   });
@@ -233,7 +302,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(speech.initializeCount, 0);
+    expect(speech.initializeCount, 1);
     expect(speech.startCount, 0);
   });
 
@@ -289,7 +358,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tap while listening does not restart voice capture', (
+  testWidgets('tap while listening stops voice capture', (
     tester,
   ) async {
     final speech = _FakeCaptureSpeechService();
@@ -304,7 +373,9 @@ void main() {
 
     expect(speech.initializeCount, 1);
     expect(speech.startCount, 1);
-    expect(speech.stopCount, stopCountAfterStart);
+    expect(speech.stopCount, stopCountAfterStart + 1);
+    expect(speech.cancelCount, 1);
+    expect(find.text('正在聆听，请说话...'), findsNothing);
   });
 
   testWidgets('dispose stops listening', (tester) async {
@@ -434,15 +505,18 @@ class _FakeCaptureSpeechService implements CaptureSpeechService {
     this.initializeError,
     this.startError,
     this.startCompleter,
+    this.stopCompleter,
   });
 
   final bool initializeResult;
   final Object? initializeError;
   final Object? startError;
   final Completer<bool>? startCompleter;
+  final Completer<void>? stopCompleter;
   int initializeCount = 0;
   int startCount = 0;
   int stopCount = 0;
+  int cancelCount = 0;
   bool _isListening = false;
   ValueChanged<String>? _onResult;
   ValueChanged<String>? _onPartial;
@@ -486,6 +560,17 @@ class _FakeCaptureSpeechService implements CaptureSpeechService {
   @override
   Future<void> stopListening() async {
     stopCount += 1;
+    final completer = stopCompleter;
+    if (completer != null && !completer.isCompleted) {
+      await completer.future;
+    }
+    _isListening = false;
+    _onListeningChanged?.call(false);
+  }
+
+  @override
+  Future<void> cancelListening() async {
+    cancelCount += 1;
     _isListening = false;
     _onListeningChanged?.call(false);
   }

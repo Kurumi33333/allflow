@@ -16,6 +16,8 @@ abstract interface class CaptureSpeechService {
 
   Future<void> stopListening();
 
+  Future<void> cancelListening();
+
   bool get isListening;
 }
 
@@ -112,8 +114,34 @@ class SpeechService implements CaptureSpeechService {
 
   @override
   Future<void> stopListening() async {
-    await _speech.stop();
-    _notifyListeningChanged(false);
+    try {
+      debugPrint('[speech] stop');
+      await _speech.stop();
+    } on PlatformException {
+      _initialized = false;
+      _needsReset = true;
+    } on MissingPluginException {
+      _initialized = false;
+      _needsReset = true;
+    } finally {
+      _notifyListeningChanged(false);
+    }
+  }
+
+  @override
+  Future<void> cancelListening() async {
+    try {
+      debugPrint('[speech] cancel');
+      await _speech.cancel();
+    } on PlatformException {
+      _initialized = false;
+      _needsReset = true;
+    } on MissingPluginException {
+      _initialized = false;
+      _needsReset = true;
+    } finally {
+      _notifyListeningChanged(false);
+    }
   }
 
   @override
@@ -135,7 +163,8 @@ class SpeechService implements CaptureSpeechService {
     debugPrint(
       '[speech] error=${error.errorMsg} permanent=${error.permanent}',
     );
-    if (error.errorMsg == 'error_permission') {
+    if (error.errorMsg == 'error_permission' ||
+        error.errorMsg == 'error_client') {
       _initialized = false;
       _needsReset = true;
     }

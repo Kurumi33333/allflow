@@ -293,6 +293,11 @@ class _FakeSpeech implements CaptureSpeechService {
     _listening = false;
   }
 
+  @override
+  Future<void> cancelListening() async {
+    _listening = false;
+  }
+
   void emitPartial(String text) {
     _partial?.call(text);
   }

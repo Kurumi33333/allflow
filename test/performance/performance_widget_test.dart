@@ -401,6 +401,9 @@ class _AvailableSpeech implements CaptureSpeechService {
 
   @override
   Future<void> stopListening() async {}
+
+  @override
+  Future<void> cancelListening() async {}
 }
 
 Widget _buildTestApp(Widget home, {List<Override> overrides = const []}) {
