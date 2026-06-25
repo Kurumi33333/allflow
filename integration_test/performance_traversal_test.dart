@@ -393,7 +393,7 @@ class _AvailableSpeech implements CaptureSpeechService {
     required ValueChanged<String> onResult,
     ValueChanged<String>? onPartial,
     ValueChanged<bool>? onListeningChanged,
-    VoidCallback? onError,
+    ValueChanged<String>? onError,
   }) async =>
       true;
 

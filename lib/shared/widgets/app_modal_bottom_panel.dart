@@ -50,9 +50,7 @@ class _AppModalBottomPanelState extends State<AppModalBottomPanel>
       initialValue: AppMotion.hiddenProgress,
       lowerBound: AppMotion.hiddenProgress,
       upperBound: AppMotion.visibleProgress,
-    )
-      ..addListener(_handleMotionChanged)
-      ..addStatusListener(_handleMotionStatus);
+    )..addStatusListener(_handleMotionStatus);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _syncVisibility();
     });
@@ -78,14 +76,9 @@ class _AppModalBottomPanelState extends State<AppModalBottomPanel>
   @override
   void dispose() {
     _controller
-      ..removeListener(_handleMotionChanged)
       ..removeStatusListener(_handleMotionStatus)
       ..dispose();
     super.dispose();
-  }
-
-  void _handleMotionChanged() {
-    if (mounted) setState(() {});
   }
 
   void _handleMotionStatus(AnimationStatus status) {
@@ -128,6 +121,13 @@ class _AppModalBottomPanelState extends State<AppModalBottomPanel>
         AppBottomPanelTokens.maxHeightFactor;
   }
 
+  double get _progress => _controller.value
+      .clamp(
+        AppMotion.hiddenProgress,
+        AppMotion.visibleProgress,
+      )
+      .toDouble();
+
   void _handleVerticalDragUpdate(DragUpdateDetails details) {
     if (!widget.dismissEnabled || _reduceMotion) return;
     final height = _panelHeight;
@@ -154,17 +154,10 @@ class _AppModalBottomPanelState extends State<AppModalBottomPanel>
 
   @override
   Widget build(BuildContext context) {
-    final progress = _controller.value
-        .clamp(
-          AppMotion.hiddenProgress,
-          AppMotion.visibleProgress,
-        )
-        .toDouble();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final panelColor =
         isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
     final handleColor = isDark ? AppColors.darkBorder : AppColors.border;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return PopScope(
       canPop: !widget.visible,
@@ -175,110 +168,147 @@ class _AppModalBottomPanelState extends State<AppModalBottomPanel>
       },
       child: Offstage(
         offstage: !_rendered,
-        child: IgnorePointer(
-          ignoring: !widget.visible && progress <= AppMotion.hiddenProgress,
+        child: AnimatedBuilder(
+          animation: _controller,
           child: Stack(
             fit: StackFit.expand,
             children: [
-              GestureDetector(
-                key: AppModalBottomPanel.barrierKey,
-                behavior: HitTestBehavior.opaque,
-                onTap: widget.dismissEnabled ? widget.onDismiss : null,
-                child: ColoredBox(
-                  color: Colors.black.withValues(
-                    alpha: AppBottomPanelTokens.barrierOpacity * progress,
-                  ),
-                ),
-              ),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final maxHeight = (constraints.maxHeight *
-                              AppBottomPanelTokens.maxHeightFactor -
-                          bottomInset)
-                      .clamp(0.0, constraints.maxHeight)
-                      .toDouble();
-                  return Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: bottomInset),
-                      child: Transform.translate(
-                        offset: Offset(
-                          0,
-                          (AppMotion.visibleProgress - progress) *
-                              constraints.maxHeight,
-                        ),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: maxHeight,
-                          ),
-                          child: Material(
-                            key: _surfaceKey,
-                            color: Colors.transparent,
-                            child: Container(
-                              key: AppModalBottomPanel.surfaceKey,
-                              width: double.infinity,
-                              padding: const EdgeInsets.fromLTRB(
-                                AppSpacing.cardPadding,
-                                AppSpacing.sm,
-                                AppSpacing.cardPadding,
-                                AppSpacing.lg,
-                              ),
-                              decoration: ShapeDecoration(
-                                color: panelColor,
-                                shape: AppShapes.smoothRectOnly(
-                                  topLeft: AppRadius.sheet,
-                                  topRight: AppRadius.sheet,
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onVerticalDragUpdate:
-                                        _handleVerticalDragUpdate,
-                                    onVerticalDragEnd: _handleVerticalDragEnd,
-                                    child: Semantics(
-                                      label: '下滑关闭面板',
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: AppSpacing.sm,
-                                        ),
-                                        child: Container(
-                                          key:
-                                              AppModalBottomPanel.dragHandleKey,
-                                          width: AppBottomPanelTokens
-                                              .dragHandleWidth,
-                                          height: AppBottomPanelTokens
-                                              .dragHandleHeight,
-                                          decoration: BoxDecoration(
-                                            color: handleColor,
-                                            borderRadius:
-                                                AppShapes.smoothBorderRadius(
-                                              AppBottomPanelTokens
-                                                      .dragHandleHeight /
-                                                  2,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  Flexible(child: widget.child),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
+              AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  return GestureDetector(
+                    key: AppModalBottomPanel.barrierKey,
+                    behavior: HitTestBehavior.opaque,
+                    onTap: widget.dismissEnabled ? widget.onDismiss : null,
+                    child: ColoredBox(
+                      color: Colors.black.withValues(
+                        alpha: AppBottomPanelTokens.barrierOpacity * _progress,
                       ),
                     ),
                   );
                 },
               ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final maxHeight = (constraints.maxHeight *
+                          AppBottomPanelTokens.maxHeightFactor)
+                      .clamp(0.0, constraints.maxHeight)
+                      .toDouble();
+                  return AnimatedBuilder(
+                    animation: _controller,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: maxHeight,
+                      ),
+                      child: RepaintBoundary(
+                        child: Material(
+                          key: _surfaceKey,
+                          color: Colors.transparent,
+                          child: Container(
+                            key: AppModalBottomPanel.surfaceKey,
+                            width: double.infinity,
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.cardPadding,
+                              AppSpacing.sm,
+                              AppSpacing.cardPadding,
+                              AppSpacing.lg,
+                            ),
+                            decoration: ShapeDecoration(
+                              color: panelColor,
+                              shape: AppShapes.smoothRectOnly(
+                                topLeft: AppRadius.sheet,
+                                topRight: AppRadius.sheet,
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onVerticalDragUpdate:
+                                      _handleVerticalDragUpdate,
+                                  onVerticalDragEnd: _handleVerticalDragEnd,
+                                  child: Semantics(
+                                    label: '下滑关闭面板',
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: AppSpacing.sm,
+                                      ),
+                                      child: Container(
+                                        key: AppModalBottomPanel.dragHandleKey,
+                                        width: AppBottomPanelTokens
+                                            .dragHandleWidth,
+                                        height: AppBottomPanelTokens
+                                            .dragHandleHeight,
+                                        decoration: BoxDecoration(
+                                          color: handleColor,
+                                          borderRadius:
+                                              AppShapes.smoothBorderRadius(
+                                            AppBottomPanelTokens
+                                                    .dragHandleHeight /
+                                                2,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Flexible(
+                                  child: _BottomInsetFree(
+                                    child: widget.child,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    builder: (context, child) {
+                      final bottomInset =
+                          MediaQuery.viewInsetsOf(context).bottom;
+                      return Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Transform.translate(
+                          offset: Offset(
+                            0,
+                            (AppMotion.visibleProgress - _progress) *
+                                    constraints.maxHeight -
+                                bottomInset,
+                          ),
+                          child: child,
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
             ],
           ),
+          builder: (context, child) {
+            return IgnorePointer(
+              ignoring:
+                  !widget.visible && _progress <= AppMotion.hiddenProgress,
+              child: child,
+            );
+          },
         ),
       ),
+    );
+  }
+}
+
+class _BottomInsetFree extends StatelessWidget {
+  const _BottomInsetFree({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return MediaQuery.removeViewInsets(
+      context: context,
+      removeBottom: true,
+      child: child,
     );
   }
 }

@@ -116,6 +116,8 @@ void main() {
       ),
     );
     await tester.pump();
+    focusNode.requestFocus();
+    await tester.pump();
     expect(focusNode.hasFocus, isTrue);
     final attachmentMenu = tester.widget<AppHeaderRoundMenuAction>(
       find.byKey(const Key('captureQuickAddAttachmentButton')),

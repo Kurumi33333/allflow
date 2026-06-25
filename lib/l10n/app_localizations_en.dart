@@ -869,7 +869,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureVoiceListening => 'Listening, please speak...';
 
   @override
-  String get captureVoiceRecognitionFailed => 'Voice recognition could not start. Check the system speech service and microphone permission.';
+  String get captureVoiceNoSpeech => 'No speech detected. Try again.';
+
+  @override
+  String get captureVoiceRecognitionFailed => 'Voice recognition could not start. Check Allflow and the system speech engine microphone permissions.';
 
   @override
   String get captureProcessingTitle => 'Parsing tasks';

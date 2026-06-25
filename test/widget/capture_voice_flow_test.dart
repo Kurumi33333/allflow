@@ -98,18 +98,25 @@ void main() {
     await tester.pump();
     expect(find.text('正在聆听，请说话...'), findsNothing);
     expect(
-      find.text('语音识别未能启动，请检查系统语音服务及麦克风权限'),
+      find.text('语音识别未能启动，请检查 Allflow 和系统语音引擎的麦克风权限'),
+      findsNothing,
+    );
+    speech.emitError('error_permission');
+    await tester.pump();
+    expect(
+      find.text('语音识别未能启动，请检查 Allflow 和系统语音引擎的麦克风权限'),
       findsOneWidget,
     );
 
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
-    speech.emitError();
+    speech.emitError('error_speech_timeout');
     await tester.pump();
 
+    expect(find.text('没有听到语音，请再试一次'), findsOneWidget);
     expect(
-      find.text('语音识别未能启动，请检查系统语音服务及麦克风权限'),
-      findsOneWidget,
+      find.text('语音识别未能启动，请检查 Allflow 和系统语音引擎的麦克风权限'),
+      findsNothing,
     );
     expect(
       tester
@@ -148,17 +155,22 @@ void main() {
     expect(find.text('确认草稿'), findsNothing);
   });
 
-  testWidgets('voice init failure disables voice entry', (tester) async {
+  testWidgets('voice init failure remains retryable', (tester) async {
     final speech = _FakeCaptureSpeechService(initializeResult: false);
     await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('当前设备未安装或未启用系统语音识别'), findsOneWidget);
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
 
     expect(speech.initializeCount, 1);
     expect(speech.startCount, 0);
+    expect(find.text('当前设备未安装或未启用系统语音识别'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
+    await tester.pump();
+
+    expect(speech.initializeCount, 2);
   });
 
   testWidgets('voice init platform exception disables voice entry', (
@@ -173,7 +185,6 @@ void main() {
     await tester.pumpWidget(_buildTestApp(prefs, CapturePage(speech: speech)));
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('当前设备未安装或未启用系统语音识别'), findsOneWidget);
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
 
@@ -436,7 +447,7 @@ class _FakeCaptureSpeechService implements CaptureSpeechService {
   ValueChanged<String>? _onResult;
   ValueChanged<String>? _onPartial;
   ValueChanged<bool>? _onListeningChanged;
-  VoidCallback? _onError;
+  ValueChanged<String>? _onError;
 
   @override
   Future<bool> initialize() async {
@@ -451,7 +462,7 @@ class _FakeCaptureSpeechService implements CaptureSpeechService {
     required ValueChanged<String> onResult,
     ValueChanged<String>? onPartial,
     ValueChanged<bool>? onListeningChanged,
-    VoidCallback? onError,
+    ValueChanged<String>? onError,
   }) async {
     startCount += 1;
     final error = startError;
@@ -495,9 +506,9 @@ class _FakeCaptureSpeechService implements CaptureSpeechService {
     _onListeningChanged?.call(false);
   }
 
-  void emitError() {
+  void emitError([String errorMsg = 'error_permission']) {
     _isListening = false;
     _onListeningChanged?.call(false);
-    _onError?.call();
+    _onError?.call(errorMsg);
   }
 }

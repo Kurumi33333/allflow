@@ -11,7 +11,7 @@ abstract interface class CaptureSpeechService {
     required ValueChanged<String> onResult,
     ValueChanged<String>? onPartial,
     ValueChanged<bool>? onListeningChanged,
-    VoidCallback? onError,
+    ValueChanged<String>? onError,
   });
 
   Future<void> stopListening();
@@ -23,28 +23,41 @@ class SpeechService implements CaptureSpeechService {
   SpeechService._();
   static final SpeechService instance = SpeechService._();
 
-  final SpeechToText _speech = SpeechToText();
+  SpeechToText _speech = SpeechToText();
   bool _initialized = false;
-  bool _initializationFailed = false;
+  bool _needsReset = false;
   ValueChanged<bool>? _onListeningChanged;
-  VoidCallback? _onError;
+  ValueChanged<String>? _onError;
 
   @override
   Future<bool> initialize() async {
-    if (_initialized) return true;
-    if (_initializationFailed) return false;
+    if (_initialized) {
+      try {
+        if (await _speech.hasPermission) return true;
+      } on PlatformException {
+        _initialized = false;
+      } on MissingPluginException {
+        _initialized = false;
+      }
+      _needsReset = true;
+    }
+    if (_needsReset) {
+      _speech = SpeechToText();
+      _needsReset = false;
+    }
     try {
       _initialized = await _speech.initialize(
         onStatus: _handleStatus,
         onError: _handleError,
         debugLogging: kDebugMode,
+        options: [SpeechToText.androidNoBluetooth],
       );
     } on PlatformException {
       _initialized = false;
     } on MissingPluginException {
       _initialized = false;
     }
-    _initializationFailed = !_initialized;
+    _needsReset = !_initialized;
     return _initialized;
   }
 
@@ -53,7 +66,7 @@ class SpeechService implements CaptureSpeechService {
     required ValueChanged<String> onResult,
     ValueChanged<String>? onPartial,
     ValueChanged<bool>? onListeningChanged,
-    VoidCallback? onError,
+    ValueChanged<String>? onError,
   }) async {
     _onListeningChanged = onListeningChanged;
     _onError = onError;
@@ -63,6 +76,11 @@ class SpeechService implements CaptureSpeechService {
     }
 
     try {
+      if (!await _speech.hasPermission) {
+        _initialized = false;
+        _needsReset = true;
+        return false;
+      }
       await _speech.listen(
         onResult: (SpeechRecognitionResult result) {
           if (result.finalResult) {
@@ -80,6 +98,10 @@ class SpeechService implements CaptureSpeechService {
     } on ListenFailedException {
       return false;
     } on SpeechToTextNotInitializedException {
+      return false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
       return false;
     }
     if (_speech.isListening) {
@@ -113,7 +135,11 @@ class SpeechService implements CaptureSpeechService {
     debugPrint(
       '[speech] error=${error.errorMsg} permanent=${error.permanent}',
     );
-    _onError?.call();
+    if (error.errorMsg == 'error_permission') {
+      _initialized = false;
+      _needsReset = true;
+    }
+    _onError?.call(error.errorMsg);
     _notifyListeningChanged(false);
   }
 

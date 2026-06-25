@@ -1751,10 +1751,16 @@ abstract class AppLocalizations {
   /// **'Listening, please speak...'**
   String get captureVoiceListening;
 
+  /// No description provided for @captureVoiceNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech detected. Try again.'**
+  String get captureVoiceNoSpeech;
+
   /// No description provided for @captureVoiceRecognitionFailed.
   ///
   /// In en, this message translates to:
-  /// **'Voice recognition could not start. Check the system speech service and microphone permission.'**
+  /// **'Voice recognition could not start. Check Allflow and the system speech engine microphone permissions.'**
   String get captureVoiceRecognitionFailed;
 
   /// No description provided for @captureProcessingTitle.
