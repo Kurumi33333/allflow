@@ -2605,6 +2605,12 @@ class $LocalSpaceMembersTable extends LocalSpaceMembers
       type: DriftSqlType.dateTime,
       requiredDuringInsert: false,
       defaultValue: currentDateAndTime);
+  static const VerificationMeta _pinnedAtMeta =
+      const VerificationMeta('pinnedAt');
+  @override
+  late final GeneratedColumn<DateTime> pinnedAt = GeneratedColumn<DateTime>(
+      'pinned_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
   static const VerificationMeta _approvedByMeta =
       const VerificationMeta('approvedBy');
   @override
@@ -2640,6 +2646,7 @@ class $LocalSpaceMembersTable extends LocalSpaceMembers
         avatarUrl,
         joinedAt,
         updatedAt,
+        pinnedAt,
         approvedBy,
         approvedAt,
         removedBy,
@@ -2702,6 +2709,10 @@ class $LocalSpaceMembersTable extends LocalSpaceMembers
       context.handle(_updatedAtMeta,
           updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     }
+    if (data.containsKey('pinned_at')) {
+      context.handle(_pinnedAtMeta,
+          pinnedAt.isAcceptableOrUnknown(data['pinned_at']!, _pinnedAtMeta));
+    }
     if (data.containsKey('approved_by')) {
       context.handle(
           _approvedByMeta,
@@ -2753,6 +2764,8 @@ class $LocalSpaceMembersTable extends LocalSpaceMembers
           .read(DriftSqlType.dateTime, data['${effectivePrefix}joined_at'])!,
       updatedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      pinnedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}pinned_at']),
       approvedBy: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}approved_by']),
       approvedAt: attachedDatabase.typeMapping
@@ -2781,6 +2794,7 @@ class LocalSpaceMember extends DataClass
   final String? avatarUrl;
   final DateTime joinedAt;
   final DateTime updatedAt;
+  final DateTime? pinnedAt;
   final String? approvedBy;
   final DateTime? approvedAt;
   final String? removedBy;
@@ -2795,6 +2809,7 @@ class LocalSpaceMember extends DataClass
       this.avatarUrl,
       required this.joinedAt,
       required this.updatedAt,
+      this.pinnedAt,
       this.approvedBy,
       this.approvedAt,
       this.removedBy,
@@ -2815,6 +2830,9 @@ class LocalSpaceMember extends DataClass
     }
     map['joined_at'] = Variable<DateTime>(joinedAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || pinnedAt != null) {
+      map['pinned_at'] = Variable<DateTime>(pinnedAt);
+    }
     if (!nullToAbsent || approvedBy != null) {
       map['approved_by'] = Variable<String>(approvedBy);
     }
@@ -2845,6 +2863,9 @@ class LocalSpaceMember extends DataClass
           : Value(avatarUrl),
       joinedAt: Value(joinedAt),
       updatedAt: Value(updatedAt),
+      pinnedAt: pinnedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinnedAt),
       approvedBy: approvedBy == null && nullToAbsent
           ? const Value.absent()
           : Value(approvedBy),
@@ -2873,6 +2894,7 @@ class LocalSpaceMember extends DataClass
       avatarUrl: serializer.fromJson<String?>(json['avatarUrl']),
       joinedAt: serializer.fromJson<DateTime>(json['joinedAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      pinnedAt: serializer.fromJson<DateTime?>(json['pinnedAt']),
       approvedBy: serializer.fromJson<String?>(json['approvedBy']),
       approvedAt: serializer.fromJson<DateTime?>(json['approvedAt']),
       removedBy: serializer.fromJson<String?>(json['removedBy']),
@@ -2892,6 +2914,7 @@ class LocalSpaceMember extends DataClass
       'avatarUrl': serializer.toJson<String?>(avatarUrl),
       'joinedAt': serializer.toJson<DateTime>(joinedAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'pinnedAt': serializer.toJson<DateTime?>(pinnedAt),
       'approvedBy': serializer.toJson<String?>(approvedBy),
       'approvedAt': serializer.toJson<DateTime?>(approvedAt),
       'removedBy': serializer.toJson<String?>(removedBy),
@@ -2909,6 +2932,7 @@ class LocalSpaceMember extends DataClass
           Value<String?> avatarUrl = const Value.absent(),
           DateTime? joinedAt,
           DateTime? updatedAt,
+          Value<DateTime?> pinnedAt = const Value.absent(),
           Value<String?> approvedBy = const Value.absent(),
           Value<DateTime?> approvedAt = const Value.absent(),
           Value<String?> removedBy = const Value.absent(),
@@ -2923,6 +2947,7 @@ class LocalSpaceMember extends DataClass
         avatarUrl: avatarUrl.present ? avatarUrl.value : this.avatarUrl,
         joinedAt: joinedAt ?? this.joinedAt,
         updatedAt: updatedAt ?? this.updatedAt,
+        pinnedAt: pinnedAt.present ? pinnedAt.value : this.pinnedAt,
         approvedBy: approvedBy.present ? approvedBy.value : this.approvedBy,
         approvedAt: approvedAt.present ? approvedAt.value : this.approvedAt,
         removedBy: removedBy.present ? removedBy.value : this.removedBy,
@@ -2940,6 +2965,7 @@ class LocalSpaceMember extends DataClass
       avatarUrl: data.avatarUrl.present ? data.avatarUrl.value : this.avatarUrl,
       joinedAt: data.joinedAt.present ? data.joinedAt.value : this.joinedAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      pinnedAt: data.pinnedAt.present ? data.pinnedAt.value : this.pinnedAt,
       approvedBy:
           data.approvedBy.present ? data.approvedBy.value : this.approvedBy,
       approvedAt:
@@ -2961,6 +2987,7 @@ class LocalSpaceMember extends DataClass
           ..write('avatarUrl: $avatarUrl, ')
           ..write('joinedAt: $joinedAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('pinnedAt: $pinnedAt, ')
           ..write('approvedBy: $approvedBy, ')
           ..write('approvedAt: $approvedAt, ')
           ..write('removedBy: $removedBy, ')
@@ -2980,6 +3007,7 @@ class LocalSpaceMember extends DataClass
       avatarUrl,
       joinedAt,
       updatedAt,
+      pinnedAt,
       approvedBy,
       approvedAt,
       removedBy,
@@ -2997,6 +3025,7 @@ class LocalSpaceMember extends DataClass
           other.avatarUrl == this.avatarUrl &&
           other.joinedAt == this.joinedAt &&
           other.updatedAt == this.updatedAt &&
+          other.pinnedAt == this.pinnedAt &&
           other.approvedBy == this.approvedBy &&
           other.approvedAt == this.approvedAt &&
           other.removedBy == this.removedBy &&
@@ -3013,6 +3042,7 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
   final Value<String?> avatarUrl;
   final Value<DateTime> joinedAt;
   final Value<DateTime> updatedAt;
+  final Value<DateTime?> pinnedAt;
   final Value<String?> approvedBy;
   final Value<DateTime?> approvedAt;
   final Value<String?> removedBy;
@@ -3028,6 +3058,7 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
     this.avatarUrl = const Value.absent(),
     this.joinedAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.pinnedAt = const Value.absent(),
     this.approvedBy = const Value.absent(),
     this.approvedAt = const Value.absent(),
     this.removedBy = const Value.absent(),
@@ -3044,6 +3075,7 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
     this.avatarUrl = const Value.absent(),
     required DateTime joinedAt,
     this.updatedAt = const Value.absent(),
+    this.pinnedAt = const Value.absent(),
     this.approvedBy = const Value.absent(),
     this.approvedAt = const Value.absent(),
     this.removedBy = const Value.absent(),
@@ -3064,6 +3096,7 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
     Expression<String>? avatarUrl,
     Expression<DateTime>? joinedAt,
     Expression<DateTime>? updatedAt,
+    Expression<DateTime>? pinnedAt,
     Expression<String>? approvedBy,
     Expression<DateTime>? approvedAt,
     Expression<String>? removedBy,
@@ -3080,6 +3113,7 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
       if (avatarUrl != null) 'avatar_url': avatarUrl,
       if (joinedAt != null) 'joined_at': joinedAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (pinnedAt != null) 'pinned_at': pinnedAt,
       if (approvedBy != null) 'approved_by': approvedBy,
       if (approvedAt != null) 'approved_at': approvedAt,
       if (removedBy != null) 'removed_by': removedBy,
@@ -3098,6 +3132,7 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
       Value<String?>? avatarUrl,
       Value<DateTime>? joinedAt,
       Value<DateTime>? updatedAt,
+      Value<DateTime?>? pinnedAt,
       Value<String?>? approvedBy,
       Value<DateTime?>? approvedAt,
       Value<String?>? removedBy,
@@ -3113,6 +3148,7 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
       avatarUrl: avatarUrl ?? this.avatarUrl,
       joinedAt: joinedAt ?? this.joinedAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      pinnedAt: pinnedAt ?? this.pinnedAt,
       approvedBy: approvedBy ?? this.approvedBy,
       approvedAt: approvedAt ?? this.approvedAt,
       removedBy: removedBy ?? this.removedBy,
@@ -3151,6 +3187,9 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (pinnedAt.present) {
+      map['pinned_at'] = Variable<DateTime>(pinnedAt.value);
+    }
     if (approvedBy.present) {
       map['approved_by'] = Variable<String>(approvedBy.value);
     }
@@ -3181,6 +3220,7 @@ class LocalSpaceMembersCompanion extends UpdateCompanion<LocalSpaceMember> {
           ..write('avatarUrl: $avatarUrl, ')
           ..write('joinedAt: $joinedAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('pinnedAt: $pinnedAt, ')
           ..write('approvedBy: $approvedBy, ')
           ..write('approvedAt: $approvedAt, ')
           ..write('removedBy: $removedBy, ')
@@ -7111,6 +7151,7 @@ typedef $$LocalSpaceMembersTableCreateCompanionBuilder
   Value<String?> avatarUrl,
   required DateTime joinedAt,
   Value<DateTime> updatedAt,
+  Value<DateTime?> pinnedAt,
   Value<String?> approvedBy,
   Value<DateTime?> approvedAt,
   Value<String?> removedBy,
@@ -7128,6 +7169,7 @@ typedef $$LocalSpaceMembersTableUpdateCompanionBuilder
   Value<String?> avatarUrl,
   Value<DateTime> joinedAt,
   Value<DateTime> updatedAt,
+  Value<DateTime?> pinnedAt,
   Value<String?> approvedBy,
   Value<DateTime?> approvedAt,
   Value<String?> removedBy,
@@ -7170,6 +7212,9 @@ class $$LocalSpaceMembersTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
       column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get pinnedAt => $composableBuilder(
+      column: $table.pinnedAt, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get approvedBy => $composableBuilder(
       column: $table.approvedBy, builder: (column) => ColumnFilters(column));
@@ -7220,6 +7265,9 @@ class $$LocalSpaceMembersTableOrderingComposer
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
       column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<DateTime> get pinnedAt => $composableBuilder(
+      column: $table.pinnedAt, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get approvedBy => $composableBuilder(
       column: $table.approvedBy, builder: (column) => ColumnOrderings(column));
 
@@ -7268,6 +7316,9 @@ class $$LocalSpaceMembersTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get pinnedAt =>
+      $composableBuilder(column: $table.pinnedAt, builder: (column) => column);
 
   GeneratedColumn<String> get approvedBy => $composableBuilder(
       column: $table.approvedBy, builder: (column) => column);
@@ -7319,6 +7370,7 @@ class $$LocalSpaceMembersTableTableManager extends RootTableManager<
             Value<String?> avatarUrl = const Value.absent(),
             Value<DateTime> joinedAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> pinnedAt = const Value.absent(),
             Value<String?> approvedBy = const Value.absent(),
             Value<DateTime?> approvedAt = const Value.absent(),
             Value<String?> removedBy = const Value.absent(),
@@ -7335,6 +7387,7 @@ class $$LocalSpaceMembersTableTableManager extends RootTableManager<
             avatarUrl: avatarUrl,
             joinedAt: joinedAt,
             updatedAt: updatedAt,
+            pinnedAt: pinnedAt,
             approvedBy: approvedBy,
             approvedAt: approvedAt,
             removedBy: removedBy,
@@ -7351,6 +7404,7 @@ class $$LocalSpaceMembersTableTableManager extends RootTableManager<
             Value<String?> avatarUrl = const Value.absent(),
             required DateTime joinedAt,
             Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> pinnedAt = const Value.absent(),
             Value<String?> approvedBy = const Value.absent(),
             Value<DateTime?> approvedAt = const Value.absent(),
             Value<String?> removedBy = const Value.absent(),
@@ -7367,6 +7421,7 @@ class $$LocalSpaceMembersTableTableManager extends RootTableManager<
             avatarUrl: avatarUrl,
             joinedAt: joinedAt,
             updatedAt: updatedAt,
+            pinnedAt: pinnedAt,
             approvedBy: approvedBy,
             approvedAt: approvedAt,
             removedBy: removedBy,

@@ -3,6 +3,7 @@ import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/space_detail_page.dart';
@@ -34,12 +35,40 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeAppDatabase extends AppDatabase {
   @override
   Future<void> close() async {}
+}
+
+class _FakePinnedSpaceIdsNotifier extends PinnedSpaceIdsNotifier {
+  @override
+  List<String> build() {
+    return _normalize(_prefs.getStringList(PinnedSpaceIdsNotifier.key) ?? []);
+  }
+
+  @override
+  Future<void> toggle(String spaceId) async {
+    final next = state.contains(spaceId)
+        ? [
+            for (final id in state)
+              if (id != spaceId) id,
+          ]
+        : [spaceId, ...state];
+    state = _normalize(next);
+    await _prefs.setStringList(PinnedSpaceIdsNotifier.key, state);
+  }
+
+  List<String> _normalize(List<String> ids) {
+    final seen = <String>{};
+    return [
+      for (final id in ids)
+        if (id.trim().isNotEmpty && seen.add(id)) id,
+    ];
+  }
 }
 
 class _FakeSpacesNotifier extends SpacesNotifier {
@@ -253,6 +282,10 @@ void main() {
   });
 
   group('SpacesPage', () {
+    setUp(() async {
+      await _prefs.remove(PinnedSpaceIdsNotifier.key);
+    });
+
     testWidgets('shows quiet empty hint and add menu trigger when empty',
         (tester) async {
       await tester.pumpWidget(
@@ -399,6 +432,82 @@ void main() {
       expect(find.byIcon(AppIcons.chevron_right), findsNothing);
     });
 
+    testWidgets('space rows expose pin action and keep pinned spaces first',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '高数班', type: 'class'),
+                Space(id: 'space-2', name: '项目组', type: 'group'),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(find.text('高数班')).dy,
+        lessThan(tester.getTopLeft(find.text('项目组')).dy),
+      );
+
+      await tester.drag(
+        find.byType(Slidable).last,
+        Offset(-AppSlidableTokens.actionPaneWidth(1), 0),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.bySemanticsLabel('置顶'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('置顶'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(find.text('项目组')).dy,
+        lessThan(tester.getTopLeft(find.text('高数班')).dy),
+      );
+      expect(find.byKey(SpacesSpaceCard.pinnedIndicatorKey), findsOneWidget);
+      expect(
+        _prefs.getStringList(PinnedSpaceIdsNotifier.key),
+        ['space-2'],
+      );
+    });
+
+    testWidgets('pinned space rows expose unpin action', (tester) async {
+      await _prefs.setStringList(PinnedSpaceIdsNotifier.key, ['space-1']);
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '高数班', type: 'class'),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(SpacesSpaceCard.pinnedIndicatorKey), findsOneWidget);
+
+      await tester.drag(
+        find.byType(Slidable).first,
+        Offset(-AppSlidableTokens.actionPaneWidth(1), 0),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.bySemanticsLabel('取消置顶'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('取消置顶'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(_prefs.getStringList(PinnedSpaceIdsNotifier.key), isEmpty);
+      expect(find.byKey(SpacesSpaceCard.pinnedIndicatorKey), findsNothing);
+    });
+
     testWidgets('spaces list counts owner as a member', (tester) async {
       await tester.pumpWidget(
         _buildTestApp(
@@ -426,6 +535,8 @@ void main() {
     testWidgets(
         'pending invite applications show status without opening detail',
         (tester) async {
+      await _prefs.setStringList(PinnedSpaceIdsNotifier.key, ['pending-space']);
+
       await tester.pumpWidget(
         _buildTestApp(
           overrides: [
@@ -448,6 +559,7 @@ void main() {
 
       expect(find.text('待审核小组'), findsOneWidget);
       expect(find.text('申请中 · 小组'), findsOneWidget);
+      expect(find.byKey(SpacesSpaceCard.pinnedIndicatorKey), findsNothing);
 
       await tester.tap(find.text('待审核小组'));
       await tester.pumpAndSettle();
@@ -1412,6 +1524,7 @@ Widget _buildTestApp({List<Override> overrides = const []}) {
       pendingSpaceApplicationsProvider.overrideWith(
         (ref) => Stream.value(const <Space>[]),
       ),
+      pinnedSpaceIdsProvider.overrideWith(_FakePinnedSpaceIdsNotifier.new),
       ...overrides,
     ],
     child: MaterialApp(

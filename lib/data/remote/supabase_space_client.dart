@@ -78,6 +78,7 @@ class SupabaseSpaceClient implements SpaceJoinRemoteClient {
         'status': status,
         'display_name': displayName,
         'avatar_url': avatarUrl,
+        'pinned_at': null,
         'updated_at': now,
       }, onConflict: 'space_id,user_id');
     } catch (error) {
@@ -135,6 +136,17 @@ class SupabaseSpaceClient implements SpaceJoinRemoteClient {
     }
   }
 
+  Future<void> updateMemberPreferences(Map<String, dynamic> data) async {
+    await _client!
+        .from('space_members')
+        .update({
+          'pinned_at': data['pinned_at'],
+          'updated_at': data['updated_at'],
+        })
+        .eq('space_id', data['space_id'] as String)
+        .eq('user_id', data['user_id'] as String);
+  }
+
   Future<void> transferOwnership({
     required String spaceId,
     required String newOwnerUserId,
@@ -163,6 +175,7 @@ class SupabaseSpaceClient implements SpaceJoinRemoteClient {
         text.contains('status') ||
         text.contains('display_name') ||
         text.contains('avatar_url') ||
+        text.contains('pinned_at') ||
         text.contains('updated_at');
     return mentionsMemberColumn &&
         (text.contains('does not exist') ||
@@ -178,6 +191,7 @@ class SupabaseSpaceClient implements SpaceJoinRemoteClient {
       'display_name': row['display_name'],
       'avatar_url': row['avatar_url'],
       'updated_at': row['updated_at'] ?? joinedAt,
+      'pinned_at': row['pinned_at'],
       'approved_by': row['approved_by'],
       'approved_at': row['approved_at'],
       'removed_by': row['removed_by'],

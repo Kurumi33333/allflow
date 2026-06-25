@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/space_member.dart';
@@ -13,6 +14,20 @@ final spaceRepositoryProvider = Provider<SpaceRepository>((ref) {
 
 final spacesProvider = AsyncNotifierProvider<SpacesNotifier, List<Space>>(
   SpacesNotifier.new,
+);
+
+final pinnedSpaceIdsProvider =
+    NotifierProvider<PinnedSpaceIdsNotifier, List<String>>(
+  PinnedSpaceIdsNotifier.new,
+);
+
+final sortedSpacesProvider = Provider.autoDispose<AsyncValue<List<Space>>>(
+  (ref) {
+    final pinnedIds = ref.watch(pinnedSpaceIdsProvider);
+    return ref.watch(spacesProvider).whenData(
+          (spaces) => sortSpacesByPinnedIds(spaces, pinnedIds),
+        );
+  },
 );
 
 final spaceMembersProvider = StreamProvider.autoDispose
@@ -88,6 +103,86 @@ class SpacePermission {
   final bool canManageMembers;
   final bool canTransferOwnership;
   final bool canAssignAdmin;
+}
+
+class PinnedSpaceIdsNotifier extends Notifier<List<String>> {
+  static const key = 'spaces.pinned_ids';
+  StreamSubscription<List<String>>? _watchSub;
+
+  @override
+  List<String> build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    final repo = ref.watch(spaceRepositoryProvider);
+    final initial = _normalize(prefs.getStringList(key) ?? const []);
+    _watchSub?.cancel();
+    _watchSub = repo.watchPinnedSpaceIds(currentUserIdOrLocal()).listen(
+      (ids) async {
+        final next = _normalize(ids);
+        state = next;
+        await prefs.setStringList(key, next);
+      },
+    );
+    ref.onDispose(() {
+      _watchSub?.cancel();
+      _watchSub = null;
+    });
+    return initial;
+  }
+
+  bool isPinned(String spaceId) => state.contains(spaceId);
+
+  Future<void> toggle(String spaceId) async {
+    final before = state;
+    final pinned = !isPinned(spaceId);
+    final next = isPinned(spaceId)
+        ? [
+            for (final id in state)
+              if (id != spaceId) id,
+          ]
+        : [spaceId, ...state];
+    state = _normalize(next);
+    try {
+      await ref.read(sharedPreferencesProvider).setStringList(key, state);
+      await ref.read(spaceRepositoryProvider).setPinned(
+            spaceId: spaceId,
+            userId: currentUserIdOrLocal(),
+            pinned: pinned,
+          );
+    } catch (_) {
+      state = before;
+      await ref.read(sharedPreferencesProvider).setStringList(key, before);
+      rethrow;
+    }
+  }
+
+  List<String> _normalize(List<String> ids) {
+    final seen = <String>{};
+    return [
+      for (final id in ids)
+        if (id.trim().isNotEmpty && seen.add(id)) id,
+    ];
+  }
+}
+
+List<Space> sortSpacesByPinnedIds(
+  List<Space> spaces,
+  List<String> pinnedIds,
+) {
+  if (spaces.isEmpty || pinnedIds.isEmpty) return spaces;
+  final pinnedOrder = {
+    for (var index = 0; index < pinnedIds.length; index++)
+      pinnedIds[index]: index,
+  };
+  final sorted = [...spaces];
+  sorted.sort((a, b) {
+    final aOrder = pinnedOrder[a.id];
+    final bOrder = pinnedOrder[b.id];
+    if (aOrder == null && bOrder == null) return 0;
+    if (aOrder == null) return 1;
+    if (bOrder == null) return -1;
+    return aOrder.compareTo(bOrder);
+  });
+  return sorted;
 }
 
 class SpacesNotifier extends AsyncNotifier<List<Space>> {

@@ -175,6 +175,9 @@ class SyncEngine {
       case 'space_member':
         await _spaceClient.upsertMember(payload);
         break;
+      case 'space_member_preference':
+        await _spaceClient.updateMemberPreferences(payload);
+        break;
       case 'space_owner_transfer':
         await _spaceClient.transferOwnership(
           spaceId: payload['space_id'] as String,

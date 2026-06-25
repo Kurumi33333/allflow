@@ -23,6 +23,7 @@ class SpaceMember {
     this.approvedAt,
     this.removedBy,
     this.removedAt,
+    this.pinnedAt,
     DateTime? joinedAt,
     DateTime? updatedAt,
   })  : joinedAt = joinedAt ?? DateTime.now(),
@@ -41,4 +42,5 @@ class SpaceMember {
   final DateTime? approvedAt;
   final String? removedBy;
   final DateTime? removedAt;
+  final DateTime? pinnedAt;
 }

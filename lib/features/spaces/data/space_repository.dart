@@ -25,6 +25,7 @@ class SpaceRepository {
   static const _uuid = Uuid();
   static const _spaceEntityType = 'space';
   static const _spaceMemberEntityType = 'space_member';
+  static const _spaceMemberPreferenceEntityType = 'space_member_preference';
   static const _spaceOwnerTransferEntityType = 'space_owner_transfer';
 
   Future<List<Space>> getAll({String? userId}) async {
@@ -50,6 +51,16 @@ class SpaceRepository {
           .where((row) => pendingSpaceIds.contains(row.id))
           .map((row) => _spaceWithMemberCount(row, null))
           .toList();
+    });
+  }
+
+  Stream<List<String>> watchPinnedSpaceIds(String userId) {
+    return _db.spaceDao.watchActiveMembersByUserId(userId).map((members) {
+      final pinned = [
+        for (final member in members)
+          if (member.pinnedAt != null) member,
+      ]..sort((a, b) => b.pinnedAt!.compareTo(a.pinnedAt!));
+      return [for (final member in pinned) member.spaceId];
     });
   }
 

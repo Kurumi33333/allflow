@@ -18,6 +18,7 @@ class LocalSpaceMembers extends Table {
   TextColumn get avatarUrl => text().nullable()();
   DateTimeColumn get joinedAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get pinnedAt => dateTime().nullable()();
   TextColumn get approvedBy => text().nullable()();
   DateTimeColumn get approvedAt => dateTime().nullable()();
   TextColumn get removedBy => text().nullable()();

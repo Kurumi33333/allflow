@@ -23,22 +23,116 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 late final SharedPreferences sharedPrefs;
 
-void main() async {
+void main() {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   _RuntimeDiagnostics.install(binding);
-  await initializeDateFormatting('zh_CN');
-  sharedPrefs = await SharedPreferences.getInstance();
-  await Supabase.initialize(
-      url: SupabaseConfig.url, anonKey: SupabaseConfig.anonKey);
-  final authNotifier = AuthStateNotifier();
-  runApp(
-    ProviderScope(
+  runApp(const _BootstrapApp());
+}
+
+class _BootstrapApp extends StatefulWidget {
+  const _BootstrapApp();
+
+  @override
+  State<_BootstrapApp> createState() => _BootstrapAppState();
+}
+
+class _BootstrapAppState extends State<_BootstrapApp> {
+  SharedPreferences? _prefs;
+  AuthStateNotifier? _authNotifier;
+  GoRouter? _routerConfig;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_initialize());
+  }
+
+  @override
+  void dispose() {
+    _routerConfig?.dispose();
+    _authNotifier?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _initialize() async {
+    try {
+      await initializeDateFormatting('zh_CN');
+      final prefs = await SharedPreferences.getInstance();
+      sharedPrefs = prefs;
+      await Supabase.initialize(
+        url: SupabaseConfig.url,
+        anonKey: SupabaseConfig.anonKey,
+      );
+      final authNotifier = AuthStateNotifier();
+      final routerConfig = createAppRouter(authNotifier);
+      if (!mounted) {
+        routerConfig.dispose();
+        authNotifier.dispose();
+        return;
+      }
+      setState(() {
+        _prefs = prefs;
+        _authNotifier = authNotifier;
+        _routerConfig = routerConfig;
+      });
+    } catch (error, stackTrace) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'allflow startup',
+        ),
+      );
+      if (!mounted) return;
+      setState(() => _error = error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final prefs = _prefs;
+    final routerConfig = _routerConfig;
+    if (_error != null) {
+      return const _StartupFailureApp();
+    }
+    if (prefs == null || routerConfig == null) {
+      return const _StartupSplashApp();
+    }
+    return ProviderScope(
       overrides: [
-        sharedPreferencesProvider.overrideWithValue(sharedPrefs),
+        sharedPreferencesProvider.overrideWithValue(prefs),
       ],
-      child: MyApp(routerConfig: createAppRouter(authNotifier)),
-    ),
-  );
+      child: MyApp(routerConfig: routerConfig),
+    );
+  }
+}
+
+class _StartupSplashApp extends StatelessWidget {
+  const _StartupSplashApp();
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: _StartupSplashScreen(),
+    );
+  }
+}
+
+class _StartupFailureApp extends StatelessWidget {
+  const _StartupFailureApp();
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        backgroundColor: Colors.white,
+        body: SizedBox.expand(),
+      ),
+    );
+  }
 }
 
 class MyApp extends ConsumerStatefulWidget {
@@ -118,6 +212,9 @@ class _MyAppState extends ConsumerState<MyApp> {
           GlobalCupertinoLocalizations.delegate,
         ],
         routerConfig: widget.routerConfig,
+        builder: (context, child) => _StartupSplashOverlay(
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }
@@ -134,6 +231,72 @@ class _MyAppState extends ConsumerState<MyApp> {
       applied: applied,
       source: source,
       snapshot: snapshot,
+    );
+  }
+}
+
+class _StartupSplashOverlay extends StatefulWidget {
+  const _StartupSplashOverlay({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_StartupSplashOverlay> createState() => _StartupSplashOverlayState();
+}
+
+class _StartupSplashOverlayState extends State<_StartupSplashOverlay> {
+  bool _visible = true;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _timer = Timer(AppMotion.normal + AppMotion.normal, () {
+        if (!mounted) return;
+        setState(() => _visible = false);
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        widget.child,
+        if (_visible)
+          const IgnorePointer(
+            child: _StartupSplashScreen(),
+          ),
+      ],
+    );
+  }
+}
+
+class _StartupSplashScreen extends StatelessWidget {
+  const _StartupSplashScreen();
+
+  static const double _logoWidth = 196;
+
+  @override
+  Widget build(BuildContext context) {
+    return const ColoredBox(
+      color: Colors.white,
+      child: Center(
+        child: Image(
+          image: AssetImage('assets/icon/splash_icon.png'),
+          width: _logoWidth,
+          filterQuality: FilterQuality.high,
+          isAntiAlias: true,
+        ),
+      ),
     );
   }
 }
