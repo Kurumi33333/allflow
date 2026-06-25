@@ -1,0 +1,19 @@
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/icon/app_icon.png
+
+  adaptive_icon_background: "#F8F9FC"
+  adaptive_icon_foreground: assets/icon/android_foreground.png
+  adaptive_icon_monochrome: assets/icon/android_monochrome.png
+
+  web:
+    generate: true
+    image_path: assets/icon/app_icon.png
+    background_color: "#F8F9FC"
+    theme_color: "#0C3CA8"
+
+  remove_alpha_ios: true

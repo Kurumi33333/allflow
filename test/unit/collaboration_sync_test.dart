@@ -72,6 +72,55 @@ void main() {
     expect(jsonDecode(ops.single.payloadJson)['name'], '新项目组');
   });
 
+  test('pinning a space updates member row and queues sync payload', () async {
+    final repository = SpaceRepository(db);
+    final space = await repository.create(
+      Space(
+        id: 'pin-space',
+        name: '项目组',
+        type: 'group',
+        ownerId: 'user-1',
+      ),
+    );
+    await db.syncOperationDao.clearAll();
+
+    await repository.setPinned(
+      spaceId: space.id,
+      userId: 'user-1',
+      pinned: true,
+    );
+
+    final member = await db.spaceDao.getMemberBySpaceAndUser(
+      spaceId: space.id,
+      userId: 'user-1',
+    );
+    expect(member?.pinnedAt, isNot(equals(null)));
+    final ops = await db.syncOperationDao.getPending();
+    expect(ops, hasLength(1));
+    expect(ops.single.entityType, 'space_member_preference');
+    expect(
+      jsonDecode(ops.single.payloadJson)['pinned_at'],
+      isNot(equals(null)),
+    );
+
+    await repository.setPinned(
+      spaceId: space.id,
+      userId: 'user-1',
+      pinned: false,
+    );
+
+    final unpinned = await db.spaceDao.getMemberBySpaceAndUser(
+      spaceId: space.id,
+      userId: 'user-1',
+    );
+    expect(unpinned?.pinnedAt, equals(null));
+    expect(
+      jsonDecode((await db.syncOperationDao.getPending()).single.payloadJson)[
+          'pinned_at'],
+      equals(null),
+    );
+  });
+
   test('creating a shared task queues it for remote sync', () async {
     final spaceRepository = SpaceRepository(db);
     final repository = SharedTaskRepository(db);

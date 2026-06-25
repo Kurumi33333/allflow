@@ -57,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -130,6 +130,9 @@ class AppDatabase extends _$AppDatabase {
               'ON sync_operations '
               '(entity_type, entity_id, operation, status, created_at)',
             );
+          }
+          if (from < 7) {
+            await m.addColumn(localSpaceMembers, localSpaceMembers.pinnedAt);
           }
         },
       );

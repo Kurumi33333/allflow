@@ -514,6 +514,38 @@ void main() {
     expect(calls, ['space_owner_transfer:space-1:member-1']);
   });
 
+  test('push updates space member preference without member row upsert',
+      () async {
+    final calls = <String>[];
+    final now = DateTime(2026, 6, 1, 10);
+    await db.syncOperationDao.enqueue(
+      SyncOperationsCompanion.insert(
+        id: 'op-member-preference',
+        entityType: 'space_member_preference',
+        entityId: 'member-1',
+        operation: 'update',
+        payloadJson:
+            '{"space_id":"space-1","user_id":"user-1","pinned_at":"2026-06-01T02:00:00.000Z","updated_at":"2026-06-01T02:00:00.000Z"}',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: _FakeTaskCrudClient(const []),
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: _FakeSharedTaskClient(calls: calls),
+      spaceClient: _FakeSpaceSyncClient(calls: calls),
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+
+    await engine.push();
+
+    expect(calls, ['space_member_preference:update']);
+  });
+
   test('pull writes spaces members shared tasks receipts and update events',
       () async {
     final spaceClient = _FakeSpaceSyncClient(
@@ -538,6 +570,7 @@ void main() {
               'avatar_url': 'https://example.com/owner.png',
               'joined_at': '2026-06-01T08:00:00.000Z',
               'updated_at': '2026-06-01T08:30:00.000Z',
+              'pinned_at': '2026-06-01T08:40:00.000Z',
             },
           ],
         },
@@ -553,6 +586,7 @@ void main() {
           'avatar_url': null,
           'joined_at': '2026-06-01T10:00:00.000Z',
           'updated_at': '2026-06-01T10:30:00.000Z',
+          'pinned_at': null,
         },
       ],
     );
@@ -615,6 +649,8 @@ void main() {
     final members = await db.spaceDao.getMembersBySpaceId('space-1');
     expect(members, hasLength(2));
     expect(members.firstWhere((m) => m.userId == 'owner-1').displayName, '群主');
+    expect(
+        members.firstWhere((m) => m.userId == 'owner-1').pinnedAt, isNotNull);
     expect(members.firstWhere((m) => m.userId == 'user-1').status, 'pending');
     expect(
       SyncCursorStore(prefs).readCursor(
@@ -784,6 +820,11 @@ class _FakeSpaceSyncClient extends SupabaseSpaceClient {
   @override
   Future<void> upsertMember(Map<String, dynamic> data) async {
     calls?.add('space_member:upsert');
+  }
+
+  @override
+  Future<void> updateMemberPreferences(Map<String, dynamic> data) async {
+    calls?.add('space_member_preference:update');
   }
 
   @override

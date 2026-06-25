@@ -63,6 +63,7 @@ abstract final class AppIcons {
   static final IconData palette_outlined = SolarIconsBold.palette;
   static final IconData person = SolarIconsBold.userCircle;
   static final IconData person_outline = SolarIconsBold.user;
+  static final IconData pin = SolarIconsBold.pin;
   static final IconData plus = Icons.add_rounded;
   static final IconData psychology_outlined = SolarIconsBold.meditation;
   static final IconData restart_alt_outlined = SolarIconsBold.refresh;

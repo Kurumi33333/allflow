@@ -10,6 +10,7 @@ extension SpaceRepositoryMembers on SpaceRepository {
     String? displayName,
     String? avatarUrl,
     DateTime? updatedAt,
+    DateTime? pinnedAt,
     String? approvedBy,
     DateTime? approvedAt,
     String? removedBy,
@@ -27,6 +28,7 @@ extension SpaceRepositoryMembers on SpaceRepository {
         avatarUrl: Value(avatarUrl),
         joinedAt: joinedAt,
         updatedAt: Value(updatedAt ?? joinedAt),
+        pinnedAt: Value(pinnedAt),
         approvedBy: Value(approvedBy),
         approvedAt: Value(approvedAt),
         removedBy: Value(removedBy),
@@ -71,6 +73,27 @@ extension SpaceRepositoryMembers on SpaceRepository {
     return row == null ? null : localSpaceMemberToModel(row);
   }
 
+  Future<SpaceMember> setPinned({
+    required String spaceId,
+    required String userId,
+    required bool pinned,
+  }) async {
+    final current = await _requiredMember(spaceId: spaceId, userId: userId);
+    if (current.status != SpaceMemberStatus.active) {
+      throw const SpaceMemberPermissionException('只能置顶已加入空间');
+    }
+    final now = DateTime.now();
+    final updated = _copyMember(
+      current,
+      updatedAt: now,
+      pinnedAt: pinned ? now : null,
+      clearPinnedAt: !pinned,
+    );
+    await _db.spaceDao.upsertMember(spaceMemberToCompanion(updated));
+    await _enqueueMemberPreferenceSync(updated, now: now);
+    return updated;
+  }
+
   Future<SpaceMember> requestJoin({
     required String spaceId,
     required String userId,
@@ -92,6 +115,7 @@ extension SpaceRepositoryMembers on SpaceRepository {
           : SpaceMemberStatus.pending,
       displayName: displayName ?? existing?.displayName,
       avatarUrl: avatarUrl ?? existing?.avatarUrl,
+      pinnedAt: existing?.pinnedAt,
       joinedAt: existing?.joinedAt ?? now,
       updatedAt: now,
       approvedBy: existing?.approvedBy,
@@ -274,6 +298,8 @@ extension SpaceRepositoryMembers on SpaceRepository {
     String? displayName,
     String? avatarUrl,
     DateTime? updatedAt,
+    DateTime? pinnedAt,
+    bool clearPinnedAt = false,
     String? approvedBy,
     DateTime? approvedAt,
     String? removedBy,
@@ -289,6 +315,7 @@ extension SpaceRepositoryMembers on SpaceRepository {
       avatarUrl: avatarUrl ?? member.avatarUrl,
       joinedAt: member.joinedAt,
       updatedAt: updatedAt ?? member.updatedAt,
+      pinnedAt: clearPinnedAt ? null : pinnedAt ?? member.pinnedAt,
       approvedBy: approvedBy ?? member.approvedBy,
       approvedAt: approvedAt ?? member.approvedAt,
       removedBy: status == SpaceMemberStatus.active
@@ -324,6 +351,29 @@ extension SpaceRepositoryMembers on SpaceRepository {
       entityId: saved.id,
       operation: operation,
       payloadJson: jsonEncode(spaceMemberToJson(saved)),
+      now: now,
+    );
+  }
+
+  Future<void> _enqueueMemberPreferenceSync(
+    SpaceMember member, {
+    required DateTime now,
+  }) async {
+    final saved = await _db.spaceDao.getMemberBySpaceAndUser(
+      spaceId: member.spaceId,
+      userId: member.userId,
+    );
+    if (saved == null) return;
+    await _syncWriter.enqueueOrMerge(
+      entityType: SpaceRepository._spaceMemberPreferenceEntityType,
+      entityId: saved.id,
+      operation: 'update',
+      payloadJson: jsonEncode(<String, dynamic>{
+        'space_id': saved.spaceId,
+        'user_id': saved.userId,
+        'pinned_at': saved.pinnedAt?.toUtc().toIso8601String(),
+        'updated_at': saved.updatedAt.toUtc().toIso8601String(),
+      }),
       now: now,
     );
   }
