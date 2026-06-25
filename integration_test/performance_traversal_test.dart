@@ -399,6 +399,9 @@ class _AvailableSpeech implements CaptureSpeechService {
 
   @override
   Future<void> stopListening() async {}
+
+  @override
+  Future<void> cancelListening() async {}
 }
 
 List<Task> _buildTasks(int count) {

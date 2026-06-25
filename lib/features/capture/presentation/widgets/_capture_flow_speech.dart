@@ -4,42 +4,122 @@ part of 'capture_flow.dart';
 extension _CaptureFlowSpeechMethods on _CaptureFlowState {
   CaptureSpeechService get _speech => widget.speech ?? SpeechService.instance;
 
-  Future<void> _stopListening() {
+  void _prewarmSpeech() {
+    if (!mounted || _isDisposing || !widget.isActive) return;
+    if (_speechWarmUpFuture != null) return;
+    late final Future<bool> warmUp;
+    warmUp = _initializeSpeech(_speech).then((ok) {
+      if (!ok) {
+        if (identical(_speechWarmUpFuture, warmUp)) {
+          _speechWarmUpFuture = null;
+        }
+        return false;
+      }
+      return true;
+    });
+    _speechWarmUpFuture = warmUp;
+  }
+
+  Future<void> _stopListening({bool cancelAfterStop = false}) {
     final existing = _stopListeningFuture;
     if (existing != null) return existing;
-    final future = _speech.stopListening();
-    _stopListeningFuture = future.whenComplete(() {
+    final operation = () async {
+      await _speech.stopListening();
+      if (cancelAfterStop) {
+        await _speech.cancelListening();
+      }
+    }();
+    late final Future<void> trackedFuture;
+    trackedFuture = operation.whenComplete(() {
+      _voiceSessionActive = false;
+      if (!_isStartingVoiceCapture) {
+        _voiceStopRequested = false;
+      }
       _setVoiceState(_CaptureVoiceState.idle);
-      if (identical(_stopListeningFuture, future)) {
+      if (identical(_stopListeningFuture, trackedFuture)) {
         _stopListeningFuture = null;
       }
     });
-    return _stopListeningFuture!;
+    _stopListeningFuture = trackedFuture;
+    return trackedFuture;
+  }
+
+  Future<void> _cancelLateVoiceStart() async {
+    await _speech.stopListening();
+    await _speech.cancelListening();
+    _voiceSessionActive = false;
+    _setVoiceState(_CaptureVoiceState.idle);
+  }
+
+  Future<void> _toggleVoiceCapture() async {
+    if (_stopListeningFuture != null) {
+      _voiceStopRequested = true;
+      _voiceSessionActive = false;
+      _acceptSpeechResults = false;
+      await _stopListeningFuture;
+      if (!_isStartingVoiceCapture) {
+        _voiceStopRequested = false;
+      }
+      return;
+    }
+    final isActiveListening = _voiceSessionActive ||
+        _isStartingVoiceCapture ||
+        _voiceState != _CaptureVoiceState.idle ||
+        _speech.isListening;
+    if (isActiveListening) {
+      _voiceStopRequested = true;
+      _voiceSessionActive = false;
+      _acceptSpeechResults = false;
+      await _stopListening(cancelAfterStop: true);
+      return;
+    }
+    await _startVoiceCapture();
   }
 
   Future<void> _startVoiceCapture() async {
     if (!widget.isActive) return;
     if (ref.read(captureDraftsProvider).isProcessing) return;
     if (_isStartingVoiceCapture) return;
-    final service = _speech;
-    if (service.isListening) return;
     _isStartingVoiceCapture = true;
-    _setVoiceState(_CaptureVoiceState.starting);
+    _voiceStopRequested = false;
     try {
+      final pendingStop = _stopListeningFuture;
+      if (pendingStop != null) {
+        await pendingStop;
+        if (!mounted || _isDisposing || !widget.isActive) return;
+      }
+      final service = _speech;
+      if (service.isListening) {
+        await _stopListening(cancelAfterStop: true);
+        if (!mounted || _isDisposing || !widget.isActive) return;
+      }
+      if (_voiceStopRequested) return;
+      _setVoiceState(_CaptureVoiceState.starting);
       _acceptSpeechResults = false;
       _speechHadResult = false;
-      final ok = await _initializeSpeech(service);
+      final ok = await _ensureSpeechReady(service);
       if (!mounted || _isDisposing) return;
+      if (_voiceStopRequested) {
+        await _stopListening(cancelAfterStop: true);
+        return;
+      }
       if (!ok) {
+        _voiceSessionActive = false;
         _setVoiceState(_CaptureVoiceState.idle);
         showAppFeedbackSnackBar(context, context.l10n.captureVoiceInitFailed);
         return;
       }
       _acceptSpeechResults = true;
+      _voiceSessionActive = true;
       final started = await _startSpeechListening(service);
       if (!mounted || _isDisposing) return;
+      if (_voiceStopRequested) {
+        await _cancelLateVoiceStart();
+        return;
+      }
       if (!started) {
         _acceptSpeechResults = false;
+        _voiceSessionActive = false;
         _setVoiceState(_CaptureVoiceState.idle);
         showAppFeedbackSnackBar(context, context.l10n.captureVoiceInitFailed);
         return;
@@ -62,6 +142,19 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
     }
   }
 
+  Future<bool> _ensureSpeechReady(CaptureSpeechService service) async {
+    final warmUp = _speechWarmUpFuture;
+    if (warmUp != null) {
+      final ok = await warmUp;
+      if (!ok) {
+        _speechWarmUpFuture = null;
+        return _initializeSpeech(service);
+      }
+      return true;
+    }
+    return _initializeSpeech(service);
+  }
+
   Future<bool> _startSpeechListening(CaptureSpeechService service) async {
     try {
       return await service.startListening(
@@ -77,8 +170,10 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
               _acceptSpeechResults &&
               _voiceState != _CaptureVoiceState.idle;
           if (stoppedUnexpectedly) {
+            _voiceSessionActive = false;
             _setVoiceState(_CaptureVoiceState.idle);
           }
+          _voiceSessionActive = listening;
           _setVoiceState(listening
               ? _CaptureVoiceState.listening
               : _CaptureVoiceState.idle);
@@ -98,6 +193,7 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
   void _handleSpeechError(String errorMsg) {
     if (!_acceptSpeechResults) return;
     _acceptSpeechResults = false;
+    _voiceSessionActive = false;
     _setVoiceState(_CaptureVoiceState.idle);
     final noSpeechError =
         errorMsg == 'error_speech_timeout' || errorMsg == 'error_no_match';
@@ -121,6 +217,7 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
     _refreshSmartDecision();
     if (!finalResult) return;
     _acceptSpeechResults = false;
+    _voiceStopRequested = true;
     unawaited(_stopListening());
   }
 }
