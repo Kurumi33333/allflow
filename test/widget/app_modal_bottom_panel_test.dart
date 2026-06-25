@@ -89,12 +89,41 @@ void main() {
     expect(shape.borderRadius.bottomLeft.x, 0);
     expect(shape.borderRadius.bottomRight.x, 0);
   });
+
+  testWidgets('panel consumes keyboard inset without passing it to child', (
+    tester,
+  ) async {
+    const keyboardInset = 300.0;
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(
+            viewInsets: EdgeInsets.only(bottom: keyboardInset),
+            disableAnimations: true,
+          ),
+          child: _PanelHarness(child: _InsetProbe()),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('child inset:0'), findsOneWidget);
+    final rootHeight = tester.getSize(find.byType(_PanelHarness)).height;
+    expect(
+      tester.getBottomRight(find.byKey(AppModalBottomPanel.surfaceKey)).dy,
+      closeTo(rootHeight - keyboardInset, 0.1),
+    );
+  });
 }
 
 class _PanelHarness extends StatefulWidget {
-  const _PanelHarness({this.dismissEnabled = true});
+  const _PanelHarness({
+    this.dismissEnabled = true,
+    this.child = const SizedBox(height: 200),
+  });
 
   final bool dismissEnabled;
+  final Widget child;
 
   @override
   State<_PanelHarness> createState() => _PanelHarnessState();
@@ -122,10 +151,20 @@ class _PanelHarnessState extends State<_PanelHarness> {
             visible: _visible,
             dismissEnabled: widget.dismissEnabled,
             onDismiss: _dismiss,
-            child: const SizedBox(height: 200),
+            child: widget.child,
           ),
         ],
       ),
     );
+  }
+}
+
+class _InsetProbe extends StatelessWidget {
+  const _InsetProbe();
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.viewInsetsOf(context).bottom.toInt();
+    return Text('child inset:$bottom');
   }
 }

@@ -6,6 +6,7 @@ import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_bottom_panel_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/remote/supabase_task_client.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
@@ -99,9 +100,10 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
   bool _isStartingVoiceCapture = false;
   _CaptureVoiceState _voiceState = _CaptureVoiceState.idle;
   bool _acceptSpeechResults = true;
-  bool? _speechAvailable;
+  bool _speechHadResult = false;
   Future<void>? _stopListeningFuture;
   Timer? _highlightEntryTimer;
+  Timer? _panelFocusTimer;
   final FocusNode _inputFocusNode = FocusNode();
   final ValueNotifier<int> _processingOverlayFreezeSignal =
       ValueNotifier<int>(0);
@@ -115,9 +117,6 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
     if (widget.isActive) {
       WidgetsBinding.instance
           .addPostFrameCallback((_) => _focusAfterRouteEntry());
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => unawaited(_precheckSpeechAvailability()),
-      );
     }
   }
 
@@ -128,12 +127,10 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
       _acceptSpeechResults = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _focusAfterRouteEntry();
-        if (_speechAvailable == null) {
-          unawaited(_precheckSpeechAvailability());
-        }
       });
     } else if (oldWidget.isActive && !widget.isActive) {
       _acceptSpeechResults = false;
+      _panelFocusTimer?.cancel();
       _inputFocusNode.unfocus();
       unawaited(_stopListening());
     }
@@ -146,6 +143,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
     unawaited(_stopListening());
     _routeAnimation?.removeStatusListener(_handleRouteAnimationStatus);
     _highlightEntryTimer?.cancel();
+    _panelFocusTimer?.cancel();
     _inputFocusNode.dispose();
     _quickAddController.dispose();
     _processingOverlayFreezeSignal.dispose();
@@ -154,6 +152,14 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
 
   void _focusAfterRouteEntry() {
     if (!mounted || _isDisposing || !widget.isActive) return;
+    if (widget.presentation == CaptureFlowPresentation.panel) {
+      _panelFocusTimer?.cancel();
+      _panelFocusTimer = Timer(
+        AppBottomPanelTokens.motionDuration,
+        _ensureInputFocus,
+      );
+      return;
+    }
     final animation = ModalRoute.of(context)?.animation;
     if (animation == null || animation.status == AnimationStatus.completed) {
       _ensureInputFocus();
@@ -173,6 +179,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
   }
 
   void _ensureInputFocus() {
+    _panelFocusTimer = null;
     if (!mounted || _isDisposing || !widget.isActive) return;
     if (!_inputFocusNode.hasFocus) {
       _inputFocusNode.requestFocus();
@@ -239,7 +246,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                       recognitionHint: recognitionHint,
                       hasRecognizedDueAt: hasRecognizedDueAt,
                       isVoiceActive: isVoiceActive,
-                      voiceEnabled: _speechAvailable != false,
+                      voiceEnabled: true,
                       voiceUnavailableMessage: l10n.captureVoiceInitFailed,
                       onInputChanged: (_) => _refreshSmartDecision(),
                       onQuickAddSubmit: () => unawaited(
@@ -296,7 +303,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                 recognitionHint: recognitionHint,
                 hasRecognizedDueAt: hasRecognizedDueAt,
                 isVoiceActive: isVoiceActive,
-                voiceEnabled: _speechAvailable != false,
+                voiceEnabled: true,
                 voiceUnavailableMessage: l10n.captureVoiceInitFailed,
                 onVoiceTap: () => unawaited(_startVoiceCapture()),
                 onSubmit: () => unawaited(

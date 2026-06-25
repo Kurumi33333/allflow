@@ -869,7 +869,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureVoiceListening => '正在聆听，请说话...';
 
   @override
-  String get captureVoiceRecognitionFailed => '语音识别未能启动，请检查系统语音服务及麦克风权限';
+  String get captureVoiceNoSpeech => '没有听到语音，请再试一次';
+
+  @override
+  String get captureVoiceRecognitionFailed => '语音识别未能启动，请检查 Allflow 和系统语音引擎的麦克风权限';
 
   @override
   String get captureProcessingTitle => '正在解析任务';

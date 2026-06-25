@@ -264,7 +264,7 @@ class _CaptureQuickAddTextField extends StatelessWidget {
       key: const Key('captureQuickAddTextField'),
       controller: controller,
       focusNode: focusNode,
-      autofocus: true,
+      autofocus: false,
       onChanged: onInputChanged,
       keyboardType: TextInputType.multiline,
       textInputAction: TextInputAction.newline,

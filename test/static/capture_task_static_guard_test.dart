@@ -39,11 +39,14 @@ void main() {
     );
   });
 
-  test('speech initialization failure is cached and guarded', () {
+  test('speech initialization failure is retryable and permission guarded', () {
     final service =
         File('lib/services/speech/speech_service.dart').readAsStringSync();
 
-    expect(service, contains('_initializationFailed'));
+    expect(service, contains('_needsReset'));
+    expect(service, contains('_speech.hasPermission'));
+    expect(service, contains('SpeechToText.androidNoBluetooth'));
+    expect(service, isNot(contains('_initializationFailed')));
     expect(service, contains('on PlatformException'));
     expect(service, contains('on MissingPluginException'));
   });

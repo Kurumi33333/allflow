@@ -33,8 +33,9 @@ void main() {
 
     final field = find.byKey(const Key('captureQuickAddTextField'));
     expect(field, findsOneWidget);
-    expect(tester.widget<TextField>(field).focusNode?.hasFocus, isTrue);
+    expect(tester.widget<TextField>(field).focusNode?.hasFocus, isFalse);
     await _pumpPanelMotion(tester);
+    expect(tester.widget<TextField>(field).focusNode?.hasFocus, isTrue);
     expect(find.byType(CapturePage), findsNothing);
     expect(find.text('current-page'), findsOneWidget);
     expect(find.byTooltip('添加附件'), findsOneWidget);
@@ -279,7 +280,7 @@ class _FakeSpeech implements CaptureSpeechService {
     required ValueChanged<String> onResult,
     ValueChanged<String>? onPartial,
     ValueChanged<bool>? onListeningChanged,
-    VoidCallback? onError,
+    ValueChanged<String>? onError,
   }) async {
     _listening = true;
     _partial = onPartial;

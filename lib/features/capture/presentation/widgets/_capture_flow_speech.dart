@@ -20,7 +20,6 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
   Future<void> _startVoiceCapture() async {
     if (!widget.isActive) return;
     if (ref.read(captureDraftsProvider).isProcessing) return;
-    if (_speechAvailable == false) return;
     if (_isStartingVoiceCapture) return;
     final service = _speech;
     if (service.isListening) return;
@@ -28,17 +27,13 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
     _setVoiceState(_CaptureVoiceState.starting);
     try {
       _acceptSpeechResults = false;
-      final ok =
-          _speechAvailable == true ? true : await _initializeSpeech(service);
+      _speechHadResult = false;
+      final ok = await _initializeSpeech(service);
       if (!mounted || _isDisposing) return;
       if (!ok) {
         _setVoiceState(_CaptureVoiceState.idle);
-        setState(() => _speechAvailable = false);
         showAppFeedbackSnackBar(context, context.l10n.captureVoiceInitFailed);
         return;
-      }
-      if (_speechAvailable != true) {
-        setState(() => _speechAvailable = true);
       }
       _acceptSpeechResults = true;
       final started = await _startSpeechListening(service);
@@ -46,7 +41,6 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
       if (!started) {
         _acceptSpeechResults = false;
         _setVoiceState(_CaptureVoiceState.idle);
-        setState(() => _speechAvailable = false);
         showAppFeedbackSnackBar(context, context.l10n.captureVoiceInitFailed);
         return;
       }
@@ -68,14 +62,6 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
     }
   }
 
-  Future<void> _precheckSpeechAvailability() async {
-    if (!mounted || _isDisposing || !widget.isActive) return;
-    if (ref.read(captureDraftsProvider).isProcessing) return;
-    final ok = await _initializeSpeech(_speech);
-    if (!mounted || _isDisposing || !widget.isActive) return;
-    setState(() => _speechAvailable = ok);
-  }
-
   Future<bool> _startSpeechListening(CaptureSpeechService service) async {
     try {
       return await service.startListening(
@@ -91,24 +77,15 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
               _acceptSpeechResults &&
               _voiceState != _CaptureVoiceState.idle;
           if (stoppedUnexpectedly) {
-            _acceptSpeechResults = false;
-            showAppFeedbackSnackBar(
-              context,
-              context.l10n.captureVoiceRecognitionFailed,
-            );
+            _setVoiceState(_CaptureVoiceState.idle);
           }
           _setVoiceState(listening
               ? _CaptureVoiceState.listening
               : _CaptureVoiceState.idle);
         },
-        onError: () {
+        onError: (errorMsg) {
           if (!mounted || _isDisposing) return;
-          _acceptSpeechResults = false;
-          _setVoiceState(_CaptureVoiceState.idle);
-          showAppFeedbackSnackBar(
-            context,
-            context.l10n.captureVoiceRecognitionFailed,
-          );
+          _handleSpeechError(errorMsg);
         },
       );
     } on PlatformException {
@@ -118,12 +95,26 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
     }
   }
 
+  void _handleSpeechError(String errorMsg) {
+    if (!_acceptSpeechResults) return;
+    _acceptSpeechResults = false;
+    _setVoiceState(_CaptureVoiceState.idle);
+    final noSpeechError =
+        errorMsg == 'error_speech_timeout' || errorMsg == 'error_no_match';
+    if (noSpeechError && _speechHadResult) return;
+    final message = noSpeechError
+        ? context.l10n.captureVoiceNoSpeech
+        : context.l10n.captureVoiceRecognitionFailed;
+    showAppFeedbackSnackBar(context, message);
+  }
+
   void _handleSpeechText(String text, {required bool finalResult}) {
     if (!mounted || _isDisposing || !widget.isActive || !_acceptSpeechResults) {
       return;
     }
     final trimmed = _boundedCaptureInput(text, notify: finalResult);
     if (trimmed.isEmpty) return;
+    _speechHadResult = true;
     _quickAddController.text = trimmed;
     _quickAddController.selection =
         TextSelection.collapsed(offset: trimmed.length);

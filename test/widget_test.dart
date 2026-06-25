@@ -33,6 +33,7 @@ import 'package:allflow/features/auth/presentation/pages/login_page.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
+import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -763,6 +764,7 @@ Widget _buildTestApp(Widget home) {
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(_prefs),
+      todayTasksProvider.overrideWith(_EmptyTodayTasksNotifier.new),
     ],
     child: MaterialApp(
       locale: const Locale('zh', 'CN'),
@@ -780,6 +782,11 @@ Widget _buildTestApp(Widget home) {
       },
     ),
   );
+}
+
+class _EmptyTodayTasksNotifier extends TodayTasksNotifier {
+  @override
+  Future<List<Task>> build() async => const [];
 }
 
 void _noopSelectDate(DateTime date) {}
