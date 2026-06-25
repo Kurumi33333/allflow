@@ -8,22 +8,17 @@ import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.d
 import 'package:allflow/features/home/presentation/widgets/inbox_page_time_logic.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
+import 'package:allflow/features/tasks/presentation/actions/task_space_actions.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/features/tasks/utils/task_search.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
-import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
-import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
-import 'package:allflow/models/shared_task.dart';
-import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_inline_header_search.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
-import 'package:allflow/shared/widgets/space_picker_sheet.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
-import 'package:allflow/core/auth/current_user.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -105,33 +100,8 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     );
   }
 
-  Future<void> _handleSendToSpace(Task task) async {
-    final space = await showSpacePickerSheet(context);
-    if (space == null || !mounted) return;
-    await _sendTaskToSpace(task, space);
-  }
-
-  Future<void> _sendTaskToSpace(Task task, Space space) async {
-    final userId = currentUserIdOrLocal();
-    final sharedTask = SharedTask.fromTask(
-      task,
-      spaceId: space.id,
-      spaceName: space.name,
-      createdBy: userId,
-      postedBy: publisherNameFrom(ref.read(settingsProvider).displayName),
-    );
-    await ref.read(sharedTasksProvider.notifier).addSharedTask(sharedTask);
-    await ref.read(taskActionsProvider.notifier).deleteTask(task.id);
-    if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text('已发送到 ${space.name}，本地任务已移除'),
-        duration: const Duration(seconds: 3),
-      ),
-    );
-  }
+  Future<void> _handleSendToSpace(Task task) =>
+      sendTaskToSpace(context: context, ref: ref, task: task);
 
   Future<void> _handleDeleteTap(Task task) async {
     final l10n = context.l10n;
