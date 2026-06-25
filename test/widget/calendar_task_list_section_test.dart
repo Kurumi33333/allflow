@@ -132,6 +132,45 @@ void main() {
     expect(shapeDecoration.shape, isA<SmoothRectangleBorder>());
   });
 
+  testWidgets('pending rows can expose send to space action', (tester) async {
+    Task? sentTask;
+    final task = Task(
+      id: 'calendar-send-task',
+      userId: 'user-1',
+      title: '发送任务',
+      dueAt: DateTime(2026, 5, 27, 9),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CalendarTaskListSection(
+            now: DateTime(2026, 5, 27),
+            tasks: [task],
+            onTaskTap: (_) {},
+            onTaskCompleteTap: (_, __) {},
+            onTaskDelete: (_) {},
+            onTaskSendToSpace: (task) => sentTask = task,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(AppMotion.taskStateFade);
+
+    await tester.drag(
+      find.byType(Slidable).first,
+      Offset(AppSlidableTokens.actionPaneWidth(2), 0),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('发送'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('发送'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(sentTask, task);
+  });
+
   testWidgets('marks pulled shared tasks in calendar task rows',
       (tester) async {
     await tester.pumpWidget(

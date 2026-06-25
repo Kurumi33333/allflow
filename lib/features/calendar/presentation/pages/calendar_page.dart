@@ -9,6 +9,7 @@ import 'package:allflow/features/calendar/presentation/widgets/calendar_month_gr
 import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
 import 'package:allflow/features/calendar/presentation/providers/calendar_tasks_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
+import 'package:allflow/features/tasks/presentation/actions/task_space_actions.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/utils/task_search.dart';
 import 'package:allflow/models/task.dart';
@@ -100,6 +101,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       ref.read(taskActionsProvider.notifier).setComplete(task, newState),
     );
   }
+
+  Future<void> _handleSendToSpace(Task task) =>
+      sendTaskToSpace(context: context, ref: ref, task: task);
 
   Future<void> _handleDeleteTap(Task task) async {
     final l10n = context.l10n;
@@ -193,6 +197,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               onTaskTap: _openTask,
               onTaskCompleteTap: _toggleTaskComplete,
               onTaskDelete: _handleDeleteTap,
+              onTaskSendToSpace: _handleSendToSpace,
               horizontalInset: AppSpacing.pageHorizontal,
               bottomPadding: bottomInset + AppSpacing.xl,
             ),

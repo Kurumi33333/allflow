@@ -16,6 +16,7 @@ class CalendarTaskListSection extends StatelessWidget {
     required this.onTaskTap,
     required this.onTaskCompleteTap,
     required this.onTaskDelete,
+    this.onTaskSendToSpace,
     this.horizontalInset = AppSpacing.none,
     this.bottomPadding = AppSpacing.none,
   });
@@ -25,6 +26,7 @@ class CalendarTaskListSection extends StatelessWidget {
   final void Function(Task task) onTaskTap;
   final void Function(Task task, Offset checkboxCenter) onTaskCompleteTap;
   final void Function(Task task) onTaskDelete;
+  final void Function(Task task)? onTaskSendToSpace;
   final double horizontalInset;
   final double bottomPadding;
 
@@ -40,6 +42,7 @@ class CalendarTaskListSection extends StatelessWidget {
             onTaskTap: onTaskTap,
             onTaskCompleteTap: onTaskCompleteTap,
             onTaskDelete: onTaskDelete,
+            onTaskSendToSpace: onTaskSendToSpace,
             horizontalInset: horizontalInset,
             bottomPadding: bottomPadding,
           ),
@@ -57,6 +60,7 @@ class CalendarTaskListSliver extends StatelessWidget {
     required this.onTaskTap,
     required this.onTaskCompleteTap,
     required this.onTaskDelete,
+    this.onTaskSendToSpace,
     this.horizontalInset = AppSpacing.none,
     this.bottomPadding = AppSpacing.none,
   });
@@ -66,6 +70,7 @@ class CalendarTaskListSliver extends StatelessWidget {
   final void Function(Task task) onTaskTap;
   final void Function(Task task, Offset checkboxCenter) onTaskCompleteTap;
   final void Function(Task task) onTaskDelete;
+  final void Function(Task task)? onTaskSendToSpace;
   final double horizontalInset;
   final double bottomPadding;
 
@@ -92,6 +97,9 @@ class CalendarTaskListSliver extends StatelessWidget {
               onCompleteToggle: () => onTaskCompleteTap(task, Offset.zero),
               onEdit: () => onTaskTap(task),
               onDelete: () => onTaskDelete(task),
+              onSendToSpace: onTaskSendToSpace == null
+                  ? null
+                  : () => onTaskSendToSpace!(task),
               horizontalSurfaceInset: horizontalInset,
               child: InboxTaskRow(
                 title: task.title,
