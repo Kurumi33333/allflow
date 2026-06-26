@@ -673,7 +673,7 @@ void main() {
     expect(events.single.data['id'], 'event-1');
   });
 
-  test('space join lookup fetches only the targeted space', () async {
+  test('space join lookup uses invite-code RPC result directly', () async {
     final client = _FakeSpaceClient();
 
     final row = await resolveJoinSpaceByInviteCode(
@@ -683,8 +683,9 @@ void main() {
 
     expect(client.resolveInviteCodeCount, 1);
     expect(client.lastInviteCode, 'INVITE-001');
-    expect(client.fetchByIdCount, 1);
+    expect(client.fetchByIdCount, 0);
     expect(row?['id'], 'space-1');
+    expect(row?['member_count'], 1);
   });
 }
 
@@ -872,9 +873,16 @@ class _FakeSpaceClient implements SpaceJoinRemoteClient {
   }) async {}
 
   @override
-  Future<String?> resolveInviteCode(String inviteCode) async {
+  Future<Map<String, dynamic>?> resolveInviteCode(String inviteCode) async {
     resolveInviteCodeCount += 1;
     lastInviteCode = inviteCode;
-    return 'space-1';
+    return <String, dynamic>{
+      'id': 'space-1',
+      'name': '高数班',
+      'type': 'class',
+      'owner_id': 'owner-1',
+      'invite_code': 'INVITE-001',
+      'member_count': 1,
+    };
   }
 }

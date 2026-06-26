@@ -11,6 +11,8 @@ import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/actions/app_color_swatch_button.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
@@ -22,7 +24,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
-import 'package:motor/motor.dart';
 
 void main() {
   testWidgets('settings profile and groups use lighter hierarchy radii',
@@ -196,18 +197,28 @@ void main() {
 
     expect(find.text('浅色模式'), findsNothing);
     expect(find.text('深色模式'), findsNothing);
-    expect(find.byIcon(AppIcons.wb_sunny), findsOneWidget);
-    expect(find.byIcon(AppIcons.dark_mode), findsNothing);
-    expect(find.text('Auto'), findsOneWidget);
+    expect(find.text('Auto'), findsNothing);
+    expect(_themeModeButton(AppIcons.wb_sunny), findsOneWidget);
+    expect(_themeModeButton(AppIcons.dark_mode), findsNothing);
+    final themeCard = find.ancestor(
+      of: _themeModeButton(AppIcons.wb_sunny),
+      matching: find.byType(AppCard),
+    );
     expect(
-      find.descendant(
-        of: find.ancestor(
-          of: find.text('Auto'),
-          matching: find.byType(AppActionRow),
-        ),
-        matching: find.byType(Switch),
-      ),
+      find.descendant(of: themeCard, matching: find.text('跟随系统')),
       findsOneWidget,
+    );
+    expect(
+      find.descendant(of: themeCard, matching: find.byType(AppIconButton)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: themeCard, matching: find.byType(Switch)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: themeCard, matching: find.byType(Divider)),
+      findsNothing,
     );
 
     await tester.tap(find.byTooltip('返回').last);
@@ -528,26 +539,33 @@ void main() {
     await tester.tap(find.text('应用主题'));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(AppIcons.wb_sunny), findsOneWidget);
-    expect(find.byIcon(AppIcons.dark_mode), findsNothing);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SettingsPage)),
+      listen: false,
+    );
+
+    expect(container.read(settingsProvider).themeMode, ThemeMode.system);
+    expect(_themeModeButton(AppIcons.wb_sunny), findsOneWidget);
+    expect(_themeSwitch(tester).value, isTrue);
 
     await tester.tap(find.byTooltip('深色模式'));
-    await tester.pump();
-
-    expect(find.byType(SingleMotionBuilder), findsWidgets);
-    expect(find.byIcon(AppIcons.dark_mode), findsOneWidget);
-    expect(find.byIcon(AppIcons.wb_sunny), findsOneWidget);
-
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(AppIcons.dark_mode), findsOneWidget);
-    expect(find.byIcon(AppIcons.wb_sunny), findsNothing);
+    expect(container.read(settingsProvider).themeMode, ThemeMode.dark);
+    expect(_themeModeButton(AppIcons.dark_mode), findsOneWidget);
+    expect(_themeSwitch(tester).value, isFalse);
 
     await tester.tap(find.byTooltip('浅色模式'));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(AppIcons.wb_sunny), findsOneWidget);
-    expect(find.byIcon(AppIcons.dark_mode), findsNothing);
+    expect(container.read(settingsProvider).themeMode, ThemeMode.light);
+    expect(_themeModeButton(AppIcons.wb_sunny), findsOneWidget);
+
+    await tester.tap(find.text('跟随系统'));
+    await tester.pumpAndSettle();
+
+    expect(container.read(settingsProvider).themeMode, ThemeMode.system);
+    expect(_themeSwitch(tester).value, isTrue);
   });
 
   testWidgets('theme detail selects and persists color preset', (tester) async {
@@ -577,14 +595,58 @@ void main() {
     await tester.tap(find.text('应用主题'));
     await tester.pumpAndSettle();
 
-    expect(find.text('青色'), findsOneWidget);
+    for (final preset in AppThemePreset.values) {
+      expect(find.text(preset.label), findsNothing);
+    }
+    expect(
+      find.byType(AppColorSwatchButton),
+      findsNWidgets(AppThemePreset.values.length),
+    );
+    _expectStableSwatchSizes(tester);
+    expect(_swatchButton(tester, AppThemePreset.blue).selected, isTrue);
 
-    await tester.tap(find.text('青色'));
+    await tester.tap(find.byTooltip('青色'));
     await tester.pumpAndSettle();
 
     expect(container.read(settingsProvider).themePreset, AppThemePreset.cyan);
     expect(prefs.getString('settings.theme_preset'), 'cyan');
+    _expectStableSwatchSizes(tester);
+    expect(_swatchButton(tester, AppThemePreset.cyan).selected, isTrue);
   });
+}
+
+Finder _themeModeButton(IconData icon) {
+  return find.byWidgetPredicate(
+    (widget) => widget is AppIconButton && widget.icon == icon,
+  );
+}
+
+Switch _themeSwitch(WidgetTester tester) {
+  final row = find.widgetWithText(AppActionRow, '跟随系统').last;
+  return tester.widget<Switch>(
+    find.descendant(of: row, matching: find.byType(Switch)),
+  );
+}
+
+void _expectStableSwatchSizes(WidgetTester tester) {
+  for (var i = 0; i < AppThemePreset.values.length; i += 1) {
+    expect(
+      tester.getSize(find.byType(AppColorSwatchButton).at(i)),
+      const Size.square(AppActionTokens.iconBtnSizeMd),
+    );
+  }
+}
+
+AppColorSwatchButton _swatchButton(
+  WidgetTester tester,
+  AppThemePreset preset,
+) {
+  return tester.widget<AppColorSwatchButton>(
+    find.byWidgetPredicate(
+      (widget) =>
+          widget is AppColorSwatchButton && widget.tooltip == preset.label,
+    ),
+  );
 }
 
 class _SlowBoolPreferencesStore extends InMemorySharedPreferencesStore {

@@ -241,6 +241,12 @@ function shanghaiIsoDateParts(iso: string): { year: number; month: number; day: 
   return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
 }
 
+function shanghaiTimePartsFromIso(iso: string): { hour: number; minute: number } | null {
+  const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if (!match) return null;
+  return { hour: Number(match[4]), minute: Number(match[5]) };
+}
+
 function addDaysToShanghaiIsoDate(iso: string, plusDays: number): { year: number; month: number; day: number } | null {
   const parts = shanghaiIsoDateParts(iso);
   if (!parts) return null;
@@ -248,9 +254,62 @@ function addDaysToShanghaiIsoDate(iso: string, plusDays: number): { year: number
   return { year: utc.getUTCFullYear(), month: utc.getUTCMonth() + 1, day: utc.getUTCDate() };
 }
 
+function mergeShanghaiDateWithExistingTime(dateIso: string, timeIso: string | null): string | null {
+  if (!timeIso) return null;
+  const date = shanghaiIsoDateParts(dateIso);
+  const time = shanghaiTimePartsFromIso(timeIso);
+  if (!date || !time) return null;
+  return buildShanghaiIso(date.year, date.month, date.day, time.hour, time.minute);
+}
+
 export interface TimeParseResult {
   dueAt: string;
   timeText: string;
+}
+
+interface ScheduleEntry {
+  courseName: string;
+  dueAt: string;
+}
+
+function normalizeCourseKey(value: string | null | undefined): string {
+  return (value ?? '').replace(/\s+/g, '').toLowerCase();
+}
+
+function parseScheduleEntries(sourceText: string, referenceNow: Date): ScheduleEntry[] {
+  const reference = shanghaiDateParts(referenceNow);
+  return sourceText
+    .split(/\n/)
+    .map((line) => line.replace(/^.*?(?:考试预排表|考试安排|考试时间表)\s*[:：]\s*/, '').trim())
+    .map((line) => {
+      const match = line.match(
+        /^\s*(?:[-*•]\s*)?([A-Za-z0-9+#\u4e00-\u9fa5][A-Za-z0-9+#\u4e00-\u9fa5\s]*?)\s+(\d{1,2})\s*(?:[.．/-]|月)\s*(\d{1,2})\s*(?:日|号)?[\s\S]*?(\d{1,2})\s*[:：]\s*(\d{2})/,
+      );
+      if (!match) return null;
+      const courseName = match[1].replace(/\s+/g, ' ').trim();
+      const month = Number(match[2]);
+      const day = Number(match[3]);
+      const hour = Number(match[4]);
+      const minute = Number(match[5]);
+      if (
+        !courseName ||
+        month < 1 ||
+        month > 12 ||
+        day < 1 ||
+        day > 31 ||
+        hour < 0 ||
+        hour > 23 ||
+        minute < 0 ||
+        minute > 59
+      ) {
+        return null;
+      }
+      return {
+        courseName,
+        dueAt: buildShanghaiIso(reference.year, month, day, hour, minute),
+      };
+    })
+    .filter((entry): entry is ScheduleEntry => entry !== null);
 }
 
 function extractTimeText(normalized: string): string {
@@ -359,6 +418,32 @@ function splitByClause(text: string): string[] {
     .filter(Boolean);
 }
 
+function hasRelativeDatePhrase(text: string): boolean {
+  return /今天|明天|后天|今晚|明晚|(?:本周|下周)?周[一二三四五六日天]/.test(text);
+}
+
+function taskMatchesScheduleEntry(task: TaskDraft, entry: ScheduleEntry): boolean {
+  const courseKey = normalizeCourseKey(entry.courseName);
+  if (!courseKey) return false;
+  const taskText = `${task.title} ${task.course_name ?? ''} ${task.note ?? ''}`;
+  if (!/考|考试/.test(taskText)) return false;
+  return normalizeCourseKey(taskText).includes(courseKey);
+}
+
+function correctScheduledExamTasks(tasks: TaskDraft[], scheduleEntries: ScheduleEntry[]): TaskDraft[] {
+  if (scheduleEntries.length === 0) return tasks;
+  return tasks.map((task) => {
+    const entry = scheduleEntries.find((item) => taskMatchesScheduleEntry(task, item));
+    if (!entry || task.due_at === entry.dueAt) return task;
+    return {
+      ...task,
+      due_at: entry.dueAt,
+      time_parse_source: 'corrected',
+      confidence: { ...task.confidence, due_at: Math.max(0.9, task.confidence?.due_at ?? 0.9) },
+    };
+  });
+}
+
 function cleanTitleAfterTimeRemoval(title: string): string {
   return title
     .replace(/^(在|于|到|要)\s*/, '')
@@ -451,12 +536,15 @@ function sanitizeDueAt(task: TaskDraft, sourceText: string, referenceNow: Date):
     parsed.getHours() !== inferredParsed.getHours() ||
     parsed.getMinutes() !== inferredParsed.getMinutes();
 
-  if (/下周/.test(scopedText) && dateConflict) {
+  if (hasRelativeDatePhrase(scopedText) && dateConflict) {
     const titleAdjusted = removeTimeFromTitle(task.title ?? '', inferred.timeText);
+    const correctedDueAt = hasTimeHint
+      ? inferred.dueAt
+      : mergeShanghaiDateWithExistingTime(inferred.dueAt, task.due_at) ?? inferred.dueAt;
     return {
       ...task,
       title: titleAdjusted.title,
-      due_at: inferred.dueAt,
+      due_at: correctedDueAt,
       time_parse_source: 'corrected',
       time_text_removed: titleAdjusted.removed,
       time_text: titleAdjusted.removed ? inferred.timeText : null,
@@ -622,8 +710,10 @@ function removeCancelledTasks(tasks: TaskDraft[], sourceText: string): TaskDraft
 }
 
 export function sanitizeParseResult(result: ParseResult, sourceText: string, referenceNow: Date): ParseResult {
+  const scheduleEntries = parseScheduleEntries(sourceText, referenceNow);
   const sanitizedTasks = result.tasks.map((task) => sanitizeDueAt(task, sourceText, referenceNow));
-  const dependencyCorrected = correctPreviousDayDependencies(sanitizedTasks, sourceText);
+  const scheduleCorrected = correctScheduledExamTasks(sanitizedTasks, scheduleEntries);
+  const dependencyCorrected = correctPreviousDayDependencies(scheduleCorrected, sourceText);
   const progressChecked = addMissingProgressChecks(dependencyCorrected, sourceText, referenceNow);
   const weeklyCorrected = correctWeeklyTasks(progressChecked, sourceText, referenceNow);
   return {

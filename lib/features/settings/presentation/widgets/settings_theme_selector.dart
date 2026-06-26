@@ -1,18 +1,14 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
-import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_theme_preset.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
-import 'package:allflow/features/settings/presentation/widgets/settings_interactive_sections.dart';
 import 'package:allflow/l10n/app_localizations.dart';
-import 'package:allflow/shared/widgets/actions/app_chip.dart';
+import 'package:allflow/shared/widgets/actions/app_action_row.dart';
+import 'package:allflow/shared/widgets/actions/app_color_swatch_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:motor/motor.dart';
 
 class SettingsThemeSelector extends ConsumerWidget {
   const SettingsThemeSelector({
@@ -32,11 +28,13 @@ class SettingsThemeSelector extends ConsumerWidget {
         ref.watch(settingsProvider.select((value) => value.themeMode));
     final selectedPreset =
         ref.watch(settingsProvider.select((value) => value.themePreset));
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final brightness = Theme.of(context).brightness;
     final auto = selectedMode == ThemeMode.system;
-    final effectiveMode =
-        selectedMode == ThemeMode.dark ? ThemeMode.dark : ThemeMode.light;
+    final effectiveMode = auto
+        ? (brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light)
+        : selectedMode;
+    final nextMode =
+        effectiveMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
 
     return Column(
       children: [
@@ -44,205 +42,55 @@ class SettingsThemeSelector extends ConsumerWidget {
           padding: const EdgeInsets.all(AppSpacing.cardPadding),
           child: Center(
             child: AppIconButton(
-              icon: AppIcons.wb_sunny,
-              iconWidget: _ThemeModeMotionIcon(
-                icon: effectiveMode == ThemeMode.dark
-                    ? AppIcons.dark_mode
-                    : AppIcons.wb_sunny,
-              ),
-              tooltip: effectiveMode == ThemeMode.dark
-                  ? l10n.settingsThemeLight
-                  : l10n.settingsThemeDark,
-              variant: AppActionVariant.secondary,
-              shape: AppIconButtonShape.roundedRect,
+              icon: effectiveMode == ThemeMode.dark
+                  ? AppIcons.dark_mode
+                  : AppIcons.wb_sunny,
+              tooltip: nextMode == ThemeMode.dark
+                  ? l10n.settingsThemeDark
+                  : l10n.settingsThemeLight,
               size: AppActionSize.lg,
-              onPressed: () => onModeSelected(
-                effectiveMode == ThemeMode.dark
-                    ? ThemeMode.light
-                    : ThemeMode.dark,
-              ),
+              onPressed: () => onModeSelected(nextMode),
             ),
           ),
         ),
-        Divider(
-          height: 1,
-          indent: AppActionTokens.settingsDividerIndent,
-          color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
-        ),
-        SettingsSwitchRow(
-          isDark: isDark,
-          icon: AppIcons.auto_awesome,
-          title: 'Auto',
-          value: auto,
-          onChanged: (value) => onModeSelected(
-            value ? ThemeMode.system : effectiveMode,
+        AppActionRow(
+          title: l10n.settingsFollowSystem,
+          trailing: Switch(
+            value: auto,
+            onChanged: (value) => onModeSelected(
+              value ? ThemeMode.system : effectiveMode,
+            ),
           ),
-          dense: true,
-        ),
-        Divider(
-          height: 1,
-          indent: AppActionTokens.settingsDividerIndent,
-          color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+          onTap: () => onModeSelected(auto ? effectiveMode : ThemeMode.system),
+          fixedHeight: AppActionTokens.settingsRowHeight,
         ),
         Padding(
-          padding: const EdgeInsets.all(AppSpacing.cardPadding),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.cardPadding,
+            AppSpacing.sm,
+            AppSpacing.cardPadding,
+            AppSpacing.cardPadding,
+          ),
           child: Align(
-            alignment: Alignment.centerLeft,
+            alignment: Alignment.center,
             child: Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.md,
+              runSpacing: AppSpacing.md,
               children: [
                 for (final preset in AppThemePreset.values)
-                  AppChip(
-                    label: preset.label,
+                  AppColorSwatchButton(
+                    tooltip: preset.label,
+                    semanticLabel: preset.label,
+                    color: preset.primaryFor(brightness),
                     selected: preset == selectedPreset,
-                    onTap: () => onPresetSelected(preset),
-                    leading: _ThemePresetSwatch(
-                      color: preset.primaryFor(brightness),
-                    ),
-                    size: AppActionSize.sm,
+                    onPressed: () => onPresetSelected(preset),
                   ),
               ],
             ),
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ThemePresetSwatch extends StatelessWidget {
-  const _ThemePresetSwatch({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return SizedBox.square(
-      dimension: AppIconTokens.xs,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ThemeModeMotionIcon extends StatefulWidget {
-  const _ThemeModeMotionIcon({required this.icon});
-
-  final IconData icon;
-
-  @override
-  State<_ThemeModeMotionIcon> createState() => _ThemeModeMotionIconState();
-}
-
-class _ThemeModeMotionIconState extends State<_ThemeModeMotionIcon> {
-  static const double _iconTransitionScaleDelta = 0.08;
-  static const double _iconTransitionTurns = 0.08;
-
-  late IconData _currentIcon;
-  IconData? _previousIcon;
-
-  @override
-  void initState() {
-    super.initState();
-    _currentIcon = widget.icon;
-  }
-
-  @override
-  void didUpdateWidget(covariant _ThemeModeMotionIcon oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.icon == widget.icon) return;
-    _previousIcon = oldWidget.icon;
-    _currentIcon = widget.icon;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final previousIcon = _previousIcon;
-    return SingleMotionBuilder(
-      motion: AppMotion.subtleMotion(context, AppMotionPreset.effect),
-      from: previousIcon == null
-          ? AppMotion.visibleProgress
-          : AppMotion.hiddenProgress,
-      value: AppMotion.visibleProgress,
-      builder: (context, progress, child) {
-        final clamped = progress
-            .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
-            .toDouble();
-        if (previousIcon != null && clamped >= AppMotion.visibleProgress) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) setState(() => _previousIcon = null);
-          });
-        }
-
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            if (previousIcon != null)
-              _ThemeIconFrame(
-                icon: previousIcon,
-                opacity: AppMotion.visibleProgress - clamped,
-                scale:
-                    AppMotion.restScale - (clamped * _iconTransitionScaleDelta),
-                turns: -clamped * _iconTransitionTurns,
-              ),
-            _ThemeIconFrame(
-              icon: _currentIcon,
-              opacity: clamped,
-              scale: AppMotion.restScale -
-                  _iconTransitionScaleDelta +
-                  (clamped * _iconTransitionScaleDelta),
-              turns:
-                  (AppMotion.visibleProgress - clamped) * _iconTransitionTurns,
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _ThemeIconFrame extends StatelessWidget {
-  const _ThemeIconFrame({
-    required this.icon,
-    required this.opacity,
-    required this.scale,
-    required this.turns,
-  });
-
-  final IconData icon;
-  final double opacity;
-  final double scale;
-  final double turns;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = IconTheme.of(context).color;
-    final size = IconTheme.of(context).size;
-    return Opacity(
-      opacity: opacity.clamp(
-        AppMotion.hiddenProgress,
-        AppMotion.visibleProgress,
-      ),
-      child: Transform.scale(
-        scale: scale,
-        child: RotationTransition(
-          turns: AlwaysStoppedAnimation<double>(turns),
-          child: Icon(
-            icon,
-            color: color,
-            size: size,
-          ),
-        ),
-      ),
     );
   }
 }

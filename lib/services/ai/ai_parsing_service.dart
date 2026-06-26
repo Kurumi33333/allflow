@@ -19,7 +19,7 @@ class AiParsingService {
     this._remoteClient, {
     AiParseCacheRepository? cacheRepository,
     DateTime Function()? now,
-    int parserVersion = 1,
+    int parserVersion = 2,
     String model = 'deepseek-v4-flash',
   })  : _cacheRepository = cacheRepository,
         _now = now ?? DateTime.now,

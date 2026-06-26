@@ -54,6 +54,23 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     setState(() => _exitingIds.add(id));
   }
 
+  int _activeDraftCountExcluding(String id) {
+    return ref
+        .read(captureDraftsProvider)
+        .drafts
+        .where((task) => task.id != id && !_exitingIds.contains(task.id))
+        .length;
+  }
+
+  void _completeSavedDraft(String id, {bool closeRoute = false}) {
+    if (closeRoute || _activeDraftCountExcluding(id) == 0) {
+      ref.read(captureDraftsProvider.notifier).removeDraftById(id);
+      Navigator.of(context).maybePop(true);
+      return;
+    }
+    _startExit(id);
+  }
+
   void _finalizeRemoval(String id) {
     if (!mounted) return;
     ref.read(captureDraftsProvider.notifier).removeDraftById(id);
@@ -193,7 +210,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                     await ref
                         .read(taskActionsProvider.notifier)
                         .createTask(task);
-                    if (mounted) _startExit(task.id);
+                    if (mounted) _completeSavedDraft(task.id);
                   },
             onPostToSpace: primaryDraft == null
                 ? () {}
@@ -264,10 +281,10 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                   );
             navigator.push(route).then((posted) {
               if (posted == true && mounted) {
-                _startExit(task.id);
-                if (widget.targetSpace != null) {
-                  navigator.maybePop(true);
-                }
+                _completeSavedDraft(
+                  task.id,
+                  closeRoute: widget.targetSpace != null,
+                );
               }
             });
           },
@@ -329,7 +346,6 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     final userId = currentUserIdOrLocal();
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
     final sharedTask = SharedTask.fromTask(
       draft,
       spaceId: selected.id,
@@ -342,11 +358,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.draftsPostedTo(selected.name))),
       );
-      if (widget.targetSpace != null) {
-        navigator.maybePop(true);
-      } else {
-        _startExit(draft.id);
-      }
+      _completeSavedDraft(draft.id, closeRoute: widget.targetSpace != null);
     }
   }
 
