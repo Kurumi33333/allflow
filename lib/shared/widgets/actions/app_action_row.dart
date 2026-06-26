@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 class AppActionRow extends StatelessWidget {
   const AppActionRow({
     super.key,
-    required this.leading,
+    this.leading,
     required this.title,
     this.subtitle,
     this.trailingValue,
@@ -18,7 +18,7 @@ class AppActionRow extends StatelessWidget {
     this.fixedHeight,
   });
 
-  final Widget leading;
+  final Widget? leading;
   final String title;
   final String? subtitle;
   final String? trailingValue;
@@ -56,8 +56,10 @@ class AppActionRow extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Row(
         children: [
-          leading,
-          const SizedBox(width: AppSpacing.md),
+          if (leading != null) ...[
+            leading!,
+            const SizedBox(width: AppSpacing.md),
+          ],
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

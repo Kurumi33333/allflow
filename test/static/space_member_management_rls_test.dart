@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('space member management migration keeps active-member RLS helpers', () {
     final sql = File(
-      'supabase/migrations/20260610_0016_space_member_management.sql',
+      'supabase/migrations/20260610001600_space_member_management.sql',
     ).readAsStringSync();
 
     expect(sql, contains('is_active_space_member'));

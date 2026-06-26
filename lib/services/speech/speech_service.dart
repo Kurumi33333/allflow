@@ -33,17 +33,26 @@ class SpeechService implements CaptureSpeechService {
 
   @override
   Future<bool> initialize() async {
+    _log(
+      'initialize requested platform=${_platformLabel()} '
+      'initialized=$_initialized needsReset=$_needsReset',
+    );
     if (_initialized) {
       try {
-        if (await _speech.hasPermission) return true;
-      } on PlatformException {
+        final hasPermission = await _speech.hasPermission;
+        _log('cached permission=$hasPermission');
+        if (hasPermission) return true;
+      } on PlatformException catch (error) {
+        _log('cached permission platform error ${_platformError(error)}');
         _initialized = false;
-      } on MissingPluginException {
+      } on MissingPluginException catch (error) {
+        _log('cached permission missing plugin $error');
         _initialized = false;
       }
       _needsReset = true;
     }
     if (_needsReset) {
+      _log('reset recognizer instance');
       _speech = SpeechToText();
       _needsReset = false;
     }
@@ -54,12 +63,16 @@ class SpeechService implements CaptureSpeechService {
         debugLogging: kDebugMode,
         options: [SpeechToText.androidNoBluetooth],
       );
-    } on PlatformException {
+      _log('initialize result=$_initialized');
+    } on PlatformException catch (error) {
+      _log('initialize platform error ${_platformError(error)}');
       _initialized = false;
-    } on MissingPluginException {
+    } on MissingPluginException catch (error) {
+      _log('initialize missing plugin $error');
       _initialized = false;
     }
     _needsReset = !_initialized;
+    _log('initialize done initialized=$_initialized needsReset=$_needsReset');
     return _initialized;
   }
 
@@ -72,17 +85,28 @@ class SpeechService implements CaptureSpeechService {
   }) async {
     _onListeningChanged = onListeningChanged;
     _onError = onError;
+    _log(
+      'start requested initialized=$_initialized '
+      'isListening=${_speech.isListening}',
+    );
     if (!_initialized) {
       final ok = await initialize();
-      if (!ok) return false;
+      if (!ok) {
+        _log('start blocked initialize=false');
+        return false;
+      }
     }
 
     try {
-      if (!await _speech.hasPermission) {
+      final hasPermission = await _speech.hasPermission;
+      _log('start permission=$hasPermission');
+      if (!hasPermission) {
         _initialized = false;
         _needsReset = true;
+        _log('start blocked permission=false');
         return false;
       }
+      _log('listen invoke locale=zh_CN mode=dictation cancelOnError=true');
       await _speech.listen(
         onResult: (SpeechRecognitionResult result) {
           if (result.finalResult) {
@@ -97,30 +121,38 @@ class SpeechService implements CaptureSpeechService {
           cancelOnError: true,
         ),
       );
-    } on ListenFailedException {
+      _log('listen returned isListening=${_speech.isListening}');
+    } on ListenFailedException catch (error) {
+      _log('listen failed $error');
       return false;
-    } on SpeechToTextNotInitializedException {
+    } on SpeechToTextNotInitializedException catch (error) {
+      _log('listen not initialized $error');
       return false;
-    } on PlatformException {
+    } on PlatformException catch (error) {
+      _log('listen platform error ${_platformError(error)}');
       return false;
-    } on MissingPluginException {
+    } on MissingPluginException catch (error) {
+      _log('listen missing plugin $error');
       return false;
     }
     if (_speech.isListening) {
       _notifyListeningChanged(true);
     }
+    _log('start result=true isListening=${_speech.isListening}');
     return true;
   }
 
   @override
   Future<void> stopListening() async {
     try {
-      debugPrint('[speech] stop');
+      _log('stop');
       await _speech.stop();
-    } on PlatformException {
+    } on PlatformException catch (error) {
+      _log('stop platform error ${_platformError(error)}');
       _initialized = false;
       _needsReset = true;
-    } on MissingPluginException {
+    } on MissingPluginException catch (error) {
+      _log('stop missing plugin $error');
       _initialized = false;
       _needsReset = true;
     } finally {
@@ -131,12 +163,14 @@ class SpeechService implements CaptureSpeechService {
   @override
   Future<void> cancelListening() async {
     try {
-      debugPrint('[speech] cancel');
+      _log('cancel');
       await _speech.cancel();
-    } on PlatformException {
+    } on PlatformException catch (error) {
+      _log('cancel platform error ${_platformError(error)}');
       _initialized = false;
       _needsReset = true;
-    } on MissingPluginException {
+    } on MissingPluginException catch (error) {
+      _log('cancel missing plugin $error');
       _initialized = false;
       _needsReset = true;
     } finally {
@@ -148,7 +182,7 @@ class SpeechService implements CaptureSpeechService {
   bool get isListening => _speech.isListening;
 
   void _handleStatus(String status) {
-    debugPrint('[speech] status=$status');
+    _log('status=$status');
     if (status == SpeechToText.listeningStatus) {
       _notifyListeningChanged(true);
       return;
@@ -160,9 +194,7 @@ class SpeechService implements CaptureSpeechService {
   }
 
   void _handleError(SpeechRecognitionError error) {
-    debugPrint(
-      '[speech] error=${error.errorMsg} permanent=${error.permanent}',
-    );
+    _log('error=${error.errorMsg} permanent=${error.permanent}');
     if (error.errorMsg == 'error_permission' ||
         error.errorMsg == 'error_client') {
       _initialized = false;
@@ -177,7 +209,18 @@ class SpeechService implements CaptureSpeechService {
   }
 
   void dispose() {
+    _log('dispose');
     _speech.stop();
     _speech.cancel();
+  }
+
+  String _platformLabel() => kIsWeb ? 'web' : defaultTargetPlatform.name;
+
+  String _platformError(PlatformException error) {
+    return 'code=${error.code} message=${error.message} details=${error.details}';
+  }
+
+  void _log(String message) {
+    debugPrint('[speech] $message');
   }
 }

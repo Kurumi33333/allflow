@@ -171,7 +171,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
       );
     }
     if (mounted) {
-      Navigator.of(context).maybePop();
+      Navigator.of(context).maybePop(widget.initialDraft != null);
     }
   }
 

@@ -38,6 +38,12 @@ Future<void> joinSpaceByCode({
   final normalizedInviteCode = normalizeInviteCode(inviteCode);
   if (!context.mounted) return;
   final l10n = context.l10n;
+  final currentUser = Supabase.instance.client.auth.currentUser;
+  if (currentUser == null) {
+    if (!context.mounted) return;
+    showAppFeedbackSnackBar(context, l10n.spacesJoinNeedLogin);
+    return;
+  }
 
   final client = SupabaseSpaceClient(Supabase.instance.client);
   final row = await resolveJoinSpaceByInviteCode(
@@ -47,12 +53,6 @@ Future<void> joinSpaceByCode({
   if (row == null) {
     if (!context.mounted) return;
     showAppFeedbackSnackBar(context, l10n.spacesInviteCodeInvalid);
-    return;
-  }
-  final currentUser = Supabase.instance.client.auth.currentUser;
-  if (currentUser == null) {
-    if (!context.mounted) return;
-    showAppFeedbackSnackBar(context, l10n.spacesJoinNeedLogin);
     return;
   }
 
@@ -80,7 +80,7 @@ Future<void> joinSpaceByCode({
           type: row['type'] as String? ?? 'class',
           ownerId: row['owner_id'] as String?,
           inviteCode: row['invite_code'] as String?,
-          memberCount: (row['space_members'] as List?)?.length ?? 0,
+          memberCount: _memberCountFromJoinRow(row),
         ),
       );
   if (!context.mounted) return;
@@ -102,20 +102,17 @@ Future<Map<String, dynamic>?> resolveJoinSpaceByInviteCode({
   required SpaceJoinRemoteClient client,
 }) async {
   final normalizedInviteCode = normalizeInviteCode(inviteCode);
-  final spaceId = await client.resolveInviteCode(normalizedInviteCode);
-  if (spaceId == null) {
-    return null;
-  }
-  return await client.fetchById(spaceId) ??
-      <String, dynamic>{
-        'id': spaceId,
-        'name': normalizedInviteCode,
-        'type': 'class',
-      };
+  return client.resolveInviteCode(normalizedInviteCode);
 }
 
 String normalizeInviteCode(String inviteCode) {
   return inviteCode.replaceAll(RegExp(r'\s+'), '').toUpperCase();
+}
+
+int _memberCountFromJoinRow(Map<String, dynamic> row) {
+  final rawCount = row['member_count'];
+  if (rawCount is num) return rawCount.toInt();
+  return (row['space_members'] as List?)?.length ?? 0;
 }
 
 void ignoreSharedTask(WidgetRef ref, SharedTask task) {

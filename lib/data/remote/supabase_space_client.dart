@@ -1,7 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 abstract class SpaceJoinRemoteClient {
-  Future<String?> resolveInviteCode(String inviteCode);
+  Future<Map<String, dynamic>?> resolveInviteCode(String inviteCode);
   Future<Map<String, dynamic>?> fetchById(String id);
   Future<void> joinSpace(
     String spaceId,
@@ -158,15 +158,18 @@ class SupabaseSpaceClient implements SpaceJoinRemoteClient {
   }
 
   @override
-  Future<String?> resolveInviteCode(String inviteCode) async {
-    final rows = await _client!
-        .from('spaces')
-        .select('id')
-        .eq('invite_code', inviteCode)
-        .isFilter('deleted_at', null)
-        .limit(1);
-    if (rows.isEmpty) return null;
-    return rows[0]['id'] as String;
+  Future<Map<String, dynamic>?> resolveInviteCode(String inviteCode) async {
+    final result = await _client!.rpc(
+      'resolve_space_invite_code',
+      params: {'p_invite_code': inviteCode},
+    );
+    if (result is List && result.isNotEmpty) {
+      return Map<String, dynamic>.from(result.first as Map);
+    }
+    if (result is Map && result.isNotEmpty) {
+      return Map<String, dynamic>.from(result);
+    }
+    return null;
   }
 
   bool _isMissingSpaceMemberColumn(Object error) {

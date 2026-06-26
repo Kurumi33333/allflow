@@ -310,6 +310,67 @@ Deno.test('sanitize corrects weekly report reminder and deadline', () => {
   }
 });
 
+Deno.test('sanitize uses exam table date only for matching exam task', () => {
+  const now = new Date('2026-06-26T09:00:00+08:00');
+  const source = `@全体成员 明天考习思，请同学们带好学生证和身份证。
+
+明天第四节下课收单片机的报告，网络报告没交的也可以一起拿过来。
+
+📢考试预排表：
+习思  6.22（第17周 周一）  18：30—20：30  2-401
+单片机 6.26 （第17周 周五）18：30—20：30
+操作系统 7.1（第18周 周三） 18：30—20：30
+python 7.6（第19周 周一）  14：30—16：30
+计算机网络 7.7 （第19周 周二）9：30—11：30`;
+  const result = sanitizeParseResult(
+    {
+      tasks: [
+        {
+          title: '参加习思考试',
+          due_at: '2026-06-27T18:30:00+08:00',
+          course_name: '习思',
+          is_important: true,
+          note: '带好学生证和身份证。考试时间18:30-20:30，地点2-401。',
+          confidence: { title: 0.95, due_at: 0.9, course_name: 0.95 },
+        },
+        {
+          title: '交单片机报告',
+          due_at: '2026-06-27T12:00:00+08:00',
+          course_name: '单片机',
+          is_important: true,
+          note: '明天第四节下课收。网络报告没交的也可以一起拿过来。',
+          confidence: { title: 0.9, due_at: 0.7, course_name: 0.9 },
+        },
+        {
+          title: '参加单片机考试',
+          due_at: '2026-06-26T18:30:00+08:00',
+          course_name: '单片机',
+          is_important: true,
+          note: '考试时间18:30-20:30。',
+          confidence: { title: 0.95, due_at: 0.95, course_name: 0.95 },
+        },
+      ],
+      invalid_tasks: [],
+      source_summary: '',
+    },
+    source,
+    now,
+  );
+
+  const thinking = result.tasks[0];
+  const report = result.tasks[1];
+  const mcuExam = result.tasks[2];
+  if (thinking.due_at !== '2026-06-22T18:30:00+08:00') {
+    throw new Error(`unexpected thinking exam dueAt ${thinking.due_at}`);
+  }
+  if (report.due_at !== '2026-06-27T12:00:00+08:00') {
+    throw new Error(`unexpected report dueAt ${report.due_at}`);
+  }
+  if (mcuExam.due_at !== '2026-06-26T18:30:00+08:00') {
+    throw new Error(`unexpected MCU exam dueAt ${mcuExam.due_at}`);
+  }
+});
+
 Deno.test('sanitize keeps cancelled notices in invalid tasks', () => {
   const now = new Date('2026-06-14T09:00:00+08:00');
   const result = sanitizeParseResult(
