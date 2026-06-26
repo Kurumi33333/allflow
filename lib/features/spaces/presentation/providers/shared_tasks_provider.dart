@@ -5,12 +5,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/core/providers/database_provider.dart';
+import 'package:allflow/core/providers/sync_provider.dart';
 import 'package:allflow/features/spaces/data/shared_task_repository.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 
 final sharedTaskRepositoryProvider = Provider<SharedTaskRepository>((ref) {
   return SharedTaskRepository(ref.watch(appDatabaseProvider));
+});
+
+final sharedTaskPullSyncProvider = Provider<Future<void> Function()>((ref) {
+  return () => ref.read(syncSchedulerProvider).syncNow();
 });
 
 final sharedTasksProvider =
@@ -171,6 +176,7 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
     final repo = ref.read(sharedTaskRepositoryProvider);
     final created = await repo.pullToTodo(task, userId: userId);
     await ref.read(todayTasksProvider.notifier).addLoadedTask(created);
+    unawaited(ref.read(sharedTaskPullSyncProvider)());
     return created;
   }
 

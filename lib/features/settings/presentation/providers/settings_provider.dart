@@ -1,4 +1,5 @@
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/core/theme/app_theme_preset.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _themeModeKey = 'settings.theme_mode';
+const _themePresetKey = 'settings.theme_preset';
 const _dailySummaryEnabledKey = 'settings.daily_summary_enabled';
 const _dailySummaryHourKey = 'settings.daily_summary_hour';
 const _dailySummaryMinuteKey = 'settings.daily_summary_minute';
@@ -22,6 +24,7 @@ final settingsProvider =
 class SettingsState {
   const SettingsState({
     required this.themeMode,
+    required this.themePreset,
     required this.dailySummaryEnabled,
     required this.dailySummaryTime,
     required this.saveSourceText,
@@ -33,6 +36,7 @@ class SettingsState {
   });
 
   final ThemeMode themeMode;
+  final AppThemePreset themePreset;
   final bool dailySummaryEnabled;
   final TimeOfDay dailySummaryTime;
   final bool saveSourceText;
@@ -44,6 +48,7 @@ class SettingsState {
 
   SettingsState copyWith({
     ThemeMode? themeMode,
+    AppThemePreset? themePreset,
     bool? dailySummaryEnabled,
     TimeOfDay? dailySummaryTime,
     bool? saveSourceText,
@@ -55,6 +60,7 @@ class SettingsState {
   }) {
     return SettingsState(
       themeMode: themeMode ?? this.themeMode,
+      themePreset: themePreset ?? this.themePreset,
       dailySummaryEnabled: dailySummaryEnabled ?? this.dailySummaryEnabled,
       dailySummaryTime: dailySummaryTime ?? this.dailySummaryTime,
       saveSourceText: saveSourceText ?? this.saveSourceText,
@@ -86,6 +92,7 @@ final class SettingsNotifier extends Notifier<SettingsState> {
     final user = _safeCurrentUser();
     return SettingsState(
       themeMode: _readThemeMode(prefs),
+      themePreset: _readThemePreset(prefs),
       dailySummaryEnabled: prefs.getBool(_dailySummaryEnabledKey) ?? true,
       dailySummaryTime:
           _readDailySummaryTime(prefs) ?? _defaultDailySummaryTime,
@@ -109,6 +116,10 @@ final class SettingsNotifier extends Notifier<SettingsState> {
       'dark' => ThemeMode.dark,
       _ => ThemeMode.system,
     };
+  }
+
+  AppThemePreset _readThemePreset(SharedPreferences prefs) {
+    return AppThemePreset.byId(prefs.getString(_themePresetKey));
   }
 
   TimeOfDay? _readDailySummaryTime(SharedPreferences prefs) {
@@ -168,6 +179,11 @@ final class SettingsNotifier extends Notifier<SettingsState> {
   Future<void> setThemeMode(ThemeMode mode) async {
     state = state.copyWith(themeMode: mode);
     await _prefs.setString(_themeModeKey, mode.name);
+  }
+
+  Future<void> setThemePreset(AppThemePreset preset) async {
+    state = state.copyWith(themePreset: preset);
+    await _prefs.setString(_themePresetKey, preset.id);
   }
 
   Future<void> setDailySummaryEnabled(bool value) async {
@@ -233,6 +249,7 @@ final class SettingsNotifier extends Notifier<SettingsState> {
     final user = _safeCurrentUser();
     final defaultState = SettingsState(
       themeMode: ThemeMode.system,
+      themePreset: AppThemePreset.blue,
       dailySummaryEnabled: true,
       dailySummaryTime: _defaultDailySummaryTime,
       saveSourceText: true,
@@ -245,6 +262,7 @@ final class SettingsNotifier extends Notifier<SettingsState> {
     state = defaultState;
 
     await _prefs.setString(_themeModeKey, ThemeMode.system.name);
+    await _prefs.setString(_themePresetKey, AppThemePreset.blue.id);
     await _prefs.setBool(_dailySummaryEnabledKey, true);
     await _prefs.setInt(_dailySummaryHourKey, _defaultDailySummaryTime.hour);
     await _prefs.setInt(

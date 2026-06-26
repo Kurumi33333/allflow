@@ -5,7 +5,8 @@ create table if not exists public.shared_task_receipts (
   status text not null default 'pending' check (status in ('pending','pulled','ignored')),
   personal_task_id uuid references public.tasks(id) on delete set null,
   pulled_at timestamptz,
-  ignored_at timestamptz
+  ignored_at timestamptz,
+  created_at timestamptz not null default now()
 );
 
 alter table public.shared_task_receipts enable row level security;

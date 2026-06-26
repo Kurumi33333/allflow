@@ -2,6 +2,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_theme_preset.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_daily_summary_panel.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_interactive_sections.dart';
@@ -23,6 +24,7 @@ class SettingsPreferencesSection extends StatelessWidget {
     required this.state,
     required this.isSaving,
     required this.onThemeModeSelected,
+    required this.onThemePresetSelected,
     required this.onDailySummaryEnabledChanged,
     required this.onReduceMotionChanged,
     required this.onHighRefreshRateChanged,
@@ -38,6 +40,7 @@ class SettingsPreferencesSection extends StatelessWidget {
   final SettingsState state;
   final bool isSaving;
   final ValueChanged<ThemeMode> onThemeModeSelected;
+  final ValueChanged<AppThemePreset> onThemePresetSelected;
   final ValueChanged<bool>? onDailySummaryEnabledChanged;
   final ValueChanged<bool>? onReduceMotionChanged;
   final ValueChanged<bool>? onHighRefreshRateChanged;
@@ -55,129 +58,130 @@ class SettingsPreferencesSection extends StatelessWidget {
       isDark: isDark,
       children: [
         SettingsActionRow(
-            isDark: isDark,
-            icon: AppIcons.palette_outlined,
+          isDark: isDark,
+          icon: AppIcons.palette_outlined,
+          title: l10n.settingsAppTheme,
+          trailingValue: _themeLabel(state.themeMode),
+          onTap: () => _openDetail(
+            context,
             title: l10n.settingsAppTheme,
-            trailingValue: _themeLabel(state.themeMode),
-            onTap: () => _openDetail(
-              context,
-              title: l10n.settingsAppTheme,
-              child: SettingsThemeSelector(
-                l10n: l10n,
-                onModeSelected: onThemeModeSelected,
-              ),
+            child: SettingsThemeSelector(
+              l10n: l10n,
+              onModeSelected: onThemeModeSelected,
+              onPresetSelected: onThemePresetSelected,
             ),
-            trailing: SettingsChevron(isDark: isDark),
-            dense: true,
           ),
-          Divider(
-            height: 1,
-            indent: AppActionTokens.settingsDividerIndent,
-            color: dividerColor,
-          ),
-          SettingsActionRow(
-            isDark: isDark,
-            icon: AppIcons.notifications_outlined,
+          trailing: SettingsChevron(isDark: isDark),
+          dense: true,
+        ),
+        Divider(
+          height: 1,
+          indent: AppActionTokens.settingsDividerIndent,
+          color: dividerColor,
+        ),
+        SettingsActionRow(
+          isDark: isDark,
+          icon: AppIcons.notifications_outlined,
+          title: l10n.settingsDefaultReminders,
+          trailingValue: _reminderCountLabel(state),
+          onTap: () => _openDetail(
+            context,
             title: l10n.settingsDefaultReminders,
-            trailingValue: _reminderCountLabel(state),
-            onTap: () => _openDetail(
-              context,
-              title: l10n.settingsDefaultReminders,
-              child: Consumer(
-                builder: (context, ref, child) {
-                  final reminderState = ref.watch(settingsProvider);
-                  return SettingsRemindersPanel(
-                    isDark: isDark,
-                    reminders: reminderState.reminderLeadMinutes,
-                    isSaving: isSaving,
-                    onAddReminder: onAddReminder,
-                    onRemoveReminder: onRemoveReminder,
-                    onResetReminders: onResetReminders,
-                  );
-                },
-              ),
+            child: Consumer(
+              builder: (context, ref, child) {
+                final reminderState = ref.watch(settingsProvider);
+                return SettingsRemindersPanel(
+                  isDark: isDark,
+                  reminders: reminderState.reminderLeadMinutes,
+                  isSaving: isSaving,
+                  onAddReminder: onAddReminder,
+                  onRemoveReminder: onRemoveReminder,
+                  onResetReminders: onResetReminders,
+                );
+              },
             ),
-            trailing: SettingsChevron(isDark: isDark),
-            dense: true,
           ),
-          Divider(
-            height: 1,
-            indent: AppActionTokens.settingsDividerIndent,
-            color: dividerColor,
-          ),
-          SettingsActionRow(
-            isDark: isDark,
-            icon: AppIcons.bug_report_outlined,
+          trailing: SettingsChevron(isDark: isDark),
+          dense: true,
+        ),
+        Divider(
+          height: 1,
+          indent: AppActionTokens.settingsDividerIndent,
+          color: dividerColor,
+        ),
+        SettingsActionRow(
+          isDark: isDark,
+          icon: AppIcons.bug_report_outlined,
+          title: '通知测试',
+          trailingValue: 'Debug',
+          onTap: () => _openDetail(
+            context,
             title: '通知测试',
-            trailingValue: 'Debug',
-            onTap: () => _openDetail(
-              context,
-              title: '通知测试',
-              child: SettingsNotificationDebugPanel(
-                onSendDebugNotification: onSendDebugNotification,
-              ),
+            child: SettingsNotificationDebugPanel(
+              onSendDebugNotification: onSendDebugNotification,
             ),
-            trailing: SettingsChevron(isDark: isDark),
-            dense: true,
           ),
-          Divider(
-            height: 1,
-            indent: AppActionTokens.settingsDividerIndent,
-            color: dividerColor,
-          ),
-          SettingsSwitchRow(
-            isDark: isDark,
-            icon: AppIcons.motion_photos_off_outlined,
-            title: l10n.settingsReduceMotion,
-            value: state.reduceMotion,
-            onChanged: onReduceMotionChanged,
-            dense: true,
-          ),
-          Divider(
-            height: 1,
-            indent: AppActionTokens.settingsDividerIndent,
-            color: dividerColor,
-          ),
-          SettingsSwitchRow(
-            isDark: isDark,
-            icon: AppIcons.bolt_outlined,
-            title: l10n.settingsHighRefreshRate,
-            value: state.highRefreshRate,
-            onChanged: onHighRefreshRateChanged,
-            dense: true,
-          ),
-          Divider(
-            height: 1,
-            indent: AppActionTokens.settingsDividerIndent,
-            color: dividerColor,
-          ),
-          SettingsActionRow(
-            isDark: isDark,
-            icon: AppIcons.summarize_outlined,
+          trailing: SettingsChevron(isDark: isDark),
+          dense: true,
+        ),
+        Divider(
+          height: 1,
+          indent: AppActionTokens.settingsDividerIndent,
+          color: dividerColor,
+        ),
+        SettingsSwitchRow(
+          isDark: isDark,
+          icon: AppIcons.motion_photos_off_outlined,
+          title: l10n.settingsReduceMotion,
+          value: state.reduceMotion,
+          onChanged: onReduceMotionChanged,
+          dense: true,
+        ),
+        Divider(
+          height: 1,
+          indent: AppActionTokens.settingsDividerIndent,
+          color: dividerColor,
+        ),
+        SettingsSwitchRow(
+          isDark: isDark,
+          icon: AppIcons.bolt_outlined,
+          title: l10n.settingsHighRefreshRate,
+          value: state.highRefreshRate,
+          onChanged: onHighRefreshRateChanged,
+          dense: true,
+        ),
+        Divider(
+          height: 1,
+          indent: AppActionTokens.settingsDividerIndent,
+          color: dividerColor,
+        ),
+        SettingsActionRow(
+          isDark: isDark,
+          icon: AppIcons.summarize_outlined,
+          title: l10n.settingsDailySummary,
+          trailingValue:
+              state.dailySummaryEnabled ? state.dailySummaryTimeLabel : '关闭',
+          onTap: () => _openDetail(
+            context,
             title: l10n.settingsDailySummary,
-            trailingValue:
-                state.dailySummaryEnabled ? state.dailySummaryTimeLabel : '关闭',
-            onTap: () => _openDetail(
-              context,
-              title: l10n.settingsDailySummary,
-              wrapChild: false,
-              child: Consumer(
-                builder: (context, ref, child) {
-                  final summaryState = ref.watch(settingsProvider);
-                  return SettingsDailySummaryPanel(
-                    isDark: isDark,
-                    enabled: summaryState.dailySummaryEnabled,
-                    timeLabel: summaryState.dailySummaryTimeLabel,
-                    onEnabledChanged: onDailySummaryEnabledChanged,
-                    onPickSummaryTime: onPickSummaryTime,
-                  );
-                },
-              ),
+            wrapChild: false,
+            child: Consumer(
+              builder: (context, ref, child) {
+                final summaryState = ref.watch(settingsProvider);
+                return SettingsDailySummaryPanel(
+                  isDark: isDark,
+                  enabled: summaryState.dailySummaryEnabled,
+                  timeLabel: summaryState.dailySummaryTimeLabel,
+                  onEnabledChanged: onDailySummaryEnabledChanged,
+                  onPickSummaryTime: onPickSummaryTime,
+                );
+              },
             ),
-            trailing: SettingsChevron(isDark: isDark),
-            dense: true,
           ),
-        ],
+          trailing: SettingsChevron(isDark: isDark),
+          dense: true,
+        ),
+      ],
     );
   }
 
@@ -216,4 +220,3 @@ class SettingsPreferencesSection extends StatelessWidget {
     );
   }
 }
-

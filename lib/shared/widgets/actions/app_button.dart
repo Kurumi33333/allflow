@@ -35,7 +35,12 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final style = _resolveStyle(isDark, onPressed != null && !loading);
+    final colors = AppColors.of(context);
+    final style = _resolveStyle(
+      isDark,
+      onPressed != null && !loading,
+      colors,
+    );
     final height = AppActionTokens.buttonHeight(size);
 
     final content = Row(
@@ -99,7 +104,11 @@ class AppButton extends StatelessWidget {
     return expand ? SizedBox(width: double.infinity, child: button) : button;
   }
 
-  AppActionStyle _resolveStyle(bool isDark, bool isEnabled) {
+  AppActionStyle _resolveStyle(
+    bool isDark,
+    bool isEnabled,
+    AppColorsExtension colors,
+  ) {
     if (!isEnabled) {
       return AppActionStyle(
         backgroundColor: AppColors.disabled,
@@ -111,7 +120,7 @@ class AppButton extends StatelessWidget {
 
     return switch (variant) {
       AppActionVariant.primary => AppActionStyle(
-          backgroundColor: isDark ? AppColors.darkPrimary : AppColors.primary,
+          backgroundColor: colors.primary,
           foregroundColor: Colors.white,
           overlayColor: overlay,
         ),
@@ -132,7 +141,7 @@ class AppButton extends StatelessWidget {
           overlayColor: overlay,
         ),
       AppActionVariant.danger => AppActionStyle(
-          backgroundColor: isDark ? AppColors.darkError : AppColors.error,
+          backgroundColor: colors.error,
           foregroundColor: Colors.white,
           overlayColor: overlay,
         ),

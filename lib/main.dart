@@ -195,13 +195,15 @@ class _MyAppState extends ConsumerState<MyApp> {
     );
     final themeMode =
         ref.watch(settingsProvider.select((value) => value.themeMode));
+    final themePreset =
+        ref.watch(settingsProvider.select((value) => value.themePreset));
     return AppMotionScope(
       reduceMotion: _appliedReduceMotion,
       child: MaterialApp.router(
         onGenerateTitle: (context) => context.l10n.appTitle,
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
+        theme: AppTheme.lightFor(themePreset),
+        darkTheme: AppTheme.darkFor(themePreset),
         themeMode: themeMode,
         locale: const Locale('zh', 'CN'),
         supportedLocales: AppLocalizations.supportedLocales,

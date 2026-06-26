@@ -56,16 +56,13 @@ final syncBootstrapProvider = Provider<void>((ref) {
 
   Future<void> runSyncForUser(String userId) async {
     final engine = ref.read(syncEngineProvider);
-    await engine.repairUnsyncedSpaces();
-    final hasCursor = cursorStore.hasAnyCursorForUser(userId);
-    if (hasCursor) {
-      await scheduler.pullNow();
-    } else {
-      await scheduler.pullNow(
-        since: DateTime.fromMillisecondsSinceEpoch(0),
-      );
-    }
-    await scheduler.syncNow();
+    await runSyncBootstrapSequence(
+      userId: userId,
+      hasCursor: cursorStore.hasAnyCursorForUser(userId),
+      repairUnsyncedSpaces: engine.repairUnsyncedSpaces,
+      pushPending: scheduler.syncNow,
+      pullRemote: ({DateTime? since}) => scheduler.pullNow(since: since),
+    );
   }
 
   // 记录最近触发过 fullSync 的 user id，避免 tokenRefreshed/userUpdated 等
@@ -116,3 +113,21 @@ final syncBootstrapProvider = Provider<void>((ref) {
     sub.cancel();
   });
 });
+
+Future<void> runSyncBootstrapSequence({
+  required String userId,
+  required bool hasCursor,
+  required Future<void> Function() repairUnsyncedSpaces,
+  required Future<void> Function() pushPending,
+  required Future<void> Function({DateTime? since}) pullRemote,
+}) async {
+  SyncLog.info('bootstrap sequence: user=$userId hasCursor=$hasCursor');
+  await repairUnsyncedSpaces();
+  await pushPending();
+  if (hasCursor) {
+    await pullRemote();
+  } else {
+    await pullRemote(since: DateTime.fromMillisecondsSinceEpoch(0));
+  }
+  await pushPending();
+}

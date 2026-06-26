@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_theme_preset.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_ai_privacy_section.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_edit_profile_section.dart';
@@ -24,6 +25,7 @@ class SettingsPageContent extends StatelessWidget {
     required this.onBack,
     required this.onClose,
     required this.onThemeModeSelected,
+    required this.onThemePresetSelected,
     required this.onDailySummaryEnabledChanged,
     required this.onReduceMotionChanged,
     required this.onHighRefreshRateChanged,
@@ -47,6 +49,7 @@ class SettingsPageContent extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onClose;
   final ValueChanged<ThemeMode> onThemeModeSelected;
+  final ValueChanged<AppThemePreset> onThemePresetSelected;
   final ValueChanged<bool>? onDailySummaryEnabledChanged;
   final ValueChanged<bool>? onReduceMotionChanged;
   final ValueChanged<bool>? onHighRefreshRateChanged;
@@ -90,6 +93,7 @@ class SettingsPageContent extends StatelessWidget {
                 state: state,
                 isSaving: isSaving,
                 onThemeModeSelected: onThemeModeSelected,
+                onThemePresetSelected: onThemePresetSelected,
                 onDailySummaryEnabledChanged: onDailySummaryEnabledChanged,
                 onReduceMotionChanged: onReduceMotionChanged,
                 onHighRefreshRateChanged: onHighRefreshRateChanged,
