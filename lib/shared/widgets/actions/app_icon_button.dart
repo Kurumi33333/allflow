@@ -51,7 +51,7 @@ class AppIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isEnabled = onPressed != null;
-    final style = _resolveStyle(isDark, isEnabled);
+    final style = _resolveStyle(isDark, isEnabled, AppColors.of(context));
     final side = buttonSize ?? AppActionTokens.iconButtonSize(size);
     final resolvedShadow = shadow ?? style.boxShadow;
     final resolvedIconSize = iconSize ?? AppActionTokens.iconSize(size);
@@ -123,7 +123,11 @@ class AppIconButton extends StatelessWidget {
     );
   }
 
-  AppActionStyle _resolveStyle(bool isDark, bool isEnabled) {
+  AppActionStyle _resolveStyle(
+    bool isDark,
+    bool isEnabled,
+    AppColorsExtension colors,
+  ) {
     if (!isEnabled) {
       return AppActionStyle(
         backgroundColor:
@@ -137,7 +141,7 @@ class AppIconButton extends StatelessWidget {
 
     return switch (variant) {
       AppActionVariant.primary => AppActionStyle(
-          backgroundColor: isDark ? AppColors.darkPrimary : AppColors.primary,
+          backgroundColor: colors.primary,
           foregroundColor: Colors.white,
           overlayColor: overlay,
         ),
@@ -159,7 +163,7 @@ class AppIconButton extends StatelessWidget {
           backgroundColor: isDark
               ? AppColors.darkSurfaceSecondary
               : AppColors.surfaceSecondary,
-          foregroundColor: isDark ? AppColors.darkError : AppColors.error,
+          foregroundColor: colors.error,
           overlayColor: overlay,
         ),
       AppActionVariant.neutral => AppActionStyle(

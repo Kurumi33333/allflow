@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_theme_preset.dart';
 
 abstract final class AppColors {
   const AppColors._();
@@ -198,6 +199,20 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     warningSoft: AppColors.darkWarningSoft,
     taskCardSurface: AppColors.darkTaskCardSurface,
   );
+
+  static AppColorsExtension lightFor(AppThemePreset preset) {
+    return light.copyWith(
+      primary: preset.lightPrimary,
+      primaryLight: preset.lightPrimaryLight,
+    );
+  }
+
+  static AppColorsExtension darkFor(AppThemePreset preset) {
+    return dark.copyWith(
+      primary: preset.darkPrimary,
+      primaryLight: preset.darkPrimaryLight,
+    );
+  }
 
   @override
   AppColorsExtension copyWith({

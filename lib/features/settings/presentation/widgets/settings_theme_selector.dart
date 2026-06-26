@@ -1,11 +1,14 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_theme_preset.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_interactive_sections.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/shared/widgets/actions/app_chip.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,16 +19,21 @@ class SettingsThemeSelector extends ConsumerWidget {
     super.key,
     required this.l10n,
     required this.onModeSelected,
+    required this.onPresetSelected,
   });
 
   final AppLocalizations l10n;
   final ValueChanged<ThemeMode> onModeSelected;
+  final ValueChanged<AppThemePreset> onPresetSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedMode =
         ref.watch(settingsProvider.select((value) => value.themeMode));
+    final selectedPreset =
+        ref.watch(settingsProvider.select((value) => value.themePreset));
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final brightness = Theme.of(context).brightness;
     final auto = selectedMode == ThemeMode.system;
     final effectiveMode =
         selectedMode == ThemeMode.dark ? ThemeMode.dark : ThemeMode.light;
@@ -71,7 +79,57 @@ class SettingsThemeSelector extends ConsumerWidget {
           ),
           dense: true,
         ),
+        Divider(
+          height: 1,
+          indent: AppActionTokens.settingsDividerIndent,
+          color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+        ),
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.cardPadding),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                for (final preset in AppThemePreset.values)
+                  AppChip(
+                    label: preset.label,
+                    selected: preset == selectedPreset,
+                    onTap: () => onPresetSelected(preset),
+                    leading: _ThemePresetSwatch(
+                      color: preset.primaryFor(brightness),
+                    ),
+                    size: AppActionSize.sm,
+                  ),
+              ],
+            ),
+          ),
+        ),
       ],
+    );
+  }
+}
+
+class _ThemePresetSwatch extends StatelessWidget {
+  const _ThemePresetSwatch({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return SizedBox.square(
+      dimension: AppIconTokens.xs,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+          ),
+        ),
+      ),
     );
   }
 }

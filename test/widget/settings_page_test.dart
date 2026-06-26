@@ -4,6 +4,7 @@ import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_theme_preset.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
@@ -547,6 +548,42 @@ void main() {
 
     expect(find.byIcon(AppIcons.wb_sunny), findsOneWidget);
     expect(find.byIcon(AppIcons.dark_mode), findsNothing);
+  });
+
+  testWidgets('theme detail selects and persists color preset', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const SettingsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SettingsPage)),
+      listen: false,
+    );
+
+    await tester.tap(find.text('应用主题'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('青色'), findsOneWidget);
+
+    await tester.tap(find.text('青色'));
+    await tester.pumpAndSettle();
+
+    expect(container.read(settingsProvider).themePreset, AppThemePreset.cyan);
+    expect(prefs.getString('settings.theme_preset'), 'cyan');
   });
 }
 

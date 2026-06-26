@@ -2,20 +2,31 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_radius.dart';
 import 'app_shapes.dart';
+import 'app_theme_preset.dart';
 import 'app_typography.dart';
 
 abstract final class AppTheme {
   const AppTheme._();
 
-  static ThemeData get light => _buildTheme(Brightness.light);
-  static ThemeData get dark => _buildTheme(Brightness.dark);
+  static ThemeData get light => lightFor(AppThemePreset.blue);
+  static ThemeData get dark => darkFor(AppThemePreset.blue);
 
-  static ThemeData _buildTheme(Brightness brightness) {
+  static ThemeData lightFor(AppThemePreset preset) {
+    return _buildTheme(Brightness.light, preset);
+  }
+
+  static ThemeData darkFor(AppThemePreset preset) {
+    return _buildTheme(Brightness.dark, preset);
+  }
+
+  static ThemeData _buildTheme(
+    Brightness brightness,
+    AppThemePreset preset,
+  ) {
     final isDark = brightness == Brightness.dark;
 
-    final primary = isDark ? AppColors.darkPrimary : AppColors.primary;
-    final primaryLight =
-        isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight;
+    final primary = preset.primaryFor(brightness);
+    final primaryLight = preset.primaryLightFor(brightness);
     final surface = isDark ? AppColors.darkSurface : AppColors.background;
     final surfaceRaised = isDark ? AppColors.darkSurfaceRaised : AppColors.card;
     final surfaceSecondary =
@@ -32,7 +43,7 @@ abstract final class AppTheme {
     final errorColor = isDark ? AppColors.darkError : AppColors.danger;
 
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
+      seedColor: preset.seedColor,
       brightness: brightness,
     ).copyWith(
       primary: primary,
@@ -167,7 +178,7 @@ abstract final class AppTheme {
         ),
         focusedBorder: AppShapes.smoothInputBorder(
           AppRadius.input,
-          side: const BorderSide(color: AppColors.borderFocus, width: 1.5),
+          side: BorderSide(color: primary, width: 1.5),
         ),
         hintStyle: AppTypography.bodyLarge.copyWith(color: textTertiary),
       ),
@@ -193,7 +204,7 @@ abstract final class AppTheme {
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return AppColors.primary;
+            return primary;
           }
           return null;
         }),
@@ -217,7 +228,9 @@ abstract final class AppTheme {
         },
       ),
       extensions: [
-        isDark ? AppColorsExtension.dark : AppColorsExtension.light,
+        isDark
+            ? AppColorsExtension.darkFor(preset)
+            : AppColorsExtension.lightFor(preset),
       ],
     );
   }

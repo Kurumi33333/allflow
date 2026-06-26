@@ -134,6 +134,57 @@ void main() {
     expect(find.text('默认收起任务'), findsOneWidget);
   });
 
+  testWidgets('completed section collapse keeps rows for exit motion',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final completedTasks = List.generate(
+      2,
+      (index) => Task(
+        id: 'smooth-collapse-completed-$index',
+        userId: 'user-1',
+        title: '平滑收起任务$index',
+        dueAt: now.subtract(Duration(days: index)),
+        isCompleted: true,
+        status: TaskStatus.completed,
+        completedAt: now.subtract(Duration(minutes: index)),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                completed: completedTasks,
+                now: now,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('平滑收起任务0'), findsOneWidget);
+
+    await tester.tap(find.text('${completedTasks.length}'));
+    await tester.pump();
+
+    final outgoingKey = const ValueKey('diff-smooth-collapse-completed-0-true');
+    expect(find.byKey(outgoingKey), findsOneWidget);
+    final outgoingItem =
+        tester.widget<AppTaskListMotionItem>(find.byKey(outgoingKey));
+    expect(outgoingItem.visible, false);
+    expect(find.text('平滑收起任务0'), findsOneWidget);
+
+    await tester.pump(AppMotion.taskStateFade);
+    await tester.pump();
+
+    expect(find.byKey(outgoingKey), findsNothing);
+    expect(find.text('平滑收起任务0'), findsNothing);
+  });
+
   testWidgets('empty inbox shows quiet minimal empty state', (tester) async {
     final now = DateTime(2026, 5, 29, 12);
 

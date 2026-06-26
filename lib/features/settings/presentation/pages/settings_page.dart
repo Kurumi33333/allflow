@@ -115,6 +115,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       onClose: _popPage,
       onThemeModeSelected: (mode) => _runSaving(
           () => ref.read(settingsProvider.notifier).setThemeMode(mode)),
+      onThemePresetSelected: (preset) => _runPreferenceWrite(
+          () => ref.read(settingsProvider.notifier).setThemePreset(preset)),
       onDailySummaryEnabledChanged: _isSaving
           ? null
           : (value) => _runPreferenceWrite(() => ref

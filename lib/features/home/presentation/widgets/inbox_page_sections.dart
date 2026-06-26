@@ -148,6 +148,8 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
     final visibleEnd = _visibleCount.clamp(0, completedAll.length);
     final hasMore = completedAll.length > visibleEnd;
     final completedVisible = completedAll.take(visibleEnd).toList();
+    final completedMotionItems =
+        _showCompleted ? completedVisible : const <Task>[];
     final lastCompletedVisibleId =
         completedVisible.isEmpty ? null : completedVisible.last.id;
     final showPendingSection = pendingGroups.isNotEmpty ||
@@ -223,29 +225,28 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
               child: const SizedBox(height: AppSpacing.sm),
             ),
           ),
-          if (_showCompleted)
-            AppDiffTaskSliverListMotion<Task>(
-              key: const ValueKey('completed-diff-list'),
-              items: completedVisible,
-              outgoingItems: _completedOutgoingTasks,
-              itemKey: (task) => task.id,
-              estimatedExtent: AppTaskStackTokens.expandedItemStride,
-              onOutgoingChanged: (hasOutgoing) {
-                if (_completedHasOutgoing == hasOutgoing) return;
-                setState(() => _completedHasOutgoing = hasOutgoing);
-              },
-              onOutgoingComplete: _removeCompletedOutgoing,
-              builder: (context, task) {
-                return InboxCompletedRow(
-                  task: task,
-                  onTap: () => widget.onTaskOpen(task),
-                  onCompleteTap: (center) => _handleCompleteTap(task, center),
-                  onDelete: () => widget.onTaskDelete(task),
-                  horizontalInset: widget.horizontalInset,
-                  showBottomDivider: task.id != lastCompletedVisibleId,
-                );
-              },
-            ),
+          AppDiffTaskSliverListMotion<Task>(
+            key: const ValueKey('completed-diff-list'),
+            items: completedMotionItems,
+            outgoingItems: _completedOutgoingTasks,
+            itemKey: (task) => task.id,
+            estimatedExtent: AppTaskStackTokens.expandedItemStride,
+            onOutgoingChanged: (hasOutgoing) {
+              if (_completedHasOutgoing == hasOutgoing) return;
+              setState(() => _completedHasOutgoing = hasOutgoing);
+            },
+            onOutgoingComplete: _removeCompletedOutgoing,
+            builder: (context, task) {
+              return InboxCompletedRow(
+                task: task,
+                onTap: () => widget.onTaskOpen(task),
+                onCompleteTap: (center) => _handleCompleteTap(task, center),
+                onDelete: () => widget.onTaskDelete(task),
+                horizontalInset: widget.horizontalInset,
+                showBottomDivider: task.id != lastCompletedVisibleId,
+              );
+            },
+          ),
           if (_showCompleted && hasMore)
             SliverToBoxAdapter(
               child: InboxLoadMoreButton(

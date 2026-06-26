@@ -4,6 +4,8 @@
 -- and admins couldn't add members directly.
 
 drop policy if exists "SpaceMembers insert pending request by self" on public.space_members;
+drop policy if exists "SpaceMembers insert by self" on public.space_members;
+drop policy if exists "SpaceMembers insert by self or admin" on public.space_members;
 
 create policy "SpaceMembers insert by self or admin"
 on public.space_members for insert

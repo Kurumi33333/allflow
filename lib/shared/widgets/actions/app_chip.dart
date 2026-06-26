@@ -30,7 +30,7 @@ class AppChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final style = _resolveColors(isDark);
+    final style = _resolveColors(isDark, AppColors.of(context));
 
     return AppPressableSurface(
       onPressed: onTap,
@@ -59,7 +59,7 @@ class AppChip extends StatelessWidget {
     );
   }
 
-  (Color, Color) _resolveColors(bool isDark) {
+  (Color, Color) _resolveColors(bool isDark, AppColorsExtension colors) {
     if (!selected) {
       return (
         isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
@@ -69,8 +69,8 @@ class AppChip extends StatelessWidget {
 
     return switch (variant) {
       AppChipVariant.course || AppChipVariant.neutral => (
-          isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
-          isDark ? AppColors.darkPrimary : AppColors.primary,
+          colors.primaryLight,
+          colors.primary,
         ),
       AppChipVariant.important => (
           isDark ? AppColors.darkWarningSoft : AppColors.warningSoft,
