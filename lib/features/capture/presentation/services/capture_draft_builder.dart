@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 class CaptureDraftBuilder {
   const CaptureDraftBuilder();
 
+  static const _trustedDueAtConfidence = 0.8;
   static const _timeRuleParser = CaptureTimeRuleParser();
   static const _uuid = Uuid();
 
@@ -28,11 +29,13 @@ class CaptureDraftBuilder {
           final draft = entry.value;
           final title = draft.title.trim();
           if (title.isEmpty) return null;
-          final hintedDueAt = _matchHintedDueAt(
-            draft: draft,
-            taskIndex: index,
-            hints: dueHints,
-          );
+          final hintedDueAt = _shouldKeepAiDueAt(draft)
+              ? null
+              : _matchHintedDueAt(
+                  draft: draft,
+                  taskIndex: index,
+                  hints: dueHints,
+                );
           final resolvedDueAt = _resolveDueAt(
             draft: draft,
             originalText: originalText,
@@ -84,6 +87,11 @@ class CaptureDraftBuilder {
 
   DateTime _fallbackDueAt(DateTime now) {
     return DateTime(now.year, now.month, now.day + 1, 18, 0);
+  }
+
+  bool _shouldKeepAiDueAt(TaskDraft draft) {
+    return draft.dueAt != null &&
+        draft.confidence.dueAt >= _trustedDueAtConfidence;
   }
 
   DateTime _resolveDueAt({
@@ -219,7 +227,8 @@ class CaptureDraftBuilder {
     if (halfMatch != null) {
       final h = int.tryParse(halfMatch.group(1)!);
       if (h != null) {
-        return TimeOfDay(hour: CaptureTimeRuleParser.to24Hour(h, normalized), minute: 30);
+        return TimeOfDay(
+            hour: CaptureTimeRuleParser.to24Hour(h, normalized), minute: 30);
       }
     }
 
@@ -240,12 +249,12 @@ class CaptureDraftBuilder {
     if (dotOnly != null) {
       final h = int.tryParse(dotOnly.group(1)!);
       if (h != null) {
-        return TimeOfDay(hour: CaptureTimeRuleParser.to24Hour(h, normalized), minute: 0);
+        return TimeOfDay(
+            hour: CaptureTimeRuleParser.to24Hour(h, normalized), minute: 0);
       }
     }
     return null;
   }
-
 
   String? _mergeNote(String? note, String sourceSummary) {
     final cleanNote = note?.trim() ?? '';

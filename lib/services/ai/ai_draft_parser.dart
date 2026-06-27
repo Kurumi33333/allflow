@@ -66,9 +66,7 @@ class AiDraftParser {
       final conf = map['confidence'] as Map<String, dynamic>? ?? {};
       return TaskDraft(
         title: map['title'] as String? ?? '',
-        dueAt: map['due_at'] != null
-            ? DateTime.tryParse(map['due_at'] as String)
-            : null,
+        dueAt: _parseDueAt(map['due_at']),
         dueAtRaw: map['due_at'] as String?,
         courseName: map['course_name'] as String?,
         isImportant: map['is_important'] as bool? ?? false,
@@ -94,5 +92,10 @@ class AiDraftParser {
       invalidTasks: invalid,
       sourceSummary: summary,
     );
+  }
+
+  static DateTime? _parseDueAt(Object? value) {
+    if (value is! String) return null;
+    return DateTime.tryParse(value)?.toLocal();
   }
 }
