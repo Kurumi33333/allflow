@@ -71,12 +71,6 @@ class SpacesSpaceCard extends StatelessWidget {
                   right: AppIconTokens.notificationDotInset,
                   child: AppNotificationDot(),
                 ),
-              if (isPinned)
-                const Positioned(
-                  top: AppIconTokens.notificationDotInset,
-                  left: AppIconTokens.notificationDotInset,
-                  child: _PinnedSpaceIndicator(),
-                ),
             ],
           ),
           const SizedBox(width: AppSpacing.lg),
@@ -84,11 +78,22 @@ class SpacesSpaceCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  space.name,
-                  style: AppTypography.inboxTaskTitle.copyWith(
-                    color: titleColor,
-                  ),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        space.name,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.inboxTaskTitle.copyWith(
+                          color: titleColor,
+                        ),
+                      ),
+                    ),
+                    if (isPinned) ...[
+                      const SizedBox(width: AppSpacing.xs),
+                      const _PinnedSpaceIndicator(),
+                    ],
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -114,19 +119,11 @@ class _PinnedSpaceIndicator extends StatelessWidget {
     return Semantics(
       label: '已置顶',
       child: ExcludeSemantics(
-        child: Container(
+        child: Icon(
           key: SpacesSpaceCard.pinnedIndicatorKey,
-          width: AppIconTokens.iconSizeSm,
-          height: AppIconTokens.iconSizeSm,
-          decoration: const BoxDecoration(
-            color: AppColors.warning,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            AppIcons.pin,
-            color: Colors.white,
-            size: AppIconTokens.xxs,
-          ),
+          AppIcons.pin,
+          color: AppColors.primary,
+          size: AppIconTokens.xs,
         ),
       ),
     );

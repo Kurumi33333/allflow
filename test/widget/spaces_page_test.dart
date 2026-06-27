@@ -469,6 +469,15 @@ void main() {
         lessThan(tester.getTopLeft(find.text('高数班')).dy),
       );
       expect(find.byKey(SpacesSpaceCard.pinnedIndicatorKey), findsOneWidget);
+      final indicator = tester.widget<Icon>(
+        find.byKey(SpacesSpaceCard.pinnedIndicatorKey),
+      );
+      expect(indicator.icon, AppIcons.pin);
+      expect(indicator.color, AppColors.primary);
+      expect(
+        tester.getTopLeft(find.byKey(SpacesSpaceCard.pinnedIndicatorKey)).dx,
+        greaterThan(tester.getTopRight(find.text('项目组')).dx),
+      );
       expect(
         _prefs.getStringList(PinnedSpaceIdsNotifier.key),
         ['space-2'],
