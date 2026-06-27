@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter/services.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
@@ -39,16 +41,7 @@ class NotificationService {
   }
 
   Future<bool> requestPermission() async {
-    final notificationGranted = await requestNotificationsPermission();
-    if (!notificationGranted) return false;
-
-    final android = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    if (android != null) {
-      final exactGranted = await android.requestExactAlarmsPermission();
-      return exactGranted ?? false;
-    }
-    return true;
+    return requestNotificationsPermission();
   }
 
   Future<bool> requestNotificationsPermission() async {
@@ -115,14 +108,21 @@ class NotificationService {
       iOS: iosDetails,
     );
 
-    await _plugin.zonedSchedule(
-      id: id,
-      title: title,
-      body: body,
-      scheduledDate: tzDate,
-      notificationDetails: details,
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-    );
+    try {
+      await _plugin.zonedSchedule(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: tzDate,
+        notificationDetails: details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    } on PlatformException catch (error, stackTrace) {
+      debugPrint(
+        '[notification] schedule failed: ${error.code} ${error.message}',
+      );
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   Future<void> cancelNotification(int id) async {

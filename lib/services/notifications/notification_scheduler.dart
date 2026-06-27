@@ -1,3 +1,4 @@
+import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
@@ -14,8 +15,7 @@ class NotificationScheduler {
     required DateTime now,
     required Iterable<int> leadMinutes,
   }) {
-    final sorted = leadMinutes.toSet().toList()..sort();
-    return sorted
+    return normalizeRequiredTaskReminderLeadMinutes(leadMinutes)
         .where(
           (minutes) =>
               !dueAt.subtract(Duration(minutes: minutes)).isBefore(now),
@@ -25,7 +25,7 @@ class NotificationScheduler {
 
   Future<void> scheduleForTask(
     Task task, {
-    Iterable<int> leadMinutes = const [],
+    Iterable<int> leadMinutes = taskReminderRequiredLeadMinutes,
     DateTime? now,
   }) async {
     if (task.isCompleted || task.deletedAt != null) return;
@@ -72,7 +72,7 @@ class NotificationScheduler {
 
   Future<void> rebuildForTask(
     Task task, {
-    Iterable<int> leadMinutes = const [],
+    Iterable<int> leadMinutes = taskReminderRequiredLeadMinutes,
   }) async {
     await cancelForTask(task.id);
     if (!task.isCompleted && task.deletedAt == null) {
@@ -85,7 +85,7 @@ class NotificationScheduler {
 
   Future<void> rebuildAll(
     List<Task> tasks, {
-    Iterable<int> leadMinutes = const [],
+    Iterable<int> leadMinutes = taskReminderRequiredLeadMinutes,
   }) async {
     await _service.cancelAll();
     for (final task in tasks) {

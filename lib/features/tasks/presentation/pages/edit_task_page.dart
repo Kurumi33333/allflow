@@ -5,6 +5,7 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/notifications/data/reminder_repository.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/widgets/ai_raw_response_dialog.dart';
@@ -16,6 +17,7 @@ import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_source_text_dialog.dart';
+import 'package:allflow/shared/widgets/app_time_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -43,7 +45,8 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
   late Task _task;
   late final TextEditingController _titleController;
   DateTime _dueAt = DateTime.now().add(const Duration(days: 1));
-  List<int> _reminderLeadMinutes = const [];
+  List<int> _reminderLeadMinutes = List<int>.from(fallbackReminderLeadMinutes);
+  bool _didEditReminders = false;
 
   @override
   void initState() {
@@ -171,7 +174,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
       );
     }
     if (mounted) {
-      Navigator.of(context).maybePop(widget.initialDraft != null);
+      Navigator.of(context).pop(widget.initialDraft != null);
     }
   }
 
@@ -184,7 +187,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     );
     if (date == null) return;
     if (!mounted) return;
-    final time = await showTimePicker(
+    final time = await showAppTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_dueAt),
     );
@@ -207,7 +210,12 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
       initialLeadMinutes: _reminderLeadMinutes,
     );
     if (selected == null || !mounted) return;
-    setState(() => _reminderLeadMinutes = selected);
+    setState(() {
+      _didEditReminders = true;
+      _reminderLeadMinutes = normalizeRequiredTaskReminderLeadMinutes(
+        selected,
+      );
+    });
   }
 
   Future<void> _loadTaskReminders() async {
@@ -218,6 +226,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         (reminder) => _task.dueAt.difference(reminder.remindAt).inMinutes,
       );
       if (!mounted) return;
+      if (_didEditReminders) return;
       setState(() {
         _reminderLeadMinutes = schedulableTaskReminderLeadMinutes(
           dueAt: _dueAt,

@@ -26,6 +26,7 @@ import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_motion_scale_fade_out.dart';
 import 'package:allflow/shared/widgets/app_source_text_dialog.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_time_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,7 +66,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
   void _completeSavedDraft(String id, {bool closeRoute = false}) {
     if (closeRoute || _activeDraftCountExcluding(id) == 0) {
       ref.read(captureDraftsProvider.notifier).removeDraftById(id);
-      Navigator.of(context).maybePop(true);
+      Navigator.of(context).pop(true);
       return;
     }
     _startExit(id);
@@ -263,7 +264,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                   task.copyWith(isImportant: value),
                 );
           },
-          onOpen: () {
+          onOpen: () async {
             final navigator = Navigator.of(context);
             final route = widget.targetSpace == null
                 ? appSecondaryPageRoute(
@@ -279,14 +280,13 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                       aiRawResponse: draftsState.aiRawResponse,
                     ),
                   );
-            navigator.push(route).then((posted) {
-              if (posted == true && mounted) {
-                _completeSavedDraft(
-                  task.id,
-                  closeRoute: widget.targetSpace != null,
-                );
-              }
-            });
+            final posted = await navigator.push(route);
+            if (posted == true && mounted) {
+              _completeSavedDraft(
+                task.id,
+                closeRoute: widget.targetSpace != null,
+              );
+            }
           },
           onPickDate: () => _pickDraftDate(index, task),
           onPickTime: () => _pickDraftTime(index, task),
@@ -384,7 +384,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
   }
 
   Future<void> _pickDraftTime(int index, Task task) async {
-    final pickedTime = await showTimePicker(
+    final pickedTime = await showAppTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(task.dueAt),
     );

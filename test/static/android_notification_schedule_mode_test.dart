@@ -3,13 +3,17 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('task reminders use exact Android scheduling mode', () {
+  test('task reminders use inexact Android scheduling mode', () {
     final source = File('lib/services/notifications/notification_service.dart')
         .readAsStringSync();
 
-    expect(source, contains('AndroidScheduleMode.exactAllowWhileIdle'));
+    expect(source, contains('AndroidScheduleMode.inexactAllowWhileIdle'));
     expect(
-        source, isNot(contains('AndroidScheduleMode.inexactAllowWhileIdle')));
+      source,
+      isNot(contains('AndroidScheduleMode.exactAllowWhileIdle')),
+    );
+    expect(source, isNot(contains('requestExactAlarmsPermission')));
+    expect(source, contains('on PlatformException catch'));
   });
 
   test('task reminder updates cancel stored notification ids', () {

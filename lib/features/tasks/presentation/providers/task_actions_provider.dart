@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/features/notifications/data/reminder_repository.dart';
 import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
@@ -14,18 +16,57 @@ class TaskActionsNotifier extends Notifier<void> {
 
   Future<Task> createTask(
     Task task, {
-    Iterable<int> reminderLeadMinutes = const [],
+    Iterable<int> reminderLeadMinutes = taskReminderRequiredLeadMinutes,
   }) async {
     final created = await ref.read(todayTasksProvider.notifier).addTask(task);
-    final effectiveLeadMinutes = await _replaceTaskReminders(
+    unawaited(_syncTaskReminders(
       created,
       reminderLeadMinutes,
+    ));
+    return created;
+  }
+
+  Future<void> _syncTaskReminders(
+    Task task,
+    Iterable<int> reminderLeadMinutes,
+  ) async {
+    final effectiveLeadMinutes = await _replaceTaskRemindersSafely(
+      task,
+      reminderLeadMinutes,
     );
-    await NotificationScheduler.instance.rebuildForTask(
-      created,
+    await _rebuildReminderNotifications(
+      task,
       leadMinutes: effectiveLeadMinutes,
     );
-    return created;
+  }
+
+  Future<void> _rebuildReminderNotifications(
+    Task task, {
+    required Iterable<int> leadMinutes,
+  }) async {
+    try {
+      await NotificationScheduler.instance.rebuildForTask(
+        task,
+        leadMinutes: leadMinutes,
+      );
+    } catch (_) {
+      // Saving the task must not depend on Android notification permissions.
+    }
+  }
+
+  Future<List<int>> _replaceTaskRemindersSafely(
+    Task task,
+    Iterable<int> leadMinutes,
+  ) async {
+    try {
+      return await _replaceTaskReminders(task, leadMinutes);
+    } catch (_) {
+      return schedulableTaskReminderLeadMinutes(
+        dueAt: task.dueAt,
+        now: DateTime.now(),
+        leadMinutes: leadMinutes,
+      );
+    }
   }
 
   Future<void> setComplete(Task task, bool isCompleted) async {
@@ -37,7 +78,7 @@ class TaskActionsNotifier extends Notifier<void> {
     await ref.read(todayTasksProvider.notifier).updateTask(updatedTask);
     final leadMinutes = await _storedTaskReminderLeadMinutes(updatedTask);
     await _cancelReminderNotifications(updatedTask.id);
-    await NotificationScheduler.instance.rebuildForTask(
+    await _rebuildReminderNotifications(
       updatedTask,
       leadMinutes: leadMinutes,
     );
@@ -59,10 +100,17 @@ class TaskActionsNotifier extends Notifier<void> {
     Iterable<int>? reminderLeadMinutes,
   }) async {
     await ref.read(todayTasksProvider.notifier).updateTask(task);
+    unawaited(_syncUpdatedTaskReminders(task, reminderLeadMinutes));
+  }
+
+  Future<void> _syncUpdatedTaskReminders(
+    Task task,
+    Iterable<int>? reminderLeadMinutes,
+  ) async {
     final effectiveLeadMinutes = reminderLeadMinutes == null
         ? await _storedTaskReminderLeadMinutes(task)
-        : await _replaceTaskReminders(task, reminderLeadMinutes);
-    await NotificationScheduler.instance.rebuildForTask(
+        : await _replaceTaskRemindersSafely(task, reminderLeadMinutes);
+    await _rebuildReminderNotifications(
       task,
       leadMinutes: effectiveLeadMinutes,
     );
@@ -72,7 +120,7 @@ class TaskActionsNotifier extends Notifier<void> {
     final updatedTask = task.copyWith(isImportant: !task.isImportant);
     await ref.read(todayTasksProvider.notifier).updateTask(updatedTask);
     final leadMinutes = await _storedTaskReminderLeadMinutes(updatedTask);
-    await NotificationScheduler.instance.rebuildForTask(
+    await _rebuildReminderNotifications(
       updatedTask,
       leadMinutes: leadMinutes,
     );

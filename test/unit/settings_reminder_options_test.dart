@@ -31,10 +31,30 @@ void main() {
     );
   });
 
+  test('scheduler includes required on-time fallback when lead list is empty',
+      () {
+    final now = DateTime(2026, 6, 9, 10);
+    final dueAt = DateTime(2026, 6, 9, 12);
+
+    expect(
+      NotificationScheduler.schedulableLeadMinutes(
+        dueAt: dueAt,
+        now: now,
+        leadMinutes: const [],
+      ),
+      <int>[0],
+    );
+  });
+
   test('task reminders dedupe duplicate on-time selections', () {
     expect(
       normalizeTaskReminderLeadMinutes(const [0, 0, 5, 5, -1]),
       <int>[0, 5],
     );
+  });
+
+  test('required task reminders always include fallback on-time reminder', () {
+    expect(normalizeRequiredTaskReminderLeadMinutes(const []), <int>[0]);
+    expect(normalizeRequiredTaskReminderLeadMinutes(const [5]), <int>[0, 5]);
   });
 }

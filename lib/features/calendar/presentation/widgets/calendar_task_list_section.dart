@@ -144,20 +144,20 @@ _PendingTimeMeta _buildPendingTimeMeta(Task task, DateTime now) {
 
   if (dueDay.isBefore(today)) {
     return _PendingTimeMeta(
-      label: formatTaskSubtitle(task.dueAt),
+      label: formatTaskListTime(task.dueAt, now: now),
       color: AppColors.error,
       isOverdue: true,
     );
   }
   if (dueDay == today || dueDay == tomorrow) {
     return _PendingTimeMeta(
-      label: formatTaskSubtitle(task.dueAt, now: now),
+      label: formatTaskListTime(task.dueAt, now: now),
       color: AppColors.primary,
       isOverdue: false,
     );
   }
   return _PendingTimeMeta(
-    label: formatTaskSubtitle(task.dueAt),
+    label: formatTaskListTime(task.dueAt, now: now),
     color: AppColors.primary,
     isOverdue: false,
   );
