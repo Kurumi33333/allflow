@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/notifications/data/reminder_repository.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
@@ -10,9 +13,11 @@ import 'package:allflow/features/tasks/presentation/widgets/edit_task_reminder_p
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/services/notifications/notification_scheduler.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_source_text_dialog.dart';
+import 'package:allflow/shared/widgets/app_time_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/auth/current_user.dart';
@@ -39,7 +44,7 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
   late Task _draft;
   late final TextEditingController _titleController;
   DateTime _dueAt = DateTime.now().add(const Duration(days: 1));
-  List<int> _reminderLeadMinutes = const [];
+  List<int> _reminderLeadMinutes = List<int>.from(fallbackReminderLeadMinutes);
 
   bool get _isEditing => widget.initialSharedTask != null;
 
@@ -170,22 +175,42 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
           .read(sharedTasksProvider.notifier)
           .addSharedTask(sharedTask);
     }
-    if (_reminderLeadMinutes.isNotEmpty) {
-      await ref.read(reminderRepositoryProvider).replaceForTask(
-            task: Task(
-              id: saved.id,
-              userId: userId,
-              title: saved.title,
-              dueAt: saved.dueAt,
-            ),
-            leadMinutes: schedulableTaskReminderLeadMinutes(
-              dueAt: saved.dueAt,
-              now: DateTime.now(),
-              leadMinutes: _reminderLeadMinutes,
-            ),
-          );
+    final reminderTask = Task(
+      id: saved.id,
+      userId: userId,
+      title: saved.title,
+      dueAt: saved.dueAt,
+    );
+    final effectiveLeadMinutes = schedulableTaskReminderLeadMinutes(
+      dueAt: saved.dueAt,
+      now: DateTime.now(),
+      leadMinutes: _reminderLeadMinutes,
+    );
+    unawaited(_syncRemindersForSavedTask(
+      reminderTask,
+      effectiveLeadMinutes,
+    ));
+    if (mounted) {
+      Navigator.of(context).pop(true);
     }
-    if (mounted) Navigator.of(context).maybePop(true);
+  }
+
+  Future<void> _syncRemindersForSavedTask(
+    Task task,
+    Iterable<int> leadMinutes,
+  ) async {
+    try {
+      await ref.read(reminderRepositoryProvider).replaceForTask(
+            task: task,
+            leadMinutes: leadMinutes,
+          );
+      await NotificationScheduler.instance.rebuildForTask(
+        task,
+        leadMinutes: leadMinutes,
+      );
+    } catch (_) {
+      // Shared task save already succeeded; notification setup must not block return.
+    }
   }
 
   Future<void> _pickDeadline() async {
@@ -196,7 +221,7 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
     if (date == null || !mounted) return;
-    final time = await showTimePicker(
+    final time = await showAppTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_dueAt),
     );
@@ -225,7 +250,9 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
       initialLeadMinutes: _reminderLeadMinutes,
     );
     if (selected == null || !mounted) return;
-    setState(() => _reminderLeadMinutes = selected);
+    setState(() {
+      _reminderLeadMinutes = normalizeRequiredTaskReminderLeadMinutes(selected);
+    });
   }
 
   String _publisherName(String fallbackUserId) {

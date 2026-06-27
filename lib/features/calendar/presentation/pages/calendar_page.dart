@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/providers/active_now_provider.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -121,6 +122,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
+    final now = ref.watch(activeNowProvider).value ?? DateTime.now();
     final calendarDataAsync =
         ref.watch(calendarPageDataProvider(_selectedDate));
     final bottomInset = AppPageLayoutTokens.bottomInset(context);
@@ -149,7 +151,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                   CalendarMonthGrid(
                     visibleMonth: _visibleMonth,
                     selectedDate: _selectedDate,
-                    today: _normalizeDate(DateTime.now()),
+                    today: _normalizeDate(now),
                     localeTag: _localeTag(context),
                     taskCounts: data.taskCounts,
                     isExpanded: _isCalendarExpanded,
@@ -193,7 +195,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
           else
             CalendarTaskListSliver(
               tasks: filteredTasks,
-              now: DateTime.now(),
+              now: now,
               onTaskTap: _openTask,
               onTaskCompleteTap: _toggleTaskComplete,
               onTaskDelete: _handleDeleteTap,

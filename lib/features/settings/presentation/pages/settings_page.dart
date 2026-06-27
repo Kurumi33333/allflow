@@ -2,6 +2,7 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_page_content.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
+import 'package:allflow/shared/widgets/app_time_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -83,7 +84,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   Future<void> _pickSummaryTime() async {
     final current = ref.read(settingsProvider).dailySummaryTime;
-    final picked = await showTimePicker(context: context, initialTime: current);
+    final picked = await showAppTimePicker(
+      context: context,
+      initialTime: current,
+    );
     if (picked == null) return;
     await _runSaving(
         () => ref.read(settingsProvider.notifier).setDailySummaryTime(picked));

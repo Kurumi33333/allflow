@@ -39,6 +39,25 @@ void main() {
     );
   });
 
+  test('time pickers use shared 24-hour app wrapper', () {
+    final helper = File('lib/shared/widgets/app_time_picker.dart');
+    expect(helper.existsSync(), isTrue);
+    expect(helper.readAsStringSync(), contains('alwaysUse24HourFormat: true'));
+
+    final pageFiles = [
+      'lib/features/tasks/presentation/pages/edit_task_page.dart',
+      'lib/features/tasks/presentation/pages/review_drafts_page.dart',
+      'lib/features/spaces/presentation/pages/shared_task_edit_page.dart',
+      'lib/features/settings/presentation/pages/settings_page.dart',
+    ];
+
+    for (final path in pageFiles) {
+      final source = File(path).readAsStringSync();
+      expect(source, contains('showAppTimePicker'));
+      expect(source, isNot(contains('showTimePicker(')));
+    }
+  });
+
   test('speech initialization failure is retryable and permission guarded', () {
     final service =
         File('lib/services/speech/speech_service.dart').readAsStringSync();

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/providers/active_now_provider.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -26,7 +27,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// 任务列表不变时 build() 不再重复 O(n log n) 排序分组。
 final inboxBucketsProvider = Provider.autoDispose<InboxTaskBuckets>((ref) {
   final tasks = ref.watch(todayTasksProvider).value ?? const <Task>[];
-  final raw = partitionInboxTasks(tasks, DateTime.now());
+  final now = ref.watch(activeNowProvider).value ?? DateTime.now();
+  final raw = partitionInboxTasks(tasks, now);
   final completed = [...raw.completed];
   sortCompletedTasksByLatestAction(completed);
   return InboxTaskBuckets(
@@ -124,7 +126,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final now = DateTime.now();
+    final now = ref.watch(activeNowProvider).value ?? DateTime.now();
     final baseBuckets = ref.watch(inboxBucketsProvider);
     final normalizedQuery = _searchQuery.trim();
     final searchSource = normalizedQuery.isEmpty

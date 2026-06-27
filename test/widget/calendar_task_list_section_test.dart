@@ -270,8 +270,8 @@ void main() {
       find.widgetWithText(AppMetaBadge, '已逾期'),
     );
     expect(overdueBadge.variant, AppMetaBadgeVariant.overdue);
-    expect(find.text('已逾期 · 5月29日 下午4:00'), findsNothing);
-    expect(find.text('5月29日 下午4:00'), findsOneWidget);
+    expect(find.text('已逾期 · 1天前'), findsNothing);
+    expect(find.text('1天前'), findsOneWidget);
   });
 
   testWidgets('marks important tasks with meta badge in calendar task rows',
@@ -332,7 +332,7 @@ void main() {
     );
     await tester.pump(AppMotion.taskStateFade);
 
-    final timeLeft = tester.getTopLeft(find.text('5月29日 下午4:00')).dx;
+    final timeLeft = tester.getTopLeft(find.text('1天前')).dx;
     final collaborativeLeft = tester.getTopLeft(find.text('协同任务')).dx;
     final overdueLeft = tester.getTopLeft(find.text('已逾期')).dx;
     final importantLeft = tester.getTopLeft(find.text('重要')).dx;

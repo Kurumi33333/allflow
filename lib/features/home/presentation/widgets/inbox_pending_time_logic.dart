@@ -44,18 +44,18 @@ PendingTimeMeta buildPendingTimeMeta(Task task, DateTime now) {
   final bucket = bucketForPendingTask(task, now);
   return switch (bucket) {
     PendingTimeBucket.overdue => PendingTimeMeta(
-        label: formatTaskSubtitle(task.dueAt),
+        label: formatTaskListTime(task.dueAt, now: now),
         color: AppColors.error
             .withValues(alpha: InboxPageTokens.overdueAccentAlpha),
         isOverdue: true,
       ),
     PendingTimeBucket.today || PendingTimeBucket.tomorrow => PendingTimeMeta(
-        label: formatTaskSubtitle(task.dueAt, now: now),
+        label: formatTaskListTime(task.dueAt, now: now),
         color: AppColors.primary,
         isOverdue: false,
       ),
     PendingTimeBucket.later => PendingTimeMeta(
-        label: formatTaskSubtitle(task.dueAt),
+        label: formatTaskListTime(task.dueAt, now: now),
         color: AppColors.primary,
         isOverdue: false,
       ),

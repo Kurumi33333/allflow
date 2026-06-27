@@ -1,6 +1,7 @@
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 
 const taskReminderPresetLeadMinutes = <int>[0, 5, 10, 30, 360, 1440, 4320];
+const taskReminderRequiredLeadMinutes = fallbackReminderLeadMinutes;
 const taskReminderCustomMinuteMax = 59;
 const taskReminderCustomHourMax = 23;
 const taskReminderCustomDayMax = 30;
@@ -32,12 +33,19 @@ List<int> normalizeTaskReminderLeadMinutes(Iterable<int> values) {
   return normalized.toList()..sort();
 }
 
+List<int> normalizeRequiredTaskReminderLeadMinutes(Iterable<int> values) {
+  return normalizeTaskReminderLeadMinutes([
+    ...fallbackReminderLeadMinutes,
+    ...values,
+  ]);
+}
+
 List<int> schedulableTaskReminderLeadMinutes({
   required DateTime dueAt,
   required DateTime now,
   required Iterable<int> leadMinutes,
 }) {
-  return normalizeTaskReminderLeadMinutes(leadMinutes)
+  return normalizeRequiredTaskReminderLeadMinutes(leadMinutes)
       .where(
         (minutes) => !dueAt.subtract(Duration(minutes: minutes)).isBefore(now),
       )

@@ -69,8 +69,9 @@ class _EditTaskReminderSheetState extends State<_EditTaskReminderSheet> {
   void initState() {
     super.initState();
     _openedAt = DateTime.now();
-    _selected =
-        normalizeTaskReminderLeadMinutes(widget.initialLeadMinutes).toSet();
+    _selected = normalizeRequiredTaskReminderLeadMinutes(
+      widget.initialLeadMinutes,
+    ).toSet();
     _includeCurrentCandidate = _selected.isEmpty;
     _presetController = FixedExtentScrollController();
     _customValueController = FixedExtentScrollController();
@@ -191,6 +192,7 @@ class _EditTaskReminderSheetState extends State<_EditTaskReminderSheet> {
   }
 
   void _removeVisibleReminder(int minutes) {
+    if (fallbackReminderLeadMinutes.contains(minutes)) return;
     setState(() {
       _selected.remove(minutes);
       if (_currentCandidate == minutes) {

@@ -16,7 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('edit task reminder ignores fallback default reminders',
+  testWidgets('edit task reminder shows required on-time reminder by default',
       (tester) async {
     SharedPreferences.setMockInitialValues({
       'settings.reminder_lead_minutes': <String>['120', '1440'],
@@ -34,7 +34,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('未设置'), findsOneWidget);
+    expect(find.text('准时'), findsOneWidget);
     expect(find.text('提前 2 小时'), findsNothing);
   });
 
@@ -53,13 +53,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(
       find.byType(CupertinoPicker).first,
-      const Offset(0, -132),
+      const Offset(0, -88),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('完成'));
     await tester.pumpAndSettle();
 
-    expect(find.text('提前 30 分钟'), findsOneWidget);
+    expect(find.textContaining('提前 30 分钟'), findsOneWidget);
   });
 
   testWidgets('edit task reminder saves default wheel candidate',
@@ -123,11 +123,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(
       find.byType(CupertinoPicker).first,
-      const Offset(0, -132),
+      const Offset(0, -88),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('提前 30 分钟'), findsOneWidget);
+    expect(find.textContaining('提前 30 分钟'), findsOneWidget);
   });
 
   testWidgets('edit task reminder supports custom time', (tester) async {
@@ -153,7 +153,7 @@ void main() {
     await tester.tap(find.text('完成'));
     await tester.pumpAndSettle();
 
-    expect(find.text('提前 45 分钟'), findsOneWidget);
+    expect(find.textContaining('提前 45 分钟'), findsOneWidget);
   });
 
   testWidgets('edit task reminder shows preset wheel before custom action',
@@ -319,10 +319,11 @@ void main() {
     await tester.tap(find.text('完成'));
     await tester.pumpAndSettle();
 
-    expect(find.text('准时、提前 5 分钟'), findsOneWidget);
+    expect(find.text('准时、提前 5 分钟、提前 10 分钟'), findsOneWidget);
   });
 
-  testWidgets('edit task reminder removes selected reminders', (tester) async {
+  testWidgets('edit task reminder keeps required on-time reminder',
+      (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -342,7 +343,7 @@ void main() {
     await tester.tap(find.text('完成'));
     await tester.pumpAndSettle();
 
-    expect(find.text('未设置'), findsOneWidget);
+    expect(find.textContaining('准时'), findsOneWidget);
   });
 }
 
