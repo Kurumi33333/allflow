@@ -11,6 +11,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.da
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/actions/task_space_actions.dart';
 import 'package:allflow/features/tasks/domain/task_category_presets.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_category_analysis_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/features/tasks/presentation/widgets/task_category_filter_chips.dart';
@@ -130,6 +131,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = ref.watch(activeNowProvider).value ?? DateTime.now();
+    final categoryAnalyzingTaskIds = ref.watch(taskCategoryAnalysisProvider);
     final baseBuckets = ref.watch(inboxBucketsProvider);
     final normalizedQuery = _searchQuery.trim();
     final hasCategoryFilter =
@@ -210,6 +212,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                   onTaskComplete: _handleCompleteTap,
                   onTaskDelete: _handleDeleteTap,
                   onTaskSendToSpace: _handleSendToSpace,
+                  categoryAnalyzingTaskIds: categoryAnalyzingTaskIds,
                   horizontalInset: AppSpacing.pageHorizontal,
                 ),
               ],

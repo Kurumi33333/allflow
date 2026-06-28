@@ -37,13 +37,12 @@ void main() {
     final taskOps = ops.where((op) => op.entityType == 'task').toList();
     final courseOps = ops.where((op) => op.entityType == 'course').toList();
     expect(taskOps, hasLength(1));
-    expect(courseOps, hasLength(1));
+    expect(courseOps, isEmpty);
     expect(taskOps.single.operation, 'create');
     expect(
       jsonDecode(taskOps.single.payloadJson)['title'],
       '最终版',
     );
-    expect(jsonDecode(courseOps.single.payloadJson)['name'], '其他');
   });
 
   test('create then delete removes the pending remote op entirely', () async {
@@ -60,7 +59,7 @@ void main() {
 
     final ops = await db.syncOperationDao.getPending();
     expect(ops.where((op) => op.entityType == 'task'), isEmpty);
-    expect(ops.where((op) => op.entityType == 'course'), hasLength(1));
+    expect(ops.where((op) => op.entityType == 'course'), isEmpty);
   });
 
   test('update then delete keeps a single pending delete op', () async {

@@ -127,16 +127,6 @@ class EditTaskPropertiesSection extends StatelessWidget {
     final category = TaskCategoryPresets.categoryForTask(task);
     return Column(
       children: [
-        if (showCategoryPicker) ...[
-          EditTaskRow(
-            isDark: isDark,
-            icon: AppTaskCategoryTokens.icon(category.key),
-            label: '任务分类',
-            value: category.name,
-            onTap: () => onPickCategory(category),
-          ),
-          EditTaskDivider(isDark: isDark),
-        ],
         _EditTaskSwitchRow(
           isDark: isDark,
           icon: AppIcons.star_outline,
@@ -152,6 +142,16 @@ class EditTaskPropertiesSection extends StatelessWidget {
             title: l10n.editTaskCompleted,
             value: task.isCompleted,
             onTap: onToggleCompleted,
+          ),
+        ],
+        if (showCategoryPicker) ...[
+          EditTaskDivider(isDark: isDark),
+          EditTaskRow(
+            isDark: isDark,
+            icon: AppTaskCategoryTokens.icon(category.key),
+            label: '任务分类',
+            value: category.name,
+            onTap: () => onPickCategory(category),
           ),
         ],
       ],

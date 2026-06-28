@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/features/notifications/data/reminder_repository.dart';
 import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_category_analysis_provider.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/services/notifications/notification_scheduler.dart';
@@ -19,6 +20,9 @@ class TaskActionsNotifier extends Notifier<void> {
     Iterable<int> reminderLeadMinutes = taskReminderRequiredLeadMinutes,
   }) async {
     final created = await ref.read(todayTasksProvider.notifier).addTask(task);
+    unawaited(
+      ref.read(taskCategoryAnalysisProvider.notifier).classifyIfNeeded(created),
+    );
     unawaited(_syncTaskReminders(
       created,
       reminderLeadMinutes,

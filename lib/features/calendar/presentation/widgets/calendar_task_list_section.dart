@@ -18,6 +18,7 @@ class CalendarTaskListSection extends StatelessWidget {
     required this.onTaskCompleteTap,
     required this.onTaskDelete,
     this.onTaskSendToSpace,
+    this.categoryAnalyzingTaskIds = const {},
     this.horizontalInset = AppSpacing.none,
     this.bottomPadding = AppSpacing.none,
   });
@@ -28,6 +29,7 @@ class CalendarTaskListSection extends StatelessWidget {
   final void Function(Task task, Offset checkboxCenter) onTaskCompleteTap;
   final void Function(Task task) onTaskDelete;
   final void Function(Task task)? onTaskSendToSpace;
+  final Set<String> categoryAnalyzingTaskIds;
   final double horizontalInset;
   final double bottomPadding;
 
@@ -44,6 +46,7 @@ class CalendarTaskListSection extends StatelessWidget {
             onTaskCompleteTap: onTaskCompleteTap,
             onTaskDelete: onTaskDelete,
             onTaskSendToSpace: onTaskSendToSpace,
+            categoryAnalyzingTaskIds: categoryAnalyzingTaskIds,
             horizontalInset: horizontalInset,
             bottomPadding: bottomPadding,
           ),
@@ -62,6 +65,7 @@ class CalendarTaskListSliver extends StatelessWidget {
     required this.onTaskCompleteTap,
     required this.onTaskDelete,
     this.onTaskSendToSpace,
+    this.categoryAnalyzingTaskIds = const {},
     this.horizontalInset = AppSpacing.none,
     this.bottomPadding = AppSpacing.none,
   });
@@ -72,6 +76,7 @@ class CalendarTaskListSliver extends StatelessWidget {
   final void Function(Task task, Offset checkboxCenter) onTaskCompleteTap;
   final void Function(Task task) onTaskDelete;
   final void Function(Task task)? onTaskSendToSpace;
+  final Set<String> categoryAnalyzingTaskIds;
   final double horizontalInset;
   final double bottomPadding;
 
@@ -113,6 +118,7 @@ class CalendarTaskListSliver extends StatelessWidget {
                 isImportant: task.isImportant,
                 categoryKey: TaskCategoryPresets.categoryForTask(task).key,
                 categoryName: TaskCategoryPresets.categoryForTask(task).name,
+                categoryAnalyzing: categoryAnalyzingTaskIds.contains(task.id),
                 checkbox: const InboxTaskCheckbox(checked: false),
               ),
             );
@@ -132,6 +138,7 @@ class CalendarTaskListSliver extends StatelessWidget {
             onCompleteTap: (center) => onTaskCompleteTap(task, center),
             onDelete: () => onTaskDelete(task),
             horizontalInset: horizontalInset,
+            categoryAnalyzing: categoryAnalyzingTaskIds.contains(task.id),
             showBottomDivider: completedIndex < completed.length - 1,
           );
         },

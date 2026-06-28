@@ -335,6 +335,40 @@ void main() {
     expect(categoryBadge.variant, AppMetaBadgeVariant.category);
   });
 
+  testWidgets('shows analyzing category badge in calendar task rows',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CalendarTaskListSection(
+            now: DateTime(2026, 5, 31),
+            tasks: [
+              Task(
+                id: 'calendar-analyzing-task',
+                userId: 'user-1',
+                title: '待分析分类',
+                courseName: '学习',
+                dueAt: DateTime(2026, 5, 31, 16),
+              ),
+            ],
+            categoryAnalyzingTaskIds: {'calendar-analyzing-task'},
+            onTaskTap: (_) {},
+            onTaskCompleteTap: (_, __) {},
+            onTaskDelete: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump(AppMotion.taskStateFade);
+
+    final analyzingBadge = tester.widget<AppMetaBadge>(
+      find.widgetWithText(AppMetaBadge, '分析中...'),
+    );
+    expect(analyzingBadge.variant, AppMetaBadgeVariant.analyzing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.widgetWithText(AppMetaBadge, '学习'), findsNothing);
+  });
+
   testWidgets('shows task time before meta badges in calendar task rows',
       (tester) async {
     await tester.pumpWidget(

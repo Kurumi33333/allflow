@@ -186,6 +186,42 @@ void main() {
     expect(categoryBadge.variant, AppMetaBadgeVariant.category);
   });
 
+  testWidgets('shows analyzing category badge in inbox task rows',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                now: DateTime(2026, 5, 31),
+                pending: [
+                  Task(
+                    id: 'inbox-analyzing-task',
+                    userId: 'user-1',
+                    title: '待分析分类',
+                    courseName: '学习',
+                    dueAt: DateTime(2026, 5, 31, 16),
+                  ),
+                ],
+                categoryAnalyzingTaskIds: {'inbox-analyzing-task'},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final analyzingBadge = tester.widget<AppMetaBadge>(
+      find.widgetWithText(AppMetaBadge, '分析中...'),
+    );
+    expect(analyzingBadge.variant, AppMetaBadgeVariant.analyzing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.widgetWithText(AppMetaBadge, '学习'), findsNothing);
+  });
+
   testWidgets('shows task time before meta badges in inbox task rows',
       (tester) async {
     await tester.pumpWidget(
@@ -268,6 +304,7 @@ InboxTasksSection _buildInboxTasksSection({
   required DateTime now,
   List<Task> pending = const [],
   List<Task> completed = const [],
+  Set<String> categoryAnalyzingTaskIds = const {},
 }) {
   final buckets = partitionInboxTasks(pending, now);
   return InboxTasksSection(
@@ -278,6 +315,7 @@ InboxTasksSection _buildInboxTasksSection({
     completed: completed,
     now: now,
     emptyMessage: '暂无待办',
+    categoryAnalyzingTaskIds: categoryAnalyzingTaskIds,
     onTaskOpen: (_) {},
     onTaskComplete: (_, __) {},
     onTaskDelete: (_) {},

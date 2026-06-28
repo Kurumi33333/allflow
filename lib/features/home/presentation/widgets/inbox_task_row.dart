@@ -27,6 +27,7 @@ class InboxTaskRow extends StatefulWidget {
     this.isImportant = false,
     this.categoryKey,
     this.categoryName,
+    this.categoryAnalyzing = false,
     this.metaBadgeMuted = false,
     this.checkboxSemanticLabel = '标记为已完成',
   });
@@ -51,6 +52,7 @@ class InboxTaskRow extends StatefulWidget {
   final bool isImportant;
   final String? categoryKey;
   final String? categoryName;
+  final bool categoryAnalyzing;
   final bool metaBadgeMuted;
   final String checkboxSemanticLabel;
 
@@ -155,7 +157,10 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
                               ),
                         ),
                       ),
-                      if (widget.categoryName != null &&
+                      if (widget.categoryAnalyzing) ...[
+                        const SizedBox(width: AppSpacing.xs2),
+                        AppMetaBadge.analyzing(),
+                      ] else if (widget.categoryName != null &&
                           widget.categoryName!.trim().isNotEmpty) ...[
                         const SizedBox(width: AppSpacing.xs2),
                         if (widget.metaBadgeMuted)

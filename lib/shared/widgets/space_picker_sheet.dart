@@ -1,23 +1,22 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:allflow/models/space.dart';
+import 'package:allflow/shared/widgets/app_bottom_sheet_scaffold.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 Future<Space?> showSpacePickerSheet(BuildContext context) {
-  return showModalBottomSheet<Space>(
+  return showAppBottomSheet<Space>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    builder: (context) => const _SpacePickerSheet(),
+    builder: (context) => const AppBottomSheetScaffold(
+      child: _SpacePickerSheet(),
+    ),
   );
 }
 
@@ -27,61 +26,43 @@ class _SpacePickerSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final sheetColor =
-        isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
     final spacesAsync = ref.watch(spacesProvider);
 
-    return SafeArea(
-      top: false,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.cardPadding,
-          AppSpacing.cardPadding,
-          AppSpacing.cardPadding,
-          AppSpacing.lg,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '发送到',
+          style: AppTypography.headlineMedium.copyWith(
+            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+          ),
         ),
-        decoration: ShapeDecoration(
-          color: sheetColor,
-          shape: AppShapes.smoothRect(AppRadius.sheet),
+        const SizedBox(height: AppSpacing.md),
+        spacesAsync.when(
+          data: (spaces) {
+            if (spaces.isEmpty) {
+              return _EmptyState(isDark: isDark);
+            }
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final space in spaces)
+                  _SpacePickerItem(
+                    space: space,
+                    isDark: isDark,
+                    onTap: () => Navigator.of(context).pop(space),
+                  ),
+              ],
+            );
+          },
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+            child: Center(child: CircularProgressIndicator.adaptive()),
+          ),
+          error: (_, __) => _EmptyState(isDark: isDark),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '发送到',
-              style: AppTypography.headlineMedium.copyWith(
-                color:
-                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            spacesAsync.when(
-              data: (spaces) {
-                if (spaces.isEmpty) {
-                  return _EmptyState(isDark: isDark);
-                }
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final space in spaces)
-                      _SpacePickerItem(
-                        space: space,
-                        isDark: isDark,
-                        onTap: () => Navigator.of(context).pop(space),
-                      ),
-                  ],
-                );
-              },
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                child: Center(child: CircularProgressIndicator.adaptive()),
-              ),
-              error: (_, __) => _EmptyState(isDark: isDark),
-            ),
-          ],
-        ),
-      ),
+      ],
     );
   }
 }

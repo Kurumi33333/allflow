@@ -1,8 +1,6 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
-import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
@@ -28,6 +26,7 @@ import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_motion_scale_fade_out.dart';
 import 'package:allflow/shared/widgets/app_source_text_dialog.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_bottom_sheet_scaffold.dart';
 import 'package:allflow/shared/widgets/app_time_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -333,13 +332,11 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
       );
       return;
     }
-    final selected = await showModalBottomSheet<Space>(
+    final selected = await showAppBottomSheet<Space>(
       context: context,
-      shape: AppShapes.smoothRectOnly(
-        topLeft: AppRadius.sheet,
-        topRight: AppRadius.sheet,
+      builder: (_) => AppBottomSheetScaffold(
+        child: ReviewDraftsSpacePickerSheet(spaces: publishableSpaces),
       ),
-      builder: (_) => ReviewDraftsSpacePickerSheet(spaces: publishableSpaces),
     );
     if (selected == null) return;
     await _postDraftToSpace(draft, selected);

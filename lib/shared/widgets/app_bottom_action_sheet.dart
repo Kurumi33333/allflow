@@ -1,7 +1,6 @@
-import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_shapes.dart';
+import 'package:allflow/core/theme/app_bottom_panel_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/shared/widgets/app_bottom_sheet_scaffold.dart';
 import 'package:flutter/material.dart';
 
 class AppBottomActionSheet extends StatelessWidget {
@@ -18,24 +17,11 @@ class AppBottomActionSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final sheetColor =
-        isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
-
-    return SafeArea(
-      top: false,
-      child: Container(
-        height: height,
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.cardPadding,
-          AppSpacing.cardPadding,
-          AppSpacing.cardPadding,
-          AppSpacing.lg,
-        ),
-        decoration: ShapeDecoration(
-          color: sheetColor,
-          shape: AppShapes.smoothRect(AppRadius.sheet),
-        ),
+    return AppBottomSheetScaffold(
+      height: height + AppBottomPanelTokens.dragHandleTouchHeight,
+      maxHeightFactor: AppBottomPanelTokens.fixedHeightMaxFactor,
+      child: Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.md3),
         child: Column(
           mainAxisSize: MainAxisSize.max,
           crossAxisAlignment: CrossAxisAlignment.start,
