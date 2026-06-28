@@ -28,6 +28,7 @@ class InboxPendingGroup extends StatefulWidget {
     required this.onTaskComplete,
     required this.onTaskDelete,
     this.onTaskSendToSpace,
+    this.categoryAnalyzingTaskIds = const {},
   });
 
   final PendingTimeGroup group;
@@ -40,6 +41,7 @@ class InboxPendingGroup extends StatefulWidget {
   final void Function(Task task, Offset checkboxCenter) onTaskComplete;
   final void Function(Task task) onTaskDelete;
   final void Function(Task task)? onTaskSendToSpace;
+  final Set<String> categoryAnalyzingTaskIds;
 
   @override
   State<InboxPendingGroup> createState() => _InboxPendingGroupState();
@@ -154,6 +156,7 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
           ? () => widget.onTaskSendToSpace!(task)
           : null,
       horizontalInset: widget.horizontalInset,
+      categoryAnalyzing: widget.categoryAnalyzingTaskIds.contains(task.id),
     );
   }
 
@@ -201,6 +204,7 @@ class _InboxPendingRow extends StatelessWidget {
     required this.onCompleteTap,
     required this.onDelete,
     required this.horizontalInset,
+    required this.categoryAnalyzing,
     this.onSendToSpace,
   });
 
@@ -210,6 +214,7 @@ class _InboxPendingRow extends StatelessWidget {
   final void Function(Offset checkboxCenter) onCompleteTap;
   final VoidCallback onDelete;
   final double horizontalInset;
+  final bool categoryAnalyzing;
   final VoidCallback? onSendToSpace;
 
   @override
@@ -235,6 +240,7 @@ class _InboxPendingRow extends StatelessWidget {
         isImportant: task.isImportant,
         categoryKey: TaskCategoryPresets.categoryForTask(task).key,
         categoryName: TaskCategoryPresets.categoryForTask(task).name,
+        categoryAnalyzing: categoryAnalyzing,
         checkbox: const InboxTaskCheckbox(checked: false),
       ),
     );

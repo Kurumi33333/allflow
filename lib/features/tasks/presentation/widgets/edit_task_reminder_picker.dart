@@ -11,6 +11,7 @@ import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/app_bottom_action_sheet.dart';
+import 'package:allflow/shared/widgets/app_bottom_sheet_scaffold.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -21,10 +22,8 @@ Future<List<int>?> showEditTaskReminderPicker({
   required DateTime dueAt,
   required Iterable<int> initialLeadMinutes,
 }) {
-  return showModalBottomSheet<List<int>>(
+  return showAppBottomSheet<List<int>>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
     builder: (context) => _EditTaskReminderSheet(
       dueAt: dueAt,
       initialLeadMinutes: initialLeadMinutes,

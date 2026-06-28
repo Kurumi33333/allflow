@@ -13,6 +13,7 @@ import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/actions/task_space_actions.dart';
 import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_category_analysis_provider.dart';
 import 'package:allflow/features/tasks/presentation/widgets/task_category_filter_chips.dart';
 import 'package:allflow/features/tasks/utils/task_search.dart';
 import 'package:allflow/models/task.dart';
@@ -126,6 +127,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final now = ref.watch(activeNowProvider).value ?? DateTime.now();
+    final categoryAnalyzingTaskIds = ref.watch(taskCategoryAnalysisProvider);
     final calendarDataAsync =
         ref.watch(calendarPageDataProvider(_selectedDate));
     final bottomInset = AppPageLayoutTokens.bottomInset(context);
@@ -214,6 +216,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               onTaskCompleteTap: _toggleTaskComplete,
               onTaskDelete: _handleDeleteTap,
               onTaskSendToSpace: _handleSendToSpace,
+              categoryAnalyzingTaskIds: categoryAnalyzingTaskIds,
               horizontalInset: AppSpacing.pageHorizontal,
               bottomPadding: bottomInset + AppSpacing.xl,
             ),

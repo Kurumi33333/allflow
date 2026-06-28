@@ -22,6 +22,7 @@ class InboxCompletedGroup extends StatelessWidget {
     required this.onDelete,
     this.useGroupCard = true,
     this.horizontalInset = AppSpacing.none,
+    this.categoryAnalyzingTaskIds = const {},
   });
 
   final List<Task> tasks;
@@ -30,6 +31,7 @@ class InboxCompletedGroup extends StatelessWidget {
   final void Function(Task task) onDelete;
   final bool useGroupCard;
   final double horizontalInset;
+  final Set<String> categoryAnalyzingTaskIds;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +77,7 @@ class InboxCompletedGroup extends StatelessWidget {
               isImportant: task.isImportant,
               categoryKey: TaskCategoryPresets.categoryForTask(task).key,
               categoryName: TaskCategoryPresets.categoryForTask(task).name,
+              categoryAnalyzing: categoryAnalyzingTaskIds.contains(task.id),
               metaBadgeMuted: true,
               padding: const EdgeInsets.symmetric(
                 horizontal: InboxTaskRowTokens.rowHorizontalPadding,

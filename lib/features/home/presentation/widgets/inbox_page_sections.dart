@@ -30,6 +30,7 @@ class InboxTasksSection extends StatefulWidget {
     required this.onTaskComplete,
     required this.onTaskDelete,
     this.onTaskSendToSpace,
+    this.categoryAnalyzingTaskIds = const {},
     this.horizontalInset = AppSpacing.none,
   });
 
@@ -44,6 +45,7 @@ class InboxTasksSection extends StatefulWidget {
   final void Function(Task task, Offset checkboxCenter) onTaskComplete;
   final void Function(Task task) onTaskDelete;
   final void Function(Task task)? onTaskSendToSpace;
+  final Set<String> categoryAnalyzingTaskIds;
   final double horizontalInset;
 
   @override
@@ -191,6 +193,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
               onTaskComplete: _handleCompleteTap,
               onTaskDelete: widget.onTaskDelete,
               onTaskSendToSpace: widget.onTaskSendToSpace,
+              categoryAnalyzingTaskIds: widget.categoryAnalyzingTaskIds,
             ),
           if (showCompletedSection)
             const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md3)),
@@ -244,6 +247,8 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                 onDelete: () => widget.onTaskDelete(task),
                 horizontalInset: widget.horizontalInset,
                 showBottomDivider: task.id != lastCompletedVisibleId,
+                categoryAnalyzing:
+                    widget.categoryAnalyzingTaskIds.contains(task.id),
               );
             },
           ),

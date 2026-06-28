@@ -22,6 +22,7 @@ class InboxCompletedRow extends StatelessWidget {
     required this.onDelete,
     required this.horizontalInset,
     required this.showBottomDivider,
+    this.categoryAnalyzing = false,
   });
 
   final Task task;
@@ -30,6 +31,7 @@ class InboxCompletedRow extends StatelessWidget {
   final VoidCallback onDelete;
   final double horizontalInset;
   final bool showBottomDivider;
+  final bool categoryAnalyzing;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +55,7 @@ class InboxCompletedRow extends StatelessWidget {
         isImportant: task.isImportant,
         categoryKey: TaskCategoryPresets.categoryForTask(task).key,
         categoryName: TaskCategoryPresets.categoryForTask(task).name,
+        categoryAnalyzing: categoryAnalyzing,
         metaBadgeMuted: true,
         padding: const EdgeInsets.symmetric(
           horizontal: InboxTaskRowTokens.rowHorizontalPadding,

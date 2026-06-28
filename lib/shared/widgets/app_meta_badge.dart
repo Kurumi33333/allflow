@@ -13,6 +13,7 @@ enum AppMetaBadgeVariant {
   collaborative,
   overdue,
   important,
+  analyzing,
   muted,
 }
 
@@ -67,6 +68,14 @@ class AppMetaBadge extends StatelessWidget {
     );
   }
 
+  factory AppMetaBadge.analyzing({Key? key}) {
+    return AppMetaBadge(
+      key: key,
+      label: '分析中...',
+      variant: AppMetaBadgeVariant.analyzing,
+    );
+  }
+
   final String label;
   final Widget? leading;
   final String? categoryKey;
@@ -75,6 +84,9 @@ class AppMetaBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = _resolveColors(context);
+    final effectiveLeading = variant == AppMetaBadgeVariant.analyzing
+        ? _AnalyzingBadgeSpinner(color: colors.$2)
+        : leading;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.xs2,
@@ -88,13 +100,13 @@ class AppMetaBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (leading != null) ...[
+          if (effectiveLeading != null) ...[
             IconTheme(
               data: IconThemeData(
                 color: colors.$2,
                 size: AppSpacing.md3,
               ),
-              child: leading!,
+              child: effectiveLeading,
             ),
             const SizedBox(width: AppSpacing.xs),
           ],
@@ -134,10 +146,31 @@ class AppMetaBadge extends StatelessWidget {
           colors.warningSoft,
           colors.warning,
         ),
+      AppMetaBadgeVariant.analyzing => (
+          isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+          isDark ? AppColors.darkPrimary : AppColors.primary,
+        ),
       AppMetaBadgeVariant.muted => (
           colors.surfaceMuted,
           colors.textTertiary,
         ),
     };
+  }
+}
+
+class _AnalyzingBadgeSpinner extends StatelessWidget {
+  const _AnalyzingBadgeSpinner({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: AppSpacing.md3,
+      child: CircularProgressIndicator(
+        strokeWidth: AppSpacing.micro,
+        valueColor: AlwaysStoppedAnimation<Color>(color),
+      ),
+    );
   }
 }

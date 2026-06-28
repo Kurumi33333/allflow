@@ -35,12 +35,13 @@ class _FakeTodayTasksNotifier extends TodayTasksNotifier {
   Future<List<Task>> build() async => _initialTasks;
 
   @override
-  Future<void> updateTask(Task task) async {
+  Future<Task> updateTask(Task task) async {
     final current = state.value ?? _initialTasks;
     state = AsyncValue.data([
       for (final item in current)
         if (item.id == task.id) task else item,
     ]);
+    return task;
   }
 }
 

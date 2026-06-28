@@ -81,7 +81,7 @@ class TaskRepository {
     return t;
   }
 
-  Future<void> update(Task task) async {
+  Future<Task> update(Task task) async {
     final now = DateTime.now();
     final categorized = await _withResolvedCategory(task, now: now);
     final t = Task(
@@ -112,6 +112,7 @@ class TaskRepository {
       now: now,
     );
     SyncLog.info('enqueue task update: task_id=${t.id} user_id=${t.userId}');
+    return t;
   }
 
   Future<void> complete(String id) async {
@@ -162,6 +163,9 @@ class TaskRepository {
 
   Future<Task> _withResolvedCategory(Task task, {required DateTime now}) async {
     final category = TaskCategoryPresets.byName(task.courseName);
+    if (category == null && task.courseName.trim().isEmpty) {
+      return task;
+    }
     if (category == null && task.sharedTaskId != null) {
       return task;
     }

@@ -103,14 +103,15 @@ class TodayTasksNotifier extends AsyncNotifier<List<Task>> {
     await updateTask(updated);
   }
 
-  Future<void> updateTask(Task task) async {
+  Future<Task> updateTask(Task task) async {
     final repo = ref.read(taskRepositoryProvider);
-    await repo.update(task);
+    final updated = await repo.update(task);
     final current = state.value ?? [];
     state = AsyncValue.data([
       for (final t in current)
-        if (t.id == task.id) task else t,
+        if (t.id == updated.id) updated else t,
     ]);
+    return updated;
   }
 
   Future<void> toggleImportant(Task task) async {
