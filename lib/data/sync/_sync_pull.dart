@@ -130,6 +130,7 @@ extension SyncEnginePull on SyncEngine {
         remoteRows: remoteCourses,
         fallback: pullStartedAt,
       );
+      await _hydrateTaskCourseNames(remoteTasks);
       SyncLog.info(
         'pull courses done: fetched=${remoteCourses.length} inserted=$insertedCourses updated=$updatedCourses',
       );
@@ -301,5 +302,20 @@ extension SyncEnginePull on SyncEngine {
       createdAt: Value(_parseRemoteDate(r['created_at']) ?? DateTime.now()),
       updatedAt: Value(_parseRemoteDate(r['updated_at']) ?? DateTime.now()),
     );
+  }
+
+  Future<void> _hydrateTaskCourseNames(
+    List<Map<String, dynamic>> remoteTasks,
+  ) async {
+    final courseIds = remoteTasks
+        .map((row) => row['course_id'])
+        .whereType<String>()
+        .toSet();
+    if (courseIds.isEmpty) return;
+    final courses = await _db.courseDao.getByIds(courseIds);
+    final namesById = {
+      for (final course in courses) course.id: course.name,
+    };
+    await _db.taskDao.updateCourseNamesByCourseId(namesById);
   }
 }

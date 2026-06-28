@@ -3,16 +3,25 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_task_category_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 
-enum AppMetaBadgeVariant { neutral, collaborative, overdue, important, muted }
+enum AppMetaBadgeVariant {
+  neutral,
+  category,
+  collaborative,
+  overdue,
+  important,
+  muted,
+}
 
 class AppMetaBadge extends StatelessWidget {
   const AppMetaBadge({
     super.key,
     required this.label,
     this.leading,
+    this.categoryKey,
     this.variant = AppMetaBadgeVariant.neutral,
   });
 
@@ -22,6 +31,21 @@ class AppMetaBadge extends StatelessWidget {
       label: '协同任务',
       leading: Icon(AppIcons.groups_rounded),
       variant: AppMetaBadgeVariant.collaborative,
+    );
+  }
+
+  factory AppMetaBadge.category({
+    Key? key,
+    required String label,
+    required String categoryKey,
+    Widget? leading,
+  }) {
+    return AppMetaBadge(
+      key: key,
+      label: label,
+      leading: leading ?? Icon(AppTaskCategoryTokens.icon(categoryKey)),
+      categoryKey: categoryKey,
+      variant: AppMetaBadgeVariant.category,
     );
   }
 
@@ -45,6 +69,7 @@ class AppMetaBadge extends StatelessWidget {
 
   final String label;
   final Widget? leading;
+  final String? categoryKey;
   final AppMetaBadgeVariant variant;
 
   @override
@@ -95,6 +120,8 @@ class AppMetaBadge extends StatelessWidget {
           colors.surfaceMuted,
           colors.textSecondary,
         ),
+      AppMetaBadgeVariant.category =>
+        AppTaskCategoryTokens.badgeColors(context, categoryKey),
       AppMetaBadgeVariant.collaborative => (
           isDark ? AppColors.darkPrimaryLight : AppColors.sharedBg,
           isDark ? AppColors.darkPrimary : AppColors.sharedFg,

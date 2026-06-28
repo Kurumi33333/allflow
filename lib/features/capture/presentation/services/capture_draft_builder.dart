@@ -1,4 +1,5 @@
 import 'package:allflow/features/capture/presentation/services/capture_time_rule_parser.dart';
+import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/ai/ai_draft_parser.dart';
 import 'package:flutter/material.dart';
@@ -47,9 +48,12 @@ class CaptureDraftBuilder {
             userId: userId,
             title: title,
             dueAt: resolvedDueAt,
-            courseName: (draft.courseName ?? '').trim().isNotEmpty
-                ? draft.courseName!.trim()
-                : '',
+            courseName: TaskCategoryPresets.resolveAiCategory(
+              categoryKey: draft.categoryKey,
+              categoryName: draft.courseName,
+              legacyCourseName: draft.courseName,
+              confidence: draft.confidence.courseName,
+            ).name,
             isImportant: draft.isImportant,
             status: TaskStatus.pending,
             note: _mergeNote(draft.note, result.sourceSummary),
@@ -77,7 +81,7 @@ class CaptureDraftBuilder {
         userId: userId,
         title: line,
         dueAt: DateTime(now.year, now.month, now.day + 1),
-        courseName: '',
+        courseName: TaskCategoryPresets.fallback.name,
         isImportant: false,
         status: TaskStatus.pending,
         sourceText: text,

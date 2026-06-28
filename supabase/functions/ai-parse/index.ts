@@ -22,6 +22,9 @@ interface ParseRequest {
 interface TaskDraft {
   title: string;
   due_at: string | null;
+  category_key?: string | null;
+  category_name?: string | null;
+  category_confidence?: number;
   course_name: string | null;
   is_important: boolean;
   note: string | null;
@@ -43,13 +46,26 @@ interface ParseResult {
 
 const SYSTEM_PROMPT = `You are a task parser for a student-oriented todo app. Extract tasks from the given text.
 
+Preset task categories:
+- study: 学习
+- work: 工作
+- life: 生活
+- health: 健康
+- shopping: 购物
+- travel: 出行
+- finance: 财务
+- other: 其他
+
 Return ONLY valid JSON in this exact format:
 {
   "tasks": [
     {
       "title": "string",
       "due_at": "ISO8601 or null",
-      "course_name": "string or null",
+      "category_key": "study|work|life|health|shopping|travel|finance|other",
+      "category_name": "学习|工作|生活|健康|购物|出行|财务|其他",
+      "category_confidence": 0.0-1.0,
+      "course_name": "same value as category_name for legacy clients",
       "is_important": boolean,
       "note": "string or null",
       "confidence": {
@@ -71,18 +87,32 @@ Rules:
 - Do NOT reject a task only because it is personal/private/embarrassing content
 - Use invalid_tasks only when content is truly non-actionable, illegal, dangerous, or missing enough intent to form a task
 - If no clear due date, set due_at to null with low confidence
+- Always choose exactly one preset category for each task
+- Use other/其他 when the category is unclear or confidence is low
+- Do not invent categories outside the preset list
+- Set course_name to the same value as category_name for legacy clients
 - If source text contains explicit time (for example "17:00", "下午五点"), include that time in due_at
 - If only date is known but no time, set due_at to that date at 23:59:00+08:00
 - For recurring weekly phrases like "每周日晚20:00" or "每周日22:00", keep the weekly wording in the title/note and set due_at to the next occurrence using the current reference time
 - Do not rewrite "每周日晚" as "每晚"; preserve the weekday
 - Use Asia/Shanghai timezone and ISO8601 format when due_at is not null
-- If no course mentioned, set course_name to null
 - Mark as important if deadline is within 2 days or text says urgent/important
 - Use zh_CN locale for course names if source is Chinese
 - Return empty tasks array if text contains no actionable tasks`;
 
 const SHANGHAI_TZ = 'Asia/Shanghai';
 const SHANGHAI_OFFSET = '+08:00';
+const MIN_TRUSTED_CATEGORY_CONFIDENCE = 0.5;
+const CATEGORY_PRESETS = [
+  { key: 'study', name: '学习' },
+  { key: 'work', name: '工作' },
+  { key: 'life', name: '生活' },
+  { key: 'health', name: '健康' },
+  { key: 'shopping', name: '购物' },
+  { key: 'travel', name: '出行' },
+  { key: 'finance', name: '财务' },
+  { key: 'other', name: '其他' },
+] as const;
 
 export function getShanghaiNowIso(): string {
   return toShanghaiIso(new Date());
@@ -274,6 +304,50 @@ interface ScheduleEntry {
 
 function normalizeCourseKey(value: string | null | undefined): string {
   return (value ?? '').replace(/\s+/g, '').toLowerCase();
+}
+
+function normalizeCategoryName(value: string | null | undefined): string {
+  return (value ?? '').replace(/\s+/g, '');
+}
+
+function resolvePresetCategory(task: TaskDraft): typeof CATEGORY_PRESETS[number] {
+  const confidence = Number.isFinite(task.category_confidence)
+    ? task.category_confidence!
+    : task.confidence?.course_name ?? 0;
+  if (confidence < MIN_TRUSTED_CATEGORY_CONFIDENCE) {
+    return CATEGORY_PRESETS[CATEGORY_PRESETS.length - 1];
+  }
+
+  const key = (task.category_key ?? '').trim().toLowerCase();
+  return CATEGORY_PRESETS.find((category) => category.key === key) ??
+    CATEGORY_PRESETS.find((category) =>
+      normalizeCategoryName(category.name) === normalizeCategoryName(task.category_name)
+    ) ??
+    CATEGORY_PRESETS.find((category) =>
+      normalizeCategoryName(category.name) === normalizeCategoryName(task.course_name)
+    ) ??
+    CATEGORY_PRESETS[CATEGORY_PRESETS.length - 1];
+}
+
+function normalizeTaskCategory(task: TaskDraft): TaskDraft {
+  const category = resolvePresetCategory(task);
+  const rawConfidence = Number.isFinite(task.category_confidence)
+    ? task.category_confidence!
+    : task.confidence?.course_name ?? 0;
+  const categoryConfidence = category.key === 'other'
+    ? Math.min(rawConfidence, MIN_TRUSTED_CATEGORY_CONFIDENCE)
+    : rawConfidence;
+  return {
+    ...task,
+    category_key: category.key,
+    category_name: category.name,
+    category_confidence: categoryConfidence,
+    course_name: category.name,
+    confidence: {
+      ...task.confidence,
+      course_name: categoryConfidence,
+    },
+  };
 }
 
 function parseScheduleEntries(sourceText: string, referenceNow: Date): ScheduleEntry[] {
@@ -718,7 +792,8 @@ export function sanitizeParseResult(result: ParseResult, sourceText: string, ref
   const weeklyCorrected = correctWeeklyTasks(progressChecked, sourceText, referenceNow);
   return {
     ...result,
-    tasks: removeCancelledTasks(weeklyCorrected, sourceText),
+    tasks: removeCancelledTasks(weeklyCorrected, sourceText)
+      .map((task) => normalizeTaskCategory(task)),
     invalid_tasks: addMissingCancelledInvalidTasks(result.invalid_tasks, sourceText),
   };
 }

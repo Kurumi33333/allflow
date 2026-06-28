@@ -7,6 +7,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_pending_time_lo
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
+import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
@@ -232,6 +233,8 @@ class _InboxPendingRow extends StatelessWidget {
         isCollaborative: task.isCollaborative,
         isOverdue: timeMeta.isOverdue,
         isImportant: task.isImportant,
+        categoryKey: TaskCategoryPresets.categoryForTask(task).key,
+        categoryName: TaskCategoryPresets.categoryForTask(task).name,
         checkbox: const InboxTaskCheckbox(checked: false),
       ),
     );

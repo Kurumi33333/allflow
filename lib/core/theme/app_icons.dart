@@ -19,6 +19,12 @@ abstract final class AppIcons {
       SolarIconsBold.calendarMinimalistic;
   static final IconData calendar_today_outlined = SolarIconsBold.calendarDate;
   static final IconData camera_alt_outlined = SolarIconsBold.camera;
+  static final IconData category_finance = SolarIconsBold.walletMoney;
+  static final IconData category_health = SolarIconsBold.heartPulse;
+  static final IconData category_life = SolarIconsBold.homeSmile;
+  static final IconData category_shopping = SolarIconsBold.cart;
+  static final IconData category_travel = SolarIconsBold.bus;
+  static final IconData category_work = SolarIconsBold.caseRound;
   static final IconData check = SolarIconsBold.checkSquare;
   static final IconData check_circle_outline = SolarIconsBold.checkCircle;
   static final IconData check_rounded = SolarIconsBold.checkSquare;

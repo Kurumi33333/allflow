@@ -10,8 +10,10 @@ import 'package:allflow/features/home/presentation/widgets/inbox_page_time_logic
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/actions/task_space_actions.dart';
+import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
+import 'package:allflow/features/tasks/presentation/widgets/task_category_filter_chips.dart';
 import 'package:allflow/features/tasks/utils/task_search.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
@@ -51,6 +53,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
   final _completionQueue = <String, Future<void>>{};
   Timer? _snackBarDismissTimer;
   var _searchQuery = '';
+  var _selectedCategoryKey = TaskCategoryPresets.allKey;
 
   Future<void> _setComplete(Task task, bool isCompleted) async {
     final id = task.id;
@@ -129,16 +132,22 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     final now = ref.watch(activeNowProvider).value ?? DateTime.now();
     final baseBuckets = ref.watch(inboxBucketsProvider);
     final normalizedQuery = _searchQuery.trim();
-    final searchSource = normalizedQuery.isEmpty
-        ? const <Task>[]
-        : ref.watch(todayTasksProvider).value ?? const <Task>[];
-    final buckets = normalizedQuery.isEmpty
+    final hasCategoryFilter =
+        _selectedCategoryKey != TaskCategoryPresets.allKey;
+    final allTasks = ref.watch(todayTasksProvider).value ?? const <Task>[];
+    final categoryFilteredTasks =
+        filterTasksByCategory(allTasks, _selectedCategoryKey);
+    final filteredTasks = normalizedQuery.isEmpty
+        ? categoryFilteredTasks
+        : searchTasks(categoryFilteredTasks, normalizedQuery);
+    final buckets = normalizedQuery.isEmpty && !hasCategoryFilter
         ? baseBuckets
-        : partitionInboxTasks(searchTasks(searchSource, normalizedQuery), now);
-    final completed = normalizedQuery.isEmpty
+        : partitionInboxTasks(filteredTasks, now);
+    final completed = normalizedQuery.isEmpty && !hasCategoryFilter
         ? buckets.completed
         : _sortedCompletedTasks(buckets.completed);
-    final emptyMessage = normalizedQuery.isEmpty ? '暂无待办' : '没有找到相关任务';
+    final emptyMessage =
+        normalizedQuery.isEmpty && !hasCategoryFilter ? '暂无待办' : '没有找到相关任务';
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom +
         AppSpacing.todayCaptureScrollBottom;
     final subtitle = '${baseBuckets.overduePendingCount} 逾期 · '
@@ -174,6 +183,21 @@ class _InboxPageState extends ConsumerState<InboxPage> {
             ),
             sliver: SliverMainAxisGroup(
               slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.pageHorizontal,
+                      AppSpacing.none,
+                      AppSpacing.pageHorizontal,
+                      AppSpacing.sm,
+                    ),
+                    child: TaskCategoryFilterChips(
+                      selectedKey: _selectedCategoryKey,
+                      onChanged: (value) =>
+                          setState(() => _selectedCategoryKey = value),
+                    ),
+                  ),
+                ),
                 InboxTasksSection(
                   pendingGroups: buckets.pendingGroups,
                   pendingCount: buckets.pendingCount,

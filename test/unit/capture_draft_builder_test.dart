@@ -76,6 +76,54 @@ python 7.6（第19周 周一）  14：30—16：30
       expect(tasks[2].dueAt, DateTime(2026, 7, 6, 14, 30));
     });
 
+    test('uses normalized task category from AI draft', () {
+      final result = AiParseResult(
+        tasks: [
+          TaskDraft(
+            title: '准备周会',
+            categoryKey: 'work',
+            courseName: '工作',
+            confidence: const DraftConfidence(courseName: 0.9),
+          ),
+        ],
+        invalidTasks: const [],
+        sourceSummary: '',
+      );
+
+      final tasks = builder.buildFromAiResult(
+        result,
+        originalText: '准备周会',
+        userId: 'user-1',
+        now: DateTime(2026, 6, 17),
+      );
+
+      expect(tasks.single.courseName, '工作');
+      expect(tasks.single.courseId, isNull);
+    });
+
+    test('legacy unknown course names become other category', () {
+      final result = AiParseResult(
+        tasks: [
+          TaskDraft(
+            title: '单片机考试',
+            courseName: '单片机',
+            confidence: const DraftConfidence(courseName: 0.9),
+          ),
+        ],
+        invalidTasks: const [],
+        sourceSummary: '',
+      );
+
+      final tasks = builder.buildFromAiResult(
+        result,
+        originalText: '单片机考试',
+        userId: 'user-1',
+        now: DateTime(2026, 6, 17),
+      );
+
+      expect(tasks.single.courseName, '其他');
+    });
+
     test('splits expanded date anchors when matching local due hints', () {
       final result = AiParseResult(
         tasks: [

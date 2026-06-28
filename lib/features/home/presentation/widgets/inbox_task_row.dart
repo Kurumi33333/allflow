@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_task_category_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
@@ -24,6 +25,8 @@ class InboxTaskRow extends StatefulWidget {
     this.isCollaborative = false,
     this.isOverdue = false,
     this.isImportant = false,
+    this.categoryKey,
+    this.categoryName,
     this.metaBadgeMuted = false,
     this.checkboxSemanticLabel = '标记为已完成',
   });
@@ -46,6 +49,8 @@ class InboxTaskRow extends StatefulWidget {
   final bool isCollaborative;
   final bool isOverdue;
   final bool isImportant;
+  final String? categoryKey;
+  final String? categoryName;
   final bool metaBadgeMuted;
   final String checkboxSemanticLabel;
 
@@ -150,6 +155,23 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
                               ),
                         ),
                       ),
+                      if (widget.categoryName != null &&
+                          widget.categoryName!.trim().isNotEmpty) ...[
+                        const SizedBox(width: AppSpacing.xs2),
+                        if (widget.metaBadgeMuted)
+                          AppMetaBadge(
+                            label: widget.categoryName!.trim(),
+                            leading: Icon(
+                              AppTaskCategoryTokens.icon(widget.categoryKey),
+                            ),
+                            variant: AppMetaBadgeVariant.muted,
+                          )
+                        else
+                          AppMetaBadge.category(
+                            label: widget.categoryName!.trim(),
+                            categoryKey: widget.categoryKey ?? '',
+                          ),
+                      ],
                       if (widget.isCollaborative) ...[
                         const SizedBox(width: AppSpacing.xs2),
                         AppMetaBadge(

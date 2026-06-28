@@ -27,3 +27,15 @@ LocalCoursesCompanion courseToCompanion(Course c) {
     updatedAt: Value(c.updatedAt),
   );
 }
+
+Map<String, dynamic> courseToJson(Course c) {
+  return {
+    'id': c.id,
+    'user_id': c.userId,
+    'name': c.name,
+    'color': c.colorHex,
+    'deleted_at': c.deletedAt?.toUtc().toIso8601String(),
+    'created_at': c.createdAt.toUtc().toIso8601String(),
+    'updated_at': c.updatedAt.toUtc().toIso8601String(),
+  };
+}

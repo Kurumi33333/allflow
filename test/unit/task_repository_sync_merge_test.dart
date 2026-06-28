@@ -34,12 +34,16 @@ void main() {
     await repository.update(created.copyWith(title: '最终版'));
 
     final ops = await db.syncOperationDao.getPending();
-    expect(ops, hasLength(1));
-    expect(ops.single.operation, 'create');
+    final taskOps = ops.where((op) => op.entityType == 'task').toList();
+    final courseOps = ops.where((op) => op.entityType == 'course').toList();
+    expect(taskOps, hasLength(1));
+    expect(courseOps, hasLength(1));
+    expect(taskOps.single.operation, 'create');
     expect(
-      jsonDecode(ops.single.payloadJson)['title'],
+      jsonDecode(taskOps.single.payloadJson)['title'],
       '最终版',
     );
+    expect(jsonDecode(courseOps.single.payloadJson)['name'], '其他');
   });
 
   test('create then delete removes the pending remote op entirely', () async {
@@ -55,7 +59,8 @@ void main() {
     await repository.softDelete(created.id);
 
     final ops = await db.syncOperationDao.getPending();
-    expect(ops, isEmpty);
+    expect(ops.where((op) => op.entityType == 'task'), isEmpty);
+    expect(ops.where((op) => op.entityType == 'course'), hasLength(1));
   });
 
   test('update then delete keeps a single pending delete op', () async {
@@ -84,9 +89,11 @@ void main() {
     await repository.softDelete('task-1');
 
     final ops = await db.syncOperationDao.getPending();
-    expect(ops, hasLength(1));
-    expect(ops.single.operation, 'delete');
-    final payload = jsonDecode(ops.single.payloadJson) as Map<String, dynamic>;
+    final taskOps = ops.where((op) => op.entityType == 'task').toList();
+    expect(taskOps, hasLength(1));
+    expect(taskOps.single.operation, 'delete');
+    final payload =
+        jsonDecode(taskOps.single.payloadJson) as Map<String, dynamic>;
     expect(payload['id'], 'task-1');
     expect(payload['user_id'], 'user-1');
     expect(payload['deleted_at'], isNotNull);
