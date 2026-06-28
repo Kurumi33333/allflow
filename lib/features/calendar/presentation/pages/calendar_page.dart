@@ -11,7 +11,9 @@ import 'package:allflow/features/calendar/presentation/widgets/calendar_task_lis
 import 'package:allflow/features/calendar/presentation/providers/calendar_tasks_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/actions/task_space_actions.dart';
+import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
+import 'package:allflow/features/tasks/presentation/widgets/task_category_filter_chips.dart';
 import 'package:allflow/features/tasks/utils/task_search.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
@@ -39,6 +41,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   late DateTime _visibleMonth;
   var _isCalendarExpanded = false;
   var _searchQuery = '';
+  var _selectedCategoryKey = TaskCategoryPresets.allKey;
 
   @override
   void initState() {
@@ -135,9 +138,14 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       data: (data) {
         final normalizedQuery = _searchQuery.trim();
         final isSearching = normalizedQuery.isNotEmpty;
+        final categorySource = isSearching ? data.tasks : data.selectedTasks;
+        final categoryFilteredTasks = filterTasksByCategory(
+          categorySource,
+          _selectedCategoryKey,
+        );
         final filteredTasks = isSearching
-            ? searchTasks(data.tasks, normalizedQuery)
-            : data.selectedTasks;
+            ? searchTasks(categoryFilteredTasks, normalizedQuery)
+            : categoryFilteredTasks;
         return <Widget>[
           SliverPadding(
             padding: const EdgeInsets.symmetric(
@@ -162,6 +170,12 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                     ),
                   ),
                   SizedBox(height: calendarSectionGap),
+                  TaskCategoryFilterChips(
+                    selectedKey: _selectedCategoryKey,
+                    onChanged: (value) =>
+                        setState(() => _selectedCategoryKey = value),
+                  ),
+                  const SizedBox(height: AppSpacing.blockGap),
                   AppSectionHeader(
                     title:
                         isSearching ? l10n.commonSearch : _dayHeader(context),

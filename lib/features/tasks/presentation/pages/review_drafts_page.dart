@@ -16,6 +16,8 @@ import 'package:allflow/features/tasks/presentation/widgets/ai_raw_response_dial
 import 'package:allflow/features/tasks/presentation/widgets/review_draft_card.dart';
 import 'package:allflow/features/tasks/presentation/widgets/review_drafts_actions.dart';
 import 'package:allflow/features/tasks/presentation/widgets/review_drafts_space_picker_sheet.dart';
+import 'package:allflow/features/tasks/presentation/widgets/task_category_picker_sheet.dart';
+import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
@@ -290,6 +292,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
           },
           onPickDate: () => _pickDraftDate(index, task),
           onPickTime: () => _pickDraftTime(index, task),
+          onPickCategory: () => _pickDraftCategory(index, task),
         ),
       ),
     );
@@ -400,5 +403,17 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
       ),
     );
     ref.read(captureDraftsProvider.notifier).updateDraft(index, updated);
+  }
+
+  Future<void> _pickDraftCategory(int index, Task task) async {
+    final selected = await showTaskCategoryPickerSheet(
+      context: context,
+      selected: TaskCategoryPresets.categoryForTask(task),
+    );
+    if (selected == null || !mounted) return;
+    ref.read(captureDraftsProvider.notifier).updateDraft(
+          index,
+          task.copyWith(courseName: selected.name),
+        );
   }
 }

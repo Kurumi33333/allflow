@@ -7,7 +7,9 @@ import 'package:allflow/features/capture/presentation/providers/capture_drafts_p
 import 'package:allflow/features/notifications/data/reminder_repository.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
+import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
+import 'package:allflow/features/tasks/presentation/widgets/task_category_picker_sheet.dart';
 import 'package:allflow/features/tasks/presentation/widgets/ai_raw_response_dialog.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_content.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_reminder_picker.dart';
@@ -140,6 +142,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
                   completedAt: nextCompleted ? DateTime.now() : null,
                 );
               }),
+              onPickCategory: _pickCategory,
               onPickDeadline: _pickDeadline,
               onPickReminders: _pickReminders,
               onShowSourceText: _showSourceTextDialog,
@@ -200,6 +203,17 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         now: DateTime.now(),
         leadMinutes: _reminderLeadMinutes,
       );
+    });
+  }
+
+  Future<void> _pickCategory(_) async {
+    final selected = await showTaskCategoryPickerSheet(
+      context: context,
+      selected: TaskCategoryPresets.categoryForTask(_task),
+    );
+    if (selected == null || !mounted) return;
+    setState(() {
+      _task = _task.copyWith(courseName: selected.name);
     });
   }
 

@@ -6,9 +6,11 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -26,6 +28,7 @@ class ReviewDraftCard extends StatelessWidget {
     required this.onOpen,
     required this.onPickDate,
     required this.onPickTime,
+    required this.onPickCategory,
     this.borderColor,
   });
 
@@ -39,12 +42,14 @@ class ReviewDraftCard extends StatelessWidget {
   final VoidCallback onOpen;
   final VoidCallback onPickDate;
   final VoidCallback onPickTime;
+  final VoidCallback onPickCategory;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final dueDate = DateFormat('yyyy-MM-dd', 'zh_CN').format(task.dueAt);
     final time = formatPeriodTime(task.dueAt);
+    final category = TaskCategoryPresets.categoryForTask(task);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
@@ -147,20 +152,12 @@ class ReviewDraftCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           Row(
             children: [
-              Icon(
-                AppIcons.school_outlined,
-                size: AppIconTokens.smPlus,
-                color: isDark
-                    ? AppColors.darkTextTertiary
-                    : AppColors.textTertiary,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                task.courseName,
-                style: AppTypography.meta.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextTertiary
-                      : AppColors.textTertiary,
+              AppPressableSurface(
+                onPressed: onPickCategory,
+                semanticLabel: '修改任务分类',
+                child: AppMetaBadge.category(
+                  label: category.name,
+                  categoryKey: category.key,
                 ),
               ),
               const Spacer(),

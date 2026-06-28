@@ -6,7 +6,12 @@ import 'package:allflow/data/local/daos/task_dao.dart';
 import 'package:allflow/data/local/daos/sync_operation_dao.dart';
 import 'package:allflow/data/sync/sync_log.dart';
 import 'package:allflow/data/sync/sync_operation_writer.dart';
+import 'package:allflow/core/theme/app_task_category_tokens.dart';
+import 'package:allflow/features/tasks/domain/task_category.dart';
+import 'package:allflow/features/tasks/domain/task_category_presets.dart';
+import 'package:allflow/models/course.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/core/mappers/course_mapper.dart';
 import 'package:allflow/core/mappers/task_mapper.dart';
 
 class TaskRepository {
@@ -46,20 +51,21 @@ class TaskRepository {
 
   Future<Task> create(Task task) async {
     final now = DateTime.now();
+    final categorized = await _withResolvedCategory(task, now: now);
     final t = Task(
-      id: task.id.isEmpty ? _uuid.v4() : task.id,
-      userId: task.userId,
-      title: task.title,
-      dueAt: task.dueAt,
-      courseId: task.courseId,
-      courseName: task.courseName,
-      isImportant: task.isImportant,
-      status: task.status,
-      note: task.note,
-      sourceId: task.sourceId,
-      sourceText: task.sourceText,
-      sharedTaskId: task.sharedTaskId,
-      spaceId: task.spaceId,
+      id: categorized.id.isEmpty ? _uuid.v4() : categorized.id,
+      userId: categorized.userId,
+      title: categorized.title,
+      dueAt: categorized.dueAt,
+      courseId: categorized.courseId,
+      courseName: categorized.courseName,
+      isImportant: categorized.isImportant,
+      status: categorized.status,
+      note: categorized.note,
+      sourceId: categorized.sourceId,
+      sourceText: categorized.sourceText,
+      sharedTaskId: categorized.sharedTaskId,
+      spaceId: categorized.spaceId,
       createdAt: now,
       updatedAt: now,
     );
@@ -77,23 +83,24 @@ class TaskRepository {
 
   Future<void> update(Task task) async {
     final now = DateTime.now();
+    final categorized = await _withResolvedCategory(task, now: now);
     final t = Task(
-      id: task.id,
-      userId: task.userId,
-      title: task.title,
-      dueAt: task.dueAt,
-      courseId: task.courseId,
-      courseName: task.courseName,
-      isImportant: task.isImportant,
-      isCompleted: task.isCompleted,
-      status: task.status,
-      completedAt: task.completedAt,
-      note: task.note,
-      sourceId: task.sourceId,
-      sourceText: task.sourceText,
-      sharedTaskId: task.sharedTaskId,
-      spaceId: task.spaceId,
-      createdAt: task.createdAt,
+      id: categorized.id,
+      userId: categorized.userId,
+      title: categorized.title,
+      dueAt: categorized.dueAt,
+      courseId: categorized.courseId,
+      courseName: categorized.courseName,
+      isImportant: categorized.isImportant,
+      isCompleted: categorized.isCompleted,
+      status: categorized.status,
+      completedAt: categorized.completedAt,
+      note: categorized.note,
+      sourceId: categorized.sourceId,
+      sourceText: categorized.sourceText,
+      sharedTaskId: categorized.sharedTaskId,
+      spaceId: categorized.spaceId,
+      createdAt: categorized.createdAt,
       updatedAt: now,
     );
     await _taskDao.updateRow(taskToCompanion(t));
@@ -149,6 +156,59 @@ class TaskRepository {
   }
 
   static const _taskEntityType = 'task';
+  static const _courseEntityType = 'course';
   static const _createOperation = 'create';
   static const _deleteOperation = 'delete';
+
+  Future<Task> _withResolvedCategory(Task task, {required DateTime now}) async {
+    final category = TaskCategoryPresets.byName(task.courseName);
+    if (category == null && task.sharedTaskId != null) {
+      return task;
+    }
+    final course = await _ensureCategoryCourse(
+      category ?? TaskCategoryPresets.fallback,
+      userId: task.userId,
+      now: now,
+    );
+    return task.copyWith(
+      courseId: course.id,
+      courseName: course.name,
+      updatedAt: task.updatedAt,
+    );
+  }
+
+  Future<Course> _ensureCategoryCourse(
+    TaskCategory category, {
+    required String userId,
+    required DateTime now,
+  }) async {
+    final presetId = category.courseIdForUser(userId);
+    final existingById = await _db.courseDao.getById(presetId);
+    if (existingById != null) {
+      return localCourseToModel(existingById);
+    }
+    final existingByName =
+        await _db.courseDao.getByName(category.name, userId: userId);
+    if (existingByName != null) {
+      return localCourseToModel(existingByName);
+    }
+
+    final course = Course(
+      id: presetId,
+      userId: userId,
+      name: category.name,
+      colorHex: AppTaskCategoryTokens.colorHex(category.key),
+      createdAt: now,
+      updatedAt: now,
+    );
+    await _db.courseDao.insert(courseToCompanion(course));
+    await _syncWriter.enqueueOrMerge(
+      entityType: _courseEntityType,
+      entityId: course.id,
+      operation: _createOperation,
+      payloadJson: jsonEncode(courseToJson(course)),
+      now: now.subtract(const Duration(microseconds: 1)),
+    );
+    return course;
+  }
 }

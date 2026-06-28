@@ -154,6 +154,38 @@ void main() {
     expect(importantBadge.variant, AppMetaBadgeVariant.important);
   });
 
+  testWidgets('shows category badge in inbox task rows', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(
+                now: DateTime(2026, 5, 31),
+                pending: [
+                  Task(
+                    id: 'inbox-category-task',
+                    userId: 'user-1',
+                    title: '分类作业',
+                    courseName: '学习',
+                    dueAt: DateTime(2026, 5, 31, 16),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final categoryBadge = tester.widget<AppMetaBadge>(
+      find.widgetWithText(AppMetaBadge, '学习'),
+    );
+    expect(categoryBadge.variant, AppMetaBadgeVariant.category);
+  });
+
   testWidgets('shows task time before meta badges in inbox task rows',
       (tester) async {
     await tester.pumpWidget(

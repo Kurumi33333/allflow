@@ -683,6 +683,7 @@ Widget _reviewDraftCardHarness() {
           onOpen: () {},
           onPickDate: () {},
           onPickTime: () {},
+          onPickCategory: () {},
         ),
       ),
     ),

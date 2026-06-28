@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_section.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
+import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:flutter/material.dart';
@@ -110,6 +111,8 @@ class CalendarTaskListSliver extends StatelessWidget {
                 isCollaborative: task.isCollaborative,
                 isOverdue: meta.isOverdue,
                 isImportant: task.isImportant,
+                categoryKey: TaskCategoryPresets.categoryForTask(task).key,
+                categoryName: TaskCategoryPresets.categoryForTask(task).name,
                 checkbox: const InboxTaskCheckbox(checked: false),
               ),
             );

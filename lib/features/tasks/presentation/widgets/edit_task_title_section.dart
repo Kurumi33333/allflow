@@ -1,7 +1,10 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_task_category_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/tasks/domain/task_category.dart';
+import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
@@ -105,20 +108,35 @@ class EditTaskPropertiesSection extends StatelessWidget {
     required this.task,
     required this.onToggleImportant,
     required this.onToggleCompleted,
+    required this.onPickCategory,
     this.showCompletedToggle = true,
+    this.showCategoryPicker = true,
   });
 
   final bool isDark;
   final Task task;
   final VoidCallback onToggleImportant;
   final VoidCallback onToggleCompleted;
+  final ValueChanged<TaskCategory> onPickCategory;
   final bool showCompletedToggle;
+  final bool showCategoryPicker;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final category = TaskCategoryPresets.categoryForTask(task);
     return Column(
       children: [
+        if (showCategoryPicker) ...[
+          EditTaskRow(
+            isDark: isDark,
+            icon: AppTaskCategoryTokens.icon(category.key),
+            label: '任务分类',
+            value: category.name,
+            onTap: () => onPickCategory(category),
+          ),
+          EditTaskDivider(isDark: isDark),
+        ],
         _EditTaskSwitchRow(
           isDark: isDark,
           icon: AppIcons.star_outline,

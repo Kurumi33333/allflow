@@ -403,3 +403,72 @@ Deno.test('sanitize keeps cancelled notices in invalid tasks', () => {
     throw new Error(`missing cancelled make-up class invalid task: ${invalidText}`);
   }
 });
+
+Deno.test('sanitize normalizes structured category fields to presets', () => {
+  const now = new Date('2026-06-14T09:00:00+08:00');
+  const result = sanitizeParseResult(
+    {
+      tasks: [
+        {
+          title: '准备周会',
+          due_at: null,
+          category_key: 'work',
+          category_name: '工作',
+          category_confidence: 0.95,
+          course_name: '软件工程',
+          is_important: false,
+          note: null,
+          confidence: { title: 1, due_at: 0, course_name: 1 },
+        },
+      ],
+      invalid_tasks: [],
+      source_summary: '',
+    },
+    '准备周会',
+    now,
+  );
+
+  const task = result.tasks[0];
+  if (task.category_key !== 'work') {
+    throw new Error(`unexpected category key ${task.category_key}`);
+  }
+  if (task.category_name !== '工作') {
+    throw new Error(`unexpected category name ${task.category_name}`);
+  }
+  if (task.course_name !== '工作') {
+    throw new Error(`unexpected legacy course_name ${task.course_name}`);
+  }
+});
+
+Deno.test('sanitize falls back to other for low confidence category', () => {
+  const now = new Date('2026-06-14T09:00:00+08:00');
+  const result = sanitizeParseResult(
+    {
+      tasks: [
+        {
+          title: '整理东西',
+          due_at: null,
+          category_key: 'life',
+          category_name: '生活',
+          category_confidence: 0.1,
+          course_name: null,
+          is_important: false,
+          note: null,
+          confidence: { title: 1, due_at: 0, course_name: 0.1 },
+        },
+      ],
+      invalid_tasks: [],
+      source_summary: '',
+    },
+    '整理东西',
+    now,
+  );
+
+  const task = result.tasks[0];
+  if (task.category_key !== 'other') {
+    throw new Error(`unexpected category key ${task.category_key}`);
+  }
+  if (task.category_name !== '其他') {
+    throw new Error(`unexpected category name ${task.category_name}`);
+  }
+});

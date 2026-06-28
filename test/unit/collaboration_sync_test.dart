@@ -761,6 +761,7 @@ void main() {
         id: 'shared-1',
         title: '阅读论文',
         spaceId: space.id,
+        spaceName: '高数班',
         dueAt: DateTime(2026, 6, 8, 18),
         createdBy: 'owner-1',
       ),
@@ -773,5 +774,6 @@ void main() {
     final ops = await db.syncOperationDao.getPending();
     expect(ops.map((op) => op.entityType), ['task', 'shared_task_receipt']);
     expect(personalTask.sharedTaskId, task.id);
+    expect(personalTask.courseName, '高数班');
   });
 }

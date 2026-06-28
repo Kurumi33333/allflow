@@ -61,6 +61,20 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   Future<bool> updateRow(LocalTasksCompanion entry) =>
       update(localTasks).replace(entry);
 
+  Future<void> updateCourseNamesByCourseId(Map<String, String> namesById) async {
+    if (namesById.isEmpty) return;
+    await batch((batch) {
+      for (final entry in namesById.entries) {
+        batch.update(
+          localTasks,
+          LocalTasksCompanion(courseName: Value(entry.value)),
+          where: (t) =>
+              t.courseId.equals(entry.key) & t.deletedAt.isNull(),
+        );
+      }
+    });
+  }
+
   Future<int> softDelete(String id) {
     final now = DateTime.now();
     return (update(localTasks)..where((t) => t.id.equals(id))).write(

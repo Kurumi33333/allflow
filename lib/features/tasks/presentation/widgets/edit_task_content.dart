@@ -1,6 +1,7 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/features/tasks/domain/task_category.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_notes_section.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_schedule_section.dart';
@@ -19,6 +20,7 @@ class EditTaskContent extends StatelessWidget {
     required this.onSave,
     required this.onToggleImportant,
     required this.onToggleCompleted,
+    required this.onPickCategory,
     required this.onPickDeadline,
     required this.onPickReminders,
     required this.onShowSourceText,
@@ -26,6 +28,7 @@ class EditTaskContent extends StatelessWidget {
     required this.hasSourceText,
     required this.hasAiRawResponse,
     this.showCompletedToggle = true,
+    this.showCategoryPicker = true,
     this.scrollable = true,
   });
 
@@ -37,6 +40,7 @@ class EditTaskContent extends StatelessWidget {
   final VoidCallback onSave;
   final VoidCallback onToggleImportant;
   final VoidCallback onToggleCompleted;
+  final ValueChanged<TaskCategory> onPickCategory;
   final VoidCallback onPickDeadline;
   final VoidCallback onPickReminders;
   final VoidCallback onShowSourceText;
@@ -44,6 +48,7 @@ class EditTaskContent extends StatelessWidget {
   final bool hasSourceText;
   final bool hasAiRawResponse;
   final bool showCompletedToggle;
+  final bool showCategoryPicker;
   final bool scrollable;
 
   @override
@@ -70,7 +75,9 @@ class EditTaskContent extends StatelessWidget {
               task: task,
               onToggleImportant: onToggleImportant,
               onToggleCompleted: onToggleCompleted,
+              onPickCategory: onPickCategory,
               showCompletedToggle: showCompletedToggle,
+              showCategoryPicker: showCategoryPicker,
             ),
           ],
         ),
