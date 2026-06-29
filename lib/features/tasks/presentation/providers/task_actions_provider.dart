@@ -74,18 +74,24 @@ class TaskActionsNotifier extends Notifier<void> {
   }
 
   Future<void> setComplete(Task task, bool isCompleted) async {
+    final leadMinutes = await _storedTaskReminderLeadMinutes(task);
     final updatedTask = task.copyWith(
       isCompleted: isCompleted,
       status: isCompleted ? TaskStatus.completed : TaskStatus.pending,
       completedAt: isCompleted ? DateTime.now() : null,
     );
     await ref.read(todayTasksProvider.notifier).updateTask(updatedTask);
-    final leadMinutes = await _storedTaskReminderLeadMinutes(updatedTask);
     await _cancelReminderNotifications(updatedTask.id);
     await _rebuildReminderNotifications(
       updatedTask,
       leadMinutes: leadMinutes,
     );
+    if (isCompleted) {
+      await _createNextRecurringTask(
+        source: task,
+        reminderLeadMinutes: leadMinutes,
+      );
+    }
   }
 
   Future<void> toggleComplete(Task task) async {
@@ -118,6 +124,31 @@ class TaskActionsNotifier extends Notifier<void> {
       task,
       leadMinutes: effectiveLeadMinutes,
     );
+  }
+
+  Future<void> _createNextRecurringTask({
+    required Task source,
+    required Iterable<int> reminderLeadMinutes,
+  }) async {
+    final rule = source.recurrenceRule;
+    if (rule == null) return;
+    final repo = ref.read(taskRepositoryProvider);
+    if (await repo.hasRecurrenceChild(source.id)) return;
+    final next = Task(
+      id: '',
+      userId: source.userId,
+      title: source.title,
+      dueAt: rule.nextDueAtAfter(source.dueAt, DateTime.now()),
+      courseId: source.courseId,
+      courseName: source.courseName,
+      isImportant: source.isImportant,
+      note: source.note,
+      sourceId: source.sourceId,
+      sourceText: source.sourceText,
+      recurrenceRule: rule,
+      recurrenceSourceTaskId: source.id,
+    );
+    await createTask(next, reminderLeadMinutes: reminderLeadMinutes);
   }
 
   Future<void> toggleImportant(Task task) async {

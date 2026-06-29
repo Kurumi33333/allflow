@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/tasks/data/task_repository.dart';
+import 'package:allflow/features/tasks/domain/task_recurrence_rule.dart';
 import 'package:allflow/models/task.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +44,31 @@ void main() {
       jsonDecode(taskOps.single.payloadJson)['title'],
       '最终版',
     );
+  });
+
+  test('create payload stores recurrence rule for remote sync', () async {
+    final created = await repository.create(
+      Task(
+        id: '',
+        userId: 'user-1',
+        title: '每日复习',
+        dueAt: DateTime(2026, 6, 2, 18),
+        recurrenceRule: TaskRecurrenceRule.daily(),
+      ),
+    );
+
+    final stored = await repository.getById(created.id);
+    final ops = await db.syncOperationDao.getPending();
+    final payload = jsonDecode(
+            ops.where((op) => op.entityType == 'task').single.payloadJson)
+        as Map<String, dynamic>;
+
+    expect(stored?.recurrenceRule?.label, '每天');
+    expect(payload['recurrence_rule'], {
+      'type': 'daily',
+      'interval': 1,
+      'unit': 'day',
+    });
   });
 
   test('create then delete removes the pending remote op entirely', () async {

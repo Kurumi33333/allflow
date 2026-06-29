@@ -97,6 +97,8 @@ class TodayTasksNotifier extends AsyncNotifier<List<Task>> {
       sourceText: task.sourceText,
       sharedTaskId: task.sharedTaskId,
       spaceId: task.spaceId,
+      recurrenceRule: task.recurrenceRule,
+      recurrenceSourceTaskId: task.recurrenceSourceTaskId,
       createdAt: task.createdAt,
       updatedAt: DateTime.now(),
     );
@@ -131,6 +133,8 @@ class TodayTasksNotifier extends AsyncNotifier<List<Task>> {
       sourceText: task.sourceText,
       sharedTaskId: task.sharedTaskId,
       spaceId: task.spaceId,
+      recurrenceRule: task.recurrenceRule,
+      recurrenceSourceTaskId: task.recurrenceSourceTaskId,
       createdAt: task.createdAt,
       updatedAt: DateTime.now(),
     );

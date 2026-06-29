@@ -27,6 +27,14 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
     return (select(localTasks)..where((t) => t.id.isIn(values))).get();
   }
 
+  Future<LocalTask?> getByRecurrenceSourceTaskId(String sourceTaskId) {
+    return (select(localTasks)
+          ..where((t) => t.deletedAt.isNull())
+          ..where((t) => t.recurrenceSourceTaskId.equals(sourceTaskId))
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
   Future<List<LocalTask>> getByDate(DateTime date) {
     final start = DateTime(date.year, date.month, date.day);
     final end = start.add(const Duration(days: 1));
@@ -61,15 +69,15 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   Future<bool> updateRow(LocalTasksCompanion entry) =>
       update(localTasks).replace(entry);
 
-  Future<void> updateCourseNamesByCourseId(Map<String, String> namesById) async {
+  Future<void> updateCourseNamesByCourseId(
+      Map<String, String> namesById) async {
     if (namesById.isEmpty) return;
     await batch((batch) {
       for (final entry in namesById.entries) {
         batch.update(
           localTasks,
           LocalTasksCompanion(courseName: Value(entry.value)),
-          where: (t) =>
-              t.courseId.equals(entry.key) & t.deletedAt.isNull(),
+          where: (t) => t.courseId.equals(entry.key) & t.deletedAt.isNull(),
         );
       }
     });

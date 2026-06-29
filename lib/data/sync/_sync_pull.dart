@@ -286,10 +286,18 @@ extension SyncEnginePull on SyncEngine {
       sourceId: Value(r['source_id'] as String?),
       sharedTaskId: Value(r['shared_task_id'] as String?),
       spaceId: Value(r['space_id'] as String?),
+      recurrenceRule: Value(_remoteJsonText(r['recurrence_rule'])),
+      recurrenceSourceTaskId: Value(r['recurrence_source_task_id'] as String?),
       deletedAt: Value(_parseRemoteDate(r['deleted_at'])),
       createdAt: Value(_parseRemoteDate(r['created_at']) ?? DateTime.now()),
       updatedAt: Value(_parseRemoteDate(r['updated_at']) ?? DateTime.now()),
     );
+  }
+
+  String? _remoteJsonText(Object? value) {
+    if (value == null) return null;
+    if (value is String) return value;
+    return jsonEncode(value);
   }
 
   LocalCoursesCompanion _courseFromRemote(Map<String, dynamic> r) {
@@ -307,10 +315,8 @@ extension SyncEnginePull on SyncEngine {
   Future<void> _hydrateTaskCourseNames(
     List<Map<String, dynamic>> remoteTasks,
   ) async {
-    final courseIds = remoteTasks
-        .map((row) => row['course_id'])
-        .whereType<String>()
-        .toSet();
+    final courseIds =
+        remoteTasks.map((row) => row['course_id']).whereType<String>().toSet();
     if (courseIds.isEmpty) return;
     final courses = await _db.courseDao.getByIds(courseIds);
     final namesById = {

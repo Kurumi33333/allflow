@@ -24,6 +24,8 @@ class LocalTasks extends Table {
   TextColumn get sourceId => text().nullable()();
   TextColumn get sharedTaskId => text().nullable()();
   TextColumn get spaceId => text().nullable()();
+  TextColumn get recurrenceRule => text().nullable()();
+  TextColumn get recurrenceSourceTaskId => text().nullable()();
   DateTimeColumn get deletedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();

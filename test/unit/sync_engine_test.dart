@@ -151,6 +151,49 @@ void main() {
     expect(pulled?.dueAt.minute, 30);
   });
 
+  test('pull stores remote task recurrence rule', () async {
+    final taskClient = _FakeTaskCrudClient([
+      {
+        'id': 'task-recurring-remote',
+        'user_id': 'user-1',
+        'title': '每周复习',
+        'due_at': '2026-06-09T05:30:00.000Z',
+        'course_id': null,
+        'is_important': false,
+        'status': 'pending',
+        'completed_at': null,
+        'note': null,
+        'source_id': null,
+        'shared_task_id': null,
+        'space_id': null,
+        'recurrence_rule': {
+          'type': 'weekly',
+          'interval': 1,
+          'unit': 'week',
+        },
+        'recurrence_source_task_id': null,
+        'deleted_at': null,
+        'created_at': '2026-06-09T01:00:00.000Z',
+        'updated_at': '2026-06-09T01:00:00.000Z',
+      },
+    ]);
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: taskClient,
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+
+    await engine.pullFromRemote();
+
+    final pulled = await db.taskDao.getById('task-recurring-remote');
+    expect(pulled?.recurrenceRule, contains('"type":"weekly"'));
+  });
+
   test('pull hydrates remote task category name from pulled course', () async {
     const courseId = '11111111-1111-5111-8111-111111111111';
     final taskClient = _FakeTaskCrudClient([

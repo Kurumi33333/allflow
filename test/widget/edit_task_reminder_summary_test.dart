@@ -2,7 +2,9 @@ import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
+import 'package:allflow/features/tasks/domain/task_recurrence_rule.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_reminder_picker.dart';
+import 'package:allflow/features/tasks/presentation/widgets/edit_task_schedule_section.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
@@ -344,6 +346,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('准时'), findsOneWidget);
+  });
+
+  testWidgets('edit task schedule section shows recurrence summary',
+      (tester) async {
+    await tester.pumpWidget(
+      _buildBareTestApp(
+        EditTaskScheduleSection(
+          isDark: false,
+          dueAt: DateTime(2026, 6, 29, 8),
+          reminderLeadMinutes: const [0],
+          recurrenceRule: TaskRecurrenceRule.weekly(),
+          onPickDeadline: () {},
+          onPickReminders: () {},
+          onPickRecurrence: () {},
+        ),
+      ),
+    );
+
+    expect(find.text('重复'), findsOneWidget);
+    expect(find.text('每周'), findsOneWidget);
   });
 }
 
