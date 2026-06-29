@@ -150,7 +150,6 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
                   showAiRawResponseDialog(context, resolvedAiRaw),
               hasSourceText: hasSourceText,
               hasAiRawResponse: hasAiRawResponse,
-              scrollable: false,
             ),
           ),
         ),

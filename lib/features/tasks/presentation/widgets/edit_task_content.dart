@@ -1,5 +1,4 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/tasks/domain/task_category.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
@@ -29,7 +28,6 @@ class EditTaskContent extends StatelessWidget {
     required this.hasAiRawResponse,
     this.showCompletedToggle = true,
     this.showCategoryPicker = true,
-    this.scrollable = true,
   });
 
   final Task task;
@@ -49,7 +47,6 @@ class EditTaskContent extends StatelessWidget {
   final bool hasAiRawResponse;
   final bool showCompletedToggle;
   final bool showCategoryPicker;
-  final bool scrollable;
 
   @override
   Widget build(BuildContext context) {
@@ -101,19 +98,8 @@ class EditTaskContent extends StatelessWidget {
         showAiRawAction: hasAiRawResponse,
       ),
     ];
-    if (!scrollable) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      );
-    }
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.pageHorizontal,
-        AppPageLayoutTokens.appBarHeaderActionContentInset(context),
-        AppSpacing.pageHorizontal,
-        AppSpacing.lg,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: children,
     );
   }

@@ -21,6 +21,11 @@ class ReminderRepository {
     return rows.map(localReminderToModel).toList();
   }
 
+  Future<List<Reminder>> getFuture({DateTime? now}) async {
+    final rows = await _db.reminderDao.getFuture(now ?? DateTime.now());
+    return rows.map(localReminderToModel).toList();
+  }
+
   Stream<List<Reminder>> watchByTaskId(String taskId) {
     return _db.reminderDao.watchByTaskId(taskId).map(
           (rows) => rows.map(localReminderToModel).toList(),

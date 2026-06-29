@@ -16,6 +16,12 @@ class SyncOperationDao extends DatabaseAccessor<AppDatabase>
         ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
       .get();
 
+  Future<List<SyncOperation>> getRecent({int limit = 50}) =>
+      (select(syncOperations)
+            ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
+            ..limit(limit))
+          .get();
+
   Future<List<SyncOperation>> getByEntityTypes(Iterable<String> entityTypes) {
     final values = entityTypes.toList(growable: false);
     if (values.isEmpty) return Future.value(const []);

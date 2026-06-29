@@ -12,6 +12,11 @@ class ReminderDao extends DatabaseAccessor<AppDatabase>
   Future<List<LocalReminder>> getByTaskId(String taskId) =>
       (select(localReminders)..where((t) => t.taskId.equals(taskId))).get();
 
+  Future<List<LocalReminder>> getFuture(DateTime now) => (select(localReminders)
+        ..where((t) => t.remindAt.isBiggerOrEqualValue(now))
+        ..orderBy([(t) => OrderingTerm.asc(t.remindAt)]))
+      .get();
+
   Stream<List<LocalReminder>> watchByTaskId(String taskId) =>
       (select(localReminders)..where((t) => t.taskId.equals(taskId))).watch();
 

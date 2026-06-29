@@ -1,4 +1,5 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_task_category_tokens.dart';
@@ -56,11 +57,13 @@ class _EditTaskTitleSectionState extends State<EditTaskTitleSection> {
         const SizedBox(height: AppSpacing.xs),
         Material(
           color: Colors.transparent,
-          child: GestureDetector(
-            onTap: _focusNode.requestFocus,
-            behavior: HitTestBehavior.opaque,
+          child: AppPressableSurface(
+            onPressed: _focusNode.requestFocus,
+            pressFeedback: AppPressFeedback.none,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 52),
+              constraints: const BoxConstraints(
+                minHeight: AppActionTokens.editTaskControlMinHeight,
+              ),
               child: Row(
                 children: [
                   Expanded(
@@ -179,7 +182,9 @@ class _EditTaskSwitchRow extends StatelessWidget {
     return AppPressableSurface(
       onPressed: onTap,
       alignment: Alignment.centerLeft,
-      constraints: const BoxConstraints(minHeight: 52),
+      constraints: const BoxConstraints(
+        minHeight: AppActionTokens.editTaskControlMinHeight,
+      ),
       child: Row(
         children: [
           Icon(
