@@ -66,6 +66,8 @@ class TaskRepository {
       sourceText: categorized.sourceText,
       sharedTaskId: categorized.sharedTaskId,
       spaceId: categorized.spaceId,
+      recurrenceRule: categorized.recurrenceRule,
+      recurrenceSourceTaskId: categorized.recurrenceSourceTaskId,
       createdAt: now,
       updatedAt: now,
     );
@@ -100,6 +102,8 @@ class TaskRepository {
       sourceText: categorized.sourceText,
       sharedTaskId: categorized.sharedTaskId,
       spaceId: categorized.spaceId,
+      recurrenceRule: categorized.recurrenceRule,
+      recurrenceSourceTaskId: categorized.recurrenceSourceTaskId,
       createdAt: categorized.createdAt,
       updatedAt: now,
     );
@@ -135,10 +139,17 @@ class TaskRepository {
       sourceText: task.sourceText,
       sharedTaskId: task.sharedTaskId,
       spaceId: task.spaceId,
+      recurrenceRule: task.recurrenceRule,
+      recurrenceSourceTaskId: task.recurrenceSourceTaskId,
       createdAt: task.createdAt,
       updatedAt: now,
     );
     await update(updated);
+  }
+
+  Future<bool> hasRecurrenceChild(String sourceTaskId) async {
+    final existing = await _taskDao.getByRecurrenceSourceTaskId(sourceTaskId);
+    return existing != null;
   }
 
   Future<void> softDelete(String id) async {

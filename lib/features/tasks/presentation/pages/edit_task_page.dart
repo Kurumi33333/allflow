@@ -8,11 +8,13 @@ import 'package:allflow/features/notifications/data/reminder_repository.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
 import 'package:allflow/features/tasks/domain/task_category_presets.dart';
+import 'package:allflow/features/tasks/domain/task_recurrence_rule.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/widgets/task_category_picker_sheet.dart';
 import 'package:allflow/features/tasks/presentation/widgets/ai_raw_response_dialog.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_content.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_reminder_picker.dart';
+import 'package:allflow/features/tasks/presentation/widgets/edit_task_recurrence_picker.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
@@ -48,6 +50,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
   late final TextEditingController _titleController;
   DateTime _dueAt = DateTime.now().add(const Duration(days: 1));
   List<int> _reminderLeadMinutes = List<int>.from(fallbackReminderLeadMinutes);
+  TaskRecurrenceRule? _recurrenceRule;
   bool _didEditReminders = false;
 
   @override
@@ -63,6 +66,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
           dueAt: _dueAt,
         );
     _dueAt = _task.dueAt;
+    _recurrenceRule = _task.recurrenceRule;
     _titleController = TextEditingController(text: _task.title);
     if (widget.task != null) {
       unawaited(_loadTaskReminders());
@@ -130,6 +134,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
               titleController: _titleController,
               dueAt: _dueAt,
               reminderLeadMinutes: _reminderLeadMinutes,
+              recurrenceRule: _recurrenceRule,
               onSave: _saveTask,
               onToggleImportant: () => setState(() =>
                   _task = _task.copyWith(isImportant: !_task.isImportant)),
@@ -145,6 +150,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
               onPickCategory: _pickCategory,
               onPickDeadline: _pickDeadline,
               onPickReminders: _pickReminders,
+              onPickRecurrence: _pickRecurrence,
               onShowSourceText: _showSourceTextDialog,
               onShowAiRawResponse: () =>
                   showAiRawResponseDialog(context, resolvedAiRaw),
@@ -161,6 +167,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     final updated = _task.copyWith(
       title: _titleController.text.trim(),
       dueAt: _dueAt,
+      recurrenceRule: _recurrenceRule,
       updatedAt: DateTime.now(),
     );
     final actions = ref.read(taskActionsProvider.notifier);
@@ -228,6 +235,17 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
       _reminderLeadMinutes = normalizeRequiredTaskReminderLeadMinutes(
         selected,
       );
+    });
+  }
+
+  Future<void> _pickRecurrence() async {
+    final selected = await showEditTaskRecurrencePicker(
+      context: context,
+      initialRule: _recurrenceRule,
+    );
+    if (selected == null || !mounted) return;
+    setState(() {
+      _recurrenceRule = selected.rule;
     });
   }
 

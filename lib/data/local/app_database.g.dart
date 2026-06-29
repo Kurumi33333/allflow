@@ -105,6 +105,18 @@ class $LocalTasksTable extends LocalTasks
   late final GeneratedColumn<String> spaceId = GeneratedColumn<String>(
       'space_id', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _recurrenceRuleMeta =
+      const VerificationMeta('recurrenceRule');
+  @override
+  late final GeneratedColumn<String> recurrenceRule = GeneratedColumn<String>(
+      'recurrence_rule', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _recurrenceSourceTaskIdMeta =
+      const VerificationMeta('recurrenceSourceTaskId');
+  @override
+  late final GeneratedColumn<String> recurrenceSourceTaskId =
+      GeneratedColumn<String>('recurrence_source_task_id', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _deletedAtMeta =
       const VerificationMeta('deletedAt');
   @override
@@ -140,6 +152,8 @@ class $LocalTasksTable extends LocalTasks
         sourceId,
         sharedTaskId,
         spaceId,
+        recurrenceRule,
+        recurrenceSourceTaskId,
         deletedAt,
         createdAt,
         updatedAt
@@ -233,6 +247,18 @@ class $LocalTasksTable extends LocalTasks
       context.handle(_spaceIdMeta,
           spaceId.isAcceptableOrUnknown(data['space_id']!, _spaceIdMeta));
     }
+    if (data.containsKey('recurrence_rule')) {
+      context.handle(
+          _recurrenceRuleMeta,
+          recurrenceRule.isAcceptableOrUnknown(
+              data['recurrence_rule']!, _recurrenceRuleMeta));
+    }
+    if (data.containsKey('recurrence_source_task_id')) {
+      context.handle(
+          _recurrenceSourceTaskIdMeta,
+          recurrenceSourceTaskId.isAcceptableOrUnknown(
+              data['recurrence_source_task_id']!, _recurrenceSourceTaskIdMeta));
+    }
     if (data.containsKey('deleted_at')) {
       context.handle(_deletedAtMeta,
           deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
@@ -288,6 +314,11 @@ class $LocalTasksTable extends LocalTasks
           .read(DriftSqlType.string, data['${effectivePrefix}shared_task_id']),
       spaceId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}space_id']),
+      recurrenceRule: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}recurrence_rule']),
+      recurrenceSourceTaskId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}recurrence_source_task_id']),
       deletedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
       createdAt: attachedDatabase.typeMapping
@@ -319,6 +350,8 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
   final String? sourceId;
   final String? sharedTaskId;
   final String? spaceId;
+  final String? recurrenceRule;
+  final String? recurrenceSourceTaskId;
   final DateTime? deletedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -338,6 +371,8 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       this.sourceId,
       this.sharedTaskId,
       this.spaceId,
+      this.recurrenceRule,
+      this.recurrenceSourceTaskId,
       this.deletedAt,
       required this.createdAt,
       required this.updatedAt});
@@ -372,6 +407,13 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     }
     if (!nullToAbsent || spaceId != null) {
       map['space_id'] = Variable<String>(spaceId);
+    }
+    if (!nullToAbsent || recurrenceRule != null) {
+      map['recurrence_rule'] = Variable<String>(recurrenceRule);
+    }
+    if (!nullToAbsent || recurrenceSourceTaskId != null) {
+      map['recurrence_source_task_id'] =
+          Variable<String>(recurrenceSourceTaskId);
     }
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
@@ -410,6 +452,12 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       spaceId: spaceId == null && nullToAbsent
           ? const Value.absent()
           : Value(spaceId),
+      recurrenceRule: recurrenceRule == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recurrenceRule),
+      recurrenceSourceTaskId: recurrenceSourceTaskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recurrenceSourceTaskId),
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
@@ -437,6 +485,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       sourceId: serializer.fromJson<String?>(json['sourceId']),
       sharedTaskId: serializer.fromJson<String?>(json['sharedTaskId']),
       spaceId: serializer.fromJson<String?>(json['spaceId']),
+      recurrenceRule: serializer.fromJson<String?>(json['recurrenceRule']),
+      recurrenceSourceTaskId:
+          serializer.fromJson<String?>(json['recurrenceSourceTaskId']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -461,6 +512,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       'sourceId': serializer.toJson<String?>(sourceId),
       'sharedTaskId': serializer.toJson<String?>(sharedTaskId),
       'spaceId': serializer.toJson<String?>(spaceId),
+      'recurrenceRule': serializer.toJson<String?>(recurrenceRule),
+      'recurrenceSourceTaskId':
+          serializer.toJson<String?>(recurrenceSourceTaskId),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -483,6 +537,8 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           Value<String?> sourceId = const Value.absent(),
           Value<String?> sharedTaskId = const Value.absent(),
           Value<String?> spaceId = const Value.absent(),
+          Value<String?> recurrenceRule = const Value.absent(),
+          Value<String?> recurrenceSourceTaskId = const Value.absent(),
           Value<DateTime?> deletedAt = const Value.absent(),
           DateTime? createdAt,
           DateTime? updatedAt}) =>
@@ -503,6 +559,11 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
         sharedTaskId:
             sharedTaskId.present ? sharedTaskId.value : this.sharedTaskId,
         spaceId: spaceId.present ? spaceId.value : this.spaceId,
+        recurrenceRule:
+            recurrenceRule.present ? recurrenceRule.value : this.recurrenceRule,
+        recurrenceSourceTaskId: recurrenceSourceTaskId.present
+            ? recurrenceSourceTaskId.value
+            : this.recurrenceSourceTaskId,
         deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
@@ -531,6 +592,12 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           ? data.sharedTaskId.value
           : this.sharedTaskId,
       spaceId: data.spaceId.present ? data.spaceId.value : this.spaceId,
+      recurrenceRule: data.recurrenceRule.present
+          ? data.recurrenceRule.value
+          : this.recurrenceRule,
+      recurrenceSourceTaskId: data.recurrenceSourceTaskId.present
+          ? data.recurrenceSourceTaskId.value
+          : this.recurrenceSourceTaskId,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -555,6 +622,8 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           ..write('sourceId: $sourceId, ')
           ..write('sharedTaskId: $sharedTaskId, ')
           ..write('spaceId: $spaceId, ')
+          ..write('recurrenceRule: $recurrenceRule, ')
+          ..write('recurrenceSourceTaskId: $recurrenceSourceTaskId, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -579,6 +648,8 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       sourceId,
       sharedTaskId,
       spaceId,
+      recurrenceRule,
+      recurrenceSourceTaskId,
       deletedAt,
       createdAt,
       updatedAt);
@@ -601,6 +672,8 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           other.sourceId == this.sourceId &&
           other.sharedTaskId == this.sharedTaskId &&
           other.spaceId == this.spaceId &&
+          other.recurrenceRule == this.recurrenceRule &&
+          other.recurrenceSourceTaskId == this.recurrenceSourceTaskId &&
           other.deletedAt == this.deletedAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -622,6 +695,8 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
   final Value<String?> sourceId;
   final Value<String?> sharedTaskId;
   final Value<String?> spaceId;
+  final Value<String?> recurrenceRule;
+  final Value<String?> recurrenceSourceTaskId;
   final Value<DateTime?> deletedAt;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -642,6 +717,8 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     this.sourceId = const Value.absent(),
     this.sharedTaskId = const Value.absent(),
     this.spaceId = const Value.absent(),
+    this.recurrenceRule = const Value.absent(),
+    this.recurrenceSourceTaskId = const Value.absent(),
     this.deletedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -663,6 +740,8 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     this.sourceId = const Value.absent(),
     this.sharedTaskId = const Value.absent(),
     this.spaceId = const Value.absent(),
+    this.recurrenceRule = const Value.absent(),
+    this.recurrenceSourceTaskId = const Value.absent(),
     this.deletedAt = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -689,6 +768,8 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     Expression<String>? sourceId,
     Expression<String>? sharedTaskId,
     Expression<String>? spaceId,
+    Expression<String>? recurrenceRule,
+    Expression<String>? recurrenceSourceTaskId,
     Expression<DateTime>? deletedAt,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -710,6 +791,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       if (sourceId != null) 'source_id': sourceId,
       if (sharedTaskId != null) 'shared_task_id': sharedTaskId,
       if (spaceId != null) 'space_id': spaceId,
+      if (recurrenceRule != null) 'recurrence_rule': recurrenceRule,
+      if (recurrenceSourceTaskId != null)
+        'recurrence_source_task_id': recurrenceSourceTaskId,
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -733,6 +817,8 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       Value<String?>? sourceId,
       Value<String?>? sharedTaskId,
       Value<String?>? spaceId,
+      Value<String?>? recurrenceRule,
+      Value<String?>? recurrenceSourceTaskId,
       Value<DateTime?>? deletedAt,
       Value<DateTime>? createdAt,
       Value<DateTime>? updatedAt,
@@ -753,6 +839,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       sourceId: sourceId ?? this.sourceId,
       sharedTaskId: sharedTaskId ?? this.sharedTaskId,
       spaceId: spaceId ?? this.spaceId,
+      recurrenceRule: recurrenceRule ?? this.recurrenceRule,
+      recurrenceSourceTaskId:
+          recurrenceSourceTaskId ?? this.recurrenceSourceTaskId,
       deletedAt: deletedAt ?? this.deletedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -808,6 +897,13 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     if (spaceId.present) {
       map['space_id'] = Variable<String>(spaceId.value);
     }
+    if (recurrenceRule.present) {
+      map['recurrence_rule'] = Variable<String>(recurrenceRule.value);
+    }
+    if (recurrenceSourceTaskId.present) {
+      map['recurrence_source_task_id'] =
+          Variable<String>(recurrenceSourceTaskId.value);
+    }
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
@@ -841,6 +937,8 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
           ..write('sourceId: $sourceId, ')
           ..write('sharedTaskId: $sharedTaskId, ')
           ..write('spaceId: $spaceId, ')
+          ..write('recurrenceRule: $recurrenceRule, ')
+          ..write('recurrenceSourceTaskId: $recurrenceSourceTaskId, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -5937,6 +6035,8 @@ typedef $$LocalTasksTableCreateCompanionBuilder = LocalTasksCompanion Function({
   Value<String?> sourceId,
   Value<String?> sharedTaskId,
   Value<String?> spaceId,
+  Value<String?> recurrenceRule,
+  Value<String?> recurrenceSourceTaskId,
   Value<DateTime?> deletedAt,
   required DateTime createdAt,
   required DateTime updatedAt,
@@ -5958,6 +6058,8 @@ typedef $$LocalTasksTableUpdateCompanionBuilder = LocalTasksCompanion Function({
   Value<String?> sourceId,
   Value<String?> sharedTaskId,
   Value<String?> spaceId,
+  Value<String?> recurrenceRule,
+  Value<String?> recurrenceSourceTaskId,
   Value<DateTime?> deletedAt,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
@@ -6017,6 +6119,14 @@ class $$LocalTasksTableFilterComposer
 
   ColumnFilters<String> get spaceId => $composableBuilder(
       column: $table.spaceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get recurrenceRule => $composableBuilder(
+      column: $table.recurrenceRule,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get recurrenceSourceTaskId => $composableBuilder(
+      column: $table.recurrenceSourceTaskId,
+      builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
       column: $table.deletedAt, builder: (column) => ColumnFilters(column));
@@ -6083,6 +6193,14 @@ class $$LocalTasksTableOrderingComposer
   ColumnOrderings<String> get spaceId => $composableBuilder(
       column: $table.spaceId, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get recurrenceRule => $composableBuilder(
+      column: $table.recurrenceRule,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get recurrenceSourceTaskId => $composableBuilder(
+      column: $table.recurrenceSourceTaskId,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
       column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
 
@@ -6147,6 +6265,12 @@ class $$LocalTasksTableAnnotationComposer
   GeneratedColumn<String> get spaceId =>
       $composableBuilder(column: $table.spaceId, builder: (column) => column);
 
+  GeneratedColumn<String> get recurrenceRule => $composableBuilder(
+      column: $table.recurrenceRule, builder: (column) => column);
+
+  GeneratedColumn<String> get recurrenceSourceTaskId => $composableBuilder(
+      column: $table.recurrenceSourceTaskId, builder: (column) => column);
+
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
@@ -6195,6 +6319,8 @@ class $$LocalTasksTableTableManager extends RootTableManager<
             Value<String?> sourceId = const Value.absent(),
             Value<String?> sharedTaskId = const Value.absent(),
             Value<String?> spaceId = const Value.absent(),
+            Value<String?> recurrenceRule = const Value.absent(),
+            Value<String?> recurrenceSourceTaskId = const Value.absent(),
             Value<DateTime?> deletedAt = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
@@ -6216,6 +6342,8 @@ class $$LocalTasksTableTableManager extends RootTableManager<
             sourceId: sourceId,
             sharedTaskId: sharedTaskId,
             spaceId: spaceId,
+            recurrenceRule: recurrenceRule,
+            recurrenceSourceTaskId: recurrenceSourceTaskId,
             deletedAt: deletedAt,
             createdAt: createdAt,
             updatedAt: updatedAt,
@@ -6237,6 +6365,8 @@ class $$LocalTasksTableTableManager extends RootTableManager<
             Value<String?> sourceId = const Value.absent(),
             Value<String?> sharedTaskId = const Value.absent(),
             Value<String?> spaceId = const Value.absent(),
+            Value<String?> recurrenceRule = const Value.absent(),
+            Value<String?> recurrenceSourceTaskId = const Value.absent(),
             Value<DateTime?> deletedAt = const Value.absent(),
             required DateTime createdAt,
             required DateTime updatedAt,
@@ -6258,6 +6388,8 @@ class $$LocalTasksTableTableManager extends RootTableManager<
             sourceId: sourceId,
             sharedTaskId: sharedTaskId,
             spaceId: spaceId,
+            recurrenceRule: recurrenceRule,
+            recurrenceSourceTaskId: recurrenceSourceTaskId,
             deletedAt: deletedAt,
             createdAt: createdAt,
             updatedAt: updatedAt,

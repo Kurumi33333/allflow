@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:allflow/features/tasks/domain/task_recurrence_rule.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:drift/drift.dart';
@@ -26,6 +29,8 @@ Task localTaskToModel(LocalTask row) {
     sourceText: row.sourceText,
     sharedTaskId: row.sharedTaskId,
     spaceId: row.spaceId,
+    recurrenceRule: _recurrenceRuleFromText(row.recurrenceRule),
+    recurrenceSourceTaskId: row.recurrenceSourceTaskId,
     deletedAt: row.deletedAt,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -49,6 +54,8 @@ LocalTasksCompanion taskToCompanion(Task t) {
     sourceText: Value(t.sourceText),
     sharedTaskId: Value(t.sharedTaskId),
     spaceId: Value(t.spaceId),
+    recurrenceRule: Value(_recurrenceRuleToText(t.recurrenceRule)),
+    recurrenceSourceTaskId: Value(t.recurrenceSourceTaskId),
     deletedAt: Value(t.deletedAt),
     createdAt: Value(t.createdAt),
     updatedAt: Value(t.updatedAt),
@@ -69,8 +76,24 @@ Map<String, dynamic> taskToJson(Task t) {
     'source_id': t.sourceId,
     'shared_task_id': t.sharedTaskId,
     'space_id': t.spaceId,
+    'recurrence_rule': t.recurrenceRule?.toJson(),
+    'recurrence_source_task_id': t.recurrenceSourceTaskId,
     'deleted_at': t.deletedAt?.toUtc().toIso8601String(),
     'created_at': t.createdAt.toUtc().toIso8601String(),
     'updated_at': t.updatedAt.toUtc().toIso8601String(),
   };
+}
+
+TaskRecurrenceRule? _recurrenceRuleFromText(String? value) {
+  if (value == null || value.trim().isEmpty) return null;
+  try {
+    return TaskRecurrenceRule.fromJson(jsonDecode(value));
+  } catch (_) {
+    return null;
+  }
+}
+
+String? _recurrenceRuleToText(TaskRecurrenceRule? rule) {
+  if (rule == null) return null;
+  return jsonEncode(rule.toJson());
 }

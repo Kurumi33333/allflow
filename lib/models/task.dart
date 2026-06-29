@@ -1,3 +1,7 @@
+import 'package:allflow/features/tasks/domain/task_recurrence_rule.dart';
+
+const _copyWithUnset = Object();
+
 enum TaskStatus {
   pending,
   completed,
@@ -21,6 +25,8 @@ class Task {
     this.sourceText,
     this.sharedTaskId,
     this.spaceId,
+    this.recurrenceRule,
+    this.recurrenceSourceTaskId,
     this.deletedAt,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -42,6 +48,8 @@ class Task {
   final String? sourceId;
   final String? sharedTaskId;
   final String? spaceId;
+  final TaskRecurrenceRule? recurrenceRule;
+  final String? recurrenceSourceTaskId;
   final DateTime? deletedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -56,12 +64,14 @@ class Task {
     bool? isImportant,
     bool? isCompleted,
     TaskStatus? status,
-    DateTime? completedAt,
+    Object? completedAt = _copyWithUnset,
     String? note,
     String? sourceText,
     String? sourceId,
     String? sharedTaskId,
     String? spaceId,
+    Object? recurrenceRule = _copyWithUnset,
+    Object? recurrenceSourceTaskId = _copyWithUnset,
     DateTime? deletedAt,
     DateTime? updatedAt,
   }) {
@@ -75,12 +85,20 @@ class Task {
       isImportant: isImportant ?? this.isImportant,
       isCompleted: isCompleted ?? this.isCompleted,
       status: status ?? this.status,
-      completedAt: completedAt ?? this.completedAt,
+      completedAt: completedAt == _copyWithUnset
+          ? this.completedAt
+          : completedAt as DateTime?,
       note: note ?? this.note,
       sourceId: sourceId ?? this.sourceId,
       sourceText: sourceText ?? this.sourceText,
       sharedTaskId: sharedTaskId ?? this.sharedTaskId,
       spaceId: spaceId ?? this.spaceId,
+      recurrenceRule: recurrenceRule == _copyWithUnset
+          ? this.recurrenceRule
+          : recurrenceRule as TaskRecurrenceRule?,
+      recurrenceSourceTaskId: recurrenceSourceTaskId == _copyWithUnset
+          ? this.recurrenceSourceTaskId
+          : recurrenceSourceTaskId as String?,
       deletedAt: deletedAt ?? this.deletedAt,
       createdAt: createdAt,
       updatedAt: updatedAt ?? DateTime.now(),
