@@ -1,6 +1,9 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/providers/sync_provider.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_page_content.dart';
+import 'package:allflow/data/sync/sync_diagnostics.dart';
+import 'package:allflow/services/notifications/notification_diagnostics.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
 import 'package:allflow/shared/widgets/app_time_picker.dart';
 import 'package:flutter/material.dart';
@@ -10,9 +13,15 @@ class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({
     super.key,
     this.onSendDebugNotification,
+    this.loadNotificationDiagnostics,
+    this.onRetrySync,
+    this.loadSyncDiagnostics,
   });
 
   final Future<bool> Function()? onSendDebugNotification;
+  final Future<NotificationDiagnostics> Function()? loadNotificationDiagnostics;
+  final Future<void> Function()? onRetrySync;
+  final Future<SyncDiagnostics> Function()? loadSyncDiagnostics;
 
   @override
   ConsumerState<SettingsPage> createState() => _SettingsPageState();
@@ -149,6 +158,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           () => ref.read(settingsProvider.notifier).resetReminders()),
       onSendDebugNotification: widget.onSendDebugNotification ??
           NotificationService.instance.showDebugNotification,
+      loadNotificationDiagnostics: widget.loadNotificationDiagnostics,
+      onRetrySync:
+          widget.onRetrySync ?? () => ref.read(syncSchedulerProvider).syncNow(),
+      loadSyncDiagnostics: widget.loadSyncDiagnostics,
       onResetProfile: () =>
           _runSaving(() => ref.read(settingsProvider.notifier).resetProfile()),
       onSaveProfile: () async {

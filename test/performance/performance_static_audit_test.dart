@@ -4,35 +4,55 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('performance static audit', () {
-    test(
-        'keeps nested GridView/ListView behind shared wrappers or explicit padding',
-        () {
+    test('keeps raw scroll views restricted to approved scroll owners', () {
       final dartFiles = Directory('lib')
           .listSync(recursive: true)
           .whereType<File>()
           .where((file) => file.path.endsWith('.dart'));
-
-      final rawScrollableFiles = <String>[];
+      final allowedFiles = {
+        'lib/shared/widgets/app_embedded_grid_view.dart',
+        'lib/shared/widgets/app_page_scaffold.dart',
+      };
+      final hits = <String>[];
+      final rawScrollablePattern =
+          RegExp(r'\b(?:ListView|GridView)(?:\.[A-Za-z]+)?\s*\(');
       for (final file in dartFiles) {
-        if (file.path.endsWith('app_page_scaffold.dart')) {
+        final path = _normalizedPath(file);
+        if (allowedFiles.contains(path)) {
           continue;
         }
         final source = file.readAsStringSync();
-        if (!source.contains('ListView(') && !source.contains('GridView(')) {
-          continue;
+        if (rawScrollablePattern.hasMatch(source)) {
+          hits.add(path);
         }
-        if (source.contains('AppEmbeddedGridView') ||
-            source.contains('padding: EdgeInsets') ||
-            source.contains('padding: const EdgeInsets')) {
-          continue;
-        }
-        rawScrollableFiles.add(file.path);
       }
 
-      expect(rawScrollableFiles, isEmpty);
+      expect(hits, isEmpty);
     });
 
-    test('tracks known expensive visual primitives', () {
+    test('embedded grid wrapper opts out of nested scroll defaults', () {
+      final source = File(
+        'lib/shared/widgets/app_embedded_grid_view.dart',
+      ).readAsStringSync();
+
+      expect(source, contains('GridView.builder('));
+      expect(source, contains('primary: false'));
+      expect(source, contains('shrinkWrap: true'));
+      expect(source, contains('physics: const NeverScrollableScrollPhysics()'));
+      expect(source, contains('padding: EdgeInsets.zero'));
+    });
+
+    test('keeps expensive raster primitives in approved shared files', () {
+      final allowedFiles = {
+        'lib/core/theme/app_shadows.dart',
+        'lib/shared/widgets/actions/app_action_style.dart',
+        'lib/shared/widgets/actions/app_capture_fab.dart',
+        'lib/shared/widgets/actions/app_icon_button.dart',
+        'lib/shared/widgets/actions/app_pressable_surface.dart',
+        'lib/shared/widgets/app_card.dart',
+        'lib/shared/widgets/app_motion_blurred_transition.dart',
+        'lib/shared/widgets/app_task_card.dart',
+      };
       final dartFiles = Directory('lib')
           .listSync(recursive: true)
           .whereType<File>()
@@ -43,12 +63,38 @@ void main() {
         if (source.contains('BackdropFilter') ||
             source.contains('ImageFilter.blur') ||
             source.contains('BoxShadow')) {
-          hits.add(file.path);
+          hits.add(_normalizedPath(file));
         }
       }
 
-      expect(hits, isNotEmpty);
-      expect(hits.length, lessThan(20));
+      expect(hits.toSet(), allowedFiles);
+    });
+
+    test('keeps Opacity usage inside shared motion and feedback wrappers', () {
+      final allowedFiles = {
+        'lib/shared/widgets/actions/_app_slidable_action_row_internals.dart',
+        'lib/shared/widgets/app_feedback_snack_bar.dart',
+        'lib/shared/widgets/app_motion_blurred_transition.dart',
+        'lib/shared/widgets/app_motion_opacity.dart',
+        'lib/shared/widgets/app_motion_reveal.dart',
+        'lib/shared/widgets/app_motion_scale_fade_out.dart',
+        'lib/shared/widgets/app_motion_text_pulse.dart',
+        'lib/shared/widgets/app_press_motion.dart',
+        'lib/shared/widgets/app_task_list_motion_item.dart',
+      };
+      final dartFiles = Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((file) => file.path.endsWith('.dart'));
+      final hits = <String>[];
+      for (final file in dartFiles) {
+        final source = file.readAsStringSync();
+        if (RegExp(r'\bOpacity\s*\(').hasMatch(source)) {
+          hits.add(_normalizedPath(file));
+        }
+      }
+
+      expect(hits.toSet(), allowedFiles);
     });
 
     test('large title and inbox hot paths avoid full-page effects', () {
@@ -104,6 +150,7 @@ void main() {
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_motion_indexed_stack.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_motion_blurred_transition.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_motion_reveal.dart',
+        'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_bottom_sheet_scaffold.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_modal_bottom_panel.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_stacked_task_list.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_task_list_motion_item.dart',
@@ -295,3 +342,5 @@ void main() {
     });
   });
 }
+
+String _normalizedPath(File file) => file.path.replaceAll('\\', '/');

@@ -8,6 +8,9 @@ import 'package:allflow/core/theme/app_theme_preset.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/data/sync/sync_diagnostics.dart';
+import 'package:allflow/data/sync/sync_runtime_status.dart';
+import 'package:allflow/services/notifications/notification_diagnostics.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
@@ -49,14 +52,23 @@ void main() {
     final appCards = tester.widgetList<AppCard>(find.byType(AppCard)).toList();
 
     expect(appCards, isNotEmpty);
-    expect(
-      appCards.first.borderRadius ?? AppRadius.card,
-      AppRadius.pageOptionCard,
+    for (final card in appCards) {
+      expect(card.borderRadius ?? AppRadius.card, AppRadius.pageOptionCard);
+    }
+
+    await tester.scrollUntilVisible(find.text('个人资料'), 120);
+    await tester.pump();
+
+    final profileCard = tester.widget<AppCard>(
+      find
+          .ancestor(
+            of: find.text('个人资料'),
+            matching: find.byType(AppCard),
+          )
+          .first,
     );
     expect(
-      appCards.skip(1).first.borderRadius ?? AppRadius.card,
-      AppRadius.pageOptionCard,
-    );
+        profileCard.borderRadius ?? AppRadius.card, AppRadius.pageOptionCard);
   });
 
   testWidgets('settings page uses shared large title header', (tester) async {
@@ -117,6 +129,8 @@ void main() {
       ('保存原始文本', null),
       ('AI 解析隐私', null),
       ('个人资料', 'allflow 用户'),
+      ('通知测试', '测试'),
+      ('同步诊断', '诊断'),
     ]) {
       await tester.scrollUntilVisible(find.text(entry.$1), 120);
       await tester.pump();
@@ -479,6 +493,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     var sendCount = 0;
+    var diagnosticsLoadCount = 0;
 
     await tester.pumpWidget(
       ProviderScope(
@@ -494,6 +509,18 @@ void main() {
               sendCount += 1;
               return true;
             },
+            loadNotificationDiagnostics: () async {
+              diagnosticsLoadCount += 1;
+              return NotificationDiagnostics(
+                notificationsEnabled: true,
+                systemPendingCount: 2,
+                localFutureReminderCount: 3,
+                scheduleModeLabel: 'inexactAllowWhileIdle',
+                exactAlarmRequired: false,
+                nextReminderAt: DateTime.now().add(const Duration(minutes: 30)),
+                nextNotificationId: 41 + diagnosticsLoadCount,
+              );
+            },
           ),
         ),
       ),
@@ -504,6 +531,27 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('发送测试通知'), findsOneWidget);
+    expect(find.text('通知权限'), findsOneWidget);
+    expect(find.text('已开启'), findsOneWidget);
+    expect(find.text('系统待触发'), findsOneWidget);
+    expect(find.text('2 条'), findsOneWidget);
+    expect(find.text('本地未来提醒'), findsOneWidget);
+    expect(find.text('3 条'), findsOneWidget);
+    expect(find.text('调度模式'), findsOneWidget);
+    expect(find.text('inexactAllowWhileIdle'), findsOneWidget);
+    expect(find.text('精确闹钟'), findsOneWidget);
+    expect(find.text('不需要'), findsOneWidget);
+    expect(find.text('下个通知 ID'), findsOneWidget);
+    expect(find.text('42'), findsOneWidget);
+    expect(diagnosticsLoadCount, 1);
+
+    await tester.ensureVisible(find.text('刷新诊断'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('刷新诊断'));
+    await tester.pumpAndSettle();
+
+    expect(diagnosticsLoadCount, 2);
+    expect(find.text('43'), findsOneWidget);
 
     await tester.tap(find.text('发送测试通知'));
     await tester.pump();
@@ -511,6 +559,69 @@ void main() {
     expect(sendCount, 1);
     expect(find.byType(SnackBar), findsWidgets);
     expect(find.text('测试通知已发送'), findsWidgets);
+  });
+
+  testWidgets('settings sync diagnostics detail retries sync', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    var retryCount = 0;
+    var diagnosticsLoadCount = 0;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: SettingsPage(
+            onRetrySync: () async {
+              retryCount += 1;
+            },
+            loadSyncDiagnostics: () async {
+              diagnosticsLoadCount += 1;
+              return SyncDiagnostics(
+                runtimeStatus: const SyncRuntimeStatus.idle(),
+                pendingCount: 1 + diagnosticsLoadCount,
+                failedCount: 1,
+                lastError: 'network timeout',
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('同步诊断'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('立即重试同步'), findsOneWidget);
+    expect(find.text('当前状态'), findsOneWidget);
+    expect(find.text('等待同步'), findsOneWidget);
+    expect(find.text('待上传'), findsOneWidget);
+    expect(find.text('2 条'), findsOneWidget);
+    expect(find.text('失败队列'), findsOneWidget);
+    expect(find.text('1 条'), findsOneWidget);
+    expect(find.text('最近错误'), findsOneWidget);
+    expect(find.text('network timeout'), findsOneWidget);
+    expect(diagnosticsLoadCount, 1);
+
+    await tester.ensureVisible(find.text('刷新诊断'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('刷新诊断'));
+    await tester.pumpAndSettle();
+
+    expect(diagnosticsLoadCount, 2);
+    expect(find.text('3 条'), findsOneWidget);
+
+    await tester.tap(find.text('立即重试同步'));
+    await tester.pump();
+
+    expect(retryCount, 1);
+    expect(diagnosticsLoadCount, 3);
   });
 
   testWidgets('theme detail updates live and toggles dark back to light',

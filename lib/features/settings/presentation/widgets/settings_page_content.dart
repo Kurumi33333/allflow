@@ -2,12 +2,14 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_theme_preset.dart';
+import 'package:allflow/data/sync/sync_diagnostics.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_ai_privacy_section.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_edit_profile_section.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_preferences_section.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_section_label.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/services/notifications/notification_diagnostics.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +37,9 @@ class SettingsPageContent extends StatelessWidget {
     required this.onRemoveReminder,
     required this.onResetReminders,
     required this.onSendDebugNotification,
+    this.loadNotificationDiagnostics,
+    required this.onRetrySync,
+    this.loadSyncDiagnostics,
     required this.onResetProfile,
     required this.onSaveProfile,
   });
@@ -59,6 +64,9 @@ class SettingsPageContent extends StatelessWidget {
   final ValueChanged<int> onRemoveReminder;
   final Future<void> Function() onResetReminders;
   final Future<bool> Function() onSendDebugNotification;
+  final Future<NotificationDiagnostics> Function()? loadNotificationDiagnostics;
+  final Future<void> Function() onRetrySync;
+  final Future<SyncDiagnostics> Function()? loadSyncDiagnostics;
   final Future<void> Function() onResetProfile;
   final Future<void> Function() onSaveProfile;
 
@@ -102,6 +110,9 @@ class SettingsPageContent extends StatelessWidget {
                 onPickSummaryTime: onPickSummaryTime,
                 onResetReminders: onResetReminders,
                 onSendDebugNotification: onSendDebugNotification,
+                loadNotificationDiagnostics: loadNotificationDiagnostics,
+                onRetrySync: onRetrySync,
+                loadSyncDiagnostics: loadSyncDiagnostics,
               ),
               const SizedBox(height: AppSpacing.sectionGap),
               SettingsSectionLabel(

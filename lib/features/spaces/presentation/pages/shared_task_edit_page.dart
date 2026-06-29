@@ -138,7 +138,6 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
               hasAiRawResponse: hasAiRawResponse,
               showCompletedToggle: false,
               showCategoryPicker: false,
-              scrollable: false,
             ),
           ),
         ),

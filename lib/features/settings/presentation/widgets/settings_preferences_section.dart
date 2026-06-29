@@ -3,13 +3,16 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_theme_preset.dart';
+import 'package:allflow/data/sync/sync_diagnostics.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_daily_summary_panel.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_interactive_sections.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_notification_debug_panel.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_theme_selector.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_reminders_panel.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_sync_diagnostics_panel.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/services/notifications/notification_diagnostics.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
@@ -33,6 +36,9 @@ class SettingsPreferencesSection extends StatelessWidget {
     required this.onPickSummaryTime,
     required this.onResetReminders,
     required this.onSendDebugNotification,
+    this.loadNotificationDiagnostics,
+    required this.onRetrySync,
+    this.loadSyncDiagnostics,
   });
 
   final bool isDark;
@@ -49,6 +55,9 @@ class SettingsPreferencesSection extends StatelessWidget {
   final Future<void> Function() onPickSummaryTime;
   final Future<void> Function() onResetReminders;
   final Future<bool> Function() onSendDebugNotification;
+  final Future<NotificationDiagnostics> Function()? loadNotificationDiagnostics;
+  final Future<void> Function() onRetrySync;
+  final Future<SyncDiagnostics> Function()? loadSyncDiagnostics;
 
   @override
   Widget build(BuildContext context) {
@@ -113,12 +122,34 @@ class SettingsPreferencesSection extends StatelessWidget {
           isDark: isDark,
           icon: AppIcons.bug_report_outlined,
           title: '通知测试',
-          trailingValue: 'Debug',
+          trailingValue: '测试',
           onTap: () => _openDetail(
             context,
             title: '通知测试',
             child: SettingsNotificationDebugPanel(
               onSendDebugNotification: onSendDebugNotification,
+              loadDiagnostics: loadNotificationDiagnostics,
+            ),
+          ),
+          trailing: SettingsChevron(isDark: isDark),
+          dense: true,
+        ),
+        Divider(
+          height: 1,
+          indent: AppActionTokens.settingsDividerIndent,
+          color: dividerColor,
+        ),
+        SettingsActionRow(
+          isDark: isDark,
+          icon: AppIcons.restart_alt_outlined,
+          title: '同步诊断',
+          trailingValue: '诊断',
+          onTap: () => _openDetail(
+            context,
+            title: '同步诊断',
+            child: SettingsSyncDiagnosticsPanel(
+              onRetrySync: onRetrySync,
+              loadDiagnostics: loadSyncDiagnostics,
             ),
           ),
           trailing: SettingsChevron(isDark: isDark),

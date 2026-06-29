@@ -76,6 +76,9 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
   }
 
   bool _handleScrollNotification(ScrollNotification notification) {
+    if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
     _updateProgress(notification.metrics.pixels);
     return false;
   }

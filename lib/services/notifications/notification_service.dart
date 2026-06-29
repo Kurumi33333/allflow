@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/services.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -54,6 +53,24 @@ class NotificationService {
       return granted ?? true;
     }
     return true;
+  }
+
+  Future<bool> areNotificationsEnabled() async {
+    if (!_initialized) await initialize();
+
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android != null) {
+      return await android.areNotificationsEnabled() ?? true;
+    }
+    return true;
+  }
+
+  Future<int> pendingNotificationCount() async {
+    if (!_initialized) await initialize();
+
+    final pending = await _plugin.pendingNotificationRequests();
+    return pending.length;
   }
 
   Future<bool> showDebugNotification() async {
@@ -117,11 +134,8 @@ class NotificationService {
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
-    } on PlatformException catch (error, stackTrace) {
-      debugPrint(
-        '[notification] schedule failed: ${error.code} ${error.message}',
-      );
-      debugPrintStack(stackTrace: stackTrace);
+    } on PlatformException {
+      // Keep task saves resilient when the platform rejects scheduling.
     }
   }
 
