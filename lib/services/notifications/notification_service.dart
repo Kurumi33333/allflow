@@ -17,6 +17,16 @@ class NotificationService {
   static const _reminderChannelDescription = 'Notifications for task deadlines';
   static const completeTaskActionId = NotificationActionIds.completeTask;
   static const snooze10MinutesActionId = NotificationActionIds.snooze10Minutes;
+  static const _taskActions = [
+    AndroidNotificationAction(
+      completeTaskActionId,
+      '完成',
+    ),
+    AndroidNotificationAction(
+      snooze10MinutesActionId,
+      '稍后提醒',
+    ),
+  ];
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -120,6 +130,7 @@ class NotificationService {
       channelDescription: _reminderChannelDescription,
       importance: Importance.high,
       priority: Priority.high,
+      actions: _taskActions,
     );
     const iosDetails = DarwinNotificationDetails();
     const details = NotificationDetails(
@@ -130,7 +141,7 @@ class NotificationService {
     await _plugin.show(
       id: NotificationIdGenerator.debugTest(),
       title: 'allflow 通知测试',
-      body: '系统通知链路已打通',
+      body: '测试完成和稍后提醒按钮',
       notificationDetails: details,
     );
     return true;
@@ -156,16 +167,7 @@ class NotificationService {
       channelDescription: _reminderChannelDescription,
       importance: Importance.high,
       priority: Priority.high,
-      actions: [
-        AndroidNotificationAction(
-          completeTaskActionId,
-          '完成',
-        ),
-        AndroidNotificationAction(
-          snooze10MinutesActionId,
-          '稍后提醒',
-        ),
-      ],
+      actions: _taskActions,
     );
     final androidDetailsWithoutActions = AndroidNotificationDetails(
       _reminderChannelId,
