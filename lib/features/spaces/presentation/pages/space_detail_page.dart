@@ -7,6 +7,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_capture_fab.dart';
 import 'package:allflow/features/spaces/presentation/widgets/rename_space_dialog.dart';
+import 'package:allflow/features/spaces/presentation/widgets/space_activity_feed.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/space_member_management_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/shared_task_edit_page.dart';
@@ -168,6 +169,9 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final tasksAsync = ref.watch(sharedTasksBySpaceProvider(_space.id));
+    final activityEvents =
+        ref.watch(sharedTaskActivityBySpaceProvider(_space.id)).valueOrNull ??
+            const [];
     final ignoredTasksAsync =
         ref.watch(ignoredSharedTasksBySpaceProvider(_space.id));
     final ignoredTasks = ignoredTasksAsync.value ?? const <SharedTask>[];
@@ -281,6 +285,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
                 ),
               ],
               const SizedBox(height: AppSpacing.blockGap),
+              SpaceActivityFeed(events: activityEvents),
               if (activeTasks.isEmpty && !activeTasksLoading)
                 AppEmptyState(
                   icon: AppIcons.inbox_outlined,

@@ -187,6 +187,9 @@ class SyncEngine {
       case 'shared_task_receipt':
         await _sharedTaskClient.upsertReceipt(payload);
         break;
+      case 'shared_task_update_event':
+        await _sharedTaskClient.upsertUpdateEvent(payload);
+        break;
     }
   }
 

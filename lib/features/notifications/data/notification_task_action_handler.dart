@@ -1,0 +1,237 @@
+import 'dart:async';
+import 'dart:ui';
+
+import 'package:allflow/data/local/app_database.dart';
+import 'package:allflow/features/notifications/data/reminder_repository.dart';
+import 'package:allflow/features/spaces/data/shared_task_repository.dart';
+import 'package:allflow/features/tasks/data/task_repository.dart';
+import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
+import 'package:allflow/models/task.dart';
+import 'package:allflow/services/notifications/notification_action_ids.dart';
+import 'package:allflow/services/notifications/notification_id_generator.dart';
+import 'package:allflow/services/notifications/notification_scheduler.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
+@pragma('vm:entry-point')
+void notificationTaskActionBackground(NotificationResponse response) {
+  WidgetsFlutterBinding.ensureInitialized();
+  DartPluginRegistrant.ensureInitialized();
+  unawaited(handleNotificationTaskAction(response));
+}
+
+Future<void> handleNotificationTaskAction(
+  NotificationResponse response, {
+  AppDatabase? database,
+  NotificationTaskActionScheduler? scheduler,
+  DateTime? now,
+}) async {
+  final ownsDatabase = database == null;
+  final db = database ?? AppDatabase();
+  try {
+    await NotificationTaskActionHandler(
+      taskRepository: TaskRepository(db),
+      reminderRepository: ReminderRepository(db),
+      sharedTaskRepository: SharedTaskRepository(db),
+      scheduler: scheduler ?? const DefaultNotificationTaskActionScheduler(),
+    ).handle(response, now: now);
+  } finally {
+    if (ownsDatabase) await db.close();
+  }
+}
+
+class NotificationTaskActionHandler {
+  const NotificationTaskActionHandler({
+    required this.taskRepository,
+    required this.reminderRepository,
+    required this.sharedTaskRepository,
+    required this.scheduler,
+  });
+
+  final TaskRepository taskRepository;
+  final ReminderRepository reminderRepository;
+  final SharedTaskRepository sharedTaskRepository;
+  final NotificationTaskActionScheduler scheduler;
+
+  Future<void> handle(
+    NotificationResponse response, {
+    DateTime? now,
+  }) async {
+    final taskId = taskIdFromNotificationPayload(response.payload);
+    if (taskId == null) return;
+
+    final actionId = response.actionId;
+    final effectiveNow = now ?? DateTime.now();
+    if (actionId == NotificationActionIds.completeTask) {
+      await _completeTask(taskId, now: effectiveNow);
+      return;
+    }
+    if (actionId == NotificationActionIds.snooze10Minutes) {
+      await _snoozeTask(taskId, now: effectiveNow);
+    }
+  }
+
+  Future<void> _completeTask(String taskId, {required DateTime now}) async {
+    final task = await taskRepository.getById(taskId);
+    if (!_canHandle(task)) return;
+
+    final leadMinutes = await _storedLeadMinutes(task!, now: now);
+    await _cancelTaskReminders(task.id);
+    await reminderRepository.deleteByTaskId(task.id);
+    await taskRepository.complete(task.id);
+    await _recordSharedTaskCompletion(task);
+    await _createNextRecurringTask(
+      source: task,
+      leadMinutes: leadMinutes,
+      now: now,
+    );
+  }
+
+  Future<void> _snoozeTask(String taskId, {required DateTime now}) async {
+    final task = await taskRepository.getById(taskId);
+    if (!_canHandle(task)) return;
+
+    await _cancelTaskReminders(task!.id);
+    final remindAt = now.add(
+      const Duration(minutes: NotificationSnoozePresets.quickSnoozeMinutes),
+    );
+    final notificationId = NotificationIdGenerator.generate(
+      task.id,
+      'snooze_${remindAt.millisecondsSinceEpoch}',
+    );
+    await reminderRepository.replaceWithSingle(
+      task: task,
+      remindAt: remindAt,
+      notificationId: notificationId,
+    );
+    await scheduler.scheduleSnoozedReminder(task, remindAt);
+  }
+
+  Future<void> _cancelTaskReminders(String taskId) async {
+    final reminders = await reminderRepository.getByTaskId(taskId);
+    await scheduler.cancelNotificationIds(
+      reminders.map((reminder) => reminder.notificationId),
+    );
+    await scheduler.cancelForTask(taskId);
+  }
+
+  Future<List<int>> _storedLeadMinutes(Task task,
+      {required DateTime now}) async {
+    final reminders = await reminderRepository.getByTaskId(task.id);
+    return schedulableTaskReminderLeadMinutes(
+      dueAt: task.dueAt,
+      now: now,
+      leadMinutes: reminders.map(
+        (reminder) => task.dueAt.difference(reminder.remindAt).inMinutes,
+      ),
+    );
+  }
+
+  Future<void> _recordSharedTaskCompletion(Task task) async {
+    final sharedTaskId = task.sharedTaskId;
+    if (sharedTaskId == null || sharedTaskId.trim().isEmpty) return;
+    try {
+      await sharedTaskRepository.recordCompletion(
+        sharedTaskId: sharedTaskId,
+        userId: task.userId,
+      );
+    } catch (_) {
+      // Notification actions must still complete personal tasks offline.
+    }
+  }
+
+  Future<void> _createNextRecurringTask({
+    required Task source,
+    required List<int> leadMinutes,
+    required DateTime now,
+  }) async {
+    final rule = source.recurrenceRule;
+    if (rule == null) return;
+    if (await taskRepository.hasRecurrenceChild(source.id)) return;
+
+    final next = await taskRepository.create(
+      Task(
+        id: '',
+        userId: source.userId,
+        title: source.title,
+        dueAt: rule.nextDueAtAfter(source.dueAt, now),
+        courseId: source.courseId,
+        courseName: source.courseName,
+        isImportant: source.isImportant,
+        note: source.note,
+        sourceId: source.sourceId,
+        sourceText: source.sourceText,
+        recurrenceRule: rule,
+        recurrenceSourceTaskId: source.id,
+      ),
+    );
+    await reminderRepository.replaceForTask(
+      task: next,
+      leadMinutes: leadMinutes,
+    );
+    await scheduler.rebuildForTask(next, leadMinutes: leadMinutes);
+  }
+
+  bool _canHandle(Task? task) {
+    return task != null && !task.isCompleted && task.deletedAt == null;
+  }
+}
+
+abstract final class NotificationSnoozePresets {
+  static const quickSnoozeMinutes = 10;
+}
+
+abstract class NotificationTaskActionScheduler {
+  Future<void> cancelNotificationIds(Iterable<int> notificationIds);
+
+  Future<void> cancelForTask(String taskId);
+
+  Future<void> scheduleSnoozedReminder(Task task, DateTime remindAt);
+
+  Future<void> rebuildForTask(
+    Task task, {
+    Iterable<int> leadMinutes = taskReminderRequiredLeadMinutes,
+  });
+}
+
+class DefaultNotificationTaskActionScheduler
+    implements NotificationTaskActionScheduler {
+  const DefaultNotificationTaskActionScheduler();
+
+  @override
+  Future<void> cancelNotificationIds(Iterable<int> notificationIds) {
+    return NotificationScheduler.instance.cancelNotificationIds(
+      notificationIds,
+    );
+  }
+
+  @override
+  Future<void> cancelForTask(String taskId) {
+    return NotificationScheduler.instance.cancelForTask(taskId);
+  }
+
+  @override
+  Future<void> scheduleSnoozedReminder(Task task, DateTime remindAt) {
+    return NotificationScheduler.instance.scheduleSnoozedReminder(
+      task,
+      remindAt,
+    );
+  }
+
+  @override
+  Future<void> rebuildForTask(
+    Task task, {
+    Iterable<int> leadMinutes = taskReminderRequiredLeadMinutes,
+  }) {
+    return NotificationScheduler.instance.rebuildForTask(
+      task,
+      leadMinutes: leadMinutes,
+    );
+  }
+}
+
+String? taskIdFromNotificationPayload(String? payload) {
+  if (payload == null || !payload.startsWith('task:')) return null;
+  final taskId = payload.substring('task:'.length).trim();
+  return taskId.isEmpty ? null : taskId;
+}

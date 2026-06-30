@@ -22,6 +22,7 @@ abstract final class AppMotion {
   static const double searchPressOpacity = 0.80;
   static const double taskCompleteScale = 0.985;
   static const double pageSwitchEnterScale = 0.992;
+  static const double recurrenceCustomPanelEnterScale = 0.96;
   static const double pageSwitchMinOpacity = 0.96;
   static const double pageSwitchScaleBounce = 0.08;
   static const double taskListTransitionBounce = 0;
@@ -43,6 +44,7 @@ abstract final class AppMotion {
   static const Duration normal = Duration(milliseconds: 250);
   static const Duration pageSwitchScale = normal;
   static const Duration segmentedControlIndicator = fast;
+  static const Duration bottomSheetResize = normal;
   static const Duration slidableActionReveal = fast;
   static const Duration inlineSearchSpring = Duration(milliseconds: 360);
   static const Duration inlineSearchDebounce = Duration(milliseconds: 300);
@@ -141,6 +143,14 @@ abstract final class AppMotion {
     if (reduced(context)) return const Motion.none();
     return const CupertinoMotion.bouncy(
       duration: segmentedControlIndicator,
+    );
+  }
+
+  static Motion bottomSheetResizeMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion.smooth(
+      duration: bottomSheetResize,
+      snapToEnd: true,
     );
   }
 

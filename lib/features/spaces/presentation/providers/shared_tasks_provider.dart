@@ -7,6 +7,7 @@ import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/sync_provider.dart';
 import 'package:allflow/features/spaces/data/shared_task_repository.dart';
+import 'package:allflow/models/shared_task_update_event.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 
@@ -91,6 +92,14 @@ final sharedTaskCanPublishProvider =
     userId: currentUserIdOrLocal(),
   );
 });
+
+final sharedTaskActivityBySpaceProvider =
+    StreamProvider.autoDispose.family<List<SharedTaskUpdateEvent>, String>(
+  (ref, spaceId) {
+    final repo = ref.watch(sharedTaskRepositoryProvider);
+    return repo.watchActivityBySpace(spaceId);
+  },
+);
 
 final pendingSharedTaskSpaceIdsProvider =
     Provider.autoDispose<SharedTaskSpaceIds>((ref) {

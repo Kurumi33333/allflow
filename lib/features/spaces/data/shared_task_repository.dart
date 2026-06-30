@@ -7,6 +7,7 @@ import 'package:allflow/data/local/daos/shared_task_dao.dart';
 import 'package:allflow/data/sync/sync_operation_writer.dart';
 import 'package:allflow/features/tasks/data/task_repository.dart';
 import 'package:allflow/models/shared_task.dart';
+import 'package:allflow/models/shared_task_update_event.dart';
 import 'package:allflow/models/task.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
@@ -29,6 +30,7 @@ class SharedTaskRepository {
   static const _uuid = Uuid();
   static const _sharedTaskEntityType = 'shared_task';
   static const _receiptEntityType = 'shared_task_receipt';
+  static const _updateEventEntityType = 'shared_task_update_event';
 
   SharedTaskDao get _dao => _db.sharedTaskDao;
   SyncOperationWriter get _syncWriter =>
@@ -60,6 +62,12 @@ class SharedTaskRepository {
       personalTaskId: createdTask.id,
       pulledAt: now,
     );
+    await recordActivity(
+      sharedTaskId: task.id,
+      userId: userId,
+      changedFields: const ['pulled'],
+      now: now,
+    );
     return createdTask;
   }
 
@@ -70,6 +78,12 @@ class SharedTaskRepository {
       userId: userId,
       status: 'ignored',
       ignoredAt: now,
+    );
+    await recordActivity(
+      sharedTaskId: task.id,
+      userId: userId,
+      changedFields: const ['ignored'],
+      now: now,
     );
   }
 
@@ -82,6 +96,11 @@ class SharedTaskRepository {
       userId: userId,
       status: 'pending',
       clearIgnoredAt: true,
+    );
+    await recordActivity(
+      sharedTaskId: task.id,
+      userId: userId,
+      changedFields: const ['restored'],
     );
   }
 
@@ -149,6 +168,12 @@ class SharedTaskRepository {
       payloadJson: jsonEncode(sharedTaskToJson(created)),
       now: now,
     );
+    await recordActivity(
+      sharedTaskId: created.id,
+      userId: userId,
+      changedFields: const ['created'],
+      now: now,
+    );
     return created;
   }
 
@@ -158,6 +183,9 @@ class SharedTaskRepository {
       throw const SharedTaskPermissionException('没有权限管理该协同任务');
     }
     final now = DateTime.now();
+    final existingRow = await _dao.getById(task.id);
+    final existing =
+        existingRow == null ? null : localSharedTaskToModel(existingRow);
     final updated = task.copyWith(updatedBy: userId, updatedAt: now);
     await _dao.insert(sharedTaskToCompanion(updated));
     await _syncWriter.enqueueOrMerge(
@@ -167,6 +195,15 @@ class SharedTaskRepository {
       payloadJson: jsonEncode(sharedTaskToJson(updated)),
       now: now,
     );
+    final changedFields = _changedFields(existing, updated);
+    if (changedFields.isNotEmpty) {
+      await recordActivity(
+        sharedTaskId: updated.id,
+        userId: userId,
+        changedFields: changedFields,
+        now: now,
+      );
+    }
     return updated;
   }
 
@@ -188,6 +225,56 @@ class SharedTaskRepository {
       operation: 'delete',
       payloadJson: jsonEncode(<String, dynamic>{'id': task.id}),
       now: now,
+    );
+    await recordActivity(
+      sharedTaskId: task.id,
+      userId: userId,
+      changedFields: const ['deleted'],
+      now: now,
+    );
+  }
+
+  Stream<List<SharedTaskUpdateEvent>> watchActivityBySpace(String spaceId) {
+    return _dao.watchUpdateEventsBySpaceId(spaceId).map(
+          (rows) => rows
+              .map(localSharedTaskUpdateEventToModel)
+              .toList(growable: false),
+        );
+  }
+
+  Future<void> recordCompletion({
+    required String sharedTaskId,
+    required String userId,
+  }) {
+    return recordActivity(
+      sharedTaskId: sharedTaskId,
+      userId: userId,
+      changedFields: const ['completed'],
+    );
+  }
+
+  Future<void> recordActivity({
+    required String sharedTaskId,
+    required String userId,
+    required List<String> changedFields,
+    DateTime? now,
+  }) async {
+    if (changedFields.isEmpty) return;
+    final createdAt = now ?? DateTime.now();
+    final event = SharedTaskUpdateEvent(
+      id: _uuid.v4(),
+      sharedTaskId: sharedTaskId,
+      updatedBy: userId,
+      changedFields: changedFields,
+      createdAt: createdAt,
+    );
+    await _dao.upsertUpdateEvent(sharedTaskUpdateEventToCompanion(event));
+    await _syncWriter.enqueueOrMerge(
+      entityType: _updateEventEntityType,
+      entityId: event.id,
+      operation: 'create',
+      payloadJson: jsonEncode(sharedTaskUpdateEventToJson(event)),
+      now: createdAt,
     );
   }
 
@@ -236,6 +323,19 @@ class SharedTaskRepository {
   }
 
   bool _isAdminRole(String? role) => role == 'owner' || role == 'admin';
+
+  List<String> _changedFields(SharedTask? before, SharedTask after) {
+    if (before == null) return const ['updated'];
+    final fields = <String>[];
+    if (before.title != after.title) fields.add('title');
+    if (before.dueAt != after.dueAt) fields.add('due_at');
+    if (before.isImportant != after.isImportant) fields.add('important');
+    if ((before.note ?? '') != (after.note ?? '')) fields.add('note');
+    if ((before.sourceText ?? '') != (after.sourceText ?? '')) {
+      fields.add('source');
+    }
+    return fields;
+  }
 }
 
 class _SpaceAccess {

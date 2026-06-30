@@ -24,6 +24,7 @@ class SettingsProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context)!;
 
     return AppCard(
@@ -40,12 +41,11 @@ class SettingsProfileCard extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 30,
-            backgroundColor:
-                isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+            backgroundColor: colors.primaryLight,
             child: Text(
               initials.toUpperCase(),
               style: AppTypography.navTitle.copyWith(
-                color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                color: colors.primary,
               ),
             ),
           ),

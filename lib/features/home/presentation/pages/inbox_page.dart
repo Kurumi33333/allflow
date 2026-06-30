@@ -214,6 +214,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                   onTaskSendToSpace: _handleSendToSpace,
                   categoryAnalyzingTaskIds: categoryAnalyzingTaskIds,
                   horizontalInset: AppSpacing.pageHorizontal,
+                  searchQuery: normalizedQuery,
                 ),
               ],
             ),

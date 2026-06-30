@@ -13,7 +13,23 @@ void main() {
       isNot(contains('AndroidScheduleMode.exactAllowWhileIdle')),
     );
     expect(source, isNot(contains('requestExactAlarmsPermission')));
-    expect(source, contains('on PlatformException catch'));
+    expect(source, contains('on PlatformException'));
+    expect(source, contains('onDidReceiveBackgroundNotificationResponse'));
+  });
+
+  test('task reminder notifications expose complete and snooze actions only',
+      () {
+    final source = File('lib/services/notifications/notification_service.dart')
+        .readAsStringSync();
+
+    expect(source, contains('completeTaskActionId'));
+    expect(source, contains('snooze10MinutesActionId'));
+    expect(source, contains("'完成'"));
+    expect(source, contains("'稍后提醒'"));
+    expect(source, isNot(contains("'今晚'")));
+    expect(source, isNot(contains("'明早'")));
+    expect(source, isNot(contains('snoozeTonightActionId')));
+    expect(source, isNot(contains('snoozeTomorrowMorningActionId')));
   });
 
   test('task reminder updates cancel stored notification ids', () {

@@ -1,6 +1,7 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/tasks/domain/task_category.dart';
+import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/features/tasks/domain/task_recurrence_rule.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_notes_section.dart';
@@ -79,9 +80,7 @@ class EditTaskContent extends StatelessWidget {
               task: task,
               onToggleImportant: onToggleImportant,
               onToggleCompleted: onToggleCompleted,
-              onPickCategory: onPickCategory,
               showCompletedToggle: showCompletedToggle,
-              showCategoryPicker: showCategoryPicker,
             ),
           ],
         ),
@@ -92,6 +91,10 @@ class EditTaskContent extends StatelessWidget {
         dueAt: dueAt,
         reminderLeadMinutes: reminderLeadMinutes,
         recurrenceRule: recurrenceRule,
+        category: showCategoryPicker
+            ? TaskCategoryPresets.categoryForTask(task)
+            : null,
+        onPickCategory: showCategoryPicker ? onPickCategory : null,
         onPickDeadline: onPickDeadline,
         onPickReminders: onPickReminders,
         onPickRecurrence: onPickRecurrence,

@@ -1,4 +1,5 @@
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/utils/search_text_matcher.dart';
 
 List<Task> searchTasks(List<Task> tasks, String query) {
   final normalized = query.trim().toLowerCase();
@@ -8,7 +9,10 @@ List<Task> searchTasks(List<Task> tasks, String query) {
         (task) => [
           task.title,
           task.courseName,
-        ].any((field) => field.toLowerCase().contains(normalized)),
+          task.note,
+          task.sourceText,
+        ].any((field) =>
+            field == null ? false : matchSearchText(field, normalized).matches),
       )
       .toList();
 }

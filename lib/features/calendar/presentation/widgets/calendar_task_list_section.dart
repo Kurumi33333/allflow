@@ -21,6 +21,7 @@ class CalendarTaskListSection extends StatelessWidget {
     this.categoryAnalyzingTaskIds = const {},
     this.horizontalInset = AppSpacing.none,
     this.bottomPadding = AppSpacing.none,
+    this.searchQuery = '',
   });
 
   final List<Task> tasks;
@@ -32,6 +33,7 @@ class CalendarTaskListSection extends StatelessWidget {
   final Set<String> categoryAnalyzingTaskIds;
   final double horizontalInset;
   final double bottomPadding;
+  final String searchQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +51,7 @@ class CalendarTaskListSection extends StatelessWidget {
             categoryAnalyzingTaskIds: categoryAnalyzingTaskIds,
             horizontalInset: horizontalInset,
             bottomPadding: bottomPadding,
+            searchQuery: searchQuery,
           ),
         ],
       ),
@@ -68,6 +71,7 @@ class CalendarTaskListSliver extends StatelessWidget {
     this.categoryAnalyzingTaskIds = const {},
     this.horizontalInset = AppSpacing.none,
     this.bottomPadding = AppSpacing.none,
+    this.searchQuery = '',
   });
 
   final List<Task> tasks;
@@ -79,6 +83,7 @@ class CalendarTaskListSliver extends StatelessWidget {
   final Set<String> categoryAnalyzingTaskIds;
   final double horizontalInset;
   final double bottomPadding;
+  final String searchQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +124,7 @@ class CalendarTaskListSliver extends StatelessWidget {
                 categoryKey: TaskCategoryPresets.categoryForTask(task).key,
                 categoryName: TaskCategoryPresets.categoryForTask(task).name,
                 categoryAnalyzing: categoryAnalyzingTaskIds.contains(task.id),
+                searchQuery: searchQuery,
                 checkbox: const InboxTaskCheckbox(checked: false),
               ),
             );
@@ -139,6 +145,7 @@ class CalendarTaskListSliver extends StatelessWidget {
             onDelete: () => onTaskDelete(task),
             horizontalInset: horizontalInset,
             categoryAnalyzing: categoryAnalyzingTaskIds.contains(task.id),
+            searchQuery: searchQuery,
             showBottomDivider: completedIndex < completed.length - 1,
           );
         },

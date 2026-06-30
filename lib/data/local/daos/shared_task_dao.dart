@@ -40,6 +40,10 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase>
             ..orderBy([(t) => OrderingTerm.asc(t.dueAt)]))
           .get();
 
+  Future<LocalSharedTask?> getById(String id) =>
+      (select(localSharedTasks)..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+
   Future<int> insert(LocalSharedTasksCompanion entry) =>
       into(localSharedTasks).insertOnConflictUpdate(entry);
 
@@ -85,6 +89,30 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase>
 
   Future<int> upsertUpdateEvent(LocalSharedTaskUpdateEventsCompanion entry) =>
       into(localSharedTaskUpdateEvents).insertOnConflictUpdate(entry);
+
+  Stream<List<LocalSharedTaskUpdateEvent>> watchUpdateEventsBySpaceId(
+    String spaceId, {
+    int limit = 30,
+  }) {
+    return customSelect(
+      'SELECT e.* FROM local_shared_task_update_events e '
+      'INNER JOIN local_shared_tasks t ON t.id = e.shared_task_id '
+      'WHERE t.space_id = ? AND t.deleted_at IS NULL '
+      'ORDER BY e.created_at DESC LIMIT ?',
+      variables: [
+        Variable<String>(spaceId),
+        Variable<int>(limit),
+      ],
+      readsFrom: {
+        localSharedTaskUpdateEvents,
+        localSharedTasks,
+      },
+    ).watch().map(
+          (rows) => rows
+              .map((row) => localSharedTaskUpdateEvents.map(row.data))
+              .toList(growable: false),
+        );
+  }
 
   Future<void> upsertAllUpdateEvents(
     List<LocalSharedTaskUpdateEventsCompanion> entries,

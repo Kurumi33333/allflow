@@ -219,6 +219,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               categoryAnalyzingTaskIds: categoryAnalyzingTaskIds,
               horizontalInset: AppSpacing.pageHorizontal,
               bottomPadding: bottomInset + AppSpacing.xl,
+              searchQuery: normalizedQuery,
             ),
         ];
       },

@@ -1,5 +1,6 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/data/remote/supabase_space_client.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/spaces/data/space_repository.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
@@ -57,7 +58,12 @@ Future<void> joinSpaceByCode({
   }
 
   final spaceId = row['id'] as String;
-  final displayName = _displayNameForUser(currentUser);
+  final settings = ref.read(settingsProvider);
+  final displayName = _displayNameForUser(
+    currentUser,
+    fallback: settings.displayName,
+    emailFallback: settings.email,
+  );
   final avatarUrl = currentUser.userMetadata?['avatar_url'] as String?;
   await client.joinSpace(
     spaceId,
@@ -87,14 +93,24 @@ Future<void> joinSpaceByCode({
   showAppFeedbackSnackBar(context, l10n.spacesJoinRequestSubmitted);
 }
 
-String? _displayNameForUser(User user) {
+String? _displayNameForUser(
+  User user, {
+  String? fallback,
+  String? emailFallback,
+}) {
   for (final key in ['display_name', 'name', 'full_name']) {
     final raw = user.userMetadata?[key];
     if (raw is String && raw.trim().isNotEmpty) {
       return raw.trim();
     }
   }
-  return user.email;
+  final fallbackName = fallback?.trim();
+  if (fallbackName != null && fallbackName.isNotEmpty) return fallbackName;
+  final email = user.email?.trim();
+  if (email != null && email.isNotEmpty) return email;
+  final fallbackEmail = emailFallback?.trim();
+  if (fallbackEmail != null && fallbackEmail.isNotEmpty) return fallbackEmail;
+  return null;
 }
 
 Future<Map<String, dynamic>?> resolveJoinSpaceByInviteCode({

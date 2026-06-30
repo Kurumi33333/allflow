@@ -6,28 +6,46 @@ import 'package:flutter/material.dart';
 class AppBottomActionSheet extends StatelessWidget {
   const AppBottomActionSheet({
     super.key,
+    this.surfaceKey,
     required this.height,
     required this.children,
     required this.actions,
   });
 
+  final Key? surfaceKey;
   final double height;
   final List<Widget> children;
   final Widget actions;
 
   @override
   Widget build(BuildContext context) {
+    final bottomPadding =
+        MediaQuery.viewPaddingOf(context).bottom + AppSpacing.lg;
     return AppBottomSheetScaffold(
-      height: height + AppBottomPanelTokens.dragHandleTouchHeight,
+      surfaceKey: surfaceKey,
+      height: height +
+          AppBottomPanelTokens.dragHandleTouchHeight +
+          AppSpacing.sm +
+          bottomPadding,
       maxHeightFactor: AppBottomPanelTokens.fixedHeightMaxFactor,
       child: Padding(
         padding: const EdgeInsets.only(top: AppSpacing.md3),
         child: Column(
-          mainAxisSize: MainAxisSize.max,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ...children,
-            const Spacer(),
+            Expanded(
+              child: ClipRect(
+                child: SingleChildScrollView(
+                  primary: false,
+                  physics: const ClampingScrollPhysics(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: children,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
             actions,
           ],
         ),

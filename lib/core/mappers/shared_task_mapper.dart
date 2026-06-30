@@ -1,4 +1,5 @@
 import 'package:allflow/models/shared_task.dart';
+import 'package:allflow/models/shared_task_update_event.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:drift/drift.dart';
 import 'dart:convert';
@@ -122,6 +123,53 @@ LocalSharedTaskUpdateEventsCompanion sharedTaskUpdateEventFromRemote(
     ),
     createdAt: _parseDate(r['created_at']) ?? DateTime.now(),
   );
+}
+
+SharedTaskUpdateEvent localSharedTaskUpdateEventToModel(
+  LocalSharedTaskUpdateEvent row,
+) {
+  return SharedTaskUpdateEvent(
+    id: row.id,
+    sharedTaskId: row.sharedTaskId,
+    updatedBy: row.updatedBy,
+    changedFields: _decodeChangedFields(row.changedFieldsJson),
+    createdAt: row.createdAt,
+  );
+}
+
+LocalSharedTaskUpdateEventsCompanion sharedTaskUpdateEventToCompanion(
+  SharedTaskUpdateEvent event,
+) {
+  return LocalSharedTaskUpdateEventsCompanion.insert(
+    id: event.id,
+    sharedTaskId: event.sharedTaskId,
+    updatedBy: event.updatedBy,
+    changedFieldsJson: jsonEncode(event.changedFields),
+    createdAt: event.createdAt,
+  );
+}
+
+Map<String, dynamic> sharedTaskUpdateEventToJson(
+  SharedTaskUpdateEvent event,
+) {
+  return {
+    'id': event.id,
+    'shared_task_id': event.sharedTaskId,
+    'updated_by': event.updatedBy,
+    'changed_fields': event.changedFields,
+    'created_at': event.createdAt.toUtc().toIso8601String(),
+  };
+}
+
+List<String> _decodeChangedFields(String raw) {
+  final decoded = jsonDecode(raw);
+  if (decoded is List) {
+    return decoded.whereType<String>().toList(growable: false);
+  }
+  if (decoded is Map) {
+    return decoded.keys.map((key) => key.toString()).toList(growable: false);
+  }
+  return const [];
 }
 
 DateTime? _parseDate(Object? value) {

@@ -23,6 +23,7 @@ class InboxCompletedRow extends StatelessWidget {
     required this.horizontalInset,
     required this.showBottomDivider,
     this.categoryAnalyzing = false,
+    this.searchQuery = '',
   });
 
   final Task task;
@@ -32,6 +33,7 @@ class InboxCompletedRow extends StatelessWidget {
   final double horizontalInset;
   final bool showBottomDivider;
   final bool categoryAnalyzing;
+  final String searchQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +58,7 @@ class InboxCompletedRow extends StatelessWidget {
         categoryKey: TaskCategoryPresets.categoryForTask(task).key,
         categoryName: TaskCategoryPresets.categoryForTask(task).name,
         categoryAnalyzing: categoryAnalyzing,
+        searchQuery: searchQuery,
         metaBadgeMuted: true,
         padding: const EdgeInsets.symmetric(
           horizontal: InboxTaskRowTokens.rowHorizontalPadding,

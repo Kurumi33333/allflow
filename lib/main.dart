@@ -16,6 +16,7 @@ import 'package:allflow/core/providers/sync_provider.dart';
 import 'package:allflow/core/router/app_router.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_theme.dart';
+import 'package:allflow/features/notifications/presentation/providers/notification_task_action_provider.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/services/display/display_refresh_rate_service.dart';
@@ -160,6 +161,7 @@ class _MyAppState extends ConsumerState<MyApp> {
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      ref.read(notificationTaskActionProvider);
       ref.read(syncBootstrapProvider);
     });
   }

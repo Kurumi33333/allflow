@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_bottom_panel_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
@@ -49,8 +50,9 @@ class _EditTaskReminderSheet extends StatefulWidget {
 }
 
 class _EditTaskReminderSheetState extends State<_EditTaskReminderSheet> {
-  static const double _pickerHeight = 168;
-  static const double _pickerItemExtent = 44;
+  static const double _pickerHeight = AppBottomPanelTokens.wheelPickerHeight;
+  static const double _pickerItemExtent =
+      AppBottomPanelTokens.wheelPickerItemExtent;
 
   late final DateTime _openedAt;
   late Set<int> _selected;
@@ -91,7 +93,7 @@ class _EditTaskReminderSheetState extends State<_EditTaskReminderSheet> {
   @override
   Widget build(BuildContext context) {
     return AppBottomActionSheet(
-      key: _EditTaskReminderSheet.sheetKey,
+      surfaceKey: _EditTaskReminderSheet.sheetKey,
       height: _sheetHeight,
       actions: Row(
         children: [

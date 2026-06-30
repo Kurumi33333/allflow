@@ -1,12 +1,12 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_task_category_tokens.dart';
 import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/features/tasks/domain/task_category.dart';
 import 'package:allflow/features/tasks/domain/task_category_presets.dart';
-import 'package:allflow/features/tasks/presentation/widgets/edit_task_title_section.dart';
+import 'package:allflow/features/tasks/presentation/widgets/edit_task_schedule_section.dart';
 import 'package:allflow/features/tasks/presentation/widgets/task_category_picker_sheet.dart';
 import 'package:allflow/l10n/app_localizations.dart';
-import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_chip.dart';
 import 'package:flutter/foundation.dart';
@@ -18,34 +18,44 @@ void main() {
   const compactViewportSize = Size(390, 844);
   const categoryLayoutEpsilon = 0.1;
 
-  testWidgets('edit task category row appears below completed switch',
+  testWidgets('edit task category row joins schedule card alignment',
       (tester) async {
+    TaskCategory? picked;
     await tester.pumpWidget(
       _buildHarness(
         Material(
-          child: EditTaskPropertiesSection(
+          child: EditTaskScheduleSection(
             isDark: false,
-            task: Task(
-              id: 'category-order-task',
-              userId: 'user-1',
-              title: '分类顺序',
-              dueAt: DateTime(2026, 6, 29),
-              courseName: '学习',
-            ),
-            onToggleImportant: () {},
-            onToggleCompleted: () {},
-            onPickCategory: (_) {},
+            dueAt: DateTime(2026, 6, 29, 8),
+            reminderLeadMinutes: const [0],
+            recurrenceRule: null,
+            category: TaskCategoryPresets.byKey('health')!,
+            onPickCategory: (category) => picked = category,
+            onPickDeadline: () {},
+            onPickReminders: () {},
+            onPickRecurrence: () {},
           ),
         ),
       ),
     );
 
-    final importantTop = tester.getTopLeft(find.text('重要')).dy;
-    final completedTop = tester.getTopLeft(find.text('已完成')).dy;
     final categoryTop = tester.getTopLeft(find.text('任务分类')).dy;
+    final deadlineTop = tester.getTopLeft(find.text('截止时间')).dy;
+    final categoryIconLeft =
+        tester.getTopLeft(find.byIcon(AppTaskCategoryTokens.icon('health'))).dx;
+    final deadlineIconLeft =
+        tester.getTopLeft(find.byIcon(AppIcons.calendar_today_outlined)).dx;
 
-    expect(importantTop, lessThan(completedTop));
-    expect(completedTop, lessThan(categoryTop));
+    expect(categoryTop, lessThan(deadlineTop));
+    expect(
+      categoryIconLeft,
+      moreOrLessEquals(deadlineIconLeft, epsilon: categoryLayoutEpsilon),
+    );
+
+    await tester.tap(find.text('任务分类'));
+    await tester.pump();
+
+    expect(picked?.key, 'health');
   });
 
   testWidgets('category picker uses semantic circle icon options',

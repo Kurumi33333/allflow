@@ -6,6 +6,7 @@ import 'package:allflow/models/space.dart';
 import 'package:allflow/models/space_member.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/features/spaces/data/space_repository.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/core/auth/current_user.dart';
 
 final spaceRepositoryProvider = Provider<SpaceRepository>((ref) {
@@ -33,13 +34,27 @@ final sortedSpacesProvider = Provider.autoDispose<AsyncValue<List<Space>>>(
 final spaceMembersProvider = StreamProvider.autoDispose
     .family<List<SpaceMember>, String>((ref, spaceId) {
   final repo = ref.watch(spaceRepositoryProvider);
-  return repo.watchMembers(spaceId);
+  final settings = ref.watch(settingsProvider);
+  return repo.watchMembers(spaceId).map(
+        (members) => _withCurrentUserDisplayName(
+          members,
+          userId: currentUserIdOrLocal(),
+          displayName: settings.displayName,
+        ),
+      );
 });
 
 final spaceJoinRequestsProvider = StreamProvider.autoDispose
     .family<List<SpaceMember>, String>((ref, spaceId) {
   final repo = ref.watch(spaceRepositoryProvider);
-  return repo.watchJoinRequests(spaceId);
+  final settings = ref.watch(settingsProvider);
+  return repo.watchJoinRequests(spaceId).map(
+        (members) => _withCurrentUserDisplayName(
+          members,
+          userId: currentUserIdOrLocal(),
+          displayName: settings.displayName,
+        ),
+      );
 });
 
 final pendingSpaceApplicationsProvider =
@@ -239,7 +254,11 @@ class SpacesNotifier extends AsyncNotifier<List<Space>> {
 
   Future<void> addSpace(Space space) async {
     final repo = ref.read(spaceRepositoryProvider);
-    final created = await repo.create(space);
+    final settings = ref.read(settingsProvider);
+    final created = await repo.create(
+      space,
+      ownerDisplayName: settings.displayName,
+    );
     final current = state.value ?? [];
     if (current.any((item) => item.id == created.id)) return;
     state = AsyncValue.data([created, ...current]);
@@ -354,4 +373,36 @@ class SpacesNotifier extends AsyncNotifier<List<Space>> {
     ref.invalidate(spaceJoinRequestsProvider(spaceId));
     ref.invalidate(spacePermissionProvider(spaceId));
   }
+}
+
+List<SpaceMember> _withCurrentUserDisplayName(
+  List<SpaceMember> members, {
+  required String userId,
+  required String displayName,
+}) {
+  final resolvedName = displayName.trim();
+  if (resolvedName.isEmpty) return members;
+  return [
+    for (final member in members)
+      if (member.userId == userId &&
+          (member.displayName == null || member.displayName!.trim().isEmpty))
+        SpaceMember(
+          id: member.id,
+          spaceId: member.spaceId,
+          userId: member.userId,
+          role: member.role,
+          status: member.status,
+          displayName: resolvedName,
+          avatarUrl: member.avatarUrl,
+          approvedBy: member.approvedBy,
+          approvedAt: member.approvedAt,
+          removedBy: member.removedBy,
+          removedAt: member.removedAt,
+          pinnedAt: member.pinnedAt,
+          joinedAt: member.joinedAt,
+          updatedAt: member.updatedAt,
+        )
+      else
+        member,
+  ];
 }

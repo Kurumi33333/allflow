@@ -41,8 +41,25 @@ class NotificationScheduler {
         title: '任务提醒',
         body: _reminderBody(task.title, minutes),
         scheduledDate: task.dueAt.subtract(Duration(minutes: minutes)),
+        payload: _taskPayload(task.id),
+        includeTaskActions: true,
       );
     }
+  }
+
+  Future<void> scheduleSnoozedReminder(Task task, DateTime remindAt) async {
+    if (task.isCompleted || task.deletedAt != null) return;
+    await _service.scheduleNotification(
+      id: NotificationIdGenerator.generate(
+        task.id,
+        'snooze_${remindAt.millisecondsSinceEpoch}',
+      ),
+      title: '稍后提醒',
+      body: '「${task.title}」需要处理',
+      scheduledDate: remindAt,
+      payload: _taskPayload(task.id),
+      includeTaskActions: true,
+    );
   }
 
   Future<void> scheduleOverdueReminder(Task task) async {
@@ -59,6 +76,8 @@ class NotificationScheduler {
       title: '任务已逾期',
       body: '「${task.title}」已逾期，请尽快处理',
       scheduledDate: tomorrow,
+      payload: _taskPayload(task.id),
+      includeTaskActions: true,
     );
   }
 
@@ -106,4 +125,6 @@ class NotificationScheduler {
     if (minutes == 0) return '「$title」已到截止时间';
     return '「$title」将在 ${_leadTimeLabel(minutes)}后到期';
   }
+
+  static String _taskPayload(String taskId) => 'task:$taskId';
 }

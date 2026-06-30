@@ -1,4 +1,5 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_menu_section.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_user_card.dart';
@@ -9,6 +10,31 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('profile avatar uses theme primary colors', (tester) async {
+    const primary = Color(0xFF8E3E9D);
+    const primaryLight = Color(0xFFF7EBFA);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        ProfileUserCard(
+          displayName: 'Theo',
+          email: 'theo@example.com',
+          onLogout: () {},
+        ),
+        colors: AppColorsExtension.light.copyWith(
+          primary: primary,
+          primaryLight: primaryLight,
+        ),
+      ),
+    );
+
+    final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
+    final initial = tester.widget<Text>(find.text('T'));
+
+    expect(avatar.backgroundColor, primaryLight);
+    expect(initial.style?.color, primary);
+  });
+
   testWidgets('profile page cards render without shadows', (tester) async {
     await tester.pumpWidget(
       _buildTestApp(
@@ -42,8 +68,12 @@ void main() {
   });
 }
 
-Widget _buildTestApp(Widget child) {
+Widget _buildTestApp(
+  Widget child, {
+  AppColorsExtension? colors,
+}) {
   return MaterialApp(
+    theme: ThemeData(extensions: [if (colors != null) colors]),
     locale: const Locale('zh', 'CN'),
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: const [
