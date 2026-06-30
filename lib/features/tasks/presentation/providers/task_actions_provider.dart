@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/features/notifications/data/reminder_repository.dart';
 import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_category_analysis_provider.dart';
+import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/services/notifications/notification_scheduler.dart';
@@ -87,6 +88,7 @@ class TaskActionsNotifier extends Notifier<void> {
       leadMinutes: leadMinutes,
     );
     if (isCompleted) {
+      await _recordSharedTaskCompletion(updatedTask);
       await _createNextRecurringTask(
         source: task,
         reminderLeadMinutes: leadMinutes,
@@ -159,6 +161,19 @@ class TaskActionsNotifier extends Notifier<void> {
       updatedTask,
       leadMinutes: leadMinutes,
     );
+  }
+
+  Future<void> _recordSharedTaskCompletion(Task task) async {
+    final sharedTaskId = task.sharedTaskId;
+    if (sharedTaskId == null || sharedTaskId.trim().isEmpty) return;
+    try {
+      await ref.read(sharedTaskRepositoryProvider).recordCompletion(
+            sharedTaskId: sharedTaskId,
+            userId: task.userId,
+          );
+    } catch (_) {
+      // Personal completion must not fail because shared activity write failed.
+    }
   }
 
   Future<List<int>> _replaceTaskReminders(

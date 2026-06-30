@@ -33,6 +33,7 @@ void main() {
         type: 'class',
         ownerId: 'user-1',
       ),
+      ownerDisplayName: 'Theo',
     );
 
     expect(created.id, isNotEmpty);
@@ -43,10 +44,12 @@ void main() {
     expect(members, hasLength(1));
     expect(members.single.userId, 'user-1');
     expect(members.single.role, 'owner');
+    expect(members.single.displayName, 'Theo');
 
     final ops = await db.syncOperationDao.getPending();
     expect(ops.map((op) => op.entityType), ['space', 'space_member']);
     expect(ops.map((op) => op.operation), ['create', 'create']);
+    expect(jsonDecode(ops.last.payloadJson)['display_name'], 'Theo');
   });
 
   test('renaming a space updates local row and queues sync update', () async {

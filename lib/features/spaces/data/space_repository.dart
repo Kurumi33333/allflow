@@ -70,7 +70,11 @@ class SpaceRepository {
     return _withLocalMemberCount(row);
   }
 
-  Future<Space> create(Space space) async {
+  Future<Space> create(
+    Space space, {
+    String? ownerDisplayName,
+    String? ownerAvatarUrl,
+  }) async {
     final now = DateTime.now();
     final id = space.id.isEmpty ? _uuid.v4() : space.id;
     final s = Space(
@@ -99,6 +103,8 @@ class SpaceRepository {
           userId: s.ownerId!,
           role: 'owner',
           status: const Value('active'),
+          displayName: Value(_nonEmpty(ownerDisplayName)),
+          avatarUrl: Value(_nonEmpty(ownerAvatarUrl)),
           joinedAt: now,
           updatedAt: Value(now),
         );
@@ -117,6 +123,12 @@ class SpaceRepository {
       }
     });
     return s;
+  }
+
+  String? _nonEmpty(String? value) {
+    final trimmed = value?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return trimmed;
   }
 
   Future<Space> saveJoinedSpace(Space space) async {

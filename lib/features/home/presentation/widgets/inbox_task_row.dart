@@ -6,6 +6,7 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
+import 'package:allflow/shared/widgets/app_search_highlighted_text.dart';
 import 'package:flutter/material.dart';
 
 /// Reusable row for inbox tasks (pending and completed).
@@ -29,6 +30,7 @@ class InboxTaskRow extends StatefulWidget {
     this.categoryName,
     this.categoryAnalyzing = false,
     this.metaBadgeMuted = false,
+    this.searchQuery = '',
     this.checkboxSemanticLabel = '标记为已完成',
   });
 
@@ -54,6 +56,7 @@ class InboxTaskRow extends StatefulWidget {
   final String? categoryName;
   final bool categoryAnalyzing;
   final bool metaBadgeMuted;
+  final String searchQuery;
   final String checkboxSemanticLabel;
 
   @override
@@ -117,8 +120,9 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
                   height: InboxTaskRowTokens.titleCenterBandHeight,
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text(
-                      widget.title,
+                    child: AppSearchHighlightedText(
+                      text: widget.title,
+                      query: widget.searchQuery,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textHeightBehavior: const TextHeightBehavior(

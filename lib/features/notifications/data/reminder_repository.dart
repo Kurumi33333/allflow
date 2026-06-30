@@ -71,4 +71,22 @@ class ReminderRepository {
       );
     }
   }
+
+  Future<Reminder> replaceWithSingle({
+    required Task task,
+    required DateTime remindAt,
+    required int notificationId,
+  }) async {
+    await deleteByTaskId(task.id);
+    return create(
+      Reminder(
+        id: '',
+        taskId: task.id,
+        userId: task.userId,
+        remindAt: remindAt,
+        reminderType: ReminderType.custom,
+        notificationId: notificationId,
+      ),
+    );
+  }
 }

@@ -32,6 +32,7 @@ class InboxTasksSection extends StatefulWidget {
     this.onTaskSendToSpace,
     this.categoryAnalyzingTaskIds = const {},
     this.horizontalInset = AppSpacing.none,
+    this.searchQuery = '',
   });
 
   final List<PendingTimeGroup> pendingGroups;
@@ -47,6 +48,7 @@ class InboxTasksSection extends StatefulWidget {
   final void Function(Task task)? onTaskSendToSpace;
   final Set<String> categoryAnalyzingTaskIds;
   final double horizontalInset;
+  final String searchQuery;
 
   @override
   State<InboxTasksSection> createState() => _InboxTasksSectionState();
@@ -194,6 +196,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
               onTaskDelete: widget.onTaskDelete,
               onTaskSendToSpace: widget.onTaskSendToSpace,
               categoryAnalyzingTaskIds: widget.categoryAnalyzingTaskIds,
+              searchQuery: widget.searchQuery,
             ),
           if (showCompletedSection)
             const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md3)),
@@ -249,6 +252,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                 showBottomDivider: task.id != lastCompletedVisibleId,
                 categoryAnalyzing:
                     widget.categoryAnalyzingTaskIds.contains(task.id),
+                searchQuery: widget.searchQuery,
               );
             },
           ),

@@ -70,6 +70,10 @@ class SupabaseSharedTaskClient {
         .upsert(data, onConflict: 'shared_task_id,user_id');
   }
 
+  Future<void> upsertUpdateEvent(Map<String, dynamic> data) async {
+    await _client!.from('shared_task_update_events').upsert(data);
+  }
+
   Future<List<Map<String, dynamic>>> fetchUpdateEvents(
       String sharedTaskId, DateTime since) async {
     final rows = await _client!

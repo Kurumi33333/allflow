@@ -1507,6 +1507,14 @@ void main() {
       find.byKey(AppSegmentedControl.selectedIndicatorMotionKey),
       findsOneWidget,
     );
+    final indicator = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byKey(AppSegmentedControl.selectedIndicatorMotionKey),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    final indicatorDecoration = indicator.decoration as ShapeDecoration;
+    expect(indicatorDecoration.color, AppColors.primaryLight);
 
     await tester.tap(find.text('共享任务'));
     await tester.pump();

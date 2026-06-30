@@ -102,7 +102,7 @@ class SpaceMemberRow extends StatelessWidget {
 String memberDisplayName(SpaceMember member) {
   final displayName = member.displayName?.trim();
   if (displayName != null && displayName.isNotEmpty) return displayName;
-  return member.userId;
+  return '未命名用户';
 }
 
 String memberRoleLabel(BuildContext context, SpaceMemberRole role) {

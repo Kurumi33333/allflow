@@ -15,6 +15,7 @@ import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_inline_header_search.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
+import 'package:allflow/shared/widgets/app_search_highlighted_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -260,7 +261,7 @@ void main() {
       expect(find.text('任务 0'), findsOneWidget);
     });
 
-    testWidgets('inline search ignores note/source and matches title/course', (
+    testWidgets('inline search matches title, course, note and source', (
       tester,
     ) async {
       final tasks = [
@@ -309,8 +310,8 @@ void main() {
 
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.text('考试'), findsOneWidget);
-      expect(find.text('交作业'), findsNothing);
-      expect(find.text('背单词'), findsNothing);
+      expect(find.text('交作业'), findsOneWidget);
+      expect(find.text('背单词'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '');
       tester.widget<TextField>(find.byType(TextField)).focusNode?.unfocus();
@@ -320,6 +321,62 @@ void main() {
       expect(find.text('交作业'), findsOneWidget);
       expect(find.text('考试'), findsOneWidget);
       expect(find.text('背单词'), findsOneWidget);
+    });
+
+    testWidgets('inline search fuzzy matches and highlights title characters', (
+      tester,
+    ) async {
+      final task = Task(
+        id: 'badminton',
+        userId: 'user-1',
+        title: '打羽毛球',
+        dueAt: DateTime(2026, 5, 31, 18),
+      );
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          const InboxPage(),
+          overrides: [
+            todayTasksProvider
+                .overrideWith(() => _FakeTodayTasksNotifier([task])),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('搜索'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '打球');
+      await tester.pump(
+        AppActionTokens.inlineSearchDebounce + const Duration(milliseconds: 1),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('打羽毛球'), findsOneWidget);
+      final highlightFinder = find.byWidgetPredicate(
+        (widget) => widget is AppSearchHighlightedText && widget.text == '打羽毛球',
+      );
+      final highlight = tester.widget<AppSearchHighlightedText>(
+        highlightFinder,
+      );
+      expect(highlight.query, '打球');
+
+      final highlightedText = tester.widget<Text>(
+        find.descendant(
+          of: highlightFinder,
+          matching: find.byType(Text),
+        ),
+      );
+      final spans =
+          (highlightedText.textSpan! as TextSpan).children!.cast<TextSpan>();
+      expect(
+        spans
+            .where((span) =>
+                span.style?.backgroundColor != null ||
+                span.style?.background != null)
+            .length,
+        2,
+      );
     });
 
     testWidgets('does not keep legacy top inset below large title header', (

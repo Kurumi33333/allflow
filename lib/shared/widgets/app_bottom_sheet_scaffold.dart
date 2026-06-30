@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
+import 'package:motor/motor.dart';
 
 Future<T?> showAppBottomSheet<T>({
   required BuildContext context,
@@ -25,18 +26,43 @@ Future<T?> showAppBottomSheet<T>({
     constraints: const BoxConstraints(maxWidth: double.infinity),
     builder: (context) {
       final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+      final sheet = MediaQuery.removeViewInsets(
+        context: context,
+        removeBottom: true,
+        child: builder(context),
+      );
       return AnimatedPadding(
         duration: AppBottomPanelTokens.motionDuration,
         curve: AppMotion.standard,
         padding: EdgeInsets.only(bottom: bottomInset),
-        child: MediaQuery.removeViewInsets(
-          context: context,
-          removeBottom: true,
-          child: builder(context),
-        ),
+        child: isDismissible
+            ? _AppBottomSheetOutsideDismissScope(child: sheet)
+            : sheet,
       );
     },
   );
+}
+
+class _AppBottomSheetOutsideDismissScope extends StatelessWidget {
+  const _AppBottomSheetOutsideDismissScope({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.of(context).maybePop(),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
 }
 
 class AppBottomSheetScaffold extends StatelessWidget {
@@ -52,6 +78,8 @@ class AppBottomSheetScaffold extends StatelessWidget {
     this.onHandleVerticalDragUpdate,
     this.onHandleVerticalDragEnd,
   });
+
+  static const heightMotionKey = Key('app-bottom-sheet-height-motion');
 
   final Widget child;
   final double? height;
@@ -83,39 +111,93 @@ class AppBottomSheetScaffold extends StatelessWidget {
             constraints: BoxConstraints(maxHeight: maxHeight),
             child: Material(
               color: Colors.transparent,
-              child: Container(
-                key: surfaceKey,
-                width: double.infinity,
+              child: _BottomSheetSurface(
+                surfaceKey: surfaceKey,
                 height: height,
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.cardPadding,
-                  AppSpacing.sm,
-                  AppSpacing.cardPadding,
-                  bottomPadding,
-                ),
-                decoration: ShapeDecoration(
-                  color: panelColor,
-                  shape: AppShapes.smoothRectOnly(
-                    topLeft: AppRadius.sheet,
-                    topRight: AppRadius.sheet,
-                  ),
-                ),
-                child: _BottomSheetColumn(
-                  hasFixedHeight: height != null,
-                  dragHandle: showDragHandle
-                      ? _AppBottomSheetDragHandle(
-                          key: dragHandleKey,
-                          onVerticalDragUpdate: onHandleVerticalDragUpdate,
-                          onVerticalDragEnd: onHandleVerticalDragEnd,
-                        )
-                      : null,
-                  child: child,
-                ),
+                bottomPadding: bottomPadding,
+                panelColor: panelColor,
+                showDragHandle: showDragHandle,
+                dragHandleKey: dragHandleKey,
+                onHandleVerticalDragUpdate: onHandleVerticalDragUpdate,
+                onHandleVerticalDragEnd: onHandleVerticalDragEnd,
+                child: child,
               ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _BottomSheetSurface extends StatelessWidget {
+  const _BottomSheetSurface({
+    required this.surfaceKey,
+    required this.height,
+    required this.bottomPadding,
+    required this.panelColor,
+    required this.showDragHandle,
+    required this.dragHandleKey,
+    required this.onHandleVerticalDragUpdate,
+    required this.onHandleVerticalDragEnd,
+    required this.child,
+  });
+
+  final Key? surfaceKey;
+  final double? height;
+  final double bottomPadding;
+  final Color panelColor;
+  final bool showDragHandle;
+  final Key? dragHandleKey;
+  final GestureDragUpdateCallback? onHandleVerticalDragUpdate;
+  final GestureDragEndCallback? onHandleVerticalDragEnd;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (height == null || AppMotion.systemReduced(context)) {
+      return _buildContainer(height);
+    }
+
+    return SingleMotionBuilder(
+      key: AppBottomSheetScaffold.heightMotionKey,
+      motion: AppMotion.bottomSheetResizeMotion(context),
+      value: height!,
+      builder: (context, animatedHeight, child) {
+        return _buildContainer(animatedHeight);
+      },
+    );
+  }
+
+  Widget _buildContainer(double? currentHeight) {
+    return Container(
+      key: surfaceKey,
+      width: double.infinity,
+      height: currentHeight,
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.cardPadding,
+        AppSpacing.sm,
+        AppSpacing.cardPadding,
+        bottomPadding,
+      ),
+      decoration: ShapeDecoration(
+        color: panelColor,
+        shape: AppShapes.smoothRectOnly(
+          topLeft: AppRadius.sheet,
+          topRight: AppRadius.sheet,
+        ),
+      ),
+      child: _BottomSheetColumn(
+        hasFixedHeight: currentHeight != null,
+        dragHandle: showDragHandle
+            ? _AppBottomSheetDragHandle(
+                key: dragHandleKey,
+                onVerticalDragUpdate: onHandleVerticalDragUpdate,
+                onVerticalDragEnd: onHandleVerticalDragEnd,
+              )
+            : null,
+        child: child,
+      ),
     );
   }
 }

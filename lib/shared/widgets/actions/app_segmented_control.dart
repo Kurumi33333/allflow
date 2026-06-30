@@ -42,6 +42,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
+    final colors = AppColors.of(context);
 
     return Container(
       height: AppActionTokens.segmentedHeight(size),
@@ -78,9 +79,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
               child: DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: isDark
-                      ? AppColors.darkSurfaceRaised
-                      : AppColors.surfaceRaised.withValues(alpha: 0.96),
+                  color: colors.primaryLight,
                   shape: AppShapes.smoothRect(AppRadius.button),
                 ),
               ),

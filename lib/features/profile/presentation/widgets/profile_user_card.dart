@@ -23,6 +23,7 @@ class ProfileUserCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final l10n = AppLocalizations.of(context)!;
     final initial = displayName.isNotEmpty
         ? displayName.substring(0, 1).toUpperCase()
@@ -41,12 +42,11 @@ class ProfileUserCard extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 30,
-            backgroundColor:
-                isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+            backgroundColor: colors.primaryLight,
             child: Text(
               initial,
               style: AppTypography.navTitle.copyWith(
-                color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                color: colors.primary,
               ),
             ),
           ),

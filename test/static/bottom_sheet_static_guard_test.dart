@@ -33,6 +33,25 @@ void main() {
 
     expect(offenders, isEmpty);
   });
+
+  test('bottom sheets keep outside-tap dismissal enabled', () {
+    final wrapper = File('lib/shared/widgets/app_bottom_sheet_scaffold.dart')
+        .readAsStringSync();
+    final offenders = <String>[];
+
+    expect(wrapper, contains('bool isDismissible = true'));
+    expect(wrapper, contains('_AppBottomSheetOutsideDismissScope'));
+    expect(wrapper, contains('Navigator.of(context).maybePop()'));
+
+    for (final file in _dartFiles('lib')) {
+      final source = file.readAsStringSync();
+      if (source.contains('isDismissible: false')) {
+        offenders.add(file.path.replaceAll('\\', '/'));
+      }
+    }
+
+    expect(offenders, isEmpty);
+  });
 }
 
 List<File> _dartFiles(String root) {
