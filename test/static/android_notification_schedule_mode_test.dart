@@ -32,6 +32,19 @@ void main() {
     expect(source, isNot(contains('snoozeTomorrowMorningActionId')));
   });
 
+  test('debug notification includes task action buttons', () {
+    final source = File('lib/services/notifications/notification_service.dart')
+        .readAsStringSync();
+    final debugMethod = source.substring(
+      source.indexOf('Future<bool> showDebugNotification()'),
+      source.indexOf('Future<void> scheduleNotification({'),
+    );
+
+    expect(debugMethod, contains('actions: _taskActions'));
+    expect(debugMethod, contains('测试完成和稍后提醒按钮'));
+    expect(debugMethod, isNot(contains('系统通知链路已打通')));
+  });
+
   test('task reminder updates cancel stored notification ids', () {
     final actionsSource = File(
             'lib/features/tasks/presentation/providers/task_actions_provider.dart')
