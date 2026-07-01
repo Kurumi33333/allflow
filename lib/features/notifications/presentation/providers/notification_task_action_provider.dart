@@ -1,18 +1,42 @@
 import 'dart:async';
 
 import 'package:allflow/core/providers/database_provider.dart';
+import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/notifications/data/notification_task_action_handler.dart';
+import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final notificationTaskActionProvider = Provider<void>((ref) {
   unawaited(NotificationService.instance.initialize());
   final database = ref.watch(appDatabaseProvider);
+  var disposed = false;
   final subscription =
       NotificationService.instance.notificationResponses.listen(
-    (response) => unawaited(
-      handleNotificationTaskAction(response, database: database),
-    ),
+    (response) => unawaited(_handleNotificationResponse(
+      ref,
+      response,
+      database: database,
+      isDisposed: () => disposed,
+    )),
   );
-  ref.onDispose(subscription.cancel);
+  ref.onDispose(() {
+    disposed = true;
+    subscription.cancel();
+  });
 });
+
+Future<void> _handleNotificationResponse(
+  Ref ref,
+  NotificationResponse response, {
+  required AppDatabase database,
+  required bool Function() isDisposed,
+}) async {
+  final taskId = taskIdFromNotificationPayload(response.payload);
+  if (taskId == null) return;
+
+  await handleNotificationTaskAction(response, database: database);
+  if (isDisposed()) return;
+  ref.invalidate(todayTasksProvider);
+}
