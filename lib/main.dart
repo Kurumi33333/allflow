@@ -18,6 +18,7 @@ import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/features/notifications/presentation/providers/notification_task_action_provider.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
+import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/services/display/display_refresh_rate_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -145,13 +146,14 @@ class MyApp extends ConsumerStatefulWidget {
   ConsumerState<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends ConsumerState<MyApp> {
+class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   late bool _appliedReduceMotion;
   Timer? _reduceMotionTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _appliedReduceMotion = ref.read(settingsProvider).reduceMotion;
     unawaited(
       _applyHighRefreshRate(
@@ -168,8 +170,15 @@ class _MyAppState extends ConsumerState<MyApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _reduceMotionTimer?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    ref.invalidate(todayTasksProvider);
   }
 
   void _scheduleReduceMotion(bool value) {

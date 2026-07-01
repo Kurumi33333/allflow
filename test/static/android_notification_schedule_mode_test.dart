@@ -55,6 +55,20 @@ void main() {
     );
   });
 
+  test('notification actions refresh the foreground task list', () {
+    final providerSource = File(
+      'lib/features/notifications/presentation/providers/'
+      'notification_task_action_provider.dart',
+    ).readAsStringSync();
+    final mainSource = File('lib/main.dart').readAsStringSync();
+
+    expect(providerSource, contains('await handleNotificationTaskAction'));
+    expect(providerSource, contains('ref.invalidate(todayTasksProvider)'));
+    expect(mainSource, contains('with WidgetsBindingObserver'));
+    expect(mainSource, contains('AppLifecycleState.resumed'));
+    expect(mainSource, contains('ref.invalidate(todayTasksProvider)'));
+  });
+
   test('task reminder notifications expose complete and snooze actions only',
       () {
     final source = File('lib/services/notifications/notification_service.dart')
