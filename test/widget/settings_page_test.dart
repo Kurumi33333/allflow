@@ -524,6 +524,10 @@ void main() {
                 scheduleModeLabel: 'exactAllowWhileIdle',
                 exactAlarmRequired: false,
                 exactAlarmPermissionGranted: true,
+                lastActionId: 'complete_task',
+                lastActionOutcome: '完成成功',
+                lastActionTaskId: 'task-done',
+                lastActionAt: DateTime(2026, 6, 30, 12),
                 nextReminderAt: DateTime.now().add(const Duration(minutes: 30)),
                 nextNotificationId: 41 + diagnosticsLoadCount,
               );
@@ -550,6 +554,13 @@ void main() {
     expect(find.text('已授权'), findsOneWidget);
     expect(find.text('准时性'), findsOneWidget);
     expect(find.text('正常'), findsOneWidget);
+    expect(find.text('最近动作'), findsOneWidget);
+    expect(find.text('complete_task'), findsOneWidget);
+    expect(find.text('动作结果'), findsOneWidget);
+    expect(find.text('完成成功'), findsOneWidget);
+    expect(find.text('动作任务'), findsOneWidget);
+    expect(find.text('task-done'), findsOneWidget);
+    expect(find.text('动作时间'), findsOneWidget);
     expect(find.text('下个通知 ID'), findsOneWidget);
     expect(find.text('42'), findsOneWidget);
     expect(diagnosticsLoadCount, 1);

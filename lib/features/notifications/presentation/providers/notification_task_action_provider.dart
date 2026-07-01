@@ -1,25 +1,32 @@
-import 'dart:async';
-
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/notifications/data/notification_task_action_handler.dart';
-import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_refresh_coordinator.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final notificationTaskActionProvider = Provider<void>((ref) {
-  unawaited(NotificationService.instance.initialize());
+  AppLog.fireAndReport(
+    NotificationService.instance.initialize(),
+    module: 'notification',
+    operation: 'initialize notification service failed',
+  );
   final database = ref.watch(appDatabaseProvider);
   var disposed = false;
   final subscription =
       NotificationService.instance.notificationResponses.listen(
-    (response) => unawaited(_handleNotificationResponse(
-      ref,
-      response,
-      database: database,
-      isDisposed: () => disposed,
-    )),
+    (response) => AppLog.fireAndReport(
+      _handleNotificationResponse(
+        ref,
+        response,
+        database: database,
+        isDisposed: () => disposed,
+      ),
+      module: 'notification',
+      operation: 'foreground notification action failed',
+    ),
   );
   ref.onDispose(() {
     disposed = true;
@@ -38,5 +45,5 @@ Future<void> _handleNotificationResponse(
 
   await handleNotificationTaskAction(response, database: database);
   if (isDisposed()) return;
-  ref.invalidate(todayTasksProvider);
+  ref.read(taskRefreshCoordinatorProvider).refreshTasks();
 }

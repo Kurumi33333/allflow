@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/auth/current_user.dart';
@@ -185,7 +186,11 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
     final repo = ref.read(sharedTaskRepositoryProvider);
     final created = await repo.pullToTodo(task, userId: userId);
     await ref.read(todayTasksProvider.notifier).addLoadedTask(created);
-    unawaited(ref.read(sharedTaskPullSyncProvider)());
+    AppLog.fireAndReport(
+      ref.read(sharedTaskPullSyncProvider)(),
+      module: 'shared-task',
+      operation: 'pull sync failed',
+    );
     return created;
   }
 

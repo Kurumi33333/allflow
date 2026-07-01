@@ -10,6 +10,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:allflow/core/auth/auth_state_notifier.dart';
 import 'package:allflow/core/config/supabase_config.dart';
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/providers/sync_provider.dart';
@@ -18,7 +19,7 @@ import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/features/notifications/presentation/providers/notification_task_action_provider.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
-import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_refresh_coordinator.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/services/display/display_refresh_rate_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -47,7 +48,11 @@ class _BootstrapAppState extends State<_BootstrapApp> {
   @override
   void initState() {
     super.initState();
-    unawaited(_initialize());
+    AppLog.fireAndReport(
+      _initialize(),
+      module: 'startup',
+      operation: 'bootstrap failed',
+    );
   }
 
   @override
@@ -155,11 +160,13 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _appliedReduceMotion = ref.read(settingsProvider).reduceMotion;
-    unawaited(
+    AppLog.fireAndReport(
       _applyHighRefreshRate(
         ref.read(settingsProvider).highRefreshRate,
         source: 'startup',
       ),
+      module: 'display',
+      operation: 'startup high refresh apply failed',
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -178,7 +185,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
-    ref.invalidate(todayTasksProvider);
+    ref.read(taskRefreshCoordinatorProvider).refreshTasks();
   }
 
   void _scheduleReduceMotion(bool value) {
@@ -201,7 +208,11 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     ref.listen<bool>(
       settingsProvider.select((value) => value.highRefreshRate),
       (previous, next) {
-        unawaited(_applyHighRefreshRate(next, source: 'settings'));
+        AppLog.fireAndReport(
+          _applyHighRefreshRate(next, source: 'settings'),
+          module: 'display',
+          operation: 'settings high refresh apply failed',
+        );
       },
     );
     final themeMode =
@@ -329,7 +340,7 @@ abstract final class _RuntimeDiagnostics {
     if (kReleaseMode || !_frameTimingsEnabled || _frameLoggerInstalled) return;
     _frameLoggerInstalled = true;
     binding.addTimingsCallback(_logFrameTimings);
-    debugPrint('[allflow.perf] frame timing logger enabled');
+    AppLog.info('perf', 'frame timing logger enabled');
   }
 
   static void logRefreshRate({
@@ -340,26 +351,29 @@ abstract final class _RuntimeDiagnostics {
   }) {
     if (kReleaseMode) return;
     if (snapshot == null) {
-      debugPrint(
-        '[allflow.display] source=$source highRefresh=$enabled '
-        'applied=$applied snapshot=unavailable',
+      AppLog.info(
+        'display',
+        'source=$source highRefresh=$enabled '
+            'applied=$applied snapshot=unavailable',
       );
       return;
     }
-    debugPrint(
-      '[allflow.display] source=$source highRefresh=$enabled applied=$applied '
-      'current=${_formatRefreshRate(snapshot.currentRefreshRate)} '
-      'preferred=${_formatRefreshRate(snapshot.preferredRefreshRate)} '
-      'highest=${_formatRefreshRate(snapshot.highestRefreshRate)}',
+    AppLog.info(
+      'display',
+      'source=$source highRefresh=$enabled applied=$applied '
+          'current=${_formatRefreshRate(snapshot.currentRefreshRate)} '
+          'preferred=${_formatRefreshRate(snapshot.preferredRefreshRate)} '
+          'highest=${_formatRefreshRate(snapshot.highestRefreshRate)}',
     );
   }
 
   static void _logFrameTimings(List<FrameTiming> timings) {
     for (final timing in timings) {
-      debugPrint(
-        '[allflow.frame] build=${_formatDuration(timing.buildDuration)} '
-        'raster=${_formatDuration(timing.rasterDuration)} '
-        'total=${_formatDuration(timing.totalSpan)}',
+      AppLog.info(
+        'frame',
+        'build=${_formatDuration(timing.buildDuration)} '
+            'raster=${_formatDuration(timing.rasterDuration)} '
+            'total=${_formatDuration(timing.totalSpan)}',
       );
     }
   }

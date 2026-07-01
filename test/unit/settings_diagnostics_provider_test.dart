@@ -3,6 +3,7 @@ import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/features/settings/presentation/providers/notification_diagnostics_provider.dart';
 import 'package:allflow/features/settings/presentation/providers/sync_diagnostics_provider.dart';
 import 'package:allflow/models/reminder.dart';
+import 'package:allflow/services/notifications/notification_action_diagnostics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -12,6 +13,12 @@ void main() {
       notificationsEnabled: true,
       exactAlarmPermissionGranted: false,
       systemPendingCount: 2,
+      lastAction: NotificationActionDiagnostic(
+        actionId: 'complete_task',
+        outcome: '完成成功',
+        handledAt: DateTime(2026, 6, 29, 12),
+        taskId: 'task-1',
+      ),
       reminders: [
         Reminder(
           id: 'reminder-late',
@@ -39,6 +46,9 @@ void main() {
     expect(diagnostics.exactAlarmRequired, isTrue);
     expect(diagnostics.exactAlarmPermissionGranted, isFalse);
     expect(diagnostics.exactAlarmReady, isFalse);
+    expect(diagnostics.lastActionId, 'complete_task');
+    expect(diagnostics.lastActionOutcome, '完成成功');
+    expect(diagnostics.lastActionTaskId, 'task-1');
     expect(diagnostics.nextReminderAt, firstReminderAt);
     expect(diagnostics.nextNotificationId, 101);
   });

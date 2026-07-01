@@ -1,6 +1,6 @@
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -60,9 +60,12 @@ class ImagePickerCaptureImagePicker implements CaptureImagePicker {
     } on MissingPluginException {
       rethrow;
     } on PlatformException catch (error, stackTrace) {
-      debugPrint(
+      AppLog.error(
+        'capture.image',
         'Image picker gallery failed; falling back to file picker: '
-        '${error.code} ${error.message}',
+            '${error.code} ${error.message}',
+        error,
+        stackTrace,
       );
       return _pickGalleryFileFallback(error, stackTrace);
     }
@@ -75,10 +78,12 @@ class ImagePickerCaptureImagePicker implements CaptureImagePicker {
     try {
       return await _galleryFilePicker.pickImageFile();
     } catch (fallbackError, fallbackStackTrace) {
-      debugPrint(
+      AppLog.error(
+        'capture.image',
         'File picker gallery fallback failed after image picker failure: '
-        '$fallbackError\n$fallbackStackTrace\n'
-        'Primary error: $primaryError\n$primaryStackTrace',
+            'primary=$primaryError',
+        fallbackError,
+        fallbackStackTrace,
       );
       Error.throwWithStackTrace(primaryError, primaryStackTrace);
     }

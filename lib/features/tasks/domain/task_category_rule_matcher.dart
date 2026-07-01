@@ -73,7 +73,7 @@ final _rules = <_CategoryRule>[
   _CategoryRule('study', RegExp(r'听课|网课|讲座|课件|笔记|错题|四六级|考研|托福|雅思'), weight: 3),
   _CategoryRule('study', RegExp(r'homework|exam|quiz|class|study'), weight: 3),
   _CategoryRule('work', RegExp(r'客户|周会|例会|会议|开会|项目|需求|评审|汇报'), weight: 4),
-  _CategoryRule('work', RegExp(r'日报|周报|面试|简历|绩效|排期|上线|交付|工单'), weight: 3),
+  _CategoryRule('work', RegExp(r'日报|周报|面试|简历|绩效|排期|上线|交付|工单|交稿'), weight: 3),
   _CategoryRule('work', RegExp(r'合同|方案|迭代|发布|代码|bug|接口|prd|okr|kpi'),
       weight: 3),
   _CategoryRule('work', RegExp(r'meeting|project|client|report|interview|work'),

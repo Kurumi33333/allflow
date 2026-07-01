@@ -6,11 +6,13 @@ import 'package:allflow/features/notifications/data/reminder_repository.dart';
 import 'package:allflow/features/tasks/data/task_repository.dart';
 import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/services/notifications/notification_action_diagnostics.dart';
 import 'package:allflow/services/notifications/notification_action_ids.dart';
 import 'package:allflow/services/notifications/notification_id_generator.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -20,7 +22,12 @@ void main() {
   late ReminderRepository reminderRepo;
   late _FakeNotificationTaskActionScheduler scheduler;
 
+  setUpAll(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     taskRepo = TaskRepository(db);
     reminderRepo = ReminderRepository(db);
@@ -57,6 +64,10 @@ void main() {
     expect(updated?.isCompleted, isTrue);
     expect(updated?.status, TaskStatus.completed);
     expect(updated?.completedAt, isNotNull);
+    final diagnostic = await NotificationActionDiagnosticsStore.loadLast();
+    expect(diagnostic?.actionId, NotificationActionIds.completeTask);
+    expect(diagnostic?.outcome, '完成成功');
+    expect(diagnostic?.taskId, task.id);
     expect(reminders, isEmpty);
     expect(scheduler.cancelForTaskIds, [task.id]);
     expect(

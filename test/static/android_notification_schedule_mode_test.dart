@@ -61,12 +61,35 @@ void main() {
       'notification_task_action_provider.dart',
     ).readAsStringSync();
     final mainSource = File('lib/main.dart').readAsStringSync();
+    final coordinatorSource = File(
+      'lib/features/tasks/presentation/providers/task_refresh_coordinator.dart',
+    ).readAsStringSync();
 
     expect(providerSource, contains('await handleNotificationTaskAction'));
-    expect(providerSource, contains('ref.invalidate(todayTasksProvider)'));
+    expect(providerSource, contains('taskRefreshCoordinatorProvider'));
     expect(mainSource, contains('with WidgetsBindingObserver'));
     expect(mainSource, contains('AppLifecycleState.resumed'));
-    expect(mainSource, contains('ref.invalidate(todayTasksProvider)'));
+    expect(mainSource, contains('taskRefreshCoordinatorProvider'));
+    expect(coordinatorSource, contains('ref.invalidate(todayTasksProvider)'));
+  });
+
+  test('notification actions persist last action diagnostics', () {
+    final handlerSource = File(
+      'lib/features/notifications/data/notification_task_action_handler.dart',
+    ).readAsStringSync();
+    final diagnosticsSource = File(
+      'lib/services/notifications/notification_action_diagnostics.dart',
+    ).readAsStringSync();
+    final providerSource = File(
+      'lib/features/settings/presentation/providers/'
+      'notification_diagnostics_provider.dart',
+    ).readAsStringSync();
+
+    expect(handlerSource, contains('NotificationActionDiagnosticsStore.save'));
+    expect(handlerSource, contains('NotificationTaskActionOutcome.completed'));
+    expect(diagnosticsSource, contains('notifications.last_action_diagnostic'));
+    expect(providerSource,
+        contains('NotificationActionDiagnosticsStore.loadLast'));
   });
 
   test('task reminder notifications expose complete and snooze actions only',

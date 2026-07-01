@@ -1,3 +1,4 @@
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
@@ -221,6 +222,6 @@ class SpeechService implements CaptureSpeechService {
   }
 
   void _log(String message) {
-    debugPrint('[speech] $message');
+    AppLog.info('speech', message);
   }
 }

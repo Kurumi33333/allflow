@@ -1,18 +1,13 @@
-import 'package:flutter/foundation.dart';
+import 'package:allflow/core/logging/app_log.dart';
 
 abstract final class SyncLog {
   const SyncLog._();
 
   static void info(String message) {
-    if (!kDebugMode) return;
-    debugPrint('[SYNC] $message');
+    AppLog.info('sync', message);
   }
 
   static void error(String message, Object error, [StackTrace? stackTrace]) {
-    if (!kDebugMode) return;
-    debugPrint('[SYNC][ERROR] $message | $error');
-    if (stackTrace != null) {
-      debugPrint('[SYNC][STACK] $stackTrace');
-    }
+    AppLog.error('sync', message, error, stackTrace);
   }
 }

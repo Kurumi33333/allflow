@@ -26,7 +26,8 @@ class SettingsNotificationDebugPanel extends ConsumerStatefulWidget {
 }
 
 class _SettingsNotificationDebugPanelState
-    extends ConsumerState<SettingsNotificationDebugPanel> {
+    extends ConsumerState<SettingsNotificationDebugPanel>
+    with WidgetsBindingObserver {
   bool _isSending = false;
   bool _isRequestingExactAlarm = false;
   late Future<NotificationDiagnostics> _diagnosticsFuture;
@@ -34,7 +35,20 @@ class _SettingsNotificationDebugPanelState
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _diagnosticsFuture = _loadDiagnostics();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    _refreshDiagnostics();
   }
 
   Future<NotificationDiagnostics> _loadDiagnostics({bool refresh = false}) {
@@ -153,6 +167,7 @@ class _DiagnosticsSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nextReminderAt = diagnostics.nextReminderAt;
+    final lastActionAt = diagnostics.lastActionAt;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -205,6 +220,38 @@ class _DiagnosticsSummary extends StatelessWidget {
           value: diagnostics.nextNotificationId?.toString() ?? '无',
           healthy: true,
         ),
+        const SizedBox(height: AppSpacing.xs),
+        SettingsDiagnosticsRow(
+          label: '最近动作',
+          value: diagnostics.lastActionId ?? '无',
+          healthy: diagnostics.lastActionError == null,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        SettingsDiagnosticsRow(
+          label: '动作结果',
+          value: diagnostics.lastActionOutcome ?? '无',
+          healthy: diagnostics.lastActionError == null,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        SettingsDiagnosticsRow(
+          label: '动作任务',
+          value: diagnostics.lastActionTaskId ?? '无',
+          healthy: true,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        SettingsDiagnosticsRow(
+          label: '动作时间',
+          value: lastActionAt == null ? '无' : formatTaskListTime(lastActionAt),
+          healthy: true,
+        ),
+        if (diagnostics.lastActionError != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          SettingsDiagnosticsRow(
+            label: '动作错误',
+            value: diagnostics.lastActionError!,
+            healthy: false,
+          ),
+        ],
         const SizedBox(height: AppSpacing.md),
         if (!diagnostics.exactAlarmPermissionGranted) ...[
           AppButton(

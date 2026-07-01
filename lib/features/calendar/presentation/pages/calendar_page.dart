@@ -1,6 +1,5 @@
-import 'dart:async';
-
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/providers/active_now_provider.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
@@ -102,8 +101,10 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
   void _toggleTaskComplete(Task task, Offset _) {
     final newState = !task.isCompleted;
-    unawaited(
+    AppLog.fireAndReport(
       ref.read(taskActionsProvider.notifier).setComplete(task, newState),
+      module: 'calendar',
+      operation: 'toggle task complete failed',
     );
   }
 

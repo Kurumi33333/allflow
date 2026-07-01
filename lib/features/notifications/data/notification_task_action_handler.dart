@@ -1,11 +1,13 @@
 import 'dart:ui';
 
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/notifications/data/reminder_repository.dart';
 import 'package:allflow/features/spaces/data/shared_task_repository.dart';
 import 'package:allflow/features/tasks/data/task_repository.dart';
 import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/services/notifications/notification_action_diagnostics.dart';
 import 'package:allflow/services/notifications/notification_action_ids.dart';
 import 'package:allflow/services/notifications/notification_id_generator.dart';
 import 'package:allflow/services/notifications/notification_scheduler.dart';
@@ -28,15 +30,52 @@ Future<void> handleNotificationTaskAction(
 }) async {
   final ownsDatabase = database == null;
   final db = database ?? AppDatabase();
+  final handledAt = now ?? DateTime.now();
+  final actionId = response.actionId ?? 'unknown';
+  final taskId = taskIdFromNotificationPayload(response.payload);
   try {
-    await NotificationTaskActionHandler(
+    final outcome = await NotificationTaskActionHandler(
       taskRepository: TaskRepository(db),
       reminderRepository: ReminderRepository(db),
       sharedTaskRepository: SharedTaskRepository(db),
       scheduler: scheduler ?? const DefaultNotificationTaskActionScheduler(),
-    ).handle(response, now: now);
+    ).handle(response, now: handledAt);
+    await _recordActionDiagnosticSafely(
+      NotificationActionDiagnostic(
+        actionId: actionId,
+        outcome: outcome.label,
+        handledAt: handledAt,
+        taskId: taskId,
+      ),
+    );
+  } catch (error) {
+    await _recordActionDiagnosticSafely(
+      NotificationActionDiagnostic(
+        actionId: actionId,
+        outcome: NotificationTaskActionOutcome.failed.label,
+        handledAt: handledAt,
+        taskId: taskId,
+        error: error.toString(),
+      ),
+    );
+    rethrow;
   } finally {
     if (ownsDatabase) await db.close();
+  }
+}
+
+Future<void> _recordActionDiagnosticSafely(
+  NotificationActionDiagnostic diagnostic,
+) async {
+  try {
+    await NotificationActionDiagnosticsStore.save(diagnostic);
+  } catch (error, stackTrace) {
+    AppLog.error(
+      'notification',
+      'record action diagnostic failed',
+      error,
+      stackTrace,
+    );
   }
 }
 
@@ -53,27 +92,30 @@ class NotificationTaskActionHandler {
   final SharedTaskRepository sharedTaskRepository;
   final NotificationTaskActionScheduler scheduler;
 
-  Future<void> handle(
+  Future<NotificationTaskActionOutcome> handle(
     NotificationResponse response, {
     DateTime? now,
   }) async {
     final taskId = taskIdFromNotificationPayload(response.payload);
-    if (taskId == null) return;
+    if (taskId == null) return NotificationTaskActionOutcome.invalidPayload;
 
     final actionId = response.actionId;
     final effectiveNow = now ?? DateTime.now();
     if (actionId == NotificationActionIds.completeTask) {
-      await _completeTask(taskId, now: effectiveNow);
-      return;
+      return _completeTask(taskId, now: effectiveNow);
     }
     if (actionId == NotificationActionIds.snooze10Minutes) {
-      await _snoozeTask(taskId, now: effectiveNow);
+      return _snoozeTask(taskId, now: effectiveNow);
     }
+    return NotificationTaskActionOutcome.unsupportedAction;
   }
 
-  Future<void> _completeTask(String taskId, {required DateTime now}) async {
+  Future<NotificationTaskActionOutcome> _completeTask(
+    String taskId, {
+    required DateTime now,
+  }) async {
     final task = await taskRepository.getById(taskId);
-    if (!_canHandle(task)) return;
+    if (!_canHandle(task)) return NotificationTaskActionOutcome.ignored;
 
     final leadMinutes = await _storedLeadMinutes(task!, now: now);
     await _cancelTaskReminders(task.id);
@@ -85,11 +127,15 @@ class NotificationTaskActionHandler {
       leadMinutes: leadMinutes,
       now: now,
     );
+    return NotificationTaskActionOutcome.completed;
   }
 
-  Future<void> _snoozeTask(String taskId, {required DateTime now}) async {
+  Future<NotificationTaskActionOutcome> _snoozeTask(
+    String taskId, {
+    required DateTime now,
+  }) async {
     final task = await taskRepository.getById(taskId);
-    if (!_canHandle(task)) return;
+    if (!_canHandle(task)) return NotificationTaskActionOutcome.ignored;
 
     await _cancelTaskReminders(task!.id);
     final remindAt = now.add(
@@ -105,6 +151,7 @@ class NotificationTaskActionHandler {
       notificationId: notificationId,
     );
     await scheduler.scheduleSnoozedReminder(task, remindAt);
+    return NotificationTaskActionOutcome.snoozed;
   }
 
   Future<void> _cancelTaskReminders(String taskId) async {
@@ -175,6 +222,19 @@ class NotificationTaskActionHandler {
   bool _canHandle(Task? task) {
     return task != null && !task.isCompleted && task.deletedAt == null;
   }
+}
+
+enum NotificationTaskActionOutcome {
+  completed('完成成功'),
+  snoozed('稍后提醒成功'),
+  ignored('已忽略'),
+  invalidPayload('无效负载'),
+  unsupportedAction('未知动作'),
+  failed('处理失败');
+
+  const NotificationTaskActionOutcome(this.label);
+
+  final String label;
 }
 
 abstract final class NotificationSnoozePresets {
