@@ -34,6 +34,7 @@ class NotificationService {
 
   bool _initialized = false;
   bool _available = true;
+  bool _exactAlarmRequestAttempted = false;
 
   Stream<NotificationResponse> get notificationResponses => _responses.stream;
 
@@ -109,6 +110,30 @@ class NotificationService {
     return true;
   }
 
+  Future<bool> canScheduleExactNotifications() async {
+    if (!_initialized) await initialize();
+    if (!_available) return false;
+
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android != null) {
+      return await android.canScheduleExactNotifications() ?? false;
+    }
+    return true;
+  }
+
+  Future<bool> requestExactAlarmsPermission() async {
+    if (!_initialized) await initialize();
+    if (!_available) return false;
+
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (android != null) {
+      return await android.requestExactAlarmsPermission() ?? false;
+    }
+    return true;
+  }
+
   Future<int> pendingNotificationCount() async {
     if (!_initialized) await initialize();
     if (!_available) return 0;
@@ -130,7 +155,6 @@ class NotificationService {
       channelDescription: _reminderChannelDescription,
       importance: Importance.high,
       priority: Priority.high,
-      actions: _taskActions,
     );
     const iosDetails = DarwinNotificationDetails();
     const details = NotificationDetails(
@@ -141,7 +165,7 @@ class NotificationService {
     await _plugin.show(
       id: NotificationIdGenerator.debugTest(),
       title: 'allflow 通知测试',
-      body: '测试完成和稍后提醒按钮',
+      body: '通知权限链路已打通',
       notificationDetails: details,
     );
     return true;
@@ -182,6 +206,7 @@ class NotificationService {
           includeTaskActions ? androidDetails : androidDetailsWithoutActions,
       iOS: iosDetails,
     );
+    final scheduleMode = await _taskReminderScheduleMode();
 
     try {
       await _plugin.zonedSchedule(
@@ -190,6 +215,53 @@ class NotificationService {
         body: body,
         scheduledDate: tzDate,
         notificationDetails: details,
+        androidScheduleMode: scheduleMode,
+        payload: payload,
+      );
+    } on PlatformException {
+      if (scheduleMode == AndroidScheduleMode.exactAllowWhileIdle) {
+        await _scheduleInexactFallback(
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: tzDate,
+          notificationDetails: details,
+          payload: payload,
+        );
+      }
+      // Keep task saves resilient when the platform rejects scheduling.
+    }
+  }
+
+  Future<AndroidScheduleMode> _taskReminderScheduleMode() async {
+    if (await canScheduleExactNotifications()) {
+      return AndroidScheduleMode.exactAllowWhileIdle;
+    }
+    if (!_exactAlarmRequestAttempted) {
+      _exactAlarmRequestAttempted = true;
+      await requestExactAlarmsPermission();
+      if (await canScheduleExactNotifications()) {
+        return AndroidScheduleMode.exactAllowWhileIdle;
+      }
+    }
+    return AndroidScheduleMode.inexactAllowWhileIdle;
+  }
+
+  Future<void> _scheduleInexactFallback({
+    required int id,
+    required String title,
+    required String body,
+    required tz.TZDateTime scheduledDate,
+    required NotificationDetails notificationDetails,
+    String? payload,
+  }) async {
+    try {
+      await _plugin.zonedSchedule(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: scheduledDate,
+        notificationDetails: notificationDetails,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: payload,
       );

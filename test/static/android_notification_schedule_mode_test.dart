@@ -3,18 +3,56 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('task reminders use inexact Android scheduling mode', () {
+  test('task reminders request exact Android scheduling with inexact fallback',
+      () {
     final source = File('lib/services/notifications/notification_service.dart')
         .readAsStringSync();
 
     expect(source, contains('AndroidScheduleMode.inexactAllowWhileIdle'));
-    expect(
-      source,
-      isNot(contains('AndroidScheduleMode.exactAllowWhileIdle')),
-    );
-    expect(source, isNot(contains('requestExactAlarmsPermission')));
+    expect(source, contains('AndroidScheduleMode.exactAllowWhileIdle'));
+    expect(source, contains('requestExactAlarmsPermission'));
+    expect(source, contains('canScheduleExactNotifications'));
+    expect(source, contains('_taskReminderScheduleMode'));
     expect(source, contains('on PlatformException'));
     expect(source, contains('onDidReceiveBackgroundNotificationResponse'));
+  });
+
+  test('Android manifest registers notification action receiver', () {
+    final source =
+        File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+
+    expect(
+      source,
+      contains(
+          'com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver'),
+    );
+    expect(
+      source,
+      contains(
+          'com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver'),
+    );
+    expect(
+      source,
+      contains(
+        'com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver',
+      ),
+    );
+  });
+
+  test('background notification action waits for task mutation', () {
+    final source = File(
+      'lib/features/notifications/data/notification_task_action_handler.dart',
+    ).readAsStringSync();
+
+    expect(
+      source,
+      contains('Future<void> notificationTaskActionBackground'),
+    );
+    expect(source, contains('await handleNotificationTaskAction(response)'));
+    expect(
+      source,
+      isNot(contains('unawaited(handleNotificationTaskAction(response))')),
+    );
   });
 
   test('task reminder notifications expose complete and snooze actions only',
@@ -32,7 +70,7 @@ void main() {
     expect(source, isNot(contains('snoozeTomorrowMorningActionId')));
   });
 
-  test('debug notification includes task action buttons', () {
+  test('debug notification does not expose task action buttons', () {
     final source = File('lib/services/notifications/notification_service.dart')
         .readAsStringSync();
     final debugMethod = source.substring(
@@ -40,9 +78,9 @@ void main() {
       source.indexOf('Future<void> scheduleNotification({'),
     );
 
-    expect(debugMethod, contains('actions: _taskActions'));
-    expect(debugMethod, contains('测试完成和稍后提醒按钮'));
-    expect(debugMethod, isNot(contains('系统通知链路已打通')));
+    expect(debugMethod, isNot(contains('actions: _taskActions')));
+    expect(debugMethod, contains('通知权限链路已打通'));
+    expect(debugMethod, isNot(contains('测试完成和稍后提醒按钮')));
   });
 
   test('task reminder updates cancel stored notification ids', () {

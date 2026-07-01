@@ -47,7 +47,10 @@ class NotificationScheduler {
     }
   }
 
-  Future<void> scheduleSnoozedReminder(Task task, DateTime remindAt) async {
+  Future<void> scheduleSnoozedReminder(
+    Task task,
+    DateTime remindAt,
+  ) async {
     if (task.isCompleted || task.deletedAt != null) return;
     await _service.scheduleNotification(
       id: NotificationIdGenerator.generate(
@@ -95,7 +98,10 @@ class NotificationScheduler {
   }) async {
     await cancelForTask(task.id);
     if (!task.isCompleted && task.deletedAt == null) {
-      await scheduleForTask(task, leadMinutes: leadMinutes);
+      await scheduleForTask(
+        task,
+        leadMinutes: leadMinutes,
+      );
       if (task.dueAt.isBefore(DateTime.now())) {
         await scheduleOverdueReminder(task);
       }
@@ -109,7 +115,10 @@ class NotificationScheduler {
     await _service.cancelAll();
     for (final task in tasks) {
       if (!task.isCompleted && task.deletedAt == null) {
-        await scheduleForTask(task, leadMinutes: leadMinutes);
+        await scheduleForTask(
+          task,
+          leadMinutes: leadMinutes,
+        );
         if (task.dueAt.isBefore(DateTime.now())) {
           await scheduleOverdueReminder(task);
         }

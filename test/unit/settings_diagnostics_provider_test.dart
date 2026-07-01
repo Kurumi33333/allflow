@@ -10,6 +10,7 @@ void main() {
     final firstReminderAt = DateTime(2026, 6, 29, 10);
     final diagnostics = buildNotificationDiagnostics(
       notificationsEnabled: true,
+      exactAlarmPermissionGranted: false,
       systemPendingCount: 2,
       reminders: [
         Reminder(
@@ -35,9 +36,34 @@ void main() {
     expect(diagnostics.systemPendingCount, 2);
     expect(diagnostics.localFutureReminderCount, 2);
     expect(diagnostics.scheduleModeLabel, 'inexactAllowWhileIdle');
-    expect(diagnostics.exactAlarmRequired, isFalse);
+    expect(diagnostics.exactAlarmRequired, isTrue);
+    expect(diagnostics.exactAlarmPermissionGranted, isFalse);
+    expect(diagnostics.exactAlarmReady, isFalse);
     expect(diagnostics.nextReminderAt, firstReminderAt);
     expect(diagnostics.nextNotificationId, 101);
+  });
+
+  test('notification diagnostics reports required exact alarm permission state',
+      () {
+    final exact = buildNotificationDiagnostics(
+      notificationsEnabled: true,
+      exactAlarmPermissionGranted: true,
+      systemPendingCount: 1,
+      reminders: const [],
+    );
+    final missingPermission = buildNotificationDiagnostics(
+      notificationsEnabled: true,
+      exactAlarmPermissionGranted: false,
+      systemPendingCount: 1,
+      reminders: const [],
+    );
+
+    expect(exact.scheduleModeLabel, 'exactAllowWhileIdle');
+    expect(exact.exactAlarmRequired, isFalse);
+    expect(exact.exactAlarmReady, isTrue);
+    expect(missingPermission.scheduleModeLabel, 'inexactAllowWhileIdle');
+    expect(missingPermission.exactAlarmRequired, isTrue);
+    expect(missingPermission.exactAlarmReady, isFalse);
   });
 
   test('sync diagnostics counts recent operations by status', () {

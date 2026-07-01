@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:ui';
 
 import 'package:allflow/data/local/app_database.dart';
@@ -14,10 +13,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 @pragma('vm:entry-point')
-void notificationTaskActionBackground(NotificationResponse response) {
+Future<void> notificationTaskActionBackground(
+    NotificationResponse response) async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
-  unawaited(handleNotificationTaskAction(response));
+  await handleNotificationTaskAction(response);
 }
 
 Future<void> handleNotificationTaskAction(
@@ -211,7 +211,7 @@ class DefaultNotificationTaskActionScheduler
   }
 
   @override
-  Future<void> scheduleSnoozedReminder(Task task, DateTime remindAt) {
+  Future<void> scheduleSnoozedReminder(Task task, DateTime remindAt) async {
     return NotificationScheduler.instance.scheduleSnoozedReminder(
       task,
       remindAt,
@@ -222,7 +222,7 @@ class DefaultNotificationTaskActionScheduler
   Future<void> rebuildForTask(
     Task task, {
     Iterable<int> leadMinutes = taskReminderRequiredLeadMinutes,
-  }) {
+  }) async {
     return NotificationScheduler.instance.rebuildForTask(
       task,
       leadMinutes: leadMinutes,
