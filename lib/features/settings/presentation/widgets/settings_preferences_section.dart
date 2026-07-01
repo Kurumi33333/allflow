@@ -36,6 +36,7 @@ class SettingsPreferencesSection extends StatelessWidget {
     required this.onPickSummaryTime,
     required this.onResetReminders,
     required this.onSendDebugNotification,
+    required this.onRequestExactAlarmPermission,
     this.loadNotificationDiagnostics,
     required this.onRetrySync,
     this.loadSyncDiagnostics,
@@ -55,6 +56,7 @@ class SettingsPreferencesSection extends StatelessWidget {
   final Future<void> Function() onPickSummaryTime;
   final Future<void> Function() onResetReminders;
   final Future<bool> Function() onSendDebugNotification;
+  final Future<bool> Function() onRequestExactAlarmPermission;
   final Future<NotificationDiagnostics> Function()? loadNotificationDiagnostics;
   final Future<void> Function() onRetrySync;
   final Future<SyncDiagnostics> Function()? loadSyncDiagnostics;
@@ -128,6 +130,7 @@ class SettingsPreferencesSection extends StatelessWidget {
             title: '通知测试',
             child: SettingsNotificationDebugPanel(
               onSendDebugNotification: onSendDebugNotification,
+              onRequestExactAlarmPermission: onRequestExactAlarmPermission,
               loadDiagnostics: loadNotificationDiagnostics,
             ),
           ),

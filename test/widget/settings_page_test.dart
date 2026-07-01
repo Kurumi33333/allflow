@@ -177,6 +177,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('每日摘要'), 120);
+    await tester.pump();
     await tester.tap(find.text('每日摘要'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('启用每日摘要'));
@@ -373,6 +375,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('每日摘要'), 120);
+    await tester.pump();
     await tester.tap(find.text('每日摘要'));
     await tester.pumpAndSettle();
 
@@ -410,6 +414,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('每日摘要'), 120);
+    await tester.pump();
     await tester.tap(find.text('每日摘要'));
     await tester.pumpAndSettle();
 
@@ -515,8 +521,9 @@ void main() {
                 notificationsEnabled: true,
                 systemPendingCount: 2,
                 localFutureReminderCount: 3,
-                scheduleModeLabel: 'inexactAllowWhileIdle',
+                scheduleModeLabel: 'exactAllowWhileIdle',
                 exactAlarmRequired: false,
+                exactAlarmPermissionGranted: true,
                 nextReminderAt: DateTime.now().add(const Duration(minutes: 30)),
                 nextNotificationId: 41 + diagnosticsLoadCount,
               );
@@ -532,15 +539,17 @@ void main() {
 
     expect(find.text('发送测试通知'), findsOneWidget);
     expect(find.text('通知权限'), findsOneWidget);
-    expect(find.text('已开启'), findsOneWidget);
+    expect(find.text('已开启'), findsWidgets);
     expect(find.text('系统待触发'), findsOneWidget);
     expect(find.text('2 条'), findsOneWidget);
     expect(find.text('本地未来提醒'), findsOneWidget);
     expect(find.text('3 条'), findsOneWidget);
     expect(find.text('调度模式'), findsOneWidget);
-    expect(find.text('inexactAllowWhileIdle'), findsOneWidget);
-    expect(find.text('精确闹钟'), findsOneWidget);
-    expect(find.text('不需要'), findsOneWidget);
+    expect(find.text('exactAllowWhileIdle'), findsOneWidget);
+    expect(find.text('精确闹钟权限'), findsOneWidget);
+    expect(find.text('已授权'), findsOneWidget);
+    expect(find.text('准时性'), findsOneWidget);
+    expect(find.text('正常'), findsOneWidget);
     expect(find.text('下个通知 ID'), findsOneWidget);
     expect(find.text('42'), findsOneWidget);
     expect(diagnosticsLoadCount, 1);
@@ -559,6 +568,59 @@ void main() {
     expect(sendCount, 1);
     expect(find.byType(SnackBar), findsWidgets);
     expect(find.text('测试通知已发送'), findsWidgets);
+  });
+
+  testWidgets('notification diagnostics requests exact alarm permission',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    var requestCount = 0;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: SettingsPage(
+            onRequestExactAlarmPermission: () async {
+              requestCount += 1;
+              return false;
+            },
+            loadNotificationDiagnostics: () async {
+              return const NotificationDiagnostics(
+                notificationsEnabled: true,
+                systemPendingCount: 0,
+                localFutureReminderCount: 0,
+                scheduleModeLabel: 'inexactAllowWhileIdle',
+                exactAlarmRequired: true,
+                exactAlarmPermissionGranted: false,
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('通知测试'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('精确闹钟权限'), findsOneWidget);
+    expect(find.text('未授权'), findsOneWidget);
+    expect(find.text('不保证准时'), findsOneWidget);
+    expect(find.text('开启精确闹钟权限'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('开启精确闹钟权限'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('开启精确闹钟权限'));
+    await tester.pump();
+
+    expect(requestCount, 1);
+    expect(find.text('未获得精确闹钟权限，不保证准时'), findsWidgets);
   });
 
   testWidgets('settings sync diagnostics detail retries sync', (tester) async {

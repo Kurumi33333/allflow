@@ -13,12 +13,14 @@ class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({
     super.key,
     this.onSendDebugNotification,
+    this.onRequestExactAlarmPermission,
     this.loadNotificationDiagnostics,
     this.onRetrySync,
     this.loadSyncDiagnostics,
   });
 
   final Future<bool> Function()? onSendDebugNotification;
+  final Future<bool> Function()? onRequestExactAlarmPermission;
   final Future<NotificationDiagnostics> Function()? loadNotificationDiagnostics;
   final Future<void> Function()? onRetrySync;
   final Future<SyncDiagnostics> Function()? loadSyncDiagnostics;
@@ -158,6 +160,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           () => ref.read(settingsProvider.notifier).resetReminders()),
       onSendDebugNotification: widget.onSendDebugNotification ??
           NotificationService.instance.showDebugNotification,
+      onRequestExactAlarmPermission: widget.onRequestExactAlarmPermission ??
+          NotificationService.instance.requestExactAlarmsPermission,
       loadNotificationDiagnostics: widget.loadNotificationDiagnostics,
       onRetrySync:
           widget.onRetrySync ?? () => ref.read(syncSchedulerProvider).syncNow(),

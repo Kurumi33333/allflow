@@ -1,4 +1,5 @@
 part '_capture_time_rule_parser_date.dart';
+part '_capture_time_rule_parser_offset.dart';
 part '_capture_time_rule_parser_time.dart';
 
 enum CaptureInputSource { typed, voice }
@@ -61,13 +62,25 @@ class CaptureTimeRuleParser {
       );
     }
 
+    final offsetMatch = _firstOffsetMatch(normalized, reference);
     final dateMatch = _firstDateMatch(normalized, reference);
     final timeMatch = _firstTimeMatch(normalized);
     final spans = <CaptureMatchedSpan>[];
     DateTime? dueAt;
     CaptureParseConfidence confidence = CaptureParseConfidence.none;
 
-    if (dateMatch != null) {
+    if (offsetMatch != null) {
+      spans.add(
+        CaptureMatchedSpan(
+          start: offsetMatch.start,
+          end: offsetMatch.end,
+          text: offsetMatch.raw,
+          type: 'relative_offset',
+        ),
+      );
+      dueAt = offsetMatch.dueAt;
+      confidence = CaptureParseConfidence.high;
+    } else if (dateMatch != null) {
       spans.add(
         CaptureMatchedSpan(
           start: dateMatch.start,
@@ -177,6 +190,12 @@ class CaptureTimeRuleParser {
     if (_countDateAnchors(text) > 1) {
       return false;
     }
+    if (_countOffsetAnchors(text) > 1) {
+      return false;
+    }
+    if (_countTimeAnchors(text) > 1) {
+      return false;
+    }
     return true;
   }
 
@@ -253,6 +272,20 @@ class _TimeMatch {
 
   final int hour;
   final int minute;
+  final int start;
+  final int end;
+  final String raw;
+}
+
+class _OffsetMatch {
+  const _OffsetMatch({
+    required this.dueAt,
+    required this.start,
+    required this.end,
+    required this.raw,
+  });
+
+  final DateTime dueAt;
   final int start;
   final int end;
   final String raw;

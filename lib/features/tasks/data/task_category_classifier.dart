@@ -1,20 +1,43 @@
 import 'package:allflow/data/remote/supabase_task_client.dart';
 import 'package:allflow/features/tasks/domain/task_category.dart';
 import 'package:allflow/features/tasks/domain/task_category_presets.dart';
+import 'package:allflow/features/tasks/domain/task_category_rule_matcher.dart';
 import 'package:allflow/models/task.dart';
 
 abstract class TaskCategoryClassifier {
   Future<TaskCategory> classify(Task task);
 }
 
-class AiTaskCategoryClassifier implements TaskCategoryClassifier {
-  AiTaskCategoryClassifier(this._remoteClient);
+typedef TaskCategoryJsonLoader = Future<Map<String, dynamic>> Function({
+  required String title,
+  String? note,
+  String? sourceText,
+  String? dueAtIso,
+});
 
-  final SupabaseRemoteClient _remoteClient;
+class AiTaskCategoryClassifier implements TaskCategoryClassifier {
+  AiTaskCategoryClassifier(
+    SupabaseRemoteClient remoteClient, {
+    TaskCategoryRuleMatcher? ruleMatcher,
+  }) : this.withRemoteLoader(
+          remoteClient.callAiClassifyTask,
+          ruleMatcher: ruleMatcher,
+        );
+
+  AiTaskCategoryClassifier.withRemoteLoader(
+    this._loadRemoteCategory, {
+    TaskCategoryRuleMatcher? ruleMatcher,
+  }) : _ruleMatcher = ruleMatcher ?? const TaskCategoryRuleMatcher();
+
+  final TaskCategoryJsonLoader _loadRemoteCategory;
+  final TaskCategoryRuleMatcher _ruleMatcher;
 
   @override
   Future<TaskCategory> classify(Task task) async {
-    final json = await _remoteClient.callAiClassifyTask(
+    final localCategory = _ruleMatcher.matchTask(task);
+    if (localCategory != null) return localCategory;
+
+    final json = await _loadRemoteCategory(
       title: task.title,
       note: task.note,
       sourceText: task.sourceText,

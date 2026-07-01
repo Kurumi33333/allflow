@@ -1,5 +1,7 @@
 import 'package:allflow/features/capture/presentation/services/capture_time_rule_parser.dart';
+import 'package:allflow/features/tasks/domain/task_category.dart';
 import 'package:allflow/features/tasks/domain/task_category_presets.dart';
+import 'package:allflow/features/tasks/domain/task_category_rule_matcher.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/ai/ai_draft_parser.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +12,7 @@ class CaptureDraftBuilder {
 
   static const _trustedDueAtConfidence = 0.8;
   static const _timeRuleParser = CaptureTimeRuleParser();
+  static const _categoryRuleMatcher = TaskCategoryRuleMatcher();
   static const _uuid = Uuid();
 
   List<Task> buildFromAiResult(
@@ -43,17 +46,17 @@ class CaptureDraftBuilder {
             fallbackDueAt: fallbackDueAt,
             hintedDueAt: hintedDueAt,
           );
+          final category = _resolveCategory(
+            draft: draft,
+            title: title,
+            originalText: originalText,
+          );
           return Task(
             id: _uuid.v4(),
             userId: userId,
             title: title,
             dueAt: resolvedDueAt,
-            courseName: TaskCategoryPresets.resolveAiCategory(
-              categoryKey: draft.categoryKey,
-              categoryName: draft.courseName,
-              legacyCourseName: draft.courseName,
-              confidence: draft.confidence.courseName,
-            ).name,
+            courseName: category.name,
             isImportant: draft.isImportant,
             status: TaskStatus.pending,
             note: _mergeNote(draft.note, result.sourceSummary),
@@ -96,6 +99,28 @@ class CaptureDraftBuilder {
   bool _shouldKeepAiDueAt(TaskDraft draft) {
     return draft.dueAt != null &&
         draft.confidence.dueAt >= _trustedDueAtConfidence;
+  }
+
+  TaskCategory _resolveCategory({
+    required TaskDraft draft,
+    required String title,
+    required String originalText,
+  }) {
+    final aiCategory = TaskCategoryPresets.resolveAiCategory(
+      categoryKey: draft.categoryKey,
+      categoryName: draft.courseName,
+      legacyCourseName: draft.courseName,
+      confidence: draft.confidence.courseName,
+    );
+    if (aiCategory.key != TaskCategoryPresets.fallbackKey) {
+      return aiCategory;
+    }
+    return _categoryRuleMatcher.matchText(
+          title: title,
+          note: draft.note,
+          sourceText: originalText,
+        ) ??
+        aiCategory;
   }
 
   DateTime _resolveDueAt({

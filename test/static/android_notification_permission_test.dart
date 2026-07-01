@@ -32,12 +32,14 @@ void main() {
     expect(manifest, contains('android.permission.RECEIVE_BOOT_COMPLETED'));
   });
 
-  test('Android does not request exact alarm permission for task reminders',
+  test('Android declares exact alarm permission for required exact reminders',
       () {
     final manifest =
         File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
 
     expect(
-        manifest, isNot(contains('android.permission.SCHEDULE_EXACT_ALARM')));
+      manifest,
+      contains('android.permission.SCHEDULE_EXACT_ALARM'),
+    );
   });
 }

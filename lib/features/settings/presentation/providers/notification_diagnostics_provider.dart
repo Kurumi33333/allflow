@@ -9,12 +9,15 @@ final notificationDiagnosticsProvider =
   final remindersFuture = ref.watch(reminderRepositoryProvider).getFuture();
   final notificationsEnabledFuture =
       NotificationService.instance.areNotificationsEnabled();
+  final canScheduleExactFuture =
+      NotificationService.instance.canScheduleExactNotifications();
   final systemPendingCountFuture =
       NotificationService.instance.pendingNotificationCount();
 
   return buildNotificationDiagnostics(
     reminders: await remindersFuture,
     notificationsEnabled: await notificationsEnabledFuture,
+    exactAlarmPermissionGranted: await canScheduleExactFuture,
     systemPendingCount: await systemPendingCountFuture,
   );
 });
@@ -22,6 +25,7 @@ final notificationDiagnosticsProvider =
 NotificationDiagnostics buildNotificationDiagnostics({
   required List<Reminder> reminders,
   required bool notificationsEnabled,
+  required bool exactAlarmPermissionGranted,
   required int systemPendingCount,
 }) {
   final sortedReminders = [...reminders]
@@ -32,8 +36,11 @@ NotificationDiagnostics buildNotificationDiagnostics({
     notificationsEnabled: notificationsEnabled,
     systemPendingCount: systemPendingCount,
     localFutureReminderCount: sortedReminders.length,
-    scheduleModeLabel: 'inexactAllowWhileIdle',
-    exactAlarmRequired: false,
+    scheduleModeLabel: exactAlarmPermissionGranted
+        ? 'exactAllowWhileIdle'
+        : 'inexactAllowWhileIdle',
+    exactAlarmRequired: !exactAlarmPermissionGranted,
+    exactAlarmPermissionGranted: exactAlarmPermissionGranted,
     nextReminderAt: nextReminder?.remindAt,
     nextNotificationId: nextReminder?.notificationId,
   );

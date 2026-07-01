@@ -12,10 +12,12 @@ class SettingsNotificationDebugPanel extends ConsumerStatefulWidget {
   const SettingsNotificationDebugPanel({
     super.key,
     required this.onSendDebugNotification,
+    required this.onRequestExactAlarmPermission,
     this.loadDiagnostics,
   });
 
   final Future<bool> Function() onSendDebugNotification;
+  final Future<bool> Function() onRequestExactAlarmPermission;
   final Future<NotificationDiagnostics> Function()? loadDiagnostics;
 
   @override
@@ -26,6 +28,7 @@ class SettingsNotificationDebugPanel extends ConsumerStatefulWidget {
 class _SettingsNotificationDebugPanelState
     extends ConsumerState<SettingsNotificationDebugPanel> {
   bool _isSending = false;
+  bool _isRequestingExactAlarm = false;
   late Future<NotificationDiagnostics> _diagnosticsFuture;
 
   @override
@@ -73,6 +76,30 @@ class _SettingsNotificationDebugPanelState
     }
   }
 
+  Future<void> _requestExactAlarmPermission() async {
+    if (_isRequestingExactAlarm) return;
+    setState(() => _isRequestingExactAlarm = true);
+    try {
+      final granted = await widget.onRequestExactAlarmPermission();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(granted ? '精确闹钟权限已开启' : '未获得精确闹钟权限，不保证准时'),
+        ),
+      );
+      _refreshDiagnostics();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isRequestingExactAlarm = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -100,6 +127,8 @@ class _SettingsNotificationDebugPanelState
             return _DiagnosticsSummary(
               diagnostics: data,
               onRefresh: _refreshDiagnostics,
+              isRequestingExactAlarm: _isRequestingExactAlarm,
+              onRequestExactAlarmPermission: _requestExactAlarmPermission,
             );
           },
         ),
@@ -112,10 +141,14 @@ class _DiagnosticsSummary extends StatelessWidget {
   const _DiagnosticsSummary({
     required this.diagnostics,
     required this.onRefresh,
+    required this.isRequestingExactAlarm,
+    required this.onRequestExactAlarmPermission,
   });
 
   final NotificationDiagnostics diagnostics;
   final VoidCallback onRefresh;
+  final bool isRequestingExactAlarm;
+  final VoidCallback onRequestExactAlarmPermission;
 
   @override
   Widget build(BuildContext context) {
@@ -132,13 +165,19 @@ class _DiagnosticsSummary extends StatelessWidget {
         SettingsDiagnosticsRow(
           label: '调度模式',
           value: diagnostics.scheduleModeLabel,
-          healthy: true,
+          healthy: diagnostics.exactAlarmReady,
         ),
         const SizedBox(height: AppSpacing.xs),
         SettingsDiagnosticsRow(
-          label: '精确闹钟',
-          value: diagnostics.exactAlarmRequired ? '需要' : '不需要',
-          healthy: !diagnostics.exactAlarmRequired,
+          label: '精确闹钟权限',
+          value: diagnostics.exactAlarmPermissionGranted ? '已授权' : '未授权',
+          healthy: diagnostics.exactAlarmReady,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        SettingsDiagnosticsRow(
+          label: '准时性',
+          value: diagnostics.exactAlarmReady ? '正常' : '不保证准时',
+          healthy: diagnostics.exactAlarmReady,
         ),
         const SizedBox(height: AppSpacing.xs),
         SettingsDiagnosticsRow(
@@ -167,6 +206,15 @@ class _DiagnosticsSummary extends StatelessWidget {
           healthy: true,
         ),
         const SizedBox(height: AppSpacing.md),
+        if (!diagnostics.exactAlarmPermissionGranted) ...[
+          AppButton(
+            label: '开启精确闹钟权限',
+            loading: isRequestingExactAlarm,
+            onPressed:
+                isRequestingExactAlarm ? null : onRequestExactAlarmPermission,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         AppButton(
           label: '刷新诊断',
           variant: AppActionVariant.secondary,

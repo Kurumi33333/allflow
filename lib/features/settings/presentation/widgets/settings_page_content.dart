@@ -37,6 +37,7 @@ class SettingsPageContent extends StatelessWidget {
     required this.onRemoveReminder,
     required this.onResetReminders,
     required this.onSendDebugNotification,
+    required this.onRequestExactAlarmPermission,
     this.loadNotificationDiagnostics,
     required this.onRetrySync,
     this.loadSyncDiagnostics,
@@ -64,6 +65,7 @@ class SettingsPageContent extends StatelessWidget {
   final ValueChanged<int> onRemoveReminder;
   final Future<void> Function() onResetReminders;
   final Future<bool> Function() onSendDebugNotification;
+  final Future<bool> Function() onRequestExactAlarmPermission;
   final Future<NotificationDiagnostics> Function()? loadNotificationDiagnostics;
   final Future<void> Function() onRetrySync;
   final Future<SyncDiagnostics> Function()? loadSyncDiagnostics;
@@ -110,6 +112,7 @@ class SettingsPageContent extends StatelessWidget {
                 onPickSummaryTime: onPickSummaryTime,
                 onResetReminders: onResetReminders,
                 onSendDebugNotification: onSendDebugNotification,
+                onRequestExactAlarmPermission: onRequestExactAlarmPermission,
                 loadNotificationDiagnostics: loadNotificationDiagnostics,
                 onRetrySync: onRetrySync,
                 loadSyncDiagnostics: loadSyncDiagnostics,

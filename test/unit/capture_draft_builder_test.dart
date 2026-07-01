@@ -101,7 +101,7 @@ python 7.6（第19周 周一）  14：30—16：30
       expect(tasks.single.courseId, isNull);
     });
 
-    test('legacy unknown course names become other category', () {
+    test('uses local category rules when AI category resolves to fallback', () {
       final result = AiParseResult(
         tasks: [
           TaskDraft(
@@ -117,6 +117,29 @@ python 7.6（第19周 周一）  14：30—16：30
       final tasks = builder.buildFromAiResult(
         result,
         originalText: '单片机考试',
+        userId: 'user-1',
+        now: DateTime(2026, 6, 17),
+      );
+
+      expect(tasks.single.courseName, '学习');
+    });
+
+    test('legacy unknown course names stay other without local rule hit', () {
+      final result = AiParseResult(
+        tasks: [
+          TaskDraft(
+            title: '单片机',
+            courseName: '单片机',
+            confidence: const DraftConfidence(courseName: 0.9),
+          ),
+        ],
+        invalidTasks: const [],
+        sourceSummary: '',
+      );
+
+      final tasks = builder.buildFromAiResult(
+        result,
+        originalText: '单片机',
         userId: 'user-1',
         now: DateTime(2026, 6, 17),
       );
