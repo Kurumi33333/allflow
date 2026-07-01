@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/data/sync/sync_cursor_store.dart';
@@ -74,7 +75,11 @@ final syncBootstrapProvider = Provider<void>((ref) {
   if (currentUser != null) {
     SyncLog.info('bootstrap trigger pull+push');
     lastSyncedUserId = currentUser.id;
-    unawaited(runSyncForUser(currentUser.id));
+    AppLog.fireAndReport(
+      runSyncForUser(currentUser.id),
+      module: 'sync',
+      operation: 'bootstrap sync failed',
+    );
   }
 
   final sub =
@@ -101,7 +106,11 @@ final syncBootstrapProvider = Provider<void>((ref) {
     if (isLoginEvent && isUserSwitch) {
       SyncLog.info('auth trigger pull+push: event=${event.name}');
       lastSyncedUserId = userId;
-      unawaited(runSyncForUser(userId));
+      AppLog.fireAndReport(
+        runSyncForUser(userId),
+        module: 'sync',
+        operation: 'auth sync failed',
+      );
     } else {
       SyncLog.info(
         'auth event ignored: event=${event.name} sameUser=${!isUserSwitch}',

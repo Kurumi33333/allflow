@@ -218,6 +218,7 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
     if (!finalResult) return;
     _acceptSpeechResults = false;
     _voiceStopRequested = true;
-    unawaited(_stopListening());
+    _fireAndReport(
+        _stopListening(), 'stop listening after final speech failed');
   }
 }

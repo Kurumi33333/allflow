@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/providers/active_now_provider.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -79,7 +80,11 @@ class _InboxPageState extends ConsumerState<InboxPage> {
 
   void _handleCompleteTap(Task task, Offset checkboxCenter) {
     final newState = !task.isCompleted;
-    unawaited(_setComplete(task, newState));
+    AppLog.fireAndReport(
+      _setComplete(task, newState),
+      module: 'inbox',
+      operation: 'toggle task complete failed',
+    );
     if (!newState) return;
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
@@ -89,7 +94,11 @@ class _InboxPageState extends ConsumerState<InboxPage> {
         duration: const Duration(seconds: 3),
         action: SnackBarAction(
           label: context.l10n.taskUndo,
-          onPressed: () => unawaited(_setComplete(task, false)),
+          onPressed: () => AppLog.fireAndReport(
+            _setComplete(task, false),
+            module: 'inbox',
+            operation: 'undo task complete failed',
+          ),
         ),
       ),
     );

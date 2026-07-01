@@ -1,5 +1,4 @@
-import 'dart:async';
-
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/features/notifications/data/reminder_repository.dart';
 import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
@@ -21,13 +20,16 @@ class TaskActionsNotifier extends Notifier<void> {
     Iterable<int> reminderLeadMinutes = taskReminderRequiredLeadMinutes,
   }) async {
     final created = await ref.read(todayTasksProvider.notifier).addTask(task);
-    unawaited(
+    AppLog.fireAndReport(
       ref.read(taskCategoryAnalysisProvider.notifier).classifyIfNeeded(created),
+      module: 'task',
+      operation: 'category classification failed',
     );
-    unawaited(_syncTaskReminders(
-      created,
-      reminderLeadMinutes,
-    ));
+    AppLog.fireAndReport(
+      _syncTaskReminders(created, reminderLeadMinutes),
+      module: 'task',
+      operation: 'create reminder sync failed',
+    );
     return created;
   }
 
@@ -112,7 +114,11 @@ class TaskActionsNotifier extends Notifier<void> {
     Iterable<int>? reminderLeadMinutes,
   }) async {
     await ref.read(todayTasksProvider.notifier).updateTask(task);
-    unawaited(_syncUpdatedTaskReminders(task, reminderLeadMinutes));
+    AppLog.fireAndReport(
+      _syncUpdatedTaskReminders(task, reminderLeadMinutes),
+      module: 'task',
+      operation: 'update reminder sync failed',
+    );
   }
 
   Future<void> _syncUpdatedTaskReminders(

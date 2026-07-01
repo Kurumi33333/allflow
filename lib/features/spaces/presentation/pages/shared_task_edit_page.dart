@@ -1,6 +1,5 @@
-import 'dart:async';
-
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/notifications/data/reminder_repository.dart';
@@ -190,10 +189,11 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
       now: DateTime.now(),
       leadMinutes: _reminderLeadMinutes,
     );
-    unawaited(_syncRemindersForSavedTask(
-      reminderTask,
-      effectiveLeadMinutes,
-    ));
+    AppLog.fireAndReport(
+      _syncRemindersForSavedTask(reminderTask, effectiveLeadMinutes),
+      module: 'shared-task',
+      operation: 'sync saved shared task reminders failed',
+    );
     if (mounted) {
       Navigator.of(context).pop(true);
     }

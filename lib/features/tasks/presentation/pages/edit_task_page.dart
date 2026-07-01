@@ -1,7 +1,6 @@
-import 'dart:async';
-
 import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/notifications/data/reminder_repository.dart';
@@ -69,7 +68,11 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     _recurrenceRule = _task.recurrenceRule;
     _titleController = TextEditingController(text: _task.title);
     if (widget.task != null) {
-      unawaited(_loadTaskReminders());
+      AppLog.fireAndReport(
+        _loadTaskReminders(),
+        module: 'task',
+        operation: 'load task reminders failed',
+      );
     }
   }
 

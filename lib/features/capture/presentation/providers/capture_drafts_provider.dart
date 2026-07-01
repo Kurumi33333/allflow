@@ -1,6 +1,6 @@
-import 'dart:async';
 import 'dart:convert';
 
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/models/task.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,7 +49,11 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
   CaptureDraftState build() {
     final prefs = ref.watch(sharedPreferencesProvider);
     if (prefs.containsKey(_captureProcessingKey)) {
-      unawaited(prefs.remove(_captureProcessingKey));
+      AppLog.fireAndReport(
+        prefs.remove(_captureProcessingKey).then<void>((_) {}),
+        module: 'capture',
+        operation: 'clear stale processing flag failed',
+      );
     }
     return CaptureDraftState(
       drafts: _readDrafts(prefs),

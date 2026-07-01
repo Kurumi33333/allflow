@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_bottom_panel_tokens.dart';
@@ -138,7 +139,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
       _acceptSpeechResults = false;
       _panelFocusTimer?.cancel();
       _inputFocusNode.unfocus();
-      unawaited(_stopListening());
+      _fireAndReport(_stopListening(), 'stop listening on inactive failed');
     }
   }
 
@@ -146,7 +147,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
   void dispose() {
     _isDisposing = true;
     _acceptSpeechResults = false;
-    unawaited(_stopListening());
+    _fireAndReport(_stopListening(), 'stop listening on dispose failed');
     _routeAnimation?.removeStatusListener(_handleRouteAnimationStatus);
     _highlightEntryTimer?.cancel();
     _panelFocusTimer?.cancel();
@@ -255,15 +256,25 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                       voiceEnabled: true,
                       voiceUnavailableMessage: l10n.captureVoiceInitFailed,
                       onInputChanged: (_) => _refreshSmartDecision(),
-                      onQuickAddSubmit: () => unawaited(
+                      onQuickAddSubmit: () => _fireAndReport(
                         _submitSmartCreate(
                           _quickAddController.text.trim(),
                           source: CaptureInputSource.typed,
                         ),
+                        'submit smart create failed',
                       ),
-                      onVoiceInputTap: () => unawaited(_toggleVoiceCapture()),
-                      onPhotoTap: () => unawaited(_captureImageFromCamera()),
-                      onGalleryTap: () => unawaited(_captureImageFromGallery()),
+                      onVoiceInputTap: () => _fireAndReport(
+                        _toggleVoiceCapture(),
+                        'toggle voice capture failed',
+                      ),
+                      onPhotoTap: () => _fireAndReport(
+                        _captureImageFromCamera(),
+                        'capture image from camera failed',
+                      ),
+                      onGalleryTap: () => _fireAndReport(
+                        _captureImageFromGallery(),
+                        'capture image from gallery failed',
+                      ),
                     ),
                   ),
                 ),
@@ -311,17 +322,27 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                 isVoiceActive: isVoiceActive,
                 voiceEnabled: true,
                 voiceUnavailableMessage: l10n.captureVoiceInitFailed,
-                onVoiceTap: () => unawaited(_toggleVoiceCapture()),
-                onSubmit: () => unawaited(
+                onVoiceTap: () => _fireAndReport(
+                  _toggleVoiceCapture(),
+                  'toggle voice capture failed',
+                ),
+                onSubmit: () => _fireAndReport(
                   _submitSmartCreate(
                     _quickAddController.text.trim(),
                     source: CaptureInputSource.typed,
                   ),
+                  'submit smart create failed',
                 ),
                 photoText: l10n.capturePhoto,
                 galleryText: l10n.captureGallery,
-                onPhotoTap: () => unawaited(_captureImageFromCamera()),
-                onGalleryTap: () => unawaited(_captureImageFromGallery()),
+                onPhotoTap: () => _fireAndReport(
+                  _captureImageFromCamera(),
+                  'capture image from camera failed',
+                ),
+                onGalleryTap: () => _fireAndReport(
+                  _captureImageFromGallery(),
+                  'capture image from gallery failed',
+                ),
               ),
             ],
           ),
@@ -371,6 +392,14 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
       return;
     }
     _latestDecision = decision;
+  }
+
+  void _fireAndReport(Future<void> future, String operation) {
+    AppLog.fireAndReport(
+      future,
+      module: 'capture',
+      operation: operation,
+    );
   }
 
   Future<void> _handleBack() async {
