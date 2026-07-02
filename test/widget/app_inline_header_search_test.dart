@@ -145,7 +145,7 @@ void main() {
     expect(collapsingLeft, greaterThan(expandedLeft));
   });
 
-  testWidgets('search button keeps legacy press spring', (tester) async {
+  testWidgets('search button uses shared grow press spring', (tester) async {
     await tester.pumpWidget(_buildHost());
 
     final searchButton = find.byType(AppIconButton);
@@ -166,6 +166,7 @@ void main() {
     final pressedBuilder =
         tester.widget<SingleMotionBuilder>(pressMotionFinder);
     expect(pressedBuilder.value, AppMotion.searchPressScale);
+    expect(pressedBuilder.value, greaterThan(AppMotion.restScale));
 
     await gesture.up();
   });

@@ -69,8 +69,6 @@ class AppBottomNav extends StatelessWidget {
           bottom: bottomInset + AppBottomNavTokens.barBottomGap,
         ),
         child: AppPressMotion(
-          pressScale: AppMotion.bottomTabPressScale,
-          pressOpacity: AppMotion.restOpacity,
           child: Container(
             key: const Key('bottom-tab-bar'),
             height: AppBottomNavTokens.barHeight,
