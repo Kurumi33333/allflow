@@ -490,7 +490,8 @@ void main() {
       AppMotion.motion(capturedContext, AppMotionPreset.interactive),
       isA<CupertinoMotion>(),
     );
-    expect(AppMotion.pressScale, lessThanOrEqualTo(0.94));
+    expect(AppMotion.pressScale, greaterThan(AppMotion.restScale));
+    expect(AppMotion.pressOpacity, AppMotion.restOpacity);
 
     final buttonPressMotion = AppMotion.buttonPressMotion(capturedContext);
     expect(buttonPressMotion, isA<CupertinoMotion>());
@@ -665,6 +666,7 @@ void main() {
       find.byType(SingleMotionBuilder),
     );
     expect(pressBuilder.value, AppMotion.pressScale);
+    expect(pressBuilder.value, greaterThan(AppMotion.restScale));
     expect(pressBuilder.motion, isA<CupertinoMotion>());
     final pressMotion = pressBuilder.motion as CupertinoMotion;
     expect(pressMotion.duration, AppMotion.pressSpring);

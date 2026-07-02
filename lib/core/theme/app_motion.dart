@@ -15,12 +15,12 @@ abstract final class AppMotion {
   const AppMotion._();
 
   static const double restScale = 1;
-  static const double pressScale = 0.80;
-  static const double searchPressScale = 0.90;
-  static const double bottomTabPressScale = 1.04;
+  static const double pressScale = 1.04;
+  static const double searchPressScale = pressScale;
+  static const double feedbackSnackBarEnterScale = 0.80;
   static const double restOpacity = 1;
-  static const double pressOpacity = 0.80;
-  static const double searchPressOpacity = 0.80;
+  static const double pressOpacity = restOpacity;
+  static const double searchPressOpacity = pressOpacity;
   static const double taskCompleteScale = 0.985;
   static const double pageSwitchEnterScale = 0.992;
   static const double recurrenceCustomPanelEnterScale = 0.96;

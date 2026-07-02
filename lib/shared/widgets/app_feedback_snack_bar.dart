@@ -36,8 +36,9 @@ class _AppFeedbackSnackBarContent extends StatelessWidget {
           opacity: AppMotion.pageSwitchOpacity(clamped),
           child: Transform.scale(
             alignment: Alignment.centerLeft,
-            scale: AppMotion.pressScale +
-                (AppMotion.restScale - AppMotion.pressScale) * clamped,
+            scale: AppMotion.feedbackSnackBarEnterScale +
+                (AppMotion.restScale - AppMotion.feedbackSnackBarEnterScale) *
+                    clamped,
             child: child,
           ),
         );
