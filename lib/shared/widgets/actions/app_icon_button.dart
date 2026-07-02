@@ -1,7 +1,5 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/shared/widgets/actions/app_action_style.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
@@ -84,7 +82,7 @@ class AppIconButton extends StatelessWidget {
         size,
         side: resolvedBorderSide,
       ),
-      boxShadow: null,
+      boxShadow: resolvedShadow,
       overlayColor: style.overlayColor,
       constraints: BoxConstraints.tight(Size(side, side)),
       pressScale: pressScale,
@@ -106,26 +104,10 @@ class AppIconButton extends StatelessWidget {
       ),
     );
 
-    final decorated = resolvedShadow == null
-        ? inner
-        : DecoratedBox(
-            decoration: ShapeDecoration(
-              shape: shape == AppIconButtonShape.circle
-                  ? AppShapes.circle()
-                  : AppShapes.smoothRect(
-                      size == AppActionSize.sm
-                          ? AppRadius.sm
-                          : AppRadius.button,
-                    ),
-              shadows: resolvedShadow,
-            ),
-            child: inner,
-          );
-
     return SizedBox(
       width: side,
       height: side,
-      child: decorated,
+      child: inner,
     );
   }
 

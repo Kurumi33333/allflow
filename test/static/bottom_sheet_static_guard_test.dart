@@ -3,13 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('bottom sheets use the shared app wrapper', () {
+  test('bottom sheets use smooth sheets through the shared app wrapper', () {
     final offenders = <String>[];
     for (final file in _dartFiles('lib')) {
       final path = file.path.replaceAll('\\', '/');
-      if (path == 'lib/shared/widgets/app_bottom_sheet_scaffold.dart') {
-        continue;
-      }
       final source = file.readAsStringSync();
       if (source.contains('showModalBottomSheet')) {
         offenders.add(path);
@@ -17,6 +14,13 @@ void main() {
     }
 
     expect(offenders, isEmpty);
+
+    final wrapper = File('lib/shared/widgets/app_bottom_sheet_scaffold.dart')
+        .readAsStringSync();
+    expect(wrapper, contains('package:smooth_sheets/smooth_sheets.dart'));
+    expect(wrapper, contains('ModalSheetRoute<T>'));
+    expect(wrapper, contains('SheetViewport'));
+    expect(wrapper, contains('Sheet('));
   });
 
   test('bottom sheet option rows avoid native ListTile', () {
@@ -40,8 +44,8 @@ void main() {
     final offenders = <String>[];
 
     expect(wrapper, contains('bool isDismissible = true'));
-    expect(wrapper, contains('_AppBottomSheetOutsideDismissScope'));
-    expect(wrapper, contains('Navigator.of(context).maybePop()'));
+    expect(wrapper, contains('barrierDismissible: isDismissible'));
+    expect(wrapper, contains('swipeDismissible: enableDrag'));
 
     for (final file in _dartFiles('lib')) {
       final source = file.readAsStringSync();

@@ -2,7 +2,7 @@ import 'package:allflow/core/theme/app_bottom_panel_tokens.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/shared/widgets/app_bottom_sheet_scaffold.dart';
 import 'package:flutter/material.dart';
-import 'package:motor/motor.dart';
+import 'package:smooth_sheets/smooth_sheets.dart';
 
 class AppModalBottomPanel extends StatefulWidget {
   const AppModalBottomPanel({
@@ -26,40 +26,23 @@ class AppModalBottomPanel extends StatefulWidget {
   State<AppModalBottomPanel> createState() => _AppModalBottomPanelState();
 }
 
-class _AppModalBottomPanelState extends State<AppModalBottomPanel>
-    with SingleTickerProviderStateMixin {
-  final GlobalKey _surfaceKey = GlobalKey();
-  late final BoundedSingleMotionController _controller;
+class _AppModalBottomPanelState extends State<AppModalBottomPanel> {
+  final GlobalKey _surfaceMeasureKey = GlobalKey();
+  late final SheetController _controller;
   late bool _rendered;
-  bool _reduceMotion = false;
+  var _dismissArmed = false;
+  var _dismissRequested = false;
+  var _handleDragDistance = 0.0;
+  var _syncEpoch = 0;
 
   @override
   void initState() {
     super.initState();
     _rendered = widget.visible;
-    _controller = BoundedSingleMotionController(
-      motion: const CupertinoMotion(
-        duration: AppBottomPanelTokens.motionDuration,
-        bounce: AppBottomPanelTokens.motionBounce,
-        snapToEnd: true,
-      ),
-      vsync: this,
-      initialValue: AppMotion.hiddenProgress,
-      lowerBound: AppMotion.hiddenProgress,
-      upperBound: AppMotion.visibleProgress,
-    )..addStatusListener(_handleMotionStatus);
+    _controller = SheetController()..addListener(_handleSheetOffset);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _syncVisibility();
     });
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final reduceMotion = AppMotion.reduced(context);
-    if (_reduceMotion == reduceMotion) return;
-    _reduceMotion = reduceMotion;
-    _syncVisibility();
   }
 
   @override
@@ -73,80 +56,107 @@ class _AppModalBottomPanelState extends State<AppModalBottomPanel>
   @override
   void dispose() {
     _controller
-      ..removeStatusListener(_handleMotionStatus)
+      ..removeListener(_handleSheetOffset)
       ..dispose();
     super.dispose();
   }
 
-  void _handleMotionStatus(AnimationStatus status) {
-    if (status != AnimationStatus.dismissed ||
-        widget.visible ||
-        !_rendered ||
-        !mounted) {
+  Future<void> _syncVisibility() async {
+    final epoch = ++_syncEpoch;
+    if (widget.visible) {
+      _dismissRequested = false;
+      _dismissArmed = false;
+      if (!_rendered) setState(() => _rendered = true);
+      await _animateTo(const SheetOffset(1));
+      if (!mounted || epoch != _syncEpoch || !widget.visible) return;
+      _dismissArmed = true;
       return;
     }
+
+    _dismissArmed = false;
+    await _animateTo(const SheetOffset(0));
+    if (!mounted || epoch != _syncEpoch || widget.visible || !_rendered) return;
     setState(() => _rendered = false);
   }
 
-  void _syncVisibility() {
-    if (widget.visible) {
-      if (!_rendered) setState(() => _rendered = true);
-      if (_reduceMotion) {
-        _controller.value = AppMotion.visibleProgress;
-      } else {
-        _controller.forward();
-      }
+  Future<void> _animateTo(SheetOffset offset) {
+    if (!_controller.hasClient) {
+      return Future<void>.delayed(Duration.zero, () => _animateTo(offset));
+    }
+    if (AppMotion.systemReduced(context)) {
+      return _controller.animateTo(
+        offset,
+        duration: Duration.zero,
+        curve: Curves.linear,
+      );
+    }
+    return _controller.animateTo(
+      offset,
+      duration: AppBottomPanelTokens.motionDuration,
+      curve: AppMotion.standard,
+    );
+  }
+
+  void _handleSheetOffset() {
+    if (!widget.visible ||
+        !widget.dismissEnabled ||
+        !_dismissArmed ||
+        _dismissRequested) {
       return;
     }
-
-    if (_reduceMotion) {
-      _controller.value = AppMotion.hiddenProgress;
-      if (_rendered) setState(() => _rendered = false);
-    } else if (_controller.value <= AppMotion.hiddenProgress) {
-      if (_rendered) setState(() => _rendered = false);
-    } else {
-      _controller.reverse();
+    final metrics = _controller.metrics;
+    final offset = _controller.value;
+    if (metrics == null || offset == null || metrics.maxOffset <= 0) return;
+    final visibleFraction = offset / metrics.maxOffset;
+    if (visibleFraction <= 1 - AppBottomPanelTokens.dismissDragFraction) {
+      _requestDismiss();
     }
   }
 
-  double get _panelHeight {
-    final renderObject = _surfaceKey.currentContext?.findRenderObject();
-    if (renderObject is RenderBox && renderObject.hasSize) {
-      return renderObject.size.height;
+  void _handleDragUpdate(DragUpdateDetails details) {
+    if (!widget.visible || !widget.dismissEnabled || _dismissRequested) return;
+    _handleDragDistance += details.delta.dy;
+    if (_handleDragDistance <= 0) return;
+    final metrics = _controller.metrics;
+    if (metrics == null || metrics.maxOffset <= 0) return;
+    if (_handleDragDistance >=
+        metrics.maxOffset * AppBottomPanelTokens.dismissDragFraction) {
+      _requestDismiss();
     }
-    return MediaQuery.sizeOf(context).height *
-        AppBottomPanelTokens.maxHeightFactor;
   }
 
-  double get _progress => _controller.value
-      .clamp(
-        AppMotion.hiddenProgress,
-        AppMotion.visibleProgress,
-      )
-      .toDouble();
-
-  void _handleVerticalDragUpdate(DragUpdateDetails details) {
-    if (!widget.dismissEnabled || _reduceMotion) return;
-    final height = _panelHeight;
-    if (height <= 0) return;
-    _controller.value =
-        _controller.value - (details.primaryDelta ?? 0) / height;
-  }
-
-  void _handleVerticalDragEnd(DragEndDetails details) {
-    if (!widget.dismissEnabled || _reduceMotion) return;
-    final draggedFraction = AppMotion.visibleProgress -
-        _controller.value.clamp(
-          AppMotion.hiddenProgress,
-          AppMotion.visibleProgress,
-        );
+  void _handleDragEnd(DragEndDetails details) {
+    if (!widget.visible || !widget.dismissEnabled || _dismissRequested) return;
     final velocity = details.primaryVelocity ?? 0;
-    if (draggedFraction >= AppBottomPanelTokens.dismissDragFraction ||
-        velocity >= AppBottomPanelTokens.dismissVelocity) {
-      widget.onDismiss();
-      return;
+    final metrics = _controller.metrics;
+    final draggedFarEnough = metrics != null &&
+        metrics.maxOffset > 0 &&
+        _handleDragDistance >=
+            metrics.maxOffset * AppBottomPanelTokens.dismissDragFraction;
+    _handleDragDistance = 0;
+
+    if (velocity >= AppBottomPanelTokens.dismissVelocity || draggedFarEnough) {
+      _requestDismiss();
     }
-    _controller.forward(withVelocity: -velocity / _panelHeight);
+  }
+
+  void _requestDismiss() {
+    if (!widget.visible || !widget.dismissEnabled || _dismissRequested) return;
+    _dismissRequested = true;
+    widget.onDismiss();
+  }
+
+  double get _progress {
+    final metrics = _controller.metrics;
+    final offset = _controller.value;
+    if (metrics == null || offset == null || metrics.maxOffset <= 0) {
+      return widget.visible
+          ? AppMotion.visibleProgress
+          : AppMotion.hiddenProgress;
+    }
+    return (offset / metrics.maxOffset)
+        .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
+        .toDouble();
   }
 
   @override
@@ -155,89 +165,63 @@ class _AppModalBottomPanelState extends State<AppModalBottomPanel>
       canPop: !widget.visible,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && widget.visible && widget.dismissEnabled) {
-          widget.onDismiss();
+          _requestDismiss();
         }
       },
       child: Offstage(
         offstage: !_rendered,
-        child: AnimatedBuilder(
-          animation: _controller,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              AnimatedBuilder(
-                animation: _controller,
-                builder: (context, child) {
-                  return GestureDetector(
-                    key: AppModalBottomPanel.barrierKey,
-                    behavior: HitTestBehavior.opaque,
-                    onTap: widget.dismissEnabled ? widget.onDismiss : null,
-                    child: ColoredBox(
+        child: IgnorePointer(
+          ignoring: !widget.visible && _progress <= AppMotion.hiddenProgress,
+          child: AppBottomSheetOutsideDismissListener(
+            enabled: widget.visible && widget.dismissEnabled,
+            surfaceKey: _surfaceMeasureKey,
+            onDismiss: _requestDismiss,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) {
+                    return ColoredBox(
+                      key: AppModalBottomPanel.barrierKey,
                       color: Colors.black.withValues(
                         alpha: AppBottomPanelTokens.barrierOpacity * _progress,
                       ),
+                    );
+                  },
+                ),
+                SheetViewport(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.viewInsetsOf(context).bottom,
+                  ),
+                  child: Sheet(
+                    controller: _controller,
+                    initialOffset: SheetOffset(
+                      widget.visible ? AppMotion.visibleProgress : 0,
                     ),
-                  );
-                },
-              ),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final maxHeight = (constraints.maxHeight *
-                          AppBottomPanelTokens.maxHeightFactor)
-                      .clamp(0.0, constraints.maxHeight)
-                      .toDouble();
-                  return AnimatedBuilder(
-                    animation: _controller,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: maxHeight,
-                      ),
-                      child: RepaintBoundary(
-                        child: KeyedSubtree(
-                          key: _surfaceKey,
-                          child: AppBottomSheetScaffold(
-                            surfaceKey: AppModalBottomPanel.surfaceKey,
-                            dragHandleKey: AppModalBottomPanel.dragHandleKey,
-                            onHandleVerticalDragUpdate:
-                                _handleVerticalDragUpdate,
-                            onHandleVerticalDragEnd: _handleVerticalDragEnd,
-                            child: MediaQuery.removeViewInsets(
-                              context: context,
-                              removeBottom: true,
-                              child: widget.child,
-                            ),
-                          ),
-                        ),
+                    snapGrid: const SheetSnapGrid(
+                      snaps: [SheetOffset(0), SheetOffset(1)],
+                    ),
+                    dragConfiguration: widget.dismissEnabled
+                        ? const SheetDragConfiguration()
+                        : SheetDragConfiguration.disabled,
+                    child: AppBottomSheetScaffold(
+                      surfaceKey: AppModalBottomPanel.surfaceKey,
+                      dragHandleKey: AppModalBottomPanel.dragHandleKey,
+                      surfaceMeasureKey: _surfaceMeasureKey,
+                      onHandleVerticalDragUpdate: _handleDragUpdate,
+                      onHandleVerticalDragEnd: _handleDragEnd,
+                      child: MediaQuery.removeViewInsets(
+                        context: context,
+                        removeBottom: true,
+                        child: widget.child,
                       ),
                     ),
-                    builder: (context, child) {
-                      final bottomInset =
-                          MediaQuery.viewInsetsOf(context).bottom;
-                      return Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Transform.translate(
-                          offset: Offset(
-                            0,
-                            (AppMotion.visibleProgress - _progress) *
-                                    constraints.maxHeight -
-                                bottomInset,
-                          ),
-                          child: child,
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ],
+                  ),
+                ),
+              ],
+            ),
           ),
-          builder: (context, child) {
-            return IgnorePointer(
-              ignoring:
-                  !widget.visible && _progress <= AppMotion.hiddenProgress,
-              child: child,
-            );
-          },
         ),
       ),
     );

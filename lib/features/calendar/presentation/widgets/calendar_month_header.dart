@@ -1,8 +1,9 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:intl/intl.dart';
@@ -70,9 +71,11 @@ class _CalendarMonthSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        AppHeaderRoundIconAction(
+        AppIconButton(
           icon: AppIcons.chevron_left_rounded,
           tooltip: context.l10n.calendarSwitchMonth,
+          variant: AppActionVariant.tertiary,
+          shadowEnabled: false,
           onPressed: onPreviousMonth,
         ),
         const SizedBox(width: AppSpacing.sm),
@@ -88,9 +91,11 @@ class _CalendarMonthSwitcher extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        AppHeaderRoundIconAction(
+        AppIconButton(
           icon: AppIcons.chevron_right_rounded,
           tooltip: context.l10n.calendarSwitchMonth,
+          variant: AppActionVariant.tertiary,
+          shadowEnabled: false,
           onPressed: onNextMonth,
         ),
       ],
@@ -112,11 +117,13 @@ class _CalendarViewToggleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AppHeaderRoundIconAction(
+    return AppIconButton(
       icon: isExpanded
           ? AppIcons.keyboard_arrow_up
           : AppIcons.keyboard_arrow_down,
       tooltip: isExpanded ? l10n.commonHide : l10n.commonShow,
+      variant: AppActionVariant.tertiary,
+      shadowEnabled: false,
       onPressed: onTap,
     );
   }

@@ -9,6 +9,7 @@ import 'package:allflow/features/tasks/presentation/widgets/task_category_picker
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_chip.dart';
+import 'package:allflow/shared/widgets/app_bottom_sheet_scaffold.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -87,7 +88,7 @@ void main() {
     expect(find.byType(AppChip), findsNothing);
     expect(find.text('学习'), findsOneWidget);
     expect(
-      tester.getSize(find.byType(BottomSheet)).width,
+      tester.getSize(find.byType(AppBottomSheetScaffold)).width,
       moreOrLessEquals(
         tester.getSize(find.byType(Scaffold)).width,
         epsilon: precisionErrorTolerance,
@@ -106,7 +107,7 @@ void main() {
     expect(decoration.shape, isA<CircleBorder>());
     expect(decoration.color, isNot(AppColors.primaryLight));
 
-    final sheetRect = tester.getRect(find.byType(BottomSheet));
+    final sheetRect = tester.getRect(find.byType(AppBottomSheetScaffold));
     final studyIconRect = tester.getRect(_categoryIconContainer('study'));
     final workIconRect = tester.getRect(_categoryIconContainer('work'));
     final lifeIconRect = tester.getRect(_categoryIconContainer('life'));

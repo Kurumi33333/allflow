@@ -33,8 +33,10 @@ import 'package:allflow/shared/widgets/app_inline_header_search.dart';
 import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
+import 'package:allflow/shared/widgets/app_soft_edge_blur.dart';
 import 'package:allflow/shared/widgets/app_top_fade_mask.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
@@ -1095,6 +1097,37 @@ void main() {
     expect(await circleIconHasShadowFor(AppActionVariant.neutral), isTrue);
   });
 
+  testWidgets('AppIconButton shadow scales inside shared press motion',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppIconButton(
+            icon: Icons.search,
+            tooltip: '搜索',
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+
+    final shadow = find
+        .descendant(
+          of: find.byType(AppPressMotion),
+          matching: find.byType(DecoratedBox),
+        )
+        .evaluate()
+        .map((element) => element.widget)
+        .whereType<DecoratedBox>()
+        .where((box) {
+      final decoration = box.decoration;
+      return decoration is ShapeDecoration &&
+          decoration.shadows != null &&
+          decoration.shadows!.isNotEmpty;
+    });
+    expect(shadow, isNotEmpty);
+  });
+
   testWidgets('AppHeaderRoundIconAction enforces standard header style', (
     tester,
   ) async {
@@ -1324,14 +1357,15 @@ void main() {
     expect(find.byTooltip('返回'), findsOneWidget);
     expect(find.byTooltip('保存'), findsOneWidget);
     expect(find.byKey(AppTopFadeMask.scaffoldKey), findsOneWidget);
-    final fadeOverlay = tester.widget<DecoratedBox>(
+    final fadeOverlay = tester.widget<AppSoftEdgeBlur>(
       find.descendant(
         of: find.byKey(AppTopFadeMask.scaffoldKey),
-        matching: find.byKey(AppTopFadeMask.contentShaderKey),
+        matching: find.byType(AppSoftEdgeBlur),
       ),
     );
-    expect((fadeOverlay.decoration as BoxDecoration).gradient, isNotNull);
+    expect(fadeOverlay.direction, AppEdgeFadeDirection.top);
     expect(find.byType(ShaderMask), findsNothing);
+    expect(find.byType(BackdropFilter), findsNothing);
   });
 
   testWidgets('AppHeaderActionSlot fixes leading and actions positions', (

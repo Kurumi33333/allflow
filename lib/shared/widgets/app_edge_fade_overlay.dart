@@ -1,4 +1,3 @@
-import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/shared/widgets/app_edge_fade.dart';
 import 'package:flutter/material.dart';
 
@@ -30,41 +29,30 @@ class AppEdgeFadeOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final color =
-        surfaceColor ?? (isDark ? AppColors.darkSurface : AppColors.background);
-    final decoration = BoxDecoration(
-      gradient: AppEdgeFadeGradient.vertical(
-        direction: direction,
-        color: color,
-      ),
+    final alignment = switch (direction) {
+      AppEdgeFadeDirection.top => Alignment.topCenter,
+      AppEdgeFadeDirection.bottom => Alignment.bottomCenter,
+    };
+    final paddedContent = Padding(
+      padding: padding ?? EdgeInsets.zero,
+      child: child,
     );
+    final content = fadeExtent == null
+        ? paddedContent
+        : IntrinsicHeight(child: paddedContent);
     if (fadeExtent == null) {
-      return Container(
+      return KeyedSubtree(
         key: containerKey,
-        padding: padding,
-        decoration: decoration,
-        child: child,
+        child: content,
       );
     }
 
     return SizedBox(
       key: containerKey,
       height: fadeExtent,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          DecoratedBox(decoration: decoration),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Padding(
-              padding: padding ?? EdgeInsets.zero,
-              child: child,
-            ),
-          ),
-        ],
+      child: Align(
+        alignment: alignment,
+        child: content,
       ),
     );
   }

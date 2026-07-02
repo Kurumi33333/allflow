@@ -19,6 +19,7 @@ import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
+import 'package:allflow/shared/widgets/app_soft_edge_blur.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
@@ -498,22 +499,24 @@ void main() {
     );
   });
 
-  testWidgets('Review drafts bottom actions use tokenized fade background', (
+  testWidgets('Review drafts bottom actions use tokenized soft edge blur', (
     tester,
   ) async {
-    await tester.pumpWidget(_buildTestApp(_reviewDraftsActionsHarness(false)));
+    await tester.pumpWidget(_buildTestApp(const ReviewDraftsPage()));
+    await tester.pumpAndSettle();
 
-    final decoration = _reviewDraftsActionsDecoration(tester);
-    final gradient = decoration.gradient as LinearGradient;
+    final blur = _largeTitleSoftEdgeBlur(tester);
+    final bottomEdge = blur.edges!.firstWhere(
+      (edge) => edge.direction == AppEdgeFadeDirection.bottom,
+    );
 
-    expect(decoration.color, isNull);
-    expect(decoration.boxShadow, isNull);
-    expect(gradient.begin, Alignment.topCenter);
-    expect(gradient.end, Alignment.bottomCenter);
-    expect(gradient.stops, AppPageLayoutTokens.edgeFadeCurveStops);
-    expect(gradient.colors.first.a, 0);
-    expect(gradient.colors[4].a, 0.5);
-    expect(gradient.colors.last, AppColors.surfaceRaised);
+    expect(bottomEdge.edgeExtent, AppLargeTitleTokens.bottomEdgeBlurExtent);
+    expect(
+      bottomEdge.tintColor,
+      AppColors.background.withValues(
+        alpha: AppPageLayoutTokens.softEdgeTintAlpha,
+      ),
+    );
     final fadeContainer = tester.widget<SizedBox>(
       find.byKey(AppEdgeFadeOverlay.reviewDraftsBottomKey),
     );
@@ -527,17 +530,18 @@ void main() {
     );
   });
 
-  testWidgets('Review drafts bottom actions use dark fade background', (
+  testWidgets('Review drafts bottom actions do not blur their own buttons', (
     tester,
   ) async {
     await tester.pumpWidget(_buildTestApp(_reviewDraftsActionsHarness(true)));
 
-    final decoration = _reviewDraftsActionsDecoration(tester);
-    final gradient = decoration.gradient as LinearGradient;
-
-    expect(gradient.colors.first.a, 0);
-    expect(gradient.colors[4].a, 0.5);
-    expect(gradient.colors.last, AppColors.darkSurfaceRaised);
+    expect(
+      find.descendant(
+        of: find.byKey(AppEdgeFadeOverlay.reviewDraftsBottomKey),
+        matching: find.byType(AppSoftEdgeBlur),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('Review drafts bottom actions float over draft list', (
@@ -571,30 +575,17 @@ void main() {
     expect(find.byType(AppLargeTitleSliverHeader), findsOneWidget);
     expect(find.byKey(AppLargeTitleSliverHeader.backgroundKey), findsNothing);
     expect(
-        find.byKey(AppLargeTitlePageScaffold.contentMaskKey), findsOneWidget);
-    expect(
       find.byKey(AppLargeTitlePageScaffold.overlayChromeKey),
       findsOneWidget,
     );
-    final topFade = tester.widget<Positioned>(
-      find.byKey(AppLargeTitlePageScaffold.contentMaskKey),
-    );
-    final maskContext = tester.element(
-      find.byKey(AppLargeTitlePageScaffold.contentMaskKey),
-    );
+    final blur = _largeTitleSoftEdgeBlur(tester);
     expect(
-      topFade.height,
-      MediaQuery.paddingOf(maskContext).top +
-          AppLargeTitleTokens.topFadeOverlayExtent,
+      blur.edges!.map((edge) => edge.direction),
+      containsAll([
+        AppEdgeFadeDirection.top,
+        AppEdgeFadeDirection.bottom,
+      ]),
     );
-    final fadeDecoration = tester.widget<DecoratedBox>(
-      find.byKey(AppLargeTitlePageScaffold.contentFadeTailKey),
-    );
-    final gradient = fadeDecoration.decoration as BoxDecoration;
-    final linearGradient = gradient.gradient as LinearGradient;
-    expect(linearGradient.begin, Alignment.topCenter);
-    expect(linearGradient.end, Alignment.bottomCenter);
-    expect(linearGradient.colors.last.a, 0);
     expect(
       find.descendant(
         of: find.byType(AppLargeTitlePageScaffold),
@@ -651,16 +642,10 @@ Widget _reviewDraftsActionsHarness(bool isDark) {
   );
 }
 
-BoxDecoration _reviewDraftsActionsDecoration(WidgetTester tester) {
-  final decoratedBox = tester.widget<DecoratedBox>(
-    find
-        .descendant(
-          of: find.byKey(AppEdgeFadeOverlay.reviewDraftsBottomKey),
-          matching: find.byType(DecoratedBox),
-        )
-        .first,
+AppSoftEdgeBlur _largeTitleSoftEdgeBlur(WidgetTester tester) {
+  return tester.widget<AppSoftEdgeBlur>(
+    find.byType(AppSoftEdgeBlur),
   );
-  return decoratedBox.decoration as BoxDecoration;
 }
 
 Widget _reviewDraftCardHarness() {

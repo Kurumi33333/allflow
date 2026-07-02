@@ -1,5 +1,6 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
@@ -12,7 +13,7 @@ import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
-import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -110,7 +111,7 @@ void main() {
       of: grid,
       matching: find.byWidgetPredicate(
         (widget) =>
-            widget is AppHeaderRoundIconAction &&
+            widget is AppIconButton &&
             widget.icon == AppIcons.chevron_left_rounded,
       ),
     );
@@ -118,7 +119,7 @@ void main() {
       of: grid,
       matching: find.byWidgetPredicate(
         (widget) =>
-            widget is AppHeaderRoundIconAction &&
+            widget is AppIconButton &&
             widget.icon == AppIcons.chevron_right_rounded,
       ),
     );
@@ -126,7 +127,7 @@ void main() {
       of: grid,
       matching: find.byWidgetPredicate(
         (widget) =>
-            widget is AppHeaderRoundIconAction &&
+            widget is AppIconButton &&
             widget.icon == AppIcons.keyboard_arrow_down,
       ),
     );
@@ -135,6 +136,12 @@ void main() {
     expect(monthTitle, findsOneWidget);
     expect(nextButton, findsOneWidget);
     expect(toggleButton, findsOneWidget);
+    for (final button in [previousButton, nextButton, toggleButton]) {
+      final iconButton = tester.widget<AppIconButton>(button);
+      expect(iconButton.variant, AppActionVariant.tertiary);
+      expect(iconButton.shadowEnabled, isFalse);
+      expect(iconButton.shadow, isNull);
+    }
     expect(
       tester.getRect(previousButton).right,
       lessThan(tester.getRect(monthTitle).left),

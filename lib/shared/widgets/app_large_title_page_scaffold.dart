@@ -1,8 +1,10 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/shared/widgets/app_edge_fade.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_soft_edge_blur.dart';
 import 'package:flutter/material.dart';
 
 class AppLargeTitlePageScaffold extends StatefulWidget {
@@ -19,9 +21,6 @@ class AppLargeTitlePageScaffold extends StatefulWidget {
     this.controller,
   });
 
-  static const contentMaskKey = Key('app-large-title-content-mask');
-  static const contentFadeSolidKey = Key('app-large-title-content-fade-solid');
-  static const contentFadeTailKey = Key('app-large-title-content-fade-tail');
   static const overlayChromeKey = Key('app-large-title-overlay-chrome');
 
   final String title;
@@ -122,8 +121,16 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
         ],
       ),
     );
-    final topFadeOverlay = _LargeTitleTopFadeOverlay(
-      backgroundColor: effectiveBackground,
+    final edgeTint = effectiveBackground.withValues(
+      alpha: AppPageLayoutTokens.softEdgeTintAlpha,
+    );
+    final blurredScrollView = ValueListenableBuilder<double>(
+      valueListenable: _collapseProgress,
+      builder: (context, progress, child) => _LargeTitleScrollEdgeBlur(
+        progress: progress,
+        tintColor: edgeTint,
+        child: scrollView,
+      ),
     );
     final chromeOverlay = ValueListenableBuilder<double>(
       valueListenable: _collapseProgress,
@@ -144,8 +151,7 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          scrollView,
-          topFadeOverlay,
+          blurredScrollView,
           ...widget.overlays,
           chromeOverlay,
         ],
@@ -154,49 +160,45 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
   }
 }
 
-class _LargeTitleTopFadeOverlay extends StatelessWidget {
-  const _LargeTitleTopFadeOverlay({
-    required this.backgroundColor,
+class _LargeTitleScrollEdgeBlur extends StatelessWidget {
+  const _LargeTitleScrollEdgeBlur({
+    required this.progress,
+    required this.tintColor,
+    required this.child,
   });
 
-  final Color backgroundColor;
+  final double progress;
+  final Color tintColor;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
-    final fadeHeight = topPadding + AppLargeTitleTokens.topFadeOverlayExtent;
-    return Positioned(
-      key: AppLargeTitlePageScaffold.contentMaskKey,
-      left: 0,
-      right: 0,
-      top: 0,
-      height: fadeHeight,
-      child: IgnorePointer(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: topPadding + AppLargeTitleTokens.topFadeSolidExtent,
-              child: ColoredBox(
-                key: AppLargeTitlePageScaffold.contentFadeSolidKey,
-                color: backgroundColor,
-              ),
-            ),
-            SizedBox(
-              height: AppLargeTitleTokens.topFadeTailExtent,
-              child: DecoratedBox(
-                key: AppLargeTitlePageScaffold.contentFadeTailKey,
-                decoration: BoxDecoration(
-                  gradient: AppEdgeFadeGradient.vertical(
-                    direction: AppEdgeFadeDirection.top,
-                    color: backgroundColor,
-                  ),
-                ),
-              ),
-            ),
-          ],
+    final topEdgeExtent =
+        topPadding + AppLargeTitleTokens.topFadeOverlayExtentFor(progress);
+    final topSolidExtent = topPadding + AppLargeTitleTokens.topFadeSolidExtent;
+    final topVisibleUntil = topEdgeExtent <= 0
+        ? AppPageLayoutTokens.softEdgeVisibleStop
+        : (topSolidExtent / topEdgeExtent).clamp(
+            AppPageLayoutTokens.softEdgeVisibleStop,
+            AppPageLayoutTokens.softEdgeTransparentStop,
+          );
+
+    return AppSoftEdgeBlur.edges(
+      edges: [
+        AppSoftEdgeBlurEdge(
+          direction: AppEdgeFadeDirection.top,
+          edgeExtent: topEdgeExtent,
+          tintColor: tintColor,
+          visibleUntil: topVisibleUntil.toDouble(),
         ),
-      ),
+        AppSoftEdgeBlurEdge(
+          direction: AppEdgeFadeDirection.bottom,
+          edgeExtent: AppLargeTitleTokens.bottomEdgeBlurExtent,
+          tintColor: tintColor,
+        ),
+      ],
+      child: child,
     );
   }
 }

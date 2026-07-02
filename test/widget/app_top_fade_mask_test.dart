@@ -2,12 +2,14 @@ import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_edge_fade.dart';
+import 'package:allflow/shared/widgets/app_soft_edge_blur.dart';
 import 'package:allflow/shared/widgets/app_top_fade_mask.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:soft_edge_blur/soft_edge_blur.dart';
 
 void main() {
-  testWidgets('uses a bounded overlay gradient for top fade', (tester) async {
+  testWidgets('uses soft edge blur for top fade', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -19,12 +21,21 @@ void main() {
       ),
     );
 
-    final overlay = tester.widget<DecoratedBox>(
-      find.byKey(AppTopFadeMask.contentShaderKey),
+    final blur = tester.widget<AppSoftEdgeBlur>(
+      find.descendant(
+        of: find.byKey(AppTopFadeMask.contentShaderKey),
+        matching: find.byType(AppSoftEdgeBlur),
+      ),
     );
-    expect((overlay.decoration as BoxDecoration).gradient, isNotNull);
+    expect(blur.direction, AppEdgeFadeDirection.top);
+    expect(blur.edgeExtent, 80);
+    expect(find.byType(SoftEdgeBlur), findsOneWidget);
     expect(find.byType(ShaderMask), findsNothing);
     expect(find.byType(BackdropFilter), findsNothing);
+    expect(AppPageLayoutTokens.softEdgeBlurSigma, 18);
+    expect(AppPageLayoutTokens.softEdgeTintAlpha, 0.08);
+    expect(AppPageLayoutTokens.softEdgeVisibleStop, 0);
+    expect(AppPageLayoutTokens.softEdgeTransparentStop, 1);
     expect(
       AppPageLayoutTokens.edgeFadeCurveStops,
       const [0.0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1.0],
@@ -32,6 +43,47 @@ void main() {
     expect(AppPageLayoutTokens.edgeFadeCurveOpacities.first, 0);
     expect(AppPageLayoutTokens.edgeFadeCurveOpacities[4], 0.5);
     expect(AppPageLayoutTokens.edgeFadeCurveOpacities.last, 1);
+  });
+
+  testWidgets('soft edge blur forwards top and bottom edges to package', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AppSoftEdgeBlur.edges(
+            edges: [
+              AppSoftEdgeBlurEdge(
+                direction: AppEdgeFadeDirection.top,
+                edgeExtent: 96,
+                visibleUntil: 0.75,
+              ),
+              AppSoftEdgeBlurEdge(
+                direction: AppEdgeFadeDirection.bottom,
+                edgeExtent: 176,
+              ),
+            ],
+            child: ColoredBox(color: Colors.red),
+          ),
+        ),
+      ),
+    );
+
+    final softEdgeBlur = tester.widget<SoftEdgeBlur>(
+      find.byType(SoftEdgeBlur),
+    );
+    final topEdge = softEdgeBlur.edges.firstWhere(
+      (edge) => edge.type == EdgeType.topEdge,
+    );
+    final bottomEdge = softEdgeBlur.edges.firstWhere(
+      (edge) => edge.type == EdgeType.bottomEdge,
+    );
+
+    expect(topEdge.size, 96);
+    expect(topEdge.controlPoints.length, 3);
+    expect(topEdge.controlPoints[1].position, 0.75);
+    expect(bottomEdge.size, 176);
+    expect(bottomEdge.controlPoints.length, 2);
   });
 
   test('large title fade spans the expanded header', () {
@@ -43,7 +95,22 @@ void main() {
       AppLargeTitleTokens.topFadeSolidExtent,
       AppLargeTitleTokens.collapsedHeight,
     );
-    expect(AppLargeTitleTokens.topFadeTailExtent, AppSpacing.md4);
+    expect(
+      AppLargeTitleTokens.topFadeTailExtent,
+      AppLargeTitleTokens.topFadeExpandedTailExtent,
+    );
+    expect(
+      AppLargeTitleTokens.topFadeCollapsedTailExtent,
+      AppLargeTitleTokens.collapsedHeight,
+    );
+    expect(
+      AppLargeTitleTokens.topFadeTailExtentFor(0),
+      AppLargeTitleTokens.topFadeExpandedTailExtent,
+    );
+    expect(
+      AppLargeTitleTokens.topFadeTailExtentFor(1),
+      AppLargeTitleTokens.topFadeCollapsedTailExtent,
+    );
     expect(
       AppLargeTitleTokens.topFadeOverlayExtent,
       AppLargeTitleTokens.collapsedHeight + AppSpacing.md4,
