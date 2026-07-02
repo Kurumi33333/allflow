@@ -17,10 +17,23 @@ abstract final class AppLargeTitleTokens {
   static const double horizontalPadding = AppSpacing.pageHorizontal;
   static const double actionSize = AppActionTokens.iconBtnSizeMd;
   static const double topFadeSolidExtent = collapsedHeight;
-  static const double topFadeTailExtent = AppSpacing.md4;
+  static const double topFadeExpandedTailExtent = AppSpacing.md4;
+  static const double topFadeCollapsedTailExtent = collapsedHeight;
+  static const double topFadeTailExtent = topFadeExpandedTailExtent;
   static const double topFadeOverlayExtent =
       topFadeSolidExtent + topFadeTailExtent;
   static const double topFadeContentExtent = expandedHeight + AppSpacing.lg;
+  static const double bottomEdgeBlurExtent = topFadeContentExtent;
+
+  static double topFadeTailExtentFor(double collapseProgress) {
+    final progress = collapseProgress.clamp(0.0, 1.0).toDouble();
+    return topFadeExpandedTailExtent +
+        (topFadeCollapsedTailExtent - topFadeExpandedTailExtent) * progress;
+  }
+
+  static double topFadeOverlayExtentFor(double collapseProgress) {
+    return topFadeSolidExtent + topFadeTailExtentFor(collapseProgress);
+  }
 
   static double actionGroupWidth(int count) {
     if (count <= 0) return 0;

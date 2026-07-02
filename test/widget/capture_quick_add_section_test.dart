@@ -119,6 +119,7 @@ void main() {
     focusNode.requestFocus();
     await tester.pump();
     expect(focusNode.hasFocus, isTrue);
+    expect(FocusManager.instance.primaryFocus, focusNode);
     final attachmentMenu = tester.widget<AppHeaderRoundMenuAction>(
       find.byKey(const Key('captureQuickAddAttachmentButton')),
     );
@@ -128,6 +129,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(focusNode.hasFocus, isTrue);
+    expect(FocusManager.instance.primaryFocus, focusNode);
     expect(find.text('拍照'), findsOneWidget);
     expect(find.text('相册'), findsOneWidget);
 

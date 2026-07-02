@@ -6,6 +6,7 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
+import 'package:smooth_sheets/smooth_sheets.dart';
 
 Future<T?> showAppBottomSheet<T>({
   required BuildContext context,
@@ -13,54 +14,78 @@ Future<T?> showAppBottomSheet<T>({
   bool isDismissible = true,
   bool enableDrag = true,
 }) {
-  return showModalBottomSheet<T>(
-    context: context,
-    isScrollControlled: true,
-    isDismissible: isDismissible,
-    enableDrag: enableDrag,
-    useSafeArea: false,
-    backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(
-      alpha: AppBottomPanelTokens.barrierOpacity,
+  final surfaceKey = GlobalKey();
+  return Navigator.of(context).push<T>(
+    ModalSheetRoute<T>(
+      barrierDismissible: isDismissible,
+      swipeDismissible: enableDrag,
+      transitionDuration: AppBottomPanelTokens.motionDuration,
+      transitionCurve: AppMotion.standard,
+      barrierColor: Colors.black.withValues(
+        alpha: AppBottomPanelTokens.barrierOpacity,
+      ),
+      viewportBuilder: (context, child) {
+        return AppBottomSheetOutsideDismissListener(
+          enabled: isDismissible,
+          surfaceKey: surfaceKey,
+          onDismiss: () => Navigator.of(context).maybePop(),
+          child: SheetViewport(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: child,
+          ),
+        );
+      },
+      builder: (context) {
+        return Sheet(
+          snapGrid: const SheetSnapGrid.single(snap: SheetOffset(1)),
+          dragConfiguration: enableDrag
+              ? const SheetDragConfiguration()
+              : SheetDragConfiguration.disabled,
+          child: MediaQuery.removeViewInsets(
+            context: context,
+            removeBottom: true,
+            child: _AppBottomSheetSurfaceMeasureScope(
+              surfaceKey: surfaceKey,
+              child: builder(context),
+            ),
+          ),
+        );
+      },
     ),
-    constraints: const BoxConstraints(maxWidth: double.infinity),
-    builder: (context) {
-      final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-      final sheet = MediaQuery.removeViewInsets(
-        context: context,
-        removeBottom: true,
-        child: builder(context),
-      );
-      return AnimatedPadding(
-        duration: AppBottomPanelTokens.motionDuration,
-        curve: AppMotion.standard,
-        padding: EdgeInsets.only(bottom: bottomInset),
-        child: isDismissible
-            ? _AppBottomSheetOutsideDismissScope(child: sheet)
-            : sheet,
-      );
-    },
   );
 }
 
-class _AppBottomSheetOutsideDismissScope extends StatelessWidget {
-  const _AppBottomSheetOutsideDismissScope({required this.child});
+class AppBottomSheetOutsideDismissListener extends StatelessWidget {
+  const AppBottomSheetOutsideDismissListener({
+    super.key,
+    required this.enabled,
+    required this.surfaceKey,
+    required this.onDismiss,
+    required this.child,
+  });
 
+  final bool enabled;
+  final GlobalKey surfaceKey;
+  final VoidCallback onDismiss;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Positioned.fill(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => Navigator.of(context).maybePop(),
-          ),
-        ),
-        child,
-      ],
+    if (!enabled) return child;
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (event) {
+        final renderObject = surfaceKey.currentContext?.findRenderObject();
+        if (renderObject is! RenderBox || !renderObject.hasSize) return;
+        final topLeft = renderObject.localToGlobal(Offset.zero);
+        final surfaceRect = topLeft & renderObject.size;
+        if (!surfaceRect.contains(event.position)) {
+          onDismiss();
+        }
+      },
+      child: child,
     );
   }
 }
@@ -77,6 +102,7 @@ class AppBottomSheetScaffold extends StatelessWidget {
     this.includeBottomSafeArea = true,
     this.onHandleVerticalDragUpdate,
     this.onHandleVerticalDragEnd,
+    this.surfaceMeasureKey,
   });
 
   static const heightMotionKey = Key('app-bottom-sheet-height-motion');
@@ -90,6 +116,7 @@ class AppBottomSheetScaffold extends StatelessWidget {
   final bool includeBottomSafeArea;
   final GestureDragUpdateCallback? onHandleVerticalDragUpdate;
   final GestureDragEndCallback? onHandleVerticalDragEnd;
+  final GlobalKey? surfaceMeasureKey;
 
   @override
   Widget build(BuildContext context) {
@@ -116,6 +143,8 @@ class AppBottomSheetScaffold extends StatelessWidget {
                 height: height,
                 bottomPadding: bottomPadding,
                 panelColor: panelColor,
+                surfaceMeasureKey: surfaceMeasureKey ??
+                    _AppBottomSheetSurfaceMeasureScope.maybeOf(context),
                 showDragHandle: showDragHandle,
                 dragHandleKey: dragHandleKey,
                 onHandleVerticalDragUpdate: onHandleVerticalDragUpdate,
@@ -136,6 +165,7 @@ class _BottomSheetSurface extends StatelessWidget {
     required this.height,
     required this.bottomPadding,
     required this.panelColor,
+    required this.surfaceMeasureKey,
     required this.showDragHandle,
     required this.dragHandleKey,
     required this.onHandleVerticalDragUpdate,
@@ -147,6 +177,7 @@ class _BottomSheetSurface extends StatelessWidget {
   final double? height;
   final double bottomPadding;
   final Color panelColor;
+  final GlobalKey? surfaceMeasureKey;
   final bool showDragHandle;
   final Key? dragHandleKey;
   final GestureDragUpdateCallback? onHandleVerticalDragUpdate;
@@ -170,7 +201,7 @@ class _BottomSheetSurface extends StatelessWidget {
   }
 
   Widget _buildContainer(double? currentHeight) {
-    return Container(
+    final container = Container(
       key: surfaceKey,
       width: double.infinity,
       height: currentHeight,
@@ -199,6 +230,30 @@ class _BottomSheetSurface extends StatelessWidget {
         child: child,
       ),
     );
+    final measureKey = surfaceMeasureKey;
+    if (measureKey == null) return container;
+    return KeyedSubtree(key: measureKey, child: container);
+  }
+}
+
+class _AppBottomSheetSurfaceMeasureScope extends InheritedWidget {
+  const _AppBottomSheetSurfaceMeasureScope({
+    required this.surfaceKey,
+    required super.child,
+  });
+
+  final GlobalKey surfaceKey;
+
+  static GlobalKey? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<
+            _AppBottomSheetSurfaceMeasureScope>()
+        ?.surfaceKey;
+  }
+
+  @override
+  bool updateShouldNotify(_AppBottomSheetSurfaceMeasureScope oldWidget) {
+    return surfaceKey != oldWidget.surfaceKey;
   }
 }
 

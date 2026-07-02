@@ -67,6 +67,7 @@ class AppHeaderRoundMenuAction<T> extends StatelessWidget {
       barrierDismissible: true,
       barrierLabel: '关闭菜单',
       barrierColor: Colors.transparent,
+      requestFocus: requestFocus == true,
       transitionDuration: AppMotion.fast,
       pageBuilder: (context, animation, secondaryAnimation) => Focus(
         autofocus: requestFocus == true,

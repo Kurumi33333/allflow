@@ -1,4 +1,6 @@
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/shared/widgets/app_edge_fade.dart';
+import 'package:allflow/shared/widgets/app_soft_edge_blur.dart';
 import 'package:flutter/material.dart';
 
 class AppTopFadeMask extends StatelessWidget {
@@ -20,28 +22,16 @@ class AppTopFadeMask extends StatelessWidget {
   Widget build(BuildContext context) {
     final overlayColor =
         backgroundColor ?? Theme.of(context).scaffoldBackgroundColor;
-    return Stack(
-      fit: StackFit.passthrough,
-      children: [
-        child,
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          height: fadeHeight,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              key: contentShaderKey,
-              decoration: BoxDecoration(
-                gradient: AppEdgeFadeGradient.vertical(
-                  direction: AppEdgeFadeDirection.top,
-                  color: overlayColor,
-                ),
-              ),
-            ),
-          ),
+    return KeyedSubtree(
+      key: contentShaderKey,
+      child: AppSoftEdgeBlur(
+        direction: AppEdgeFadeDirection.top,
+        edgeExtent: fadeHeight,
+        tintColor: overlayColor.withValues(
+          alpha: AppPageLayoutTokens.softEdgeTintAlpha,
         ),
-      ],
+        child: child,
+      ),
     );
   }
 }

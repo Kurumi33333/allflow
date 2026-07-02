@@ -112,8 +112,9 @@ void main() {
       expect(largeTitleScaffold, isNot(contains('ShaderMask')));
       expect(largeTitleScaffold, isNot(contains('BackdropFilter')));
       expect(largeTitleScaffold, isNot(contains('ImageFiltered')));
-      expect(largeTitleScaffold, contains('AppEdgeFadeGradient'));
-      expect(largeTitleScaffold, contains('DecoratedBox'));
+      expect(largeTitleScaffold, contains('AppSoftEdgeBlur.edges'));
+      expect(largeTitleScaffold, contains('bottomEdgeBlurExtent'));
+      expect(largeTitleScaffold, isNot(contains('AppEdgeFadeGradient')));
 
       expect(inboxSections, contains('AppDiffTaskSliverListMotion<Task>'));
       expect(inboxSections, isNot(contains('_InboxPendingTaskList')));
@@ -279,6 +280,7 @@ void main() {
       ).readAsStringSync();
 
       expect(topFade, isNot(contains('ShaderMask')));
+      expect(topFade, contains('AppSoftEdgeBlur'));
       expect(largeTitle, isNot(contains('Opacity(')));
       expect(card, contains('AppShadows.surfaceCard(isDark)'));
       expect(captureFab, contains('AppMotion.reduceExpensiveEffects(context)'));

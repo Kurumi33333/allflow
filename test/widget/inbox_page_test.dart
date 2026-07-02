@@ -13,9 +13,11 @@ import 'package:allflow/features/tasks/presentation/providers/today_tasks_provid
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_inline_header_search.dart';
+import 'package:allflow/shared/widgets/app_edge_fade.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/app_search_highlighted_text.dart';
+import 'package:allflow/shared/widgets/app_soft_edge_blur.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,10 +106,6 @@ void main() {
       expect(find.byType(AppLargeTitlePageScaffold), findsOneWidget);
       expect(find.byType(AppLargeTitleSliverHeader), findsOneWidget);
       expect(
-        find.byKey(AppLargeTitlePageScaffold.contentMaskKey),
-        findsOneWidget,
-      );
-      expect(
         find.byKey(AppLargeTitlePageScaffold.overlayChromeKey),
         findsOneWidget,
       );
@@ -118,33 +116,29 @@ void main() {
         ),
         findsNothing,
       );
-      final fade = find.byKey(AppLargeTitlePageScaffold.contentMaskKey);
-      final solidFade =
-          find.byKey(AppLargeTitlePageScaffold.contentFadeSolidKey);
-      final fadeTail = find.byKey(AppLargeTitlePageScaffold.contentFadeTailKey);
-      final largeTitle = find.descendant(
-        of: find.byKey(AppLargeTitleSliverHeader.largeTitleKey),
-        matching: find.text('收集箱'),
-      );
       final maskContext = tester.element(
-        find.byKey(AppLargeTitlePageScaffold.contentMaskKey),
+        find.byType(AppLargeTitlePageScaffold),
       );
+      final softEdgeBlur = tester.widget<AppSoftEdgeBlur>(
+        find.byType(AppSoftEdgeBlur),
+      );
+      final topEdge = softEdgeBlur.edges!.firstWhere(
+        (edge) => edge.direction == AppEdgeFadeDirection.top,
+      );
+      final bottomEdge = softEdgeBlur.edges!.firstWhere(
+        (edge) => edge.direction == AppEdgeFadeDirection.bottom,
+      );
+      expect(topEdge.direction, AppEdgeFadeDirection.top);
       expect(
-        tester.getSize(fade).height,
+        topEdge.edgeExtent,
         MediaQuery.paddingOf(maskContext).top +
             AppLargeTitleTokens.topFadeOverlayExtent,
       );
-      expect(tester.getSize(solidFade).width, tester.getSize(fade).width);
-      expect(tester.getSize(fadeTail).width, tester.getSize(fade).width);
       expect(
-        tester.getRect(fadeTail).bottom,
-        lessThanOrEqualTo(tester.getRect(largeTitle).top),
+        topEdge.visibleUntil,
+        greaterThan(0),
       );
-      final tailDecoration =
-          tester.widget<DecoratedBox>(fadeTail).decoration as BoxDecoration;
-      final tailGradient = tailDecoration.gradient as LinearGradient;
-      expect(tailGradient.colors.first.a, 1);
-      expect(tailGradient.colors.last.a, 0);
+      expect(bottomEdge.edgeExtent, AppLargeTitleTokens.bottomEdgeBlurExtent);
     });
 
     testWidgets('shows global inbox statistics and keeps them during search', (
@@ -250,14 +244,23 @@ void main() {
         ),
         1,
       );
-      final tailDecoration = tester
-          .widget<DecoratedBox>(
-            find.byKey(AppLargeTitlePageScaffold.contentFadeTailKey),
-          )
-          .decoration as BoxDecoration;
-      final tailGradient = tailDecoration.gradient as LinearGradient;
-      expect(tailGradient.colors.first.a, 1);
-      expect(tailGradient.colors.last.a, 0);
+      final softEdgeBlur = tester.widget<AppSoftEdgeBlur>(
+        find.byType(AppSoftEdgeBlur),
+      );
+      final topEdge = softEdgeBlur.edges!.firstWhere(
+        (edge) => edge.direction == AppEdgeFadeDirection.top,
+      );
+      expect(
+        softEdgeBlur.edges!.map((edge) => edge.direction),
+        containsAll([
+          AppEdgeFadeDirection.top,
+          AppEdgeFadeDirection.bottom,
+        ]),
+      );
+      expect(
+        topEdge.edgeExtent,
+        AppLargeTitleTokens.topFadeOverlayExtentFor(1),
+      );
       expect(find.text('任务 0'), findsOneWidget);
     });
 
