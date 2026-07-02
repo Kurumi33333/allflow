@@ -21,6 +21,8 @@ import 'package:allflow/models/space.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/shared_task_card.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/services/speech/speech_service.dart';
@@ -53,6 +55,14 @@ class _FakeSpacesNotifier extends SpacesNotifier {
 
   @override
   Future<List<Space>> build() async => _spaces;
+}
+
+class _FakePinnedSpaceIdsNotifier extends PinnedSpaceIdsNotifier {
+  @override
+  List<String> build() => const [];
+
+  @override
+  Future<void> toggle(String spaceId) async {}
 }
 
 class _FakeSharedTasksNotifier extends SharedTasksNotifier {
@@ -110,6 +120,12 @@ void main() {
           spacesProvider.overrideWith(
             () => _FakeSpacesNotifier(buildPerformanceSpaces(500)),
           ),
+          todayTasksProvider.overrideWith(
+            () => _FakeTodayTasksNotifier(const <Task>[]),
+          ),
+          pinnedSpaceIdsProvider.overrideWith(
+            _FakePinnedSpaceIdsNotifier.new,
+          ),
           sharedTasksProvider.overrideWith(_FakeSharedTasksNotifier.new),
           pendingSpaceApplicationsProvider.overrideWith(
             (ref) => const Stream.empty(),
@@ -136,6 +152,12 @@ void main() {
           spacesProvider.overrideWith(
             () => _FakeSpacesNotifier(buildPerformanceSpaces(500)),
           ),
+          todayTasksProvider.overrideWith(
+            () => _FakeTodayTasksNotifier(const <Task>[]),
+          ),
+          pinnedSpaceIdsProvider.overrideWith(
+            _FakePinnedSpaceIdsNotifier.new,
+          ),
           sharedTasksProvider.overrideWith(_FakeSharedTasksNotifier.new),
           pendingSpaceApplicationsProvider.overrideWith(
             (ref) => const Stream.empty(),
@@ -149,6 +171,42 @@ void main() {
       find.byType(SpacesSpaceCard).evaluate().length,
       lessThan(PerformanceBudget.maxInitialVisibleRows),
     );
+  });
+
+  testWidgets('light shadows on cards and round buttons stay within budget', (
+    tester,
+  ) async {
+    final baseline = await measureWidget(
+      'shadow stress baseline',
+      () async {
+        await tester.pumpWidget(
+          _buildTestApp(const _ShadowStressList(shadowsEnabled: false)),
+        );
+        await tester.pump();
+      },
+    );
+
+    final shadowed = await measureWidget(
+      'shadow stress enabled',
+      () async {
+        await tester.pumpWidget(
+          _buildTestApp(const _ShadowStressList(shadowsEnabled: true)),
+        );
+        await tester.pump();
+      },
+    );
+
+    final delta = shadowed.elapsed - baseline.elapsed;
+    final baselineMicros = baseline.elapsed.inMicroseconds;
+    final percent =
+        baselineMicros <= 0 ? 0 : delta.inMicroseconds * 100 / baselineMicros;
+
+    // ignore: avoid_print
+    print(
+      'shadow stress delta: ${delta.inMicroseconds / 1000}ms, '
+      '${percent.toStringAsFixed(1)}%',
+    );
+    expect(shadowed.elapsed, lessThan(PerformanceBudget.widgetHardLimit));
   });
 
   testWidgets('calendar lazily builds 1000 task rows', (tester) async {
@@ -314,6 +372,44 @@ void main() {
     expect(find.byType(ImageFiltered), findsNothing);
     expect(result.elapsed, lessThan(PerformanceBudget.widgetHardLimit));
   });
+}
+
+class _ShadowStressList extends StatelessWidget {
+  const _ShadowStressList({required this.shadowsEnabled});
+
+  final bool shadowsEnabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            for (var index = 0; index < 80; index += 1)
+              AppCard(
+                showShadow: shadowsEnabled,
+                child: Row(
+                  children: [
+                    Expanded(child: Text('阴影性能 $index')),
+                    for (final icon in [
+                      AppIcons.search_outlined,
+                      AppIcons.notifications_outlined,
+                      AppIcons.chevron_right,
+                    ])
+                      AppIconButton(
+                        icon: icon,
+                        tooltip: '操作',
+                        shadowEnabled: shadowsEnabled,
+                        onPressed: () {},
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _SettingsRouteHost extends StatelessWidget {

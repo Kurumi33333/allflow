@@ -35,7 +35,7 @@ void main() {
     expect(initial.style?.color, primary);
   });
 
-  testWidgets('profile page cards render without shadows', (tester) async {
+  testWidgets('profile page cards use shared card shadows', (tester) async {
     await tester.pumpWidget(
       _buildTestApp(
         Column(
@@ -64,7 +64,7 @@ void main() {
 
     final cards = tester.widgetList<AppCard>(find.byType(AppCard)).toList();
     expect(cards, hasLength(2));
-    expect(cards.every((card) => !card.showShadow), isTrue);
+    expect(cards.every((card) => card.showShadow), isTrue);
   });
 }
 

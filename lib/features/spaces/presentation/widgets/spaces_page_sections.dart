@@ -1,10 +1,9 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
-import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_spaces_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_space_card.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
-import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,12 +15,16 @@ class SpacesPageSections extends StatelessWidget {
     required this.spacesAsync,
     required this.onOpenSpace,
     this.pendingSharedTaskSpaceIds = const <String>{},
+    this.activeTaskCounts = const <String, int>{},
+    this.completedTaskCounts = const <String, int>{},
   });
 
   final bool isDark;
   final AsyncValue<List<Space>> spacesAsync;
   final void Function(Space space) onOpenSpace;
   final Set<String> pendingSharedTaskSpaceIds;
+  final Map<String, int> activeTaskCounts;
+  final Map<String, int> completedTaskCounts;
 
   @override
   Widget build(BuildContext context) {
@@ -54,18 +57,12 @@ class SpacesPageSections extends StatelessWidget {
                   '${l10n.spacesMembers(spaces[index].memberCount)} · ${spaces[index].type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
               hasPendingSharedTasks:
                   pendingSharedTaskSpaceIds.contains(spaces[index].id),
+              activeTaskCount: activeTaskCounts[spaces[index].id] ?? 0,
+              completedTaskCount: completedTaskCounts[spaces[index].id] ?? 0,
               onTap: () => onOpenSpace(spaces[index]),
             ),
             if (index != spaces.length - 1)
-              Padding(
-                padding: const EdgeInsets.only(
-                  left: AppIconTokens.badgeSizeLg + AppSpacing.lg,
-                ),
-                child: Divider(
-                  height: 1,
-                  color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
-                ),
-              ),
+              const SizedBox(height: AppSpacesTokens.cardVerticalGap),
           ],
         ];
       },

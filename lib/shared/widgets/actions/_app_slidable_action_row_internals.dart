@@ -17,6 +17,7 @@ class AppSlideCapsuleAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final paneData = ActionPane.of(context);
     // startPane(alignment.x = -1) → 胶囊贴 lane 右沿（=卡片左沿）
     // endPane  (alignment.x =  1) → 胶囊贴 lane 左沿（=卡片右沿）
@@ -40,6 +41,7 @@ class AppSlideCapsuleAction extends StatelessWidget {
             onPressed: action.onPressed,
             semanticLabel: action.label,
             backgroundColor: action.backgroundColor,
+            boxShadow: AppShadows.iconActionSurface(isDark),
             customBorder: AppShapes.circle(),
             constraints: BoxConstraints(
               minWidth: buttonSize,

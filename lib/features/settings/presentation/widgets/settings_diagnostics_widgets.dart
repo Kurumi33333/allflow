@@ -80,6 +80,50 @@ class SettingsDiagnosticsLoading extends StatelessWidget {
   }
 }
 
+class SettingsDiagnosticsGuidance extends StatelessWidget {
+  const SettingsDiagnosticsGuidance({
+    super.key,
+    required this.title,
+    required this.message,
+  });
+
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final background =
+        isDark ? AppColors.darkSurfaceSecondary : AppColors.surface;
+    final titleColor =
+        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    final messageColor =
+        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.cardPadding),
+      decoration: ShapeDecoration(
+        color: background,
+        shape: AppShapes.smoothRect(AppRadius.sm),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: AppTypography.cardTitle.copyWith(color: titleColor),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            message,
+            style: AppTypography.meta.copyWith(color: messageColor),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class SettingsDiagnosticsError extends StatelessWidget {
   const SettingsDiagnosticsError({
     super.key,

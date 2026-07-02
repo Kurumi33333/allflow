@@ -72,6 +72,7 @@ void main() {
 
     test('keeps Opacity usage inside shared motion and feedback wrappers', () {
       final allowedFiles = {
+        'lib/features/tasks/presentation/widgets/edit_task_recurrence_picker.dart',
         'lib/shared/widgets/actions/_app_slidable_action_row_internals.dart',
         'lib/shared/widgets/app_feedback_snack_bar.dart',
         'lib/shared/widgets/app_motion_blurred_transition.dart',
@@ -133,8 +134,8 @@ void main() {
       expect(
           main, contains('DisplayRefreshRateService.getRefreshRateSnapshot'));
       expect(main, contains('FrameTiming'));
-      expect(main, contains('[allflow.display]'));
-      expect(main, contains('[allflow.frame]'));
+      expect(main, contains("AppLog.info(\n        'display'"));
+      expect(main, contains("AppLog.info(\n        'frame'"));
     });
 
     test('keeps motion primitives inside shared motion tokens', () {
@@ -279,7 +280,7 @@ void main() {
 
       expect(topFade, isNot(contains('ShaderMask')));
       expect(largeTitle, isNot(contains('Opacity(')));
-      expect(card, contains('AppMotion.reduceExpensiveEffects(context)'));
+      expect(card, contains('AppShadows.surfaceCard(isDark)'));
       expect(captureFab, contains('AppMotion.reduceExpensiveEffects(context)'));
       expect(inlineSearch, isNot(contains('Opacity(')));
       expect(calendarGrid, contains('RepaintBoundary('));

@@ -3,7 +3,6 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 
@@ -44,9 +43,8 @@ class AppCard extends StatelessWidget {
     final shadowOn = shadowEnabled ?? showShadow;
     final cardShape = AppShapes.smoothRect(cardRadius);
     // Card spec: no border; use shadow token for edge separation.
-    final resolvedShadow = AppMotion.reduceExpensiveEffects(context)
-        ? null
-        : shadow ?? (shadowOn ? AppShadows.surfaceCard(isDark) : null);
+    final resolvedShadow =
+        shadow ?? (shadowOn ? AppShadows.surfaceCard(isDark) : null);
     final cardChild = Padding(
       padding: padding ?? const EdgeInsets.all(AppSpacing.cardPadding),
       child: child,

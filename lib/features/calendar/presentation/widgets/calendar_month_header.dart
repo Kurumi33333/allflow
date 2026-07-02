@@ -31,13 +31,53 @@ class CalendarMonthHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
+        Expanded(
+          child: _CalendarMonthSwitcher(
+            visibleMonth: visibleMonth,
+            localeTag: localeTag,
+            isDark: isDark,
+            onPreviousMonth: onPreviousMonth,
+            onNextMonth: onNextMonth,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        _CalendarViewToggleButton(
+          isDark: isDark,
+          isExpanded: isExpanded,
+          onTap: onToggleExpanded,
+        ),
+      ],
+    );
+  }
+}
+
+class _CalendarMonthSwitcher extends StatelessWidget {
+  const _CalendarMonthSwitcher({
+    required this.visibleMonth,
+    required this.localeTag,
+    required this.isDark,
+    required this.onPreviousMonth,
+    required this.onNextMonth,
+  });
+
+  final DateTime visibleMonth;
+  final String localeTag;
+  final bool isDark;
+  final VoidCallback onPreviousMonth;
+  final VoidCallback onNextMonth;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
         AppHeaderRoundIconAction(
           icon: AppIcons.chevron_left_rounded,
           tooltip: context.l10n.calendarSwitchMonth,
           onPressed: onPreviousMonth,
         ),
         const SizedBox(width: AppSpacing.sm),
-        Expanded(
+        Flexible(
+          fit: FlexFit.loose,
           child: Text(
             DateFormat.yMMMM(localeTag).format(visibleMonth),
             maxLines: 1,
@@ -46,12 +86,6 @@ class CalendarMonthHeader extends StatelessWidget {
               color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
             ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        _CalendarViewToggleButton(
-          isDark: isDark,
-          isExpanded: isExpanded,
-          onTap: onToggleExpanded,
         ),
         const SizedBox(width: AppSpacing.sm),
         AppHeaderRoundIconAction(

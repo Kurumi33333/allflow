@@ -21,6 +21,7 @@ import 'package:allflow/models/space.dart';
 import 'package:allflow/models/space_member.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
@@ -208,6 +209,15 @@ class _FakeSharedTasksNotifier extends SharedTasksNotifier {
   }
 }
 
+class _FakeTodayTasksNotifier extends TodayTasksNotifier {
+  _FakeTodayTasksNotifier(this._tasks);
+
+  final List<Task> _tasks;
+
+  @override
+  Future<List<Task>> build() async => _tasks;
+}
+
 class _FakeRestorableSharedTasksNotifier extends SharedTasksNotifier {
   _FakeRestorableSharedTasksNotifier(this._pending, this._ignored);
 
@@ -284,6 +294,7 @@ void main() {
   group('SpacesPage', () {
     setUp(() async {
       await _prefs.remove(PinnedSpaceIdsNotifier.key);
+      await _prefs.remove('settings.profile_display_name');
     });
 
     testWidgets('shows quiet empty hint and add menu trigger when empty',
@@ -411,14 +422,47 @@ void main() {
       expect(find.text('保存'), findsOneWidget);
     });
 
-    testWidgets('spaces list uses flat rows without task cards or arrows',
+    testWidgets('spaces list uses reference-style cards with real task stats',
         (tester) async {
       await tester.pumpWidget(
         _buildTestApp(
           overrides: [
             spacesProvider.overrideWith(
               () => _FakeSpacesNotifier([
-                Space(id: 'space-1', name: '高数班', type: 'class'),
+                Space(
+                  id: 'space-1',
+                  name: '高数班',
+                  type: 'class',
+                  memberCount: 3,
+                ),
+              ]),
+            ),
+            todayTasksProvider.overrideWith(
+              () => _FakeTodayTasksNotifier([
+                Task(
+                  id: 'task-active-1',
+                  userId: 'user-1',
+                  title: '任务 1',
+                  dueAt: DateTime(2026, 6, 8),
+                  spaceId: 'space-1',
+                ),
+                Task(
+                  id: 'task-active-2',
+                  userId: 'user-1',
+                  title: '任务 2',
+                  dueAt: DateTime(2026, 6, 9),
+                  spaceId: 'space-1',
+                ),
+                Task(
+                  id: 'task-done',
+                  userId: 'user-1',
+                  title: '完成任务',
+                  dueAt: DateTime(2026, 6, 7),
+                  isCompleted: true,
+                  status: TaskStatus.completed,
+                  completedAt: DateTime(2026, 6, 7),
+                  spaceId: 'space-1',
+                ),
               ]),
             ),
           ],
@@ -427,9 +471,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SpacesSpaceCard), findsOneWidget);
+      expect(find.byType(AppCard), findsOneWidget);
       expect(find.byType(AppEmptyState), findsNothing);
       expect(find.byType(AppTaskCard), findsNothing);
-      expect(find.byIcon(AppIcons.chevron_right), findsNothing);
+      expect(find.byIcon(AppIcons.chevron_right), findsOneWidget);
+      expect(find.text('进行中'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('已完成'), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
     });
 
     testWidgets('space rows expose pin action and keep pinned spaces first',
@@ -518,6 +567,8 @@ void main() {
     });
 
     testWidgets('spaces list counts owner as a member', (tester) async {
+      await _prefs.setString('settings.profile_display_name', 'Theo');
+
       await tester.pumpWidget(
         _buildTestApp(
           overrides: [
@@ -539,6 +590,7 @@ void main() {
 
       expect(find.text('1 位成员 · 小组'), findsOneWidget);
       expect(find.text('0 位成员 · 小组'), findsNothing);
+      expect(find.text('T'), findsOneWidget);
     });
 
     testWidgets(
@@ -634,7 +686,13 @@ void main() {
       await tester.tap(find.text('theo').first);
       await tester.pumpAndSettle();
 
-      expect(find.byType(AppCard), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(SpaceDetailPage),
+          matching: find.byType(SpacesSpaceCard),
+        ),
+        findsNothing,
+      );
       expect(find.text('共享任务'), findsOneWidget);
     });
 
@@ -1527,6 +1585,9 @@ Widget _buildTestApp({List<Override> overrides = const []}) {
     overrides: [
       sharedPreferencesProvider.overrideWithValue(_prefs),
       appDatabaseProvider.overrideWithValue(_database),
+      todayTasksProvider.overrideWith(
+        () => _FakeTodayTasksNotifier(const <Task>[]),
+      ),
       sharedTasksProvider.overrideWith(
         () => _FakeSharedTasksNotifier(const <SharedTask>[]),
       ),
