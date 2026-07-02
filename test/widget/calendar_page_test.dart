@@ -1,6 +1,7 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
@@ -11,10 +12,12 @@ import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:motor/motor.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -81,6 +84,69 @@ void main() {
 
     expect(find.text('今天的任务'), findsOneWidget);
     expect(find.byType(InboxCard), findsNothing);
+  });
+
+  testWidgets('calendar month switch buttons flank the month title',
+      (tester) async {
+    final now = DateTime.now();
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        const CalendarPage(),
+        overrides: [
+          todayTasksProvider.overrideWith(() => _FakeTodayTasksNotifier([])),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final grid = find.byType(CalendarMonthGrid);
+    final monthTitle = find.descendant(
+      of: grid,
+      matching: find.text(DateFormat.yMMMM('zh_CN').format(now)),
+    );
+    final previousButton = find.descendant(
+      of: grid,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is AppHeaderRoundIconAction &&
+            widget.icon == AppIcons.chevron_left_rounded,
+      ),
+    );
+    final nextButton = find.descendant(
+      of: grid,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is AppHeaderRoundIconAction &&
+            widget.icon == AppIcons.chevron_right_rounded,
+      ),
+    );
+    final toggleButton = find.descendant(
+      of: grid,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is AppHeaderRoundIconAction &&
+            widget.icon == AppIcons.keyboard_arrow_down,
+      ),
+    );
+
+    expect(previousButton, findsOneWidget);
+    expect(monthTitle, findsOneWidget);
+    expect(nextButton, findsOneWidget);
+    expect(toggleButton, findsOneWidget);
+    expect(
+      tester.getRect(previousButton).right,
+      lessThan(tester.getRect(monthTitle).left),
+    );
+    expect(
+      tester.getRect(monthTitle).right,
+      lessThan(tester.getRect(nextButton).left),
+    );
+    expect(
+      tester.getRect(nextButton).right,
+      lessThan(tester.getRect(toggleButton).left),
+    );
   });
 
   testWidgets('calendar uses one page scroll with pinned large title',

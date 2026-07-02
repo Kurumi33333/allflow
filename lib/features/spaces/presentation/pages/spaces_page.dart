@@ -1,7 +1,6 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/spaces/presentation/pages/space_detail_page.dart';
@@ -10,7 +9,10 @@ import 'package:allflow/features/spaces/presentation/providers/spaces_provider.d
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_actions.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_sections.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_space_card.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
+import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/models/space.dart';
+import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
@@ -38,6 +40,10 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
         ref.watch(pendingSpaceApplicationsProvider).valueOrNull ?? const [];
     final pendingSharedTaskSpaceIds =
         ref.watch(pendingSharedTaskSpaceIdsProvider).values;
+    final currentMemberName = ref.watch(settingsProvider).displayName;
+    final taskStats = _spaceTaskStats(
+      ref.watch(todayTasksProvider).valueOrNull ?? const [],
+    );
     final bottomInset = AppPageLayoutTokens.bottomInset(context);
     final rows = [...spaces, ...pendingApplications];
     void openSpace(Space space) {
@@ -92,6 +98,8 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
                   isDark: isDark,
                   spacesAsync: spacesAsync,
                   pendingSharedTaskSpaceIds: pendingSharedTaskSpaceIds,
+                  activeTaskCounts: taskStats.active,
+                  completedTaskCounts: taskStats.completed,
                   onOpenSpace: openSpace,
                 ),
               ),
@@ -105,52 +113,52 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
                 bottomInset,
               ),
               sliver: SliverList.builder(
-                itemCount: rows.length * 2 - 1,
+                itemCount: rows.length,
                 itemBuilder: (context, index) {
-                  if (index.isOdd) {
-                    return Padding(
-                      padding: const EdgeInsets.only(
-                        left: AppIconTokens.badgeSizeLg + AppSpacing.lg,
-                      ),
-                      child: Divider(
-                        height: 1,
-                        color: isDark
-                            ? AppColors.darkBorder
-                            : AppColors.borderSubtle,
-                      ),
-                    );
-                  }
-                  final rowIndex = index ~/ 2;
+                  final rowIndex = index;
                   final isPending = rowIndex >= spaces.length;
                   final space = rows[rowIndex];
                   final isPinned = pinnedSpaceIds.contains(space.id);
-                  return AppSlidableActionRow(
-                    key: ValueKey('space-actions-${space.id}'),
-                    groupTag: 'space-actions',
-                    surfaceStyle: AppSlidableSurfaceStyle.divider,
-                    showBottomDivider: false,
-                    endActions: [
-                      if (!isPending)
-                        AppSlidableAction(
-                          icon: AppIcons.pin,
-                          label: isPinned ? '取消置顶' : '置顶',
-                          backgroundColor:
-                              isPinned ? AppColors.warning : AppColors.primary,
-                          onPressed: () => ref
-                              .read(pinnedSpaceIdsProvider.notifier)
-                              .toggle(space.id),
-                        ),
-                    ],
-                    child: SpacesSpaceCard(
-                      space: space,
-                      isDark: isDark,
-                      isPinned: !isPending && isPinned,
-                      subtitle: isPending
-                          ? '${l10n.spacesStatusPending} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}'
-                          : '${l10n.spacesMembers(space.memberCount)} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
-                      hasPendingSharedTasks: !isPending &&
-                          pendingSharedTaskSpaceIds.contains(space.id),
-                      onTap: isPending ? null : () => openSpace(space),
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      bottom: index == rows.length - 1
+                          ? AppSpacing.none
+                          : AppSpacing.cardGap,
+                    ),
+                    child: AppSlidableActionRow(
+                      key: ValueKey('space-actions-${space.id}'),
+                      groupTag: 'space-actions',
+                      surfaceStyle: AppSlidableSurfaceStyle.divider,
+                      showBottomDivider: false,
+                      endActions: [
+                        if (!isPending)
+                          AppSlidableAction(
+                            icon: AppIcons.pin,
+                            label: isPinned ? '取消置顶' : '置顶',
+                            backgroundColor: isPinned
+                                ? AppColors.warning
+                                : AppColors.primary,
+                            onPressed: () => ref
+                                .read(pinnedSpaceIdsProvider.notifier)
+                                .toggle(space.id),
+                          ),
+                      ],
+                      child: SpacesSpaceCard(
+                        space: space,
+                        isDark: isDark,
+                        isPinned: !isPending && isPinned,
+                        subtitle: isPending
+                            ? '${l10n.spacesStatusPending} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}'
+                            : '${l10n.spacesMembers(space.memberCount)} · ${space.type == 'class' ? l10n.spacesTypeClass : l10n.spacesTypeGroup}',
+                        hasPendingSharedTasks: !isPending &&
+                            pendingSharedTaskSpaceIds.contains(space.id),
+                        activeTaskCount:
+                            isPending ? 0 : taskStats.active[space.id] ?? 0,
+                        completedTaskCount:
+                            isPending ? 0 : taskStats.completed[space.id] ?? 0,
+                        memberNames: isPending ? const [] : [currentMemberName],
+                        onTap: isPending ? null : () => openSpace(space),
+                      ),
                     ),
                   );
                 },
@@ -160,4 +168,28 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
       ),
     );
   }
+}
+
+class _SpaceTaskStats {
+  const _SpaceTaskStats({
+    required this.active,
+    required this.completed,
+  });
+
+  final Map<String, int> active;
+  final Map<String, int> completed;
+}
+
+_SpaceTaskStats _spaceTaskStats(List<Task> tasks) {
+  final active = <String, int>{};
+  final completed = <String, int>{};
+  for (final task in tasks) {
+    final spaceId = task.spaceId;
+    if (spaceId == null || spaceId.isEmpty || task.deletedAt != null) {
+      continue;
+    }
+    final target = task.isCompleted ? completed : active;
+    target.update(spaceId, (value) => value + 1, ifAbsent: () => 1);
+  }
+  return _SpaceTaskStats(active: active, completed: completed);
 }

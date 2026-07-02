@@ -1032,9 +1032,9 @@ void main() {
     expect(find.bySemanticsLabel('新增按钮'), findsOneWidget);
   });
 
-  testWidgets('shared action components render without default shadows',
+  testWidgets('circle icon actions render with lightweight default shadows',
       (tester) async {
-    Future<bool> hasShadowFor(AppActionVariant variant) async {
+    Future<bool> circleIconHasShadowFor(AppActionVariant variant) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -1065,21 +1065,25 @@ void main() {
         ),
       );
 
-      return tester.widgetList<DecoratedBox>(find.byType(DecoratedBox)).any(
-        (box) {
-          final decoration = box.decoration;
-          return decoration is BoxDecoration &&
-              decoration.boxShadow != null &&
-              decoration.boxShadow!.isNotEmpty;
-        },
-      );
+      final iconButton = find.byType(AppIconButton);
+      return find
+          .descendant(of: iconButton, matching: find.byType(DecoratedBox))
+          .evaluate()
+          .map((element) => element.widget)
+          .whereType<DecoratedBox>()
+          .any((box) {
+        final decoration = box.decoration;
+        return decoration is ShapeDecoration &&
+            decoration.shadows != null &&
+            decoration.shadows!.isNotEmpty;
+      });
     }
 
-    expect(await hasShadowFor(AppActionVariant.primary), isFalse);
-    expect(await hasShadowFor(AppActionVariant.secondary), isFalse);
-    expect(await hasShadowFor(AppActionVariant.tertiary), isFalse);
-    expect(await hasShadowFor(AppActionVariant.danger), isFalse);
-    expect(await hasShadowFor(AppActionVariant.neutral), isFalse);
+    expect(await circleIconHasShadowFor(AppActionVariant.primary), isTrue);
+    expect(await circleIconHasShadowFor(AppActionVariant.secondary), isTrue);
+    expect(await circleIconHasShadowFor(AppActionVariant.tertiary), isTrue);
+    expect(await circleIconHasShadowFor(AppActionVariant.danger), isTrue);
+    expect(await circleIconHasShadowFor(AppActionVariant.neutral), isTrue);
   });
 
   testWidgets('AppHeaderRoundIconAction enforces standard header style', (

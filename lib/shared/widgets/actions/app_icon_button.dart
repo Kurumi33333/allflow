@@ -2,6 +2,7 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/shared/widgets/actions/app_action_style.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +25,7 @@ class AppIconButton extends StatelessWidget {
     this.iconColor,
     this.borderColor,
     this.shadow,
+    this.shadowEnabled = true,
     this.pressScale,
     this.pressOpacity,
     this.pressMotionBuilder,
@@ -43,6 +45,7 @@ class AppIconButton extends StatelessWidget {
   final Color? iconColor;
   final Color? borderColor;
   final List<BoxShadow>? shadow;
+  final bool shadowEnabled;
   final double? pressScale;
   final double? pressOpacity;
   final Motion Function(BuildContext context)? pressMotionBuilder;
@@ -53,7 +56,10 @@ class AppIconButton extends StatelessWidget {
     final isEnabled = onPressed != null;
     final style = _resolveStyle(isDark, isEnabled, AppColors.of(context));
     final side = buttonSize ?? AppActionTokens.iconButtonSize(size);
-    final resolvedShadow = shadow ?? style.boxShadow;
+    final resolvedShadow = shadow ??
+        (shadowEnabled && shape == AppIconButtonShape.circle
+            ? AppShadows.iconActionSurface(isDark)
+            : style.boxShadow);
     final resolvedIconSize = iconSize ?? AppActionTokens.iconSize(size);
     final resolvedIconColor = iconColor ?? style.foregroundColor;
     final resolvedBorderSide = borderColor != null

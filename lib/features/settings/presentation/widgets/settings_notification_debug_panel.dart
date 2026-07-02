@@ -221,6 +221,12 @@ class _DiagnosticsSummary extends StatelessWidget {
           healthy: true,
         ),
         const SizedBox(height: AppSpacing.xs),
+        const SettingsDiagnosticsRow(
+          label: '后台限制',
+          value: '需手动检查',
+          healthy: true,
+        ),
+        const SizedBox(height: AppSpacing.xs),
         SettingsDiagnosticsRow(
           label: '最近动作',
           value: diagnostics.lastActionId ?? '无',
@@ -252,6 +258,11 @@ class _DiagnosticsSummary extends StatelessWidget {
             healthy: false,
           ),
         ],
+        const SizedBox(height: AppSpacing.md),
+        const SettingsDiagnosticsGuidance(
+          title: '后台提醒排查',
+          message: '若任务只在打开 allflow 后才提醒，请在系统设置中允许后台运行、电池优化白名单和自启动。',
+        ),
         const SizedBox(height: AppSpacing.md),
         if (!diagnostics.exactAlarmPermissionGranted) ...[
           AppButton(

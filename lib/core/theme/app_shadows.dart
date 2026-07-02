@@ -4,14 +4,14 @@ import 'package:allflow/core/theme/app_colors.dart';
 abstract final class AppShadows {
   const AppShadows._();
 
-  // Perf: blur radii lowered to 10-12 range (from 14-20). GPU blur cost
-  // is O(σ²); halving sigma roughly quarters cost. Visual delta < 1px on
-  // most surfaces. taskPendingFocus kept (rare, brand-blue focus state).
-  static const List<BoxShadow> cardSoft = [
+  static const List<BoxShadow> cardSoft = surfaceCardLight;
+
+  // Default card depth: one global lightweight shadow token.
+  static const List<BoxShadow> surfaceCardLight = [
     BoxShadow(
       color: Color(0x081F1F26),
-      blurRadius: 10,
-      offset: Offset(0, 8),
+      blurRadius: 8,
+      offset: Offset(0, 4),
     ),
   ];
 
@@ -29,30 +29,11 @@ abstract final class AppShadows {
     ),
   ];
 
-  // Borderless surface spec: use shadow tokens to express edge depth.
-  static const List<BoxShadow> surfaceCardLight = [
-    BoxShadow(
-      color: Color(0x0D1F1F26),
-      blurRadius: 12,
-      offset: Offset(0, 8),
-    ),
-    BoxShadow(
-      color: Color(0x081F1F26),
-      blurRadius: 4,
-      offset: Offset(0, 2),
-    ),
-  ];
-
   static const List<BoxShadow> surfaceCardDark = [
     BoxShadow(
-      color: Color(0x52000000),
-      blurRadius: 10,
-      offset: Offset(0, 8),
-    ),
-    BoxShadow(
       color: Color(0x33000000),
-      blurRadius: 4,
-      offset: Offset(0, 1),
+      blurRadius: 8,
+      offset: Offset(0, 4),
     ),
   ];
 

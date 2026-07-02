@@ -563,6 +563,13 @@ void main() {
     expect(find.text('动作时间'), findsOneWidget);
     expect(find.text('下个通知 ID'), findsOneWidget);
     expect(find.text('42'), findsOneWidget);
+    expect(find.text('后台限制'), findsOneWidget);
+    expect(find.text('需手动检查'), findsOneWidget);
+    expect(find.text('后台提醒排查'), findsOneWidget);
+    expect(
+      find.text('若任务只在打开 allflow 后才提醒，请在系统设置中允许后台运行、电池优化白名单和自启动。'),
+      findsOneWidget,
+    );
     expect(diagnosticsLoadCount, 1);
 
     await tester.ensureVisible(find.text('刷新诊断'));
