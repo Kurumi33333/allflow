@@ -28,7 +28,10 @@ class AppSlideCapsuleAction extends StatelessWidget {
     final rightGap =
         edge.x > 0 ? AppSlidableTokens.capsuleGap : AppSpacing.none;
     return Padding(
-      padding: EdgeInsets.only(left: leftGap, right: rightGap),
+      padding: EdgeInsets.only(
+        left: leftGap,
+        right: rightGap,
+      ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final maxWidth = constraints.maxWidth.isFinite
@@ -171,11 +174,15 @@ class _AppSlidableActionLaneMotion extends StatelessWidget {
     return Padding(
       padding: EdgeInsetsDirectional.only(
         start: paneData.alignment.x < 0
-            ? AppSlidableTokens.outerEdgeGap
-            : AppSpacing.none,
+            ? AppSlidableTokens.outerEdgeGap +
+                AppSlidableTokens.actionShadowOutset
+            : AppSlidableTokens.actionShadowOutset,
+        top: AppSlidableTokens.actionShadowOutset,
         end: paneData.alignment.x > 0
-            ? AppSlidableTokens.outerEdgeGap
-            : AppSpacing.none,
+            ? AppSlidableTokens.outerEdgeGap +
+                AppSlidableTokens.actionShadowOutset
+            : AppSlidableTokens.actionShadowOutset,
+        bottom: AppSlidableTokens.actionShadowOutset,
       ),
       child: Flex(
         key: AppSlideCapsuleAction.laneKey,

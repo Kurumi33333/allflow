@@ -9,12 +9,14 @@ abstract final class AppSlidableTokens {
   static const double capsuleHeight = AppSpacing.xxl;
   static const double capsuleGap = AppSpacing.sm2;
   static const double outerEdgeGap = capsuleGap;
+  static const double actionShadowOutset = AppSpacing.xs;
   static const double capsuleIconSize = 18;
   static const double capsuleRevealScale = 0.0;
 
   static double actionPaneWidth(int actionCount) {
     return actionCount * capsuleHeight +
         actionCount * capsuleGap +
-        outerEdgeGap;
+        outerEdgeGap +
+        actionShadowOutset * 2;
   }
 }

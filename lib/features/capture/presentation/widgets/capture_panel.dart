@@ -1,5 +1,6 @@
 import 'package:allflow/features/capture/presentation/services/capture_image_recognition_service.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_flow.dart';
+import 'package:allflow/models/space.dart';
 import 'package:allflow/services/speech/speech_service.dart';
 import 'package:flutter/material.dart';
 
@@ -11,6 +12,7 @@ class CapturePanel extends StatelessWidget {
     this.imagePicker,
     this.imageRecognitionService,
     this.recognizedImageTextSubmitter,
+    this.targetSpace,
     this.speech,
   });
 
@@ -19,6 +21,7 @@ class CapturePanel extends StatelessWidget {
   final CaptureImagePicker? imagePicker;
   final CaptureImageRecognitionService? imageRecognitionService;
   final Future<void> Function(String text)? recognizedImageTextSubmitter;
+  final Space? targetSpace;
   final CaptureSpeechService? speech;
 
   @override
@@ -28,6 +31,7 @@ class CapturePanel extends StatelessWidget {
       imagePicker: imagePicker,
       imageRecognitionService: imageRecognitionService,
       recognizedImageTextSubmitter: recognizedImageTextSubmitter,
+      targetSpace: targetSpace,
       speech: speech,
       presentation: CaptureFlowPresentation.panel,
       onDestinationOpening: onDestinationOpening,

@@ -15,6 +15,7 @@ void main() {
     expect(AppSlidableTokens.capsuleHeight, AppSpacing.xxl);
     expect(AppSlidableTokens.capsuleGap, AppSpacing.sm2);
     expect(AppSlidableTokens.outerEdgeGap, AppSlidableTokens.capsuleGap);
+    expect(AppSlidableTokens.actionShadowOutset, AppSpacing.xs);
   });
 
   testWidgets('slidable action row uses custom circular actions with motor',
@@ -385,7 +386,10 @@ void main() {
     final deleteRect = tester.getRect(find.bySemanticsLabel('删除'));
     expect(
       rowRect.right - deleteRect.right,
-      closeTo(AppSlidableTokens.outerEdgeGap, 0.1),
+      closeTo(
+        AppSlidableTokens.outerEdgeGap + AppSlidableTokens.actionShadowOutset,
+        0.1,
+      ),
     );
   });
 
@@ -456,7 +460,10 @@ void main() {
 
     expect(
       rowRect.right - deleteRect.right,
-      closeTo(AppSlidableTokens.outerEdgeGap, 0.1),
+      closeTo(
+        AppSlidableTokens.outerEdgeGap + AppSlidableTokens.actionShadowOutset,
+        0.1,
+      ),
     );
     expect(editRect.right, lessThan(firstSurfaceRect.right));
     expect(deleteRect.left, lessThan(firstSurfaceRect.right));
@@ -614,7 +621,10 @@ void main() {
         tester.getRect(find.byKey(AppSlidableTaskRow.surfaceKey));
     expect(
       surfaceRect.left - actionRect.right,
-      closeTo(AppSlidableTokens.capsuleGap, 0.1),
+      closeTo(
+        AppSlidableTokens.capsuleGap + AppSlidableTokens.actionShadowOutset,
+        0.1,
+      ),
     );
   });
 }
