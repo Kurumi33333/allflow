@@ -17,6 +17,7 @@ abstract final class AppMotion {
   static const double restScale = 1;
   static const double pressScale = 0.80;
   static const double searchPressScale = 0.90;
+  static const double bottomTabPressScale = 1.04;
   static const double restOpacity = 1;
   static const double pressOpacity = 0.80;
   static const double searchPressOpacity = 0.80;
@@ -144,6 +145,11 @@ abstract final class AppMotion {
     return const CupertinoMotion.bouncy(
       duration: segmentedControlIndicator,
     );
+  }
+
+  static Motion menuAnchorMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion.bouncy();
   }
 
   static Motion bottomSheetResizeMotion(BuildContext context) {

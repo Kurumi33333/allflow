@@ -10,6 +10,7 @@ import 'package:allflow/features/spaces/presentation/pages/space_detail_page.dar
 import 'package:allflow/features/spaces/data/shared_task_repository.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_panel.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_space_card.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
@@ -27,6 +28,7 @@ import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
+import 'package:allflow/shared/widgets/app_modal_bottom_panel.dart';
 import 'package:allflow/shared/widgets/app_notification_dot.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
@@ -1085,9 +1087,14 @@ void main() {
       await tester.pump();
 
       expect(find.byTooltip('新建协同任务'), findsNothing);
+
+      await tester.tap(find.byTooltip('管理空间'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('新建协同任务'), findsNothing);
     });
 
-    testWidgets('space detail add action opens full capture flow',
+    testWidgets('space detail add action opens capture panel without route',
         (tester) async {
       await tester.pumpWidget(
         _buildSpaceDetailTestApp(
@@ -1104,10 +1111,14 @@ void main() {
       );
       await tester.pump();
 
-      await tester.tap(find.byIcon(AppIcons.plus));
+      await tester.tap(find.byTooltip('新建协同任务'));
       await tester.pumpAndSettle();
 
-      expect(find.text('捕获任务'), findsOneWidget);
+      expect(find.byType(CapturePage), findsNothing);
+      expect(find.byType(AppModalBottomPanel), findsOneWidget);
+      expect(find.byType(CapturePanel), findsOneWidget);
+      expect(
+          find.byKey(const Key('space-detail-capture-panel')), findsOneWidget);
       expect(
           find.byKey(const Key('captureQuickAddSubmitButton')), findsOneWidget);
     });

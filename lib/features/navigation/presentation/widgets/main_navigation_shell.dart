@@ -46,9 +46,14 @@ class MainNavigationShell extends StatefulWidget {
 }
 
 class _MainNavigationShellState extends State<MainNavigationShell> {
+  static const _spacesIndex = 2;
+  static const _profileIndex = 3;
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final showCaptureFab = widget.selectedIndex != _spacesIndex &&
+        widget.selectedIndex != _profileIndex;
     return PopScope(
       canPop: !widget.capturePanelVisible && widget.selectedIndex == 0,
       onPopInvokedWithResult: (didPop, result) {
@@ -81,18 +86,19 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                 _SyncStatusOverlay(
                   statusOverride: widget.syncStatus,
                 ),
-                Positioned(
-                  right: AppSpacing.pageHorizontal,
-                  bottom: MediaQuery.viewPaddingOf(context).bottom +
-                      72 +
-                      AppSpacing.sm,
-                  child: AppCaptureFab(
-                    buttonKey: const Key('bottom-tab-capture'),
-                    onPressed: widget.onCaptureTap,
-                    tooltip: 'capture',
-                    semanticLabel: 'capture',
+                if (showCaptureFab)
+                  Positioned(
+                    right: AppSpacing.pageHorizontal,
+                    bottom: MediaQuery.viewPaddingOf(context).bottom +
+                        72 +
+                        AppSpacing.sm,
+                    child: AppCaptureFab(
+                      buttonKey: const Key('bottom-tab-capture'),
+                      onPressed: widget.onCaptureTap,
+                      tooltip: 'capture',
+                      semanticLabel: 'capture',
+                    ),
                   ),
-                ),
               ],
             ),
             bottomNavigationBar: _NavigationBottomBar(

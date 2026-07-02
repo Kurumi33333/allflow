@@ -3,12 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_panel.dart';
 import 'package:allflow/shared/widgets/actions/app_capture_fab.dart';
 import 'package:allflow/features/spaces/presentation/widgets/rename_space_dialog.dart';
 import 'package:allflow/features/spaces/presentation/widgets/space_activity_feed.dart';
-import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/space_member_management_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/shared_task_edit_page.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
@@ -25,6 +27,7 @@ import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
+import 'package:allflow/shared/widgets/app_modal_bottom_panel.dart';
 import 'package:allflow/shared/widgets/app_skeleton.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/auth/current_user.dart';
@@ -42,6 +45,8 @@ class SpaceDetailPage extends ConsumerStatefulWidget {
 
 class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
   bool _showIgnoredTasks = false;
+  bool _capturePanelCreated = false;
+  bool _capturePanelVisible = false;
   late Space _space;
 
   @override
@@ -73,11 +78,16 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
   }
 
   void _openCreateSharedTask() {
-    Navigator.of(context).push(
-      appSecondaryPageRoute(
-        builder: (_) => CapturePage(targetSpace: _space),
-      ),
-    );
+    if (_capturePanelVisible) return;
+    setState(() {
+      _capturePanelCreated = true;
+      _capturePanelVisible = true;
+    });
+  }
+
+  void _closeCreateSharedTask() {
+    if (!_capturePanelVisible) return;
+    setState(() => _capturePanelVisible = false);
   }
 
   void _openEditSharedTask(SharedTask task) {
@@ -187,6 +197,10 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     final isActiveMember = permission?.status?.name == 'active';
     final inviteCode = _space.resolvedInviteCode;
     final hasInviteCode = inviteCode.isNotEmpty;
+    final bottomInset = AppPageLayoutTokens.bottomInset(context);
+    final captureProcessing = ref.watch(
+      captureDraftsProvider.select((value) => value.isProcessing),
+    );
 
     return AppLargeTitlePageScaffold(
       title: _space.name,
@@ -311,7 +325,9 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
           padding: EdgeInsets.only(
             left: AppSpacing.pageHorizontal,
             right: AppSpacing.pageHorizontal,
-            bottom: AppActionTokens.captureFabSize + AppSpacing.xl2,
+            bottom: canPublish
+                ? AppActionTokens.captureFabSize + AppSpacing.xl2
+                : bottomInset,
           ),
           sliver: SliverList.builder(
             itemCount: activeTasks.length,
@@ -344,6 +360,18 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
               onPressed: _openCreateSharedTask,
               tooltip: l10n.sharedTaskCreateTitle,
               semanticLabel: l10n.sharedTaskCreateTitle,
+            ),
+          ),
+        if (_capturePanelCreated)
+          AppModalBottomPanel(
+            visible: _capturePanelVisible,
+            dismissEnabled: !captureProcessing,
+            onDismiss: _closeCreateSharedTask,
+            child: CapturePanel(
+              key: const Key('space-detail-capture-panel'),
+              isActive: _capturePanelVisible,
+              targetSpace: _space,
+              onDestinationOpening: _closeCreateSharedTask,
             ),
           ),
       ],

@@ -1,9 +1,15 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_bottom_nav_tokens.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/app_notification_dot.dart';
+import 'package:allflow/shared/widgets/app_press_motion.dart';
+import 'package:motor/motor.dart';
 
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
@@ -17,60 +23,127 @@ class AppBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   final bool hasPendingSharedTasks;
 
+  static const selectedIndicatorKey =
+      Key('app-bottom-nav-selected-indicator-motion');
+
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      key: const Key('bottom-tab-bar'),
-      color: isDark ? AppColors.darkSurface : AppColors.background,
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: SizedBox(
-        height: 72,
-        child: Row(
-          children: [
-            Expanded(
-              child: _NavButton(
-                key: const Key('bottom-tab-today'),
-                icon: AppIcons.inbox_outlined,
-                label: '收集箱',
-                isActive: currentIndex == 0,
-                onTap: () => onTap(0),
-              ),
+    final colors = AppColors.of(context);
+    final destinations = [
+      _NavDestination(
+        key: const Key('bottom-tab-today'),
+        icon: AppIcons.inbox_outlined,
+        label: '收集箱',
+        showDot: false,
+      ),
+      _NavDestination(
+        key: const Key('bottom-tab-calendar'),
+        icon: AppIcons.calendar_month,
+        label: '日历',
+        showDot: false,
+      ),
+      _NavDestination(
+        key: const Key('bottom-tab-spaces'),
+        icon: AppIcons.groups_outlined,
+        label: '空间',
+        showDot: hasPendingSharedTasks,
+      ),
+      _NavDestination(
+        key: const Key('bottom-tab-profile'),
+        icon: AppIcons.person_outline,
+        label: '我的',
+        showDot: false,
+      ),
+    ];
+
+    return SizedBox(
+      height: bottomInset +
+          AppBottomNavTokens.barHeight +
+          AppBottomNavTokens.barBottomGap,
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: AppBottomNavTokens.barHorizontalMargin,
+          right: AppBottomNavTokens.barHorizontalMargin,
+          bottom: bottomInset + AppBottomNavTokens.barBottomGap,
+        ),
+        child: AppPressMotion(
+          pressScale: AppMotion.bottomTabPressScale,
+          pressOpacity: AppMotion.restOpacity,
+          child: Container(
+            key: const Key('bottom-tab-bar'),
+            height: AppBottomNavTokens.barHeight,
+            padding: const EdgeInsets.all(AppBottomNavTokens.barPadding),
+            decoration: ShapeDecoration(
+              color: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
+              shape: AppShapes.smoothRect(AppBottomNavTokens.surfaceRadius),
+              shadows: AppShadows.surfaceCard(isDark),
             ),
-            Expanded(
-              child: _NavButton(
-                key: const Key('bottom-tab-calendar'),
-                icon: AppIcons.calendar_month,
-                label: '日历',
-                isActive: currentIndex == 1,
-                onTap: () => onTap(1),
-              ),
+            child: Stack(
+              children: [
+                SingleMotionBuilder(
+                  key: selectedIndicatorKey,
+                  motion: AppMotion.segmentedControlIndicatorMotion(context),
+                  value: currentIndex.toDouble(),
+                  builder: (context, progress, child) {
+                    return FractionallySizedBox(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: 1 / destinations.length,
+                      heightFactor: 1,
+                      child: FractionalTranslation(
+                        translation: Offset(progress, 0),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      color: isDark
+                          ? AppColors.darkPrimaryLight
+                          : colors.primaryLight,
+                      shape: AppShapes.smoothRect(
+                        AppBottomNavTokens.indicatorRadius,
+                      ),
+                    ),
+                  ),
+                ),
+                Row(
+                  children: [
+                    for (var index = 0; index < destinations.length; index += 1)
+                      Expanded(
+                        child: _NavButton(
+                          key: destinations[index].key,
+                          icon: destinations[index].icon,
+                          label: destinations[index].label,
+                          isActive: currentIndex == index,
+                          showDot: destinations[index].showDot,
+                          onTap: () => onTap(index),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ),
-            Expanded(
-              child: _NavButton(
-                key: const Key('bottom-tab-spaces'),
-                icon: AppIcons.groups_outlined,
-                label: '空间',
-                isActive: currentIndex == 2,
-                showDot: hasPendingSharedTasks,
-                onTap: () => onTap(2),
-              ),
-            ),
-            Expanded(
-              child: _NavButton(
-                key: const Key('bottom-tab-profile'),
-                icon: AppIcons.person_outline,
-                label: '我的',
-                isActive: currentIndex == 3,
-                onTap: () => onTap(3),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+class _NavDestination {
+  const _NavDestination({
+    required this.key,
+    required this.icon,
+    required this.label,
+    required this.showDot,
+  });
+
+  final Key key;
+  final IconData icon;
+  final String label;
+  final bool showDot;
 }
 
 class _NavButton extends StatelessWidget {
@@ -98,14 +171,19 @@ class _NavButton extends StatelessWidget {
       onPressed: onTap,
       semanticLabel: label,
       overlayColor: Colors.transparent,
-      constraints: const BoxConstraints(minHeight: 72),
+      backgroundColor: Colors.transparent,
+      pressFeedback: AppPressFeedback.none,
+      customBorder: AppShapes.smoothRect(AppBottomNavTokens.indicatorRadius),
+      constraints: const BoxConstraints(
+        minHeight: AppBottomNavTokens.itemMinHeight,
+      ),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           Icon(
             icon,
             color: isActive ? activeColor : inactiveColor,
-            size: 22,
+            size: AppBottomNavTokens.iconSize,
           ),
           if (showDot)
             const Positioned(
