@@ -14,6 +14,7 @@ import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -131,10 +132,18 @@ void main() {
             widget.icon == AppIcons.keyboard_arrow_down,
       ),
     );
+    final todayButton = find.descendant(
+      of: grid,
+      matching: find.byWidgetPredicate(
+        (widget) => widget is AppPressableSurface && widget.tooltip == '回到今日',
+      ),
+    );
 
     expect(previousButton, findsOneWidget);
     expect(monthTitle, findsOneWidget);
     expect(nextButton, findsOneWidget);
+    expect(todayButton, findsOneWidget);
+    expect(find.text('今'), findsOneWidget);
     expect(toggleButton, findsOneWidget);
     for (final button in [previousButton, nextButton, toggleButton]) {
       final iconButton = tester.widget<AppIconButton>(button);
@@ -152,8 +161,79 @@ void main() {
     );
     expect(
       tester.getRect(nextButton).right,
+      lessThan(tester.getRect(todayButton).left),
+    );
+    expect(
+      tester.getRect(todayButton).right,
       lessThan(tester.getRect(toggleButton).left),
     );
+
+    final disabledTodayButton = tester.widget<AppPressableSurface>(todayButton);
+    expect(disabledTodayButton.onPressed, isNull);
+    final disabledTodayText = tester.widget<Text>(find.text('今'));
+    expect(disabledTodayText.style?.color, AppColors.disabledText);
+  });
+
+  testWidgets('calendar today shortcut jumps back to selected today',
+      (tester) async {
+    final now = DateTime.now();
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        const CalendarPage(),
+        overrides: [
+          todayTasksProvider.overrideWith(() => _FakeTodayTasksNotifier([])),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final grid = find.byType(CalendarMonthGrid);
+    final todayButton = find.descendant(
+      of: grid,
+      matching: find.byWidgetPredicate(
+        (widget) => widget is AppPressableSurface && widget.tooltip == '回到今日',
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: grid,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is AppIconButton &&
+              widget.icon == AppIcons.chevron_left_rounded,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final enabledTodayButton = tester.widget<AppPressableSurface>(todayButton);
+    expect(enabledTodayButton.onPressed, isNotNull);
+    expect(
+      tester.widget<Text>(find.text('今')).style?.color,
+      AppColors.primary,
+    );
+    expect(
+      find.descendant(
+        of: grid,
+        matching: find.text(DateFormat.yMMMM('zh_CN').format(now)),
+      ),
+      findsNothing,
+    );
+
+    await tester.tap(todayButton);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: grid,
+        matching: find.text(DateFormat.yMMMM('zh_CN').format(now)),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.widget<AppPressableSurface>(todayButton).onPressed, isNull);
   });
 
   testWidgets('calendar uses one page scroll with pinned large title',

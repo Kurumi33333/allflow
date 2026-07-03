@@ -252,6 +252,13 @@ void main() {
       ),
       findsOneWidget,
     );
+    final tabPressMotion = tester.widget<AppPressMotion>(
+      find.ancestor(
+        of: tabBar,
+        matching: find.byType(AppPressMotion),
+      ),
+    );
+    expect(tabPressMotion.pressScale, AppMotion.bottomNavPressScale);
   });
 
   testWidgets('floating capsule tab grows with shared press spring',

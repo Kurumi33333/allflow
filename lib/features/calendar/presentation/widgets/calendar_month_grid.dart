@@ -21,6 +21,7 @@ class CalendarMonthGrid extends StatefulWidget {
     required this.isExpanded,
     required this.onSelectDate,
     required this.onMonthChanged,
+    required this.onSelectToday,
     required this.onToggleExpanded,
   });
 
@@ -32,6 +33,7 @@ class CalendarMonthGrid extends StatefulWidget {
   final bool isExpanded;
   final ValueChanged<DateTime> onSelectDate;
   final ValueChanged<DateTime> onMonthChanged;
+  final VoidCallback onSelectToday;
   final VoidCallback onToggleExpanded;
 
   static const dropdownMotionKey = Key('calendar-dropdown-motion');
@@ -88,6 +90,8 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
         children: [
           CalendarMonthHeader(
             visibleMonth: widget.visibleMonth,
+            selectedDate: widget.selectedDate,
+            today: widget.today,
             localeTag: widget.localeTag,
             isExpanded: widget.isExpanded,
             isDark: isDark,
@@ -97,6 +101,7 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
             onNextMonth: () => widget.onMonthChanged(
               DateTime(widget.visibleMonth.year, widget.visibleMonth.month + 1),
             ),
+            onSelectToday: widget.onSelectToday,
             onToggleExpanded: widget.onToggleExpanded,
           ),
           const SizedBox(height: AppSpacing.xs),

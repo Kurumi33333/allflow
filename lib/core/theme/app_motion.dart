@@ -15,7 +15,9 @@ abstract final class AppMotion {
   const AppMotion._();
 
   static const double restScale = 1;
-  static const double pressScale = 1.04;
+  static const double pressScale = 1.06;
+  static const double actionPressScale = 1.10;
+  static const double bottomNavPressScale = 1.04;
   static const double searchPressScale = pressScale;
   static const double feedbackSnackBarEnterScale = 0.80;
   static const double restOpacity = 1;
@@ -51,6 +53,8 @@ abstract final class AppMotion {
   static const Duration inlineSearchDebounce = Duration(milliseconds: 300);
   static const Duration textPulseSpring = Duration(milliseconds: 420);
   static const Duration pressSpring = Duration(milliseconds: 340);
+  static const Duration pressMinVisible = Duration(milliseconds: 90);
+  static const Duration actionPressSpring = Duration(milliseconds: 220);
   static const Duration searchPressSpring = Duration(milliseconds: 220);
   static const Duration checkComplete = Duration(milliseconds: 240);
   static const Duration taskEnter = Duration(milliseconds: 240);
@@ -126,6 +130,15 @@ abstract final class AppMotion {
     if (systemReduced(context)) return const Motion.none();
     return const CupertinoMotion(
       duration: pressSpring,
+      bounce: pressBounce,
+      snapToEnd: true,
+    );
+  }
+
+  static Motion actionPressMotion(BuildContext context) {
+    if (systemReduced(context)) return const Motion.none();
+    return const CupertinoMotion(
+      duration: actionPressSpring,
       bounce: pressBounce,
       snapToEnd: true,
     );

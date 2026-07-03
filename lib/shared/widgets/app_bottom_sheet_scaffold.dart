@@ -16,7 +16,7 @@ Future<T?> showAppBottomSheet<T>({
 }) {
   final surfaceKey = GlobalKey();
   return Navigator.of(context).push<T>(
-    ModalSheetRoute<T>(
+    _AppModalSheetRoute<T>(
       barrierDismissible: isDismissible,
       swipeDismissible: enableDrag,
       transitionDuration: AppBottomPanelTokens.motionDuration,
@@ -55,6 +55,24 @@ Future<T?> showAppBottomSheet<T>({
       },
     ),
   );
+}
+
+class _AppModalSheetRoute<T> extends ModalSheetRoute<T> {
+  _AppModalSheetRoute({
+    required super.builder,
+    super.viewportBuilder,
+    super.barrierDismissible,
+    super.barrierColor,
+    super.swipeDismissible,
+    super.transitionDuration,
+    super.transitionCurve,
+  });
+
+  @override
+  bool canTransitionFrom(TransitionRoute<dynamic> previousRoute) => false;
+
+  @override
+  bool canTransitionTo(TransitionRoute<dynamic> nextRoute) => false;
 }
 
 class AppBottomSheetOutsideDismissListener extends StatelessWidget {
