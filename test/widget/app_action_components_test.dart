@@ -493,6 +493,8 @@ void main() {
       isA<CupertinoMotion>(),
     );
     expect(AppMotion.pressScale, greaterThan(AppMotion.restScale));
+    expect(AppMotion.actionPressScale, greaterThan(AppMotion.pressScale));
+    expect(AppMotion.bottomNavPressScale, lessThan(AppMotion.pressScale));
     expect(AppMotion.pressOpacity, AppMotion.restOpacity);
 
     final buttonPressMotion = AppMotion.buttonPressMotion(capturedContext);
@@ -501,6 +503,13 @@ void main() {
     expect(cupertinoPressMotion.duration, AppMotion.pressSpring);
     expect(cupertinoPressMotion.bounce, AppMotion.pressBounce);
     expect(cupertinoPressMotion.snapToEnd, isTrue);
+
+    final actionPressMotion = AppMotion.actionPressMotion(capturedContext);
+    expect(actionPressMotion, isA<CupertinoMotion>());
+    final cupertinoActionPressMotion = actionPressMotion as CupertinoMotion;
+    expect(cupertinoActionPressMotion.duration, AppMotion.actionPressSpring);
+    expect(cupertinoActionPressMotion.bounce, AppMotion.pressBounce);
+    expect(cupertinoActionPressMotion.snapToEnd, isTrue);
 
     final slidableRevealMotion =
         AppMotion.slidableActionRevealMotion(capturedContext);
@@ -678,7 +687,14 @@ void main() {
     await gesture.up();
     await tester.pump();
 
-    final releaseBuilder = tester.widget<SingleMotionBuilder>(
+    var releaseBuilder = tester.widget<SingleMotionBuilder>(
+      find.byType(SingleMotionBuilder),
+    );
+    expect(releaseBuilder.value, AppMotion.pressScale);
+
+    await tester.pump(AppMotion.pressMinVisible);
+
+    releaseBuilder = tester.widget<SingleMotionBuilder>(
       find.byType(SingleMotionBuilder),
     );
     expect(releaseBuilder.value, AppMotion.restScale);
@@ -954,6 +970,36 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
+  testWidgets('AppButton uses stronger action press motion', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppButton(
+            label: '保存',
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(AppButton)),
+    );
+    await tester.pump();
+
+    final pressBuilder = tester.widget<SingleMotionBuilder>(
+      find.byType(SingleMotionBuilder),
+    );
+    expect(pressBuilder.value, AppMotion.actionPressScale);
+    expect(pressBuilder.motion, isA<CupertinoMotion>());
+    expect(
+      (pressBuilder.motion as CupertinoMotion).duration,
+      AppMotion.actionPressSpring,
+    );
+
+    await gesture.up();
+  });
+
   testWidgets('AppButton uses size-aware smooth rectangle radii', (
     tester,
   ) async {
@@ -1126,6 +1172,38 @@ void main() {
           decoration.shadows!.isNotEmpty;
     });
     expect(shadow, isNotEmpty);
+  });
+
+  testWidgets('AppIconButton uses stronger action press motion by default',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppIconButton(
+            icon: Icons.search,
+            tooltip: '搜索',
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(AppIconButton)),
+    );
+    await tester.pump();
+
+    final pressBuilder = tester.widget<SingleMotionBuilder>(
+      find.byType(SingleMotionBuilder),
+    );
+    expect(pressBuilder.value, AppMotion.actionPressScale);
+    expect(pressBuilder.motion, isA<CupertinoMotion>());
+    expect(
+      (pressBuilder.motion as CupertinoMotion).duration,
+      AppMotion.actionPressSpring,
+    );
+
+    await gesture.up();
   });
 
   testWidgets('AppHeaderRoundIconAction enforces standard header style', (

@@ -83,6 +83,10 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     });
   }
 
+  void _selectToday(DateTime now) {
+    _selectDate(_normalizeDate(now));
+  }
+
   String _localeTag(BuildContext context) {
     return Localizations.localeOf(context).toLanguageTag();
   }
@@ -168,6 +172,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                     isExpanded: _isCalendarExpanded,
                     onSelectDate: _selectDate,
                     onMonthChanged: _changeMonth,
+                    onSelectToday: () => _selectToday(now),
                     onToggleExpanded: () => setState(
                       () => _isCalendarExpanded = !_isCalendarExpanded,
                     ),

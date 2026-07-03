@@ -266,6 +266,7 @@ void main() {
                 isExpanded: true,
                 onSelectDate: _noopSelectDate,
                 onMonthChanged: _noopMonthChanged,
+                onSelectToday: _noopToggleExpanded,
                 onToggleExpanded: _noopToggleExpanded,
               ),
             ),
@@ -698,6 +699,7 @@ class _CalendarMonthGridHarnessState extends State<_CalendarMonthGridHarness> {
         isExpanded: false,
         onSelectDate: (date) => setState(() => _selectedDate = date),
         onMonthChanged: (_) {},
+        onSelectToday: () {},
         onToggleExpanded: () {},
       ),
     );
@@ -736,6 +738,7 @@ class _CalendarMonthGridToggleHarnessState
               isExpanded: _isExpanded,
               onSelectDate: (date) => setState(() => _selectedDate = date),
               onMonthChanged: (_) {},
+              onSelectToday: () {},
               onToggleExpanded: () =>
                   setState(() => _isExpanded = !_isExpanded),
             ),

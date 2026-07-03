@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
@@ -15,6 +17,7 @@ class AppPressMotion extends StatefulWidget {
     this.restScale = AppMotion.restScale,
     this.pressOpacity = AppMotion.pressOpacity,
     this.restOpacity = AppMotion.restOpacity,
+    this.minVisibleDuration = AppMotion.pressMinVisible,
     this.motionBuilder,
   });
 
@@ -24,6 +27,7 @@ class AppPressMotion extends StatefulWidget {
   final double restScale;
   final double pressOpacity;
   final double restOpacity;
+  final Duration minVisibleDuration;
   final Motion Function(BuildContext context)? motionBuilder;
 
   @override
@@ -32,11 +36,53 @@ class AppPressMotion extends StatefulWidget {
 
 class _AppPressMotionState extends State<AppPressMotion> {
   bool _pressed = false;
+  DateTime? _pressedAt;
+  Timer? _releaseTimer;
+
+  @override
+  void dispose() {
+    _releaseTimer?.cancel();
+    super.dispose();
+  }
 
   void _setPressed(bool value) {
     if (!mounted) return;
     if (_pressed == value) return;
     setState(() => _pressed = value);
+  }
+
+  void _handlePointerDown() {
+    if (!mounted) return;
+    _releaseTimer?.cancel();
+    _releaseTimer = null;
+    _pressedAt = DateTime.now();
+    _setPressed(true);
+  }
+
+  void _handlePointerRelease() {
+    if (!mounted) return;
+    final startedAt = _pressedAt;
+    if (!_pressed || startedAt == null) {
+      _finishPress();
+      return;
+    }
+
+    final remaining =
+        widget.minVisibleDuration - DateTime.now().difference(startedAt);
+    if (remaining <= Duration.zero) {
+      _finishPress();
+      return;
+    }
+
+    _releaseTimer?.cancel();
+    _releaseTimer = Timer(remaining, _finishPress);
+  }
+
+  void _finishPress() {
+    _releaseTimer?.cancel();
+    _releaseTimer = null;
+    _pressedAt = null;
+    _setPressed(false);
   }
 
   @override
@@ -46,9 +92,9 @@ class _AppPressMotionState extends State<AppPressMotion> {
     }
 
     return Listener(
-      onPointerDown: (_) => _setPressed(true),
-      onPointerUp: (_) => _setPressed(false),
-      onPointerCancel: (_) => _setPressed(false),
+      onPointerDown: (_) => _handlePointerDown(),
+      onPointerUp: (_) => _handlePointerRelease(),
+      onPointerCancel: (_) => _finishPress(),
       child: SingleMotionBuilder(
         motion: (widget.motionBuilder ?? AppMotion.buttonPressMotion)(context),
         value: _pressed ? widget.pressScale : widget.restScale,
