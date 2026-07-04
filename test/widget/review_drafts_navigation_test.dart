@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_public_notifier_properties
+
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';

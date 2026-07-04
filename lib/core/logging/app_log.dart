@@ -1,13 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:talker_flutter/talker_flutter.dart';
 
 abstract final class AppLog {
   const AppLog._();
 
+  static final Talker talker = Talker(
+    settings: TalkerSettings(useConsoleLogs: false),
+  );
+
   static void info(String module, String message) {
     if (!kDebugMode) return;
-    debugPrint('[allflow][$module] $message');
+    talker.info('[allflow][$module] $message');
   }
 
   static void error(
@@ -17,10 +22,7 @@ abstract final class AppLog {
     StackTrace? stackTrace,
   ]) {
     if (!kDebugMode) return;
-    debugPrint('[allflow][$module][error] $message | $error');
-    if (stackTrace != null) {
-      debugPrint('[allflow][$module][stack] $stackTrace');
-    }
+    talker.handle(error, stackTrace, '[allflow][$module] $message');
   }
 
   static void fireAndReport(

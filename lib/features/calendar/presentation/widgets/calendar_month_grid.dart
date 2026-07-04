@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_date_math.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_heat_day_cell.dart';
+import 'package:allflow/features/calendar/presentation/widgets/calendar_holiday_label.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_header.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
 import 'package:flutter/material.dart';
@@ -113,7 +114,6 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
                       child: Text(
                         label,
                         style: AppTypography.captionBold.copyWith(
-                          letterSpacing: 0.2,
                           color: isDark
                               ? AppColors.darkTextTertiary
                               : AppColors.textTertiary,
@@ -226,6 +226,10 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
                           isSelected: isSameDay(date, widget.selectedDate),
                           isToday: isSameDay(date, widget.today),
                           isExpanded: widget.isExpanded,
+                          holidayLabel: CalendarHolidayLabel.resolve(
+                            date: date,
+                            localeTag: widget.localeTag,
+                          ),
                           onTap: () => widget.onSelectDate(date),
                         );
                       },
@@ -243,7 +247,7 @@ class _CalendarMonthGridState extends State<CalendarMonthGrid> {
   List<String> _weekdayLabels() {
     return List.generate(
       calendarDaysPerWeek,
-      (index) => DateFormat.E(widget.localeTag).format(
+      (index) => DateFormat('EEEEE', widget.localeTag).format(
         _referenceMonday.add(Duration(days: index)),
       ),
     );

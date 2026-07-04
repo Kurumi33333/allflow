@@ -3,7 +3,9 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/shared/widgets/actions/app_context_menu.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
+import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -137,11 +139,175 @@ void main() {
     );
 
     expect(find.byKey(AppSlidableTaskRow.surfaceKey), findsOneWidget);
+    expect(find.byType(AppContextMenuRegion<void>), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppContextMenuRegion<void>),
+        matching: find.byKey(AppSlidableTaskRow.surfaceKey),
+      ),
+      findsOneWidget,
+    );
 
     await tester.drag(find.byType(Slidable), const Offset(220, 0));
     await tester.pumpAndSettle();
 
     expect(find.byKey(AppSlideCapsuleAction.laneKey), findsOneWidget);
+  });
+
+  testWidgets('task context menu uses smooth mobile menu containers',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SlidableAutoCloseBehavior(
+            child: AppSlidableTaskRow(
+              taskId: 'task-1',
+              completed: false,
+              onCompleteToggle: () {},
+              onEdit: () {},
+              onDelete: () {},
+              child: const ListTile(title: Text('任务')),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.longPress(find.text('任务'));
+    await tester.pump();
+
+    expect(
+      find.byKey(AppContextMenuRegion.mobilePreviewKey),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(AppContextMenuRegion.mobileMenuKey),
+        matching: find.byType(ClipSmoothRect),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('task context menu hides the source row while menu is visible',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SlidableAutoCloseBehavior(
+            child: AppSlidableTaskRow(
+              taskId: 'task-1',
+              completed: false,
+              onCompleteToggle: () {},
+              onEdit: () {},
+              onDelete: () {},
+              child: const ListTile(title: Text('任务')),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Opacity sourceOpacity() => tester.widget<Opacity>(
+          find.byKey(AppContextMenuRegion.sourceOpacityKey),
+        );
+
+    expect(sourceOpacity().opacity, 1);
+
+    await tester.longPress(find.text('任务'));
+    await tester.pump();
+
+    expect(sourceOpacity().opacity, 0);
+
+    await tester.tapAt(const Offset(AppSpacing.sm, AppSpacing.sm));
+    await tester.pump(AppMotion.fast);
+    await tester.pump();
+
+    expect(sourceOpacity().opacity, 1);
+  });
+
+  testWidgets('mobile task context preview settles at source size',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.lg),
+            child: SlidableAutoCloseBehavior(
+              child: AppSlidableTaskRow(
+                taskId: 'task-1',
+                completed: false,
+                onCompleteToggle: () {},
+                onEdit: () {},
+                onDelete: () {},
+                child: const ListTile(title: Text('任务')),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final sourceRect = tester.getRect(find.byKey(
+      AppSlidableTaskRow.surfaceKey,
+    ));
+
+    await tester.longPress(find.text('任务'));
+    await tester.pump();
+
+    expect(find.byKey(AppContextMenuRegion.mobileOverlayKey), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(AppContextMenuRegion.mobilePreviewKey)),
+      sourceRect.size,
+    );
+
+    await tester.pump(AppMotion.fast);
+    await tester.pump(AppMotion.fast);
+
+    final settledPreview = tester.widget<Transform>(
+      find.byKey(AppContextMenuRegion.mobilePreviewScaleKey),
+    );
+    expect(
+      settledPreview.transform.getMaxScaleOnAxis(),
+      moreOrLessEquals(AppMotion.restScale),
+    );
+  });
+
+  testWidgets('mobile task context dismiss does not scale preview back up',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.lg),
+            child: SlidableAutoCloseBehavior(
+              child: AppSlidableTaskRow(
+                taskId: 'task-1',
+                completed: false,
+                onCompleteToggle: () {},
+                onEdit: () {},
+                onDelete: () {},
+                child: const ListTile(title: Text('任务')),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.longPress(find.text('任务'));
+    await tester.pump();
+    await tester.pump(AppMotion.fast);
+    await tester.pump(AppMotion.fast);
+
+    await tester.tapAt(const Offset(AppSpacing.sm, AppSpacing.sm));
+    await tester.pump();
+
+    expect(find.byKey(AppContextMenuRegion.mobileOverlayKey), findsNothing);
+    final sourceOpacity = tester.widget<Opacity>(
+      find.byKey(AppContextMenuRegion.sourceOpacityKey),
+    );
+    expect(sourceOpacity.opacity, AppMotion.restOpacity);
   });
 
   testWidgets('dark task row surface matches sampled Reminders card grey',

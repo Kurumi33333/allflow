@@ -42,6 +42,7 @@ class CaptureDraftState {
 final captureDraftsProvider =
     NotifierProvider<CaptureDraftsNotifier, CaptureDraftState>(
   CaptureDraftsNotifier.new,
+  dependencies: [sharedPreferencesProvider],
 );
 
 class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {

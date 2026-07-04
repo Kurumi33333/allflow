@@ -18,8 +18,10 @@ const _profileDisplayNameKey = 'settings.profile_display_name';
 const _profileEmailKey = 'settings.profile_email';
 const _reminderLeadMinutesKey = 'settings.reminder_lead_minutes';
 
-final settingsProvider =
-    NotifierProvider<SettingsNotifier, SettingsState>(SettingsNotifier.new);
+final settingsProvider = NotifierProvider<SettingsNotifier, SettingsState>(
+  SettingsNotifier.new,
+  dependencies: [sharedPreferencesProvider],
+);
 
 class SettingsState {
   const SettingsState({

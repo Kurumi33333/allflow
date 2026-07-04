@@ -6,6 +6,7 @@ import 'package:allflow/core/theme/app_spaces_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/models/space.dart';
+import 'package:allflow/shared/widgets/actions/app_context_menu.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/shared/widgets/app_notification_dot.dart';
@@ -26,6 +27,7 @@ class SpacesSpaceCard extends StatelessWidget {
     this.activeTaskCount = 0,
     this.completedTaskCount = 0,
     this.memberNames = const [],
+    this.contextMenuItems = const [],
   });
 
   final Space space;
@@ -37,6 +39,7 @@ class SpacesSpaceCard extends StatelessWidget {
   final int activeTaskCount;
   final int completedTaskCount;
   final List<String> memberNames;
+  final List<AppContextMenuItem<void>> contextMenuItems;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +55,7 @@ class SpacesSpaceCard extends StatelessWidget {
     final subtitleColor =
         isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
 
-    return AppCard(
+    final card = AppCard(
       onTap: onTap,
       radius: AppSpacesTokens.cardRadius,
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -129,6 +132,13 @@ class SpacesSpaceCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+
+    return AppContextMenuRegion<void>(
+      items: contextMenuItems,
+      enabled: contextMenuItems.isNotEmpty,
+      liftRadius: AppSpacesTokens.cardRadius,
+      child: card,
     );
   }
 }

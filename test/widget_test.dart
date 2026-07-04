@@ -22,7 +22,6 @@ import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
 import 'package:allflow/shared/widgets/app_soft_edge_blur.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
-import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -125,8 +124,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(AppHeaderRoundIconAction), findsNWidgets(3));
-
     final initialGrid = tester.widget<GridView>(
       find.descendant(
         of: find.byType(AppEmbeddedGridView),
@@ -154,8 +151,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('周一'), findsOneWidget);
-    expect(find.text('周日'), findsOneWidget);
+    expect(find.text('一'), findsOneWidget);
+    expect(find.text('日'), findsOneWidget);
+    expect(find.text('周一'), findsNothing);
+    expect(find.text('周日'), findsNothing);
     expect(find.text('5月20日'), findsNothing);
   });
 

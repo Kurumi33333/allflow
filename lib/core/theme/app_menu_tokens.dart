@@ -7,6 +7,8 @@ abstract final class AppMenuTokens {
   const AppMenuTokens._();
 
   static const double panelWidth = AppActionTokens.iconBtnSizeMd * 4;
+  static const double mobilePanelWidth =
+      panelWidth + AppActionTokens.iconBtnSizeMd + AppSpacing.md;
   static const double panelRadius = AppRadius.pageOptionCard;
   static const double panelOffset = AppSpacing.sm;
   static const double panelPadding = AppSpacing.sm;

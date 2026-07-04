@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_public_notifier_properties
+
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
@@ -33,6 +35,7 @@ import 'package:allflow/shared/widgets/app_notification_dot.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/actions/app_context_menu.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -473,6 +476,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SpacesSpaceCard), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SpacesSpaceCard),
+          matching: find.byType(AppContextMenuRegion<void>),
+        ),
+        findsOneWidget,
+      );
       expect(find.byType(AppCard), findsOneWidget);
       expect(find.byType(AppEmptyState), findsNothing);
       expect(find.byType(AppTaskCard), findsNothing);

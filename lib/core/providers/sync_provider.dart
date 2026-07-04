@@ -11,117 +11,129 @@ import 'package:allflow/data/sync/sync_scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-final syncEngineProvider = Provider<SyncEngine>((ref) {
-  final db = ref.watch(appDatabaseProvider);
-  final prefs = ref.watch(sharedPreferencesProvider);
-  final engine = SyncEngine(
-    db: db,
-    supabase: Supabase.instance.client,
-    sharedPreferences: prefs,
-  );
-  ref.onDispose(engine.dispose);
-  return engine;
-});
-
-final syncStatusProvider = StreamProvider<SyncRuntimeStatus>((ref) {
-  final engine = ref.watch(syncEngineProvider);
-  final controller = StreamController<SyncRuntimeStatus>.broadcast();
-
-  void emit() => controller.add(engine.runtimeStatus.value);
-
-  emit();
-  engine.runtimeStatus.addListener(emit);
-  ref.onDispose(() {
-    engine.runtimeStatus.removeListener(emit);
-    controller.close();
-  });
-  return controller.stream;
-});
-
-final syncSchedulerProvider = Provider<SyncScheduler>((ref) {
-  final engine = ref.watch(syncEngineProvider);
-  SyncLog.info('syncSchedulerProvider init');
-  final scheduler = SyncScheduler(engine);
-  scheduler.start();
-  ref.onDispose(() {
-    SyncLog.info('syncSchedulerProvider dispose');
-    scheduler.stop();
-  });
-  return scheduler;
-});
-
-final syncBootstrapProvider = Provider<void>((ref) {
-  SyncLog.info('syncBootstrapProvider init');
-  final scheduler = ref.watch(syncSchedulerProvider);
-  final cursorStore = SyncCursorStore(ref.watch(sharedPreferencesProvider));
-
-  Future<void> runSyncForUser(String userId) async {
-    final engine = ref.read(syncEngineProvider);
-    await runSyncBootstrapSequence(
-      userId: userId,
-      hasCursor: cursorStore.hasAnyCursorForUser(userId),
-      repairUnsyncedSpaces: engine.repairUnsyncedSpaces,
-      pushPending: scheduler.syncNow,
-      pullRemote: ({DateTime? since}) => scheduler.pullNow(since: since),
+final syncEngineProvider = Provider<SyncEngine>(
+  (ref) {
+    final db = ref.watch(appDatabaseProvider);
+    final prefs = ref.watch(sharedPreferencesProvider);
+    final engine = SyncEngine(
+      db: db,
+      supabase: Supabase.instance.client,
+      sharedPreferences: prefs,
     );
-  }
+    ref.onDispose(engine.dispose);
+    return engine;
+  },
+  dependencies: [sharedPreferencesProvider],
+);
 
-  // 记录最近触发过 fullSync 的 user id，避免 tokenRefreshed/userUpdated 等
-  // 同用户重复事件再次触发全量同步。
-  String? lastSyncedUserId;
+final syncStatusProvider = StreamProvider<SyncRuntimeStatus>(
+  (ref) {
+    final engine = ref.watch(syncEngineProvider);
+    final controller = StreamController<SyncRuntimeStatus>.broadcast();
 
-  final currentUser = Supabase.instance.client.auth.currentUser;
-  SyncLog.info('bootstrap current user: ${currentUser?.id ?? "null"}');
-  if (currentUser != null) {
-    SyncLog.info('bootstrap trigger pull+push');
-    lastSyncedUserId = currentUser.id;
-    AppLog.fireAndReport(
-      runSyncForUser(currentUser.id),
-      module: 'sync',
-      operation: 'bootstrap sync failed',
-    );
-  }
+    void emit() => controller.add(engine.runtimeStatus.value);
 
-  final sub =
-      Supabase.instance.client.auth.onAuthStateChange.listen((authState) {
-    final event = authState.event;
-    final userId = authState.session?.user.id;
-    SyncLog.info(
-      'auth state changed: event=${event.name} user=${userId ?? "null"}',
-    );
+    emit();
+    engine.runtimeStatus.addListener(emit);
+    ref.onDispose(() {
+      engine.runtimeStatus.removeListener(emit);
+      controller.close();
+    });
+    return controller.stream;
+  },
+  dependencies: [syncEngineProvider],
+);
 
-    // 登出：清空水位线，不触发同步。
-    if (event == AuthChangeEvent.signedOut || userId == null) {
-      lastSyncedUserId = null;
-      return;
+final syncSchedulerProvider = Provider<SyncScheduler>(
+  (ref) {
+    final engine = ref.watch(syncEngineProvider);
+    SyncLog.info('syncSchedulerProvider init');
+    final scheduler = SyncScheduler(engine);
+    scheduler.start();
+    ref.onDispose(() {
+      SyncLog.info('syncSchedulerProvider dispose');
+      scheduler.stop();
+    });
+    return scheduler;
+  },
+  dependencies: [syncEngineProvider],
+);
+
+final syncBootstrapProvider = Provider<void>(
+  (ref) {
+    SyncLog.info('syncBootstrapProvider init');
+    final scheduler = ref.watch(syncSchedulerProvider);
+    final cursorStore = SyncCursorStore(ref.watch(sharedPreferencesProvider));
+
+    Future<void> runSyncForUser(String userId) async {
+      final engine = ref.read(syncEngineProvider);
+      await runSyncBootstrapSequence(
+        userId: userId,
+        hasCursor: cursorStore.hasAnyCursorForUser(userId),
+        repairUnsyncedSpaces: engine.repairUnsyncedSpaces,
+        pushPending: scheduler.syncNow,
+        pullRemote: ({DateTime? since}) => scheduler.pullNow(since: since),
+      );
     }
 
-    // 仅在「真正登录」或「切换用户」时触发 fullSync。
-    // tokenRefreshed / userUpdated / passwordRecovery / mfaChallengeVerified
-    // 都不应该重跑全量。
-    final isLoginEvent = event == AuthChangeEvent.signedIn ||
-        event == AuthChangeEvent.initialSession;
-    final isUserSwitch = userId != lastSyncedUserId;
+    // 记录最近触发过 fullSync 的 user id，避免 tokenRefreshed/userUpdated 等
+    // 同用户重复事件再次触发全量同步。
+    String? lastSyncedUserId;
 
-    if (isLoginEvent && isUserSwitch) {
-      SyncLog.info('auth trigger pull+push: event=${event.name}');
-      lastSyncedUserId = userId;
+    final currentUser = Supabase.instance.client.auth.currentUser;
+    SyncLog.info('bootstrap current user: ${currentUser?.id ?? "null"}');
+    if (currentUser != null) {
+      SyncLog.info('bootstrap trigger pull+push');
+      lastSyncedUserId = currentUser.id;
       AppLog.fireAndReport(
-        runSyncForUser(userId),
+        runSyncForUser(currentUser.id),
         module: 'sync',
-        operation: 'auth sync failed',
-      );
-    } else {
-      SyncLog.info(
-        'auth event ignored: event=${event.name} sameUser=${!isUserSwitch}',
+        operation: 'bootstrap sync failed',
       );
     }
-  });
-  ref.onDispose(() {
-    SyncLog.info('syncBootstrapProvider dispose');
-    sub.cancel();
-  });
-});
+
+    final sub =
+        Supabase.instance.client.auth.onAuthStateChange.listen((authState) {
+      final event = authState.event;
+      final userId = authState.session?.user.id;
+      SyncLog.info(
+        'auth state changed: event=${event.name} user=${userId ?? "null"}',
+      );
+
+      // 登出：清空水位线，不触发同步。
+      if (event == AuthChangeEvent.signedOut || userId == null) {
+        lastSyncedUserId = null;
+        return;
+      }
+
+      // 仅在「真正登录」或「切换用户」时触发 fullSync。
+      // tokenRefreshed / userUpdated / passwordRecovery / mfaChallengeVerified
+      // 都不应该重跑全量。
+      final isLoginEvent = event == AuthChangeEvent.signedIn ||
+          event == AuthChangeEvent.initialSession;
+      final isUserSwitch = userId != lastSyncedUserId;
+
+      if (isLoginEvent && isUserSwitch) {
+        SyncLog.info('auth trigger pull+push: event=${event.name}');
+        lastSyncedUserId = userId;
+        AppLog.fireAndReport(
+          runSyncForUser(userId),
+          module: 'sync',
+          operation: 'auth sync failed',
+        );
+      } else {
+        SyncLog.info(
+          'auth event ignored: event=${event.name} sameUser=${!isUserSwitch}',
+        );
+      }
+    });
+    ref.onDispose(() {
+      SyncLog.info('syncBootstrapProvider dispose');
+      sub.cancel();
+    });
+  },
+  dependencies: [sharedPreferencesProvider, syncSchedulerProvider],
+);
 
 Future<void> runSyncBootstrapSequence({
   required String userId,
