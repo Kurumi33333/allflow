@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 // ignore_for_file: non_constant_identifier_names
@@ -70,7 +70,7 @@ abstract final class AppIcons {
   static final IconData person = SolarIconsBold.userCircle;
   static final IconData person_outline = SolarIconsBold.user;
   static final IconData pin = SolarIconsBold.pin;
-  static final IconData plus = Icons.add_rounded;
+  static final IconData plus = SolarIconsBold.plus;
   static final IconData psychology_outlined = SolarIconsBold.meditation;
   static final IconData restart_alt_outlined = SolarIconsBold.refresh;
   static final IconData save_outlined = SolarIconsBold.diskette;
