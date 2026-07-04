@@ -5,6 +5,7 @@ import 'package:allflow/data/remote/supabase_space_client.dart';
 import 'package:allflow/data/remote/supabase_task_crud_client.dart';
 import 'package:allflow/data/sync/sync_cursor_store.dart';
 import 'package:allflow/data/sync/sync_engine.dart';
+import 'package:allflow/data/sync/sync_scheduler.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_actions.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -369,6 +370,78 @@ void main() {
 
     expect(taskClient.upsertCount, 0);
     expect(taskClient.softDeleteCount, 0);
+  });
+
+  test('sync scheduler skips manual push when internet is unreachable',
+      () async {
+    final taskClient = _FakeTaskCrudClient(const []);
+    await db.syncOperationDao.enqueue(
+      SyncOperationsCompanion.insert(
+        id: 'op-offline-task',
+        entityType: 'task',
+        entityId: 'task-offline',
+        operation: 'create',
+        payloadJson:
+            '{"id":"task-offline","user_id":"user-1","title":"离线任务","due_at":"2026-06-09T02:00:00.000Z","course_id":null,"is_important":false,"status":"pending","completed_at":null,"note":null,"source_id":null,"shared_task_id":null,"space_id":null,"deleted_at":null,"created_at":"2026-06-09T01:00:00.000Z","updated_at":"2026-06-09T02:00:00.000Z"}',
+        createdAt: DateTime(2026, 6, 9, 10),
+        updatedAt: DateTime(2026, 6, 9, 10),
+      ),
+    );
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: taskClient,
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+    final scheduler = SyncScheduler(
+      engine,
+      hasInternetAccess: () async => false,
+    );
+
+    await scheduler.syncNow();
+
+    expect(taskClient.upsertCount, 0);
+    expect(await db.syncOperationDao.getOutstanding(), hasLength(1));
+  });
+
+  test('sync scheduler pushes manual sync when internet is reachable',
+      () async {
+    final taskClient = _FakeTaskCrudClient(const []);
+    await db.syncOperationDao.enqueue(
+      SyncOperationsCompanion.insert(
+        id: 'op-online-task',
+        entityType: 'task',
+        entityId: 'task-online',
+        operation: 'create',
+        payloadJson:
+            '{"id":"task-online","user_id":"user-1","title":"在线任务","due_at":"2026-06-09T02:00:00.000Z","course_id":null,"is_important":false,"status":"pending","completed_at":null,"note":null,"source_id":null,"shared_task_id":null,"space_id":null,"deleted_at":null,"created_at":"2026-06-09T01:00:00.000Z","updated_at":"2026-06-09T02:00:00.000Z"}',
+        createdAt: DateTime(2026, 6, 9, 10),
+        updatedAt: DateTime(2026, 6, 9, 10),
+      ),
+    );
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: taskClient,
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+    final scheduler = SyncScheduler(
+      engine,
+      hasInternetAccess: () async => true,
+    );
+
+    await scheduler.syncNow();
+
+    expect(taskClient.upsertCount, 1);
+    expect(await db.syncOperationDao.getOutstanding(), isEmpty);
   });
 
   test('bootstrap cursor detection distinguishes full sync and incremental',

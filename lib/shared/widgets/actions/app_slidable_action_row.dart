@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/shared/widgets/actions/app_context_menu.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -41,6 +42,8 @@ class AppSlidableActionRow extends StatelessWidget {
     this.surfaceStyle = AppSlidableSurfaceStyle.card,
     this.horizontalSurfaceInset = AppSpacing.none,
     this.showBottomDivider = true,
+    this.contextMenuItems = const [],
+    this.contextMenuRadius,
   });
 
   final Widget child;
@@ -50,6 +53,8 @@ class AppSlidableActionRow extends StatelessWidget {
   final AppSlidableSurfaceStyle surfaceStyle;
   final double horizontalSurfaceInset;
   final bool showBottomDivider;
+  final List<AppContextMenuItem<void>> contextMenuItems;
+  final double? contextMenuRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +64,13 @@ class AppSlidableActionRow extends StatelessWidget {
       showBottomDivider: showBottomDivider,
       child: child,
     );
+    final surface = contextMenuItems.isEmpty
+        ? movingSurface
+        : AppContextMenuRegion<void>(
+            items: contextMenuItems,
+            liftRadius: contextMenuRadius,
+            child: movingSurface,
+          );
 
     final bottomGap = switch (surfaceStyle) {
       AppSlidableSurfaceStyle.card => AppSpacing.sm,
@@ -70,7 +82,7 @@ class AppSlidableActionRow extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           if (startActions.isEmpty && endActions.isEmpty) {
-            return movingSurface;
+            return surface;
           }
           final rowWidth = constraints.maxWidth.isFinite
               ? constraints.maxWidth
@@ -80,7 +92,7 @@ class AppSlidableActionRow extends StatelessWidget {
             groupTag: groupTag,
             startActionPane: _buildPane(startActions, rowWidth),
             endActionPane: _buildPane(endActions, rowWidth),
-            child: movingSurface,
+            child: surface,
           );
         },
       ),
@@ -135,6 +147,7 @@ class AppSlidableTaskRow extends StatelessWidget {
     required this.onDelete,
     required this.child,
     this.onSendToSpace,
+    this.onReschedule,
     this.surfaceStyle = AppSlidableSurfaceStyle.card,
     this.horizontalSurfaceInset = AppSpacing.none,
     this.showBottomDivider = true,
@@ -146,6 +159,7 @@ class AppSlidableTaskRow extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback? onSendToSpace;
+  final VoidCallback? onReschedule;
   final Widget child;
   final AppSlidableSurfaceStyle surfaceStyle;
   final double horizontalSurfaceInset;
@@ -153,6 +167,38 @@ class AppSlidableTaskRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final contextItems = [
+      if (onSendToSpace != null)
+        AppContextMenuItem<void>(
+          label: '发布到空间',
+          icon: AppIcons.send,
+          onPressed: onSendToSpace,
+        ),
+      AppContextMenuItem<void>(
+        label: completed ? '恢复' : '完成',
+        icon:
+            completed ? AppIcons.restart_alt_outlined : AppIcons.check_rounded,
+        onPressed: onCompleteToggle,
+      ),
+      AppContextMenuItem<void>(
+        label: '改期',
+        icon: AppIcons.calendar_month,
+        onPressed: onReschedule ?? onEdit,
+      ),
+      AppContextMenuItem<void>(
+        label: '编辑',
+        icon: AppIcons.edit_outlined,
+        onPressed: onEdit,
+      ),
+      const AppContextMenuItem<void>.separator(),
+      AppContextMenuItem<void>(
+        label: '删除',
+        icon: AppIcons.delete_outline,
+        destructive: true,
+        onPressed: onDelete,
+      ),
+    ];
+
     return AppSlidableActionRow(
       key: ValueKey('slidable-task-$taskId'),
       groupTag: 'task-actions',
@@ -190,6 +236,10 @@ class AppSlidableTaskRow extends StatelessWidget {
           onPressed: onDelete,
         ),
       ],
+      contextMenuItems: contextItems,
+      contextMenuRadius: surfaceStyle == AppSlidableSurfaceStyle.card
+          ? AppSlidableTokens.rowRadius
+          : null,
       child: child,
     );
   }

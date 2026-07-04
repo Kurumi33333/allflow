@@ -1,3 +1,4 @@
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
@@ -18,6 +19,7 @@ import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:talker_flutter/talker_flutter.dart';
 
 class SettingsPreferencesSection extends StatelessWidget {
   const SettingsPreferencesSection({
@@ -153,6 +155,27 @@ class SettingsPreferencesSection extends StatelessWidget {
             child: SettingsSyncDiagnosticsPanel(
               onRetrySync: onRetrySync,
               loadDiagnostics: loadSyncDiagnostics,
+            ),
+          ),
+          trailing: SettingsChevron(isDark: isDark),
+          dense: true,
+        ),
+        Divider(
+          height: 1,
+          indent: AppActionTokens.settingsDividerIndent,
+          color: dividerColor,
+        ),
+        SettingsActionRow(
+          isDark: isDark,
+          icon: AppIcons.bug_report_outlined,
+          title: '运行日志',
+          trailingValue: '查看',
+          onTap: () => Navigator.of(context).push(
+            appSecondaryPageRoute(
+              builder: (_) => TalkerScreen(
+                talker: AppLog.talker,
+                appBarTitle: '运行日志',
+              ),
             ),
           ),
           trailing: SettingsChevron(isDark: isDark),

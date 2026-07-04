@@ -20,6 +20,7 @@ final spacesProvider = AsyncNotifierProvider<SpacesNotifier, List<Space>>(
 final pinnedSpaceIdsProvider =
     NotifierProvider<PinnedSpaceIdsNotifier, List<String>>(
   PinnedSpaceIdsNotifier.new,
+  dependencies: [sharedPreferencesProvider],
 );
 
 final sortedSpacesProvider = Provider.autoDispose<AsyncValue<List<Space>>>(
@@ -29,33 +30,40 @@ final sortedSpacesProvider = Provider.autoDispose<AsyncValue<List<Space>>>(
           (spaces) => sortSpacesByPinnedIds(spaces, pinnedIds),
         );
   },
+  dependencies: [pinnedSpaceIdsProvider],
 );
 
-final spaceMembersProvider = StreamProvider.autoDispose
-    .family<List<SpaceMember>, String>((ref, spaceId) {
-  final repo = ref.watch(spaceRepositoryProvider);
-  final settings = ref.watch(settingsProvider);
-  return repo.watchMembers(spaceId).map(
-        (members) => _withCurrentUserDisplayName(
-          members,
-          userId: currentUserIdOrLocal(),
-          displayName: settings.displayName,
-        ),
-      );
-});
+final spaceMembersProvider =
+    StreamProvider.autoDispose.family<List<SpaceMember>, String>(
+  (ref, spaceId) {
+    final repo = ref.watch(spaceRepositoryProvider);
+    final settings = ref.watch(settingsProvider);
+    return repo.watchMembers(spaceId).map(
+          (members) => _withCurrentUserDisplayName(
+            members,
+            userId: currentUserIdOrLocal(),
+            displayName: settings.displayName,
+          ),
+        );
+  },
+  dependencies: [settingsProvider],
+);
 
-final spaceJoinRequestsProvider = StreamProvider.autoDispose
-    .family<List<SpaceMember>, String>((ref, spaceId) {
-  final repo = ref.watch(spaceRepositoryProvider);
-  final settings = ref.watch(settingsProvider);
-  return repo.watchJoinRequests(spaceId).map(
-        (members) => _withCurrentUserDisplayName(
-          members,
-          userId: currentUserIdOrLocal(),
-          displayName: settings.displayName,
-        ),
-      );
-});
+final spaceJoinRequestsProvider =
+    StreamProvider.autoDispose.family<List<SpaceMember>, String>(
+  (ref, spaceId) {
+    final repo = ref.watch(spaceRepositoryProvider);
+    final settings = ref.watch(settingsProvider);
+    return repo.watchJoinRequests(spaceId).map(
+          (members) => _withCurrentUserDisplayName(
+            members,
+            userId: currentUserIdOrLocal(),
+            displayName: settings.displayName,
+          ),
+        );
+  },
+  dependencies: [settingsProvider],
+);
 
 final pendingSpaceApplicationsProvider =
     StreamProvider.autoDispose<List<Space>>((ref) {

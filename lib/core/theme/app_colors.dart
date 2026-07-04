@@ -57,6 +57,7 @@ abstract final class AppColors {
   // Status (light)
   static const Color success = Color(0xFF34C759);
   static const Color successSoft = Color(0xFFEAF8EF);
+  static const Color holidayText = Color(0xFF2F7D52);
   static const Color warning = Color(0xFFFF9500);
   static const Color warningSoft = Color(0xFFFFF3E0);
   static const Color danger = Color(0xFFFF3B30);
@@ -94,6 +95,7 @@ abstract final class AppColors {
   // Dark status
   static const Color darkSuccess = Color(0xFF34C759);
   static const Color darkSuccessSoft = Color(0xFF173726);
+  static const Color darkHolidayText = Color(0xFF77C59A);
   static const Color darkWarning = Color(0xFFFF9F0A);
   static const Color darkWarningSoft = Color(0xFF3B2B14);
   static const Color darkError = Color(0xFFFF6961);

@@ -1,5 +1,5 @@
-import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_shapes.dart';
+import 'package:allflow/core/theme/app_calendar_tokens.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_heatmap_style.dart';
@@ -23,6 +23,7 @@ class CalendarHeatDayCell extends StatelessWidget {
     required this.isToday,
     required this.isExpanded,
     required this.onTap,
+    this.holidayLabel,
   });
 
   static const taskIndicatorDotKey = Key('calendar-task-indicator-dot');
@@ -37,6 +38,7 @@ class CalendarHeatDayCell extends StatelessWidget {
   final bool isToday;
   final bool isExpanded;
   final VoidCallback onTap;
+  final String? holidayLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -49,14 +51,17 @@ class CalendarHeatDayCell extends StatelessWidget {
       maxCount: maxCount,
     );
     final hasCount = isInVisibleMonth && count > 0;
+    final showHoliday =
+        isInVisibleMonth && !isSelected && (holidayLabel?.isNotEmpty ?? false);
+    final holidayTextColor =
+        isDark ? AppColors.darkHolidayText : AppColors.holidayText;
 
     return AppPressableSurface(
       onPressed: onTap,
       selected: isSelected,
       semanticLabel: '${DateFormat.yMMMMd(localeTag).format(date)}, $count',
       backgroundColor: colors.background,
-      customBorder: AppShapes.smoothRect(
-        AppRadius.dayCell,
+      customBorder: CircleBorder(
         side: BorderSide(
           color: colors.border,
           width: isSelected
@@ -68,8 +73,7 @@ class CalendarHeatDayCell extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Align(
-            alignment: Alignment.topLeft,
+          Center(
             child: Text(
               '${date.day}',
               style: AppTypography.bodySmall.copyWith(
@@ -79,9 +83,25 @@ class CalendarHeatDayCell extends StatelessWidget {
               ),
             ),
           ),
-          if (hasCount)
+          if (showHoliday)
             Align(
               alignment: Alignment.bottomCenter,
+              child: Text(
+                holidayLabel!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AppTypography.caption.copyWith(
+                  color: holidayTextColor,
+                  fontSize: AppCalendarTokens.holidayLabelFontSize,
+                  height: AppCalendarTokens.holidayLabelHeight,
+                ),
+              ),
+            ),
+          if (hasCount)
+            Align(
+              alignment:
+                  showHoliday ? Alignment.topRight : Alignment.bottomCenter,
               child: SizedBox.square(
                 key: taskIndicatorDotKey,
                 dimension: AppSpacing.xs,

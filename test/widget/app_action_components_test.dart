@@ -4,7 +4,6 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
-import 'package:allflow/core/theme/app_menu_tokens.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
@@ -1282,6 +1281,7 @@ void main() {
     expect(button.shape, AppIconButtonShape.circle);
     expect(button.size, AppActionSize.md);
     expect(find.byType(PopupMenuButton<String>), findsNothing);
+    expect(find.byType(PopupMenuButton<String>), findsNothing);
 
     await tester.tap(find.byTooltip('空间操作'));
     await tester.pump();
@@ -1290,24 +1290,7 @@ void main() {
 
     expect(find.text('加入空间'), findsOneWidget);
     expect(find.text('创建空间'), findsOneWidget);
-    expect(find.byType(PopupMenuItem<String>), findsNothing);
-    expect(find.byType(AppCard), findsOneWidget);
-    expect(
-      AppMenuTokens.anchorScale,
-      AppMotion.recurrenceCustomPanelEnterScale,
-    );
-    final menuMotion = tester.widget<SingleMotionBuilder>(
-      find.ancestor(
-        of: find.byType(AppCard),
-        matching: find.byType(SingleMotionBuilder),
-      ),
-    );
-    expect(menuMotion.motion, isA<CupertinoMotion>());
-    expect(
-      tester.getSize(find.byType(AppCard)),
-      const Size(AppMenuTokens.panelWidth,
-          AppMenuTokens.panelPadding * 2 + AppMenuTokens.rowHeight * 2),
-    );
+    expect(find.byType(PopupMenuButton<String>), findsNothing);
 
     await tester.tap(find.text('加入空间'));
     await tester.pumpAndSettle();

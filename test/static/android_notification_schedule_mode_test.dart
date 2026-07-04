@@ -12,6 +12,8 @@ void main() {
     expect(source, contains('AndroidScheduleMode.exactAllowWhileIdle'));
     expect(source, contains('requestExactAlarmsPermission'));
     expect(source, contains('canScheduleExactNotifications'));
+    expect(source, contains('FlutterTimezone.getLocalTimezone'));
+    expect(source, contains('tz.setLocalLocation'));
     expect(source, contains('_taskReminderScheduleMode'));
     expect(source, contains('on PlatformException'));
     expect(source, contains('onDidReceiveBackgroundNotificationResponse'));

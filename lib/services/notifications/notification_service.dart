@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:allflow/features/notifications/data/notification_task_action_handler.dart';
@@ -41,6 +43,7 @@ class NotificationService {
   Future<void> initialize() async {
     if (_initialized) return;
     tz_data.initializeTimeZones();
+    await _configureLocalTimezone();
 
     const androidSettings = AndroidInitializationSettings(
       '@mipmap/ic_launcher',
@@ -73,6 +76,21 @@ class NotificationService {
       _available = false;
     }
     _initialized = true;
+  }
+
+  Future<void> _configureLocalTimezone() async {
+    try {
+      final localTimezone = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(localTimezone.identifier));
+      AppLog.info('notifications', 'timezone=${localTimezone.identifier}');
+    } catch (error, stackTrace) {
+      AppLog.error(
+        'notifications',
+        'timezone initialization failed',
+        error,
+        stackTrace,
+      );
+    }
   }
 
   void _handleNotificationResponse(NotificationResponse response) {

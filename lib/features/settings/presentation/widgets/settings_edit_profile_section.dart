@@ -4,15 +4,17 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/settings/presentation/providers/app_metadata_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_interactive_sections.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
-class SettingsEditProfileSection extends StatelessWidget {
+class SettingsEditProfileSection extends ConsumerWidget {
   const SettingsEditProfileSection({
     super.key,
     required this.isDark,
@@ -37,7 +39,8 @@ class SettingsEditProfileSection extends StatelessWidget {
   final Future<void> Function() onSaveProfile;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final metadata = ref.watch(appMetadataProvider);
     return SettingsSectionCard(
       isDark: isDark,
       children: [
@@ -48,6 +51,21 @@ class SettingsEditProfileSection extends StatelessWidget {
           trailingValue: displayName,
           onTap: () => _openProfileDetail(context),
           trailing: SettingsChevron(isDark: isDark),
+        ),
+        Divider(
+          height: 1,
+          indent: AppActionTokens.settingsDividerIndent,
+          color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+        ),
+        SettingsActionRow(
+          isDark: isDark,
+          icon: AppIcons.info_outline,
+          title: '应用版本',
+          trailingValue: metadata.maybeWhen(
+            data: (info) => '${info.version}+${info.buildNumber}',
+            orElse: () => '读取中',
+          ),
+          trailing: const SizedBox.shrink(),
         ),
       ],
     );

@@ -14,6 +14,7 @@ import 'package:allflow/features/tasks/presentation/providers/today_tasks_provid
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
+import 'package:allflow/shared/widgets/actions/app_context_menu.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
@@ -157,6 +158,22 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
                         completedTaskCount:
                             isPending ? 0 : taskStats.completed[space.id] ?? 0,
                         memberNames: isPending ? const [] : [currentMemberName],
+                        contextMenuItems: isPending
+                            ? const []
+                            : [
+                                AppContextMenuItem<void>(
+                                  label: '进入空间',
+                                  icon: AppIcons.chevron_right,
+                                  onPressed: () => openSpace(space),
+                                ),
+                                AppContextMenuItem<void>(
+                                  label: isPinned ? '取消置顶' : '置顶',
+                                  icon: AppIcons.pin,
+                                  onPressed: () => ref
+                                      .read(pinnedSpaceIdsProvider.notifier)
+                                      .toggle(space.id),
+                                ),
+                              ],
                         onTap: isPending ? null : () => openSpace(space),
                       ),
                     ),

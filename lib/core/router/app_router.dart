@@ -12,9 +12,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-GoRouter createAppRouter(AuthStateNotifier authNotifier) {
+GoRouter createAppRouter(
+  AuthStateNotifier authNotifier, {
+  List<NavigatorObserver> observers = const [],
+}) {
   return GoRouter(
     initialLocation: AppRoutes.onboarding,
+    observers: observers,
     refreshListenable: authNotifier,
     redirect: (context, state) {
       final signedIn = Supabase.instance.client.auth.currentSession != null;

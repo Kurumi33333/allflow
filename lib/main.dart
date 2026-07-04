@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:talker_flutter/talker_flutter.dart';
 import 'package:allflow/core/auth/auth_state_notifier.dart';
 import 'package:allflow/core/config/supabase_config.dart';
 import 'package:allflow/core/logging/app_log.dart';
@@ -29,7 +30,7 @@ late final SharedPreferences sharedPrefs;
 void main() {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   _RuntimeDiagnostics.install(binding);
-  runApp(const _BootstrapApp());
+  runApp(const ProviderScope(child: _BootstrapApp()));
 }
 
 class _BootstrapApp extends StatefulWidget {
@@ -72,7 +73,10 @@ class _BootstrapAppState extends State<_BootstrapApp> {
         anonKey: SupabaseConfig.anonKey,
       );
       final authNotifier = AuthStateNotifier();
-      final routerConfig = createAppRouter(authNotifier);
+      final routerConfig = createAppRouter(
+        authNotifier,
+        observers: [TalkerRouteObserver(AppLog.talker)],
+      );
       if (!mounted) {
         routerConfig.dispose();
         authNotifier.dispose();

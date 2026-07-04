@@ -24,7 +24,9 @@ import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:talker_flutter/talker_flutter.dart';
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
@@ -129,8 +131,10 @@ void main() {
       ('保存原始文本', null),
       ('AI 解析隐私', null),
       ('个人资料', 'allflow 用户'),
+      ('应用版本', null),
       ('通知测试', '测试'),
       ('同步诊断', '诊断'),
+      ('运行日志', '查看'),
     ]) {
       await tester.scrollUntilVisible(find.text(entry.$1), 120);
       await tester.pump();
@@ -152,6 +156,47 @@ void main() {
     expect(find.text('保留捕获时的原始内容'), findsNothing);
     expect(find.text('数据会发送给 DeepSeek 进行分析'), findsNothing);
     expect(find.text('保存后会同步到当前账号资料与本地缓存'), findsNothing);
+  });
+
+  testWidgets('settings exposes app version and Talker log monitor',
+      (tester) async {
+    PackageInfo.setMockInitialValues(
+      appName: 'allflow',
+      packageName: 'com.allflow.app',
+      version: '1.2.3',
+      buildNumber: '45',
+      buildSignature: '',
+    );
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const SettingsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('应用版本'), 120);
+    await tester.pump();
+
+    expect(find.text('1.2.3+45'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('运行日志'), 120);
+    await tester.pump();
+    await tester.tap(find.text('运行日志'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TalkerScreen), findsOneWidget);
+    expect(find.text('运行日志'), findsWidgets);
   });
 
   testWidgets('settings switches do not flash fullscreen saving scrim',
