@@ -111,7 +111,10 @@ class CalendarTaskListSliver extends StatelessWidget {
               onSendToSpace: onTaskSendToSpace == null
                   ? null
                   : () => onTaskSendToSpace!(task),
+              surfaceStyle: AppSlidableSurfaceStyle.divider,
               horizontalSurfaceInset: horizontalInset,
+              showBottomDivider:
+                  index < pending.length - 1 || completed.isNotEmpty,
               child: InboxTaskRow(
                 title: task.title,
                 timeLabel: meta.label,

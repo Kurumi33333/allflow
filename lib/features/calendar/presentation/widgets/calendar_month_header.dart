@@ -98,12 +98,16 @@ class _CalendarMonthSwitcher extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm),
         Flexible(
           fit: FlexFit.loose,
-          child: Text(
-            DateFormat.yMMMM(localeTag).format(visibleMonth),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.navTitle.copyWith(
-              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              DateFormat.yMMMM(localeTag).format(visibleMonth),
+              maxLines: 1,
+              style: AppTypography.navTitle.copyWith(
+                color:
+                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+              ),
             ),
           ),
         ),

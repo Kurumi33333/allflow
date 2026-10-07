@@ -33,11 +33,11 @@ abstract final class AppActionTokens {
   static const double settingsDividerIndent = 56;
   static const double editTaskControlMinHeight = 52;
 
-  static const double captureFabSize = 66;
-  static const double captureFabIconSize = 36;
-  static const double captureFabShadowAlpha = 0.32;
-  static const double captureFabShadowBlurRadius = 16;
-  static const Offset captureFabShadowOffset = Offset(0, 4);
+  static const double captureFabSize = 56;
+  static const double captureFabIconSize = 28;
+  static const double captureFabShadowAlpha = 0.22;
+  static const double captureFabShadowBlurRadius = 12;
+  static const Offset captureFabShadowOffset = Offset(0, 3);
 
   static double buttonHeight(AppActionSize size) {
     return switch (size) {

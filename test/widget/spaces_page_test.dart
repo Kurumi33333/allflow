@@ -302,7 +302,7 @@ void main() {
       await _prefs.remove('settings.profile_display_name');
     });
 
-    testWidgets('shows quiet empty hint and add menu trigger when empty',
+    testWidgets('shows empty guidance, join action, and add menu when empty',
         (tester) async {
       await tester.pumpWidget(
         _buildTestApp(
@@ -315,11 +315,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('加入空间'), findsNothing);
+      expect(find.text('加入空间'), findsOneWidget);
       expect(find.text('创建空间'), findsNothing);
       expect(find.text('我的空间'), findsNothing);
       expect(find.text('共享池'), findsNothing);
       expect(find.text('还没有加入任何空间'), findsOneWidget);
+      expect(find.text('加入团队或小组后，就能看到共享任务'), findsOneWidget);
       expect(find.byType(AppEmptyState), findsOneWidget);
       expect(find.byKey(AppEmptyState.quietShellKey), findsOneWidget);
       expect(find.byKey(AppEmptyState.standardShellKey), findsNothing);
@@ -328,7 +329,11 @@ void main() {
       expect(find.text('加入新空间'), findsNothing);
       expect(find.byTooltip('加入空间 / 创建空间'), findsOneWidget);
       expect(find.byIcon(AppIcons.plus), findsOneWidget);
-      expect(find.byType(AppButton), findsNothing);
+      expect(find.byType(AppButton), findsOneWidget);
+
+      await tester.tap(find.byType(AppButton));
+      await tester.pumpAndSettle();
+      expect(find.text('邀请码'), findsOneWidget);
     });
 
     testWidgets('shows add menu without your spaces title when spaces exist',
@@ -399,7 +404,7 @@ void main() {
       await tester.tap(find.byTooltip('加入空间 / 创建空间'));
       await tester.pumpAndSettle();
 
-      expect(find.text('加入空间'), findsOneWidget);
+      expect(find.text('加入空间'), findsNWidgets(2));
       expect(find.text('创建空间'), findsOneWidget);
     });
 

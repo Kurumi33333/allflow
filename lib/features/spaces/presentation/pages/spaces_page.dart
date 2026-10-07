@@ -102,6 +102,8 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
                   activeTaskCounts: taskStats.active,
                   completedTaskCounts: taskStats.completed,
                   onOpenSpace: openSpace,
+                  onJoinSpace: () =>
+                      joinSpaceByCode(context: context, ref: ref),
                 ),
               ),
             )

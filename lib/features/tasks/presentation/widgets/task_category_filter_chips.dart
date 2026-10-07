@@ -33,8 +33,14 @@ class TaskCategoryFilterChips extends StatelessWidget {
               label: items[index].label,
               selected: selectedKey == items[index].key,
               leading: items[index].key == TaskCategoryPresets.allKey
-                  ? Icon(AppIcons.crop_square_rounded)
-                  : Icon(AppTaskCategoryTokens.icon(items[index].key)),
+                  ? Icon(
+                      AppIcons.crop_square_rounded,
+                      size: AppActionTokens.iconSize(AppActionSize.sm),
+                    )
+                  : Icon(
+                      AppTaskCategoryTokens.icon(items[index].key),
+                      size: AppActionTokens.iconSize(AppActionSize.sm),
+                    ),
               variant: AppChipVariant.course,
               size: AppActionSize.sm,
               onTap: () => onChanged(items[index].key),
