@@ -61,7 +61,6 @@ test/
   performance/          # 性能预算测试
 integration_test/       # 集成测试
 tool/                   # 辅助脚本
-docs/                   # 产品/开发文档
 ```
 
 ## 环境要求
@@ -201,11 +200,9 @@ flutter test integration_test
 - Supabase 远端表包括 tasks、spaces、space_members、shared_tasks、receipts、update events 等。
 - UI 层优先监听本地数据库，远端同步只负责更新本地事实源。
 
-## 文档
+## 项目规则
 
-- 产品与开发手册：[docs/development_manual_v2.md](docs/development_manual_v2.md)
-- 性能基线：[docs/performance-baseline.md](docs/performance-baseline.md)
-- 代理开发规则：[AGENTS.md](AGENTS.md)
+- 开发约定与代理行为规则：[AGENTS.md](AGENTS.md)
 
 ## 注意事项
 

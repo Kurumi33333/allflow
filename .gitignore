@@ -1,7 +1,6 @@
 # Miscellaneous
 *.class
 *.log
-*.pyc
 *.swp
 *.db
 *.sqlite
@@ -27,14 +26,23 @@ migrate_working_dir/
 #.vscode/
 
 # Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
 .dart_tool/
+.flutter-plugins
 .flutter-plugins-dependencies
+.packages
 .pub-cache/
 .pub/
-/build/
-/coverage/
+build/
+coverage/
+**/doc/api/
+**/ios/Flutter/.last_build_id
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Symbolication related
 app.*.symbols
@@ -51,16 +59,19 @@ app.*.map.json
 .nowa/temp
 .nowa/thumbnail.png
 
-# other
+# Android/Kotlin generated state
+**/.kotlin/
+
+# Local configuration and agent/tool state
 .env
 .env.*
 !.env.example
-.claude
-.kilo
-docs
+/.claude/
+/.kilo/
+/.codex/
+/.mimocode/
 CLAUDE.md
 AGENTS.md
 test_artifacts/
 supabase/.temp/
 supabase/functions/.env
-.codex
