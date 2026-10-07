@@ -20,6 +20,7 @@ class AppEmptyState extends StatelessWidget {
     super.key,
     required this.icon,
     required this.message,
+    this.supportingText,
     this.actionLabel,
     this.onAction,
     this.variant = AppEmptyStateVariant.standard,
@@ -27,6 +28,7 @@ class AppEmptyState extends StatelessWidget {
 
   final IconData icon;
   final String message;
+  final String? supportingText;
   final String? actionLabel;
   final VoidCallback? onAction;
   final AppEmptyStateVariant variant;
@@ -62,6 +64,18 @@ class AppEmptyState extends StatelessWidget {
             fontWeight: FontWeight.w400,
           ),
         ),
+        if (supportingText != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            supportingText!,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.textSecondary,
+            ),
+          ),
+        ],
         if (actionLabel != null && onAction != null) ...[
           const SizedBox(height: AppSpacing.md),
           AppButton(

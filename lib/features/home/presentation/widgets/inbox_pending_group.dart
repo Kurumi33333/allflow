@@ -233,6 +233,7 @@ class _InboxPendingRow extends StatelessWidget {
       onEdit: onTap,
       onDelete: onDelete,
       onSendToSpace: onSendToSpace,
+      surfaceStyle: AppSlidableSurfaceStyle.divider,
       horizontalSurfaceInset: horizontalInset,
       child: InboxTaskRow(
         title: task.title,

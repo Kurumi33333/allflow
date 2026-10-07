@@ -14,6 +14,7 @@ class SpacesPageSections extends StatelessWidget {
     required this.isDark,
     required this.spacesAsync,
     required this.onOpenSpace,
+    required this.onJoinSpace,
     this.pendingSharedTaskSpaceIds = const <String>{},
     this.activeTaskCounts = const <String, int>{},
     this.completedTaskCounts = const <String, int>{},
@@ -22,6 +23,7 @@ class SpacesPageSections extends StatelessWidget {
   final bool isDark;
   final AsyncValue<List<Space>> spacesAsync;
   final void Function(Space space) onOpenSpace;
+  final VoidCallback onJoinSpace;
   final Set<String> pendingSharedTaskSpaceIds;
   final Map<String, int> activeTaskCounts;
   final Map<String, int> completedTaskCounts;
@@ -43,6 +45,9 @@ class SpacesPageSections extends StatelessWidget {
             AppEmptyState(
               icon: AppIcons.groups_outlined,
               message: l10n.spacesEmptyTitle,
+              supportingText: l10n.spacesEmptySubtitle,
+              actionLabel: l10n.spacesJoinSpace,
+              onAction: onJoinSpace,
               variant: AppEmptyStateVariant.quiet,
             ),
           ];

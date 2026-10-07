@@ -212,14 +212,14 @@ class _SpaceStat extends StatelessWidget {
     final valueColor =
         isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           label,
           style: AppTypography.captionBold.copyWith(color: labelColor),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(width: AppSpacing.xs),
         Text(
           value.toString(),
           style: AppTypography.cardTitle.copyWith(color: valueColor),

@@ -37,7 +37,7 @@ class AppChip extends StatelessWidget {
       backgroundColor: style.$1,
       customBorder: AppShapes.smoothRect(AppRadius.chip),
       padding: EdgeInsets.symmetric(
-        horizontal: size == AppActionSize.sm ? AppSpacing.md : AppSpacing.md3,
+        horizontal: size == AppActionSize.sm ? AppSpacing.sm : AppSpacing.md3,
         vertical: size == AppActionSize.lg ? AppSpacing.sm : 6,
       ),
       child: Row(

@@ -132,7 +132,11 @@ final syncBootstrapProvider = Provider<void>(
       sub.cancel();
     });
   },
-  dependencies: [sharedPreferencesProvider, syncSchedulerProvider],
+  dependencies: [
+    sharedPreferencesProvider,
+    syncEngineProvider,
+    syncSchedulerProvider,
+  ],
 );
 
 Future<void> runSyncBootstrapSequence({
