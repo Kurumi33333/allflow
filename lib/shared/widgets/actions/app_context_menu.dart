@@ -373,6 +373,9 @@ class _AppMobileContextMenuOverlayState<T>
             opacity: opacity,
             child: DecoratedBox(
               decoration: ShapeDecoration(
+                color: isDark
+                    ? AppColors.darkTaskCardSurface
+                    : AppColors.surfaceRaised,
                 shape: AppShapes.smoothRect(widget.previewRadius),
                 shadows: AppShadows.surfaceCard(isDark),
               ),
