@@ -166,7 +166,7 @@ class EditTaskRow extends StatelessWidget {
       onPressed: onTap,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.cardPadding,
-        vertical: AppSpacing.md,
+        vertical: AppSpacing.md2,
       ),
       child: Row(
         children: [
@@ -178,7 +178,7 @@ class EditTaskRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: AppTypography.captionBold.copyWith(
+                  style: AppTypography.label.copyWith(
                     color: isDark
                         ? AppColors.darkTextTertiary
                         : AppColors.textTertiary,
@@ -187,7 +187,7 @@ class EditTaskRow extends StatelessWidget {
                 const SizedBox(height: AppSpacing.micro),
                 Text(
                   value,
-                  style: AppTypography.bodyMedium.copyWith(
+                  style: AppTypography.titleMedium.copyWith(
                     color: isDark
                         ? AppColors.darkTextPrimary
                         : AppColors.textPrimary,

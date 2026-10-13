@@ -5,6 +5,7 @@ abstract final class AppLargeTitleTokens {
   const AppLargeTitleTokens._();
 
   static const double expandedHeight = 152;
+  static const double compactExpandedHeight = 136;
   static const double collapsedHeight = 56;
   static const double largeTitleTranslation = 16;
   static const double largeTitleFadeMultiplier = 1.35;
@@ -23,7 +24,8 @@ abstract final class AppLargeTitleTokens {
   static const double topFadeOverlayExtent =
       topFadeSolidExtent + topFadeTailExtent;
   static const double topFadeContentExtent = expandedHeight + AppSpacing.lg;
-  static const double bottomEdgeBlurExtent = topFadeContentExtent;
+  static const double bottomEdgeBlurExtent = AppSpacing.lg;
+  static const double bottomEdgeBlurSigma = AppSpacing.xs;
 
   static double topFadeTailExtentFor(double collapseProgress) {
     final progress = collapseProgress.clamp(0.0, 1.0).toDouble();

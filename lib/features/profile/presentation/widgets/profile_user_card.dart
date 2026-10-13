@@ -1,46 +1,35 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/l10n/app_localizations.dart';
-import 'package:allflow/shared/widgets/actions/app_danger_round_icon_action.dart';
-import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
-import 'package:allflow/core/theme/app_icons.dart';
 
 class ProfileUserCard extends StatelessWidget {
   const ProfileUserCard({
     super.key,
     required this.displayName,
     required this.email,
-    required this.onLogout,
   });
 
   final String displayName;
   final String email;
-  final VoidCallback onLogout;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colors = AppColors.of(context);
-    final l10n = AppLocalizations.of(context)!;
     final initial = displayName.isNotEmpty
         ? displayName.substring(0, 1).toUpperCase()
         : 'U';
 
-    return AppCard(
+    return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.cardPadding,
-        vertical: AppSpacing.lg,
+        vertical: AppSpacing.sm,
       ),
-      borderRadius: AppRadius.pageOptionCard,
-      backgroundColor:
-          isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
       child: Row(
         children: [
           CircleAvatar(
-            radius: 30,
+            radius: 24,
             backgroundColor: colors.primaryLight,
             child: Text(
               initial,
@@ -56,6 +45,8 @@ class ProfileUserCard extends StatelessWidget {
               children: [
                 Text(
                   displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.titleLarge.copyWith(
                     color: isDark
                         ? AppColors.darkTextPrimary
@@ -65,6 +56,8 @@ class ProfileUserCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   email,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.bodySmall.copyWith(
                     color: isDark
                         ? AppColors.darkTextSecondary
@@ -73,12 +66,6 @@ class ProfileUserCard extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          AppDangerRoundIconAction(
-            icon: AppIcons.logout,
-            tooltip: l10n.profileLogout,
-            onPressed: onLogout,
           ),
         ],
       ),

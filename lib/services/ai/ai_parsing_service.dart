@@ -39,6 +39,15 @@ class AiParsingService {
 
   Future<AiParseEnvelope> parseDetailed(String text,
       {String? imageBase64}) async {
+    final hasImage = imageBase64?.trim().isNotEmpty ?? false;
+    if (text.trim().isEmpty && !hasImage) {
+      throw ArgumentError.value(
+        text,
+        'text',
+        'must contain text or an image',
+      );
+    }
+
     final cache = _cacheRepository;
     final cacheKey = imageBase64 == null && cache != null
         ? AiParseCacheRepository.cacheKey(

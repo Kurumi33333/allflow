@@ -76,7 +76,7 @@ CustomTransitionPage<void> _buildAuthPage(GoRouterState state, Widget child) {
     transitionDuration: AppMotion.normal,
     reverseTransitionDuration: AppMotion.fast,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      return appSecondaryPageRouteTransition(
+      return appRouteTransition(
         context,
         animation,
         secondaryAnimation,
@@ -92,9 +92,9 @@ CustomTransitionPage<void> _buildPage(GoRouterState state, Widget child) {
     key: state.pageKey,
     opaque: false,
     transitionDuration: AppMotion.normal,
-    reverseTransitionDuration: AppMotion.normal,
+    reverseTransitionDuration: AppMotion.fast,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      return appPageRouteTransition(
+      return appRouteTransition(
         context,
         animation,
         secondaryAnimation,

@@ -45,6 +45,93 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navCalendar => '日历';
 
   @override
+  String get inboxWeekPlanTitle => '接下来 7 天';
+
+  @override
+  String get inboxWeekReview => '本周回顾';
+
+  @override
+  String get inboxOverdueReview => '逾期整理';
+
+  @override
+  String get overdueReviewProcessing => '处理中';
+
+  @override
+  String get overdueReviewAllTomorrow => '全部顺延';
+
+  @override
+  String get overdueReviewTomorrow => '顺延到明天';
+
+  @override
+  String get overdueReviewNoTasks => '今天没有需要整理的逾期任务。';
+
+  @override
+  String overdueReviewPendingHint(int count) {
+    return '有 $count 项待处理，可逐项改期或全部顺延到明天。';
+  }
+
+  @override
+  String get overdueReviewReminderHint => '顺延会保留原来的提醒时间。';
+
+  @override
+  String get overdueReviewSelectToReschedule => '批量改期';
+
+  @override
+  String get overdueReviewSelectionHint => '选中多项改到同一天；每项原定时刻和提醒都会保留。';
+
+  @override
+  String overdueReviewSelectedCount(int count) {
+    return '已选 $count 项';
+  }
+
+  @override
+  String get overdueReviewSelectAll => '全选';
+
+  @override
+  String get overdueReviewDeselectAll => '取消全选';
+
+  @override
+  String overdueReviewMoveSelected(int count) {
+    return '改到日期 · $count';
+  }
+
+  @override
+  String overdueReviewSelectTask(String title) {
+    return '选择任务 $title';
+  }
+
+  @override
+  String overdueReviewMoveSuccess(int count) {
+    return '已将 $count 项任务改期。';
+  }
+
+  @override
+  String overdueReviewMovePartial(int success, int failed) {
+    return '已改期 $success 项，$failed 项仍逾期，可重试。';
+  }
+
+  @override
+  String get overdueReviewMoveFailed => '改期失败，请重试。';
+
+  @override
+  String get inboxTasksLoading => '正在加载任务';
+
+  @override
+  String get inboxTasksLoadError => '任务暂时无法加载';
+
+  @override
+  String get inboxTasksRetry => '重新加载';
+
+  @override
+  String get inboxTasksEmpty => '暂无待办';
+
+  @override
+  String get inboxSearchEmpty => '没有找到相关任务';
+
+  @override
+  String get inboxCategoryEmpty => '这个分类还没有任务';
+
+  @override
   String get navCapture => '捕获';
 
   @override
@@ -322,13 +409,111 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String calendarTimelineSemantics(Object count) {
+    return '所选日期的任务时间轴，共 $count 项';
+  }
+
+  @override
+  String get calendarTimelineTitle => '时间分布';
+
+  @override
+  String get calendarAgendaOpen => '查看日程';
+
+  @override
+  String calendarAgendaTitle(String date) {
+    return '$date日程';
+  }
+
+  @override
+  String get calendarAgendaHint => '点击任务编辑；点击空档按时刻新建。';
+
+  @override
+  String get calendarAgendaNow => '现在';
+
+  @override
+  String calendarAgendaAddAt(String time) {
+    return '在 $time 添加任务';
+  }
+
+  @override
+  String calendarAgendaTaskAt(String title, String time) {
+    return '$title，$time';
+  }
+
+  @override
   String get calendarNoTasks => '当天没有任务';
+
+  @override
+  String get calendarScheduleTask => '安排这一天';
+
+  @override
+  String get calendarScheduleTaskHint => '新建任务会默认安排在这一天';
+
+  @override
+  String calendarPlanTitle(String date) {
+    return '安排到$date';
+  }
+
+  @override
+  String get calendarPlanHint => '从其他待办中选择，加入这一天；原定时刻会保留。';
+
+  @override
+  String get calendarPlanEmptyHint => '可以把已有待办安排到这一天，也可以新建任务。';
+
+  @override
+  String get calendarPlanNoCandidates => '没有其他待办';
+
+  @override
+  String get calendarPlanNewTask => '新建任务';
+
+  @override
+  String get calendarPlanChooseTasks => '选择要安排的待办';
+
+  @override
+  String calendarPlanSaveSelected(int count) {
+    return '安排$count项';
+  }
+
+  @override
+  String calendarPlanOriginalDue(String date) {
+    return '原定$date';
+  }
+
+  @override
+  String calendarPlanPartialFailure(int success, int failed) {
+    return '已安排$success项，$failed项未成功，可重试。';
+  }
+
+  @override
+  String get calendarPlanScheduleAction => '安排待办到这一天';
+
+  @override
+  String calendarPlanSaved(int count) {
+    return '已安排$count项任务';
+  }
 
   @override
   String get calendarPickAnotherDay => '换一天看看';
 
   @override
   String get calendarRescheduleHint => '长按任务可改期到其他日期';
+
+  @override
+  String get taskRescheduleTitle => '快速改期';
+
+  @override
+  String taskReschedulePreserveTime(String time) {
+    return '保留原截止时间 · $time';
+  }
+
+  @override
+  String get taskRescheduleChooseDate => '选择日期';
+
+  @override
+  String get taskRescheduleChooseDateHint => '在日历中挑选新日期';
+
+  @override
+  String get taskRescheduleSuccess => '截止时间已调整';
 
   @override
   String get calendarMonthView => '月视图';
@@ -404,6 +589,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editTaskReminders => '提醒';
 
   @override
+  String get editTaskReminderPastDueHint => '截止时间已过，无法设置提前提醒。调整截止时间后即可添加。';
+
+  @override
   String get editTaskReminderValue => '提前 1 天、提前 2 小时';
 
   @override
@@ -420,6 +608,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get editTaskNoSourceText => '暂无原始文本。';
+
+  @override
+  String get editTaskUnsavedChangesTitle => '放弃未保存的更改？';
+
+  @override
+  String get editTaskUnsavedChangesMessage => '返回后，这些更改将不会保存。';
+
+  @override
+  String get editTaskContinueEditing => '继续编辑';
+
+  @override
+  String get editTaskDiscardChanges => '放弃更改';
 
   @override
   String get coursesTitle => '分类';
@@ -504,6 +704,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get spacesSharedPoolEmpty => '当前没有共享任务';
 
   @override
+  String get spacesSharedTasksLoading => '正在加载共享任务';
+
+  @override
+  String get spacesSharedTasksLoadFailedRetry => '共享任务加载失败，点击重试';
+
+  @override
+  String spacesPendingTasksAccessibilityLabel(int count) {
+    return '待我处理，$count 项空间共享任务';
+  }
+
+  @override
+  String get sharedPoolFilterAll => '全部';
+
+  @override
+  String get sharedPoolFilterUnclaimed => '待认领';
+
+  @override
+  String get sharedPoolFilterMine => '我负责';
+
+  @override
+  String get sharedPoolNoUnclaimedTasks => '当前没有待认领任务';
+
+  @override
+  String get sharedPoolNoMineTasks => '当前没有分配给你的任务';
+
+  @override
+  String get sharedPoolUnknownSpace => '未命名空间';
+
+  @override
+  String sharedPoolSpaceTaskCount(int count) {
+    return '$count 项任务';
+  }
+
+  @override
   String spacesSummaryNoSharedTasks(Object spacesCount) {
     return '$spacesCount 个空间 · 当前没有共享任务';
   }
@@ -549,6 +783,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get spacesManage => '管理空间';
+
+  @override
+  String get spacesActivityEmptyTitle => '邀请成员，开始协作';
+
+  @override
+  String get spacesActivityEmptyHint => '成员动态会显示在这里。';
+
+  @override
+  String get spacesInviteMember => '邀请成员';
+
+  @override
+  String get spacesInvitePickerTitle => '选择要邀请的空间';
+
+  @override
+  String get spacesInvitePickerHint => '选择空间后，会打开系统分享面板发送邀请码。';
+
+  @override
+  String get spacesShareInvite => '分享邀请';
+
+  @override
+  String spacesInviteShareMessage(String spaceName, String inviteCode) {
+    return '来加入我在 Allflow 的「$spaceName」空间吧！打开 Allflow，进入“空间 → 加入空间”，输入邀请码：$inviteCode。';
+  }
+
+  @override
+  String get spacesInviteShareFallbackCopied => '分享面板未打开，邀请码已复制，可以手动发送。';
 
   @override
   String get spacesCopyInviteCode => '复制邀请码';
@@ -648,6 +908,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedTaskEditTitle => '编辑协同任务';
 
   @override
+  String get sharedTaskViewDetails => '查看任务说明';
+
+  @override
+  String get sharedTaskNoteLabel => '备注';
+
+  @override
+  String get sharedTaskSourceLabel => '来源文本';
+
+  @override
+  String get sharedTaskTitleRequired => '请先填写任务标题。';
+
+  @override
+  String get sharedTaskSaveFailed => '协同任务保存失败，请重试。';
+
+  @override
   String get sharedTaskDeleteTitle => '删除协同任务';
 
   @override
@@ -658,6 +933,200 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsPreferences => '偏好设置';
+
+  @override
+  String get settingsDiagnosticsSupport => '诊断与支持';
+
+  @override
+  String get settingsDiagnosticsNotificationTest => '通知测试';
+
+  @override
+  String get settingsDiagnosticsTest => '测试';
+
+  @override
+  String get settingsDiagnosticsSync => '同步诊断';
+
+  @override
+  String get settingsDiagnosticsDiagnose => '诊断';
+
+  @override
+  String get settingsDiagnosticsRunLog => '运行日志';
+
+  @override
+  String get settingsDiagnosticsView => '查看';
+
+  @override
+  String get settingsDiagnosticsSendTestNotification => '发送测试通知';
+
+  @override
+  String get settingsDiagnosticsTestNotificationSubmitted => '已请求系统显示测试通知，请到通知栏确认';
+
+  @override
+  String get settingsDiagnosticsNotificationPermissionDenied => '通知权限未开启，请允许 Allflow 发送通知';
+
+  @override
+  String get settingsDiagnosticsNotificationServiceUnavailable => '通知服务不可用，请查看运行日志';
+
+  @override
+  String get settingsDiagnosticsNotificationReadFailed => '诊断读取失败';
+
+  @override
+  String get settingsDiagnosticsSystemCapabilities => '系统能力';
+
+  @override
+  String get settingsDiagnosticsReminderQueue => '提醒队列';
+
+  @override
+  String get settingsDiagnosticsDeviceAndRecentActions => '设备与最近操作';
+
+  @override
+  String get settingsDiagnosticsNotificationPermission => '通知权限';
+
+  @override
+  String get settingsDiagnosticsScheduleMode => '调度模式';
+
+  @override
+  String get settingsDiagnosticsExactAlarmPermission => '精确闹钟权限';
+
+  @override
+  String get settingsDiagnosticsDeliveryTiming => '准时性';
+
+  @override
+  String get settingsDiagnosticsEnabled => '已开启';
+
+  @override
+  String get settingsDiagnosticsDisabled => '未开启';
+
+  @override
+  String get settingsDiagnosticsGranted => '已授权';
+
+  @override
+  String get settingsDiagnosticsNotGranted => '未授权';
+
+  @override
+  String get settingsDiagnosticsReady => '正常';
+
+  @override
+  String get settingsDiagnosticsNotGuaranteedTimely => '不保证准时';
+
+  @override
+  String get settingsDiagnosticsExactAlarmWhileIdle => '精确闹钟（允许待机）';
+
+  @override
+  String get settingsDiagnosticsEnableExactAlarm => '开启精确闹钟权限';
+
+  @override
+  String get settingsDiagnosticsSystemPending => '系统待触发';
+
+  @override
+  String settingsDiagnosticsItemCount(int count) {
+    return '$count 条';
+  }
+
+  @override
+  String get settingsDiagnosticsFutureLocalReminders => '本地未来提醒';
+
+  @override
+  String get settingsDiagnosticsNextReminder => '下个提醒';
+
+  @override
+  String get settingsDiagnosticsNextNotificationId => '下个通知 ID';
+
+  @override
+  String get settingsDiagnosticsBackgroundRestrictions => '后台限制';
+
+  @override
+  String get settingsDiagnosticsCheckManually => '需手动检查';
+
+  @override
+  String get settingsDiagnosticsMostRecentAction => '最近动作';
+
+  @override
+  String get settingsDiagnosticsActionResult => '动作结果';
+
+  @override
+  String get settingsDiagnosticsActionTask => '动作任务';
+
+  @override
+  String get settingsDiagnosticsActionTime => '动作时间';
+
+  @override
+  String get settingsDiagnosticsActionError => '动作错误';
+
+  @override
+  String get settingsDiagnosticsNoValue => '无';
+
+  @override
+  String get settingsDiagnosticsBackgroundGuidanceTitle => '后台提醒排查';
+
+  @override
+  String get settingsDiagnosticsBackgroundGuidanceMessage => '若任务只在打开 allflow 后才提醒，请在系统设置中允许后台运行、电池优化白名单和自启动。';
+
+  @override
+  String get settingsDiagnosticsRefresh => '刷新诊断';
+
+  @override
+  String get settingsDiagnosticsReadAgain => '重新读取';
+
+  @override
+  String get settingsDiagnosticsExactAlarmEnabled => '精确闹钟权限已开启';
+
+  @override
+  String get settingsDiagnosticsExactAlarmNotGranted => '未获得精确闹钟权限，不保证准时';
+
+  @override
+  String get settingsNotificationActionCompleted => '完成成功';
+
+  @override
+  String get settingsNotificationActionSnoozed => '稍后提醒成功';
+
+  @override
+  String get settingsNotificationActionIgnored => '已忽略';
+
+  @override
+  String get settingsNotificationActionInvalidPayload => '无效负载';
+
+  @override
+  String get settingsNotificationActionUnsupported => '未知动作';
+
+  @override
+  String get settingsNotificationActionFailed => '处理失败';
+
+  @override
+  String get settingsSyncRetryNow => '立即重试同步';
+
+  @override
+  String get settingsSyncReadFailed => '同步诊断读取失败';
+
+  @override
+  String get settingsSyncCurrentStatus => '当前状态';
+
+  @override
+  String get settingsSyncPendingUpload => '待上传';
+
+  @override
+  String get settingsSyncFailedQueue => '失败队列';
+
+  @override
+  String get settingsSyncRecentSuccess => '最近成功';
+
+  @override
+  String get settingsSyncRecentFailure => '最近失败';
+
+  @override
+  String get settingsSyncRecentError => '最近错误';
+
+  @override
+  String get settingsSyncWaiting => '等待同步';
+
+  @override
+  String get settingsSyncIdle => '空闲';
+
+  @override
+  String get settingsSyncUploading => '上传中';
+
+  @override
+  String get settingsSyncPulling => '拉取中';
 
   @override
   String get settingsAppTheme => '应用主题';
@@ -701,13 +1170,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAiPrivacy => 'AI 与隐私';
 
   @override
-  String get settingsSaveSourceText => '保存原始文本';
+  String get settingsSaveSourceText => '保存原文到任务';
 
   @override
   String get settingsAiParsingPrivacy => 'AI 解析隐私';
 
   @override
   String get settingsPrivacyProvider => '服务提供方';
+
+  @override
+  String get settingsAiPrivacyDataHeading => '解析时会发送什么';
+
+  @override
+  String get settingsAiPrivacyDataDescription => '任务解析时，文字和图片会通过 Allflow 解析服务提交给 DeepSeek。保存原文开关只影响任务记录，不影响解析或本机缓存。';
+
+  @override
+  String get settingsAiParseCache => '本机解析缓存';
+
+  @override
+  String settingsAiParseCacheDescription(int count) {
+    return '最近最多 $count 条文字解析的原文和结果缓存在此设备，用于避免重复请求。';
+  }
+
+  @override
+  String get settingsClearAiParseCache => '清除本机解析缓存';
+
+  @override
+  String get settingsClearAiParseCacheConfirmTitle => '清除解析缓存？';
+
+  @override
+  String get settingsClearAiParseCacheConfirmButton => '清除';
+
+  @override
+  String get settingsClearAiParseCacheConfirmMessage => '只删除此设备上的解析缓存，不影响已保存的任务。之后相同输入需要重新解析。';
+
+  @override
+  String get settingsClearAiParseCacheDone => '本机解析缓存已清除';
 
   @override
   String get settingsSpaces => '空间';
@@ -779,7 +1277,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileMenuAbout => '关于 allflow';
 
   @override
-  String get profileMenuAboutSubtitle => '版本 v2.0';
+  String profileMenuAboutSubtitle(String version) {
+    return '版本 $version';
+  }
 
   @override
   String get profileLogout => '退出登录';
@@ -797,7 +1297,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileAboutTitle => '关于 allflow';
 
   @override
-  String get profileAboutMessage => '当前为演示关于页，版本 v2.0。';
+  String profileAboutMessage(String version, String buildNumber) {
+    return '版本：$version\n构建号：$buildNumber';
+  }
 
   @override
   String get profileMockAction => '当前为演示操作。';
@@ -860,18 +1362,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureAiParseFallback => 'AI 解析失败，已转为手动草稿。';
 
   @override
-  String get captureVoiceInitFailed => '当前设备未安装或未启用系统语音识别';
+  String get capturePendingDraftsReviewFirst => '还有识别草稿未处理，请先确认或删除后再继续解析。';
 
   @override
-  String get captureVoiceStarting => '正在启动语音识别...';
-
-  @override
-  String get captureVoiceListening => '正在聆听，请说话...';
+  String get captureVoiceInitFailed => '语音输入无法启动，请允许 Allflow 使用麦克风后重试。';
 
   @override
   String get captureVoiceStartTooltip => '开始语音输入';
+
   @override
   String get captureVoiceCancelTooltip => '取消启动';
+
   @override
   String get captureVoiceStopTooltip => '停止语音输入';
 
@@ -879,7 +1380,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureVoiceNoSpeech => '没有听到语音，请再试一次';
 
   @override
-  String get captureVoiceRecognitionFailed => '语音识别未能启动，请检查 Allflow 和系统语音引擎的麦克风权限';
+  String get captureVoiceRecognitionFailed => '本地语音识别中断，请再试一次。';
 
   @override
   String get captureProcessingTitle => '正在解析任务';
@@ -893,7 +1394,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get captureNoTimeHint => '未识别到明确时间，将交给AI解析';
+  String captureCalendarDefaultDate(Object date) {
+    return '默认安排在 $date，可在描述里指定时间';
+  }
 
   @override
   String get capturePhotoComingSoon => '拍照功能即将上线';
@@ -926,6 +1429,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get taskUndo => '撤销';
+
+  @override
+  String taskRescheduleUndoSuccess(int count) {
+    return '已恢复 $count 项任务的原定时间。';
+  }
+
+  @override
+  String taskRescheduleUndoPartial(int restored, int failed) {
+    return '已恢复 $restored 项，$failed 项未能恢复。';
+  }
+
+  @override
+  String get taskRescheduleUndoFailed => '撤销失败，任务时间未能恢复。';
+
+  @override
+  String get taskReminderSchedulingFailed => '任务已保存，但系统提醒未能安排，请检查通知和精确闹钟权限。';
+
+  @override
+  String get notificationScheduleModeUnavailable => '不可用';
 
   @override
   String get editTaskDeleteTitle => '删除任务';
@@ -967,4 +1489,69 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get navBack => '返回';
+
+  @override
+  String get spaceTaskTemplatesMenu => '任务模板';
+
+  @override
+  String get spaceTaskTemplatesApply => '从模板套用';
+
+  @override
+  String get spaceTaskTemplatesSavePersonal => '保存为个人模板';
+
+  @override
+  String get spaceTaskTemplatesSaveToSpace => '保存到当前空间';
+
+  @override
+  String get spaceTaskTemplatesPickerTitle => '选择任务模板';
+
+  @override
+  String get spaceTaskTemplatesSpaceSection => '本空间共享';
+
+  @override
+  String get spaceTaskTemplatesPersonalSection => '我的模板';
+
+  @override
+  String get spaceTaskTemplatesBuiltInSection => '快速开始';
+
+  @override
+  String get spaceTaskTemplatesNoShared => '本空间还没有共享模板。保存当前任务后，空间成员都可以复用。';
+
+  @override
+  String get spaceTaskTemplatesDelete => '删除模板';
+
+  @override
+  String get spaceTaskTemplatesSavePersonalTitle => '保存个人模板';
+
+  @override
+  String get spaceTaskTemplatesSaveSpaceTitle => '保存到空间';
+
+  @override
+  String get spaceTaskTemplatesNameLabel => '模板名称';
+
+  @override
+  String get spaceTaskTemplatesTitleRequired => '先填写任务标题，再保存模板';
+
+  @override
+  String get spaceTaskTemplatesSavedPersonal => '已保存个人模板';
+
+  @override
+  String get spaceTaskTemplatesSavedSpace => '已保存到空间，联网后会同步给成员';
+
+  @override
+  String get spaceTaskTemplatesSaveFailed => '保存模板失败';
+
+  @override
+  String get taskChecklistTitle => '执行步骤';
+
+  @override
+  String get taskChecklistAddHint => '添加一个步骤';
+
+  @override
+  String get taskChecklistRemove => '移除步骤';
+
+  @override
+  String taskChecklistProgress(int completed, int total) {
+    return '已完成 $completed/$total 项';
+  }
 }

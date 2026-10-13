@@ -2,13 +2,20 @@ import 'package:allflow/core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 
-void showAppFeedbackSnackBar(BuildContext context, String message) {
+void showAppFeedbackSnackBar(
+  BuildContext context,
+  String message, {
+  SnackBarAction? action,
+  Duration? duration,
+}) {
   final messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(
     SnackBar(
-      duration: AppMotion.feedbackSnackBarDuration,
+      duration: duration ?? AppMotion.feedbackSnackBarDuration,
+      persist: action != null && MediaQuery.accessibleNavigationOf(context),
       content: _AppFeedbackSnackBarContent(message: message),
+      action: action,
     ),
   );
 }

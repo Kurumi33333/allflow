@@ -14,6 +14,8 @@ class LocalSharedTasks extends Table {
   TextColumn get sourceText => text().nullable()();
   BoolColumn get sourceVisible => boolean().withDefault(const Constant(true))();
   TextColumn get createdBy => text()();
+  TextColumn get assigneeId => text().nullable()();
+  TextColumn get status => text().withDefault(const Constant('open'))();
   TextColumn get postedBy => text().nullable()();
   TextColumn get updatedBy => text().nullable()();
   DateTimeColumn get deletedAt => dateTime().nullable()();

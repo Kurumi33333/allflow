@@ -19,10 +19,13 @@ class CaptureDraftBuilder {
     AiParseResult result, {
     required String originalText,
     required String userId,
+    bool saveSourceText = true,
+    DateTime? dueAtOverride,
+    DateTime? defaultDueAt,
     DateTime? now,
   }) {
     final reference = now ?? DateTime.now();
-    final fallbackDueAt = _fallbackDueAt(reference);
+    final fallbackDueAt = defaultDueAt ?? _fallbackDueAt(reference);
     final dueHints = _buildDueHintsFromText(originalText, now: reference);
 
     return result.tasks
@@ -40,12 +43,13 @@ class CaptureDraftBuilder {
                   taskIndex: index,
                   hints: dueHints,
                 );
-          final resolvedDueAt = _resolveDueAt(
-            draft: draft,
-            originalText: originalText,
-            fallbackDueAt: fallbackDueAt,
-            hintedDueAt: hintedDueAt,
-          );
+          final resolvedDueAt = dueAtOverride ??
+              _resolveDueAt(
+                draft: draft,
+                originalText: originalText,
+                fallbackDueAt: fallbackDueAt,
+                hintedDueAt: hintedDueAt,
+              );
           final category = _resolveCategory(
             draft: draft,
             title: title,
@@ -60,7 +64,7 @@ class CaptureDraftBuilder {
             isImportant: draft.isImportant,
             status: TaskStatus.pending,
             note: _mergeNote(draft.note, result.sourceSummary),
-            sourceText: originalText,
+            sourceText: saveSourceText ? originalText : null,
           );
         })
         .whereType<Task>()
@@ -70,6 +74,9 @@ class CaptureDraftBuilder {
   List<Task> buildFromText({
     required String text,
     required String userId,
+    bool saveSourceText = true,
+    DateTime? dueAtOverride,
+    DateTime? defaultDueAt,
   }) {
     final lines = text
         .split(RegExp(r'\r?\n'))
@@ -83,11 +90,13 @@ class CaptureDraftBuilder {
         id: _uuid.v4(),
         userId: userId,
         title: line,
-        dueAt: DateTime(now.year, now.month, now.day + 1),
+        dueAt: dueAtOverride ??
+            defaultDueAt ??
+            DateTime(now.year, now.month, now.day + 1),
         courseName: TaskCategoryPresets.fallback.name,
         isImportant: false,
         status: TaskStatus.pending,
-        sourceText: text,
+        sourceText: saveSourceText ? text : null,
       );
     }).toList();
   }

@@ -23,6 +23,7 @@ class InboxProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final percent =
         total <= 0 ? 0 : ((done / total) * 100).round().clamp(0, 100);
@@ -34,7 +35,10 @@ class InboxProgressRing extends StatelessWidget {
         children: [
           CustomPaint(
             size: Size.square(size),
-            painter: _RingPainter(progress: progress),
+            painter: _RingPainter(
+              progress: progress,
+              trackColor: colors.borderSubtle,
+            ),
           ),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -54,7 +58,7 @@ class InboxProgressRing extends StatelessWidget {
                   '$done/$total 已完成',
                   style:
                       (textTheme.labelSmall ?? AppTypography.caption).copyWith(
-                    color: AppColors.textSecondary,
+                    color: colors.textSecondary,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
@@ -68,9 +72,10 @@ class InboxProgressRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter({required this.progress});
+  _RingPainter({required this.progress, required this.trackColor});
 
   final double progress;
+  final Color trackColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -82,7 +87,7 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = stroke
-      ..color = AppColors.borderSubtle;
+      ..color = trackColor;
 
     final fgPaint = Paint()
       ..style = PaintingStyle.stroke
@@ -114,5 +119,5 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RingPainter oldDelegate) =>
-      oldDelegate.progress != progress;
+      oldDelegate.progress != progress || oldDelegate.trackColor != trackColor;
 }

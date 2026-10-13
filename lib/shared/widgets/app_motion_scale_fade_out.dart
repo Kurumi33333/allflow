@@ -2,7 +2,7 @@ import 'package:allflow/core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 
-/// 出场动画：物理弹簧 scale 弹性缩小 + 透明度淡出。
+/// 出场动画：临界阻尼缩小并淡出，落定后再移除数据。
 /// [visible] 翻转为 false 时播放出场，落定后回调 [onExited]（用于真正移除数据）。
 class AppMotionScaleFadeOut extends StatelessWidget {
   const AppMotionScaleFadeOut({
@@ -51,7 +51,7 @@ class AppMotionScaleFadeOut extends StatelessWidget {
           ),
         );
       },
-      // 内层：bouncy 弹簧驱动卡片自身 scale 弹性缩小 + 淡出。
+      // 内层：卡片平滑缩小并淡出。
       child: SingleMotionBuilder(
         motion: AppMotion.draftExitMotion(context),
         value: target,

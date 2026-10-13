@@ -7,12 +7,11 @@ Route<T> appSecondaryPageRoute<T>({
 }) {
   return PageRouteBuilder<T>(
     settings: settings,
-    opaque: false,
     transitionDuration: AppMotion.normal,
     reverseTransitionDuration: AppMotion.fast,
     pageBuilder: (context, animation, secondaryAnimation) => builder(context),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      return appSecondaryPageRouteTransition(
+      return appRouteTransition(
         context,
         animation,
         secondaryAnimation,
@@ -22,62 +21,47 @@ Route<T> appSecondaryPageRoute<T>({
   );
 }
 
-Widget appSecondaryPageRouteTransition(
+class AppPageTransitionsBuilder extends PageTransitionsBuilder {
+  const AppPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return appRouteTransition(
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    );
+  }
+}
+
+Widget appRouteTransition(
   BuildContext context,
   Animation<double> animation,
   Animation<double> secondaryAnimation,
   Widget child,
 ) {
-  if (AppMotion.systemReduced(context)) return child;
+  if (AppMotion.reduced(context)) return child;
+
+  final duration = animation.status == AnimationStatus.reverse
+      ? AppMotion.fast
+      : AppMotion.normal;
+  final routeCurve = AppMotion.routeTransitionCurve(
+    context,
+    duration: duration,
+  );
 
   return CupertinoPageTransition(
-    primaryRouteAnimation: animation,
-    secondaryRouteAnimation: secondaryAnimation,
-    linearTransition: false,
+    primaryRouteAnimation: animation.drive(CurveTween(curve: routeCurve)),
+    secondaryRouteAnimation:
+        secondaryAnimation.drive(CurveTween(curve: routeCurve)),
+    linearTransition: true,
     child: child,
   );
-}
-
-Widget appPageRouteTransition(
-  BuildContext context,
-  Animation<double> animation,
-  Animation<double> secondaryAnimation,
-  Widget child,
-) {
-  final routeCurve = AppMotion.routeFadeCurve(context);
-  final curvedAnimation = animation.drive(CurveTween(curve: routeCurve));
-  final opacityAnimation = curvedAnimation.drive(
-    Tween<double>(
-      begin: AppMotion.hiddenProgress,
-      end: AppMotion.visibleProgress,
-    ).chain(CurveTween(curve: _AppPageRouteOpacityCurve())),
-  );
-  final scaleAnimation = curvedAnimation.drive(
-    Tween<double>(
-      begin: AppMotion.hiddenProgress,
-      end: AppMotion.visibleProgress,
-    ).chain(CurveTween(curve: _AppPageRouteScaleCurve())),
-  );
-
-  return FadeTransition(
-    opacity: opacityAnimation,
-    child: ScaleTransition(
-      scale: scaleAnimation,
-      child: child,
-    ),
-  );
-}
-
-class _AppPageRouteOpacityCurve extends Curve {
-  @override
-  double transformInternal(double t) {
-    return AppMotion.pageSwitchOpacity(t);
-  }
-}
-
-class _AppPageRouteScaleCurve extends Curve {
-  @override
-  double transformInternal(double t) {
-    return AppMotion.pageSwitchScaleValue(t);
-  }
 }

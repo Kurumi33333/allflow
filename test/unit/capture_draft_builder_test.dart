@@ -24,10 +24,41 @@ void main() {
         result,
         originalText: '后天下午一点半进行测试',
         userId: 'user-1',
+        defaultDueAt: DateTime(2026, 5, 29, 23, 59),
         now: DateTime(2026, 5, 25, 10),
       );
 
       expect(tasks.single.dueAt, DateTime(2026, 5, 27, 13, 30));
+    });
+
+    test('uses the calendar date when the task has no explicit date', () {
+      final selectedDate = DateTime(2026, 5, 29, 23, 59);
+      final result = AiParseResult(
+        tasks: [
+          TaskDraft(
+            title: '整理资料',
+            confidence: const DraftConfidence(),
+          ),
+        ],
+        invalidTasks: const [],
+        sourceSummary: '',
+      );
+
+      final tasks = builder.buildFromAiResult(
+        result,
+        originalText: '整理资料',
+        userId: 'user-1',
+        defaultDueAt: selectedDate,
+        now: DateTime(2026, 5, 25, 10),
+      );
+      final fallbackTasks = builder.buildFromText(
+        text: '整理资料',
+        userId: 'user-1',
+        defaultDueAt: selectedDate,
+      );
+
+      expect(tasks.single.dueAt, selectedDate);
+      expect(fallbackTasks.single.dueAt, selectedDate);
     });
 
     test('keeps high-confidence AI exam dates over local week hints', () {
@@ -69,11 +100,48 @@ python 7.6（第19周 周一）  14：30—16：30
 ''',
         userId: 'user-1',
         now: DateTime(2026, 6, 27, 10),
+        defaultDueAt: DateTime(2026, 6, 30, 23, 59),
       );
 
       expect(tasks[0].dueAt, DateTime(2026, 6, 22, 18, 30));
       expect(tasks[1].dueAt, DateTime(2026, 6, 26, 18, 30));
       expect(tasks[2].dueAt, DateTime(2026, 7, 6, 14, 30));
+    });
+
+    test('applies a manually selected quick-add deadline to AI drafts', () {
+      final result = AiParseResult(
+        tasks: [
+          TaskDraft(
+            title: '交数学作业',
+            dueAt: DateTime(2026, 6, 22, 18),
+            dueAtRaw: '2026-06-22T18:00:00',
+            confidence: const DraftConfidence(dueAt: 0.95),
+          ),
+        ],
+        invalidTasks: const [],
+        sourceSummary: '',
+      );
+      final selectedDueAt = DateTime(2026, 6, 24, 9, 30);
+
+      final tasks = builder.buildFromAiResult(
+        result,
+        originalText: '明天下午3点交数学作业',
+        userId: 'user-1',
+        dueAtOverride: selectedDueAt,
+        defaultDueAt: DateTime(2026, 6, 30, 23, 59),
+        now: DateTime(2026, 6, 20, 10),
+      );
+
+      expect(tasks.single.dueAt, selectedDueAt);
+
+      final fallbackTasks = builder.buildFromText(
+        text: '明天下午3点交数学作业',
+        userId: 'user-1',
+        dueAtOverride: selectedDueAt,
+        defaultDueAt: DateTime(2026, 6, 30, 23, 59),
+      );
+
+      expect(fallbackTasks.single.dueAt, selectedDueAt);
     });
 
     test('uses normalized task category from AI draft', () {

@@ -32,12 +32,14 @@ import 'package:allflow/services/ai/ai_parsing_service.dart';
 import 'package:allflow/services/ai/ai_parse_cache_repository.dart';
 import 'package:allflow/services/speech/speech_service.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
+import 'package:allflow/shared/widgets/app_time_picker.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
@@ -55,8 +57,10 @@ class CaptureFlow extends ConsumerStatefulWidget {
     CaptureImagePicker? imagePicker,
     CaptureImageRecognitionService? imageRecognitionService,
     this.recognizedImageTextSubmitter,
+    this.aiParseRequest,
     this.targetSpace,
     this.speech,
+    this.initialDueAt,
     this.presentation = CaptureFlowPresentation.page,
     this.onDestinationOpening,
   })  : imagePicker = imagePicker ?? const _DefaultCaptureImagePicker(),
@@ -68,8 +72,10 @@ class CaptureFlow extends ConsumerStatefulWidget {
   final CaptureImagePicker imagePicker;
   final CaptureImageRecognitionService imageRecognitionService;
   final Future<void> Function(String text)? recognizedImageTextSubmitter;
+  final Future<AiParseEnvelope> Function(String text)? aiParseRequest;
   final Space? targetSpace;
   final CaptureSpeechService? speech;
+  final DateTime? initialDueAt;
   final CaptureFlowPresentation presentation;
   final VoidCallback? onDestinationOpening;
 
@@ -77,7 +83,8 @@ class CaptureFlow extends ConsumerStatefulWidget {
   ConsumerState<CaptureFlow> createState() => _CaptureFlowState();
 }
 
-class _CaptureFlowState extends ConsumerState<CaptureFlow> {
+class _CaptureFlowState extends ConsumerState<CaptureFlow>
+    with WidgetsBindingObserver {
   final CaptureHighlightTextController _quickAddController =
       CaptureHighlightTextController();
   final CaptureSubmissionService _submissionService =
@@ -102,6 +109,9 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
   bool _voiceStopRequested = false;
   bool _acceptSpeechResults = true;
   bool _speechHadResult = false;
+  Completer<void>? _aiParseCancelSignal;
+  DateTime? _manualDueAtOverride;
+  String? _manualDueAtSourceText;
   Future<bool>? _speechWarmUpFuture;
   Future<void>? _stopListeningFuture;
   Timer? _highlightEntryTimer;
@@ -114,6 +124,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _quickAddController.setHighlightOpacity(1);
     _refreshSmartDecision(rebuild: false);
     if (widget.isActive) {
@@ -134,18 +145,38 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
         _prewarmSpeech();
       });
     } else if (oldWidget.isActive && !widget.isActive) {
-      _acceptSpeechResults = false;
       _panelFocusTimer?.cancel();
       _inputFocusNode.unfocus();
-      _fireAndReport(_stopListening(), 'stop listening on inactive failed');
+      _requestVoiceStop('stop listening on inactive failed');
     }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (_isDisposing || !widget.isActive || _voiceStopRequested) return;
+    final isTemporarilyInactive = state == AppLifecycleState.inactive;
+    final isBackgrounded = state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached;
+    if (!isTemporarilyInactive && !isBackgrounded) return;
+
+    if (isTemporarilyInactive && !_voiceSessionActive && !_speech.isListening) {
+      return;
+    }
+    final hasVoiceActivity = _voiceSessionActive ||
+        _isStartingVoiceCapture ||
+        _voiceState != CaptureVoiceState.idle ||
+        _speech.isListening;
+    if (!hasVoiceActivity) return;
+
+    _requestVoiceStop('stop listening when app is backgrounded failed');
   }
 
   @override
   void dispose() {
     _isDisposing = true;
-    _acceptSpeechResults = false;
-    _fireAndReport(_stopListening(), 'stop listening on dispose failed');
+    WidgetsBinding.instance.removeObserver(this);
+    _requestVoiceStop('stop listening on dispose failed');
     _routeAnimation?.removeStatusListener(_handleRouteAnimationStatus);
     _highlightEntryTimer?.cancel();
     _panelFocusTimer?.cancel();
@@ -197,22 +228,29 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
     final l10n = context.l10n;
     final isProcessing =
         ref.watch(captureDraftsProvider.select((value) => value.isProcessing));
-    final dueAt = _latestDecision.parseResult.dueAt;
+    final inputText = _quickAddController.text.trim();
+    final dueAt =
+        _manualDueAtForText(inputText) ?? _latestDecision.parseResult.dueAt;
     final hasRecognizedDueAt = dueAt != null;
-    final hasInput = _quickAddController.text.trim().isNotEmpty;
-    final recognitionHint = switch (_voiceState) {
-      CaptureVoiceState.starting => l10n.captureVoiceStarting,
-      CaptureVoiceState.listening => l10n.captureVoiceListening,
-      CaptureVoiceState.idle => hasRecognizedDueAt
-          ? l10n.captureTimeRecognized(_formatDueAtHint(dueAt))
-          : (hasInput ? l10n.captureNoTimeHint : ''),
-    };
+    final recognizedDueAtLabel =
+        _voiceState == CaptureVoiceState.idle && dueAt != null
+            ? _formatDueAtHint(dueAt)
+            : null;
+    final calendarDateHint = widget.initialDueAt == null
+        ? null
+        : l10n.captureCalendarDefaultDate(
+            DateFormat.MMMd(Localizations.localeOf(context).toLanguageTag())
+                .format(widget.initialDueAt!),
+          );
+    final recognitionHint =
+        _voiceState == CaptureVoiceState.idle ? calendarDateHint ?? '' : '';
     if (widget.presentation == CaptureFlowPresentation.panel) {
       return _buildPanel(
         isDark: isDark,
         isProcessing: isProcessing,
         recognitionHint: recognitionHint,
         hasRecognizedDueAt: hasRecognizedDueAt,
+        recognizedDueAtLabel: recognizedDueAtLabel,
         voiceState: _voiceState,
       );
     }
@@ -248,6 +286,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                       quickAddSubmitText: l10n.captureSmartCreate,
                       recognitionHint: recognitionHint,
                       hasRecognizedDueAt: hasRecognizedDueAt,
+                      recognizedDueAtLabel: recognizedDueAtLabel,
                       voiceState: _voiceState,
                       voiceEnabled: true,
                       voiceUnavailableMessage: l10n.captureVoiceInitFailed,
@@ -259,6 +298,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                         ),
                         'submit smart create failed',
                       ),
+                      onRecognizedDueAtTap: _pickRecognizedDueAt,
                       onVoiceInputTap: () => _fireAndReport(
                         _toggleVoiceCapture(),
                         'toggle voice capture failed',
@@ -282,6 +322,8 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
               child: CaptureBlockingOverlay(
                 isDark: isDark,
                 freezeSignal: _processingOverlayFreezeSignal,
+                onCancel:
+                    _aiParseCancelSignal == null ? null : _cancelAiParsing,
               ),
             ),
         ],
@@ -294,6 +336,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
     required bool isProcessing,
     required String recognitionHint,
     required bool hasRecognizedDueAt,
+    required String? recognizedDueAtLabel,
     required CaptureVoiceState voiceState,
   }) {
     final l10n = context.l10n;
@@ -315,6 +358,8 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                 onInputChanged: (_) => _refreshSmartDecision(),
                 recognitionHint: recognitionHint,
                 hasRecognizedDueAt: hasRecognizedDueAt,
+                recognizedDueAtLabel: recognizedDueAtLabel,
+                onRecognizedDueAtTap: _pickRecognizedDueAt,
                 voiceState: voiceState,
                 voiceEnabled: true,
                 voiceUnavailableMessage: l10n.captureVoiceInitFailed,
@@ -349,6 +394,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
               isDark: isDark,
               freezeSignal: _processingOverlayFreezeSignal,
               compact: true,
+              onCancel: _aiParseCancelSignal == null ? null : _cancelAiParsing,
             ),
           ),
       ],
@@ -367,9 +413,20 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
     }
   }
 
+  void _requestVoiceStop(String operation) {
+    _acceptSpeechResults = false;
+    _voiceStopRequested = true;
+    _voiceSessionActive = false;
+    _fireAndReport(_stopListening(cancelAfterStop: true), operation);
+  }
+
   void _refreshSmartDecision({bool rebuild = true}) {
     if (_isDisposing) return;
     final text = _quickAddController.text.trim();
+    if (_manualDueAtSourceText != null && _manualDueAtSourceText != text) {
+      _manualDueAtOverride = null;
+      _manualDueAtSourceText = null;
+    }
     final decision = _submissionService.evaluate(text);
     final changed = _quickAddController.updateMatchedSpans(
       decision.parseResult.matchedSpans,
@@ -388,6 +445,54 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
       return;
     }
     _latestDecision = decision;
+  }
+
+  DateTime? _manualDueAtForText(String text) {
+    if (_manualDueAtSourceText != text) return null;
+    return _manualDueAtOverride;
+  }
+
+  Future<void> _pickRecognizedDueAt() async {
+    final sourceText = _quickAddController.text.trim();
+    final currentDueAt =
+        _manualDueAtForText(sourceText) ?? _latestDecision.parseResult.dueAt;
+    if (currentDueAt == null || !widget.isActive) return;
+
+    _inputFocusNode.unfocus();
+    final now = DateTime.now();
+    final firstDate = DateTime(now.year - 1, now.month, now.day);
+    final lastDate = DateTime(now.year + 3, now.month, now.day);
+    var initialDate = DateTime(
+      currentDueAt.year,
+      currentDueAt.month,
+      currentDueAt.day,
+    );
+    if (initialDate.isBefore(firstDate)) initialDate = firstDate;
+    if (initialDate.isAfter(lastDate)) initialDate = lastDate;
+
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
+    );
+    if (pickedDate == null || !mounted || !widget.isActive) return;
+
+    final pickedTime = await showAppTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(currentDueAt),
+    );
+    if (pickedTime == null || !mounted || !widget.isActive) return;
+
+    _manualDueAtOverride = DateTime(
+      pickedDate.year,
+      pickedDate.month,
+      pickedDate.day,
+      pickedTime.hour,
+      pickedTime.minute,
+    );
+    _manualDueAtSourceText = sourceText;
+    setState(() {});
   }
 
   void _fireAndReport(Future<void> future, String operation) {

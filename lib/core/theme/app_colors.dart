@@ -14,7 +14,7 @@ abstract final class AppColors {
   static const Color bannerBorder = Color(0xFFBBD9FF);
 
   // Core light tokens
-  static const Color background = Color(0xFFF5F5F7);
+  static const Color background = Color(0xFFFAF9F6);
   static const Color card = Colors.white;
 
   // Semantic chips
@@ -27,9 +27,9 @@ abstract final class AppColors {
 
   // Text
   static const Color textPrimary = Color(0xFF1F1F26);
-  static const Color textSecondary = Color(0xFF6E6E73);
-  static const Color textTertiary = Color(0xFF9B9BA1);
-  static const Color textHint = Color(0xFF8E8E93);
+  static const Color textSecondary = Color(0xFF626268);
+  static const Color textTertiary = Color(0xFF6A6A70);
+  static const Color textHint = textTertiary;
 
   // Surface (light)
   static const Color surface = background;
@@ -49,10 +49,10 @@ abstract final class AppColors {
   static const Color iconTertiary = Color(0xFFC7C7CC);
 
   // Completed task
-  static const Color completedText = Color(0xFF8A8A90);
-  static const Color completedMeta = Color(0xFFB0B0B8);
-  static const Color completedArrow = Color(0xFFC2C2C8);
-  static const Color completedIcon = Color(0xFFA8A8AF);
+  static const Color completedText = textTertiary;
+  static const Color completedMeta = textTertiary;
+  static const Color completedArrow = textTertiary;
+  static const Color completedIcon = textTertiary;
 
   // Status (light)
   static const Color success = Color(0xFF34C759);
@@ -73,7 +73,7 @@ abstract final class AppColors {
   // Product semantic
   static const Color taskOverdueFg = danger;
   static const Color taskOverdueBg = Color(0xFFFFECEC);
-  static const Color taskCompletedFg = Color(0xFF9B9BA1);
+  static const Color taskCompletedFg = textTertiary;
   static const Color taskCompletedBg = Color(0xFFF1F1F4);
   static const Color aiAssistFg = primary;
   static const Color aiAssistBg = aiBg;

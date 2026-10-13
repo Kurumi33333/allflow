@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_theme_preset.dart';
 import 'package:allflow/data/sync/sync_diagnostics.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_ai_privacy_section.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_diagnostics_section.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_edit_profile_section.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_preferences_section.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_section_label.dart';
@@ -64,7 +65,7 @@ class SettingsPageContent extends StatelessWidget {
   final Future<void> Function(int minutes) onAddReminder;
   final ValueChanged<int> onRemoveReminder;
   final Future<void> Function() onResetReminders;
-  final Future<bool> Function() onSendDebugNotification;
+  final Future<NotificationTestResult> Function() onSendDebugNotification;
   final Future<bool> Function() onRequestExactAlarmPermission;
   final Future<NotificationDiagnostics> Function()? loadNotificationDiagnostics;
   final Future<void> Function() onRetrySync;
@@ -111,6 +112,15 @@ class SettingsPageContent extends StatelessWidget {
                 onRemoveReminder: onRemoveReminder,
                 onPickSummaryTime: onPickSummaryTime,
                 onResetReminders: onResetReminders,
+              ),
+              const SizedBox(height: AppSpacing.sectionGap),
+              SettingsSectionLabel(
+                isDark: isDark,
+                title: l10n.settingsDiagnosticsSupport,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SettingsDiagnosticsSection(
+                isDark: isDark,
                 onSendDebugNotification: onSendDebugNotification,
                 onRequestExactAlarmPermission: onRequestExactAlarmPermission,
                 loadNotificationDiagnostics: loadNotificationDiagnostics,

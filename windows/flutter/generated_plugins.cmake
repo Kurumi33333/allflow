@@ -7,9 +7,9 @@ list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
   file_selector_windows
   flutter_timezone
+  record_windows
   rive_native
   share_plus
-  speech_to_text_windows
   sqlite3_flutter_libs
   url_launcher_windows
 )
@@ -17,6 +17,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
   flutter_local_notifications_windows
   jni
+  sherpa_onnx_windows
 )
 
 set(PLUGIN_BUNDLED_LIBRARIES)

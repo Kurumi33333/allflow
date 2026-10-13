@@ -82,16 +82,32 @@ final class SettingsNotifier extends Notifier<SettingsState> {
   static const _defaultEmail = 'hello@allflow.app';
   static const _defaultDailySummaryTime = TimeOfDay(hour: 8, minute: 0);
 
+  String? _profileUserId;
+
   @override
   SettingsState build() {
     final prefs = ref.watch(sharedPreferencesProvider);
-    return _readState(prefs);
+    final user = _safeCurrentUser();
+    _profileUserId = user?.id;
+    _listenForAuthStateChanges();
+    return _readState(prefs, user);
   }
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
-  SettingsState _readState(SharedPreferences prefs) {
-    final user = _safeCurrentUser();
+  void _listenForAuthStateChanges() {
+    try {
+      final subscription =
+          Supabase.instance.client.auth.onAuthStateChange.listen((authState) {
+        _reloadProfileForUser(authState.session?.user);
+      });
+      ref.onDispose(() {
+        subscription.cancel();
+      });
+    } catch (_) {}
+  }
+
+  SettingsState _readState(SharedPreferences prefs, User? user) {
     return SettingsState(
       themeMode: _readThemeMode(prefs),
       themePreset: _readThemePreset(prefs),
@@ -101,10 +117,16 @@ final class SettingsNotifier extends Notifier<SettingsState> {
       saveSourceText: prefs.getBool(_saveSourceTextKey) ?? true,
       reduceMotion: prefs.getBool(_reduceMotionKey) ?? false,
       highRefreshRate: prefs.getBool(_highRefreshRateKey) ?? true,
-      displayName: _readStoredString(prefs, _profileDisplayNameKey) ??
+      displayName: _readStoredString(
+            prefs,
+            _profilePreferenceKey(_profileDisplayNameKey, user),
+          ) ??
           _displayNameFromUser(user) ??
           _defaultDisplayName,
-      email: _readStoredString(prefs, _profileEmailKey) ??
+      email: _readStoredString(
+            prefs,
+            _profilePreferenceKey(_profileEmailKey, user),
+          ) ??
           _emailFromUser(user) ??
           _defaultEmail,
       reminderLeadMinutes: _readReminderLeadMinutes(prefs),
@@ -146,6 +168,31 @@ final class SettingsNotifier extends Notifier<SettingsState> {
       return null;
     }
     return value;
+  }
+
+  String _profilePreferenceKey(String key, User? user) {
+    return user == null ? key : '$key.${user.id}';
+  }
+
+  void _reloadProfileForUser(User? user) {
+    if (user?.id == _profileUserId) return;
+
+    _profileUserId = user?.id;
+    final prefs = _prefs;
+    state = state.copyWith(
+      displayName: _readStoredString(
+            prefs,
+            _profilePreferenceKey(_profileDisplayNameKey, user),
+          ) ??
+          _displayNameFromUser(user) ??
+          _defaultDisplayName,
+      email: _readStoredString(
+            prefs,
+            _profilePreferenceKey(_profileEmailKey, user),
+          ) ??
+          _emailFromUser(user) ??
+          _defaultEmail,
+    );
   }
 
   User? _safeCurrentUser() {
@@ -218,14 +265,27 @@ final class SettingsNotifier extends Notifier<SettingsState> {
     required String displayName,
     required String email,
   }) async {
+    final user = _safeCurrentUser();
+    if (user?.id != _profileUserId) {
+      _reloadProfileForUser(user);
+      return;
+    }
+
     final normalizedName = displayName.trim();
     final normalizedEmail = email.trim();
     state = state.copyWith(displayName: normalizedName, email: normalizedEmail);
-    await _prefs.setString(_profileDisplayNameKey, normalizedName);
-    await _prefs.setString(_profileEmailKey, normalizedEmail);
+    final displayNameKey = _profilePreferenceKey(_profileDisplayNameKey, user);
+    final emailKey = _profilePreferenceKey(_profileEmailKey, user);
+    await _prefs.setString(displayNameKey, normalizedName);
+    await _prefs.setString(emailKey, normalizedEmail);
 
-    final user = _safeCurrentUser();
     if (user == null) {
+      return;
+    }
+
+    final currentUser = _safeCurrentUser();
+    if (currentUser?.id != user.id) {
+      _reloadProfileForUser(currentUser);
       return;
     }
 
@@ -249,6 +309,8 @@ final class SettingsNotifier extends Notifier<SettingsState> {
 
   Future<void> resetAll() async {
     final user = _safeCurrentUser();
+    final displayNameKey = _profilePreferenceKey(_profileDisplayNameKey, user);
+    final emailKey = _profilePreferenceKey(_profileEmailKey, user);
     final defaultState = SettingsState(
       themeMode: ThemeMode.system,
       themePreset: AppThemePreset.blue,
@@ -272,8 +334,8 @@ final class SettingsNotifier extends Notifier<SettingsState> {
     await _prefs.setBool(_saveSourceTextKey, true);
     await _prefs.setBool(_reduceMotionKey, false);
     await _prefs.setBool(_highRefreshRateKey, true);
-    await _prefs.setString(_profileDisplayNameKey, defaultState.displayName);
-    await _prefs.setString(_profileEmailKey, defaultState.email);
+    await _prefs.setString(displayNameKey, defaultState.displayName);
+    await _prefs.setString(emailKey, defaultState.email);
     await _prefs.setStringList(
       _reminderLeadMinutesKey,
       defaultState.reminderLeadMinutes

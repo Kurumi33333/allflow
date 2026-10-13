@@ -1,3 +1,9 @@
+enum NotificationTestResult {
+  submitted,
+  permissionDenied,
+  serviceUnavailable,
+}
+
 class NotificationDiagnostics {
   const NotificationDiagnostics({
     required this.notificationsEnabled,

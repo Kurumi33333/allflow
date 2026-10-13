@@ -3,18 +3,20 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('task reminders request exact Android scheduling with inexact fallback',
-      () {
+  test('task reminders require exact Android scheduling', () {
     final source = File('lib/services/notifications/notification_service.dart')
         .readAsStringSync();
 
-    expect(source, contains('AndroidScheduleMode.inexactAllowWhileIdle'));
     expect(source, contains('AndroidScheduleMode.exactAllowWhileIdle'));
     expect(source, contains('requestExactAlarmsPermission'));
     expect(source, contains('canScheduleExactNotifications'));
     expect(source, contains('FlutterTimezone.getLocalTimezone'));
     expect(source, contains('tz.setLocalLocation'));
     expect(source, contains('_taskReminderScheduleMode'));
+    expect(source, contains('Exact alarm permission is required'));
+    expect(
+        source, isNot(contains('AndroidScheduleMode.inexactAllowWhileIdle')));
+    expect(source, isNot(contains('_scheduleInexactFallback')));
     expect(source, contains('on PlatformException'));
     expect(source, contains('onDidReceiveBackgroundNotificationResponse'));
   });
@@ -113,8 +115,10 @@ void main() {
     final source = File('lib/services/notifications/notification_service.dart')
         .readAsStringSync();
     final debugMethod = source.substring(
-      source.indexOf('Future<bool> showDebugNotification()'),
-      source.indexOf('Future<void> scheduleNotification({'),
+      source.indexOf(
+        'Future<NotificationTestResult> showDebugNotification()',
+      ),
+      source.indexOf('Future<bool> scheduleNotification({'),
     );
 
     expect(debugMethod, isNot(contains('actions: _taskActions')));

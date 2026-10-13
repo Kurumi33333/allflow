@@ -26,6 +26,7 @@ class LocalTasks extends Table {
   TextColumn get spaceId => text().nullable()();
   TextColumn get recurrenceRule => text().nullable()();
   TextColumn get recurrenceSourceTaskId => text().nullable()();
+  TextColumn get checklistItems => text().withDefault(const Constant('[]'))();
   DateTimeColumn get deletedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();

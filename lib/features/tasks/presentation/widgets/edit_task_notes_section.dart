@@ -33,9 +33,12 @@ class EditTaskNotesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final hasAction = showSourceTextAction || showAiRawAction;
-    return EditTaskSectionCard(
-      isDark: isDark,
-      padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
+    final textColor =
+        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
+    final primaryColor =
+        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -44,29 +47,19 @@ class EditTaskNotesSection extends StatelessWidget {
               Icon(
                 AppIcons.notes_outlined,
                 size: AppIconTokens.iconSizeSm,
-                color: isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.textSecondary,
+                color: textColor,
               ),
               const SizedBox(width: AppSpacing.md),
               Text(
                 l10n.editTaskNotes,
-                style: AppTypography.cardTitle.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextPrimary
-                      : AppColors.textPrimary,
-                ),
+                style: AppTypography.cardTitle.copyWith(color: primaryColor),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             note ?? noNotesText,
-            style: AppTypography.bodyLarge.copyWith(
-              color: isDark
-                  ? AppColors.darkTextSecondary
-                  : AppColors.textSecondary,
-            ),
+            style: AppTypography.bodyLarge.copyWith(color: textColor),
           ),
           if (hasAction) ...[
             const SizedBox(height: AppSpacing.md),

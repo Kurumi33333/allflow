@@ -14,11 +14,9 @@ import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_diff_task_list_motion.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:allflow/shared/widgets/app_stacked_task_list.dart';
 import 'package:allflow/shared/widgets/app_stacked_task_list_layout.dart';
 import 'package:allflow/shared/widgets/app_task_list_motion_item.dart';
-import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -384,7 +382,8 @@ void main() {
       tester.getTopLeft(find.bySemanticsLabel('编辑')).dx,
       closeTo(
         tester.getTopRight(find.byKey(AppSlidableTaskRow.surfaceKey)).dx +
-            AppSlidableTokens.capsuleGap,
+            AppSlidableTokens.capsuleGap +
+            AppSlidableTokens.actionShadowOutset,
         0.1,
       ),
     );
@@ -427,7 +426,8 @@ void main() {
       tester.getTopRight(find.bySemanticsLabel('完成')).dx,
       closeTo(
         tester.getTopLeft(find.byKey(AppSlidableTaskRow.surfaceKey)).dx -
-            AppSlidableTokens.capsuleGap,
+            AppSlidableTokens.capsuleGap -
+            AppSlidableTokens.actionShadowOutset,
         0.1,
       ),
     );
@@ -531,10 +531,11 @@ void main() {
       find.byKey(AppSlidableTaskRow.surfaceKey).first,
     );
     final pendingDecoration = pendingSurface.decoration;
-    expect(pendingDecoration, isA<ShapeDecoration>());
-    final shapeDecoration = pendingDecoration! as ShapeDecoration;
-    expect(shapeDecoration.color, AppColors.surfaceRaised);
-    expect(shapeDecoration.shape, isA<SmoothRectangleBorder>());
+    expect(pendingDecoration, isA<BoxDecoration>());
+    final dividerDecoration = pendingDecoration! as BoxDecoration;
+    expect(dividerDecoration.color, Colors.transparent);
+    expect(dividerDecoration.border?.bottom.color, AppColors.divider);
+    expect(dividerDecoration.border?.top, BorderSide.none);
     expect(
       tester.getSize(find.byKey(AppSlidableTaskRow.surfaceKey).first).height,
       closeTo(InboxTaskRowTokens.defaultSurfaceHeight, 0.1),
@@ -820,15 +821,15 @@ void main() {
     expect(find.text('收起任务3'), findsOneWidget);
   });
 
-  testWidgets('pending stack collapse overshoots then rebounds',
+  testWidgets('pending stack collapse settles without overshoot',
       (tester) async {
     final now = DateTime(2026, 5, 29, 12);
     final pendingTasks = List.generate(
       5,
       (index) => Task(
-        id: 'collapse-bounce-stack-$index',
+        id: 'collapse-smooth-stack-$index',
         userId: 'user-1',
-        title: '收起回弹任务$index',
+        title: '收起平滑任务$index',
         dueAt: now.add(Duration(minutes: index)),
       ),
     );
@@ -854,12 +855,16 @@ void main() {
     final sampledTops = <double>[];
     for (var frame = 0; frame < 40; frame += 1) {
       await tester.pump(const Duration(milliseconds: 16));
-      sampledTops.add(tester.getTopLeft(find.text('收起回弹任务4')).dy);
+      sampledTops.add(tester.getTopLeft(find.text('收起平滑任务4')).dy);
     }
     await tester.pumpAndSettle();
-    final settledTop = tester.getTopLeft(find.text('收起回弹任务4')).dy;
+    final settledTop = tester.getTopLeft(find.text('收起平滑任务4')).dy;
 
-    expect(sampledTops.any((top) => top < settledTop - 0.5), true);
+    expect(sampledTops, isNotEmpty);
+    expect(
+      sampledTops.every((top) => top >= settledTop - 0.5),
+      isTrue,
+    );
   });
 
   testWidgets('pending stack expand drives an intermediate height reveal',
@@ -909,7 +914,7 @@ void main() {
     );
   });
 
-  testWidgets('pending stack spring moves lower cards into list position',
+  testWidgets('pending stack smoothly moves lower cards into list position',
       (tester) async {
     final now = DateTime(2026, 5, 29, 12);
     final pendingTasks = List.generate(
@@ -1224,7 +1229,7 @@ void main() {
     expect(find.bySemanticsLabel('标记为已完成'), findsNWidgets(4));
   });
 
-  testWidgets('reduced motion stack does not create stack spring builders',
+  testWidgets('reduced motion stack does not create motion builders',
       (tester) async {
     final now = DateTime(2026, 5, 29, 12);
     final pendingTasks = List.generate(
@@ -1354,7 +1359,7 @@ void main() {
     expect(completedCount.style?.color, AppColors.darkTextTertiary);
   });
 
-  testWidgets('inbox task row disables outer press motion only',
+  testWidgets('inbox task row keeps checkbox motion and InkWell ripples',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -1372,7 +1377,12 @@ void main() {
       ),
     );
 
-    expect(find.byType(AppPressMotion), findsOneWidget);
+    expect(find.byType(SingleMotionBuilder), findsOneWidget);
+    expect(
+      find.descendant(
+          of: find.byType(InboxTaskRow), matching: find.byType(InkWell)),
+      findsNWidgets(2),
+    );
   });
 
   testWidgets('checkbox checkmark animates through motor progress',

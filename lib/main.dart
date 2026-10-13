@@ -30,7 +30,7 @@ late final SharedPreferences sharedPrefs;
 void main() {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   _RuntimeDiagnostics.install(binding);
-  runApp(const ProviderScope(child: _BootstrapApp()));
+  runApp(const _BootstrapApp());
 }
 
 class _BootstrapApp extends StatefulWidget {
@@ -174,7 +174,11 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(notificationTaskActionProvider);
+      AppLog.fireAndReport(
+        ref.read(notificationTaskActionProvider).synchronizeLocalReminders(),
+        module: 'notification',
+        operation: 'initialize and recover local reminders failed',
+      );
       ref.read(syncBootstrapProvider);
     });
   }
@@ -190,6 +194,11 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
     ref.read(taskRefreshCoordinatorProvider).refreshTasks();
+    AppLog.fireAndReport(
+      ref.read(notificationTaskActionProvider).synchronizeLocalReminders(),
+      module: 'notification',
+      operation: 'resume local reminder recovery failed',
+    );
   }
 
   void _scheduleReduceMotion(bool value) {

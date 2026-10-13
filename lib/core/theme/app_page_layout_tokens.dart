@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 abstract final class AppPageLayoutTokens {
   const AppPageLayoutTokens._();
 
+  static const double contentMaxWidth = 720;
+  static const double calendarGridMaxWidth = 480;
   static const double topOverlayOverlap = 30;
   static const double defaultBottomInsetExtra = 136;
   static const double headerActionContentGap = AppSpacing.md;
@@ -43,6 +45,14 @@ abstract final class AppPageLayoutTokens {
     return AppSpacing.md +
         AppActionTokens.buttonHeight(AppActionSize.lg) +
         AppSpacing.xl;
+  }
+
+  static double contentWidth(double viewportWidth) {
+    return viewportWidth < contentMaxWidth ? viewportWidth : contentMaxWidth;
+  }
+
+  static double contentHorizontalInset(double viewportWidth) {
+    return (viewportWidth - contentWidth(viewportWidth)) / 2;
   }
 
   static double bottomActionListInset() {

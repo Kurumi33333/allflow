@@ -14,6 +14,15 @@ String currentUserIdOrLocal() {
   }
 }
 
+String? currentUserAvatarUrlOrNull() {
+  try {
+    final value =
+        Supabase.instance.client.auth.currentUser?.userMetadata?['avatar_url'];
+    if (value is String && value.trim().isNotEmpty) return value.trim();
+  } catch (_) {}
+  return null;
+}
+
 String publisherNameFrom(String displayName) {
   final name = displayName.trim();
   return name.isEmpty ? currentUserIdOrLocal() : name;

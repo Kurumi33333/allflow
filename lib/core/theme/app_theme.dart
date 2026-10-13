@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'app_colors.dart';
 import 'app_radius.dart';
 import 'app_shapes.dart';
@@ -126,6 +127,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
+      splashFactory: InkRipple.splashFactory,
       textTheme: textTheme,
       cardTheme: CardThemeData(
         elevation: 0,
@@ -219,12 +221,12 @@ abstract final class AppTheme {
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: _FadePageTransitionsBuilder(),
-          TargetPlatform.iOS: _FadePageTransitionsBuilder(),
-          TargetPlatform.macOS: _FadePageTransitionsBuilder(),
-          TargetPlatform.windows: _FadePageTransitionsBuilder(),
-          TargetPlatform.linux: _FadePageTransitionsBuilder(),
-          TargetPlatform.fuchsia: _FadePageTransitionsBuilder(),
+          TargetPlatform.android: AppPageTransitionsBuilder(),
+          TargetPlatform.iOS: AppPageTransitionsBuilder(),
+          TargetPlatform.macOS: AppPageTransitionsBuilder(),
+          TargetPlatform.windows: AppPageTransitionsBuilder(),
+          TargetPlatform.linux: AppPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: AppPageTransitionsBuilder(),
         },
       ),
       extensions: [
@@ -233,20 +235,5 @@ abstract final class AppTheme {
             : AppColorsExtension.lightFor(preset),
       ],
     );
-  }
-}
-
-class _FadePageTransitionsBuilder extends PageTransitionsBuilder {
-  const _FadePageTransitionsBuilder();
-
-  @override
-  Widget buildTransitions<T>(
-    PageRoute<T> route,
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    return child;
   }
 }

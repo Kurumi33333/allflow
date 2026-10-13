@@ -113,6 +113,13 @@ class SpaceDao extends DatabaseAccessor<AppDatabase> with _$SpaceDaoMixin {
   Future<List<LocalSpaceMember>> getAllMembers() =>
       select(localSpaceMembers).get();
 
+  Stream<List<LocalSpaceMember>> watchActiveMembers() {
+    return (select(localSpaceMembers)
+          ..where((m) => m.status.equals('active'))
+          ..orderBy([(m) => OrderingTerm.asc(m.joinedAt)]))
+        .watch();
+  }
+
   Future<List<LocalSpaceMember>> getActiveMembers() =>
       (select(localSpaceMembers)..where((m) => m.status.equals('active')))
           .get();

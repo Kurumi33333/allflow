@@ -1,4 +1,5 @@
 import 'package:allflow/features/tasks/domain/task_recurrence_rule.dart';
+import 'package:allflow/models/task_checklist_item.dart';
 
 const _copyWithUnset = Object();
 
@@ -27,6 +28,7 @@ class Task {
     this.spaceId,
     this.recurrenceRule,
     this.recurrenceSourceTaskId,
+    this.checklistItems = const [],
     this.deletedAt,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -50,11 +52,15 @@ class Task {
   final String? spaceId;
   final TaskRecurrenceRule? recurrenceRule;
   final String? recurrenceSourceTaskId;
+  final List<TaskChecklistItem> checklistItems;
   final DateTime? deletedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
 
   bool get isCollaborative => sharedTaskId?.trim().isNotEmpty ?? false;
+  int get checklistCompletedCount =>
+      checklistItems.where((item) => item.isCompleted).length;
+  int get checklistTotalCount => checklistItems.length;
 
   Task copyWith({
     String? title,
@@ -72,6 +78,7 @@ class Task {
     String? spaceId,
     Object? recurrenceRule = _copyWithUnset,
     Object? recurrenceSourceTaskId = _copyWithUnset,
+    List<TaskChecklistItem>? checklistItems,
     DateTime? deletedAt,
     DateTime? updatedAt,
   }) {
@@ -99,6 +106,7 @@ class Task {
       recurrenceSourceTaskId: recurrenceSourceTaskId == _copyWithUnset
           ? this.recurrenceSourceTaskId
           : recurrenceSourceTaskId as String?,
+      checklistItems: checklistItems ?? this.checklistItems,
       deletedAt: deletedAt ?? this.deletedAt,
       createdAt: createdAt,
       updatedAt: updatedAt ?? DateTime.now(),

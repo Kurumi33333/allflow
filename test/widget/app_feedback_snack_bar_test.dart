@@ -67,4 +67,65 @@ void main() {
     expect(find.text('第一条'), findsNothing);
     expect(find.text('第二条'), findsOneWidget);
   });
+
+  testWidgets('action feedback expires after its duration in normal navigation',
+      (tester) async {
+    const duration = Duration(seconds: 5);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showAppFeedbackSnackBar(
+                context,
+                '已安排1项任务',
+                duration: duration,
+                action: SnackBarAction(label: '撤销', onPressed: () {}),
+              ),
+              child: const Text('show'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('show'));
+    await tester.pump();
+
+    final snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
+    expect(snackBar.persist, isFalse);
+    await tester.pumpAndSettle();
+    await tester.pump(duration);
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('action feedback remains available for accessible navigation',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(accessibleNavigation: true),
+          child: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => showAppFeedbackSnackBar(
+                  context,
+                  '已安排1项任务',
+                  duration: const Duration(seconds: 5),
+                  action: SnackBarAction(label: '撤销', onPressed: () {}),
+                ),
+                child: const Text('show'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('show'));
+    await tester.pump();
+
+    expect(tester.widget<SnackBar>(find.byType(SnackBar)).persist, isTrue);
+  });
 }

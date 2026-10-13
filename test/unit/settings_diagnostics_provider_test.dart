@@ -1,9 +1,13 @@
+import 'package:allflow/core/providers/database_provider.dart';
+import 'package:allflow/core/providers/sync_provider.dart';
 import 'package:allflow/data/local/app_database.dart' as local;
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/features/settings/presentation/providers/notification_diagnostics_provider.dart';
 import 'package:allflow/features/settings/presentation/providers/sync_diagnostics_provider.dart';
 import 'package:allflow/models/reminder.dart';
 import 'package:allflow/services/notifications/notification_action_diagnostics.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -42,7 +46,7 @@ void main() {
     expect(diagnostics.notificationsEnabled, isTrue);
     expect(diagnostics.systemPendingCount, 2);
     expect(diagnostics.localFutureReminderCount, 2);
-    expect(diagnostics.scheduleModeLabel, 'inexactAllowWhileIdle');
+    expect(diagnostics.scheduleModeLabel, 'unavailable');
     expect(diagnostics.exactAlarmRequired, isTrue);
     expect(diagnostics.exactAlarmPermissionGranted, isFalse);
     expect(diagnostics.exactAlarmReady, isFalse);
@@ -71,7 +75,7 @@ void main() {
     expect(exact.scheduleModeLabel, 'exactAllowWhileIdle');
     expect(exact.exactAlarmRequired, isFalse);
     expect(exact.exactAlarmReady, isTrue);
-    expect(missingPermission.scheduleModeLabel, 'inexactAllowWhileIdle');
+    expect(missingPermission.scheduleModeLabel, 'unavailable');
     expect(missingPermission.exactAlarmRequired, isTrue);
     expect(missingPermission.exactAlarmReady, isFalse);
   });
@@ -158,6 +162,30 @@ void main() {
     expect(diagnostics.lastSuccessAt, lastSuccessAt);
     expect(diagnostics.lastFailureAt, lastFailureAt);
     expect(diagnostics.lastError, 'remote rejected');
+  });
+
+  test('sync diagnostics provider supports overridden runtime status',
+      () async {
+    final db = local.AppDatabase.forTesting(NativeDatabase.memory());
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        syncStatusProvider.overrideWith(
+          (ref) => Stream.value(const SyncRuntimeStatus.idle()),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(db.close);
+    final subscription = container.listen(
+      syncDiagnosticsProvider,
+      (_, __) {},
+    );
+    addTearDown(subscription.close);
+
+    final diagnostics = await container.read(syncDiagnosticsProvider.future);
+
+    expect(diagnostics.runtimeStatus.phase, SyncPhase.idle);
   });
 }
 

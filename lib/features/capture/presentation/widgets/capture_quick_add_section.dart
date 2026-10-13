@@ -11,6 +11,7 @@ import 'package:allflow/shared/widgets/app_motion_text_pulse.dart';
 import 'package:allflow/features/capture/presentation/services/capture_input_sanitizer.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'capture_tokens.dart';
 
 enum CaptureVoiceState { idle, starting, listening }
@@ -28,6 +29,8 @@ class CaptureQuickAddSection extends StatefulWidget {
     required this.onInputChanged,
     required this.recognitionHint,
     required this.hasRecognizedDueAt,
+    this.recognizedDueAtLabel,
+    this.onRecognizedDueAtTap,
     this.voiceState = CaptureVoiceState.idle,
     required this.onVoiceTap,
     required this.onSubmit,
@@ -48,6 +51,8 @@ class CaptureQuickAddSection extends StatefulWidget {
   final ValueChanged<String> onInputChanged;
   final String recognitionHint;
   final bool hasRecognizedDueAt;
+  final String? recognizedDueAtLabel;
+  final VoidCallback? onRecognizedDueAtTap;
   final CaptureVoiceState voiceState;
   final VoidCallback onVoiceTap;
   final VoidCallback onSubmit;
@@ -98,6 +103,8 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
     final isVoiceActive = widget.voiceState != CaptureVoiceState.idle;
     final isVoiceStarting = widget.voiceState == CaptureVoiceState.starting;
     final l10n = AppLocalizations.of(context);
+    final backgroundColor =
+        isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
     final voiceTooltip = !widget.voiceEnabled
         ? widget.voiceUnavailableMessage
         : switch (widget.voiceState) {
@@ -107,8 +114,6 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
             CaptureVoiceState.listening =>
               l10n?.captureVoiceStopTooltip ?? '停止语音输入',
           };
-    final backgroundColor =
-        isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
     final inputText = widget.controller.text.trim();
     final useExpandedInput = inputText.contains('\n') ||
         inputText.length > CaptureTokens.quickAddExpandedInputThreshold;
@@ -243,7 +248,51 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
             ],
           ),
         ),
-        if (widget.recognitionHint.trim().isNotEmpty) ...[
+        if (widget.recognizedDueAtLabel != null) ...[
+          const SizedBox(height: AppSpacing.xs2),
+          Padding(
+            padding: const EdgeInsets.only(
+              left: AppSpacing.md3 +
+                  AppActionTokens.iconBtnSizeMd +
+                  AppSpacing.sm,
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: AppPressableSurface(
+                key: const Key('captureRecognizedTimeButton'),
+                onPressed: widget.onRecognizedDueAtTap,
+                tooltip: '修改提醒时间',
+                semanticLabel: '提醒时间 ${widget.recognizedDueAtLabel}',
+                constraints: const BoxConstraints(minHeight: 40),
+                widthFactor: 1,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: AppSpacing.xs2,
+                ),
+                borderRadius: AppShapes.smoothBorderRadius(
+                  AppActionTokens.buttonRadius(AppActionSize.sm),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      AppIcons.calendar_today_outlined,
+                      size: 16,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      widget.recognizedDueAtLabel!,
+                      style: AppTypography.caption.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ] else if (widget.recognitionHint.trim().isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs2),
           Padding(
             padding: const EdgeInsets.only(
@@ -288,7 +337,8 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.caption.copyWith(
-                                    color: Theme.of(context).colorScheme.primary,
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),

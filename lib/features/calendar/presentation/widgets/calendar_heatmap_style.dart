@@ -19,8 +19,6 @@ class CalendarHeatColors {
 const _lightHeatAlphas = [0.08, 0.14, 0.20, 0.28];
 const _darkHeatAlphas = [0.14, 0.20, 0.28, 0.36];
 
-const _outOfMonthLightAlpha = 0.48;
-const _outOfMonthDarkAlpha = 0.38;
 const _selectedCountAlpha = 0.82;
 
 CalendarHeatColors resolveCalendarHeatColors({
@@ -35,9 +33,7 @@ CalendarHeatColors resolveCalendarHeatColors({
     return CalendarHeatColors(
       background: Colors.transparent,
       border: Colors.transparent,
-      text: isDark
-          ? AppColors.darkTextTertiary.withValues(alpha: _outOfMonthDarkAlpha)
-          : AppColors.textTertiary.withValues(alpha: _outOfMonthLightAlpha),
+      text: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
       count: Colors.transparent,
     );
   }

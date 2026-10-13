@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
 import 'package:allflow/shared/widgets/app_motion_blurred_transition.dart';
 import 'package:allflow/shared/widgets/app_motion_text_pulse.dart';
@@ -15,11 +18,13 @@ class CaptureBlockingOverlay extends StatefulWidget {
     required this.isDark,
     required this.freezeSignal,
     this.compact = false,
+    this.onCancel,
   });
 
   final bool isDark;
   final ValueListenable<int> freezeSignal;
   final bool compact;
+  final VoidCallback? onCancel;
 
   @override
   State<CaptureBlockingOverlay> createState() => _CaptureBlockingOverlayState();
@@ -102,11 +107,28 @@ class _CaptureBlockingOverlayState extends State<CaptureBlockingOverlay> {
             ? AppColors.darkSurfaceRaised
             : AppColors.surfaceRaised,
         child: Center(
-          child: _CaptureProcessingCopySwitcher(
-            stageIndex: _stageIndex,
-            statusText: _statusText,
-            textStyle: titleStyle,
-            blurred: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _CaptureProcessingCopySwitcher(
+                stageIndex: _stageIndex,
+                statusText: _statusText,
+                textStyle: titleStyle,
+                blurred: false,
+              ),
+              if (widget.onCancel != null) ...[
+                const SizedBox(height: AppSpacing.xs2),
+                AppButton(
+                  key: const Key('captureCancelParsingButton'),
+                  onPressed: widget.onCancel,
+                  label: context.l10n.commonCancel,
+                  variant: AppActionVariant.tertiary,
+                  size: AppActionSize.sm,
+                  expand: false,
+                  backgroundColor: Colors.transparent,
+                ),
+              ],
+            ],
           ),
         ),
       );
@@ -136,6 +158,18 @@ class _CaptureBlockingOverlayState extends State<CaptureBlockingOverlay> {
                   textStyle: titleStyle,
                   blurred: true,
                 ),
+                if (widget.onCancel != null) ...[
+                  const SizedBox(height: AppSpacing.xs2),
+                  AppButton(
+                    key: const Key('captureCancelParsingButton'),
+                    onPressed: widget.onCancel,
+                    label: context.l10n.commonCancel,
+                    variant: AppActionVariant.tertiary,
+                    size: AppActionSize.sm,
+                    expand: false,
+                    backgroundColor: Colors.transparent,
+                  ),
+                ],
               ],
             ),
           ),

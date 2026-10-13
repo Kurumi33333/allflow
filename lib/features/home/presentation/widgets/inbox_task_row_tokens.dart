@@ -1,4 +1,5 @@
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_task_stack_tokens.dart';
 
 abstract final class InboxTaskRowTokens {
   const InboxTaskRowTokens._();
@@ -11,7 +12,8 @@ abstract final class InboxTaskRowTokens {
   static const double checkboxTapTargetSize = AppSpacing.xl + AppSpacing.sm;
   static const double titleCenterBandHeight =
       checkboxTapTargetSize - AppSpacing.xs;
-  static const double defaultSurfaceHeight = AppSpacing.xxl + AppSpacing.md;
+  static const double defaultSurfaceHeight =
+      AppTaskStackTokens.expandedItemStride;
   static const double checkboxVisualSize = AppSpacing.md + AppSpacing.xs;
   static const double checkboxCornerRadius = AppSpacing.xs2;
   static const double checkboxCheckStrokeWidth = AppSpacing.micro;

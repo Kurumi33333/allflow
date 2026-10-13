@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_theme_preset.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_diagnostics_widgets.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_interactive_sections.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/data/sync/sync_diagnostics.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
@@ -31,7 +34,7 @@ import 'package:talker_flutter/talker_flutter.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 void main() {
-  testWidgets('settings profile and groups use lighter hierarchy radii',
+  testWidgets('settings groups use shared radii and clip option ink',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -57,6 +60,48 @@ void main() {
     for (final card in appCards) {
       expect(card.borderRadius ?? AppRadius.card, AppRadius.pageOptionCard);
     }
+
+    final themeRow = find.ancestor(
+      of: find.text('应用主题'),
+      matching: find.byType(AppActionRow),
+    );
+    final rowMaterials = tester.widgetList<Material>(
+      find.ancestor(of: themeRow.first, matching: find.byType(Material)),
+    );
+    expect(
+      rowMaterials.any(
+        (material) =>
+            material.clipBehavior == Clip.antiAlias && material.shape != null,
+      ),
+      isTrue,
+    );
+    expect(
+      tester
+          .widget<InkWell>(
+            find.descendant(
+              of: themeRow.first,
+              matching: find.byType(InkWell),
+            ),
+          )
+          .customBorder,
+      isNotNull,
+    );
+
+    final lastPreferenceRow = find.ancestor(
+      of: find.text('每日摘要'),
+      matching: find.byType(AppActionRow),
+    );
+    expect(
+      tester
+          .widget<InkWell>(
+            find.descendant(
+              of: lastPreferenceRow.first,
+              matching: find.byType(InkWell),
+            ),
+          )
+          .customBorder,
+      isNotNull,
+    );
 
     await tester.scrollUntilVisible(find.text('个人资料'), 120);
     await tester.pump();
@@ -128,7 +173,7 @@ void main() {
       ('减少动态效果', null),
       ('高刷新率', null),
       ('每日摘要', null),
-      ('保存原始文本', null),
+      ('保存原文到任务', null),
       ('AI 解析隐私', null),
       ('个人资料', 'allflow 用户'),
       ('应用版本', null),
@@ -150,6 +195,42 @@ void main() {
 
       if (entry.$2 != null) {
         expect(find.text(entry.$2!), findsOneWidget);
+      }
+
+      if (entry.$1 == '应用主题') {
+        final preferencesCard = find.ancestor(
+          of: find.text('应用主题'),
+          matching: find.byType(SettingsSectionCard),
+        );
+        expect(
+          find.descendant(
+            of: preferencesCard.first,
+            matching: find.text('通知测试'),
+          ),
+          findsNothing,
+        );
+      }
+
+      if (entry.$1 == '通知测试') {
+        final diagnosticsCard = find.ancestor(
+          of: find.text('通知测试'),
+          matching: find.byType(SettingsSectionCard),
+        );
+        expect(find.text('诊断与支持'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: diagnosticsCard.first,
+            matching: find.text('同步诊断'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: diagnosticsCard.first,
+            matching: find.text('运行日志'),
+          ),
+          findsOneWidget,
+        );
       }
     }
 
@@ -312,6 +393,42 @@ void main() {
 
     expect(find.text('账号资料'), findsOneWidget);
     expect(find.text('保存'), findsOneWidget);
+  });
+
+  testWidgets('settings row shows press feedback before navigating',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const SettingsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('应用主题')),
+    );
+    await tester.pump();
+    await gesture.up();
+    await tester.pump(
+      AppMotion.pressMinVisible - const Duration(milliseconds: 1),
+    );
+
+    expect(find.byType(SettingsDetailPage), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsDetailPage), findsOneWidget);
   });
 
   testWidgets('default reminders keep fallback rules read-only',
@@ -539,12 +656,13 @@ void main() {
     expect(prefs.getBool('settings.high_refresh_rate'), isFalse);
   });
 
-  testWidgets('settings notification debug detail sends test notification',
+  testWidgets('settings notification debug detail reports test outcomes',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     var sendCount = 0;
     var diagnosticsLoadCount = 0;
+    var testResult = NotificationTestResult.submitted;
 
     await tester.pumpWidget(
       ProviderScope(
@@ -558,7 +676,7 @@ void main() {
           home: SettingsPage(
             onSendDebugNotification: () async {
               sendCount += 1;
-              return true;
+              return testResult;
             },
             loadNotificationDiagnostics: () async {
               diagnosticsLoadCount += 1;
@@ -587,6 +705,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('发送测试通知'), findsOneWidget);
+    expect(find.text('系统能力'), findsOneWidget);
+    expect(find.text('提醒队列'), findsOneWidget);
+    expect(find.text('设备与最近操作'), findsOneWidget);
     expect(find.text('通知权限'), findsOneWidget);
     expect(find.text('已开启'), findsWidgets);
     expect(find.text('系统待触发'), findsOneWidget);
@@ -594,7 +715,7 @@ void main() {
     expect(find.text('本地未来提醒'), findsOneWidget);
     expect(find.text('3 条'), findsOneWidget);
     expect(find.text('调度模式'), findsOneWidget);
-    expect(find.text('exactAllowWhileIdle'), findsOneWidget);
+    expect(find.text('精确闹钟（允许待机）'), findsOneWidget);
     expect(find.text('精确闹钟权限'), findsOneWidget);
     expect(find.text('已授权'), findsOneWidget);
     expect(find.text('准时性'), findsOneWidget);
@@ -610,6 +731,9 @@ void main() {
     expect(find.text('42'), findsOneWidget);
     expect(find.text('后台限制'), findsOneWidget);
     expect(find.text('需手动检查'), findsOneWidget);
+    final diagnosticRows = tester.widgetList<SettingsDiagnosticsRow>(
+        find.byType(SettingsDiagnosticsRow));
+    expect(diagnosticRows.every((row) => row.grouped), isTrue);
     expect(find.text('后台提醒排查'), findsOneWidget);
     expect(
       find.text('若任务只在打开 allflow 后才提醒，请在系统设置中允许后台运行、电池优化白名单和自启动。'),
@@ -630,7 +754,29 @@ void main() {
 
     expect(sendCount, 1);
     expect(find.byType(SnackBar), findsWidgets);
-    expect(find.text('测试通知已发送'), findsWidgets);
+    expect(
+      find.text('已请求系统显示测试通知，请到通知栏确认'),
+      findsWidgets,
+    );
+
+    final messenger = ScaffoldMessenger.of(
+      tester.element(find.text('发送测试通知')),
+    );
+    messenger.hideCurrentSnackBar();
+    await tester.pumpAndSettle();
+
+    testResult = NotificationTestResult.permissionDenied;
+    await tester.tap(find.text('发送测试通知'));
+    await tester.pump();
+    expect(find.text('通知权限未开启，请允许 Allflow 发送通知'), findsWidgets);
+
+    messenger.hideCurrentSnackBar();
+    await tester.pumpAndSettle();
+
+    testResult = NotificationTestResult.serviceUnavailable;
+    await tester.tap(find.text('发送测试通知'));
+    await tester.pump();
+    expect(find.text('通知服务不可用，请查看运行日志'), findsWidgets);
   });
 
   testWidgets('notification diagnostics requests exact alarm permission',
@@ -658,7 +804,7 @@ void main() {
                 notificationsEnabled: true,
                 systemPendingCount: 0,
                 localFutureReminderCount: 0,
-                scheduleModeLabel: 'inexactAllowWhileIdle',
+                scheduleModeLabel: 'unavailable',
                 exactAlarmRequired: true,
                 exactAlarmPermissionGranted: false,
               );
@@ -689,6 +835,8 @@ void main() {
   testWidgets('settings sync diagnostics detail retries sync', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
+    const syncError =
+        'SocketException: Failed host lookup for api.allflow.app; check your network connection and try again.';
     var retryCount = 0;
     var diagnosticsLoadCount = 0;
 
@@ -711,7 +859,7 @@ void main() {
                 runtimeStatus: const SyncRuntimeStatus.idle(),
                 pendingCount: 1 + diagnosticsLoadCount,
                 failedCount: 1,
-                lastError: 'network timeout',
+                lastError: syncError,
               );
             },
           ),
@@ -720,6 +868,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('同步诊断'), 120);
+    await tester.pump();
     await tester.tap(find.text('同步诊断'));
     await tester.pumpAndSettle();
 
@@ -731,7 +881,13 @@ void main() {
     expect(find.text('失败队列'), findsOneWidget);
     expect(find.text('1 条'), findsOneWidget);
     expect(find.text('最近错误'), findsOneWidget);
-    expect(find.text('network timeout'), findsOneWidget);
+    expect(find.text(syncError), findsOneWidget);
+    final errorText = tester.widget<SelectableText>(
+      find.byWidgetPredicate(
+        (widget) => widget is SelectableText && widget.data == syncError,
+      ),
+    );
+    expect(errorText.style?.fontSize, 14);
     expect(diagnosticsLoadCount, 1);
 
     await tester.ensureVisible(find.text('刷新诊断'));
@@ -772,13 +928,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('应用主题'));
-    await tester.pumpAndSettle();
-
     final container = ProviderScope.containerOf(
       tester.element(find.byType(SettingsPage)),
       listen: false,
     );
+
+    await tester.tap(find.text('应用主题'));
+    await tester.pumpAndSettle();
 
     expect(container.read(settingsProvider).themeMode, ThemeMode.system);
     expect(_themeModeButton(AppIcons.wb_sunny), findsOneWidget);

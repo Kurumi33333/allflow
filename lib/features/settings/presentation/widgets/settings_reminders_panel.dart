@@ -43,7 +43,7 @@ class SettingsRemindersPanel extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         Text(
           '系统会始终保留兜底提醒，可按需开启额外提醒',
-          style: AppTypography.meta.copyWith(color: helperColor),
+          style: AppTypography.bodyMedium.copyWith(color: helperColor),
         ),
         const SizedBox(height: AppSpacing.sm),
         for (final value in fallbackReminderLeadMinutes)
@@ -58,7 +58,7 @@ class SettingsRemindersPanel extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         Text(
           '系统会在到期时间不足时自动跳过过早提醒',
-          style: AppTypography.meta.copyWith(color: helperColor),
+          style: AppTypography.bodyMedium.copyWith(color: helperColor),
         ),
         const SizedBox(height: AppSpacing.sm),
         for (final value in extraReminderLeadMinuteOptions)
@@ -84,7 +84,7 @@ class SettingsRemindersPanel extends StatelessWidget {
           leading: Icon(AppIcons.restart_alt_outlined),
           label: '重置为兜底规则',
           variant: AppActionVariant.tertiary,
-          size: AppActionSize.sm,
+          size: AppActionSize.md,
         ),
       ],
     );

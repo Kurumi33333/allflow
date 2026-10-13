@@ -45,6 +45,11 @@ extension SyncEnginePull on SyncEngine {
       userId: userId,
       entityType: 'shared_task_update_event',
     );
+    final spaceTaskTemplateSinceDate = _resolveSince(
+      explicitSince: since,
+      userId: userId,
+      entityType: 'space_task_template',
+    );
     SyncLog.info(
       'pull start: taskSince=${taskSinceDate.toIso8601String()} courseSince=${courseSinceDate.toIso8601String()}',
     );
@@ -216,6 +221,51 @@ extension SyncEnginePull on SyncEngine {
         fallback: pullStartedAt,
         updatedAtField: 'created_at',
       );
+
+      final remoteSpaceTaskTemplates =
+          await _spaceTaskTemplateClient.fetchSince(spaceTaskTemplateSinceDate);
+      final templateIds = remoteSpaceTaskTemplates
+          .map((row) => row['id'] as String)
+          .toList(growable: false);
+      final localTemplates =
+          await _db.spaceTaskTemplateDao.getByIds(templateIds);
+      final localTemplatesById = {
+        for (final template in localTemplates) template.id: template,
+      };
+      final pendingTemplateIds = {
+        for (final op in await _db.syncOperationDao.getOutstanding())
+          if (op.entityType == 'space_task_template') op.entityId,
+      };
+      final templateUpserts = <LocalSpaceTaskTemplatesCompanion>[];
+      final templateDeletes = <String>[];
+      for (final remote in remoteSpaceTaskTemplates) {
+        final id = remote['id'] as String;
+        if (pendingTemplateIds.contains(id)) continue;
+        final local = localTemplatesById[id];
+        final remoteUpdatedAt = remote['updated_at'] as String;
+        if (local != null &&
+            !_conflictResolver.remoteWins(
+              local: {'updated_at': local.updatedAt.toIso8601String()},
+              remote: {'updated_at': remoteUpdatedAt},
+            )) {
+          continue;
+        }
+        if (remote['deleted_at'] != null) {
+          if (local != null) templateDeletes.add(id);
+        } else {
+          templateUpserts.add(spaceTaskTemplateFromRemote(remote));
+        }
+      }
+      await _db.transaction(() async {
+        await _db.spaceTaskTemplateDao.upsertAll(templateUpserts);
+        await _db.spaceTaskTemplateDao.deleteByIds(templateDeletes);
+      });
+      await _writeCursorIfPossible(
+        userId: userId,
+        entityType: 'space_task_template',
+        remoteRows: remoteSpaceTaskTemplates,
+        fallback: pullStartedAt,
+      );
     } finally {
       _isPulling = false;
       _setStatus(const SyncRuntimeStatus.idle());
@@ -288,6 +338,11 @@ extension SyncEnginePull on SyncEngine {
       spaceId: Value(r['space_id'] as String?),
       recurrenceRule: Value(_remoteJsonText(r['recurrence_rule'])),
       recurrenceSourceTaskId: Value(r['recurrence_source_task_id'] as String?),
+      checklistItems: Value(
+        taskChecklistItemsToText(
+          taskChecklistItemsFromJson(r['checklist_items']),
+        ),
+      ),
       deletedAt: Value(_parseRemoteDate(r['deleted_at'])),
       createdAt: Value(_parseRemoteDate(r['created_at']) ?? DateTime.now()),
       updatedAt: Value(_parseRemoteDate(r['updated_at']) ?? DateTime.now()),

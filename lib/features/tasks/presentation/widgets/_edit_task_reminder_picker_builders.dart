@@ -3,24 +3,29 @@
 part of 'edit_task_reminder_picker.dart';
 
 extension _EditTaskReminderPickerBuilders on _EditTaskReminderSheetState {
+  double get _pickerContentHeight => _deadlineHasPassed
+      ? AppSpacing.xxl + AppSpacing.sm
+      : _EditTaskReminderSheetState._pickerHeight;
+
+  double get _modeActionContentHeight =>
+      AppTypography.labelBold.fontSize! * AppTypography.labelBold.height! +
+      AppSpacing.xs2 * 2;
+
   double get _sheetHeight {
     final titleHeight =
         AppTypography.titleLarge.fontSize! * AppTypography.titleLarge.height!;
     final helperHeight =
         AppTypography.meta.fontSize! * AppTypography.meta.height!;
     final headerHeight = titleHeight + AppSpacing.xs + helperHeight;
-    final modeActionHeight =
-        AppTypography.labelBold.fontSize! * AppTypography.labelBold.height! +
-            AppSpacing.xs2 * 2;
-
+    final modeActionGroupHeight =
+        _deadlineHasPassed ? 0.0 : AppSpacing.sm + _modeActionContentHeight;
     return AppSpacing.cardPadding +
         headerHeight +
         AppSpacing.md +
         AppActionTokens.iconBtnSizeSm +
         AppSpacing.md +
-        _EditTaskReminderSheetState._pickerHeight +
-        AppSpacing.sm +
-        modeActionHeight +
+        _pickerContentHeight +
+        modeActionGroupHeight +
         AppSpacing.md +
         AppActionTokens.buttonHeight(AppActionSize.sm) +
         AppSpacing.lg;
@@ -49,6 +54,33 @@ extension _EditTaskReminderPickerBuilders on _EditTaskReminderSheetState {
         child: Text(
           isPreset ? '自定义...' : '返回预设',
           style: AppTypography.labelBold.copyWith(color: color),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPastDueNotice(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Row(
+          children: [
+            Icon(
+              AppIcons.info_outline,
+              color: colors.primary,
+              size: 20,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                context.l10n.editTaskReminderPastDueHint,
+                style: AppTypography.bodyMedium.copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

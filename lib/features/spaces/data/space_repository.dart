@@ -39,6 +39,12 @@ class SpaceRepository {
         );
   }
 
+  Stream<List<SpaceMember>> watchActiveMembers() {
+    return _db.spaceDao.watchActiveMembers().map(
+          (rows) => rows.map(localSpaceMemberToModel).toList(growable: false),
+        );
+  }
+
   Stream<List<Space>> watchPendingApplications(String userId) {
     return _db.spaceDao.watchAll().asyncMap((rows) async {
       final members = await _db.spaceDao.getAllMembers();

@@ -99,6 +99,7 @@ class TodayTasksNotifier extends AsyncNotifier<List<Task>> {
       spaceId: task.spaceId,
       recurrenceRule: task.recurrenceRule,
       recurrenceSourceTaskId: task.recurrenceSourceTaskId,
+      checklistItems: task.checklistItems,
       createdAt: task.createdAt,
       updatedAt: DateTime.now(),
     );
@@ -135,6 +136,7 @@ class TodayTasksNotifier extends AsyncNotifier<List<Task>> {
       spaceId: task.spaceId,
       recurrenceRule: task.recurrenceRule,
       recurrenceSourceTaskId: task.recurrenceSourceTaskId,
+      checklistItems: task.checklistItems,
       createdAt: task.createdAt,
       updatedAt: DateTime.now(),
     );

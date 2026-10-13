@@ -80,7 +80,6 @@ void main() {
         'lib/shared/widgets/app_motion_reveal.dart',
         'lib/shared/widgets/app_motion_scale_fade_out.dart',
         'lib/shared/widgets/app_motion_text_pulse.dart',
-        'lib/shared/widgets/app_press_motion.dart',
         'lib/shared/widgets/app_task_list_motion_item.dart',
       };
       final dartFiles = Directory('lib')
@@ -156,7 +155,6 @@ void main() {
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_modal_bottom_panel.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_stacked_task_list.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_task_list_motion_item.dart',
-        'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_press_motion.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}navigation${Platform.pathSeparator}app_page_route.dart',
       };
       final bannedPatterns = [

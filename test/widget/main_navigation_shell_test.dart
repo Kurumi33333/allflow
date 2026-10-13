@@ -2,17 +2,14 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_bottom_nav_tokens.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/shared/widgets/app_bottom_nav.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
 import 'package:allflow/shared/widgets/app_notification_dot.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
-import 'package:allflow/shared/widgets/animations/app_lottie_loader.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
@@ -39,6 +36,10 @@ void main() {
       find.byKey(AppBottomNav.selectedIndicatorKey),
     );
     expect(indicatorMotion.motion, isA<CupertinoMotion>());
+    expect(
+      (indicatorMotion.motion as CupertinoMotion).bounce,
+      greaterThan(0),
+    );
     final hiddenPage = find.text('page-0', skipOffstage: false);
     final hiddenOffstages = tester.widgetList<Offstage>(
       find.ancestor(
@@ -61,7 +62,7 @@ void main() {
     expect(find.text('page-2'), findsOneWidget);
   });
 
-  testWidgets('tab page switching uses shared motor scale transition', (
+  testWidgets('tab switching hides the old page and slides in the new page', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -76,33 +77,51 @@ void main() {
 
     await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
 
-    expect(find.text('page-0'), findsOneWidget);
+    expect(find.text('page-0'), findsNothing);
+    expect(find.text('page-0', skipOffstage: false), findsOneWidget);
     expect(find.text('page-1'), findsOneWidget);
 
-    final incomingScale = tester
-        .widgetList<Transform>(
-          find.ancestor(
-            of: find.text('page-1'),
-            matching: find.byType(Transform),
-          ),
-        )
-        .first;
-    final scale = incomingScale.transform.getMaxScaleOnAxis();
-    expect(
-      scale,
-      inInclusiveRange(
-        AppMotion.pageSwitchEnterScale,
-        AppMotion.restScale,
+    final incomingFade = tester.widgetList<Opacity>(
+      find.ancestor(
+        of: find.text('page-1'),
+        matching: find.byType(Opacity),
       ),
     );
-    expect(AppMotion.pageSwitchScaleValue(0), AppMotion.pageSwitchEnterScale);
-    expect(AppMotion.pageSwitchScaleValue(1), AppMotion.restScale);
+    expect(
+      incomingFade.first.opacity,
+      greaterThan(0),
+    );
+    expect(incomingFade.first.opacity, lessThan(AppMotion.visibleProgress));
+    expect(incomingFade.first.opacity, lessThan(0.85));
+    final incomingSlide = tester.widget<Transform>(
+      find
+          .ancestor(
+            of: find.text('page-1'),
+            matching: find.byType(Transform),
+          )
+          .first,
+    );
+    expect(incomingSlide.transform.getTranslation().x, greaterThan(0));
+    expect(
+      incomingSlide.transform.getTranslation().x,
+      lessThan(AppMotion.pageSwitchOffset),
+    );
+
+    final hiddenPageOffstages = tester.widgetList<Offstage>(
+      find.ancestor(
+        of: find.text('page-0', skipOffstage: false),
+        matching: find.byType(Offstage, skipOffstage: false),
+      ),
+    );
+    expect(hiddenPageOffstages.any((widget) => widget.offstage), isTrue);
+
     expect(AppMotion.pageSwitchOpacity(0), AppMotion.pageSwitchMinOpacity);
     expect(AppMotion.pageSwitchOpacity(1), AppMotion.restOpacity);
   });
 
-  testWidgets('reverse tab switch paints incoming page above outgoing page', (
+  testWidgets('reverse tab switch hides previous page immediately', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -119,7 +138,19 @@ void main() {
     await tester.pump();
 
     expect(find.text('page-0'), findsOneWidget);
-    expect(find.text('page-1'), findsOneWidget);
+    expect(find.text('page-1'), findsNothing);
+    expect(find.text('page-1', skipOffstage: false), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 60));
+    final incomingSlide = tester.widget<Transform>(
+      find
+          .ancestor(
+            of: find.text('page-0'),
+            matching: find.byType(Transform),
+          )
+          .first,
+    );
+    expect(incomingSlide.transform.getTranslation().x, lessThan(0));
 
     final transitionStack = tester.widget<Stack>(
       find
@@ -130,6 +161,59 @@ void main() {
           .first,
     );
     expect(transitionStack.children.last.key, const ValueKey<int>(0));
+  });
+
+  testWidgets('revisited tab fades in after its page was offstage', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: const _NavigationHarness(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bottom-tab-today')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('bottom-tab-calendar')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+
+    final incomingFade = tester.widgetList<Opacity>(
+      find.ancestor(
+        of: find.text('page-1'),
+        matching: find.byType(Opacity),
+      ),
+    );
+    expect(incomingFade.first.opacity, greaterThan(0));
+    expect(incomingFade.first.opacity, lessThan(0.85));
+  });
+
+  testWidgets('lazy-created tab fades in on its first visit', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: const _LazyMotionHarness(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('open-lazy-calendar')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+
+    final incomingFade = tester.widgetList<Opacity>(
+      find.ancestor(
+        of: find.text('lazy-page-1'),
+        matching: find.byType(Opacity),
+      ),
+    );
+    expect(incomingFade.first.opacity, greaterThan(0));
+    expect(incomingFade.first.opacity, lessThan(0.85));
   });
 
   testWidgets('capture button does not change current tab', (tester) async {
@@ -246,48 +330,12 @@ void main() {
     expect(tabBarDecoration.shadows, isNotEmpty);
     expect(find.byKey(AppBottomNav.selectedIndicatorKey), findsOneWidget);
     expect(
-      find.ancestor(
-        of: tabBar,
-        matching: find.byType(AppPressMotion),
+      find.descendant(
+        of: find.byKey(const Key('bottom-tab-today')),
+        matching: find.byType(InkWell),
       ),
       findsOneWidget,
     );
-    final tabPressMotion = tester.widget<AppPressMotion>(
-      find.ancestor(
-        of: tabBar,
-        matching: find.byType(AppPressMotion),
-      ),
-    );
-    expect(tabPressMotion.pressScale, AppMotion.bottomNavPressScale);
-  });
-
-  testWidgets('floating capsule tab grows with shared press spring',
-      (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: ThemeData(platform: TargetPlatform.iOS),
-        home: const _NavigationHarness(),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final tabBar = find.byKey(const Key('bottom-tab-bar'));
-    final gesture = await tester.startGesture(tester.getCenter(tabBar));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 80));
-
-    final pressTransforms = tester
-        .widgetList<Transform>(
-          find.ancestor(
-            of: tabBar,
-            matching: find.byType(Transform),
-          ),
-        )
-        .map((transform) => transform.transform.getMaxScaleOnAxis());
-    expect(pressTransforms.any((scale) => scale > AppMotion.restScale), isTrue);
-
-    await gesture.up();
-    await tester.pumpAndSettle();
   });
 
   testWidgets('floating capsule tab uses dark raised surface in dark theme',
@@ -311,7 +359,8 @@ void main() {
     expect(tabBarDecoration.color, AppColors.darkSurfaceRaised);
   });
 
-  testWidgets('android navigation keeps unified scale without expensive blur', (
+  testWidgets(
+      'android navigation keeps page transitions without expensive blur', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -329,27 +378,34 @@ void main() {
     await tester.pump();
 
     expect(find.byType(ImageFiltered), findsNothing);
-    expect(find.text('page-0'), findsOneWidget);
+    expect(find.text('page-0'), findsNothing);
+    expect(find.text('page-0', skipOffstage: false), findsOneWidget);
     expect(find.text('page-1'), findsOneWidget);
   });
 
   testWidgets('shows sync banner while syncing', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: _NavigationHarness(
-          syncStatus: SyncRuntimeStatus(
-            phase: SyncPhase.pushing,
-            completed: 1,
-            total: 4,
+        home: MediaQuery(
+          data: MediaQueryData(
+            size: Size(400, 800),
+            padding: EdgeInsets.only(top: 24),
+          ),
+          child: _NavigationHarness(
+            syncStatus: SyncRuntimeStatus(
+              phase: SyncPhase.pushing,
+              completed: 1,
+              total: 4,
+            ),
           ),
         ),
       ),
     );
     await tester.pump();
 
-    expect(find.text('正在上传到 Supabase，请不要退出软件'), findsOneWidget);
-    expect(find.text('25% (1/4)'), findsOneWidget);
-    expect(find.byType(AppLottieLoader), findsOneWidget);
+    expect(find.text('上传中'), findsOneWidget);
+    expect(find.text('1/4'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
     final bannerPosition = tester.widget<Positioned>(
       find
           .ancestor(
@@ -360,7 +416,11 @@ void main() {
     );
     expect(
       bannerPosition.top,
-      AppLargeTitleTokens.expandedHeight + AppSpacing.xs,
+      24 + AppSpacing.sm,
+    );
+    expect(
+      tester.getSize(find.byType(SyncStatusBanner)).height,
+      40,
     );
   });
 }
@@ -404,6 +464,49 @@ class _NavigationHarnessState extends State<_NavigationHarness> {
         ),
         Text('capture-tapped:$_captureTaps'),
       ],
+    );
+  }
+}
+
+class _LazyMotionHarness extends StatefulWidget {
+  const _LazyMotionHarness();
+
+  @override
+  State<_LazyMotionHarness> createState() => _LazyMotionHarnessState();
+}
+
+class _LazyMotionHarnessState extends State<_LazyMotionHarness> {
+  int _selectedIndex = 0;
+  bool _calendarCreated = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        children: [
+          AppMotionIndexedStack(
+            index: _selectedIndex,
+            children: [
+              const Center(child: Text('lazy-page-0')),
+              if (_calendarCreated)
+                const Center(child: Text('lazy-page-1'))
+              else
+                const SizedBox.shrink(),
+            ],
+          ),
+          Positioned(
+            bottom: 0,
+            child: TextButton(
+              key: const Key('open-lazy-calendar'),
+              onPressed: () => setState(() {
+                _calendarCreated = true;
+                _selectedIndex = 1;
+              }),
+              child: const Text('open calendar'),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

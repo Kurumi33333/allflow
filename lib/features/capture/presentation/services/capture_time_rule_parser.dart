@@ -62,8 +62,25 @@ class CaptureTimeRuleParser {
       );
     }
 
+    if (_hasRecurringSchedule(normalized) ||
+        _hasInvalidTimeExpression(normalized) ||
+        _hasInvalidDateExpression(normalized, reference)) {
+      return CaptureParseResult(
+        rawText: input,
+        cleanedText: normalized,
+        dueAt: null,
+        confidence: CaptureParseConfidence.none,
+        matchedSpans: const [],
+        isSingleTaskCandidate: isSingleTaskCandidate,
+        canDirectCreate: false,
+      );
+    }
+
     final offsetMatch = _firstOffsetMatch(normalized, reference);
-    final dateMatch = _firstDateMatch(normalized, reference);
+    final dateMatch = _withBeforeQualifier(
+      normalized,
+      _firstDateMatch(normalized, reference),
+    );
     final timeMatch = _firstTimeMatch(normalized);
     final spans = <CaptureMatchedSpan>[];
     DateTime? dueAt;
@@ -79,6 +96,33 @@ class CaptureTimeRuleParser {
         ),
       );
       dueAt = offsetMatch.dueAt;
+      if (timeMatch != null &&
+          dateMatch == null &&
+          timeMatch.start >= offsetMatch.end &&
+          _isDayScaleOffset(offsetMatch.raw)) {
+        spans.add(
+          CaptureMatchedSpan(
+            start: timeMatch.start,
+            end: timeMatch.end,
+            text: timeMatch.raw,
+            type: 'time',
+          ),
+        );
+        final hour = resolveAmbiguousHour(
+          timeMatch.hour,
+          timeMatch.minute,
+          timeMatch.raw,
+          reference,
+          is24HourNotation: timeMatch.is24HourNotation,
+        );
+        dueAt = DateTime(
+          offsetMatch.dueAt.year,
+          offsetMatch.dueAt.month,
+          offsetMatch.dueAt.day,
+          hour,
+          timeMatch.minute,
+        );
+      }
       confidence = CaptureParseConfidence.high;
     } else if (dateMatch != null) {
       spans.add(
@@ -93,16 +137,28 @@ class CaptureTimeRuleParser {
       var minute = 59;
       var hasExactTime = false;
       if (timeMatch != null) {
+        final overlapsWeekdayClock = dateMatch.type == 'weekday' &&
+            timeMatch.start == dateMatch.end - 1 &&
+            timeMatch.end > dateMatch.end &&
+            RegExp(r'^[一二三四五六日天]').hasMatch(timeMatch.raw);
+        final timeStart =
+            overlapsWeekdayClock ? dateMatch.end : timeMatch.start;
         spans.add(
           CaptureMatchedSpan(
-            start: timeMatch.start,
+            start: timeStart,
             end: timeMatch.end,
-            text: timeMatch.raw,
+            text: normalized.substring(timeStart, timeMatch.end),
             type: 'time',
           ),
         );
         final context = _hourContext(dateMatch.raw, timeMatch.raw);
-        hour = to24Hour(timeMatch.hour, context);
+        hour = resolveAmbiguousHour(
+          timeMatch.hour,
+          timeMatch.minute,
+          context,
+          reference,
+          is24HourNotation: timeMatch.is24HourNotation,
+        );
         minute = timeMatch.minute;
         hasExactTime = true;
       } else {
@@ -124,10 +180,15 @@ class CaptureTimeRuleParser {
           }
         }
       }
+      final advancesPastMidnight = timeMatch != null &&
+          timeMatch.hour == 12 &&
+          hour == 0 &&
+          RegExp(r'晚上|夜里|夜间|半夜|晚间|昨晚|今晚|明晚|今夜|明夜')
+              .hasMatch(_hourContext(dateMatch.raw, timeMatch.raw));
       dueAt = DateTime(
         dateMatch.date.year,
         dateMatch.date.month,
-        dateMatch.date.day,
+        dateMatch.date.day + (advancesPastMidnight ? 1 : 0),
         hour,
         minute,
       );
@@ -148,7 +209,13 @@ class CaptureTimeRuleParser {
         date.year,
         date.month,
         date.day,
-        to24Hour(timeMatch.hour, timeMatch.raw),
+        resolveAmbiguousHour(
+          timeMatch.hour,
+          timeMatch.minute,
+          timeMatch.raw,
+          reference,
+          is24HourNotation: timeMatch.is24HourNotation,
+        ),
         timeMatch.minute,
       );
       if (candidate.isBefore(reference)) {
@@ -199,6 +266,12 @@ class CaptureTimeRuleParser {
     return true;
   }
 
+  bool _hasRecurringSchedule(String text) {
+    return RegExp(
+      r'每(?:天|日|周|星期|礼拜|月|年)|每个(?:工作日|周|星期|礼拜|月|年)',
+    ).hasMatch(text);
+  }
+
   String _cleanText(String text, List<CaptureMatchedSpan> spans) {
     var result = text;
     final sorted = [...spans]..sort((a, b) => b.start.compareTo(a.start));
@@ -218,18 +291,48 @@ class CaptureTimeRuleParser {
 
   static int to24Hour(int hour, String text) {
     var h = hour.clamp(0, 23);
-    if (RegExp(r'凌晨\s*12点|午夜\s*12点').hasMatch(text)) return 0;
+    if (RegExp(
+      r'凌晨\s*12点|午夜\s*12点|半夜\s*12点|晚上\s*12点|夜里\s*12点|夜间\s*12点|晚间\s*12点|昨晚\s*12点|今晚\s*12点|明晚\s*12点|今夜\s*12点|明夜\s*12点',
+    ).hasMatch(text)) {
+      return 0;
+    }
     if (RegExp(r'中午\s*12点').hasMatch(text)) return 12;
-    if (RegExp(r'晚上\s*12点|今晚\s*12点').hasMatch(text)) return 23;
-    final hasPm = RegExp(r'下午|晚上|傍晚|晚间').hasMatch(text);
+    final hasPm = RegExp(r'下午|晚上|夜里|夜间|傍晚|晚间|昨晚|今晚|明晚|今夜|明夜').hasMatch(text);
     final hasNoon = RegExp(r'中午').hasMatch(text);
-    final hasAm = RegExp(r'上午|早上|清晨|凌晨').hasMatch(text);
+    final hasAm = RegExp(
+      r'上午|早上|早晨|清晨|一早|一大早|凌晨|午夜|半夜|今早|明早|今晨|明晨',
+    ).hasMatch(text);
     if (hasPm || hasNoon) {
       if (h < 12) h += 12;
     } else if (hasAm && h == 12) {
       h = 0;
     }
     return h;
+  }
+
+  static int resolveAmbiguousHour(
+      int hour, int minute, String text, DateTime reference,
+      {bool is24HourNotation = false}) {
+    final resolved = to24Hour(hour, text);
+    if (hour < 1 ||
+        hour > 11 ||
+        reference.hour >= 12 ||
+        is24HourNotation ||
+        RegExp(
+          r'上午|早上|早晨|清晨|一早|一大早|凌晨|午夜|半夜|中午|下午|晚上|夜里|夜间|傍晚|晚间|今晚|明晚|今夜|明夜|今早|明早|今晨|明晨',
+        ).hasMatch(text)) {
+      return resolved;
+    }
+
+    final morningTime = DateTime(
+      reference.year,
+      reference.month,
+      reference.day,
+      hour,
+      minute,
+    );
+    // In the morning, a bare hour that has already passed usually means PM.
+    return morningTime.isBefore(reference) ? hour + 12 : resolved;
   }
 }
 
@@ -268,6 +371,7 @@ class _TimeMatch {
     required this.start,
     required this.end,
     required this.raw,
+    this.is24HourNotation = false,
   });
 
   final int hour;
@@ -275,6 +379,7 @@ class _TimeMatch {
   final int start;
   final int end;
   final String raw;
+  final bool is24HourNotation;
 }
 
 class _OffsetMatch {

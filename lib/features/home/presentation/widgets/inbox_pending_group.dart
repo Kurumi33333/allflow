@@ -7,6 +7,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_pending_time_lo
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
 import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
@@ -28,6 +29,8 @@ class InboxPendingGroup extends StatefulWidget {
     required this.onTaskComplete,
     required this.onTaskDelete,
     this.onTaskSendToSpace,
+    this.onTaskReschedule,
+    this.onChecklistItemToggle,
     this.categoryAnalyzingTaskIds = const {},
     this.searchQuery = '',
   });
@@ -42,6 +45,8 @@ class InboxPendingGroup extends StatefulWidget {
   final void Function(Task task, Offset checkboxCenter) onTaskComplete;
   final void Function(Task task) onTaskDelete;
   final void Function(Task task)? onTaskSendToSpace;
+  final void Function(Task task)? onTaskReschedule;
+  final Future<void> Function(Task task, String itemId)? onChecklistItemToggle;
   final Set<String> categoryAnalyzingTaskIds;
   final String searchQuery;
 
@@ -140,10 +145,56 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
             itemKey: (task) => task.id,
             onOutgoingChanged: widget.onOutgoingChanged,
             onOutgoingComplete: widget.onOutgoingComplete,
-            builder: _buildRow,
+            builder: _buildStackedRow,
           ),
+          if (!_stackExpanded &&
+              widget.outgoingTasks.isEmpty &&
+              stackedTasks.length > 1)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: widget.horizontalInset +
+                      InboxTaskRowTokens.rowHorizontalPadding +
+                      InboxTaskRowTokens.checkboxTapTargetSize,
+                  right: widget.horizontalInset +
+                      InboxTaskRowTokens.rowHorizontalPadding,
+                  top: AppSpacing.xs2,
+                  bottom: AppSpacing.xs2,
+                ),
+                child: AppPressableSurface(
+                  onPressed: () => _setStackExpanded(true),
+                  semanticLabel: '展开剩余${stackedTasks.length - 1}项任务',
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.xs2,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        AppIcons.unfold_more_rounded,
+                        size: AppSpacing.md2,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        '还有 ${stackedTasks.length - 1} 项任务',
+                        style: AppTypography.captionBold.copyWith(
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
         ],
       ],
+    );
+  }
+
+  Widget _buildStackedRow(BuildContext context, Task task) {
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: _buildRow(context, task),
     );
   }
 
@@ -157,9 +208,15 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
       onSendToSpace: widget.onTaskSendToSpace != null
           ? () => widget.onTaskSendToSpace!(task)
           : null,
+      onReschedule: widget.onTaskReschedule != null
+          ? () => widget.onTaskReschedule!(task)
+          : null,
       horizontalInset: widget.horizontalInset,
       categoryAnalyzing: widget.categoryAnalyzingTaskIds.contains(task.id),
       searchQuery: widget.searchQuery,
+      onChecklistItemToggle: widget.onChecklistItemToggle == null
+          ? null
+          : (itemId) => widget.onChecklistItemToggle!(task, itemId),
     );
   }
 
@@ -210,6 +267,8 @@ class _InboxPendingRow extends StatelessWidget {
     required this.categoryAnalyzing,
     required this.searchQuery,
     this.onSendToSpace,
+    this.onReschedule,
+    this.onChecklistItemToggle,
   });
 
   final Task task;
@@ -221,6 +280,8 @@ class _InboxPendingRow extends StatelessWidget {
   final bool categoryAnalyzing;
   final String searchQuery;
   final VoidCallback? onSendToSpace;
+  final VoidCallback? onReschedule;
+  final Future<void> Function(String itemId)? onChecklistItemToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -233,6 +294,7 @@ class _InboxPendingRow extends StatelessWidget {
       onEdit: onTap,
       onDelete: onDelete,
       onSendToSpace: onSendToSpace,
+      onReschedule: onReschedule,
       surfaceStyle: AppSlidableSurfaceStyle.divider,
       horizontalSurfaceInset: horizontalInset,
       child: InboxTaskRow(
@@ -244,6 +306,10 @@ class _InboxPendingRow extends StatelessWidget {
         isCollaborative: task.isCollaborative,
         isOverdue: timeMeta.isOverdue,
         isImportant: task.isImportant,
+        checklistCompletedCount: task.checklistCompletedCount,
+        checklistTotalCount: task.checklistTotalCount,
+        checklistItems: task.checklistItems,
+        onChecklistItemToggle: onChecklistItemToggle,
         categoryKey: TaskCategoryPresets.categoryForTask(task).key,
         categoryName: TaskCategoryPresets.categoryForTask(task).name,
         categoryAnalyzing: categoryAnalyzing,

@@ -52,18 +52,30 @@ int calendarSelectedWeekIndex(
   return index ~/ calendarDaysPerWeek;
 }
 
-double calendarRowStride(double width, {required double spacing}) {
+double calendarRowStride(
+  double width, {
+  required double spacing,
+  double? verticalSpacing,
+}) {
   if (!width.isFinite || width <= 0) return 0;
   final gridGap = spacing * (calendarDaysPerWeek - 1);
   final cellExtent = (width - gridGap) / calendarDaysPerWeek;
-  return cellExtent + spacing;
+  return cellExtent + (verticalSpacing ?? spacing);
 }
 
 double calendarGridHeight(
   double width, {
   required int rowCount,
   required double spacing,
+  double? verticalSpacing,
 }) {
   if (rowCount <= 0) return 0;
-  return calendarRowStride(width, spacing: spacing) * rowCount - spacing;
+  final rowGap = verticalSpacing ?? spacing;
+  return calendarRowStride(
+            width,
+            spacing: spacing,
+            verticalSpacing: rowGap,
+          ) *
+          rowCount -
+      rowGap;
 }

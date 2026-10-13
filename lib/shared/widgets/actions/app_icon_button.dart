@@ -1,11 +1,9 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/shared/widgets/actions/app_action_style.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
-import 'package:motor/motor.dart';
 
 class AppIconButton extends StatelessWidget {
   const AppIconButton({
@@ -25,9 +23,6 @@ class AppIconButton extends StatelessWidget {
     this.borderColor,
     this.shadow,
     this.shadowEnabled = true,
-    this.pressScale,
-    this.pressOpacity,
-    this.pressMotionBuilder,
   });
 
   final IconData icon;
@@ -45,9 +40,6 @@ class AppIconButton extends StatelessWidget {
   final Color? borderColor;
   final List<BoxShadow>? shadow;
   final bool shadowEnabled;
-  final double? pressScale;
-  final double? pressOpacity;
-  final Motion Function(BuildContext context)? pressMotionBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -86,9 +78,6 @@ class AppIconButton extends StatelessWidget {
       boxShadow: resolvedShadow,
       overlayColor: style.overlayColor,
       constraints: BoxConstraints.tight(Size(side, side)),
-      pressScale: pressScale ?? AppMotion.actionPressScale,
-      pressOpacity: pressOpacity,
-      pressMotionBuilder: pressMotionBuilder ?? AppMotion.actionPressMotion,
       child: IconTheme.merge(
         data: IconThemeData(
           size: resolvedIconSize,

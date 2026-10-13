@@ -1,57 +1,48 @@
-import 'package:allflow/shared/widgets/app_press_motion.dart';
-import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:flutter/material.dart';
-import 'package:motor/motor.dart';
-
-enum AppPressFeedback {
-  motion,
-  none,
-}
 
 class AppPressableSurface extends StatelessWidget {
   const AppPressableSurface({
     super.key,
     required this.child,
     this.onPressed,
+    this.onLongPress,
+    this.onSecondaryTapDown,
     this.tooltip,
     this.semanticLabel,
     this.selected,
     this.padding,
     this.constraints,
     this.alignment = Alignment.center,
+    this.widthFactor,
     this.backgroundColor = Colors.transparent,
     this.borderRadius,
     this.borderSide,
     this.boxShadow,
     this.overlayColor,
     this.customBorder,
-    this.clipBehavior = Clip.none,
-    this.pressScale,
-    this.pressOpacity,
-    this.pressMotionBuilder,
-    this.pressFeedback = AppPressFeedback.motion,
+    this.clipBehavior,
   });
 
   final Widget child;
   final VoidCallback? onPressed;
+  final VoidCallback? onLongPress;
+  final GestureTapDownCallback? onSecondaryTapDown;
   final String? tooltip;
   final String? semanticLabel;
   final bool? selected;
   final EdgeInsetsGeometry? padding;
   final BoxConstraints? constraints;
   final AlignmentGeometry alignment;
+  final double? widthFactor;
   final Color backgroundColor;
   final BorderRadiusGeometry? borderRadius;
   final BorderSide? borderSide;
   final List<BoxShadow>? boxShadow;
   final Color? overlayColor;
   final ShapeBorder? customBorder;
-  final Clip clipBehavior;
-  final double? pressScale;
-  final double? pressOpacity;
-  final Motion Function(BuildContext context)? pressMotionBuilder;
-  final AppPressFeedback pressFeedback;
+  final Clip? clipBehavior;
 
   @override
   Widget build(BuildContext context) {
@@ -59,61 +50,55 @@ class AppPressableSurface extends StatelessWidget {
     final hasBorder = borderSide != null;
     final hasCustomBorder = customBorder != null;
     final hasBackground = backgroundColor != Colors.transparent;
-    final hasOverlay =
-        overlayColor != null && overlayColor != Colors.transparent;
 
-    // Lite 快路径：当本组件仅作为命中目标（无可见装饰）时，
-    // 跳过 Material + Ink 双层，省去 _RenderInkFeatures 层和每帧 Ink 重绘。
-    // 列表中大量"透明背景行点击"场景可借此把 widget 深度从 ~28 降到 ~21。
-    final isLite = !hasShadow &&
-        !hasBorder &&
-        !hasCustomBorder &&
-        !hasBackground &&
-        !hasOverlay;
+    final resolvedRadius =
+        (borderRadius ?? BorderRadius.zero).resolve(Directionality.of(context));
+    final shape = customBorder ??
+        _shapeFromRadius(
+          resolvedRadius,
+          borderSide ?? BorderSide.none,
+        );
+    final effectiveClipBehavior = clipBehavior ??
+        (customBorder != null || borderRadius != null
+            ? Clip.antiAlias
+            : Clip.none);
+
+    // Lite 快路径保留无装饰结构，只创建透明 Material 供 InkWell 绘制水波纹。
+    final isLite =
+        !hasShadow && !hasBorder && !hasCustomBorder && !hasBackground;
+
+    final hitTarget = ConstrainedBox(
+      constraints: constraints ?? const BoxConstraints(),
+      child: Padding(
+        padding: padding ?? EdgeInsets.zero,
+        child: Align(
+          alignment: alignment,
+          widthFactor: widthFactor,
+          child: child,
+        ),
+      ),
+    );
 
     Widget current;
     if (isLite) {
-      current = GestureDetector(
-        onTap: onPressed,
-        behavior: HitTestBehavior.opaque,
-        child: ConstrainedBox(
-          constraints: constraints ?? const BoxConstraints(),
-          child: Padding(
-            padding: padding ?? EdgeInsets.zero,
-            child: Align(alignment: alignment, child: child),
-          ),
-        ),
-      );
-    } else {
-      final resolvedRadius = (borderRadius ?? BorderRadius.zero)
-          .resolve(Directionality.of(context));
-      final shape = customBorder ??
-          _shapeFromRadius(
-            resolvedRadius,
-            borderSide ?? BorderSide.none,
-          );
-
       current = Material(
         color: Colors.transparent,
         shape: shape,
-        clipBehavior: hasShadow ? Clip.none : clipBehavior,
+        clipBehavior: effectiveClipBehavior,
+        child: _buildInkWell(context, shape, hitTarget),
+      );
+    } else {
+      current = Material(
+        color: Colors.transparent,
+        shape: shape,
+        clipBehavior: effectiveClipBehavior,
         child: Ink(
           decoration: ShapeDecoration(
             color: backgroundColor,
             shape: shape,
             shadows: hasShadow ? null : boxShadow,
           ),
-          child: GestureDetector(
-            onTap: onPressed,
-            behavior: HitTestBehavior.opaque,
-            child: ConstrainedBox(
-              constraints: constraints ?? const BoxConstraints(),
-              child: Padding(
-                padding: padding ?? EdgeInsets.zero,
-                child: Align(alignment: alignment, child: child),
-              ),
-            ),
-          ),
+          child: _buildInkWell(context, shape, hitTarget),
         ),
       );
 
@@ -132,25 +117,45 @@ class AppPressableSurface extends StatelessWidget {
       }
     }
 
-    if (onPressed != null && pressFeedback == AppPressFeedback.motion) {
-      current = AppPressMotion(
-        pressScale: pressScale ?? AppMotion.pressScale,
-        pressOpacity: pressOpacity ?? AppMotion.pressOpacity,
-        motionBuilder: pressMotionBuilder,
-        child: current,
-      );
-    }
-
     if (tooltip != null) {
       current = Tooltip(message: tooltip!, child: current);
     }
 
     return Semantics(
       button: true,
-      enabled: onPressed != null,
+      enabled: onPressed != null ||
+          onLongPress != null ||
+          onSecondaryTapDown != null,
       selected: selected,
       label: semanticLabel ?? tooltip,
+      onLongPress: onLongPress,
       child: current,
+    );
+  }
+
+  InkWell _buildInkWell(
+    BuildContext context,
+    ShapeBorder shape,
+    Widget child,
+  ) {
+    final inkColor = overlayColor ??
+        Theme.of(context).colorScheme.onSurface.withValues(
+              alpha: AppActionTokens.pressInkAlpha,
+            );
+    final resolvedOverlayColor = overlayColor == null
+        ? WidgetStateProperty.resolveWith<Color?>((states) {
+            return states.contains(WidgetState.pressed) ? inkColor : null;
+          })
+        : WidgetStateProperty.all(overlayColor);
+
+    return InkWell(
+      onTap: onPressed,
+      onLongPress: onLongPress,
+      onSecondaryTapDown: onSecondaryTapDown,
+      customBorder: shape,
+      splashColor: inkColor,
+      overlayColor: resolvedOverlayColor,
+      child: child,
     );
   }
 

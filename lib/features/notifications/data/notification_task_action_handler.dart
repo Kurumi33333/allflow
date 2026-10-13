@@ -150,8 +150,10 @@ class NotificationTaskActionHandler {
       remindAt: remindAt,
       notificationId: notificationId,
     );
-    await scheduler.scheduleSnoozedReminder(task, remindAt);
-    return NotificationTaskActionOutcome.snoozed;
+    final scheduled = await scheduler.scheduleSnoozedReminder(task, remindAt);
+    return scheduled
+        ? NotificationTaskActionOutcome.snoozed
+        : NotificationTaskActionOutcome.failed;
   }
 
   Future<void> _cancelTaskReminders(String taskId) async {
@@ -210,6 +212,10 @@ class NotificationTaskActionHandler {
         sourceText: source.sourceText,
         recurrenceRule: rule,
         recurrenceSourceTaskId: source.id,
+        checklistItems: [
+          for (final item in source.checklistItems)
+            item.copyWith(isCompleted: false),
+        ],
       ),
     );
     await reminderRepository.replaceForTask(
@@ -246,7 +252,7 @@ abstract class NotificationTaskActionScheduler {
 
   Future<void> cancelForTask(String taskId);
 
-  Future<void> scheduleSnoozedReminder(Task task, DateTime remindAt);
+  Future<bool> scheduleSnoozedReminder(Task task, DateTime remindAt);
 
   Future<void> rebuildForTask(
     Task task, {
@@ -271,7 +277,7 @@ class DefaultNotificationTaskActionScheduler
   }
 
   @override
-  Future<void> scheduleSnoozedReminder(Task task, DateTime remindAt) async {
+  Future<bool> scheduleSnoozedReminder(Task task, DateTime remindAt) {
     return NotificationScheduler.instance.scheduleSnoozedReminder(
       task,
       remindAt,
@@ -283,7 +289,7 @@ class DefaultNotificationTaskActionScheduler
     Task task, {
     Iterable<int> leadMinutes = taskReminderRequiredLeadMinutes,
   }) async {
-    return NotificationScheduler.instance.rebuildForTask(
+    await NotificationScheduler.instance.rebuildForTask(
       task,
       leadMinutes: leadMinutes,
     );

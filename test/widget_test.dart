@@ -262,6 +262,7 @@ void main() {
                 today: DateTime(2026, 5, 22),
                 localeTag: 'zh-CN',
                 taskCounts: {},
+                dayMarkers: const {},
                 isExpanded: true,
                 onSelectDate: _noopSelectDate,
                 onMonthChanged: _noopMonthChanged,
@@ -372,6 +373,9 @@ void main() {
   testWidgets('Edit task page toggles important and completed without crash', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     final task = Task(
       id: 'toggle_task',
       userId: 'user_1',
@@ -392,11 +396,13 @@ void main() {
     expect(tester.widget<Switch>(find.byType(Switch).at(0)).value, false);
     expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, false);
 
+    await tester.ensureVisible(find.byType(Switch).at(0));
     await tester.tap(find.byType(Switch).at(0));
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(tester.widget<Switch>(find.byType(Switch).at(0)).value, true);
 
+    await tester.ensureVisible(find.byType(Switch).at(1));
     await tester.tap(find.byType(Switch).at(1));
     await tester.pump();
     expect(tester.takeException(), isNull);
@@ -479,14 +485,19 @@ void main() {
     expect(find.byTooltip('关闭'), findsNothing);
     expect(find.text('原始'), findsNothing);
     expect(find.text('返回值'), findsNothing);
-    expect(backRect.left, AppLargeTitleTokens.horizontalPadding);
+    final viewportWidth = tester.getSize(find.byType(MaterialApp)).width;
+    final contentInset =
+        AppPageLayoutTokens.contentHorizontalInset(viewportWidth);
+    expect(
+      backRect.left,
+      contentInset + AppLargeTitleTokens.horizontalPadding,
+    );
     expect(backRect.right, lessThan(titleRect.left));
     expect(moreRect.left, greaterThan(titleRect.right));
     expect(
       moreRect.right,
       lessThanOrEqualTo(
-        tester.getSize(find.byType(MaterialApp)).width -
-            AppLargeTitleTokens.horizontalPadding,
+        viewportWidth - contentInset - AppLargeTitleTokens.horizontalPadding,
       ),
     );
     expect(
@@ -695,6 +706,7 @@ class _CalendarMonthGridHarnessState extends State<_CalendarMonthGridHarness> {
         today: DateTime(2026, 5, 22),
         localeTag: 'zh-CN',
         taskCounts: const {},
+        dayMarkers: const {},
         isExpanded: false,
         onSelectDate: (date) => setState(() => _selectedDate = date),
         onMonthChanged: (_) {},
@@ -734,6 +746,7 @@ class _CalendarMonthGridToggleHarnessState
               today: DateTime(2026, 5, 22),
               localeTag: 'zh-CN',
               taskCounts: const {},
+              dayMarkers: const {},
               isExpanded: _isExpanded,
               onSelectDate: (date) => setState(() => _selectedDate = date),
               onMonthChanged: (_) {},

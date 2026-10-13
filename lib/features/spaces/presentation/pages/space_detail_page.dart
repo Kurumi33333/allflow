@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
@@ -11,11 +13,13 @@ import 'package:allflow/features/capture/presentation/widgets/capture_panel.dart
 import 'package:allflow/shared/widgets/actions/app_capture_fab.dart';
 import 'package:allflow/features/spaces/presentation/widgets/rename_space_dialog.dart';
 import 'package:allflow/features/spaces/presentation/widgets/space_activity_feed.dart';
+import 'package:allflow/features/spaces/presentation/widgets/space_invite_share.dart';
 import 'package:allflow/features/spaces/presentation/pages/space_member_management_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/shared_task_edit_page.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/shared/widgets/shared_task_card.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
@@ -24,15 +28,17 @@ import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_modal_bottom_panel.dart';
 import 'package:allflow/shared/widgets/app_skeleton.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/auth/current_user.dart';
 
-enum _SpaceDetailMenuAction { inviteCode, members, rename, delete }
+enum _SpaceDetailMenuAction { members, rename, delete }
 
 class SpaceDetailPage extends ConsumerStatefulWidget {
   const SpaceDetailPage({super.key, required this.space});
@@ -69,6 +75,26 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
 
   void _pullTask(SharedTask task) {
     ref.read(sharedTasksProvider.notifier).pullTask(task);
+  }
+
+  Future<void> _claimAndPullTask(SharedTask task) async {
+    try {
+      final claimed =
+          await ref.read(sharedTasksProvider.notifier).claimSharedTask(task);
+      await ref.read(sharedTasksProvider.notifier).pullTask(claimed);
+    } catch (error) {
+      if (mounted) showAppFeedbackSnackBar(context, error.toString());
+    }
+  }
+
+  Future<void> _completeAssignedTask(SharedTask task) async {
+    try {
+      await ref
+          .read(taskActionsProvider.notifier)
+          .completeAssignedSharedTask(task);
+    } catch (error) {
+      if (mounted) showAppFeedbackSnackBar(context, error.toString());
+    }
   }
 
   Future<void> _restoreTask(SharedTask task) async {
@@ -159,8 +185,6 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
 
   void _handleSpaceMenuAction(_SpaceDetailMenuAction action) {
     switch (action) {
-      case _SpaceDetailMenuAction.inviteCode:
-        _copyInviteCode();
       case _SpaceDetailMenuAction.members:
         Navigator.of(context).push(
           appSecondaryPageRoute(
@@ -190,8 +214,12 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     final activeTasksLoading =
         _showIgnoredTasks ? ignoredTasksAsync.isLoading : tasksAsync.isLoading;
     final permission = ref.watch(spacePermissionProvider(_space.id)).value;
+    final members =
+        ref.watch(spaceMembersProvider(_space.id)).valueOrNull ?? const [];
     final canPublish =
         ref.watch(sharedTaskCanPublishProvider(_space.id)).value ?? false;
+    final showCreateFab =
+        canPublish && (activeTasks.isNotEmpty || activeTasksLoading);
     final currentUserId = currentUserIdOrLocal();
     final canManageSpaceTasks = permission?.canManageMembers == true;
     final isActiveMember = permission?.status?.name == 'active';
@@ -204,6 +232,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
 
     return AppLargeTitlePageScaffold(
       title: _space.name,
+      expandedHeight: AppLargeTitleTokens.compactExpandedHeight,
       leading: AppHeaderRoundIconAction(
         icon: AppIcons.arrow_back_ios_new,
         tooltip: '返回',
@@ -214,12 +243,6 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
           icon: AppIcons.settings_outlined,
           tooltip: l10n.spacesManage,
           items: [
-            if (hasInviteCode)
-              AppHeaderRoundMenuActionItem(
-                value: _SpaceDetailMenuAction.inviteCode,
-                label: l10n.spacesCopyInviteCode,
-                icon: AppIcons.content_copy,
-              ),
             AppHeaderRoundMenuActionItem(
               value: _SpaceDetailMenuAction.members,
               label: l10n.spacesManageMembers,
@@ -287,19 +310,54 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      inviteCode,
-                      style: AppTypography.captionBold.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary,
+                    AppPressableSurface(
+                      onPressed: _copyInviteCode,
+                      tooltip: l10n.spacesCopyInviteCode,
+                      semanticLabel: l10n.spacesCopyInviteCode,
+                      customBorder: AppShapes.smoothRect(AppSpacing.sm),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xs2,
+                        vertical: AppSpacing.xs2,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            inviteCode,
+                            style: AppTypography.captionBold.copyWith(
+                              color: isDark
+                                  ? AppColors.darkTextPrimary
+                                  : AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Icon(
+                            AppIcons.content_copy,
+                            size: AppSpacing.md2,
+                            color: isDark
+                                ? AppColors.darkTextTertiary
+                                : AppColors.textTertiary,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    AppIconButton(
+                      icon: AppIcons.share,
+                      tooltip: l10n.spacesShareInvite,
+                      semanticLabel: l10n.spacesShareInvite,
+                      variant: AppActionVariant.tertiary,
+                      size: AppActionSize.sm,
+                      shadowEnabled: false,
+                      onPressed: () => shareSpaceInvite(
+                        context: context,
+                        space: _space,
                       ),
                     ),
                   ],
                 ),
               ],
               const SizedBox(height: AppSpacing.blockGap),
-              SpaceActivityFeed(events: activityEvents),
               if (activeTasks.isEmpty && !activeTasksLoading)
                 AppEmptyState(
                   icon: AppIcons.inbox_outlined,
@@ -307,6 +365,12 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
                       ? l10n.spacesNoIgnoredTasks
                       : l10n.spacesSharedPoolEmpty,
                   variant: AppEmptyStateVariant.quiet,
+                  actionLabel: !_showIgnoredTasks && canPublish
+                      ? l10n.sharedTaskCreateTitle
+                      : null,
+                  onAction: !_showIgnoredTasks && canPublish
+                      ? _openCreateSharedTask
+                      : null,
                 ),
             ]),
           ),
@@ -325,7 +389,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
           padding: EdgeInsets.only(
             left: AppSpacing.pageHorizontal,
             right: AppSpacing.pageHorizontal,
-            bottom: canPublish
+            bottom: showCreateFab
                 ? AppActionTokens.captureFabSize + AppSpacing.xl2
                 : bottomInset,
           ),
@@ -340,8 +404,15 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
                 isActiveMember: isActiveMember,
                 permissionUnknown: permission == null,
                 currentUserId: currentUserId,
+                assigneeName: members
+                    .where((member) => member.userId == task.assigneeId)
+                    .map((member) => member.displayName?.trim())
+                    .firstWhere((name) => name != null && name.isNotEmpty,
+                        orElse: () => null),
                 onIgnore: () => _ignoreTask(task),
                 onAdd: () => _pullTask(task),
+                onClaim: () => _claimAndPullTask(task),
+                onComplete: () => _completeAssignedTask(task),
                 onRestore: () => _restoreTask(task),
                 onEdit: () => _openEditSharedTask(task),
                 onDelete: () => _deleteSharedTask(task),
@@ -349,9 +420,26 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
             },
           ),
         ),
+        if (activityEvents.isNotEmpty)
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.pageHorizontal,
+              AppSpacing.blockGap,
+              AppSpacing.pageHorizontal,
+              showCreateFab
+                  ? AppActionTokens.captureFabSize + AppSpacing.xl2
+                  : bottomInset,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: SpaceActivityFeed(
+                events: activityEvents,
+                members: members,
+              ),
+            ),
+          ),
       ],
       overlays: [
-        if (canPublish)
+        if (showCreateFab)
           Positioned(
             right: AppSpacing.pageHorizontal,
             bottom: MediaQuery.paddingOf(context).bottom +
@@ -387,8 +475,11 @@ class _SpaceDetailSharedTaskCard extends ConsumerWidget {
     required this.isActiveMember,
     required this.permissionUnknown,
     required this.currentUserId,
+    required this.assigneeName,
     required this.onIgnore,
     required this.onAdd,
+    required this.onClaim,
+    required this.onComplete,
     required this.onRestore,
     required this.onEdit,
     required this.onDelete,
@@ -400,8 +491,11 @@ class _SpaceDetailSharedTaskCard extends ConsumerWidget {
   final bool isActiveMember;
   final bool permissionUnknown;
   final String currentUserId;
+  final String? assigneeName;
   final VoidCallback onIgnore;
   final VoidCallback onAdd;
+  final VoidCallback onClaim;
+  final VoidCallback onComplete;
   final VoidCallback onRestore;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -418,6 +512,10 @@ class _SpaceDetailSharedTaskCard extends ConsumerWidget {
       canManage: canManage,
       onIgnore: onIgnore,
       onAdd: onAdd,
+      onClaim: task.assigneeId == null ? onClaim : null,
+      onComplete: task.assigneeId == currentUserId ? onComplete : null,
+      assigneeName: assigneeName,
+      currentUserId: currentUserId,
       onRestore: onRestore,
       onEdit: onEdit,
       onDelete: onDelete,

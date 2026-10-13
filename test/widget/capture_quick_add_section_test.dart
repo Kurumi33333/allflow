@@ -234,7 +234,7 @@ void main() {
     expect(idleDecoration.shape, isA<SmoothRectangleBorder>());
     final idleShape = idleDecoration.shape as SmoothRectangleBorder;
     expect(CaptureTokens.quickAddRadius, greaterThan(AppRadius.sm));
-    expect(CaptureTokens.quickAddRadius, lessThan(AppRadius.input));
+    expect(CaptureTokens.quickAddRadius, greaterThan(AppRadius.input));
     expect(
       CaptureTokens.quickAddRadius,
       lessThan(CaptureTokens.quickAddHeight / 2),

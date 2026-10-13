@@ -9,6 +9,7 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:allflow/features/notifications/data/notification_task_action_handler.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:allflow/services/notifications/notification_action_ids.dart';
+import 'package:allflow/services/notifications/notification_diagnostics.dart';
 import 'package:allflow/services/notifications/notification_id_generator.dart';
 
 class NotificationService {
@@ -37,29 +38,37 @@ class NotificationService {
   bool _initialized = false;
   bool _available = true;
   bool _exactAlarmRequestAttempted = false;
+  Future<void>? _initialization;
 
   Stream<NotificationResponse> get notificationResponses => _responses.stream;
+  bool get isAvailable => _initialized && _available;
 
-  Future<void> initialize() async {
-    if (_initialized) return;
-    tz_data.initializeTimeZones();
-    await _configureLocalTimezone();
+  Future<void> initialize() {
+    if (_initialized) return Future<void>.value();
+    return _initialization ??= _initialize().whenComplete(() {
+      _initialization = null;
+    });
+  }
 
-    const androidSettings = AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
-    );
-    const iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
-    );
-
-    const initSettings = InitializationSettings(
-      android: androidSettings,
-      iOS: iosSettings,
-    );
-
+  Future<void> _initialize() async {
     try {
+      tz_data.initializeTimeZones();
+      await _configureLocalTimezone();
+
+      const androidSettings = AndroidInitializationSettings(
+        '@mipmap/ic_launcher',
+      );
+      const iosSettings = DarwinInitializationSettings(
+        requestAlertPermission: true,
+        requestBadgePermission: true,
+        requestSoundPermission: true,
+      );
+
+      const initSettings = InitializationSettings(
+        android: androidSettings,
+        iOS: iosSettings,
+      );
+
       await _plugin.initialize(
         settings: initSettings,
         onDidReceiveNotificationResponse: _handleNotificationResponse,
@@ -72,10 +81,18 @@ class NotificationService {
           launchResponse != null) {
         scheduleMicrotask(() => _handleNotificationResponse(launchResponse));
       }
-    } catch (_) {
+      _available = true;
+      _initialized = true;
+    } catch (error, stackTrace) {
       _available = false;
+      _initialized = false;
+      AppLog.error(
+        'notifications',
+        'service initialization failed',
+        error,
+        stackTrace,
+      );
     }
-    _initialized = true;
   }
 
   Future<void> _configureLocalTimezone() async {
@@ -160,12 +177,20 @@ class NotificationService {
     return pending.length;
   }
 
-  Future<bool> showDebugNotification() async {
+  Future<Set<int>> pendingNotificationIds() async {
     if (!_initialized) await initialize();
-    if (!_available) return false;
+    if (!_available) return const {};
+
+    final pending = await _plugin.pendingNotificationRequests();
+    return pending.map((request) => request.id).toSet();
+  }
+
+  Future<NotificationTestResult> showDebugNotification() async {
+    if (!_initialized) await initialize();
+    if (!_available) return NotificationTestResult.serviceUnavailable;
 
     final granted = await requestNotificationsPermission();
-    if (!granted) return false;
+    if (!granted) return NotificationTestResult.permissionDenied;
 
     const androidDetails = AndroidNotificationDetails(
       _reminderChannelId,
@@ -186,22 +211,25 @@ class NotificationService {
       body: '通知权限链路已打通',
       notificationDetails: details,
     );
-    return true;
+    return NotificationTestResult.submitted;
   }
 
-  Future<void> scheduleNotification({
+  Future<bool> scheduleNotification({
     required int id,
     required String title,
     required String body,
     required DateTime scheduledDate,
     String? payload,
     bool includeTaskActions = false,
+    DateTimeComponents? matchDateTimeComponents,
+    AndroidScheduleMode? androidScheduleMode,
   }) async {
     if (!_initialized) await initialize();
-    if (!_available) return;
+    if (!_available) return false;
+    if (!await areNotificationsEnabled()) return false;
 
     final tzDate = tz.TZDateTime.from(scheduledDate, tz.local);
-    if (tzDate.isBefore(tz.TZDateTime.now(tz.local))) return;
+    if (tzDate.isBefore(tz.TZDateTime.now(tz.local))) return false;
 
     const androidDetails = AndroidNotificationDetails(
       _reminderChannelId,
@@ -224,7 +252,18 @@ class NotificationService {
           includeTaskActions ? androidDetails : androidDetailsWithoutActions,
       iOS: iosDetails,
     );
-    final scheduleMode = await _taskReminderScheduleMode();
+    late final AndroidScheduleMode scheduleMode;
+    try {
+      scheduleMode = androidScheduleMode ?? await _taskReminderScheduleMode();
+    } catch (error, stackTrace) {
+      AppLog.error(
+        'notifications',
+        'exact reminder scheduling unavailable (id=$id, at=${tzDate.toIso8601String()})',
+        error,
+        stackTrace,
+      );
+      return false;
+    }
 
     try {
       await _plugin.zonedSchedule(
@@ -235,19 +274,25 @@ class NotificationService {
         notificationDetails: details,
         androidScheduleMode: scheduleMode,
         payload: payload,
+        matchDateTimeComponents: matchDateTimeComponents,
       );
-    } on PlatformException {
-      if (scheduleMode == AndroidScheduleMode.exactAllowWhileIdle) {
-        await _scheduleInexactFallback(
-          id: id,
-          title: title,
-          body: body,
-          scheduledDate: tzDate,
-          notificationDetails: details,
-          payload: payload,
-        );
-      }
-      // Keep task saves resilient when the platform rejects scheduling.
+      return true;
+    } on PlatformException catch (error, stackTrace) {
+      AppLog.error(
+        'notifications',
+        'exact reminder scheduling failed (id=$id, at=${tzDate.toIso8601String()})',
+        error,
+        stackTrace,
+      );
+      return false;
+    } catch (error, stackTrace) {
+      AppLog.error(
+        'notifications',
+        'notification scheduling failed',
+        error,
+        stackTrace,
+      );
+      return false;
     }
   }
 
@@ -262,30 +307,9 @@ class NotificationService {
         return AndroidScheduleMode.exactAllowWhileIdle;
       }
     }
-    return AndroidScheduleMode.inexactAllowWhileIdle;
-  }
-
-  Future<void> _scheduleInexactFallback({
-    required int id,
-    required String title,
-    required String body,
-    required tz.TZDateTime scheduledDate,
-    required NotificationDetails notificationDetails,
-    String? payload,
-  }) async {
-    try {
-      await _plugin.zonedSchedule(
-        id: id,
-        title: title,
-        body: body,
-        scheduledDate: scheduledDate,
-        notificationDetails: notificationDetails,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        payload: payload,
-      );
-    } on PlatformException {
-      // Keep task saves resilient when the platform rejects scheduling.
-    }
+    throw StateError(
+      'Exact alarm permission is required to schedule on-time task reminders.',
+    );
   }
 
   Future<void> cancelNotification(int id) async {

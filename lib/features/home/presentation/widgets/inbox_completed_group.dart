@@ -3,7 +3,6 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
@@ -75,6 +74,8 @@ class InboxCompletedGroup extends StatelessWidget {
               onCheckboxTap: (center) => onCompleteTap(task, center),
               isCollaborative: task.isCollaborative,
               isImportant: task.isImportant,
+              checklistCompletedCount: task.checklistCompletedCount,
+              checklistTotalCount: task.checklistTotalCount,
               categoryKey: TaskCategoryPresets.categoryForTask(task).key,
               categoryName: TaskCategoryPresets.categoryForTask(task).name,
               categoryAnalyzing: categoryAnalyzingTaskIds.contains(task.id),
@@ -89,14 +90,10 @@ class InboxCompletedGroup extends StatelessWidget {
                             .fontSize ??
                         AppTypography.titleLarge.fontSize!) +
                     1,
-                color: AppColors.completedText.withValues(
-                  alpha: InboxPageTokens.completedTitleAlpha,
-                ),
+                color: AppColors.completedText,
                 fontWeight: FontWeight.w500,
               ),
-              timeColor: AppColors.completedMeta.withValues(
-                alpha: InboxPageTokens.completedTimeAlpha,
-              ),
+              timeColor: AppColors.completedMeta,
               checkbox: const InboxTaskCheckbox(
                 checked: true,
                 borderColor: AppColors.completedIcon,

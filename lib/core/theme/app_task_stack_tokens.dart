@@ -5,10 +5,9 @@ abstract final class AppTaskStackTokens {
 
   static const int pinnedVisibleCount = 2;
   static const int maxCollapsedItems = 3;
-  // 真实卡片 pitch = 紧凑任务卡 64 + 底gap sm8。
-  // 与 _buildExpandedList 的真实 Column pitch 对齐，避免展开动画落定时微跳。
+  // 当前分隔线任务行的实测 pitch 为 63dp；行间没有卡片底部间距。
   static const double expandedItemStride =
-      AppSpacing.xxl + AppSpacing.md + AppSpacing.sm;
+      AppSpacing.xxl + AppSpacing.md - AppSpacing.micro / 2;
   static const double backCardOffset = AppSpacing.sm;
   static const double expandedFadeStart = 0.2;
   static const double secondCardScale = 0.97;
@@ -19,7 +18,5 @@ abstract final class AppTaskStackTokens {
   static const double collapseControlTopPadding = AppSpacing.sm;
   static const double collapseControlTapSize = AppSpacing.xl;
   static const double collapseControlIconSize = AppSpacing.md2;
-  static const double taskStackBounce = 0.12;
-  static const double taskStackCollapseBounce = taskStackBounce;
   static const Duration taskStackExpand = Duration(milliseconds: 380);
 }

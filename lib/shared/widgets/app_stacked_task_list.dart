@@ -79,9 +79,8 @@ class _AppStackedTaskSliverState<T> extends State<AppStackedTaskSliver<T>>
     _expanded = expanded;
     diffPreviousItems = mapItems(widget.items);
     _progress = BoundedSingleMotionController(
-      motion: const CupertinoMotion.bouncy(
+      motion: const CupertinoMotion.smooth(
         duration: AppTaskStackTokens.taskStackExpand,
-        extraBounce: AppTaskStackTokens.taskStackBounce,
         snapToEnd: true,
       ),
       vsync: this,
@@ -174,10 +173,7 @@ class _AppStackedTaskSliverState<T> extends State<AppStackedTaskSliver<T>>
       return;
     }
     _transitioning = true;
-    _progress.motion = AppMotion.taskStackMotion(
-      context,
-      expanded: expanded,
-    );
+    _progress.motion = AppMotion.taskStackMotion(context);
     if (expanded) {
       _progress.forward();
     } else {
@@ -393,10 +389,15 @@ class _RenderAppStackedTaskSliver extends RenderSliverList {
       return;
     }
 
+    final rawProgress = _progress.value;
+    final extentProgress = _progress.status == AnimationStatus.forward &&
+            rawProgress > _extentProgress
+        ? rawProgress
+        : _extentProgress;
     final animatedExtent = stackLerp(
       collapsedHeight(_itemCount),
       expandedHeight(_itemCount),
-      _extentProgress,
+      extentProgress,
     );
     final paintExtent = calculatePaintOffset(
       constraints,

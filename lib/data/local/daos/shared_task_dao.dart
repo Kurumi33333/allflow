@@ -114,6 +114,34 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase>
         );
   }
 
+  Stream<List<LocalSpaceRecentActivity>> watchLatestActivityBySpace() {
+    return customSelect(
+      'SELECT e.*, t.space_id AS space_id, t.title AS task_title '
+      'FROM local_shared_task_update_events e '
+      'INNER JOIN local_shared_tasks t ON t.id = e.shared_task_id '
+      'WHERE t.deleted_at IS NULL AND e.id = ('
+      '  SELECT e2.id FROM local_shared_task_update_events e2 '
+      '  INNER JOIN local_shared_tasks t2 ON t2.id = e2.shared_task_id '
+      '  WHERE t2.space_id = t.space_id AND t2.deleted_at IS NULL '
+      '  ORDER BY e2.created_at DESC, e2.id DESC LIMIT 1'
+      ') ORDER BY e.created_at DESC',
+      readsFrom: {
+        localSharedTaskUpdateEvents,
+        localSharedTasks,
+      },
+    ).watch().map(
+          (rows) => rows
+              .map(
+                (row) => LocalSpaceRecentActivity(
+                  spaceId: row.read<String>('space_id'),
+                  taskTitle: row.read<String>('task_title'),
+                  event: localSharedTaskUpdateEvents.map(row.data),
+                ),
+              )
+              .toList(growable: false),
+        );
+  }
+
   Future<void> upsertAllUpdateEvents(
     List<LocalSharedTaskUpdateEventsCompanion> entries,
   ) {
@@ -122,4 +150,16 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase>
       batch.insertAllOnConflictUpdate(localSharedTaskUpdateEvents, entries);
     });
   }
+}
+
+class LocalSpaceRecentActivity {
+  const LocalSpaceRecentActivity({
+    required this.spaceId,
+    required this.taskTitle,
+    required this.event,
+  });
+
+  final String spaceId;
+  final String taskTitle;
+  final LocalSharedTaskUpdateEvent event;
 }

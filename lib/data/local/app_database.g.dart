@@ -117,6 +117,14 @@ class $LocalTasksTable extends LocalTasks
   late final GeneratedColumn<String> recurrenceSourceTaskId =
       GeneratedColumn<String>('recurrence_source_task_id', aliasedName, true,
           type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _checklistItemsMeta =
+      const VerificationMeta('checklistItems');
+  @override
+  late final GeneratedColumn<String> checklistItems = GeneratedColumn<String>(
+      'checklist_items', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('[]'));
   static const VerificationMeta _deletedAtMeta =
       const VerificationMeta('deletedAt');
   @override
@@ -154,6 +162,7 @@ class $LocalTasksTable extends LocalTasks
         spaceId,
         recurrenceRule,
         recurrenceSourceTaskId,
+        checklistItems,
         deletedAt,
         createdAt,
         updatedAt
@@ -259,6 +268,12 @@ class $LocalTasksTable extends LocalTasks
           recurrenceSourceTaskId.isAcceptableOrUnknown(
               data['recurrence_source_task_id']!, _recurrenceSourceTaskIdMeta));
     }
+    if (data.containsKey('checklist_items')) {
+      context.handle(
+          _checklistItemsMeta,
+          checklistItems.isAcceptableOrUnknown(
+              data['checklist_items']!, _checklistItemsMeta));
+    }
     if (data.containsKey('deleted_at')) {
       context.handle(_deletedAtMeta,
           deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
@@ -319,6 +334,8 @@ class $LocalTasksTable extends LocalTasks
       recurrenceSourceTaskId: attachedDatabase.typeMapping.read(
           DriftSqlType.string,
           data['${effectivePrefix}recurrence_source_task_id']),
+      checklistItems: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}checklist_items'])!,
       deletedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
       createdAt: attachedDatabase.typeMapping
@@ -352,6 +369,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
   final String? spaceId;
   final String? recurrenceRule;
   final String? recurrenceSourceTaskId;
+  final String checklistItems;
   final DateTime? deletedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -373,6 +391,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       this.spaceId,
       this.recurrenceRule,
       this.recurrenceSourceTaskId,
+      required this.checklistItems,
       this.deletedAt,
       required this.createdAt,
       required this.updatedAt});
@@ -415,6 +434,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       map['recurrence_source_task_id'] =
           Variable<String>(recurrenceSourceTaskId);
     }
+    map['checklist_items'] = Variable<String>(checklistItems);
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
@@ -458,6 +478,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       recurrenceSourceTaskId: recurrenceSourceTaskId == null && nullToAbsent
           ? const Value.absent()
           : Value(recurrenceSourceTaskId),
+      checklistItems: Value(checklistItems),
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
@@ -488,6 +509,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       recurrenceRule: serializer.fromJson<String?>(json['recurrenceRule']),
       recurrenceSourceTaskId:
           serializer.fromJson<String?>(json['recurrenceSourceTaskId']),
+      checklistItems: serializer.fromJson<String>(json['checklistItems']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -515,6 +537,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       'recurrenceRule': serializer.toJson<String?>(recurrenceRule),
       'recurrenceSourceTaskId':
           serializer.toJson<String?>(recurrenceSourceTaskId),
+      'checklistItems': serializer.toJson<String>(checklistItems),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -539,6 +562,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           Value<String?> spaceId = const Value.absent(),
           Value<String?> recurrenceRule = const Value.absent(),
           Value<String?> recurrenceSourceTaskId = const Value.absent(),
+          String? checklistItems,
           Value<DateTime?> deletedAt = const Value.absent(),
           DateTime? createdAt,
           DateTime? updatedAt}) =>
@@ -564,6 +588,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
         recurrenceSourceTaskId: recurrenceSourceTaskId.present
             ? recurrenceSourceTaskId.value
             : this.recurrenceSourceTaskId,
+        checklistItems: checklistItems ?? this.checklistItems,
         deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
@@ -598,6 +623,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       recurrenceSourceTaskId: data.recurrenceSourceTaskId.present
           ? data.recurrenceSourceTaskId.value
           : this.recurrenceSourceTaskId,
+      checklistItems: data.checklistItems.present
+          ? data.checklistItems.value
+          : this.checklistItems,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -624,6 +652,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           ..write('spaceId: $spaceId, ')
           ..write('recurrenceRule: $recurrenceRule, ')
           ..write('recurrenceSourceTaskId: $recurrenceSourceTaskId, ')
+          ..write('checklistItems: $checklistItems, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -632,27 +661,29 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
   }
 
   @override
-  int get hashCode => Object.hash(
-      id,
-      userId,
-      title,
-      dueAt,
-      courseId,
-      courseName,
-      isImportant,
-      isCompleted,
-      status,
-      completedAt,
-      note,
-      sourceText,
-      sourceId,
-      sharedTaskId,
-      spaceId,
-      recurrenceRule,
-      recurrenceSourceTaskId,
-      deletedAt,
-      createdAt,
-      updatedAt);
+  int get hashCode => Object.hashAll([
+        id,
+        userId,
+        title,
+        dueAt,
+        courseId,
+        courseName,
+        isImportant,
+        isCompleted,
+        status,
+        completedAt,
+        note,
+        sourceText,
+        sourceId,
+        sharedTaskId,
+        spaceId,
+        recurrenceRule,
+        recurrenceSourceTaskId,
+        checklistItems,
+        deletedAt,
+        createdAt,
+        updatedAt
+      ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -674,6 +705,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           other.spaceId == this.spaceId &&
           other.recurrenceRule == this.recurrenceRule &&
           other.recurrenceSourceTaskId == this.recurrenceSourceTaskId &&
+          other.checklistItems == this.checklistItems &&
           other.deletedAt == this.deletedAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -697,6 +729,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
   final Value<String?> spaceId;
   final Value<String?> recurrenceRule;
   final Value<String?> recurrenceSourceTaskId;
+  final Value<String> checklistItems;
   final Value<DateTime?> deletedAt;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -719,6 +752,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     this.spaceId = const Value.absent(),
     this.recurrenceRule = const Value.absent(),
     this.recurrenceSourceTaskId = const Value.absent(),
+    this.checklistItems = const Value.absent(),
     this.deletedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -742,6 +776,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     this.spaceId = const Value.absent(),
     this.recurrenceRule = const Value.absent(),
     this.recurrenceSourceTaskId = const Value.absent(),
+    this.checklistItems = const Value.absent(),
     this.deletedAt = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -770,6 +805,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     Expression<String>? spaceId,
     Expression<String>? recurrenceRule,
     Expression<String>? recurrenceSourceTaskId,
+    Expression<String>? checklistItems,
     Expression<DateTime>? deletedAt,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -794,6 +830,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       if (recurrenceRule != null) 'recurrence_rule': recurrenceRule,
       if (recurrenceSourceTaskId != null)
         'recurrence_source_task_id': recurrenceSourceTaskId,
+      if (checklistItems != null) 'checklist_items': checklistItems,
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -819,6 +856,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       Value<String?>? spaceId,
       Value<String?>? recurrenceRule,
       Value<String?>? recurrenceSourceTaskId,
+      Value<String>? checklistItems,
       Value<DateTime?>? deletedAt,
       Value<DateTime>? createdAt,
       Value<DateTime>? updatedAt,
@@ -842,6 +880,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       recurrenceRule: recurrenceRule ?? this.recurrenceRule,
       recurrenceSourceTaskId:
           recurrenceSourceTaskId ?? this.recurrenceSourceTaskId,
+      checklistItems: checklistItems ?? this.checklistItems,
       deletedAt: deletedAt ?? this.deletedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -904,6 +943,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       map['recurrence_source_task_id'] =
           Variable<String>(recurrenceSourceTaskId.value);
     }
+    if (checklistItems.present) {
+      map['checklist_items'] = Variable<String>(checklistItems.value);
+    }
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
@@ -939,6 +981,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
           ..write('spaceId: $spaceId, ')
           ..write('recurrenceRule: $recurrenceRule, ')
           ..write('recurrenceSourceTaskId: $recurrenceSourceTaskId, ')
+          ..write('checklistItems: $checklistItems, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -3393,6 +3436,19 @@ class $LocalSharedTasksTable extends LocalSharedTasks
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
       'created_by', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _assigneeIdMeta =
+      const VerificationMeta('assigneeId');
+  @override
+  late final GeneratedColumn<String> assigneeId = GeneratedColumn<String>(
+      'assignee_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('open'));
   static const VerificationMeta _postedByMeta =
       const VerificationMeta('postedBy');
   @override
@@ -3434,6 +3490,8 @@ class $LocalSharedTasksTable extends LocalSharedTasks
         sourceText,
         sourceVisible,
         createdBy,
+        assigneeId,
+        status,
         postedBy,
         updatedBy,
         deletedAt,
@@ -3501,6 +3559,16 @@ class $LocalSharedTasksTable extends LocalSharedTasks
     } else if (isInserting) {
       context.missing(_createdByMeta);
     }
+    if (data.containsKey('assignee_id')) {
+      context.handle(
+          _assigneeIdMeta,
+          assigneeId.isAcceptableOrUnknown(
+              data['assignee_id']!, _assigneeIdMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
     if (data.containsKey('posted_by')) {
       context.handle(_postedByMeta,
           postedBy.isAcceptableOrUnknown(data['posted_by']!, _postedByMeta));
@@ -3552,6 +3620,10 @@ class $LocalSharedTasksTable extends LocalSharedTasks
           .read(DriftSqlType.bool, data['${effectivePrefix}source_visible'])!,
       createdBy: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}created_by'])!,
+      assigneeId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}assignee_id']),
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
       postedBy: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}posted_by']),
       updatedBy: attachedDatabase.typeMapping
@@ -3581,6 +3653,8 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
   final String? sourceText;
   final bool sourceVisible;
   final String createdBy;
+  final String? assigneeId;
+  final String status;
   final String? postedBy;
   final String? updatedBy;
   final DateTime? deletedAt;
@@ -3596,6 +3670,8 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
       this.sourceText,
       required this.sourceVisible,
       required this.createdBy,
+      this.assigneeId,
+      required this.status,
       this.postedBy,
       this.updatedBy,
       this.deletedAt,
@@ -3617,6 +3693,10 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
     }
     map['source_visible'] = Variable<bool>(sourceVisible);
     map['created_by'] = Variable<String>(createdBy);
+    if (!nullToAbsent || assigneeId != null) {
+      map['assignee_id'] = Variable<String>(assigneeId);
+    }
+    map['status'] = Variable<String>(status);
     if (!nullToAbsent || postedBy != null) {
       map['posted_by'] = Variable<String>(postedBy);
     }
@@ -3644,6 +3724,10 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
           : Value(sourceText),
       sourceVisible: Value(sourceVisible),
       createdBy: Value(createdBy),
+      assigneeId: assigneeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(assigneeId),
+      status: Value(status),
       postedBy: postedBy == null && nullToAbsent
           ? const Value.absent()
           : Value(postedBy),
@@ -3671,6 +3755,8 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
       sourceText: serializer.fromJson<String?>(json['sourceText']),
       sourceVisible: serializer.fromJson<bool>(json['sourceVisible']),
       createdBy: serializer.fromJson<String>(json['createdBy']),
+      assigneeId: serializer.fromJson<String?>(json['assigneeId']),
+      status: serializer.fromJson<String>(json['status']),
       postedBy: serializer.fromJson<String?>(json['postedBy']),
       updatedBy: serializer.fromJson<String?>(json['updatedBy']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -3691,6 +3777,8 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
       'sourceText': serializer.toJson<String?>(sourceText),
       'sourceVisible': serializer.toJson<bool>(sourceVisible),
       'createdBy': serializer.toJson<String>(createdBy),
+      'assigneeId': serializer.toJson<String?>(assigneeId),
+      'status': serializer.toJson<String>(status),
       'postedBy': serializer.toJson<String?>(postedBy),
       'updatedBy': serializer.toJson<String?>(updatedBy),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -3709,6 +3797,8 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
           Value<String?> sourceText = const Value.absent(),
           bool? sourceVisible,
           String? createdBy,
+          Value<String?> assigneeId = const Value.absent(),
+          String? status,
           Value<String?> postedBy = const Value.absent(),
           Value<String?> updatedBy = const Value.absent(),
           Value<DateTime?> deletedAt = const Value.absent(),
@@ -3724,6 +3814,8 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
         sourceText: sourceText.present ? sourceText.value : this.sourceText,
         sourceVisible: sourceVisible ?? this.sourceVisible,
         createdBy: createdBy ?? this.createdBy,
+        assigneeId: assigneeId.present ? assigneeId.value : this.assigneeId,
+        status: status ?? this.status,
         postedBy: postedBy.present ? postedBy.value : this.postedBy,
         updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
         deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -3745,6 +3837,9 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
           ? data.sourceVisible.value
           : this.sourceVisible,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      assigneeId:
+          data.assigneeId.present ? data.assigneeId.value : this.assigneeId,
+      status: data.status.present ? data.status.value : this.status,
       postedBy: data.postedBy.present ? data.postedBy.value : this.postedBy,
       updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -3765,6 +3860,8 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
           ..write('sourceText: $sourceText, ')
           ..write('sourceVisible: $sourceVisible, ')
           ..write('createdBy: $createdBy, ')
+          ..write('assigneeId: $assigneeId, ')
+          ..write('status: $status, ')
           ..write('postedBy: $postedBy, ')
           ..write('updatedBy: $updatedBy, ')
           ..write('deletedAt: $deletedAt, ')
@@ -3785,6 +3882,8 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
       sourceText,
       sourceVisible,
       createdBy,
+      assigneeId,
+      status,
       postedBy,
       updatedBy,
       deletedAt,
@@ -3803,6 +3902,8 @@ class LocalSharedTask extends DataClass implements Insertable<LocalSharedTask> {
           other.sourceText == this.sourceText &&
           other.sourceVisible == this.sourceVisible &&
           other.createdBy == this.createdBy &&
+          other.assigneeId == this.assigneeId &&
+          other.status == this.status &&
           other.postedBy == this.postedBy &&
           other.updatedBy == this.updatedBy &&
           other.deletedAt == this.deletedAt &&
@@ -3820,6 +3921,8 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
   final Value<String?> sourceText;
   final Value<bool> sourceVisible;
   final Value<String> createdBy;
+  final Value<String?> assigneeId;
+  final Value<String> status;
   final Value<String?> postedBy;
   final Value<String?> updatedBy;
   final Value<DateTime?> deletedAt;
@@ -3836,6 +3939,8 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
     this.sourceText = const Value.absent(),
     this.sourceVisible = const Value.absent(),
     this.createdBy = const Value.absent(),
+    this.assigneeId = const Value.absent(),
+    this.status = const Value.absent(),
     this.postedBy = const Value.absent(),
     this.updatedBy = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -3853,6 +3958,8 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
     this.sourceText = const Value.absent(),
     this.sourceVisible = const Value.absent(),
     required String createdBy,
+    this.assigneeId = const Value.absent(),
+    this.status = const Value.absent(),
     this.postedBy = const Value.absent(),
     this.updatedBy = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -3876,6 +3983,8 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
     Expression<String>? sourceText,
     Expression<bool>? sourceVisible,
     Expression<String>? createdBy,
+    Expression<String>? assigneeId,
+    Expression<String>? status,
     Expression<String>? postedBy,
     Expression<String>? updatedBy,
     Expression<DateTime>? deletedAt,
@@ -3893,6 +4002,8 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
       if (sourceText != null) 'source_text': sourceText,
       if (sourceVisible != null) 'source_visible': sourceVisible,
       if (createdBy != null) 'created_by': createdBy,
+      if (assigneeId != null) 'assignee_id': assigneeId,
+      if (status != null) 'status': status,
       if (postedBy != null) 'posted_by': postedBy,
       if (updatedBy != null) 'updated_by': updatedBy,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -3912,6 +4023,8 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
       Value<String?>? sourceText,
       Value<bool>? sourceVisible,
       Value<String>? createdBy,
+      Value<String?>? assigneeId,
+      Value<String>? status,
       Value<String?>? postedBy,
       Value<String?>? updatedBy,
       Value<DateTime?>? deletedAt,
@@ -3928,6 +4041,8 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
       sourceText: sourceText ?? this.sourceText,
       sourceVisible: sourceVisible ?? this.sourceVisible,
       createdBy: createdBy ?? this.createdBy,
+      assigneeId: assigneeId ?? this.assigneeId,
+      status: status ?? this.status,
       postedBy: postedBy ?? this.postedBy,
       updatedBy: updatedBy ?? this.updatedBy,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -3967,6 +4082,12 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
     if (createdBy.present) {
       map['created_by'] = Variable<String>(createdBy.value);
     }
+    if (assigneeId.present) {
+      map['assignee_id'] = Variable<String>(assigneeId.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
     if (postedBy.present) {
       map['posted_by'] = Variable<String>(postedBy.value);
     }
@@ -4000,6 +4121,8 @@ class LocalSharedTasksCompanion extends UpdateCompanion<LocalSharedTask> {
           ..write('sourceText: $sourceText, ')
           ..write('sourceVisible: $sourceVisible, ')
           ..write('createdBy: $createdBy, ')
+          ..write('assigneeId: $assigneeId, ')
+          ..write('status: $status, ')
           ..write('postedBy: $postedBy, ')
           ..write('updatedBy: $updatedBy, ')
           ..write('deletedAt: $deletedAt, ')
@@ -4826,6 +4949,630 @@ class LocalSharedTaskUpdateEventsCompanion
           ..write('oldSnapshotJson: $oldSnapshotJson, ')
           ..write('newSnapshotJson: $newSnapshotJson, ')
           ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalSpaceTaskTemplatesTable extends LocalSpaceTaskTemplates
+    with TableInfo<$LocalSpaceTaskTemplatesTable, LocalSpaceTaskTemplate> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalSpaceTaskTemplatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _spaceIdMeta =
+      const VerificationMeta('spaceId');
+  @override
+  late final GeneratedColumn<String> spaceId = GeneratedColumn<String>(
+      'space_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _createdByMeta =
+      const VerificationMeta('createdBy');
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+      'created_by', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+      'note', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _isImportantMeta =
+      const VerificationMeta('isImportant');
+  @override
+  late final GeneratedColumn<bool> isImportant = GeneratedColumn<bool>(
+      'is_important', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("is_important" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _daysFromNowMeta =
+      const VerificationMeta('daysFromNow');
+  @override
+  late final GeneratedColumn<int> daysFromNow = GeneratedColumn<int>(
+      'days_from_now', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _hourMeta = const VerificationMeta('hour');
+  @override
+  late final GeneratedColumn<int> hour = GeneratedColumn<int>(
+      'hour', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _minuteMeta = const VerificationMeta('minute');
+  @override
+  late final GeneratedColumn<int> minute = GeneratedColumn<int>(
+      'minute', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+      'deleted_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        spaceId,
+        createdBy,
+        name,
+        title,
+        note,
+        isImportant,
+        daysFromNow,
+        hour,
+        minute,
+        createdAt,
+        updatedAt,
+        deletedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_space_task_templates';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<LocalSpaceTaskTemplate> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('space_id')) {
+      context.handle(_spaceIdMeta,
+          spaceId.isAcceptableOrUnknown(data['space_id']!, _spaceIdMeta));
+    } else if (isInserting) {
+      context.missing(_spaceIdMeta);
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(_createdByMeta,
+          createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta));
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+          _noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+    }
+    if (data.containsKey('is_important')) {
+      context.handle(
+          _isImportantMeta,
+          isImportant.isAcceptableOrUnknown(
+              data['is_important']!, _isImportantMeta));
+    }
+    if (data.containsKey('days_from_now')) {
+      context.handle(
+          _daysFromNowMeta,
+          daysFromNow.isAcceptableOrUnknown(
+              data['days_from_now']!, _daysFromNowMeta));
+    }
+    if (data.containsKey('hour')) {
+      context.handle(
+          _hourMeta, hour.isAcceptableOrUnknown(data['hour']!, _hourMeta));
+    } else if (isInserting) {
+      context.missing(_hourMeta);
+    }
+    if (data.containsKey('minute')) {
+      context.handle(_minuteMeta,
+          minute.isAcceptableOrUnknown(data['minute']!, _minuteMeta));
+    } else if (isInserting) {
+      context.missing(_minuteMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalSpaceTaskTemplate map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalSpaceTaskTemplate(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      spaceId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}space_id'])!,
+      createdBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}created_by'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      note: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}note'])!,
+      isImportant: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_important'])!,
+      daysFromNow: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}days_from_now'])!,
+      hour: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}hour'])!,
+      minute: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}minute'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}deleted_at']),
+    );
+  }
+
+  @override
+  $LocalSpaceTaskTemplatesTable createAlias(String alias) {
+    return $LocalSpaceTaskTemplatesTable(attachedDatabase, alias);
+  }
+}
+
+class LocalSpaceTaskTemplate extends DataClass
+    implements Insertable<LocalSpaceTaskTemplate> {
+  final String id;
+  final String spaceId;
+  final String createdBy;
+  final String name;
+  final String title;
+  final String note;
+  final bool isImportant;
+  final int daysFromNow;
+  final int hour;
+  final int minute;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const LocalSpaceTaskTemplate(
+      {required this.id,
+      required this.spaceId,
+      required this.createdBy,
+      required this.name,
+      required this.title,
+      required this.note,
+      required this.isImportant,
+      required this.daysFromNow,
+      required this.hour,
+      required this.minute,
+      required this.createdAt,
+      required this.updatedAt,
+      this.deletedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['space_id'] = Variable<String>(spaceId);
+    map['created_by'] = Variable<String>(createdBy);
+    map['name'] = Variable<String>(name);
+    map['title'] = Variable<String>(title);
+    map['note'] = Variable<String>(note);
+    map['is_important'] = Variable<bool>(isImportant);
+    map['days_from_now'] = Variable<int>(daysFromNow);
+    map['hour'] = Variable<int>(hour);
+    map['minute'] = Variable<int>(minute);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  LocalSpaceTaskTemplatesCompanion toCompanion(bool nullToAbsent) {
+    return LocalSpaceTaskTemplatesCompanion(
+      id: Value(id),
+      spaceId: Value(spaceId),
+      createdBy: Value(createdBy),
+      name: Value(name),
+      title: Value(title),
+      note: Value(note),
+      isImportant: Value(isImportant),
+      daysFromNow: Value(daysFromNow),
+      hour: Value(hour),
+      minute: Value(minute),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory LocalSpaceTaskTemplate.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalSpaceTaskTemplate(
+      id: serializer.fromJson<String>(json['id']),
+      spaceId: serializer.fromJson<String>(json['spaceId']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      name: serializer.fromJson<String>(json['name']),
+      title: serializer.fromJson<String>(json['title']),
+      note: serializer.fromJson<String>(json['note']),
+      isImportant: serializer.fromJson<bool>(json['isImportant']),
+      daysFromNow: serializer.fromJson<int>(json['daysFromNow']),
+      hour: serializer.fromJson<int>(json['hour']),
+      minute: serializer.fromJson<int>(json['minute']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'spaceId': serializer.toJson<String>(spaceId),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'name': serializer.toJson<String>(name),
+      'title': serializer.toJson<String>(title),
+      'note': serializer.toJson<String>(note),
+      'isImportant': serializer.toJson<bool>(isImportant),
+      'daysFromNow': serializer.toJson<int>(daysFromNow),
+      'hour': serializer.toJson<int>(hour),
+      'minute': serializer.toJson<int>(minute),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  LocalSpaceTaskTemplate copyWith(
+          {String? id,
+          String? spaceId,
+          String? createdBy,
+          String? name,
+          String? title,
+          String? note,
+          bool? isImportant,
+          int? daysFromNow,
+          int? hour,
+          int? minute,
+          DateTime? createdAt,
+          DateTime? updatedAt,
+          Value<DateTime?> deletedAt = const Value.absent()}) =>
+      LocalSpaceTaskTemplate(
+        id: id ?? this.id,
+        spaceId: spaceId ?? this.spaceId,
+        createdBy: createdBy ?? this.createdBy,
+        name: name ?? this.name,
+        title: title ?? this.title,
+        note: note ?? this.note,
+        isImportant: isImportant ?? this.isImportant,
+        daysFromNow: daysFromNow ?? this.daysFromNow,
+        hour: hour ?? this.hour,
+        minute: minute ?? this.minute,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+      );
+  LocalSpaceTaskTemplate copyWithCompanion(
+      LocalSpaceTaskTemplatesCompanion data) {
+    return LocalSpaceTaskTemplate(
+      id: data.id.present ? data.id.value : this.id,
+      spaceId: data.spaceId.present ? data.spaceId.value : this.spaceId,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      name: data.name.present ? data.name.value : this.name,
+      title: data.title.present ? data.title.value : this.title,
+      note: data.note.present ? data.note.value : this.note,
+      isImportant:
+          data.isImportant.present ? data.isImportant.value : this.isImportant,
+      daysFromNow:
+          data.daysFromNow.present ? data.daysFromNow.value : this.daysFromNow,
+      hour: data.hour.present ? data.hour.value : this.hour,
+      minute: data.minute.present ? data.minute.value : this.minute,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSpaceTaskTemplate(')
+          ..write('id: $id, ')
+          ..write('spaceId: $spaceId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('name: $name, ')
+          ..write('title: $title, ')
+          ..write('note: $note, ')
+          ..write('isImportant: $isImportant, ')
+          ..write('daysFromNow: $daysFromNow, ')
+          ..write('hour: $hour, ')
+          ..write('minute: $minute, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, spaceId, createdBy, name, title, note,
+      isImportant, daysFromNow, hour, minute, createdAt, updatedAt, deletedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalSpaceTaskTemplate &&
+          other.id == this.id &&
+          other.spaceId == this.spaceId &&
+          other.createdBy == this.createdBy &&
+          other.name == this.name &&
+          other.title == this.title &&
+          other.note == this.note &&
+          other.isImportant == this.isImportant &&
+          other.daysFromNow == this.daysFromNow &&
+          other.hour == this.hour &&
+          other.minute == this.minute &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class LocalSpaceTaskTemplatesCompanion
+    extends UpdateCompanion<LocalSpaceTaskTemplate> {
+  final Value<String> id;
+  final Value<String> spaceId;
+  final Value<String> createdBy;
+  final Value<String> name;
+  final Value<String> title;
+  final Value<String> note;
+  final Value<bool> isImportant;
+  final Value<int> daysFromNow;
+  final Value<int> hour;
+  final Value<int> minute;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const LocalSpaceTaskTemplatesCompanion({
+    this.id = const Value.absent(),
+    this.spaceId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.name = const Value.absent(),
+    this.title = const Value.absent(),
+    this.note = const Value.absent(),
+    this.isImportant = const Value.absent(),
+    this.daysFromNow = const Value.absent(),
+    this.hour = const Value.absent(),
+    this.minute = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalSpaceTaskTemplatesCompanion.insert({
+    required String id,
+    required String spaceId,
+    required String createdBy,
+    required String name,
+    required String title,
+    this.note = const Value.absent(),
+    this.isImportant = const Value.absent(),
+    this.daysFromNow = const Value.absent(),
+    required int hour,
+    required int minute,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        spaceId = Value(spaceId),
+        createdBy = Value(createdBy),
+        name = Value(name),
+        title = Value(title),
+        hour = Value(hour),
+        minute = Value(minute),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<LocalSpaceTaskTemplate> custom({
+    Expression<String>? id,
+    Expression<String>? spaceId,
+    Expression<String>? createdBy,
+    Expression<String>? name,
+    Expression<String>? title,
+    Expression<String>? note,
+    Expression<bool>? isImportant,
+    Expression<int>? daysFromNow,
+    Expression<int>? hour,
+    Expression<int>? minute,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (spaceId != null) 'space_id': spaceId,
+      if (createdBy != null) 'created_by': createdBy,
+      if (name != null) 'name': name,
+      if (title != null) 'title': title,
+      if (note != null) 'note': note,
+      if (isImportant != null) 'is_important': isImportant,
+      if (daysFromNow != null) 'days_from_now': daysFromNow,
+      if (hour != null) 'hour': hour,
+      if (minute != null) 'minute': minute,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalSpaceTaskTemplatesCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? spaceId,
+      Value<String>? createdBy,
+      Value<String>? name,
+      Value<String>? title,
+      Value<String>? note,
+      Value<bool>? isImportant,
+      Value<int>? daysFromNow,
+      Value<int>? hour,
+      Value<int>? minute,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<DateTime?>? deletedAt,
+      Value<int>? rowid}) {
+    return LocalSpaceTaskTemplatesCompanion(
+      id: id ?? this.id,
+      spaceId: spaceId ?? this.spaceId,
+      createdBy: createdBy ?? this.createdBy,
+      name: name ?? this.name,
+      title: title ?? this.title,
+      note: note ?? this.note,
+      isImportant: isImportant ?? this.isImportant,
+      daysFromNow: daysFromNow ?? this.daysFromNow,
+      hour: hour ?? this.hour,
+      minute: minute ?? this.minute,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (spaceId.present) {
+      map['space_id'] = Variable<String>(spaceId.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (isImportant.present) {
+      map['is_important'] = Variable<bool>(isImportant.value);
+    }
+    if (daysFromNow.present) {
+      map['days_from_now'] = Variable<int>(daysFromNow.value);
+    }
+    if (hour.present) {
+      map['hour'] = Variable<int>(hour.value);
+    }
+    if (minute.present) {
+      map['minute'] = Variable<int>(minute.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSpaceTaskTemplatesCompanion(')
+          ..write('id: $id, ')
+          ..write('spaceId: $spaceId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('name: $name, ')
+          ..write('title: $title, ')
+          ..write('note: $note, ')
+          ..write('isImportant: $isImportant, ')
+          ..write('daysFromNow: $daysFromNow, ')
+          ..write('hour: $hour, ')
+          ..write('minute: $minute, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5958,6 +6705,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $LocalSharedTaskReceiptsTable(this);
   late final $LocalSharedTaskUpdateEventsTable localSharedTaskUpdateEvents =
       $LocalSharedTaskUpdateEventsTable(this);
+  late final $LocalSpaceTaskTemplatesTable localSpaceTaskTemplates =
+      $LocalSpaceTaskTemplatesTable(this);
   late final $SyncOperationsTable syncOperations = $SyncOperationsTable(this);
   late final $AiParseCacheEntriesTable aiParseCacheEntries =
       $AiParseCacheEntriesTable(this);
@@ -5978,6 +6727,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index localSharedTasksSpaceDeletedDueIdx = Index(
       'local_shared_tasks_space_deleted_due_idx',
       'CREATE INDEX local_shared_tasks_space_deleted_due_idx ON local_shared_tasks (space_id, deleted_at, due_at)');
+  late final Index localSpaceTaskTemplatesSpaceUpdatedIdx = Index(
+      'local_space_task_templates_space_updated_idx',
+      'CREATE INDEX local_space_task_templates_space_updated_idx ON local_space_task_templates (space_id, updated_at)');
   late final Index syncOperationsStatusCreatedIdx = Index(
       'sync_operations_status_created_idx',
       'CREATE INDEX sync_operations_status_created_idx ON sync_operations (status, created_at)');
@@ -5990,6 +6742,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final ReminderDao reminderDao = ReminderDao(this as AppDatabase);
   late final SpaceDao spaceDao = SpaceDao(this as AppDatabase);
   late final SharedTaskDao sharedTaskDao = SharedTaskDao(this as AppDatabase);
+  late final SpaceTaskTemplateDao spaceTaskTemplateDao =
+      SpaceTaskTemplateDao(this as AppDatabase);
   late final SyncOperationDao syncOperationDao =
       SyncOperationDao(this as AppDatabase);
   @override
@@ -6006,6 +6760,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         localSharedTasks,
         localSharedTaskReceipts,
         localSharedTaskUpdateEvents,
+        localSpaceTaskTemplates,
         syncOperations,
         aiParseCacheEntries,
         ocrTextCacheEntries,
@@ -6014,6 +6769,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         localSpaceMembersSpaceStatusIdx,
         localSpaceMembersUserStatusIdx,
         localSharedTasksSpaceDeletedDueIdx,
+        localSpaceTaskTemplatesSpaceUpdatedIdx,
         syncOperationsStatusCreatedIdx,
         syncOperationsEntityOperationStatusCreatedIdx
       ];
@@ -6037,6 +6793,7 @@ typedef $$LocalTasksTableCreateCompanionBuilder = LocalTasksCompanion Function({
   Value<String?> spaceId,
   Value<String?> recurrenceRule,
   Value<String?> recurrenceSourceTaskId,
+  Value<String> checklistItems,
   Value<DateTime?> deletedAt,
   required DateTime createdAt,
   required DateTime updatedAt,
@@ -6060,6 +6817,7 @@ typedef $$LocalTasksTableUpdateCompanionBuilder = LocalTasksCompanion Function({
   Value<String?> spaceId,
   Value<String?> recurrenceRule,
   Value<String?> recurrenceSourceTaskId,
+  Value<String> checklistItems,
   Value<DateTime?> deletedAt,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
@@ -6126,6 +6884,10 @@ class $$LocalTasksTableFilterComposer
 
   ColumnFilters<String> get recurrenceSourceTaskId => $composableBuilder(
       column: $table.recurrenceSourceTaskId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get checklistItems => $composableBuilder(
+      column: $table.checklistItems,
       builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
@@ -6201,6 +6963,10 @@ class $$LocalTasksTableOrderingComposer
       column: $table.recurrenceSourceTaskId,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get checklistItems => $composableBuilder(
+      column: $table.checklistItems,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
       column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
 
@@ -6271,6 +7037,9 @@ class $$LocalTasksTableAnnotationComposer
   GeneratedColumn<String> get recurrenceSourceTaskId => $composableBuilder(
       column: $table.recurrenceSourceTaskId, builder: (column) => column);
 
+  GeneratedColumn<String> get checklistItems => $composableBuilder(
+      column: $table.checklistItems, builder: (column) => column);
+
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
@@ -6321,6 +7090,7 @@ class $$LocalTasksTableTableManager extends RootTableManager<
             Value<String?> spaceId = const Value.absent(),
             Value<String?> recurrenceRule = const Value.absent(),
             Value<String?> recurrenceSourceTaskId = const Value.absent(),
+            Value<String> checklistItems = const Value.absent(),
             Value<DateTime?> deletedAt = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
@@ -6344,6 +7114,7 @@ class $$LocalTasksTableTableManager extends RootTableManager<
             spaceId: spaceId,
             recurrenceRule: recurrenceRule,
             recurrenceSourceTaskId: recurrenceSourceTaskId,
+            checklistItems: checklistItems,
             deletedAt: deletedAt,
             createdAt: createdAt,
             updatedAt: updatedAt,
@@ -6367,6 +7138,7 @@ class $$LocalTasksTableTableManager extends RootTableManager<
             Value<String?> spaceId = const Value.absent(),
             Value<String?> recurrenceRule = const Value.absent(),
             Value<String?> recurrenceSourceTaskId = const Value.absent(),
+            Value<String> checklistItems = const Value.absent(),
             Value<DateTime?> deletedAt = const Value.absent(),
             required DateTime createdAt,
             required DateTime updatedAt,
@@ -6390,6 +7162,7 @@ class $$LocalTasksTableTableManager extends RootTableManager<
             spaceId: spaceId,
             recurrenceRule: recurrenceRule,
             recurrenceSourceTaskId: recurrenceSourceTaskId,
+            checklistItems: checklistItems,
             deletedAt: deletedAt,
             createdAt: createdAt,
             updatedAt: updatedAt,
@@ -7593,6 +8366,8 @@ typedef $$LocalSharedTasksTableCreateCompanionBuilder
   Value<String?> sourceText,
   Value<bool> sourceVisible,
   required String createdBy,
+  Value<String?> assigneeId,
+  Value<String> status,
   Value<String?> postedBy,
   Value<String?> updatedBy,
   Value<DateTime?> deletedAt,
@@ -7611,6 +8386,8 @@ typedef $$LocalSharedTasksTableUpdateCompanionBuilder
   Value<String?> sourceText,
   Value<bool> sourceVisible,
   Value<String> createdBy,
+  Value<String?> assigneeId,
+  Value<String> status,
   Value<String?> postedBy,
   Value<String?> updatedBy,
   Value<DateTime?> deletedAt,
@@ -7654,6 +8431,12 @@ class $$LocalSharedTasksTableFilterComposer
 
   ColumnFilters<String> get createdBy => $composableBuilder(
       column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get assigneeId => $composableBuilder(
+      column: $table.assigneeId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get postedBy => $composableBuilder(
       column: $table.postedBy, builder: (column) => ColumnFilters(column));
@@ -7708,6 +8491,12 @@ class $$LocalSharedTasksTableOrderingComposer
   ColumnOrderings<String> get createdBy => $composableBuilder(
       column: $table.createdBy, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get assigneeId => $composableBuilder(
+      column: $table.assigneeId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get postedBy => $composableBuilder(
       column: $table.postedBy, builder: (column) => ColumnOrderings(column));
 
@@ -7759,6 +8548,12 @@ class $$LocalSharedTasksTableAnnotationComposer
 
   GeneratedColumn<String> get createdBy =>
       $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get assigneeId => $composableBuilder(
+      column: $table.assigneeId, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
 
   GeneratedColumn<String> get postedBy =>
       $composableBuilder(column: $table.postedBy, builder: (column) => column);
@@ -7812,6 +8607,8 @@ class $$LocalSharedTasksTableTableManager extends RootTableManager<
             Value<String?> sourceText = const Value.absent(),
             Value<bool> sourceVisible = const Value.absent(),
             Value<String> createdBy = const Value.absent(),
+            Value<String?> assigneeId = const Value.absent(),
+            Value<String> status = const Value.absent(),
             Value<String?> postedBy = const Value.absent(),
             Value<String?> updatedBy = const Value.absent(),
             Value<DateTime?> deletedAt = const Value.absent(),
@@ -7829,6 +8626,8 @@ class $$LocalSharedTasksTableTableManager extends RootTableManager<
             sourceText: sourceText,
             sourceVisible: sourceVisible,
             createdBy: createdBy,
+            assigneeId: assigneeId,
+            status: status,
             postedBy: postedBy,
             updatedBy: updatedBy,
             deletedAt: deletedAt,
@@ -7846,6 +8645,8 @@ class $$LocalSharedTasksTableTableManager extends RootTableManager<
             Value<String?> sourceText = const Value.absent(),
             Value<bool> sourceVisible = const Value.absent(),
             required String createdBy,
+            Value<String?> assigneeId = const Value.absent(),
+            Value<String> status = const Value.absent(),
             Value<String?> postedBy = const Value.absent(),
             Value<String?> updatedBy = const Value.absent(),
             Value<DateTime?> deletedAt = const Value.absent(),
@@ -7863,6 +8664,8 @@ class $$LocalSharedTasksTableTableManager extends RootTableManager<
             sourceText: sourceText,
             sourceVisible: sourceVisible,
             createdBy: createdBy,
+            assigneeId: assigneeId,
+            status: status,
             postedBy: postedBy,
             updatedBy: updatedBy,
             deletedAt: deletedAt,
@@ -8321,6 +9124,306 @@ typedef $$LocalSharedTaskUpdateEventsTableProcessedTableManager
               LocalSharedTaskUpdateEvent>
         ),
         LocalSharedTaskUpdateEvent,
+        PrefetchHooks Function()>;
+typedef $$LocalSpaceTaskTemplatesTableCreateCompanionBuilder
+    = LocalSpaceTaskTemplatesCompanion Function({
+  required String id,
+  required String spaceId,
+  required String createdBy,
+  required String name,
+  required String title,
+  Value<String> note,
+  Value<bool> isImportant,
+  Value<int> daysFromNow,
+  required int hour,
+  required int minute,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
+typedef $$LocalSpaceTaskTemplatesTableUpdateCompanionBuilder
+    = LocalSpaceTaskTemplatesCompanion Function({
+  Value<String> id,
+  Value<String> spaceId,
+  Value<String> createdBy,
+  Value<String> name,
+  Value<String> title,
+  Value<String> note,
+  Value<bool> isImportant,
+  Value<int> daysFromNow,
+  Value<int> hour,
+  Value<int> minute,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
+
+class $$LocalSpaceTaskTemplatesTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalSpaceTaskTemplatesTable> {
+  $$LocalSpaceTaskTemplatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get spaceId => $composableBuilder(
+      column: $table.spaceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+      column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get note => $composableBuilder(
+      column: $table.note, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isImportant => $composableBuilder(
+      column: $table.isImportant, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get daysFromNow => $composableBuilder(
+      column: $table.daysFromNow, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get hour => $composableBuilder(
+      column: $table.hour, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get minute => $composableBuilder(
+      column: $table.minute, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalSpaceTaskTemplatesTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalSpaceTaskTemplatesTable> {
+  $$LocalSpaceTaskTemplatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get spaceId => $composableBuilder(
+      column: $table.spaceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+      column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get note => $composableBuilder(
+      column: $table.note, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isImportant => $composableBuilder(
+      column: $table.isImportant, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get daysFromNow => $composableBuilder(
+      column: $table.daysFromNow, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get hour => $composableBuilder(
+      column: $table.hour, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get minute => $composableBuilder(
+      column: $table.minute, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalSpaceTaskTemplatesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalSpaceTaskTemplatesTable> {
+  $$LocalSpaceTaskTemplatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get spaceId =>
+      $composableBuilder(column: $table.spaceId, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<bool> get isImportant => $composableBuilder(
+      column: $table.isImportant, builder: (column) => column);
+
+  GeneratedColumn<int> get daysFromNow => $composableBuilder(
+      column: $table.daysFromNow, builder: (column) => column);
+
+  GeneratedColumn<int> get hour =>
+      $composableBuilder(column: $table.hour, builder: (column) => column);
+
+  GeneratedColumn<int> get minute =>
+      $composableBuilder(column: $table.minute, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$LocalSpaceTaskTemplatesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $LocalSpaceTaskTemplatesTable,
+    LocalSpaceTaskTemplate,
+    $$LocalSpaceTaskTemplatesTableFilterComposer,
+    $$LocalSpaceTaskTemplatesTableOrderingComposer,
+    $$LocalSpaceTaskTemplatesTableAnnotationComposer,
+    $$LocalSpaceTaskTemplatesTableCreateCompanionBuilder,
+    $$LocalSpaceTaskTemplatesTableUpdateCompanionBuilder,
+    (
+      LocalSpaceTaskTemplate,
+      BaseReferences<_$AppDatabase, $LocalSpaceTaskTemplatesTable,
+          LocalSpaceTaskTemplate>
+    ),
+    LocalSpaceTaskTemplate,
+    PrefetchHooks Function()> {
+  $$LocalSpaceTaskTemplatesTableTableManager(
+      _$AppDatabase db, $LocalSpaceTaskTemplatesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalSpaceTaskTemplatesTableFilterComposer(
+                  $db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalSpaceTaskTemplatesTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalSpaceTaskTemplatesTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> spaceId = const Value.absent(),
+            Value<String> createdBy = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<String> note = const Value.absent(),
+            Value<bool> isImportant = const Value.absent(),
+            Value<int> daysFromNow = const Value.absent(),
+            Value<int> hour = const Value.absent(),
+            Value<int> minute = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LocalSpaceTaskTemplatesCompanion(
+            id: id,
+            spaceId: spaceId,
+            createdBy: createdBy,
+            name: name,
+            title: title,
+            note: note,
+            isImportant: isImportant,
+            daysFromNow: daysFromNow,
+            hour: hour,
+            minute: minute,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String spaceId,
+            required String createdBy,
+            required String name,
+            required String title,
+            Value<String> note = const Value.absent(),
+            Value<bool> isImportant = const Value.absent(),
+            Value<int> daysFromNow = const Value.absent(),
+            required int hour,
+            required int minute,
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<DateTime?> deletedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LocalSpaceTaskTemplatesCompanion.insert(
+            id: id,
+            spaceId: spaceId,
+            createdBy: createdBy,
+            name: name,
+            title: title,
+            note: note,
+            isImportant: isImportant,
+            daysFromNow: daysFromNow,
+            hour: hour,
+            minute: minute,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            deletedAt: deletedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$LocalSpaceTaskTemplatesTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $LocalSpaceTaskTemplatesTable,
+        LocalSpaceTaskTemplate,
+        $$LocalSpaceTaskTemplatesTableFilterComposer,
+        $$LocalSpaceTaskTemplatesTableOrderingComposer,
+        $$LocalSpaceTaskTemplatesTableAnnotationComposer,
+        $$LocalSpaceTaskTemplatesTableCreateCompanionBuilder,
+        $$LocalSpaceTaskTemplatesTableUpdateCompanionBuilder,
+        (
+          LocalSpaceTaskTemplate,
+          BaseReferences<_$AppDatabase, $LocalSpaceTaskTemplatesTable,
+              LocalSpaceTaskTemplate>
+        ),
+        LocalSpaceTaskTemplate,
         PrefetchHooks Function()>;
 typedef $$SyncOperationsTableCreateCompanionBuilder = SyncOperationsCompanion
     Function({
@@ -8940,6 +10043,9 @@ class $AppDatabaseManager {
       get localSharedTaskUpdateEvents =>
           $$LocalSharedTaskUpdateEventsTableTableManager(
               _db, _db.localSharedTaskUpdateEvents);
+  $$LocalSpaceTaskTemplatesTableTableManager get localSpaceTaskTemplates =>
+      $$LocalSpaceTaskTemplatesTableTableManager(
+          _db, _db.localSpaceTaskTemplates);
   $$SyncOperationsTableTableManager get syncOperations =>
       $$SyncOperationsTableTableManager(_db, _db.syncOperations);
   $$AiParseCacheEntriesTableTableManager get aiParseCacheEntries =>

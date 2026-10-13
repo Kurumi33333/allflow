@@ -3,7 +3,6 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
@@ -55,6 +54,8 @@ class InboxCompletedRow extends StatelessWidget {
         onCheckboxTap: onCompleteTap,
         isCollaborative: task.isCollaborative,
         isImportant: task.isImportant,
+        checklistCompletedCount: task.checklistCompletedCount,
+        checklistTotalCount: task.checklistTotalCount,
         categoryKey: TaskCategoryPresets.categoryForTask(task).key,
         categoryName: TaskCategoryPresets.categoryForTask(task).name,
         categoryAnalyzing: categoryAnalyzing,
@@ -70,18 +71,11 @@ class InboxCompletedRow extends StatelessWidget {
               ((textTheme.titleLarge ?? AppTypography.titleLarge).fontSize ??
                       AppTypography.titleLarge.fontSize!) +
                   1,
-          color: isDark
-              ? AppColors.darkTextSecondary
-              : AppColors.completedText.withValues(
-                  alpha: InboxPageTokens.completedTitleAlpha,
-                ),
+          color: isDark ? AppColors.darkTextSecondary : AppColors.completedText,
           fontWeight: FontWeight.w500,
         ),
-        timeColor: isDark
-            ? AppColors.darkTextTertiary
-            : AppColors.completedMeta.withValues(
-                alpha: InboxPageTokens.completedTimeAlpha,
-              ),
+        timeColor:
+            isDark ? AppColors.darkTextTertiary : AppColors.completedMeta,
         checkbox: const InboxTaskCheckbox(
           checked: true,
           borderColor: AppColors.completedIcon,

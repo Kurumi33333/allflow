@@ -5,9 +5,11 @@ import 'package:allflow/core/mappers/space_mapper.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/spaces/data/shared_task_repository.dart';
 import 'package:allflow/features/spaces/data/space_repository.dart';
+import 'package:allflow/features/tasks/data/task_repository.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/space_member.dart';
+import 'package:allflow/models/task.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -151,13 +153,229 @@ void main() {
     );
 
     final ops = await db.syncOperationDao.getPending();
-    expect(ops, hasLength(1));
-    expect(ops.single.entityType, 'shared_task');
-    expect(ops.single.operation, 'create');
-    expect(jsonDecode(ops.single.payloadJson)['id'], created.id);
-    expect(jsonDecode(ops.single.payloadJson)['created_by_display_name'], '张三');
+    final taskOp = ops.singleWhere((op) => op.entityType == 'shared_task');
+    expect(taskOp.operation, 'create');
+    expect(jsonDecode(taskOp.payloadJson)['id'], created.id);
+    expect(jsonDecode(taskOp.payloadJson)['created_by_display_name'], '张三');
+    final eventOp =
+        ops.singleWhere((op) => op.entityType == 'shared_task_update_event');
+    expect(
+      jsonDecode(eventOp.payloadJson)['changed_fields'],
+      ['created'],
+    );
     expect(
         (await repository.getVisible(userId: 'user-1')).single.postedBy, '张三');
+  });
+
+  test('shared task persistence rejects contradictory assignment states',
+      () async {
+    final spaceRepository = SpaceRepository(db);
+    final repository = SharedTaskRepository(db);
+    final space = await spaceRepository.create(
+      Space(
+        id: 'responsibility-space',
+        name: '项目小组',
+        type: 'group',
+        ownerId: 'user-1',
+      ),
+    );
+    final task = await repository.create(
+      SharedTask(
+        id: '',
+        title: '准备项目评审',
+        spaceId: space.id,
+        dueAt: DateTime(2026, 6, 8, 18),
+        createdBy: 'user-1',
+      ),
+      userId: 'user-1',
+    );
+    await db.syncOperationDao.clearAll();
+
+    await expectLater(
+      repository.update(
+        task.copyWith(status: SharedTaskStatus.inProgress),
+        userId: 'user-1',
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+    await expectLater(
+      repository.update(
+        task.copyWith(assigneeId: 'user-1'),
+        userId: 'user-1',
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+
+    expect(
+      localSharedTaskToModel((await db.sharedTaskDao.getById(task.id))!).status,
+      SharedTaskStatus.open,
+    );
+    expect(await db.syncOperationDao.getPending(), isEmpty);
+
+    final completed = await repository.update(
+      task.copyWith(status: SharedTaskStatus.completed),
+      userId: 'user-1',
+    );
+    expect(completed.status, SharedTaskStatus.completed);
+    expect(completed.assigneeId, equals(null));
+  });
+
+  test('assigned task status is stored and queued in one sync payload',
+      () async {
+    final spaceRepository = SpaceRepository(db);
+    final repository = SharedTaskRepository(db);
+    final space = await spaceRepository.create(
+      Space(
+        id: 'assigned-task-space',
+        name: '项目小组',
+        type: 'group',
+        ownerId: 'owner-1',
+      ),
+    );
+    await spaceRepository.saveJoinedMember(
+      id: 'member-row-1',
+      spaceId: space.id,
+      userId: 'member-1',
+      role: 'member',
+      joinedAt: DateTime(2026, 6, 1),
+    );
+    final task = await repository.create(
+      SharedTask(
+        id: '',
+        title: '准备项目评审',
+        spaceId: space.id,
+        dueAt: DateTime(2026, 6, 8, 18),
+        createdBy: 'owner-1',
+      ),
+      userId: 'owner-1',
+    );
+    await db.syncOperationDao.clearAll();
+
+    final updated = await repository.update(
+      task.copyWith(
+        assigneeId: 'member-1',
+        status: SharedTaskStatus.inProgress,
+      ),
+      userId: 'owner-1',
+    );
+
+    expect(updated.assigneeId, 'member-1');
+    expect(updated.status, SharedTaskStatus.inProgress);
+    final stored = localSharedTaskToModel(
+      (await db.sharedTaskDao.getById(task.id))!,
+    );
+    expect(stored.assigneeId, 'member-1');
+    expect(stored.status, SharedTaskStatus.inProgress);
+
+    final ops = await db.syncOperationDao.getPending();
+    final taskOp = ops.singleWhere((op) => op.entityType == 'shared_task');
+    final taskPayload = jsonDecode(taskOp.payloadJson) as Map<String, dynamic>;
+    expect(taskPayload['assignee_id'], 'member-1');
+    expect(taskPayload['status'], 'in_progress');
+
+    final eventOp =
+        ops.singleWhere((op) => op.entityType == 'shared_task_update_event');
+    final eventPayload =
+        jsonDecode(eventOp.payloadJson) as Map<String, dynamic>;
+    expect(
+      eventPayload['changed_fields'],
+      containsAll(['assignee_id', 'status']),
+    );
+  });
+
+  test('member can claim, pull, and complete a shared task end to end',
+      () async {
+    final spaceRepository = SpaceRepository(db);
+    final sharedTaskRepository = SharedTaskRepository(db);
+    final taskRepository = TaskRepository(db);
+    final space = await spaceRepository.create(
+      Space(
+        id: 'shared-task-lifecycle-space',
+        name: '项目小组',
+        type: 'group',
+        ownerId: 'owner-1',
+      ),
+    );
+    await spaceRepository.saveJoinedMember(
+      id: 'member-row-lifecycle',
+      spaceId: space.id,
+      userId: 'member-1',
+      role: 'member',
+      joinedAt: DateTime(2026, 6, 1),
+    );
+    final published = await sharedTaskRepository.create(
+      SharedTask(
+        id: '',
+        title: '准备项目评审',
+        spaceId: space.id,
+        dueAt: DateTime(2026, 6, 8, 18),
+        createdBy: 'owner-1',
+      ),
+      userId: 'owner-1',
+    );
+    await db.syncOperationDao.clearAll();
+
+    final claimed = await sharedTaskRepository.claimTask(
+      published,
+      userId: 'member-1',
+    );
+    final personalTask = await sharedTaskRepository.pullToTodo(
+      claimed,
+      userId: 'member-1',
+    );
+    final completedPersonalTask = await taskRepository.update(
+      personalTask.copyWith(
+        isCompleted: true,
+        status: TaskStatus.completed,
+        completedAt: DateTime(2026, 6, 8, 17),
+      ),
+    );
+    await sharedTaskRepository.recordCompletion(
+      sharedTaskId: published.id,
+      userId: 'member-1',
+    );
+
+    final savedSharedTask = localSharedTaskToModel(
+      (await db.sharedTaskDao.getById(published.id))!,
+    );
+    final savedPersonalTask = await taskRepository.getById(personalTask.id);
+    final receipt =
+        (await db.sharedTaskDao.getReceiptsByUser('member-1')).single;
+    expect(savedSharedTask.assigneeId, 'member-1');
+    expect(savedSharedTask.status, SharedTaskStatus.completed);
+    expect(completedPersonalTask.isCompleted, isTrue);
+    expect(savedPersonalTask?.isCompleted, isTrue);
+    expect(personalTask.sharedTaskId, published.id);
+    expect(receipt.sharedTaskId, published.id);
+    expect(receipt.status, 'pulled');
+
+    final ops = await db.syncOperationDao.getPending();
+    final sharedTaskOp =
+        ops.singleWhere((op) => op.entityType == 'shared_task');
+    final sharedTaskPayload =
+        jsonDecode(sharedTaskOp.payloadJson) as Map<String, dynamic>;
+    expect(sharedTaskPayload['assignee_id'], 'member-1');
+    expect(sharedTaskPayload['status'], 'completed');
+    final eventPayloads = ops
+        .where((op) => op.entityType == 'shared_task_update_event')
+        .map((op) => jsonDecode(op.payloadJson) as Map<String, dynamic>)
+        .toList();
+    expect(
+      eventPayloads.any(
+        (payload) =>
+            (payload['changed_fields'] as List).contains('assignee_id') &&
+            (payload['changed_fields'] as List).contains('status'),
+      ),
+      isTrue,
+    );
+    expect(
+      eventPayloads.any(
+        (payload) =>
+            (payload['changed_fields'] as List).length == 1 &&
+            (payload['changed_fields'] as List).single == 'status',
+      ),
+      isTrue,
+    );
   });
 
   test('class members cannot publish shared tasks unless owner or admin',
@@ -233,7 +451,11 @@ void main() {
     );
 
     final ops = await db.syncOperationDao.getPending();
-    expect(ops.single.entityType, 'shared_task');
+    expect(ops.where((op) => op.entityType == 'shared_task'), hasLength(1));
+    expect(
+      ops.where((op) => op.entityType == 'shared_task_update_event'),
+      hasLength(1),
+    );
   });
 
   test('pending join requests cannot publish or read shared tasks', () async {
@@ -692,9 +914,20 @@ void main() {
     expect(receipts.single.status, 'ignored');
 
     final ops = await db.syncOperationDao.getPending();
-    expect(ops, hasLength(1));
-    expect(ops.single.entityType, 'shared_task_receipt');
-    expect(jsonDecode(ops.single.payloadJson)['status'], 'ignored');
+    expect(
+      ops.where((op) => op.entityType == 'shared_task_receipt'),
+      hasLength(1),
+    );
+    final receiptOp =
+        ops.singleWhere((op) => op.entityType == 'shared_task_receipt');
+    expect(jsonDecode(receiptOp.payloadJson)['status'], 'ignored');
+    final updateEvents =
+        ops.where((op) => op.entityType == 'shared_task_update_event');
+    expect(updateEvents, hasLength(1));
+    expect(
+      jsonDecode(updateEvents.single.payloadJson)['changed_fields'],
+      ['ignored'],
+    );
   });
 
   test('ignored shared tasks stay stored and can be restored', () async {
@@ -775,7 +1008,10 @@ void main() {
     final personalTask = await repository.pullToTodo(task, userId: 'user-1');
 
     final ops = await db.syncOperationDao.getPending();
-    expect(ops.map((op) => op.entityType), ['task', 'shared_task_receipt']);
+    expect(
+      ops.map((op) => op.entityType),
+      ['task', 'shared_task_receipt', 'shared_task_update_event'],
+    );
     expect(personalTask.sharedTaskId, task.id);
     expect(personalTask.courseName, '高数班');
   });

@@ -167,6 +167,156 @@ abstract class AppLocalizations {
   /// **'Calendar'**
   String get navCalendar;
 
+  /// No description provided for @inboxWeekPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 7 days'**
+  String get inboxWeekPlanTitle;
+
+  /// No description provided for @inboxWeekReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly review'**
+  String get inboxWeekReview;
+
+  /// No description provided for @inboxOverdueReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review overdue'**
+  String get inboxOverdueReview;
+
+  /// No description provided for @overdueReviewProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get overdueReviewProcessing;
+
+  /// No description provided for @overdueReviewAllTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'All tomorrow'**
+  String get overdueReviewAllTomorrow;
+
+  /// No description provided for @overdueReviewTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to tomorrow'**
+  String get overdueReviewTomorrow;
+
+  /// No description provided for @overdueReviewNoTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No overdue tasks need review today.'**
+  String get overdueReviewNoTasks;
+
+  /// No description provided for @overdueReviewPendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} overdue tasks. Reschedule individually or move all to tomorrow.'**
+  String overdueReviewPendingHint(int count);
+
+  /// No description provided for @overdueReviewReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescheduling keeps the original reminder times.'**
+  String get overdueReviewReminderHint;
+
+  /// No description provided for @overdueReviewSelectToReschedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get overdueReviewSelectToReschedule;
+
+  /// No description provided for @overdueReviewSelectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move selected tasks to one date while keeping each original time and reminder.'**
+  String get overdueReviewSelectionHint;
+
+  /// No description provided for @overdueReviewSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected {count}'**
+  String overdueReviewSelectedCount(int count);
+
+  /// No description provided for @overdueReviewSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get overdueReviewSelectAll;
+
+  /// No description provided for @overdueReviewDeselectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get overdueReviewDeselectAll;
+
+  /// No description provided for @overdueReviewMoveSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date · {count}'**
+  String overdueReviewMoveSelected(int count);
+
+  /// No description provided for @overdueReviewSelectTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Select task {title}'**
+  String overdueReviewSelectTask(String title);
+
+  /// No description provided for @overdueReviewMoveSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescheduled {count} tasks.'**
+  String overdueReviewMoveSuccess(int count);
+
+  /// No description provided for @overdueReviewMovePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved {success}; {failed} remain overdue. You can retry.'**
+  String overdueReviewMovePartial(int success, int failed);
+
+  /// No description provided for @overdueReviewMoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reschedule tasks. Try again.'**
+  String get overdueReviewMoveFailed;
+
+  /// No description provided for @inboxTasksLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading tasks'**
+  String get inboxTasksLoading;
+
+  /// No description provided for @inboxTasksLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks couldn\'t be loaded'**
+  String get inboxTasksLoadError;
+
+  /// No description provided for @inboxTasksRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get inboxTasksRetry;
+
+  /// No description provided for @inboxTasksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks yet'**
+  String get inboxTasksEmpty;
+
+  /// No description provided for @inboxSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching tasks'**
+  String get inboxSearchEmpty;
+
+  /// No description provided for @inboxCategoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks in this category'**
+  String get inboxCategoryEmpty;
+
   /// No description provided for @navCapture.
   ///
   /// In en, this message translates to:
@@ -701,11 +851,137 @@ abstract class AppLocalizations {
   /// **'{count} tasks'**
   String calendarTaskCount(Object count);
 
+  /// No description provided for @calendarTimelineSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline for the selected day, {count} tasks'**
+  String calendarTimelineSemantics(Object count);
+
+  /// No description provided for @calendarTimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day timeline'**
+  String get calendarTimelineTitle;
+
+  /// No description provided for @calendarAgendaOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'View schedule'**
+  String get calendarAgendaOpen;
+
+  /// No description provided for @calendarAgendaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule for {date}'**
+  String calendarAgendaTitle(String date);
+
+  /// No description provided for @calendarAgendaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a task to edit or an open time to add one.'**
+  String get calendarAgendaHint;
+
+  /// No description provided for @calendarAgendaNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get calendarAgendaNow;
+
+  /// No description provided for @calendarAgendaAddAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task at {time}'**
+  String calendarAgendaAddAt(String time);
+
+  /// No description provided for @calendarAgendaTaskAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {time}'**
+  String calendarAgendaTaskAt(String title, String time);
+
   /// No description provided for @calendarNoTasks.
   ///
   /// In en, this message translates to:
   /// **'No tasks for this day'**
   String get calendarNoTasks;
+
+  /// No description provided for @calendarScheduleTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan this day'**
+  String get calendarScheduleTask;
+
+  /// No description provided for @calendarScheduleTaskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New tasks will default to this date'**
+  String get calendarScheduleTaskHint;
+
+  /// No description provided for @calendarPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan for {date}'**
+  String calendarPlanTitle(String date);
+
+  /// No description provided for @calendarPlanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose existing tasks to add to this day. Their times will be preserved.'**
+  String get calendarPlanHint;
+
+  /// No description provided for @calendarPlanEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move existing tasks here, or create a new task.'**
+  String get calendarPlanEmptyHint;
+
+  /// No description provided for @calendarPlanNoCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'No other tasks to schedule'**
+  String get calendarPlanNoCandidates;
+
+  /// No description provided for @calendarPlanNewTask.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get calendarPlanNewTask;
+
+  /// No description provided for @calendarPlanChooseTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose tasks to schedule'**
+  String get calendarPlanChooseTasks;
+
+  /// No description provided for @calendarPlanSaveSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule {count}'**
+  String calendarPlanSaveSelected(int count);
+
+  /// No description provided for @calendarPlanOriginalDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently {date}'**
+  String calendarPlanOriginalDue(String date);
+
+  /// No description provided for @calendarPlanPartialFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled {success}; {failed} failed. You can retry.'**
+  String calendarPlanPartialFailure(int success, int failed);
+
+  /// No description provided for @calendarPlanScheduleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule tasks for this day'**
+  String get calendarPlanScheduleAction;
+
+  /// No description provided for @calendarPlanSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled {count} tasks'**
+  String calendarPlanSaved(int count);
 
   /// No description provided for @calendarPickAnotherDay.
   ///
@@ -718,6 +994,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Long press a task to move it to another date'**
   String get calendarRescheduleHint;
+
+  /// No description provided for @taskRescheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule task'**
+  String get taskRescheduleTitle;
+
+  /// No description provided for @taskReschedulePreserveTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the original due time · {time}'**
+  String taskReschedulePreserveTime(String time);
+
+  /// No description provided for @taskRescheduleChooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get taskRescheduleChooseDate;
+
+  /// No description provided for @taskRescheduleChooseDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date from the calendar'**
+  String get taskRescheduleChooseDateHint;
+
+  /// No description provided for @taskRescheduleSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date updated'**
+  String get taskRescheduleSuccess;
 
   /// No description provided for @calendarMonthView.
   ///
@@ -857,6 +1163,12 @@ abstract class AppLocalizations {
   /// **'Reminders'**
   String get editTaskReminders;
 
+  /// No description provided for @editTaskReminderPastDueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The deadline has passed, so an advance reminder can\'t be set. Adjust the deadline to add one.'**
+  String get editTaskReminderPastDueHint;
+
   /// No description provided for @editTaskReminderValue.
   ///
   /// In en, this message translates to:
@@ -892,6 +1204,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No source text available.'**
   String get editTaskNoSourceText;
+
+  /// No description provided for @editTaskUnsavedChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard unsaved changes?'**
+  String get editTaskUnsavedChangesTitle;
+
+  /// No description provided for @editTaskUnsavedChangesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes will not be saved if you leave.'**
+  String get editTaskUnsavedChangesMessage;
+
+  /// No description provided for @editTaskContinueEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue editing'**
+  String get editTaskContinueEditing;
+
+  /// No description provided for @editTaskDiscardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get editTaskDiscardChanges;
 
   /// No description provided for @coursesTitle.
   ///
@@ -1049,6 +1385,66 @@ abstract class AppLocalizations {
   /// **'No shared tasks right now'**
   String get spacesSharedPoolEmpty;
 
+  /// No description provided for @spacesSharedTasksLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading shared tasks'**
+  String get spacesSharedTasksLoading;
+
+  /// No description provided for @spacesSharedTasksLoadFailedRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load shared tasks. Tap to retry.'**
+  String get spacesSharedTasksLoadFailedRetry;
+
+  /// No description provided for @spacesPendingTasksAccessibilityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending shared tasks: {count}'**
+  String spacesPendingTasksAccessibilityLabel(int count);
+
+  /// No description provided for @sharedPoolFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get sharedPoolFilterAll;
+
+  /// No description provided for @sharedPoolFilterUnclaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unclaimed'**
+  String get sharedPoolFilterUnclaimed;
+
+  /// No description provided for @sharedPoolFilterMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get sharedPoolFilterMine;
+
+  /// No description provided for @sharedPoolNoUnclaimedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No unclaimed tasks right now'**
+  String get sharedPoolNoUnclaimedTasks;
+
+  /// No description provided for @sharedPoolNoMineTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks assigned to you right now'**
+  String get sharedPoolNoMineTasks;
+
+  /// No description provided for @sharedPoolUnknownSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed space'**
+  String get sharedPoolUnknownSpace;
+
+  /// No description provided for @sharedPoolSpaceTaskCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tasks'**
+  String sharedPoolSpaceTaskCount(int count);
+
   /// No description provided for @spacesSummaryNoSharedTasks.
   ///
   /// In en, this message translates to:
@@ -1126,6 +1522,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage Space'**
   String get spacesManage;
+
+  /// No description provided for @spacesActivityEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite someone to collaborate'**
+  String get spacesActivityEmptyTitle;
+
+  /// No description provided for @spacesActivityEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Member updates appear here.'**
+  String get spacesActivityEmptyHint;
+
+  /// No description provided for @spacesInviteMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a member'**
+  String get spacesInviteMember;
+
+  /// No description provided for @spacesInvitePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a space to invite to'**
+  String get spacesInvitePickerTitle;
+
+  /// No description provided for @spacesInvitePickerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a space to open the system share sheet with its invite code.'**
+  String get spacesInvitePickerHint;
+
+  /// No description provided for @spacesShareInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Share invite'**
+  String get spacesShareInvite;
+
+  /// No description provided for @spacesInviteShareMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Join my “{spaceName}” space on Allflow. Open Allflow, go to “Spaces → Join space,” and enter invite code: {inviteCode}.'**
+  String spacesInviteShareMessage(String spaceName, String inviteCode);
+
+  /// No description provided for @spacesInviteShareFallbackCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'The share sheet could not open, so the invite code was copied for you to send manually.'**
+  String get spacesInviteShareFallbackCopied;
 
   /// No description provided for @spacesCopyInviteCode.
   ///
@@ -1313,6 +1757,36 @@ abstract class AppLocalizations {
   /// **'Edit Shared Task'**
   String get sharedTaskEditTitle;
 
+  /// No description provided for @sharedTaskViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View task details'**
+  String get sharedTaskViewDetails;
+
+  /// No description provided for @sharedTaskNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get sharedTaskNoteLabel;
+
+  /// No description provided for @sharedTaskSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source text'**
+  String get sharedTaskSourceLabel;
+
+  /// No description provided for @sharedTaskTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a task title.'**
+  String get sharedTaskTitleRequired;
+
+  /// No description provided for @sharedTaskSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the shared task. Please try again.'**
+  String get sharedTaskSaveFailed;
+
   /// No description provided for @sharedTaskDeleteTitle.
   ///
   /// In en, this message translates to:
@@ -1336,6 +1810,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preferences'**
   String get settingsPreferences;
+
+  /// No description provided for @settingsDiagnosticsSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics & Support'**
+  String get settingsDiagnosticsSupport;
+
+  /// No description provided for @settingsDiagnosticsNotificationTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification test'**
+  String get settingsDiagnosticsNotificationTest;
+
+  /// No description provided for @settingsDiagnosticsTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get settingsDiagnosticsTest;
+
+  /// No description provided for @settingsDiagnosticsSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync diagnostics'**
+  String get settingsDiagnosticsSync;
+
+  /// No description provided for @settingsDiagnosticsDiagnose.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get settingsDiagnosticsDiagnose;
+
+  /// No description provided for @settingsDiagnosticsRunLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime log'**
+  String get settingsDiagnosticsRunLog;
+
+  /// No description provided for @settingsDiagnosticsView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get settingsDiagnosticsView;
+
+  /// No description provided for @settingsDiagnosticsSendTestNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Send test notification'**
+  String get settingsDiagnosticsSendTestNotification;
+
+  /// No description provided for @settingsDiagnosticsTestNotificationSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Test notification requested. Check your notification shade.'**
+  String get settingsDiagnosticsTestNotificationSubmitted;
+
+  /// No description provided for @settingsDiagnosticsNotificationPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are disabled. Allow Allflow to send notifications.'**
+  String get settingsDiagnosticsNotificationPermissionDenied;
+
+  /// No description provided for @settingsDiagnosticsNotificationServiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification service is unavailable. Check the runtime log.'**
+  String get settingsDiagnosticsNotificationServiceUnavailable;
+
+  /// No description provided for @settingsDiagnosticsNotificationReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load notification diagnostics'**
+  String get settingsDiagnosticsNotificationReadFailed;
+
+  /// No description provided for @settingsDiagnosticsSystemCapabilities.
+  ///
+  /// In en, this message translates to:
+  /// **'System capabilities'**
+  String get settingsDiagnosticsSystemCapabilities;
+
+  /// No description provided for @settingsDiagnosticsReminderQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder queue'**
+  String get settingsDiagnosticsReminderQueue;
+
+  /// No description provided for @settingsDiagnosticsDeviceAndRecentActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Device & recent activity'**
+  String get settingsDiagnosticsDeviceAndRecentActions;
+
+  /// No description provided for @settingsDiagnosticsNotificationPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsDiagnosticsNotificationPermission;
+
+  /// No description provided for @settingsDiagnosticsScheduleMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduling mode'**
+  String get settingsDiagnosticsScheduleMode;
+
+  /// No description provided for @settingsDiagnosticsExactAlarmPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact-alarm permission'**
+  String get settingsDiagnosticsExactAlarmPermission;
+
+  /// No description provided for @settingsDiagnosticsDeliveryTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery timing'**
+  String get settingsDiagnosticsDeliveryTiming;
+
+  /// No description provided for @settingsDiagnosticsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get settingsDiagnosticsEnabled;
+
+  /// No description provided for @settingsDiagnosticsDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get settingsDiagnosticsDisabled;
+
+  /// No description provided for @settingsDiagnosticsGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted'**
+  String get settingsDiagnosticsGranted;
+
+  /// No description provided for @settingsDiagnosticsNotGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not granted'**
+  String get settingsDiagnosticsNotGranted;
+
+  /// No description provided for @settingsDiagnosticsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get settingsDiagnosticsReady;
+
+  /// No description provided for @settingsDiagnosticsNotGuaranteedTimely.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing not guaranteed'**
+  String get settingsDiagnosticsNotGuaranteedTimely;
+
+  /// No description provided for @settingsDiagnosticsExactAlarmWhileIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact alarm while idle'**
+  String get settingsDiagnosticsExactAlarmWhileIdle;
+
+  /// No description provided for @settingsDiagnosticsEnableExactAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable exact-alarm access'**
+  String get settingsDiagnosticsEnableExactAlarm;
+
+  /// No description provided for @settingsDiagnosticsSystemPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending in system'**
+  String get settingsDiagnosticsSystemPending;
+
+  /// No description provided for @settingsDiagnosticsItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} item} other{{count} items}}'**
+  String settingsDiagnosticsItemCount(int count);
+
+  /// No description provided for @settingsDiagnosticsFutureLocalReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Future local reminders'**
+  String get settingsDiagnosticsFutureLocalReminders;
+
+  /// No description provided for @settingsDiagnosticsNextReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Next reminder'**
+  String get settingsDiagnosticsNextReminder;
+
+  /// No description provided for @settingsDiagnosticsNextNotificationId.
+  ///
+  /// In en, this message translates to:
+  /// **'Next notification ID'**
+  String get settingsDiagnosticsNextNotificationId;
+
+  /// No description provided for @settingsDiagnosticsBackgroundRestrictions.
+  ///
+  /// In en, this message translates to:
+  /// **'Background restrictions'**
+  String get settingsDiagnosticsBackgroundRestrictions;
+
+  /// No description provided for @settingsDiagnosticsCheckManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Check manually'**
+  String get settingsDiagnosticsCheckManually;
+
+  /// No description provided for @settingsDiagnosticsMostRecentAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Most recent action'**
+  String get settingsDiagnosticsMostRecentAction;
+
+  /// No description provided for @settingsDiagnosticsActionResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Action result'**
+  String get settingsDiagnosticsActionResult;
+
+  /// No description provided for @settingsDiagnosticsActionTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Action task'**
+  String get settingsDiagnosticsActionTask;
+
+  /// No description provided for @settingsDiagnosticsActionTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Action time'**
+  String get settingsDiagnosticsActionTime;
+
+  /// No description provided for @settingsDiagnosticsActionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Action error'**
+  String get settingsDiagnosticsActionError;
+
+  /// No description provided for @settingsDiagnosticsNoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get settingsDiagnosticsNoValue;
+
+  /// No description provided for @settingsDiagnosticsBackgroundGuidanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Background reminders'**
+  String get settingsDiagnosticsBackgroundGuidanceTitle;
+
+  /// No description provided for @settingsDiagnosticsBackgroundGuidanceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'If reminders arrive only while Allflow is open, allow background activity, exclude Allflow from battery optimization, and enable auto-start in system settings.'**
+  String get settingsDiagnosticsBackgroundGuidanceMessage;
+
+  /// No description provided for @settingsDiagnosticsRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh diagnostics'**
+  String get settingsDiagnosticsRefresh;
+
+  /// No description provided for @settingsDiagnosticsReadAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get settingsDiagnosticsReadAgain;
+
+  /// No description provided for @settingsDiagnosticsExactAlarmEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact-alarm access is enabled'**
+  String get settingsDiagnosticsExactAlarmEnabled;
+
+  /// No description provided for @settingsDiagnosticsExactAlarmNotGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact-alarm access was not granted. Delivery may be late.'**
+  String get settingsDiagnosticsExactAlarmNotGranted;
+
+  /// No description provided for @settingsNotificationActionCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed successfully'**
+  String get settingsNotificationActionCompleted;
+
+  /// No description provided for @settingsNotificationActionSnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed successfully'**
+  String get settingsNotificationActionSnoozed;
+
+  /// No description provided for @settingsNotificationActionIgnored.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignored'**
+  String get settingsNotificationActionIgnored;
+
+  /// No description provided for @settingsNotificationActionInvalidPayload.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid payload'**
+  String get settingsNotificationActionInvalidPayload;
+
+  /// No description provided for @settingsNotificationActionUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported action'**
+  String get settingsNotificationActionUnsupported;
+
+  /// No description provided for @settingsNotificationActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Action failed'**
+  String get settingsNotificationActionFailed;
+
+  /// No description provided for @settingsSyncRetryNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry sync now'**
+  String get settingsSyncRetryNow;
+
+  /// No description provided for @settingsSyncReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load sync diagnostics'**
+  String get settingsSyncReadFailed;
+
+  /// No description provided for @settingsSyncCurrentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Current status'**
+  String get settingsSyncCurrentStatus;
+
+  /// No description provided for @settingsSyncPendingUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending upload'**
+  String get settingsSyncPendingUpload;
+
+  /// No description provided for @settingsSyncFailedQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed queue'**
+  String get settingsSyncFailedQueue;
+
+  /// No description provided for @settingsSyncRecentSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Most recent success'**
+  String get settingsSyncRecentSuccess;
+
+  /// No description provided for @settingsSyncRecentFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Most recent failure'**
+  String get settingsSyncRecentFailure;
+
+  /// No description provided for @settingsSyncRecentError.
+  ///
+  /// In en, this message translates to:
+  /// **'Most recent error'**
+  String get settingsSyncRecentError;
+
+  /// No description provided for @settingsSyncWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to sync'**
+  String get settingsSyncWaiting;
+
+  /// No description provided for @settingsSyncIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle'**
+  String get settingsSyncIdle;
+
+  /// No description provided for @settingsSyncUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading'**
+  String get settingsSyncUploading;
+
+  /// No description provided for @settingsSyncPulling.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading'**
+  String get settingsSyncPulling;
 
   /// No description provided for @settingsAppTheme.
   ///
@@ -1418,7 +2276,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSaveSourceText.
   ///
   /// In en, this message translates to:
-  /// **'Save Source Text'**
+  /// **'Save source text to tasks'**
   String get settingsSaveSourceText;
 
   /// No description provided for @settingsAiParsingPrivacy.
@@ -1432,6 +2290,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Provider'**
   String get settingsPrivacyProvider;
+
+  /// No description provided for @settingsAiPrivacyDataHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Data used for parsing'**
+  String get settingsAiPrivacyDataHeading;
+
+  /// No description provided for @settingsAiPrivacyDataDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'When parsing a task, its text and images are sent to DeepSeek through Allflow\'s parsing service. The source-text setting only affects task records; it does not change parsing or the on-device cache.'**
+  String get settingsAiPrivacyDataDescription;
+
+  /// No description provided for @settingsAiParseCache.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device parse cache'**
+  String get settingsAiParseCache;
+
+  /// No description provided for @settingsAiParseCacheDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} recent text inputs and results are cached on this device to avoid duplicate requests.'**
+  String settingsAiParseCacheDescription(int count);
+
+  /// No description provided for @settingsClearAiParseCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear on-device parse cache'**
+  String get settingsClearAiParseCache;
+
+  /// No description provided for @settingsClearAiParseCacheConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear parse cache?'**
+  String get settingsClearAiParseCacheConfirmTitle;
+
+  /// No description provided for @settingsClearAiParseCacheConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get settingsClearAiParseCacheConfirmButton;
+
+  /// No description provided for @settingsClearAiParseCacheConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes only the parse cache on this device. Saved tasks are unaffected; the same input will be parsed again.'**
+  String get settingsClearAiParseCacheConfirmMessage;
+
+  /// No description provided for @settingsClearAiParseCacheDone.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device parse cache cleared'**
+  String get settingsClearAiParseCacheDone;
 
   /// No description provided for @settingsSpaces.
   ///
@@ -1574,8 +2486,8 @@ abstract class AppLocalizations {
   /// No description provided for @profileMenuAboutSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Version v2.0'**
-  String get profileMenuAboutSubtitle;
+  /// **'Version {version}'**
+  String profileMenuAboutSubtitle(String version);
 
   /// No description provided for @profileLogout.
   ///
@@ -1610,8 +2522,8 @@ abstract class AppLocalizations {
   /// No description provided for @profileAboutMessage.
   ///
   /// In en, this message translates to:
-  /// **'Demo about dialog. Version v2.0.'**
-  String get profileAboutMessage;
+  /// **'Version {version}\nBuild {buildNumber}'**
+  String profileAboutMessage(String version, String buildNumber);
 
   /// No description provided for @profileMockAction.
   ///
@@ -1733,23 +2645,17 @@ abstract class AppLocalizations {
   /// **'AI parsing failed, converted to manual drafts.'**
   String get captureAiParseFallback;
 
+  /// No description provided for @capturePendingDraftsReviewFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Review or discard the existing drafts before parsing another capture.'**
+  String get capturePendingDraftsReviewFirst;
+
   /// No description provided for @captureVoiceInitFailed.
   ///
   /// In en, this message translates to:
-  /// **'System voice recognition is not installed or enabled on this device'**
+  /// **'Voice input couldn\'t start. Allow Allflow to use the microphone and try again.'**
   String get captureVoiceInitFailed;
-
-  /// No description provided for @captureVoiceStarting.
-  ///
-  /// In en, this message translates to:
-  /// **'Starting voice recognition...'**
-  String get captureVoiceStarting;
-
-  /// No description provided for @captureVoiceListening.
-  ///
-  /// In en, this message translates to:
-  /// **'Listening, please speak...'**
-  String get captureVoiceListening;
 
   /// No description provided for @captureVoiceStartTooltip.
   ///
@@ -1778,7 +2684,7 @@ abstract class AppLocalizations {
   /// No description provided for @captureVoiceRecognitionFailed.
   ///
   /// In en, this message translates to:
-  /// **'Voice recognition could not start. Check Allflow and the system speech engine microphone permissions.'**
+  /// **'Local voice recognition stopped unexpectedly. Try again.'**
   String get captureVoiceRecognitionFailed;
 
   /// No description provided for @captureProcessingTitle.
@@ -1799,11 +2705,11 @@ abstract class AppLocalizations {
   /// **'Time recognized: {time}'**
   String captureTimeRecognized(String time);
 
-  /// No description provided for @captureNoTimeHint.
+  /// No description provided for @captureCalendarDefaultDate.
   ///
   /// In en, this message translates to:
-  /// **'No clear time detected, will send to AI for parsing'**
-  String get captureNoTimeHint;
+  /// **'Default date: {date}. Add a time in your description.'**
+  String captureCalendarDefaultDate(Object date);
 
   /// No description provided for @capturePhotoComingSoon.
   ///
@@ -1864,6 +2770,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get taskUndo;
+
+  /// No description provided for @taskRescheduleUndoSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored the original time for {count} tasks.'**
+  String taskRescheduleUndoSuccess(int count);
+
+  /// No description provided for @taskRescheduleUndoPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {restored}; couldn\'t restore {failed}.'**
+  String taskRescheduleUndoPartial(int restored, int failed);
+
+  /// No description provided for @taskRescheduleUndoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore the original task times.'**
+  String get taskRescheduleUndoFailed;
+
+  /// No description provided for @taskReminderSchedulingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Task saved, but the reminder could not be scheduled. Check notification and exact alarm permissions.'**
+  String get taskReminderSchedulingFailed;
+
+  /// No description provided for @notificationScheduleModeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get notificationScheduleModeUnavailable;
 
   /// No description provided for @editTaskDeleteTitle.
   ///
@@ -1942,6 +2878,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get navBack;
+
+  /// No description provided for @spaceTaskTemplatesMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Task templates'**
+  String get spaceTaskTemplatesMenu;
+
+  /// No description provided for @spaceTaskTemplatesApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply a template'**
+  String get spaceTaskTemplatesApply;
+
+  /// No description provided for @spaceTaskTemplatesSavePersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as personal template'**
+  String get spaceTaskTemplatesSavePersonal;
+
+  /// No description provided for @spaceTaskTemplatesSaveToSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to this space'**
+  String get spaceTaskTemplatesSaveToSpace;
+
+  /// No description provided for @spaceTaskTemplatesPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a task template'**
+  String get spaceTaskTemplatesPickerTitle;
+
+  /// No description provided for @spaceTaskTemplatesSpaceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared in this space'**
+  String get spaceTaskTemplatesSpaceSection;
+
+  /// No description provided for @spaceTaskTemplatesPersonalSection.
+  ///
+  /// In en, this message translates to:
+  /// **'My templates'**
+  String get spaceTaskTemplatesPersonalSection;
+
+  /// No description provided for @spaceTaskTemplatesBuiltInSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick start'**
+  String get spaceTaskTemplatesBuiltInSection;
+
+  /// No description provided for @spaceTaskTemplatesNoShared.
+  ///
+  /// In en, this message translates to:
+  /// **'No shared templates yet. Save this task to make it available to space members.'**
+  String get spaceTaskTemplatesNoShared;
+
+  /// No description provided for @spaceTaskTemplatesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete template'**
+  String get spaceTaskTemplatesDelete;
+
+  /// No description provided for @spaceTaskTemplatesSavePersonalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save personal template'**
+  String get spaceTaskTemplatesSavePersonalTitle;
+
+  /// No description provided for @spaceTaskTemplatesSaveSpaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to space'**
+  String get spaceTaskTemplatesSaveSpaceTitle;
+
+  /// No description provided for @spaceTaskTemplatesNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Template name'**
+  String get spaceTaskTemplatesNameLabel;
+
+  /// No description provided for @spaceTaskTemplatesTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a task title before saving a template'**
+  String get spaceTaskTemplatesTitleRequired;
+
+  /// No description provided for @spaceTaskTemplatesSavedPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal template saved'**
+  String get spaceTaskTemplatesSavedPersonal;
+
+  /// No description provided for @spaceTaskTemplatesSavedSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to the space; members will see it when you\'re online'**
+  String get spaceTaskTemplatesSavedSpace;
+
+  /// No description provided for @spaceTaskTemplatesSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the template'**
+  String get spaceTaskTemplatesSaveFailed;
+
+  /// No description provided for @taskChecklistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get taskChecklistTitle;
+
+  /// No description provided for @taskChecklistAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a step'**
+  String get taskChecklistAddHint;
+
+  /// No description provided for @taskChecklistRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove step'**
+  String get taskChecklistRemove;
+
+  /// No description provided for @taskChecklistProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} steps complete'**
+  String taskChecklistProgress(int completed, int total);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

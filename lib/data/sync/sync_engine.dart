@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:allflow/core/mappers/task_mapper.dart';
 import 'package:allflow/core/mappers/space_mapper.dart';
 import 'package:allflow/core/mappers/shared_task_mapper.dart';
+import 'package:allflow/core/mappers/space_task_template_mapper.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/data/sync/sync_queue.dart';
 import 'package:allflow/data/sync/sync_cursor_store.dart';
@@ -14,6 +15,7 @@ import 'package:allflow/data/remote/supabase_task_crud_client.dart';
 import 'package:allflow/data/remote/supabase_course_client.dart';
 import 'package:allflow/data/remote/supabase_shared_task_client.dart';
 import 'package:allflow/data/remote/supabase_space_client.dart';
+import 'package:allflow/data/remote/supabase_space_task_template_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -29,6 +31,7 @@ class SyncEngine {
     SupabaseCourseClient? courseClient,
     SupabaseSharedTaskClient? sharedTaskClient,
     SupabaseSpaceClient? spaceClient,
+    SupabaseSpaceTaskTemplateClient? spaceTaskTemplateClient,
     SyncCursorStore? cursorStore,
     SharedPreferences? sharedPreferences,
     String? Function()? currentUserIdProvider,
@@ -39,6 +42,8 @@ class SyncEngine {
         _sharedTaskClient =
             sharedTaskClient ?? SupabaseSharedTaskClient(supabase!),
         _spaceClient = spaceClient ?? SupabaseSpaceClient(supabase!),
+        _spaceTaskTemplateClient = spaceTaskTemplateClient ??
+            SupabaseSpaceTaskTemplateClient(supabase),
         _cursorStore = cursorStore ?? SyncCursorStore(sharedPreferences!),
         _currentUserIdProvider =
             currentUserIdProvider ?? (() => supabase?.auth.currentUser?.id),
@@ -51,6 +56,7 @@ class SyncEngine {
   final SupabaseCourseClient _courseClient;
   final SupabaseSharedTaskClient _sharedTaskClient;
   final SupabaseSpaceClient _spaceClient;
+  final SupabaseSpaceTaskTemplateClient _spaceTaskTemplateClient;
   final SyncCursorStore _cursorStore;
   final String? Function() _currentUserIdProvider;
 
@@ -174,6 +180,17 @@ class SyncEngine {
         break;
       case 'space_member':
         await _spaceClient.upsertMember(payload);
+        break;
+      case 'space_task_template':
+        if (op.operation == 'delete') {
+          await _spaceTaskTemplateClient.softDelete(
+            op.entityId,
+            deletedAt:
+                _parseRemoteDate(payload['deleted_at']) ?? DateTime.now(),
+          );
+        } else {
+          await _spaceTaskTemplateClient.upsert(payload);
+        }
         break;
       case 'space_member_preference':
         await _spaceClient.updateMemberPreferences(payload);

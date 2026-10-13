@@ -61,6 +61,7 @@ void main() {
               AppSoftEdgeBlurEdge(
                 direction: AppEdgeFadeDirection.bottom,
                 edgeExtent: 176,
+                blurSigma: AppLargeTitleTokens.bottomEdgeBlurSigma,
               ),
             ],
             child: ColoredBox(color: Colors.red),
@@ -80,10 +81,21 @@ void main() {
     );
 
     expect(topEdge.size, 96);
+    expect(topEdge.sigma, AppPageLayoutTokens.softEdgeBlurSigma);
     expect(topEdge.controlPoints.length, 3);
     expect(topEdge.controlPoints[1].position, 0.75);
     expect(bottomEdge.size, 176);
+    expect(bottomEdge.sigma, AppLargeTitleTokens.bottomEdgeBlurSigma);
     expect(bottomEdge.controlPoints.length, 2);
+  });
+
+  test('large-title bottom edge stays compact and subtle', () {
+    expect(AppLargeTitleTokens.bottomEdgeBlurExtent, AppSpacing.lg);
+    expect(AppLargeTitleTokens.bottomEdgeBlurSigma, AppSpacing.xs);
+    expect(
+      AppLargeTitleTokens.bottomEdgeBlurExtent,
+      lessThan(AppLargeTitleTokens.topFadeContentExtent),
+    );
   });
 
   test('large title fade spans the expanded header', () {

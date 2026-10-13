@@ -1,8 +1,9 @@
 import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 
-class AppMotionIndexedStack extends StatelessWidget {
+class AppMotionIndexedStack extends StatefulWidget {
   const AppMotionIndexedStack({
     super.key,
     required this.index,
@@ -13,12 +14,30 @@ class AppMotionIndexedStack extends StatelessWidget {
   final List<Widget> children;
 
   @override
+  State<AppMotionIndexedStack> createState() => _AppMotionIndexedStackState();
+}
+
+class _AppMotionIndexedStackState extends State<AppMotionIndexedStack> {
+  double _slideDirection = 1;
+
+  @override
+  void didUpdateWidget(covariant AppMotionIndexedStack oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.index != widget.index) {
+      _slideDirection = widget.index > oldWidget.index ? 1 : -1;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final animate = !AppMotion.systemReduced(context);
     final pageIndexes = [
-      for (var childIndex = 0; childIndex < children.length; childIndex++)
-        if (childIndex != index) childIndex,
-      if (index >= 0 && index < children.length) index,
+      for (var childIndex = 0;
+          childIndex < widget.children.length;
+          childIndex++)
+        if (childIndex != widget.index) childIndex,
+      if (widget.index >= 0 && widget.index < widget.children.length)
+        widget.index,
     ];
     return Stack(
       fit: StackFit.expand,
@@ -26,9 +45,10 @@ class AppMotionIndexedStack extends StatelessWidget {
         for (final childIndex in pageIndexes)
           _MotionPage(
             key: ValueKey(childIndex),
-            selected: childIndex == index,
+            selected: childIndex == widget.index,
             animate: animate,
-            child: children[childIndex],
+            slideDirection: _slideDirection,
+            child: widget.children[childIndex],
           ),
       ],
     );
@@ -40,11 +60,13 @@ class _MotionPage extends StatefulWidget {
     super.key,
     required this.selected,
     required this.animate,
+    required this.slideDirection,
     required this.child,
   });
 
   final bool selected;
   final bool animate;
+  final double slideDirection;
   final Widget child;
 
   @override
@@ -63,8 +85,8 @@ class _MotionPageState extends State<_MotionPage> {
   @override
   void didUpdateWidget(covariant _MotionPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.selected && !oldWidget.selected) {
-      _rendered = true;
+    if (widget.selected != oldWidget.selected) {
+      _rendered = widget.selected;
     }
   }
 
@@ -89,19 +111,30 @@ class _MotionPageState extends State<_MotionPage> {
             excluding: !widget.selected,
             child: widget.animate
                 ? SingleMotionBuilder(
-                    motion: AppMotion.pageSwitchScaleMotion(context),
+                    motion: AppMotion.pageSwitchMotion(context),
+                    active: widget.selected,
                     value: widget.selected
                         ? AppMotion.visibleProgress
                         : AppMotion.hiddenProgress,
                     onAnimationStatusChanged: _handleStatus,
                     builder: (context, progress, child) {
-                      final clamped = progress.clamp(
-                        AppMotion.hiddenProgress,
-                        AppMotion.visibleProgress,
-                      );
-                      return Transform.scale(
-                        scale: AppMotion.pageSwitchScaleValue(clamped),
-                        child: child,
+                      final normalizedProgress = progress
+                          .clamp(
+                            AppMotion.hiddenProgress,
+                            AppMotion.visibleProgress,
+                          )
+                          .toDouble();
+                      return AppMotionOpacityValue(
+                        value: normalizedProgress,
+                        child: Transform.translate(
+                          offset: Offset(
+                            (AppMotion.visibleProgress - normalizedProgress) *
+                                AppMotion.pageSwitchOffset *
+                                widget.slideDirection,
+                            0,
+                          ),
+                          child: child,
+                        ),
                       );
                     },
                     child: widget.child,

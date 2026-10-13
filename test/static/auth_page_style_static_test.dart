@@ -45,9 +45,13 @@ void main() {
     expect(router, contains('_buildAuthPage(state, const OnboardingPage())'));
     expect(router, contains('_buildAuthPage(state, const LoginPage())'));
     expect(router, contains('_buildAuthPage(state, const RegisterPage())'));
-    expect(router, contains('appSecondaryPageRouteTransition('));
-    expect(router, contains('appPageRouteTransition('));
+    expect(router, contains('appRouteTransition('));
+    expect(router, isNot(contains('appSecondaryPageRouteTransition(')));
+    expect(router, isNot(contains('appPageRouteTransition(')));
     expect(router, isNot(contains('NoTransitionPage')));
+
+    final appTheme = File('lib/core/theme/app_theme.dart').readAsStringSync();
+    expect(appTheme, contains('AppPageTransitionsBuilder()'));
   });
 
   test('auth page visual dimensions are tokenized', () {

@@ -40,9 +40,8 @@ NotificationDiagnostics buildNotificationDiagnostics({
     notificationsEnabled: notificationsEnabled,
     systemPendingCount: systemPendingCount,
     localFutureReminderCount: sortedReminders.length,
-    scheduleModeLabel: exactAlarmPermissionGranted
-        ? 'exactAllowWhileIdle'
-        : 'inexactAllowWhileIdle',
+    scheduleModeLabel:
+        exactAlarmPermissionGranted ? 'exactAllowWhileIdle' : 'unavailable',
     exactAlarmRequired: !exactAlarmPermissionGranted,
     exactAlarmPermissionGranted: exactAlarmPermissionGranted,
     lastActionId: lastAction?.actionId,

@@ -2,6 +2,7 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
@@ -264,35 +265,41 @@ void main() {
 
   testWidgets('settings opens preference detail pages within pump budget',
       (tester) async {
-    await tester.pumpWidget(_buildTestApp(const SettingsPage()));
-    await tester.pumpAndSettle();
-
-    final result = await measureWidget(
-      'settings preference detail pages',
-      () async {
-        Future<void> openAndClose(String label) async {
+    for (final label in [
+      '应用主题',
+      '默认提醒',
+      '通知测试',
+      '每日摘要',
+      'AI 解析隐私',
+      '个人资料',
+    ]) {
+      final result = await measureWidget(
+        'settings open $label',
+        () async {
+          await tester.pumpWidget(
+            _buildTestApp(const SettingsPage(), key: UniqueKey()),
+          );
+          await tester.pump();
           final target = find.text(label);
           await tester.scrollUntilVisible(
             target,
             PerformanceBudget.settingsScrollDelta,
             scrollable: find.byType(Scrollable).first,
           );
+          await tester.ensureVisible(target);
+          await tester.pump();
           await tester.tap(target);
+          await tester.pump(AppMotion.pressMinVisible);
+          await tester.pump(AppMotion.normal);
           await tester.pump();
-          tester.state<NavigatorState>(find.byType(Navigator).first).pop();
-          await tester.pump();
-        }
+          final navigator =
+              tester.state<NavigatorState>(find.byType(Navigator).first);
+          expect(navigator.canPop(), isTrue, reason: '$label should open');
+        },
+      );
 
-        await openAndClose('应用主题');
-        await openAndClose('默认提醒');
-        await openAndClose('通知测试');
-        await openAndClose('每日摘要');
-        await openAndClose('AI 解析隐私');
-        await openAndClose('个人资料');
-      },
-    );
-
-    expect(result.elapsed, lessThan(PerformanceBudget.widgetHardLimit));
+      expect(result.elapsed, lessThan(PerformanceBudget.widgetHardLimit));
+    }
   });
 
   testWidgets('settings back route exits with fast motion transition', (
@@ -502,7 +509,11 @@ class _AvailableSpeech implements CaptureSpeechService {
   Future<void> cancelListening() async {}
 }
 
-Widget _buildTestApp(Widget home, {List<Override> overrides = const []}) {
+Widget _buildTestApp(
+  Widget home, {
+  List<Override> overrides = const [],
+  Key? key,
+}) {
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(_prefs),
@@ -510,6 +521,7 @@ Widget _buildTestApp(Widget home, {List<Override> overrides = const []}) {
       ...overrides,
     ],
     child: MaterialApp(
+      key: key,
       locale: const Locale('zh', 'CN'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

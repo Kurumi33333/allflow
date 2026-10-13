@@ -1,12 +1,15 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -23,12 +26,50 @@ class SettingsSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final rowIndices = <int>[];
+    for (var index = 0; index < children.length; index++) {
+      if (children[index] is SettingsActionRow ||
+          children[index] is SettingsSwitchRow) {
+        rowIndices.add(index);
+      }
+    }
+
+    final firstRowIndex = rowIndices.isEmpty ? -1 : rowIndices.first;
+    final lastRowIndex = rowIndices.isEmpty ? -1 : rowIndices.last;
+    final shapedChildren = <Widget>[];
+    for (var index = 0; index < children.length; index++) {
+      final child = children[index];
+      if (index != firstRowIndex && index != lastRowIndex) {
+        shapedChildren.add(child);
+        continue;
+      }
+
+      final isFirst = index == firstRowIndex;
+      final isLast = index == lastRowIndex;
+      shapedChildren.add(
+        _SettingsRowInkShape(
+          borderRadius: AppShapes.smoothBorderRadiusOnly(
+            topLeft: isFirst ? AppRadius.pageOptionCard : 0,
+            topRight: isFirst ? AppRadius.pageOptionCard : 0,
+            bottomLeft: isLast ? AppRadius.pageOptionCard : 0,
+            bottomRight: isLast ? AppRadius.pageOptionCard : 0,
+          ),
+          child: child,
+        ),
+      );
+    }
+
     return AppCard(
       padding: EdgeInsets.zero,
       borderRadius: AppRadius.pageOptionCard,
       showShadow: false,
       backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
-      child: Column(children: children),
+      child: Material(
+        color: Colors.transparent,
+        shape: AppShapes.smoothRect(AppRadius.pageOptionCard),
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: shapedChildren),
+      ),
     );
   }
 }
@@ -44,6 +85,7 @@ class SettingsActionRow extends StatelessWidget {
     this.onTap,
     required this.trailing,
     this.dense = false,
+    this.waitForInkFeedback = true,
   });
 
   final bool isDark;
@@ -54,9 +96,13 @@ class SettingsActionRow extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget trailing;
   final bool dense;
+  final bool waitForInkFeedback;
 
   @override
   Widget build(BuildContext context) {
+    final onTap = this.onTap;
+    final borderRadius = _SettingsRowInkShape.maybeOf(context);
+
     return AppActionRow(
       leading: Icon(
         icon,
@@ -67,7 +113,16 @@ class SettingsActionRow extends StatelessWidget {
       subtitle: subtitle,
       trailingValue: trailingValue,
       trailing: trailing,
-      onTap: onTap,
+      borderRadius: borderRadius,
+      onTap: onTap == null
+          ? null
+          : !waitForInkFeedback
+              ? onTap
+              : () {
+                  Future<void>.delayed(AppMotion.pressMinVisible, () {
+                    if (context.mounted) onTap();
+                  });
+                },
       dense: dense,
       fixedHeight: AppActionTokens.settingsRowHeight,
     );
@@ -104,6 +159,7 @@ class SettingsSwitchRow extends StatelessWidget {
       onTap: onChanged == null ? null : () => onChanged!(!value),
       trailing: Switch(value: value, onChanged: onChanged),
       dense: dense,
+      waitForInkFeedback: false,
     );
   }
 }
@@ -166,3 +222,42 @@ class SettingsDetailPage extends StatelessWidget {
   }
 }
 
+void openSettingsDetail(
+  BuildContext context, {
+  required String title,
+  required Widget child,
+  bool wrapChild = true,
+}) {
+  Navigator.of(context).push(
+    appSecondaryPageRoute(
+      builder: (_) => SettingsDetailPage(
+        title: title,
+        child: wrapChild
+            ? AppCard(
+                padding: const EdgeInsets.all(AppSpacing.cardPadding),
+                borderRadius: AppRadius.pageOptionCard,
+                showShadow: false,
+                child: child,
+              )
+            : child,
+      ),
+    ),
+  );
+}
+
+class _SettingsRowInkShape extends InheritedWidget {
+  const _SettingsRowInkShape({
+    required this.borderRadius,
+    required super.child,
+  });
+
+  final BorderRadiusGeometry borderRadius;
+
+  static BorderRadiusGeometry? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<_SettingsRowInkShape>()
+      ?.borderRadius;
+
+  @override
+  bool updateShouldNotify(_SettingsRowInkShape oldWidget) =>
+      borderRadius != oldWidget.borderRadius;
+}

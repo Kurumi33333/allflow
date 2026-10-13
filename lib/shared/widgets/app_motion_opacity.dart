@@ -2,6 +2,27 @@ import 'package:allflow/core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 
+class AppMotionOpacityValue extends StatelessWidget {
+  const AppMotionOpacityValue({
+    super.key,
+    required this.value,
+    required this.child,
+  });
+
+  final double value;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: value
+          .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
+          .toDouble(),
+      child: child,
+    );
+  }
+}
+
 class AppMotionOpacity extends StatelessWidget {
   const AppMotionOpacity({
     super.key,

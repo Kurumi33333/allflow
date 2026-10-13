@@ -26,6 +26,9 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
   final Set<int> _visitedIndexes = {_inboxIndex};
   bool _capturePanelCreated = false;
   bool _capturePanelVisible = false;
+  DateTime? _captureInitialDueAt;
+  DateTime? _calendarFocusDate;
+  var _calendarFocusRequest = 0;
 
   void _goToTab(int index) {
     if (index == _selectedIndex) return;
@@ -41,17 +44,39 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
     }
   }
 
-  void _openCapture() {
+  void _openCapture({DateTime? initialDueAt}) {
     if (_capturePanelVisible) return;
     setState(() {
       _capturePanelCreated = true;
       _capturePanelVisible = true;
+      _captureInitialDueAt = initialDueAt ?? _captureInitialDueAt;
+    });
+  }
+
+  void _openCaptureAt(DateTime dueAt) {
+    _openCapture(initialDueAt: dueAt);
+  }
+
+  void _openCalendarForDate(DateTime date) {
+    setState(() {
+      _calendarFocusDate = date;
+      _calendarFocusRequest++;
+      _visitedIndexes.add(_calendarIndex);
+      _selectedIndex = _calendarIndex;
     });
   }
 
   void _closeCapture() {
     if (!_capturePanelVisible) return;
     setState(() => _capturePanelVisible = false);
+  }
+
+  void _closeCaptureForDestination() {
+    if (!_capturePanelVisible && _captureInitialDueAt == null) return;
+    setState(() {
+      _capturePanelVisible = false;
+      _captureInitialDueAt = null;
+    });
   }
 
   @override
@@ -62,9 +87,13 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
     return MainNavigationShell(
       selectedIndex: _selectedIndex,
       pages: [
-        const InboxPage(),
+        InboxPage(onOpenCalendarDate: _openCalendarForDate),
         if (_visitedIndexes.contains(_calendarIndex))
-          const CalendarPage()
+          CalendarPage(
+            focusDate: _calendarFocusDate,
+            focusDateRequest: _calendarFocusRequest,
+            onCreateTaskAt: _openCaptureAt,
+          )
         else
           const SizedBox.shrink(),
         if (_visitedIndexes.contains(_spacesIndex))
@@ -86,7 +115,8 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
           ? CapturePanel(
               key: const Key('main-navigation-capture-panel'),
               isActive: _capturePanelVisible,
-              onDestinationOpening: _closeCapture,
+              initialDueAt: _captureInitialDueAt,
+              onDestinationOpening: _closeCaptureForDestination,
             )
           : null,
     );

@@ -13,6 +13,7 @@ import 'package:allflow/data/local/tables/local_space_members.dart';
 import 'package:allflow/data/local/tables/local_shared_tasks.dart';
 import 'package:allflow/data/local/tables/local_shared_task_receipts.dart';
 import 'package:allflow/data/local/tables/local_shared_task_update_events.dart';
+import 'package:allflow/data/local/tables/local_space_task_templates.dart';
 import 'package:allflow/data/local/tables/sync_operations.dart';
 import 'package:allflow/data/local/tables/ai_parse_cache_entries.dart';
 import 'package:allflow/data/local/tables/ocr_text_cache_entries.dart';
@@ -23,6 +24,7 @@ import 'package:allflow/data/local/daos/source_dao.dart';
 import 'package:allflow/data/local/daos/reminder_dao.dart';
 import 'package:allflow/data/local/daos/space_dao.dart';
 import 'package:allflow/data/local/daos/shared_task_dao.dart';
+import 'package:allflow/data/local/daos/space_task_template_dao.dart';
 import 'package:allflow/data/local/daos/sync_operation_dao.dart';
 
 part 'app_database.g.dart';
@@ -38,6 +40,7 @@ part 'app_database.g.dart';
     LocalSharedTasks,
     LocalSharedTaskReceipts,
     LocalSharedTaskUpdateEvents,
+    LocalSpaceTaskTemplates,
     SyncOperations,
     AiParseCacheEntries,
     OcrTextCacheEntries,
@@ -49,6 +52,7 @@ part 'app_database.g.dart';
     ReminderDao,
     SpaceDao,
     SharedTaskDao,
+    SpaceTaskTemplateDao,
     SyncOperationDao,
   ],
 )
@@ -57,7 +61,12 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 11;
+
+  Future<Set<String>> _columnNames(String tableName) async {
+    final rows = await customSelect('PRAGMA table_info($tableName)').get();
+    return {for (final row in rows) row.read<String>('name')};
+  }
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -137,6 +146,29 @@ class AppDatabase extends _$AppDatabase {
           if (from < 8) {
             await m.addColumn(localTasks, localTasks.recurrenceRule);
             await m.addColumn(localTasks, localTasks.recurrenceSourceTaskId);
+          }
+          if (from < 9) {
+            final columns = await _columnNames('local_shared_tasks');
+            if (!columns.contains('assignee_id')) {
+              await m.addColumn(localSharedTasks, localSharedTasks.assigneeId);
+            }
+            if (!columns.contains('status')) {
+              await m.addColumn(localSharedTasks, localSharedTasks.status);
+            }
+          }
+          if (from < 10) {
+            await m.createTable(localSpaceTaskTemplates);
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS '
+              'local_space_task_templates_space_updated_idx '
+              'ON local_space_task_templates (space_id, updated_at)',
+            );
+          }
+          if (from < 11) {
+            final columns = await _columnNames('local_tasks');
+            if (!columns.contains('checklist_items')) {
+              await m.addColumn(localTasks, localTasks.checklistItems);
+            }
           }
         },
       );

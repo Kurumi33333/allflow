@@ -11,6 +11,7 @@ import 'package:allflow/features/tasks/domain/task_category.dart';
 import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/models/course.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/models/space_task_stats.dart';
 import 'package:allflow/core/mappers/course_mapper.dart';
 import 'package:allflow/core/mappers/task_mapper.dart';
 
@@ -28,11 +29,27 @@ class TaskRepository {
     return rows.map(localTaskToModel).toList();
   }
 
+  Future<List<Task>> getIncomplete() async {
+    final rows = await _taskDao.getIncomplete();
+    return rows.map(localTaskToModel).toList();
+  }
+
+  Future<List<Task>> getByIds(Iterable<String> ids) async {
+    final rows = await _taskDao.getByIds(ids);
+    return rows
+        .where((row) => row.deletedAt == null)
+        .map(localTaskToModel)
+        .toList();
+  }
+
   Stream<List<Task>> watchAll() {
     return _taskDao.watchAll().map(
           (rows) => rows.map(localTaskToModel).toList(),
         );
   }
+
+  Stream<Map<String, SpaceTaskStats>> watchSpaceTaskStats() =>
+      _taskDao.watchSpaceTaskStats();
 
   Future<Task?> getById(String id) async {
     final row = await _taskDao.getById(id);
@@ -68,6 +85,7 @@ class TaskRepository {
       spaceId: categorized.spaceId,
       recurrenceRule: categorized.recurrenceRule,
       recurrenceSourceTaskId: categorized.recurrenceSourceTaskId,
+      checklistItems: categorized.checklistItems,
       createdAt: now,
       updatedAt: now,
     );
@@ -104,6 +122,7 @@ class TaskRepository {
       spaceId: categorized.spaceId,
       recurrenceRule: categorized.recurrenceRule,
       recurrenceSourceTaskId: categorized.recurrenceSourceTaskId,
+      checklistItems: categorized.checklistItems,
       createdAt: categorized.createdAt,
       updatedAt: now,
     );
@@ -141,6 +160,7 @@ class TaskRepository {
       spaceId: task.spaceId,
       recurrenceRule: task.recurrenceRule,
       recurrenceSourceTaskId: task.recurrenceSourceTaskId,
+      checklistItems: task.checklistItems,
       createdAt: task.createdAt,
       updatedAt: now,
     );

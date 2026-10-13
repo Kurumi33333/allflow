@@ -2,9 +2,9 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
-import 'package:allflow/shared/widgets/animations/app_lottie_loader.dart';
 import 'package:flutter/material.dart';
 
 class SyncStatusBanner extends StatelessWidget {
@@ -20,69 +20,57 @@ class SyncStatusBanner extends StatelessWidget {
     if (!status.isSyncing) return const SizedBox.shrink();
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final progress = status.progress;
+    final colors = AppColors.of(context);
     final title = switch (status.phase) {
-      SyncPhase.pushing => '正在上传到 Supabase，请不要退出软件',
-      SyncPhase.pulling => '正在同步 Supabase 数据，请不要退出软件',
+      SyncPhase.pushing => '上传中',
+      SyncPhase.pulling => '同步中',
       SyncPhase.idle => '',
     };
-
-    final percent = progress == null ? null : (progress * 100).round();
-    final detail = percent == null
-        ? '同步中'
-        : '$percent% (${status.completed}/${status.total})';
-    final backgroundColor =
-        isDark ? AppColors.darkSurfaceRaised : AppColors.card;
-    final borderColor = isDark ? AppColors.darkBorder : AppColors.border;
-    final textColor =
-        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
-    final secondaryTextColor =
-        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
+    final total = status.total;
+    final progressLabel =
+        total != null && total > 0 ? '${status.completed}/$total' : null;
 
     return IgnorePointer(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 260),
-        child: Container(
-          decoration: ShapeDecoration(
-            color: backgroundColor,
-            shape: AppShapes.smoothRect(
-              AppRadius.card,
-              side: BorderSide(color: borderColor),
+      child: Container(
+        decoration: ShapeDecoration(
+          color: colors.surfaceRaised,
+          shape: AppShapes.smoothRect(AppRadius.chip),
+          shadows: AppShadows.surfaceCard(isDark),
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm2,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox.square(
+              dimension: AppSpacing.md + AppSpacing.xs,
+              child: CircularProgressIndicator(
+                value: status.progress,
+                strokeWidth: 2,
+                color: colors.primary,
+                backgroundColor: colors.surfaceMuted,
+              ),
             ),
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const AppLottieLoader(size: AppSpacing.xl),
-              const SizedBox(width: AppSpacing.sm),
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style:
-                          AppTypography.captionBold.copyWith(color: textColor),
-                    ),
-                    const SizedBox(height: AppSpacing.micro),
-                    Text(
-                      detail,
-                      style: AppTypography.caption.copyWith(
-                        color: secondaryTextColor,
-                      ),
-                    ),
-                  ],
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              title,
+              style: AppTypography.labelBold.copyWith(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (progressLabel != null) ...[
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                progressLabel,
+                style: AppTypography.caption.copyWith(
+                  color: colors.textTertiary,
                 ),
               ),
             ],
-          ),
+          ],
         ),
       ),
     );

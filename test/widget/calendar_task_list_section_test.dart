@@ -2,16 +2,18 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_section.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
+import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
-import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -25,6 +27,14 @@ void main() {
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh', 'CN'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         home: Scaffold(
           body: CalendarTaskListSection(
             now: DateTime(2026, 5, 27),
@@ -98,6 +108,14 @@ void main() {
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh', 'CN'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         home: Scaffold(
           body: CalendarTaskListSection(
             now: DateTime(2026, 5, 27),
@@ -126,10 +144,10 @@ void main() {
       find.byKey(AppSlidableTaskRow.surfaceKey),
     );
     final decoration = surface.decoration;
-    expect(decoration, isA<ShapeDecoration>());
-    final shapeDecoration = decoration! as ShapeDecoration;
-    expect(shapeDecoration.color, AppColors.surfaceRaised);
-    expect(shapeDecoration.shape, isA<SmoothRectangleBorder>());
+    expect(decoration, isA<BoxDecoration>());
+    final boxDecoration = decoration! as BoxDecoration;
+    expect(boxDecoration.color, Colors.transparent);
+    expect(boxDecoration.border?.bottom, BorderSide.none);
   });
 
   testWidgets('pending rows can expose send to space action', (tester) async {
@@ -474,5 +492,53 @@ void main() {
       tester.getTopLeft(find.byKey(AppSlidableTaskRow.surfaceKey)).dx,
       AppSpacing.pageHorizontal,
     );
+  });
+
+  testWidgets(
+      'shared calendar rows open their space task without local actions',
+      (tester) async {
+    SharedTask? openedTask;
+    final sharedTask = SharedTask(
+      id: 'calendar-shared-task',
+      title: '空间汇报',
+      spaceId: 'space-1',
+      spaceName: '项目组',
+      dueAt: DateTime(2026, 5, 27, 16),
+      createdBy: 'owner-id',
+      assigneeId: 'current-user',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh', 'CN'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: Scaffold(
+          body: CalendarTaskListSection(
+            now: DateTime(2026, 5, 27),
+            tasks: const [],
+            sharedTasks: [sharedTask],
+            onTaskTap: (_) {},
+            onTaskCompleteTap: (_, __) {},
+            onTaskDelete: (_) {},
+            onSharedTaskTap: (task) => openedTask = task,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('空间汇报'), findsOneWidget);
+    expect(find.textContaining('项目组'), findsOneWidget);
+    expect(find.byType(AppSlidableTaskRow), findsNothing);
+    await tester.tap(find.text('空间汇报'));
+
+    expect(openedTask?.id, sharedTask.id);
+    expect(tester.takeException(), isNull);
   });
 }
