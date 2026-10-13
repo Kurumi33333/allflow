@@ -1751,6 +1751,24 @@ abstract class AppLocalizations {
   /// **'Listening, please speak...'**
   String get captureVoiceListening;
 
+  /// No description provided for @captureVoiceStartTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Start voice input'**
+  String get captureVoiceStartTooltip;
+
+  /// No description provided for @captureVoiceCancelTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel voice startup'**
+  String get captureVoiceCancelTooltip;
+
+  /// No description provided for @captureVoiceStopTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop voice input'**
+  String get captureVoiceStopTooltip;
+
   /// No description provided for @captureVoiceNoSpeech.
   ///
   /// In en, this message translates to:

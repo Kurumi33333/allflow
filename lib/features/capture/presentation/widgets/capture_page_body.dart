@@ -12,7 +12,7 @@ class CapturePageBody extends StatelessWidget {
     required this.quickAddSubmitText,
     required this.recognitionHint,
     required this.hasRecognizedDueAt,
-    this.isVoiceActive = false,
+    this.voiceState = CaptureVoiceState.idle,
     required this.onInputChanged,
     required this.onQuickAddSubmit,
     required this.onVoiceInputTap,
@@ -28,7 +28,7 @@ class CapturePageBody extends StatelessWidget {
   final String quickAddSubmitText;
   final String recognitionHint;
   final bool hasRecognizedDueAt;
-  final bool isVoiceActive;
+  final CaptureVoiceState voiceState;
   final ValueChanged<String> onInputChanged;
   final VoidCallback onQuickAddSubmit;
   final VoidCallback onVoiceInputTap;
@@ -63,7 +63,7 @@ class CapturePageBody extends StatelessWidget {
             onInputChanged: onInputChanged,
             recognitionHint: recognitionHint,
             hasRecognizedDueAt: hasRecognizedDueAt,
-            isVoiceActive: isVoiceActive,
+            voiceState: voiceState,
             voiceEnabled: voiceEnabled,
             voiceUnavailableMessage:
                 voiceUnavailableMessage ?? l10n.captureVoiceInitFailed,

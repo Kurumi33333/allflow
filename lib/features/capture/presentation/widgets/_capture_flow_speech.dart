@@ -35,7 +35,7 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
       if (!_isStartingVoiceCapture) {
         _voiceStopRequested = false;
       }
-      _setVoiceState(_CaptureVoiceState.idle);
+      _setVoiceState(CaptureVoiceState.idle);
       if (identical(_stopListeningFuture, trackedFuture)) {
         _stopListeningFuture = null;
       }
@@ -48,7 +48,7 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
     await _speech.stopListening();
     await _speech.cancelListening();
     _voiceSessionActive = false;
-    _setVoiceState(_CaptureVoiceState.idle);
+    _setVoiceState(CaptureVoiceState.idle);
   }
 
   Future<void> _toggleVoiceCapture() async {
@@ -64,7 +64,7 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
     }
     final isActiveListening = _voiceSessionActive ||
         _isStartingVoiceCapture ||
-        _voiceState != _CaptureVoiceState.idle ||
+        _voiceState != CaptureVoiceState.idle ||
         _speech.isListening;
     if (isActiveListening) {
       _voiceStopRequested = true;
@@ -94,7 +94,7 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
         if (!mounted || _isDisposing || !widget.isActive) return;
       }
       if (_voiceStopRequested) return;
-      _setVoiceState(_CaptureVoiceState.starting);
+      _setVoiceState(CaptureVoiceState.starting);
       _acceptSpeechResults = false;
       _speechHadResult = false;
       final ok = await _ensureSpeechReady(service);
@@ -105,7 +105,7 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
       }
       if (!ok) {
         _voiceSessionActive = false;
-        _setVoiceState(_CaptureVoiceState.idle);
+        _setVoiceState(CaptureVoiceState.idle);
         showAppFeedbackSnackBar(context, context.l10n.captureVoiceInitFailed);
         return;
       }
@@ -120,12 +120,12 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
       if (!started) {
         _acceptSpeechResults = false;
         _voiceSessionActive = false;
-        _setVoiceState(_CaptureVoiceState.idle);
+        _setVoiceState(CaptureVoiceState.idle);
         showAppFeedbackSnackBar(context, context.l10n.captureVoiceInitFailed);
         return;
       }
-      if (_voiceState == _CaptureVoiceState.starting) {
-        _setVoiceState(_CaptureVoiceState.listening);
+      if (_voiceState == CaptureVoiceState.starting) {
+        _setVoiceState(CaptureVoiceState.listening);
       }
     } finally {
       _isStartingVoiceCapture = false;
@@ -168,15 +168,15 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
           if (!mounted || _isDisposing) return;
           final stoppedUnexpectedly = !listening &&
               _acceptSpeechResults &&
-              _voiceState != _CaptureVoiceState.idle;
+              _voiceState != CaptureVoiceState.idle;
           if (stoppedUnexpectedly) {
             _voiceSessionActive = false;
-            _setVoiceState(_CaptureVoiceState.idle);
+            _setVoiceState(CaptureVoiceState.idle);
           }
           _voiceSessionActive = listening;
           _setVoiceState(listening
-              ? _CaptureVoiceState.listening
-              : _CaptureVoiceState.idle);
+              ? CaptureVoiceState.listening
+              : CaptureVoiceState.idle);
         },
         onError: (errorMsg) {
           if (!mounted || _isDisposing) return;
@@ -194,7 +194,7 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
     if (!_acceptSpeechResults) return;
     _acceptSpeechResults = false;
     _voiceSessionActive = false;
-    _setVoiceState(_CaptureVoiceState.idle);
+    _setVoiceState(CaptureVoiceState.idle);
     final noSpeechError =
         errorMsg == 'error_speech_timeout' || errorMsg == 'error_no_match';
     if (noSpeechError && _speechHadResult) return;

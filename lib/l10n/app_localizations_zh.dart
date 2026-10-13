@@ -869,6 +869,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureVoiceListening => '正在聆听，请说话...';
 
   @override
+  String get captureVoiceStartTooltip => '开始语音输入';
+  @override
+  String get captureVoiceCancelTooltip => '取消启动';
+  @override
+  String get captureVoiceStopTooltip => '停止语音输入';
+
+  @override
   String get captureVoiceNoSpeech => '没有听到语音，请再试一次';
 
   @override
