@@ -8,6 +8,4 @@ abstract final class InboxPageTokens {
   static const double overdueAccentAlpha = 0.9;
   static const double cardBorderAlpha = 0.55;
   static const double cardRadius = AppSpacing.md4;
-  static const double completedTitleAlpha = 0.82;
-  static const double completedTimeAlpha = 0.8;
 }

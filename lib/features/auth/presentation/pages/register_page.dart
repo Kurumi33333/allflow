@@ -59,16 +59,10 @@ class _RegisterPageState extends State<RegisterPage> {
           _feedbackType = _FeedbackType.success;
         });
       }
-    } on AuthException catch (error) {
+    } catch (error) {
       if (!mounted) return;
       setState(() {
         _errorText = mapAuthError(error, context.l10n);
-        _feedbackType = _FeedbackType.error;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _errorText = context.l10n.authUnknownError;
         _feedbackType = _FeedbackType.error;
       });
     } finally {

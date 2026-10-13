@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_bottom_panel_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
@@ -66,6 +67,8 @@ class _EditTaskReminderSheetState extends State<_EditTaskReminderSheet> {
   int _customValueIndex = 0;
   TaskReminderCustomUnit _customUnit = TaskReminderCustomUnit.minute;
 
+  bool get _deadlineHasPassed => widget.dueAt.isBefore(_openedAt);
+
   @override
   void initState() {
     super.initState();
@@ -95,43 +98,55 @@ class _EditTaskReminderSheetState extends State<_EditTaskReminderSheet> {
     return AppBottomActionSheet(
       surfaceKey: _EditTaskReminderSheet.sheetKey,
       height: _sheetHeight,
-      actions: Row(
-        children: [
-          Expanded(
-            child: AppButton(
-              label: '添加',
-              size: AppActionSize.sm,
-              variant: AppActionVariant.secondary,
-              onPressed: _currentCandidate == null ? null : _addCurrent,
+      actions: _deadlineHasPassed
+          ? Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    label: '完成',
+                    size: AppActionSize.sm,
+                    onPressed: _finish,
+                  ),
+                ),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    label: '添加',
+                    size: AppActionSize.sm,
+                    variant: AppActionVariant.secondary,
+                    onPressed: _currentCandidate == null ? null : _addCurrent,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: AppButton(
+                    label: '完成',
+                    size: AppActionSize.sm,
+                    onPressed: _finish,
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: AppButton(
-              label: '完成',
-              size: AppActionSize.sm,
-              onPressed: () {
-                Navigator.of(context).pop(
-                  _completedLeadMinutes,
-                );
-              },
-            ),
-          ),
-        ],
-      ),
       children: [
         _buildHeader(context),
         const SizedBox(height: AppSpacing.md),
         _buildSelectedReminders(context),
         const SizedBox(height: AppSpacing.md),
         SizedBox(
-          height: _pickerHeight,
-          child: _mode == _ReminderPickerMode.preset
-              ? _buildPresetPicker(context)
-              : _buildCustomPickers(context),
+          height: _pickerContentHeight,
+          child: _deadlineHasPassed
+              ? _buildPastDueNotice(context)
+              : _mode == _ReminderPickerMode.preset
+                  ? _buildPresetPicker(context)
+                  : _buildCustomPickers(context),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        _buildModeAction(context),
+        if (!_deadlineHasPassed) ...[
+          const SizedBox(height: AppSpacing.sm),
+          _buildModeAction(context),
+        ],
       ],
     );
   }
@@ -178,6 +193,10 @@ class _EditTaskReminderSheetState extends State<_EditTaskReminderSheet> {
       now: _openedAt,
       leadMinutes: [minutes],
     ).isNotEmpty;
+  }
+
+  void _finish() {
+    Navigator.of(context).pop(_completedLeadMinutes);
   }
 
   void _addCurrent() {

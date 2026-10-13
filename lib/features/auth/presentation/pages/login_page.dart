@@ -1,4 +1,5 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/features/auth/presentation/auth_error_mapper.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_page_shell.dart';
@@ -43,12 +44,13 @@ class _LoginPageState extends State<LoginPage> {
       );
       if (!mounted) return;
       context.go(AppRoutes.home);
-    } on AuthException catch (error) {
+    } catch (error) {
+      AppLog.info(
+        'auth',
+        'sign-in failed: ${authErrorDebugCategory(error)}',
+      );
       if (!mounted) return;
       setState(() => _errorText = mapAuthError(error, context.l10n));
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _errorText = context.l10n.authUnknownError);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -66,9 +68,9 @@ class _LoginPageState extends State<LoginPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.loginPasswordResetSent)),
       );
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
-      setState(() => _errorText = context.l10n.authUnknownError);
+      setState(() => _errorText = mapAuthError(error, context.l10n));
     }
   }
 

@@ -1,13 +1,21 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/auth/current_user.dart';
+import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/remote/supabase_space_client.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/spaces/data/space_repository.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
+import 'package:allflow/features/spaces/presentation/providers/space_accent_colors_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_dialogs.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -64,7 +72,7 @@ Future<void> joinSpaceByCode({
     fallback: settings.displayName,
     emailFallback: settings.email,
   );
-  final avatarUrl = currentUser.userMetadata?['avatar_url'] as String?;
+  final avatarUrl = currentUserAvatarUrlOrNull();
   await client.joinSpace(
     spaceId,
     currentUser.id,
@@ -133,6 +141,70 @@ int _memberCountFromJoinRow(Map<String, dynamic> row) {
 
 void ignoreSharedTask(WidgetRef ref, SharedTask task) {
   ref.read(sharedTasksProvider.notifier).ignoreTask(task.id);
+}
+
+Future<void> chooseSpaceAccentColor({
+  required BuildContext context,
+  required WidgetRef ref,
+  required String spaceId,
+}) async {
+  const colors = <({String name, Color color})>[
+    (name: '蓝色', color: AppColors.primary),
+    (name: '紫色', color: AppColors.sharedFg),
+    (name: '绿色', color: AppColors.success),
+    (name: '橙色', color: AppColors.warning),
+    (name: '红色', color: AppColors.danger),
+  ];
+  final current = ref.read(spaceAccentColorsProvider)[spaceId];
+  final selected = await showDialog<int>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('空间颜色'),
+      content: Wrap(
+        spacing: AppSpacing.md,
+        runSpacing: AppSpacing.md,
+        children: [
+          for (final item in colors)
+            Tooltip(
+              message: item.name,
+              child: AppPressableSurface(
+                onPressed: () => Navigator.of(dialogContext).pop(
+                  item.color.toARGB32(),
+                ),
+                customBorder: const CircleBorder(),
+                padding: const EdgeInsets.all(AppSpacing.xs),
+                child: CircleAvatar(
+                  radius: AppSpacing.md,
+                  backgroundColor: item.color,
+                  child: current == item.color.toARGB32()
+                      ? Icon(
+                          AppIcons.check,
+                          color: Colors.white,
+                          size: AppSpacing.md,
+                        )
+                      : null,
+                ),
+              ),
+            ),
+        ],
+      ),
+      actions: [
+        AppButton(
+          onPressed: () => Navigator.of(dialogContext).pop(-1),
+          label: '恢复默认色',
+          variant: AppActionVariant.tertiary,
+          size: AppActionSize.sm,
+          expand: false,
+          backgroundColor: Colors.transparent,
+        ),
+      ],
+    ),
+  );
+  if (selected == null || !context.mounted) return;
+  await ref.read(spaceAccentColorsProvider.notifier).setColor(
+        spaceId,
+        selected == -1 ? null : selected,
+      );
 }
 
 Future<void> pullSharedTask(WidgetRef ref, SharedTask task) async {

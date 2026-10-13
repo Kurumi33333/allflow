@@ -1,15 +1,20 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/models/task.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-const _captureDraftsKey = 'capture.drafts';
-const _captureSourceTextKey = 'capture.source_text';
-const _captureProcessingKey = 'capture.processing';
-const _captureAiRawResponseKey = 'capture.ai_raw_response';
+const _legacyCaptureDraftsKey = 'capture.drafts';
+const _legacyCaptureSourceTextKey = 'capture.source_text';
+const _legacyCaptureProcessingKey = 'capture.processing';
+const _legacyCaptureAiRawResponseKey = 'capture.ai_raw_response';
+const _captureSnapshotKeyPrefix = 'capture.drafts.v2.';
 
 class CaptureDraftState {
   const CaptureDraftState({
@@ -46,36 +51,57 @@ final captureDraftsProvider =
 );
 
 class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
+  late String _activeUserId;
+  late Future<void> _migrationFuture;
+  StreamSubscription<String>? _authSubscription;
+  int _scopeRevision = 0;
+
+  @protected
+  String get currentUserId => currentUserIdOrLocal();
+
+  @protected
+  Stream<String> get authUserChanges {
+    try {
+      return Supabase.instance.client.auth.onAuthStateChange.map(
+        (authState) => authState.session?.user.id ?? localUserId,
+      );
+    } catch (_) {
+      return const Stream<String>.empty();
+    }
+  }
+
   @override
   CaptureDraftState build() {
     final prefs = ref.watch(sharedPreferencesProvider);
-    if (prefs.containsKey(_captureProcessingKey)) {
-      AppLog.fireAndReport(
-        prefs.remove(_captureProcessingKey).then<void>((_) {}),
-        module: 'capture',
-        operation: 'clear stale processing flag failed',
-      );
-    }
-    return CaptureDraftState(
-      drafts: _readDrafts(prefs),
-      sourceText: prefs.getString(_captureSourceTextKey),
-      aiRawResponse: prefs.getString(_captureAiRawResponseKey),
-    );
+    _activeUserId = currentUserId;
+    final migratedStates = _migrateLegacySnapshot(prefs);
+    _authSubscription = authUserChanges.listen(_activateUser);
+    ref.onDispose(() => _authSubscription?.cancel());
+    return migratedStates[_activeUserId] ??
+        _readUserSnapshot(prefs, _activeUserId);
   }
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
-  void setDrafts(List<Task> drafts,
-      {String? sourceText, String? aiRawResponse}) {
-    state = CaptureDraftState(
-      drafts: drafts,
-      sourceText:
-          sourceText?.trim().isEmpty ?? true ? null : sourceText?.trim(),
-      aiRawResponse:
-          aiRawResponse?.trim().isEmpty ?? true ? null : aiRawResponse?.trim(),
+  bool setDrafts(
+    List<Task> drafts, {
+    String? sourceText,
+    String? aiRawResponse,
+    String? userId,
+  }) {
+    final ownerId = userId ?? _activeUserId;
+    final snapshot = CaptureDraftState(
+      drafts: drafts
+          .where((task) => task.userId == ownerId)
+          .toList(growable: false),
+      sourceText: _nonEmptyText(sourceText),
+      aiRawResponse: _nonEmptyText(aiRawResponse),
       isProcessing: false,
     );
-    _persist();
+    _persistForUser(ownerId, snapshot);
+    if (ownerId != _activeUserId) return false;
+    state = snapshot;
+    return true;
   }
 
   void setProcessing(bool value) {
@@ -84,10 +110,7 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
 
   void clearDrafts() {
     state = const CaptureDraftState();
-    _prefs.remove(_captureDraftsKey);
-    _prefs.remove(_captureSourceTextKey);
-    _prefs.remove(_captureProcessingKey);
-    _prefs.remove(_captureAiRawResponseKey);
+    _prefs.remove(_snapshotKey(_activeUserId));
   }
 
   void removeDraft(int index) {
@@ -106,6 +129,10 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
 
   void updateDraft(int index, Task task) {
     if (index < 0 || index >= state.drafts.length) return;
+    if (state.drafts[index].userId != _activeUserId ||
+        task.userId != _activeUserId) {
+      return;
+    }
     final updated = List<Task>.from(state.drafts);
     updated[index] = task;
     state = state.copyWith(drafts: updated);
@@ -113,24 +140,129 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
   }
 
   void _persist() {
-    _prefs.setString(
-      _captureDraftsKey,
-      jsonEncode(state.drafts.map(_taskToJson).toList()),
+    _persistForUser(_activeUserId, state);
+  }
+
+  void _persistForUser(String userId, CaptureDraftState snapshot) {
+    AppLog.fireAndReport(
+      _prefs
+          .setString(
+            _snapshotKey(userId),
+            jsonEncode(_snapshotToJson(userId, snapshot)),
+          )
+          .then<void>((_) {}),
+      module: 'capture',
+      operation: 'persist account-scoped drafts failed',
     );
-    if (state.sourceText == null || state.sourceText!.trim().isEmpty) {
-      _prefs.remove(_captureSourceTextKey);
-    } else {
-      _prefs.setString(_captureSourceTextKey, state.sourceText!.trim());
+  }
+
+  void _activateUser(String userId) {
+    if (userId == _activeUserId) return;
+    _activeUserId = userId;
+    final revision = ++_scopeRevision;
+    state = const CaptureDraftState();
+    _migrationFuture.then<void>(
+      (_) {
+        if (revision != _scopeRevision || _activeUserId != userId) return;
+        state = _readUserSnapshot(_prefs, userId);
+      },
+      onError: (Object _, StackTrace __) {},
+    );
+  }
+
+  Map<String, CaptureDraftState> _migrateLegacySnapshot(
+    SharedPreferences prefs,
+  ) {
+    final legacyKeys = [
+      _legacyCaptureDraftsKey,
+      _legacyCaptureSourceTextKey,
+      _legacyCaptureProcessingKey,
+      _legacyCaptureAiRawResponseKey,
+    ];
+    if (!legacyKeys.any(prefs.containsKey)) {
+      _migrationFuture = Future<void>.value();
+      return const {};
     }
-    if (state.aiRawResponse == null || state.aiRawResponse!.trim().isEmpty) {
-      _prefs.remove(_captureAiRawResponseKey);
-    } else {
-      _prefs.setString(_captureAiRawResponseKey, state.aiRawResponse!.trim());
+
+    final legacyDrafts = _readDrafts(prefs.getString(_legacyCaptureDraftsKey));
+    final groupedDrafts = <String, List<Task>>{};
+    for (final task in legacyDrafts) {
+      groupedDrafts.putIfAbsent(task.userId, () => []).add(task);
+    }
+    final legacyOwners = groupedDrafts.keys.toList(growable: false);
+    final legacySourceText = prefs.getString(_legacyCaptureSourceTextKey);
+    final legacyAiRawResponse = prefs.getString(_legacyCaptureAiRawResponseKey);
+    final states = <String, CaptureDraftState>{};
+    final writes = <Future<bool>>[];
+
+    for (final entry in groupedDrafts.entries) {
+      final userId = entry.key;
+      final existing = _readUserSnapshot(prefs, userId);
+      if (prefs.containsKey(_snapshotKey(userId))) {
+        states[userId] = existing;
+        continue;
+      }
+      final state = CaptureDraftState(
+        drafts: entry.value,
+        sourceText:
+            legacyOwners.length == 1 ? _nonEmptyText(legacySourceText) : null,
+        aiRawResponse: legacyOwners.length == 1
+            ? _nonEmptyText(legacyAiRawResponse)
+            : null,
+      );
+      states[userId] = state;
+      writes.add(
+        prefs.setString(
+          _snapshotKey(userId),
+          jsonEncode(_snapshotToJson(userId, state)),
+        ),
+      );
+    }
+
+    _migrationFuture = Future.wait(writes).then<void>((results) async {
+      if (results.any((saved) => !saved)) {
+        throw StateError('Could not persist migrated capture drafts');
+      }
+      await Future.wait(legacyKeys.map(prefs.remove));
+    });
+    AppLog.fireAndReport(
+      _migrationFuture,
+      module: 'capture',
+      operation: 'migrate account-scoped drafts failed',
+    );
+    return states;
+  }
+
+  CaptureDraftState _readUserSnapshot(
+    SharedPreferences prefs,
+    String userId,
+  ) {
+    final raw = prefs.getString(_snapshotKey(userId));
+    if (raw == null || raw.trim().isEmpty) return const CaptureDraftState();
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map || decoded['userId'] != userId) {
+        return const CaptureDraftState();
+      }
+      final rawDrafts = decoded['drafts'];
+      final drafts = rawDrafts is List
+          ? rawDrafts
+              .whereType<Map>()
+              .map((item) => _taskFromJson(Map<String, dynamic>.from(item)))
+              .where((task) => task.userId == userId)
+              .toList(growable: false)
+          : const <Task>[];
+      return CaptureDraftState(
+        drafts: drafts,
+        sourceText: _nonEmptyText(decoded['sourceText'] as String?),
+        aiRawResponse: _nonEmptyText(decoded['aiRawResponse'] as String?),
+      );
+    } catch (_) {
+      return const CaptureDraftState();
     }
   }
 
-  List<Task> _readDrafts(SharedPreferences prefs) {
-    final raw = prefs.getString(_captureDraftsKey);
+  List<Task> _readDrafts(String? raw) {
     if (raw == null || raw.trim().isEmpty) return const [];
     try {
       final decoded = jsonDecode(raw);
@@ -138,10 +270,29 @@ class CaptureDraftsNotifier extends Notifier<CaptureDraftState> {
       return decoded
           .whereType<Map>()
           .map((item) => _taskFromJson(Map<String, dynamic>.from(item)))
-          .toList();
+          .toList(growable: false);
     } catch (_) {
       return const [];
     }
+  }
+
+  Map<String, dynamic> _snapshotToJson(
+    String userId,
+    CaptureDraftState snapshot,
+  ) =>
+      {
+        'userId': userId,
+        'drafts': snapshot.drafts.map(_taskToJson).toList(growable: false),
+        'sourceText': snapshot.sourceText,
+        'aiRawResponse': snapshot.aiRawResponse,
+      };
+
+  String _snapshotKey(String userId) =>
+      '$_captureSnapshotKeyPrefix${base64Url.encode(utf8.encode(userId))}';
+
+  String? _nonEmptyText(String? value) {
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
   Map<String, dynamic> _taskToJson(Task task) {

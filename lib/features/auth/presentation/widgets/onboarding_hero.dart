@@ -1,7 +1,6 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/router/app_routes.dart';
-import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
@@ -192,7 +191,7 @@ class _FeatureItem extends StatelessWidget {
                 Text(
                   subtitle,
                   style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],

@@ -6,6 +6,8 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/shared_task_update_event.dart';
+import 'package:allflow/models/space_member.dart';
+import 'package:allflow/features/spaces/presentation/widgets/space_member_row.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 
@@ -13,9 +15,11 @@ class SpaceActivityFeed extends StatelessWidget {
   const SpaceActivityFeed({
     super.key,
     required this.events,
+    required this.members,
   });
 
   final List<SharedTaskUpdateEvent> events;
+  final List<SpaceMember> members;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +40,7 @@ class SpaceActivityFeed extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           for (final event in visibleEvents) ...[
-            _ActivityRow(event: event),
+            _ActivityRow(event: event, members: members),
             if (event != visibleEvents.last)
               const SizedBox(height: AppSpacing.sm),
           ],
@@ -47,9 +51,10 @@ class SpaceActivityFeed extends StatelessWidget {
 }
 
 class _ActivityRow extends StatelessWidget {
-  const _ActivityRow({required this.event});
+  const _ActivityRow({required this.event, required this.members});
 
   final SharedTaskUpdateEvent event;
+  final List<SpaceMember> members;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +93,11 @@ class _ActivityRow extends StatelessWidget {
   }
 
   String _actorName(String userId) {
-    return userId == currentUserIdOrLocal() ? '你' : userId;
+    if (userId == currentUserIdOrLocal()) return '你';
+    for (final member in members) {
+      if (member.userId == userId) return memberDisplayName(member);
+    }
+    return '成员';
   }
 
   String _messageFor(List<String> fields) {

@@ -45,6 +45,93 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navCalendar => 'Calendar';
 
   @override
+  String get inboxWeekPlanTitle => 'Next 7 days';
+
+  @override
+  String get inboxWeekReview => 'Weekly review';
+
+  @override
+  String get inboxOverdueReview => 'Review overdue';
+
+  @override
+  String get overdueReviewProcessing => 'Working…';
+
+  @override
+  String get overdueReviewAllTomorrow => 'All tomorrow';
+
+  @override
+  String get overdueReviewTomorrow => 'Move to tomorrow';
+
+  @override
+  String get overdueReviewNoTasks => 'No overdue tasks need review today.';
+
+  @override
+  String overdueReviewPendingHint(int count) {
+    return '$count overdue tasks. Reschedule individually or move all to tomorrow.';
+  }
+
+  @override
+  String get overdueReviewReminderHint => 'Rescheduling keeps the original reminder times.';
+
+  @override
+  String get overdueReviewSelectToReschedule => 'Select';
+
+  @override
+  String get overdueReviewSelectionHint => 'Move selected tasks to one date while keeping each original time and reminder.';
+
+  @override
+  String overdueReviewSelectedCount(int count) {
+    return 'Selected $count';
+  }
+
+  @override
+  String get overdueReviewSelectAll => 'Select all';
+
+  @override
+  String get overdueReviewDeselectAll => 'Clear';
+
+  @override
+  String overdueReviewMoveSelected(int count) {
+    return 'Choose date · $count';
+  }
+
+  @override
+  String overdueReviewSelectTask(String title) {
+    return 'Select task $title';
+  }
+
+  @override
+  String overdueReviewMoveSuccess(int count) {
+    return 'Rescheduled $count tasks.';
+  }
+
+  @override
+  String overdueReviewMovePartial(int success, int failed) {
+    return 'Moved $success; $failed remain overdue. You can retry.';
+  }
+
+  @override
+  String get overdueReviewMoveFailed => 'Could not reschedule tasks. Try again.';
+
+  @override
+  String get inboxTasksLoading => 'Loading tasks';
+
+  @override
+  String get inboxTasksLoadError => 'Tasks couldn\'t be loaded';
+
+  @override
+  String get inboxTasksRetry => 'Try again';
+
+  @override
+  String get inboxTasksEmpty => 'No tasks yet';
+
+  @override
+  String get inboxSearchEmpty => 'No matching tasks';
+
+  @override
+  String get inboxCategoryEmpty => 'No tasks in this category';
+
+  @override
   String get navCapture => 'Capture';
 
   @override
@@ -322,13 +409,111 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String calendarTimelineSemantics(Object count) {
+    return 'Timeline for the selected day, $count tasks';
+  }
+
+  @override
+  String get calendarTimelineTitle => 'Day timeline';
+
+  @override
+  String get calendarAgendaOpen => 'View schedule';
+
+  @override
+  String calendarAgendaTitle(String date) {
+    return 'Schedule for $date';
+  }
+
+  @override
+  String get calendarAgendaHint => 'Tap a task to edit or an open time to add one.';
+
+  @override
+  String get calendarAgendaNow => 'Now';
+
+  @override
+  String calendarAgendaAddAt(String time) {
+    return 'Add a task at $time';
+  }
+
+  @override
+  String calendarAgendaTaskAt(String title, String time) {
+    return '$title, $time';
+  }
+
+  @override
   String get calendarNoTasks => 'No tasks for this day';
+
+  @override
+  String get calendarScheduleTask => 'Plan this day';
+
+  @override
+  String get calendarScheduleTaskHint => 'New tasks will default to this date';
+
+  @override
+  String calendarPlanTitle(String date) {
+    return 'Plan for $date';
+  }
+
+  @override
+  String get calendarPlanHint => 'Choose existing tasks to add to this day. Their times will be preserved.';
+
+  @override
+  String get calendarPlanEmptyHint => 'Move existing tasks here, or create a new task.';
+
+  @override
+  String get calendarPlanNoCandidates => 'No other tasks to schedule';
+
+  @override
+  String get calendarPlanNewTask => 'New task';
+
+  @override
+  String get calendarPlanChooseTasks => 'Choose tasks to schedule';
+
+  @override
+  String calendarPlanSaveSelected(int count) {
+    return 'Schedule $count';
+  }
+
+  @override
+  String calendarPlanOriginalDue(String date) {
+    return 'Currently $date';
+  }
+
+  @override
+  String calendarPlanPartialFailure(int success, int failed) {
+    return 'Scheduled $success; $failed failed. You can retry.';
+  }
+
+  @override
+  String get calendarPlanScheduleAction => 'Schedule tasks for this day';
+
+  @override
+  String calendarPlanSaved(int count) {
+    return 'Scheduled $count tasks';
+  }
 
   @override
   String get calendarPickAnotherDay => 'Pick another day';
 
   @override
   String get calendarRescheduleHint => 'Long press a task to move it to another date';
+
+  @override
+  String get taskRescheduleTitle => 'Reschedule task';
+
+  @override
+  String taskReschedulePreserveTime(String time) {
+    return 'Keep the original due time · $time';
+  }
+
+  @override
+  String get taskRescheduleChooseDate => 'Choose a date';
+
+  @override
+  String get taskRescheduleChooseDateHint => 'Pick a date from the calendar';
+
+  @override
+  String get taskRescheduleSuccess => 'Due date updated';
 
   @override
   String get calendarMonthView => 'Month View';
@@ -404,6 +589,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editTaskReminders => 'Reminders';
 
   @override
+  String get editTaskReminderPastDueHint => 'The deadline has passed, so an advance reminder can\'t be set. Adjust the deadline to add one.';
+
+  @override
   String get editTaskReminderValue => '1 day before, 2 hours before';
 
   @override
@@ -420,6 +608,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editTaskNoSourceText => 'No source text available.';
+
+  @override
+  String get editTaskUnsavedChangesTitle => 'Discard unsaved changes?';
+
+  @override
+  String get editTaskUnsavedChangesMessage => 'Your changes will not be saved if you leave.';
+
+  @override
+  String get editTaskContinueEditing => 'Continue editing';
+
+  @override
+  String get editTaskDiscardChanges => 'Discard changes';
 
   @override
   String get coursesTitle => 'Categories';
@@ -504,6 +704,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spacesSharedPoolEmpty => 'No shared tasks right now';
 
   @override
+  String get spacesSharedTasksLoading => 'Loading shared tasks';
+
+  @override
+  String get spacesSharedTasksLoadFailedRetry => 'Couldn\'t load shared tasks. Tap to retry.';
+
+  @override
+  String spacesPendingTasksAccessibilityLabel(int count) {
+    return 'Pending shared tasks: $count';
+  }
+
+  @override
+  String get sharedPoolFilterAll => 'All';
+
+  @override
+  String get sharedPoolFilterUnclaimed => 'Unclaimed';
+
+  @override
+  String get sharedPoolFilterMine => 'Mine';
+
+  @override
+  String get sharedPoolNoUnclaimedTasks => 'No unclaimed tasks right now';
+
+  @override
+  String get sharedPoolNoMineTasks => 'No tasks assigned to you right now';
+
+  @override
+  String get sharedPoolUnknownSpace => 'Unnamed space';
+
+  @override
+  String sharedPoolSpaceTaskCount(int count) {
+    return '$count tasks';
+  }
+
+  @override
   String spacesSummaryNoSharedTasks(Object spacesCount) {
     return '$spacesCount spaces · No shared tasks right now';
   }
@@ -549,6 +783,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spacesManage => 'Manage Space';
+
+  @override
+  String get spacesActivityEmptyTitle => 'Invite someone to collaborate';
+
+  @override
+  String get spacesActivityEmptyHint => 'Member updates appear here.';
+
+  @override
+  String get spacesInviteMember => 'Invite a member';
+
+  @override
+  String get spacesInvitePickerTitle => 'Choose a space to invite to';
+
+  @override
+  String get spacesInvitePickerHint => 'Choose a space to open the system share sheet with its invite code.';
+
+  @override
+  String get spacesShareInvite => 'Share invite';
+
+  @override
+  String spacesInviteShareMessage(String spaceName, String inviteCode) {
+    return 'Join my “$spaceName” space on Allflow. Open Allflow, go to “Spaces → Join space,” and enter invite code: $inviteCode.';
+  }
+
+  @override
+  String get spacesInviteShareFallbackCopied => 'The share sheet could not open, so the invite code was copied for you to send manually.';
 
   @override
   String get spacesCopyInviteCode => 'Copy Invite Code';
@@ -648,6 +908,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharedTaskEditTitle => 'Edit Shared Task';
 
   @override
+  String get sharedTaskViewDetails => 'View task details';
+
+  @override
+  String get sharedTaskNoteLabel => 'Note';
+
+  @override
+  String get sharedTaskSourceLabel => 'Source text';
+
+  @override
+  String get sharedTaskTitleRequired => 'Please enter a task title.';
+
+  @override
+  String get sharedTaskSaveFailed => 'Couldn\'t save the shared task. Please try again.';
+
+  @override
   String get sharedTaskDeleteTitle => 'Delete Shared Task';
 
   @override
@@ -658,6 +933,206 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPreferences => 'Preferences';
+
+  @override
+  String get settingsDiagnosticsSupport => 'Diagnostics & Support';
+
+  @override
+  String get settingsDiagnosticsNotificationTest => 'Notification test';
+
+  @override
+  String get settingsDiagnosticsTest => 'Test';
+
+  @override
+  String get settingsDiagnosticsSync => 'Sync diagnostics';
+
+  @override
+  String get settingsDiagnosticsDiagnose => 'Diagnostics';
+
+  @override
+  String get settingsDiagnosticsRunLog => 'Runtime log';
+
+  @override
+  String get settingsDiagnosticsView => 'View';
+
+  @override
+  String get settingsDiagnosticsSendTestNotification => 'Send test notification';
+
+  @override
+  String get settingsDiagnosticsTestNotificationSubmitted => 'Test notification requested. Check your notification shade.';
+
+  @override
+  String get settingsDiagnosticsNotificationPermissionDenied => 'Notifications are disabled. Allow Allflow to send notifications.';
+
+  @override
+  String get settingsDiagnosticsNotificationServiceUnavailable => 'Notification service is unavailable. Check the runtime log.';
+
+  @override
+  String get settingsDiagnosticsNotificationReadFailed => 'Could not load notification diagnostics';
+
+  @override
+  String get settingsDiagnosticsSystemCapabilities => 'System capabilities';
+
+  @override
+  String get settingsDiagnosticsReminderQueue => 'Reminder queue';
+
+  @override
+  String get settingsDiagnosticsDeviceAndRecentActions => 'Device & recent activity';
+
+  @override
+  String get settingsDiagnosticsNotificationPermission => 'Notifications';
+
+  @override
+  String get settingsDiagnosticsScheduleMode => 'Scheduling mode';
+
+  @override
+  String get settingsDiagnosticsExactAlarmPermission => 'Exact-alarm permission';
+
+  @override
+  String get settingsDiagnosticsDeliveryTiming => 'Delivery timing';
+
+  @override
+  String get settingsDiagnosticsEnabled => 'Enabled';
+
+  @override
+  String get settingsDiagnosticsDisabled => 'Disabled';
+
+  @override
+  String get settingsDiagnosticsGranted => 'Granted';
+
+  @override
+  String get settingsDiagnosticsNotGranted => 'Not granted';
+
+  @override
+  String get settingsDiagnosticsReady => 'Ready';
+
+  @override
+  String get settingsDiagnosticsNotGuaranteedTimely => 'Timing not guaranteed';
+
+  @override
+  String get settingsDiagnosticsExactAlarmWhileIdle => 'Exact alarm while idle';
+
+  @override
+  String get settingsDiagnosticsEnableExactAlarm => 'Enable exact-alarm access';
+
+  @override
+  String get settingsDiagnosticsSystemPending => 'Pending in system';
+
+  @override
+  String settingsDiagnosticsItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsDiagnosticsFutureLocalReminders => 'Future local reminders';
+
+  @override
+  String get settingsDiagnosticsNextReminder => 'Next reminder';
+
+  @override
+  String get settingsDiagnosticsNextNotificationId => 'Next notification ID';
+
+  @override
+  String get settingsDiagnosticsBackgroundRestrictions => 'Background restrictions';
+
+  @override
+  String get settingsDiagnosticsCheckManually => 'Check manually';
+
+  @override
+  String get settingsDiagnosticsMostRecentAction => 'Most recent action';
+
+  @override
+  String get settingsDiagnosticsActionResult => 'Action result';
+
+  @override
+  String get settingsDiagnosticsActionTask => 'Action task';
+
+  @override
+  String get settingsDiagnosticsActionTime => 'Action time';
+
+  @override
+  String get settingsDiagnosticsActionError => 'Action error';
+
+  @override
+  String get settingsDiagnosticsNoValue => 'None';
+
+  @override
+  String get settingsDiagnosticsBackgroundGuidanceTitle => 'Background reminders';
+
+  @override
+  String get settingsDiagnosticsBackgroundGuidanceMessage => 'If reminders arrive only while Allflow is open, allow background activity, exclude Allflow from battery optimization, and enable auto-start in system settings.';
+
+  @override
+  String get settingsDiagnosticsRefresh => 'Refresh diagnostics';
+
+  @override
+  String get settingsDiagnosticsReadAgain => 'Try again';
+
+  @override
+  String get settingsDiagnosticsExactAlarmEnabled => 'Exact-alarm access is enabled';
+
+  @override
+  String get settingsDiagnosticsExactAlarmNotGranted => 'Exact-alarm access was not granted. Delivery may be late.';
+
+  @override
+  String get settingsNotificationActionCompleted => 'Completed successfully';
+
+  @override
+  String get settingsNotificationActionSnoozed => 'Snoozed successfully';
+
+  @override
+  String get settingsNotificationActionIgnored => 'Ignored';
+
+  @override
+  String get settingsNotificationActionInvalidPayload => 'Invalid payload';
+
+  @override
+  String get settingsNotificationActionUnsupported => 'Unsupported action';
+
+  @override
+  String get settingsNotificationActionFailed => 'Action failed';
+
+  @override
+  String get settingsSyncRetryNow => 'Retry sync now';
+
+  @override
+  String get settingsSyncReadFailed => 'Could not load sync diagnostics';
+
+  @override
+  String get settingsSyncCurrentStatus => 'Current status';
+
+  @override
+  String get settingsSyncPendingUpload => 'Pending upload';
+
+  @override
+  String get settingsSyncFailedQueue => 'Failed queue';
+
+  @override
+  String get settingsSyncRecentSuccess => 'Most recent success';
+
+  @override
+  String get settingsSyncRecentFailure => 'Most recent failure';
+
+  @override
+  String get settingsSyncRecentError => 'Most recent error';
+
+  @override
+  String get settingsSyncWaiting => 'Waiting to sync';
+
+  @override
+  String get settingsSyncIdle => 'Idle';
+
+  @override
+  String get settingsSyncUploading => 'Uploading';
+
+  @override
+  String get settingsSyncPulling => 'Downloading';
 
   @override
   String get settingsAppTheme => 'App Theme';
@@ -701,13 +1176,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAiPrivacy => 'AI & Privacy';
 
   @override
-  String get settingsSaveSourceText => 'Save Source Text';
+  String get settingsSaveSourceText => 'Save source text to tasks';
 
   @override
   String get settingsAiParsingPrivacy => 'AI Parsing Privacy';
 
   @override
   String get settingsPrivacyProvider => 'Provider';
+
+  @override
+  String get settingsAiPrivacyDataHeading => 'Data used for parsing';
+
+  @override
+  String get settingsAiPrivacyDataDescription => 'When parsing a task, its text and images are sent to DeepSeek through Allflow\'s parsing service. The source-text setting only affects task records; it does not change parsing or the on-device cache.';
+
+  @override
+  String get settingsAiParseCache => 'On-device parse cache';
+
+  @override
+  String settingsAiParseCacheDescription(int count) {
+    return 'Up to $count recent text inputs and results are cached on this device to avoid duplicate requests.';
+  }
+
+  @override
+  String get settingsClearAiParseCache => 'Clear on-device parse cache';
+
+  @override
+  String get settingsClearAiParseCacheConfirmTitle => 'Clear parse cache?';
+
+  @override
+  String get settingsClearAiParseCacheConfirmButton => 'Clear';
+
+  @override
+  String get settingsClearAiParseCacheConfirmMessage => 'This removes only the parse cache on this device. Saved tasks are unaffected; the same input will be parsed again.';
+
+  @override
+  String get settingsClearAiParseCacheDone => 'On-device parse cache cleared';
 
   @override
   String get settingsSpaces => 'Spaces';
@@ -779,7 +1283,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileMenuAbout => 'About allflow';
 
   @override
-  String get profileMenuAboutSubtitle => 'Version v2.0';
+  String profileMenuAboutSubtitle(String version) {
+    return 'Version $version';
+  }
 
   @override
   String get profileLogout => 'Sign Out';
@@ -797,7 +1303,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAboutTitle => 'About allflow';
 
   @override
-  String get profileAboutMessage => 'Demo about dialog. Version v2.0.';
+  String profileAboutMessage(String version, String buildNumber) {
+    return 'Version $version\nBuild $buildNumber';
+  }
 
   @override
   String get profileMockAction => 'Demo action only.';
@@ -860,18 +1368,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureAiParseFallback => 'AI parsing failed, converted to manual drafts.';
 
   @override
-  String get captureVoiceInitFailed => 'System voice recognition is not installed or enabled on this device';
+  String get capturePendingDraftsReviewFirst => 'Review or discard the existing drafts before parsing another capture.';
 
   @override
-  String get captureVoiceStarting => 'Starting voice recognition...';
-
-  @override
-  String get captureVoiceListening => 'Listening, please speak...';
+  String get captureVoiceInitFailed => 'Voice input couldn\'t start. Allow Allflow to use the microphone and try again.';
 
   @override
   String get captureVoiceStartTooltip => 'Start voice input';
+
   @override
   String get captureVoiceCancelTooltip => 'Cancel voice startup';
+
   @override
   String get captureVoiceStopTooltip => 'Stop voice input';
 
@@ -879,7 +1386,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureVoiceNoSpeech => 'No speech detected. Try again.';
 
   @override
-  String get captureVoiceRecognitionFailed => 'Voice recognition could not start. Check Allflow and the system speech engine microphone permissions.';
+  String get captureVoiceRecognitionFailed => 'Local voice recognition stopped unexpectedly. Try again.';
 
   @override
   String get captureProcessingTitle => 'Parsing tasks';
@@ -893,7 +1400,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get captureNoTimeHint => 'No clear time detected, will send to AI for parsing';
+  String captureCalendarDefaultDate(Object date) {
+    return 'Default date: $date. Add a time in your description.';
+  }
 
   @override
   String get capturePhotoComingSoon => 'Photo capture coming soon';
@@ -926,6 +1435,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskUndo => 'Undo';
+
+  @override
+  String taskRescheduleUndoSuccess(int count) {
+    return 'Restored the original time for $count tasks.';
+  }
+
+  @override
+  String taskRescheduleUndoPartial(int restored, int failed) {
+    return 'Restored $restored; couldn\'t restore $failed.';
+  }
+
+  @override
+  String get taskRescheduleUndoFailed => 'Couldn\'t restore the original task times.';
+
+  @override
+  String get taskReminderSchedulingFailed => 'Task saved, but the reminder could not be scheduled. Check notification and exact alarm permissions.';
+
+  @override
+  String get notificationScheduleModeUnavailable => 'Unavailable';
 
   @override
   String get editTaskDeleteTitle => 'Delete Task';
@@ -967,4 +1495,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navBack => 'Back';
+
+  @override
+  String get spaceTaskTemplatesMenu => 'Task templates';
+
+  @override
+  String get spaceTaskTemplatesApply => 'Apply a template';
+
+  @override
+  String get spaceTaskTemplatesSavePersonal => 'Save as personal template';
+
+  @override
+  String get spaceTaskTemplatesSaveToSpace => 'Save to this space';
+
+  @override
+  String get spaceTaskTemplatesPickerTitle => 'Choose a task template';
+
+  @override
+  String get spaceTaskTemplatesSpaceSection => 'Shared in this space';
+
+  @override
+  String get spaceTaskTemplatesPersonalSection => 'My templates';
+
+  @override
+  String get spaceTaskTemplatesBuiltInSection => 'Quick start';
+
+  @override
+  String get spaceTaskTemplatesNoShared => 'No shared templates yet. Save this task to make it available to space members.';
+
+  @override
+  String get spaceTaskTemplatesDelete => 'Delete template';
+
+  @override
+  String get spaceTaskTemplatesSavePersonalTitle => 'Save personal template';
+
+  @override
+  String get spaceTaskTemplatesSaveSpaceTitle => 'Save to space';
+
+  @override
+  String get spaceTaskTemplatesNameLabel => 'Template name';
+
+  @override
+  String get spaceTaskTemplatesTitleRequired => 'Enter a task title before saving a template';
+
+  @override
+  String get spaceTaskTemplatesSavedPersonal => 'Personal template saved';
+
+  @override
+  String get spaceTaskTemplatesSavedSpace => 'Saved to the space; members will see it when you\'re online';
+
+  @override
+  String get spaceTaskTemplatesSaveFailed => 'Couldn\'t save the template';
+
+  @override
+  String get taskChecklistTitle => 'Steps';
+
+  @override
+  String get taskChecklistAddHint => 'Add a step';
+
+  @override
+  String get taskChecklistRemove => 'Remove step';
+
+  @override
+  String taskChecklistProgress(int completed, int total) {
+    return '$completed of $total steps complete';
+  }
 }

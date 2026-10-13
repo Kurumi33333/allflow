@@ -1,8 +1,10 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
+import 'package:allflow/core/theme/app_spaces_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/spaces/presentation/widgets/space_member_avatar.dart';
 import 'package:allflow/models/space_member.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
@@ -43,20 +45,19 @@ class SpaceMemberRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = memberDisplayName(member);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AppCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: AppIconTokens.iconSizeMd,
-            backgroundColor: AppColors.sharedBg,
-            child: Text(
-              name.substring(0, 1).toUpperCase(),
-              style: AppTypography.captionBold.copyWith(
-                color: AppColors.sharedFg,
-              ),
-            ),
+          SpaceMemberAvatar(
+            member: member,
+            size: AppIconTokens.iconSizeMd * 2,
+            borderWidth: AppSpacesTokens.memberAvatarBorderWidth,
+            surfaceColor: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
+            initialColor: AppColors.sharedFg,
+            fallbackBackgroundColor: AppColors.sharedBg,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(

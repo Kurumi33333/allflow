@@ -1,5 +1,22 @@
 import 'package:allflow/models/task.dart';
 
+enum SharedTaskStatus {
+  open('open'),
+  inProgress('in_progress'),
+  completed('completed');
+
+  const SharedTaskStatus(this.value);
+
+  final String value;
+
+  static SharedTaskStatus fromValue(String? value) {
+    return SharedTaskStatus.values.firstWhere(
+      (status) => status.value == value,
+      orElse: () => SharedTaskStatus.open,
+    );
+  }
+}
+
 class SharedTask {
   SharedTask({
     required this.id,
@@ -12,6 +29,8 @@ class SharedTask {
     this.sourceText,
     this.sourceVisible = true,
     required this.createdBy,
+    this.assigneeId,
+    this.status = SharedTaskStatus.open,
     this.updatedBy,
     this.pulledCount = 0,
     this.postedBy = '',
@@ -52,6 +71,8 @@ class SharedTask {
   String? sourceText;
   bool sourceVisible;
   final String createdBy;
+  final String? assigneeId;
+  final SharedTaskStatus status;
   String? updatedBy;
   int pulledCount;
   String postedBy;
@@ -61,6 +82,9 @@ class SharedTask {
 
   SharedTask copyWith({
     String? id,
+    String? assigneeId,
+    bool clearAssignee = false,
+    SharedTaskStatus? status,
     String? updatedBy,
     DateTime? deletedAt,
     DateTime? updatedAt,
@@ -76,6 +100,8 @@ class SharedTask {
       sourceText: sourceText,
       sourceVisible: sourceVisible,
       createdBy: createdBy,
+      assigneeId: clearAssignee ? null : assigneeId ?? this.assigneeId,
+      status: status ?? this.status,
       updatedBy: updatedBy ?? this.updatedBy,
       pulledCount: pulledCount,
       postedBy: postedBy,

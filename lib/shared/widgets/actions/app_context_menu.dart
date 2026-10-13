@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui show ImageFilter;
 
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
@@ -11,8 +10,10 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
+import 'package:motor/motor.dart';
 
 enum AppContextMenuPlacement { below, above }
 
@@ -142,11 +143,12 @@ class AppContextMenuAction<T> extends StatelessWidget {
 }
 
 class AppContextMenuRegion<T> extends StatefulWidget {
-  static const sourceOpacityKey = ValueKey('app-context-menu-source-opacity');
+  static const sourceVisibilityKey =
+      ValueKey('app-context-menu-source-visibility');
   static const mobileOverlayKey = ValueKey('app-context-menu-mobile-overlay');
   static const mobilePreviewKey = ValueKey('app-context-menu-mobile-preview');
-  static const mobilePreviewScaleKey =
-      ValueKey('app-context-menu-mobile-preview-scale');
+  static const mobileMenuScaleKey =
+      ValueKey('app-context-menu-mobile-menu-scale');
   static const mobileMenuKey = ValueKey('app-context-menu-mobile-menu');
 
   const AppContextMenuRegion({
@@ -155,12 +157,14 @@ class AppContextMenuRegion<T> extends StatefulWidget {
     required this.child,
     this.enabled = true,
     this.liftRadius,
+    this.previewHorizontalInset = AppSpacing.none,
   });
 
   final List<AppContextMenuItem<T>> items;
   final Widget child;
   final bool enabled;
   final double? liftRadius;
+  final double previewHorizontalInset;
 
   @override
   State<AppContextMenuRegion<T>> createState() =>
@@ -179,18 +183,17 @@ class _AppContextMenuRegionState<T> extends State<AppContextMenuRegion<T>> {
       return widget.child;
     }
 
-    final source = Opacity(
-      key: AppContextMenuRegion.sourceOpacityKey,
-      opacity: _menuVisible ? 0 : 1,
+    final source = Offstage(
+      key: AppContextMenuRegion.sourceVisibilityKey,
+      offstage: _menuVisible,
       child: KeyedSubtree(
         key: _captureKey,
         child: widget.child,
       ),
     );
 
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onLongPressStart: (_) => _showContextMenu(),
+    return AppPressableSurface(
+      onLongPress: _showContextMenu,
       onSecondaryTapDown: (_) => _showContextMenu(),
       child: source,
     );
@@ -229,6 +232,7 @@ class _AppContextMenuRegionState<T> extends State<AppContextMenuRegion<T>> {
           sourceRect: sourceRect,
           previewChild: widget.child,
           previewRadius: widget.liftRadius ?? AppMenuTokens.panelRadius,
+          previewHorizontalInset: widget.previewHorizontalInset,
           items: widget.items,
           onHidden: _handleMobileOverlayHidden,
         ),
@@ -248,12 +252,13 @@ class _AppContextMenuRegionState<T> extends State<AppContextMenuRegion<T>> {
   }
 }
 
-class _AppMobileContextMenuOverlay<T> extends StatefulWidget {
+class _AppMobileContextMenuOverlay<T> extends StatelessWidget {
   const _AppMobileContextMenuOverlay({
     super.key,
     required this.sourceRect,
     required this.previewChild,
     required this.previewRadius,
+    required this.previewHorizontalInset,
     required this.items,
     required this.onHidden,
   });
@@ -261,72 +266,26 @@ class _AppMobileContextMenuOverlay<T> extends StatefulWidget {
   final Rect sourceRect;
   final Widget previewChild;
   final double previewRadius;
+  final double previewHorizontalInset;
   final List<AppContextMenuItem<T>> items;
   final VoidCallback onHidden;
 
-  @override
-  State<_AppMobileContextMenuOverlay<T>> createState() =>
-      _AppMobileContextMenuOverlayState<T>();
-}
-
-class _AppMobileContextMenuOverlayState<T>
-    extends State<_AppMobileContextMenuOverlay<T>>
-    with TickerProviderStateMixin {
-  late final AnimationController _visibilityController;
-  late final AnimationController _liftController;
-  bool _closing = false;
-  bool _hiddenNotified = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _visibilityController = AnimationController(
-      vsync: this,
-      duration: AppMotion.fast,
-      reverseDuration: AppMotion.fast,
-    );
-    _liftController = AnimationController(
-      vsync: this,
-      duration: AppMotion.normal,
-    );
-    _visibilityController.forward();
-    _liftController.forward();
-  }
-
-  @override
-  void dispose() {
-    _visibilityController.dispose();
-    _liftController.dispose();
-    super.dispose();
-  }
-
-  void _notifyHidden() {
-    if (_hiddenNotified) return;
-    _hiddenNotified = true;
-    widget.onHidden();
-  }
-
   void _hide() {
-    if (_closing) return;
-    setState(() => _closing = true);
-    _liftController.stop();
-    _notifyHidden();
+    onHidden();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: Listenable.merge([_visibilityController, _liftController]),
-      builder: (context, child) {
-        final visibility = _visibilityController.value;
-        final liftWave = math.sin(_liftController.value * math.pi);
-        final previewScale = _closing
-            ? AppMotion.restScale
-            : AppMotion.restScale +
-                (AppMotion.pressScale - AppMotion.restScale) * liftWave;
+    return SingleMotionBuilder(
+      motion: AppMotion.contextMenuMotion(context),
+      from: AppMotion.hiddenProgress,
+      value: AppMotion.visibleProgress,
+      builder: (context, progress, child) {
+        final visibility = progress
+            .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
+            .toDouble();
         final menuScale = AppMenuTokens.anchorScale +
             (AppMotion.restScale - AppMenuTokens.anchorScale) * visibility;
-
         return Material(
           type: MaterialType.transparency,
           child: Stack(
@@ -335,19 +294,13 @@ class _AppMobileContextMenuOverlayState<T>
                 child: Listener(
                   behavior: HitTestBehavior.opaque,
                   onPointerDown: (_) => _hide(),
-                  child: Opacity(
-                    opacity: visibility,
-                    child: BackdropFilter(
-                      filter: ui.ImageFilter.blur(
-                        sigmaX: AppMotion.titleBlurSigma,
-                        sigmaY: AppMotion.titleBlurSigma,
-                      ),
-                      child: const ColoredBox(color: Colors.black38),
-                    ),
+                  child: AppMotionOpacityValue(
+                    value: visibility,
+                    child: const ColoredBox(color: Colors.black38),
                   ),
                 ),
               ),
-              _buildPreview(context, previewScale, visibility),
+              _buildPreview(context),
               _buildMenu(context, menuScale, visibility),
             ],
           ),
@@ -356,35 +309,31 @@ class _AppMobileContextMenuOverlayState<T>
     );
   }
 
-  Widget _buildPreview(
-    BuildContext context,
-    double scale,
-    double opacity,
-  ) {
+  Widget _buildPreview(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final inset = previewHorizontalInset
+        .clamp(AppSpacing.none, sourceRect.width / 2)
+        .toDouble();
     return Positioned.fromRect(
-      rect: widget.sourceRect,
+      rect: Rect.fromLTRB(
+        sourceRect.left + inset,
+        sourceRect.top,
+        sourceRect.right - inset,
+        sourceRect.bottom,
+      ),
       child: IgnorePointer(
-        child: Transform.scale(
-          key: AppContextMenuRegion.mobilePreviewScaleKey,
-          alignment: Alignment.center,
-          scale: scale,
-          child: Opacity(
-            opacity: opacity,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: isDark
-                    ? AppColors.darkTaskCardSurface
-                    : AppColors.surfaceRaised,
-                shape: AppShapes.smoothRect(widget.previewRadius),
-                shadows: AppShadows.surfaceCard(isDark),
-              ),
-              child: ClipSmoothRect(
-                key: AppContextMenuRegion.mobilePreviewKey,
-                radius: AppShapes.smoothBorderRadius(widget.previewRadius),
-                child: widget.previewChild,
-              ),
-            ),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: isDark
+                ? AppColors.darkTaskCardSurface
+                : AppColors.surfaceRaised,
+            shape: AppShapes.smoothRect(previewRadius),
+            shadows: AppShadows.surfaceCard(isDark),
+          ),
+          child: ClipSmoothRect(
+            key: AppContextMenuRegion.mobilePreviewKey,
+            radius: AppShapes.smoothBorderRadius(previewRadius),
+            child: previewChild,
           ),
         ),
       ),
@@ -400,13 +349,14 @@ class _AppMobileContextMenuOverlayState<T>
     return Positioned.fromRect(
       rect: menuRect,
       child: Transform.scale(
+        key: AppContextMenuRegion.mobileMenuScaleKey,
         alignment: Alignment.topLeft,
         scale: scale,
-        child: Opacity(
-          opacity: opacity,
+        child: AppMotionOpacityValue(
+          value: opacity,
           child: _AppMobileContextMenuPanel<T>(
             key: AppContextMenuRegion.mobileMenuKey,
-            items: widget.items,
+            items: items,
             onSelected: (item) {
               item.onPressed?.call();
               _hide();
@@ -428,11 +378,9 @@ class _AppMobileContextMenuOverlayState<T>
       AppSpacing.sm,
       overlaySize.width - AppSpacing.sm - menuWidth,
     );
-    final left =
-        widget.sourceRect.left.clamp(AppSpacing.sm, maxLeft).toDouble();
-    final belowTop = widget.sourceRect.bottom + AppMenuTokens.panelOffset;
-    final aboveTop =
-        widget.sourceRect.top - AppMenuTokens.panelOffset - menuHeight;
+    final left = sourceRect.left.clamp(AppSpacing.sm, maxLeft).toDouble();
+    final belowTop = sourceRect.bottom + AppMenuTokens.panelOffset;
+    final aboveTop = sourceRect.top - AppMenuTokens.panelOffset - menuHeight;
     final maxTop = math.max(
       AppSpacing.sm,
       overlaySize.height - AppSpacing.sm - menuHeight,
@@ -445,8 +393,8 @@ class _AppMobileContextMenuOverlayState<T>
   }
 
   double _menuHeight() {
-    final actionCount = widget.items.where((item) => !item.isSeparator).length;
-    final separatorCount = widget.items.length - actionCount;
+    final actionCount = items.where((item) => !item.isSeparator).length;
+    final separatorCount = items.length - actionCount;
     return AppMenuTokens.panelPadding * 2 +
         actionCount * AppMenuTokens.rowHeight +
         separatorCount * kMinInteractiveDimension / 2;
@@ -532,7 +480,6 @@ class _AppMobileContextMenuItem<T> extends StatelessWidget {
       onPressed: item.disabled || item.onPressed == null
           ? null
           : () => onSelected(item),
-      pressFeedback: AppPressFeedback.none,
       constraints: const BoxConstraints(minHeight: AppMenuTokens.rowHeight),
       padding: const EdgeInsets.symmetric(
         horizontal: AppMenuTokens.rowHorizontalPadding,

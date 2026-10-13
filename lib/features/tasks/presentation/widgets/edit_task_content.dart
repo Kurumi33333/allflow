@@ -8,6 +8,8 @@ import 'package:allflow/features/tasks/presentation/widgets/edit_task_notes_sect
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_schedule_section.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_title_section.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/models/task_checklist_item.dart';
+import 'package:allflow/features/tasks/presentation/widgets/task_checklist_section.dart';
 import 'package:flutter/material.dart';
 
 class EditTaskContent extends StatelessWidget {
@@ -19,6 +21,7 @@ class EditTaskContent extends StatelessWidget {
     required this.dueAt,
     required this.reminderLeadMinutes,
     required this.recurrenceRule,
+    required this.onSetDeadlineDay,
     required this.onSave,
     required this.onToggleImportant,
     required this.onToggleCompleted,
@@ -33,7 +36,9 @@ class EditTaskContent extends StatelessWidget {
     this.showCompletedToggle = true,
     this.showCategoryPicker = true,
     this.showRecurrencePicker = true,
-  });
+    this.showTaskChecklist = false,
+    this.onChecklistChanged,
+  }) : assert(!showTaskChecklist || onChecklistChanged != null);
 
   final Task task;
   final bool isDark;
@@ -41,6 +46,7 @@ class EditTaskContent extends StatelessWidget {
   final DateTime dueAt;
   final List<int> reminderLeadMinutes;
   final TaskRecurrenceRule? recurrenceRule;
+  final ValueChanged<DateTime> onSetDeadlineDay;
   final VoidCallback onSave;
   final VoidCallback onToggleImportant;
   final VoidCallback onToggleCompleted;
@@ -55,51 +61,67 @@ class EditTaskContent extends StatelessWidget {
   final bool showCompletedToggle;
   final bool showCategoryPicker;
   final bool showRecurrencePicker;
+  final bool showTaskChecklist;
+  final ValueChanged<List<TaskChecklistItem>>? onChecklistChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final children = <Widget>[
+      Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.cardPadding,
+        ),
+        child: EditTaskTitleSection(
+          isDark: isDark,
+          titleController: titleController,
+        ),
+      ),
+      const SizedBox(height: AppSpacing.blockGap),
       EditTaskSectionCard(
         isDark: isDark,
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.cardPadding,
-          AppSpacing.cardPadding,
-          AppSpacing.cardPadding,
-          AppSpacing.sm,
-        ),
+        padding: EdgeInsets.zero,
         child: Column(
           children: [
-            EditTaskTitleSection(
+            EditTaskScheduleSection(
               isDark: isDark,
-              titleController: titleController,
+              dueAt: dueAt,
+              isCompleted: task.isCompleted,
+              reminderLeadMinutes: reminderLeadMinutes,
+              recurrenceRule: recurrenceRule,
+              onSetDeadlineDay: onSetDeadlineDay,
+              category: showCategoryPicker
+                  ? TaskCategoryPresets.categoryForTask(task)
+                  : null,
+              onPickCategory: showCategoryPicker ? onPickCategory : null,
+              onPickDeadline: onPickDeadline,
+              onPickReminders: onPickReminders,
+              onPickRecurrence: onPickRecurrence,
+              showRecurrencePicker: showRecurrencePicker,
             ),
             EditTaskDivider(isDark: isDark),
-            EditTaskPropertiesSection(
-              isDark: isDark,
-              task: task,
-              onToggleImportant: onToggleImportant,
-              onToggleCompleted: onToggleCompleted,
-              showCompletedToggle: showCompletedToggle,
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.cardPadding,
+              ),
+              child: EditTaskPropertiesSection(
+                isDark: isDark,
+                task: task,
+                onToggleImportant: onToggleImportant,
+                onToggleCompleted: onToggleCompleted,
+                showCompletedToggle: showCompletedToggle,
+              ),
             ),
           ],
         ),
       ),
-      const SizedBox(height: AppSpacing.sectionGap),
-      EditTaskScheduleSection(
-        isDark: isDark,
-        dueAt: dueAt,
-        reminderLeadMinutes: reminderLeadMinutes,
-        recurrenceRule: recurrenceRule,
-        category: showCategoryPicker
-            ? TaskCategoryPresets.categoryForTask(task)
-            : null,
-        onPickCategory: showCategoryPicker ? onPickCategory : null,
-        onPickDeadline: onPickDeadline,
-        onPickReminders: onPickReminders,
-        onPickRecurrence: onPickRecurrence,
-        showRecurrencePicker: showRecurrencePicker,
-      ),
+      if (showTaskChecklist) ...[
+        const SizedBox(height: AppSpacing.sectionGap),
+        TaskChecklistSection(
+          items: task.checklistItems,
+          onChanged: onChecklistChanged!,
+        ),
+      ],
       const SizedBox(height: AppSpacing.sectionGap),
       EditTaskNotesSection(
         isDark: isDark,

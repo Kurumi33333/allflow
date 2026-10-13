@@ -18,6 +18,5 @@ abstract final class AppBottomPanelTokens {
   static const double wheelPickerItemExtent = 44;
   static const double dragHandleTouchHeight =
       dragHandleHeight + AppSpacing.sm * 2;
-  static const double motionBounce = 0.12;
   static const Duration motionDuration = AppMotion.normal;
 }

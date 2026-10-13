@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/providers/active_now_provider.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
@@ -7,9 +10,11 @@ import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/data/local/app_database.dart';
+import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
+import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_inline_header_search.dart';
@@ -17,7 +22,9 @@ import 'package:allflow/shared/widgets/app_edge_fade.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/app_search_highlighted_text.dart';
+import 'package:allflow/shared/widgets/app_skeleton.dart';
 import 'package:allflow/shared/widgets/app_soft_edge_blur.dart';
+import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,12 +55,54 @@ class _FakeTodayTasksNotifier extends TodayTasksNotifier {
   }
 }
 
+class _SeededCaptureDraftsNotifier extends CaptureDraftsNotifier {
+  _SeededCaptureDraftsNotifier(this._drafts);
+
+  final List<Task> _drafts;
+
+  @override
+  CaptureDraftState build() => CaptureDraftState(drafts: _drafts);
+}
+
+class _CompletableTodayTasksNotifier extends TodayTasksNotifier {
+  _CompletableTodayTasksNotifier(this._tasksCompleter);
+
+  final Completer<List<Task>> _tasksCompleter;
+
+  @override
+  Future<List<Task>> build() => _tasksCompleter.future;
+}
+
+class _FailOnceTodayTasksNotifier extends TodayTasksNotifier {
+  static var buildCount = 0;
+
+  static final recoveredTask = Task(
+    id: 'recovered-task',
+    userId: 'user-1',
+    title: '重试后加载的任务',
+    dueAt: DateTime.now().add(const Duration(hours: 2)),
+  );
+
+  @override
+  Future<List<Task>> build() async {
+    buildCount++;
+    if (buildCount == 1) throw StateError('temporary read failure');
+    return [recoveredTask];
+  }
+}
+
 class _FakeTaskActionsNotifier extends TaskActionsNotifier {
   static int setCompleteCallCount = 0;
+  static Completer<void>? firstSetCompleteCompleter;
+  static final setCompleteTargets = <bool>[];
 
   @override
   Future<void> setComplete(Task task, bool isCompleted) async {
     setCompleteCallCount += 1;
+    setCompleteTargets.add(isCompleted);
+    if (setCompleteCallCount == 1) {
+      await firstSetCompleteCompleter?.future;
+    }
     final updatedTask = Task(
       id: task.id,
       userId: task.userId,
@@ -94,6 +143,187 @@ void main() {
   group('InboxPage', () {
     setUp(() {
       _FakeTaskActionsNotifier.setCompleteCallCount = 0;
+      _FakeTaskActionsNotifier.firstSetCompleteCompleter = null;
+      _FakeTaskActionsNotifier.setCompleteTargets.clear();
+    });
+
+    testWidgets('pending AI drafts are recoverable from the inbox', (
+      tester,
+    ) async {
+      final draft = Task(
+        id: 'pending-capture-draft',
+        userId: 'user-1',
+        title: '待确认的事项',
+        dueAt: DateTime(2026, 10, 13, 10),
+      );
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          const InboxPage(),
+          overrides: [
+            captureDraftsProvider.overrideWith(
+              () => _SeededCaptureDraftsNotifier([draft]),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final entry = find.byKey(
+        const ValueKey('inbox-pending-capture-drafts'),
+      );
+      expect(entry, findsOneWidget);
+      expect(tester.widget<AppActionRow>(entry).title, '确认草稿');
+
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ReviewDraftsPage), findsOneWidget);
+      expect(find.text('待确认的事项'), findsOneWidget);
+    });
+
+    testWidgets('mobile inbox composition stays focused on task work', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(top: 24, bottom: 24);
+      tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 24);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+
+      final now = DateTime(2026, 10, 12, 9);
+      final tasks = [
+        Task(
+          id: 'visual-overdue',
+          userId: 'user-1',
+          title: '整理逾期事项',
+          dueAt: DateTime(2026, 10, 11, 18),
+        ),
+        Task(
+          id: 'visual-focus',
+          userId: 'user-1',
+          title: '完成产品方案',
+          dueAt: DateTime(2026, 10, 12, 11),
+        ),
+        Task(
+          id: 'visual-today',
+          userId: 'user-1',
+          title: '回复项目邮件',
+          dueAt: DateTime(2026, 10, 12, 15),
+        ),
+        Task(
+          id: 'visual-tomorrow',
+          userId: 'user-1',
+          title: '准备明日会议',
+          dueAt: DateTime(2026, 10, 13, 10),
+        ),
+        Task(
+          id: 'visual-later',
+          userId: 'user-1',
+          title: '整理下周资料',
+          dueAt: DateTime(2026, 10, 16, 10),
+        ),
+      ];
+      await tester.pumpWidget(
+        _buildTestApp(
+          RepaintBoundary(
+            key: const ValueKey('inbox-home-visual-capture'),
+            child: const InboxPage(),
+          ),
+          overrides: [
+            activeNowProvider.overrideWith((ref) => Stream.value(now)),
+            todayTasksProvider.overrideWith(
+              () => _FakeTodayTasksNotifier(tasks),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await expectLater(
+        find.byKey(const ValueKey('inbox-home-visual-capture')),
+        matchesGoldenFile('goldens/inbox_page_composition_light.png'),
+      );
+    });
+
+    testWidgets('shows a task skeleton until the first snapshot arrives', (
+      tester,
+    ) async {
+      final tasksCompleter = Completer<List<Task>>();
+      final task = Task(
+        id: 'loaded-task',
+        userId: 'user-1',
+        title: '加载完成的任务',
+        dueAt: DateTime.now().add(const Duration(hours: 1)),
+      );
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          const InboxPage(),
+          overrides: [
+            todayTasksProvider.overrideWith(
+              () => _CompletableTodayTasksNotifier(tasksCompleter),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(AppSkeletonTaskList), findsOneWidget);
+      expect(find.text('暂无待办'), findsNothing);
+      expect(find.textContaining('待完成'), findsNothing);
+
+      tasksCompleter.complete([task]);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppSkeletonTaskList), findsNothing);
+      expect(find.text('加载完成的任务'), findsOneWidget);
+    });
+
+    testWidgets('shows a retryable error and recovers when retried', (
+      tester,
+    ) async {
+      _FailOnceTodayTasksNotifier.buildCount = 0;
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          const InboxPage(),
+          overrides: [
+            todayTasksProvider.overrideWith(
+              _FailOnceTodayTasksNotifier.new,
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('任务暂时无法加载'), findsOneWidget);
+      expect(find.text('暂无待办'), findsNothing);
+      expect(find.textContaining('待完成'), findsNothing);
+
+      await tester.tap(find.text('重新加载'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('重试后加载的任务'), findsOneWidget);
+      expect(find.text('任务暂时无法加载'), findsNothing);
+    });
+
+    testWidgets('distinguishes an empty inbox from an empty category', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_buildTestApp(const InboxPage()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('暂无待办'), findsOneWidget);
+
+      await tester.tap(find.text('学习'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('这个分类还没有任务'), findsOneWidget);
+      expect(find.text('没有找到相关任务'), findsNothing);
     });
 
     testWidgets('shows shared tasks removed', (tester) async {
@@ -314,6 +544,20 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.text('考试'), findsOneWidget);
       expect(find.text('交作业'), findsOneWidget);
+      final pageScroll = find
+          .descendant(
+            of: find.byType(AppLargeTitlePageScaffold),
+            matching: find.byType(CustomScrollView),
+          )
+          .first;
+      final scrollable = find
+          .descendant(of: pageScroll, matching: find.byType(Scrollable))
+          .first;
+      await tester.scrollUntilVisible(
+        find.text('背单词'),
+        120,
+        scrollable: scrollable,
+      );
       expect(find.text('背单词'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '');
@@ -321,8 +565,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(TextField), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('考试'),
+        -120,
+        scrollable: scrollable,
+      );
       expect(find.text('交作业'), findsOneWidget);
       expect(find.text('考试'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('背单词'),
+        120,
+        scrollable: scrollable,
+      );
       expect(find.text('背单词'), findsOneWidget);
     });
 
@@ -453,9 +707,13 @@ void main() {
 
       await tester.pumpWidget(
         _buildTestApp(
-          MediaQuery(
-            data: const MediaQueryData(accessibleNavigation: true),
-            child: const InboxPage(),
+          Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                accessibleNavigation: true,
+              ),
+              child: const InboxPage(),
+            ),
           ),
           overrides: [
             todayTasksProvider
@@ -467,11 +725,15 @@ void main() {
       await tester.pump();
 
       await tester.tap(find.bySemanticsLabel('标记为已完成'));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.text('「完成报告」已完成'), findsOneWidget);
 
-      await tester.pump(const Duration(seconds: 4));
+      await tester.pump(const Duration(milliseconds: 2500));
+      expect(find.text('撤销'), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('「完成报告」已完成'), findsNothing);
     });
@@ -512,6 +774,8 @@ void main() {
 
     testWidgets('ignores repeated complete taps while update is pending',
         (tester) async {
+      final firstSave = Completer<void>();
+      _FakeTaskActionsNotifier.firstSetCompleteCompleter = firstSave;
       final task = Task(
         id: 'task-repeat',
         userId: 'user-1',
@@ -537,8 +801,55 @@ void main() {
       await tester.tapAt(tapPoint);
       await tester.tapAt(tapPoint);
       await tester.pumpAndSettle();
+      expect(_FakeTaskActionsNotifier.setCompleteCallCount, 1);
+      firstSave.complete();
+      await tester.pumpAndSettle();
 
       expect(_FakeTaskActionsNotifier.setCompleteCallCount, 1);
+    });
+
+    testWidgets('undo during completion save applies after the save finishes',
+        (tester) async {
+      final firstSave = Completer<void>();
+      _FakeTaskActionsNotifier.firstSetCompleteCompleter = firstSave;
+      final task = Task(
+        id: 'task-undo-pending',
+        userId: 'user-1',
+        title: '快速撤销',
+        dueAt: DateTime(2026, 5, 28, 10),
+      );
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          const InboxPage(),
+          overrides: [
+            todayTasksProvider
+                .overrideWith(() => _FakeTodayTasksNotifier([task])),
+            taskActionsProvider.overrideWith(_FakeTaskActionsNotifier.new),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.bySemanticsLabel('标记为已完成'));
+      await tester.pumpAndSettle();
+      expect(_FakeTaskActionsNotifier.setCompleteTargets, [true]);
+
+      await tester.tap(find.text('撤销'));
+      await tester.pump();
+      expect(_FakeTaskActionsNotifier.setCompleteTargets, [true]);
+
+      firstSave.complete();
+      await tester.pumpAndSettle();
+
+      expect(_FakeTaskActionsNotifier.setCompleteTargets, [true, false]);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(InboxPage)),
+      );
+      expect(
+        container.read(todayTasksProvider).value!.single.isCompleted,
+        isFalse,
+      );
     });
   });
 }

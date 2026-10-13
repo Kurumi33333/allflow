@@ -1,4 +1,6 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/formatters/date_formatters.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
@@ -6,6 +8,13 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+String formatSettingsDiagnosticsTime(BuildContext context, DateTime value) {
+  final locale = Localizations.localeOf(context);
+  if (locale.languageCode == 'zh') return formatTaskListTime(value);
+  return DateFormat.yMMMd(locale.toString()).add_jm().format(value);
+}
 
 class SettingsDiagnosticsRow extends StatelessWidget {
   const SettingsDiagnosticsRow({
@@ -13,17 +22,23 @@ class SettingsDiagnosticsRow extends StatelessWidget {
     required this.label,
     required this.value,
     required this.healthy,
+    this.grouped = false,
+    this.expandedValue = false,
   });
 
   final String label;
   final String value;
   final bool healthy;
+  final bool grouped;
+  final bool expandedValue;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final valueColor = healthy
-        ? (isDark ? AppColors.darkPrimary : AppColors.primary)
+        ? grouped
+            ? (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary)
+            : (isDark ? AppColors.darkPrimary : AppColors.primary)
         : (isDark ? AppColors.darkError : AppColors.error);
 
     return Container(
@@ -34,36 +49,62 @@ class SettingsDiagnosticsRow extends StatelessWidget {
         horizontal: AppSpacing.cardPadding,
         vertical: AppSpacing.sm,
       ),
-      decoration: ShapeDecoration(
-        color: isDark ? AppColors.darkSurfaceSecondary : AppColors.surface,
-        shape: AppShapes.smoothRect(AppRadius.sm),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: AppTypography.cardTitle.copyWith(
-                color:
-                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-              ),
+      decoration: grouped
+          ? null
+          : ShapeDecoration(
+              color:
+                  isDark ? AppColors.darkSurfaceSecondary : AppColors.surface,
+              shape: AppShapes.smoothRect(AppRadius.sm),
             ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Flexible(
-            child: Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-              style: AppTypography.meta.copyWith(
-                color: valueColor,
-                fontWeight: FontWeight.w600,
-              ),
+      child: expandedValue
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: AppTypography.cardTitle.copyWith(
+                    color: isDark
+                        ? AppColors.darkTextPrimary
+                        : AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                SelectableText(
+                  value,
+                  style: AppTypography.label.copyWith(
+                    color: valueColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: AppTypography.cardTitle.copyWith(
+                      color: isDark
+                          ? AppColors.darkTextPrimary
+                          : AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: AppTypography.meta.copyWith(
+                      color: valueColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -93,19 +134,13 @@ class SettingsDiagnosticsGuidance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final background =
-        isDark ? AppColors.darkSurfaceSecondary : AppColors.surface;
     final titleColor =
         isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
     final messageColor =
         isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: ShapeDecoration(
-        color: background,
-        shape: AppShapes.smoothRect(AppRadius.sm),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -116,7 +151,7 @@ class SettingsDiagnosticsGuidance extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             message,
-            style: AppTypography.meta.copyWith(color: messageColor),
+            style: AppTypography.bodyMedium.copyWith(color: messageColor),
           ),
         ],
       ),
@@ -141,11 +176,11 @@ class SettingsDiagnosticsError extends StatelessWidget {
       children: [
         Text(
           message,
-          style: AppTypography.meta.copyWith(color: AppColors.error),
+          style: AppTypography.bodyMedium.copyWith(color: AppColors.error),
         ),
         const SizedBox(height: AppSpacing.sm),
         AppButton(
-          label: '重新读取',
+          label: context.l10n.settingsDiagnosticsReadAgain,
           variant: AppActionVariant.secondary,
           size: AppActionSize.md,
           onPressed: onRefresh,

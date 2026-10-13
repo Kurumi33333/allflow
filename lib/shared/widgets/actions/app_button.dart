@@ -1,6 +1,5 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_action_style.dart';
@@ -99,8 +98,6 @@ class AppButton extends StatelessWidget {
       constraints: BoxConstraints(minHeight: height),
       padding: AppActionTokens.buttonPadding(size),
       clipBehavior: Clip.antiAlias,
-      pressScale: AppMotion.actionPressScale,
-      pressMotionBuilder: AppMotion.actionPressMotion,
       child: content,
     );
 

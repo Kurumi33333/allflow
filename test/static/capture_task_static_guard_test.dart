@@ -65,6 +65,7 @@ void main() {
     expect(service, contains('_needsReset'));
     expect(service, contains('_speech.hasPermission'));
     expect(service, contains('SpeechToText.androidNoBluetooth'));
+    expect(service, contains('SpeechToText.androidIntentLookup'));
     expect(service, isNot(contains('_initializationFailed')));
     expect(service, contains('on PlatformException'));
     expect(service, contains('on MissingPluginException'));

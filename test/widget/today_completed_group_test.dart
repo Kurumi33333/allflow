@@ -1,5 +1,4 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_group.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
@@ -71,11 +70,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final title = tester.widget<Text>(find.text('吃饭'));
-    expect(
-      title.style?.color,
-      AppColors.completedText
-          .withValues(alpha: InboxPageTokens.completedTitleAlpha),
-    );
+    expect(title.style?.color, AppColors.completedText);
     expect(title.style?.decoration, TextDecoration.none);
     expect(find.text('任务分类'), findsNothing);
   });

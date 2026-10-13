@@ -44,6 +44,7 @@ class AppSlidableActionRow extends StatelessWidget {
     this.showBottomDivider = true,
     this.contextMenuItems = const [],
     this.contextMenuRadius,
+    this.contextMenuPreviewInset = AppSpacing.none,
   });
 
   final Widget child;
@@ -55,6 +56,7 @@ class AppSlidableActionRow extends StatelessWidget {
   final bool showBottomDivider;
   final List<AppContextMenuItem<void>> contextMenuItems;
   final double? contextMenuRadius;
+  final double contextMenuPreviewInset;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +71,7 @@ class AppSlidableActionRow extends StatelessWidget {
         : AppContextMenuRegion<void>(
             items: contextMenuItems,
             liftRadius: contextMenuRadius,
+            previewHorizontalInset: contextMenuPreviewInset,
             child: movingSurface,
           );
 
@@ -180,11 +183,12 @@ class AppSlidableTaskRow extends StatelessWidget {
             completed ? AppIcons.restart_alt_outlined : AppIcons.check_rounded,
         onPressed: onCompleteToggle,
       ),
-      AppContextMenuItem<void>(
-        label: '改期',
-        icon: AppIcons.calendar_month,
-        onPressed: onReschedule ?? onEdit,
-      ),
+      if (!completed)
+        AppContextMenuItem<void>(
+          label: '改期',
+          icon: AppIcons.calendar_month,
+          onPressed: onReschedule ?? onEdit,
+        ),
       AppContextMenuItem<void>(
         label: '编辑',
         icon: AppIcons.edit_outlined,
@@ -205,6 +209,7 @@ class AppSlidableTaskRow extends StatelessWidget {
       surfaceStyle: surfaceStyle,
       horizontalSurfaceInset: horizontalSurfaceInset,
       showBottomDivider: showBottomDivider,
+      contextMenuPreviewInset: AppSpacing.sm,
       startActions: [
         if (onSendToSpace != null)
           AppSlidableAction(

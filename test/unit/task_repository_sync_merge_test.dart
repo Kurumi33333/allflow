@@ -4,6 +4,7 @@ import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/tasks/data/task_repository.dart';
 import 'package:allflow/features/tasks/domain/task_recurrence_rule.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/models/task_checklist_item.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -54,6 +55,9 @@ void main() {
         title: '每日复习',
         dueAt: DateTime(2026, 6, 2, 18),
         recurrenceRule: TaskRecurrenceRule.daily(),
+        checklistItems: const [
+          TaskChecklistItem(id: 'step-1', title: '复习旧词'),
+        ],
       ),
     );
 
@@ -69,6 +73,9 @@ void main() {
       'interval': 1,
       'unit': 'day',
     });
+    expect(payload['checklist_items'], [
+      {'id': 'step-1', 'title': '复习旧词', 'is_completed': false},
+    ]);
   });
 
   test('create then delete removes the pending remote op entirely', () async {

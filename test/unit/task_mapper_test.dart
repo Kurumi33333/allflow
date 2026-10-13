@@ -1,6 +1,9 @@
+import 'package:allflow/data/local/app_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/models/task_checklist_item.dart';
 import 'package:allflow/core/mappers/task_mapper.dart';
+import 'package:drift/native.dart';
 
 void main() {
   group('taskToJson', () {
@@ -86,6 +89,73 @@ void main() {
       expect(json['created_at'], createdAt.toUtc().toIso8601String());
       expect(json['updated_at'], createdAt.toUtc().toIso8601String());
     });
+
+    test('serializes checklist items for remote sync', () {
+      final task = Task(
+        id: 'task-checklist',
+        userId: 'user-1',
+        title: '准备演示',
+        dueAt: DateTime(2026, 10, 20),
+        checklistItems: const [
+          TaskChecklistItem(id: 'step-1', title: '整理材料'),
+          TaskChecklistItem(
+            id: 'step-2',
+            title: '彩排',
+            isCompleted: true,
+          ),
+        ],
+      );
+
+      expect(taskToJson(task)['checklist_items'], [
+        {'id': 'step-1', 'title': '整理材料', 'is_completed': false},
+        {'id': 'step-2', 'title': '彩排', 'is_completed': true},
+      ]);
+    });
+  });
+
+  test('round-trips checklist items through local task storage', () async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    final now = DateTime(2026, 10, 11, 12);
+    final task = Task(
+      id: 'task-checklist-local',
+      userId: 'user-1',
+      title: '准备演示',
+      dueAt: now,
+      checklistItems: const [
+        TaskChecklistItem(id: 'step-1', title: '整理材料'),
+        TaskChecklistItem(
+          id: 'step-2',
+          title: '彩排',
+          isCompleted: true,
+        ),
+      ],
+      createdAt: now,
+      updatedAt: now,
+    );
+
+    await database.taskDao.insert(taskToCompanion(task));
+    final row = await database.taskDao.getById(task.id);
+
+    expect(
+      localTaskToModel(row!).checklistItems.map((item) => item.toJson()),
+      task.checklistItems.map((item) => item.toJson()),
+    );
+  });
+
+  test('ignores malformed checklist JSON without blocking task sync', () {
+    expect(taskChecklistItemsFromJson('{bad json'), isEmpty);
+    expect(taskChecklistItemsFromJson({'unexpected': true}), isEmpty);
+    expect(
+      taskChecklistItemsFromJson([
+        {'id': 'ok', 'title': '有效步骤'},
+        {'id': 'blank', 'title': '  '},
+        {'title': '缺少 id'},
+      ]).map((item) => item.toJson()),
+      const [
+        {'id': 'ok', 'title': '有效步骤', 'is_completed': false},
+      ],
+    );
   });
 
   group('TaskStatus', () {

@@ -15,47 +15,31 @@ abstract final class AppMotion {
   const AppMotion._();
 
   static const double restScale = 1;
-  static const double pressScale = 1.06;
-  static const double actionPressScale = 1.10;
-  static const double bottomNavPressScale = 1.04;
-  static const double searchPressScale = pressScale;
   static const double feedbackSnackBarEnterScale = 0.80;
   static const double restOpacity = 1;
-  static const double pressOpacity = restOpacity;
-  static const double searchPressOpacity = pressOpacity;
   static const double taskCompleteScale = 0.985;
-  static const double pageSwitchEnterScale = 0.992;
   static const double recurrenceCustomPanelEnterScale = 0.96;
   static const double pageSwitchMinOpacity = 0.96;
-  static const double pageSwitchScaleBounce = 0.08;
+  static const double pageSwitchOffset = 24;
   static const double taskListTransitionBounce = 0;
-  static const double pressBounce = 0.58;
-  static const double searchPressBounce = 0.34;
   static const double slidableActionRevealBounce = 0.22;
-  static const double inlineSearchBounce = 0.147;
-  static const double inlineSearchOvershootScaleGain = 0.8;
-  static const double textPulseBounce = 0.18;
   static const double textPulseStartScale = 0.985;
   static const double textPulseLift = 3;
   static const double draftExitMinScale = 0.82;
-  static const double draftExitBounce = 0.24;
   static const double hiddenProgress = 0;
   static const double visibleProgress = 1;
   static const double pageSwitchMidProgress = 0.5;
   static const double titleBlurSigma = 6;
   static const Duration fast = Duration(milliseconds: 180);
   static const Duration normal = Duration(milliseconds: 250);
-  static const Duration pageSwitchScale = normal;
+  static const Duration pageSwitch = normal;
   static const Duration segmentedControlIndicator = fast;
   static const Duration bottomSheetResize = normal;
   static const Duration slidableActionReveal = fast;
-  static const Duration inlineSearchSpring = Duration(milliseconds: 360);
+  static const Duration inlineSearchTransition = Duration(milliseconds: 360);
   static const Duration inlineSearchDebounce = Duration(milliseconds: 300);
-  static const Duration textPulseSpring = Duration(milliseconds: 420);
-  static const Duration pressSpring = Duration(milliseconds: 340);
+  static const Duration textPulseTransition = Duration(milliseconds: 420);
   static const Duration pressMinVisible = Duration(milliseconds: 90);
-  static const Duration actionPressSpring = Duration(milliseconds: 220);
-  static const Duration searchPressSpring = Duration(milliseconds: 220);
   static const Duration checkComplete = Duration(milliseconds: 240);
   static const Duration taskEnter = Duration(milliseconds: 240);
   static const Duration taskExit = Duration(milliseconds: 220);
@@ -113,56 +97,38 @@ abstract final class AppMotion {
 
   static Motion taskInteractiveMotion(BuildContext context) {
     if (systemReduced(context)) return const Motion.none();
-    return const CupertinoMotion.interactive(snapToEnd: true);
+    return const CupertinoMotion.smooth(snapToEnd: true);
   }
 
-  static Motion taskStackMotion(BuildContext context, {bool expanded = true}) {
+  static Motion taskStackMotion(BuildContext context) {
     if (systemReduced(context)) return const Motion.none();
-    return CupertinoMotion.bouncy(
+    return const CupertinoMotion.smooth(
       duration: AppTaskStackTokens.taskStackExpand,
-      extraBounce: expanded
-          ? AppTaskStackTokens.taskStackBounce
-          : AppTaskStackTokens.taskStackCollapseBounce,
-    );
-  }
-
-  static Motion buttonPressMotion(BuildContext context) {
-    if (systemReduced(context)) return const Motion.none();
-    return const CupertinoMotion(
-      duration: pressSpring,
-      bounce: pressBounce,
-      snapToEnd: true,
-    );
-  }
-
-  static Motion actionPressMotion(BuildContext context) {
-    if (systemReduced(context)) return const Motion.none();
-    return const CupertinoMotion(
-      duration: actionPressSpring,
-      bounce: pressBounce,
-      snapToEnd: true,
-    );
-  }
-
-  static Motion searchButtonPressMotion(BuildContext context) {
-    if (systemReduced(context)) return const Motion.none();
-    return const CupertinoMotion(
-      duration: searchPressSpring,
-      bounce: searchPressBounce,
       snapToEnd: true,
     );
   }
 
   static Motion segmentedControlIndicatorMotion(BuildContext context) {
     if (reduced(context)) return const Motion.none();
+    return const CupertinoMotion.smooth(
+      duration: segmentedControlIndicator,
+      snapToEnd: true,
+    );
+  }
+
+  static Motion bottomNavActiveMotion(BuildContext context) {
+    if (reduced(context)) return const Motion.none();
     return const CupertinoMotion.bouncy(
       duration: segmentedControlIndicator,
     );
   }
 
-  static Motion menuAnchorMotion(BuildContext context) {
-    if (systemReduced(context)) return const Motion.none();
-    return const CupertinoMotion.bouncy();
+  static Motion contextMenuMotion(BuildContext context) {
+    if (reduced(context)) return const Motion.none();
+    return const CupertinoMotion.smooth(
+      duration: fast,
+      snapToEnd: true,
+    );
   }
 
   static Motion bottomSheetResizeMotion(BuildContext context) {
@@ -183,21 +149,16 @@ abstract final class AppMotion {
 
   static Motion inlineSearchMotion(BuildContext context) {
     if (systemReduced(context)) return const Motion.none();
-    // 展开收起共用同一条弹簧，物理对称。
-    // 收起的宽度过冲会撞按钮宽度下限被裁，故回弹改由整体 scale 通道呈现
-    // （见 AppInlineHeaderSearch：overshoot → scale，两个方向都不贴边界）。
-    return const CupertinoMotion.bouncy(
-      duration: inlineSearchSpring,
-      extraBounce: inlineSearchBounce,
+    return const CupertinoMotion.smooth(
+      duration: inlineSearchTransition,
       snapToEnd: true,
     );
   }
 
   static Motion draftExitMotion(BuildContext context) {
     if (systemReduced(context)) return const Motion.none();
-    return const CupertinoMotion.bouncy(
+    return const CupertinoMotion.smooth(
       duration: draftExit,
-      extraBounce: draftExitBounce,
       snapToEnd: true,
     );
   }
@@ -214,20 +175,15 @@ abstract final class AppMotion {
 
   static Motion textPulseMotion(BuildContext context) {
     if (reduced(context)) return const Motion.none();
-    return const CupertinoMotion.bouncy(
-      duration: textPulseSpring,
-      extraBounce: textPulseBounce,
+    return const CupertinoMotion.smooth(
+      duration: textPulseTransition,
       snapToEnd: true,
     );
   }
 
-  static Motion pageSwitchScaleMotion(BuildContext context) {
+  static Motion pageSwitchMotion(BuildContext context) {
     if (systemReduced(context)) return const Motion.none();
-    return const CupertinoMotion(
-      duration: pageSwitchScale,
-      bounce: pageSwitchScaleBounce,
-      snapToEnd: true,
-    );
+    return const Motion.curved(pageSwitch, Curves.easeOutCubic);
   }
 
   static Motion subtleMotion(BuildContext context, AppMotionPreset preset) {
@@ -254,7 +210,7 @@ abstract final class AppMotion {
     return clamped * clamped;
   }
 
-  static Curve routeFadeCurve(
+  static Curve routeTransitionCurve(
     BuildContext context, {
     Duration duration = normal,
   }) {
@@ -274,17 +230,6 @@ abstract final class AppMotion {
         .toDouble();
     return pageSwitchMinOpacity +
         ((restOpacity - pageSwitchMinOpacity) * clamped);
-  }
-
-  static double pageSwitchScaleValue(double progress) {
-    final clamped = progress
-        .clamp(
-          hiddenProgress,
-          visibleProgress,
-        )
-        .toDouble();
-    return pageSwitchEnterScale +
-        ((restScale - pageSwitchEnterScale) * clamped);
   }
 
   static bool enabled(

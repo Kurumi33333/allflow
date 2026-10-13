@@ -46,53 +46,49 @@ class _EditTaskTitleSectionState extends State<EditTaskTitleSection> {
       children: [
         Text(
           '任务标题',
-          style: AppTypography.captionBold.copyWith(
+          style: AppTypography.labelBold.copyWith(
             color:
                 isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
-        Material(
-          color: Colors.transparent,
-          child: AppPressableSurface(
-            onPressed: _focusNode.requestFocus,
-            pressFeedback: AppPressFeedback.none,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: AppActionTokens.editTaskControlMinHeight,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: widget.titleController,
-                      focusNode: _focusNode,
-                      textAlignVertical: TextAlignVertical.center,
-                      onTapOutside: (_) => _focusNode.unfocus(),
-                      maxLines: 1,
-                      style: AppTypography.navTitle.copyWith(
+        AppPressableSurface(
+          onPressed: _focusNode.requestFocus,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppActionTokens.editTaskControlMinHeight + 8,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: widget.titleController,
+                    focusNode: _focusNode,
+                    textAlignVertical: TextAlignVertical.center,
+                    onTapOutside: (_) => _focusNode.unfocus(),
+                    maxLines: 1,
+                    style: AppTypography.headlineMedium.copyWith(
+                      color: isDark
+                          ? AppColors.darkTextPrimary
+                          : AppColors.textPrimary,
+                    ),
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                      hintText: '输入任务标题',
+                      hintStyle: AppTypography.headlineMedium.copyWith(
                         color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary,
+                            ? AppColors.darkTextTertiary
+                            : AppColors.textTertiary,
                       ),
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        filled: false,
-                        hintText: '输入任务标题',
-                        hintStyle: AppTypography.navTitle.copyWith(
-                          color: isDark
-                              ? AppColors.darkTextTertiary
-                              : AppColors.textTertiary,
-                        ),
-                        contentPadding: EdgeInsets.zero,
-                        isDense: true,
-                      ),
+                      contentPadding: EdgeInsets.zero,
+                      isDense: true,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

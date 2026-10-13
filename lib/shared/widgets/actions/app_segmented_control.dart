@@ -134,7 +134,6 @@ class _SegmentItem<T> extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       child: AppPressableSurface(
         onPressed: onTap,
-        overlayColor: Colors.transparent,
         backgroundColor: Colors.transparent,
         customBorder: AppShapes.smoothRect(AppRadius.button),
         constraints: BoxConstraints(

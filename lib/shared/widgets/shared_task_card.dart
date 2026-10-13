@@ -1,16 +1,21 @@
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/shared/widgets/app_bottom_sheet_scaffold.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:flutter/material.dart';
 
@@ -23,6 +28,10 @@ class SharedTaskCard extends StatelessWidget {
     this.onRestore,
     this.onEdit,
     this.onDelete,
+    this.onClaim,
+    this.onComplete,
+    this.assigneeName,
+    this.currentUserId,
     this.ignored = false,
     this.canManage = false,
   });
@@ -33,6 +42,10 @@ class SharedTaskCard extends StatelessWidget {
   final VoidCallback? onRestore;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
+  final VoidCallback? onClaim;
+  final VoidCallback? onComplete;
+  final String? assigneeName;
+  final String? currentUserId;
   final bool ignored;
   final bool canManage;
 
@@ -42,8 +55,9 @@ class SharedTaskCard extends StatelessWidget {
     final colors = AppColors.of(context);
     final publisher =
         task.postedBy.trim().isEmpty ? '未知' : task.postedBy.trim();
-    final initial =
-        task.postedBy.isNotEmpty ? task.postedBy.substring(0, 1).toUpperCase() : '?';
+    final initial = task.postedBy.isNotEmpty
+        ? task.postedBy.substring(0, 1).toUpperCase()
+        : '?';
 
     return AppCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -54,12 +68,57 @@ class SharedTaskCard extends StatelessWidget {
           _buildHeader(l10n, publisher, initial, colors),
           const SizedBox(height: AppSpacing.sm),
           _buildDueDateRow(colors),
-          const SizedBox(height: AppSpacing.lg),
-          _buildPublisherRow(l10n, publisher, initial, colors),
+          if (task.assigneeId != null ||
+              task.status != SharedTaskStatus.open) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _buildResponsibilityRow(colors),
+          ],
+          if (_hasReadableDetails(task)) ...[
+            const SizedBox(height: AppSpacing.xs),
+            _buildDetailsRow(context, l10n, colors),
+          ],
           const SizedBox(height: AppSpacing.md),
-          _buildActionRow(l10n),
+          _buildActionRow(l10n, colors),
         ],
       ),
+    );
+  }
+
+  Widget _buildResponsibilityRow(AppColorsExtension colors) {
+    final status = task.status;
+    final statusBadge = AppMetaBadge(
+      label: switch (status) {
+        SharedTaskStatus.open => '待认领',
+        SharedTaskStatus.inProgress => '进行中',
+        SharedTaskStatus.completed => '已完成',
+      },
+      leading: Icon(switch (status) {
+        SharedTaskStatus.open => AppIcons.person_outline,
+        SharedTaskStatus.inProgress => AppIcons.access_time_outlined,
+        SharedTaskStatus.completed => AppIcons.check_circle_outline,
+      }),
+      variant: switch (status) {
+        SharedTaskStatus.open => AppMetaBadgeVariant.neutral,
+        SharedTaskStatus.inProgress => AppMetaBadgeVariant.collaborative,
+        SharedTaskStatus.completed => AppMetaBadgeVariant.muted,
+      },
+    );
+    final assignee = assigneeName?.trim();
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        statusBadge,
+        if (task.assigneeId != null)
+          AppMetaBadge(
+            label: assignee == null || assignee.isEmpty
+                ? '已分配负责人'
+                : '负责人：$assignee',
+            leading: Icon(AppIcons.person),
+            variant: AppMetaBadgeVariant.muted,
+          ),
+      ],
     );
   }
 
@@ -173,46 +232,116 @@ class SharedTaskCard extends StatelessWidget {
     );
   }
 
-  Widget _buildPublisherRow(
+  Widget _buildDetailsRow(
+    BuildContext context,
     AppLocalizations l10n,
-    String publisher,
-    String initial,
     AppColorsExtension colors,
   ) {
-    return Row(
-      children: [
-        CircleAvatar(
-          radius: 14,
-          backgroundColor: colors.surfaceMuted,
-          child: Text(
-            initial,
-            style: AppTypography.captionBold.copyWith(
-              color: colors.textPrimary,
+    return AppPressableSurface(
+      onPressed: () {
+        showAppBottomSheet<void>(
+          context: context,
+          builder: (_) => _SharedTaskDetailsSheet(task: task),
+        );
+      },
+      tooltip: l10n.sharedTaskViewDetails,
+      semanticLabel: l10n.sharedTaskViewDetails,
+      customBorder: AppShapes.smoothRect(AppRadius.sm),
+      constraints: const BoxConstraints(minHeight: AppSpacing.xxl),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      alignment: Alignment.centerLeft,
+      child: Row(
+        children: [
+          Icon(
+            AppIcons.notes_outlined,
+            size: AppSpacing.md,
+            color: colors.primary,
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(
+              l10n.sharedTaskViewDetails,
+              style: AppTypography.bodySmall.copyWith(color: colors.primary),
             ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Text(
-            l10n.spacesPostedBy(publisher),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.meta.copyWith(
-              color: colors.textTertiary,
-            ),
+          Icon(
+            AppIcons.chevron_right,
+            size: AppSpacing.sm2,
+            color: colors.textTertiary,
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  Widget _buildActionRow(AppLocalizations l10n) {
+  Widget _buildActionRow(
+    AppLocalizations l10n,
+    AppColorsExtension colors,
+  ) {
     if (ignored) {
       return AppButton(
         label: l10n.spacesRestoreTask,
         size: AppActionSize.sm,
         leading: Icon(AppIcons.restart_alt_outlined),
         onPressed: onRestore,
+      );
+    }
+
+    if (task.status == SharedTaskStatus.completed) {
+      return Text(
+        '此任务已标记完成',
+        style: AppTypography.meta.copyWith(color: colors.textTertiary),
+      );
+    }
+
+    final activeUserId = currentUserId ?? currentUserIdOrLocal();
+    final isAssignedToCurrentUser = task.assigneeId == activeUserId;
+    if (onClaim != null && task.assigneeId == null) {
+      return Row(
+        children: [
+          Expanded(
+            child: AppButton(
+              label: l10n.spacesIgnore,
+              size: AppActionSize.sm,
+              variant: AppActionVariant.tertiary,
+              onPressed: onIgnore,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            flex: 2,
+            child: AppButton(
+              label: '认领并加入待办',
+              size: AppActionSize.sm,
+              leading: Icon(AppIcons.check),
+              onPressed: onClaim,
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (isAssignedToCurrentUser && onComplete != null) {
+      return Row(
+        children: [
+          Expanded(
+            child: AppButton(
+              label: '加入我的待办',
+              size: AppActionSize.sm,
+              variant: AppActionVariant.tertiary,
+              onPressed: onAdd,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: AppButton(
+              label: '标记完成',
+              size: AppActionSize.sm,
+              leading: Icon(AppIcons.check),
+              onPressed: onComplete,
+            ),
+          ),
+        ],
       );
     }
 
@@ -237,4 +366,110 @@ class SharedTaskCard extends StatelessWidget {
       ],
     );
   }
+}
+
+class _SharedTaskDetailsSheet extends StatelessWidget {
+  const _SharedTaskDetailsSheet({required this.task});
+
+  final SharedTask task;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = AppColors.of(context);
+    final note = _readableSharedTaskNote(task);
+    final source = _readableSharedTaskSource(task);
+
+    return AppBottomSheetScaffold(
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              task.title,
+              style: AppTypography.titleLarge.copyWith(
+                color: colors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Icon(
+                  AppIcons.calendar_today_outlined,
+                  size: AppSpacing.md,
+                  color: colors.textSecondary,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  formatSharedDue(task.dueAt),
+                  style: AppTypography.bodySmall.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+            if (note != null)
+              _SharedTaskDetailsSection(
+                label: l10n.sharedTaskNoteLabel,
+                content: note,
+                colors: colors,
+              ),
+            if (source != null)
+              _SharedTaskDetailsSection(
+                label: l10n.sharedTaskSourceLabel,
+                content: source,
+                colors: colors,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SharedTaskDetailsSection extends StatelessWidget {
+  const _SharedTaskDetailsSection({
+    required this.label,
+    required this.content,
+    required this.colors,
+  });
+
+  final String label;
+  final String content;
+  final AppColorsExtension colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppTypography.caption.copyWith(color: colors.textTertiary),
+          ),
+          const SizedBox(height: AppSpacing.xs2),
+          Text(
+            content,
+            style: AppTypography.bodyMedium.copyWith(color: colors.textPrimary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+bool _hasReadableDetails(SharedTask task) =>
+    _readableSharedTaskNote(task) != null ||
+    _readableSharedTaskSource(task) != null;
+
+String? _readableSharedTaskNote(SharedTask task) => _nonEmptyText(task.note);
+
+String? _readableSharedTaskSource(SharedTask task) =>
+    task.sourceVisible ? _nonEmptyText(task.sourceText) : null;
+
+String? _nonEmptyText(String? value) {
+  final trimmed = value?.trim();
+  return trimmed == null || trimmed.isEmpty ? null : trimmed;
 }

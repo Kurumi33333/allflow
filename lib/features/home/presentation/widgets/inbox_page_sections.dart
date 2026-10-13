@@ -30,6 +30,9 @@ class InboxTasksSection extends StatefulWidget {
     required this.onTaskComplete,
     required this.onTaskDelete,
     this.onTaskSendToSpace,
+    this.onTaskReschedule,
+    this.onChecklistItemToggle,
+    this.pendingFooter,
     this.categoryAnalyzingTaskIds = const {},
     this.horizontalInset = AppSpacing.none,
     this.searchQuery = '',
@@ -46,6 +49,9 @@ class InboxTasksSection extends StatefulWidget {
   final void Function(Task task, Offset checkboxCenter) onTaskComplete;
   final void Function(Task task) onTaskDelete;
   final void Function(Task task)? onTaskSendToSpace;
+  final void Function(Task task)? onTaskReschedule;
+  final Future<void> Function(Task task, String itemId)? onChecklistItemToggle;
+  final Widget? pendingFooter;
   final Set<String> categoryAnalyzingTaskIds;
   final double horizontalInset;
   final String searchQuery;
@@ -195,12 +201,26 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
               onTaskComplete: _handleCompleteTap,
               onTaskDelete: widget.onTaskDelete,
               onTaskSendToSpace: widget.onTaskSendToSpace,
+              onTaskReschedule: widget.onTaskReschedule,
+              onChecklistItemToggle: widget.onChecklistItemToggle,
               categoryAnalyzingTaskIds: widget.categoryAnalyzingTaskIds,
               searchQuery: widget.searchQuery,
             ),
-          if (showCompletedSection)
-            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md3)),
         ],
+        if (widget.pendingFooter != null)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                widget.horizontalInset,
+                AppSpacing.sm,
+                widget.horizontalInset,
+                AppSpacing.none,
+              ),
+              child: widget.pendingFooter!,
+            ),
+          ),
+        if (showPendingSection && showCompletedSection)
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md3)),
         if (showCompletedSection) ...[
           SliverToBoxAdapter(
             child: Padding(

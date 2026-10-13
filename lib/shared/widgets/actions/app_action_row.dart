@@ -16,6 +16,7 @@ class AppActionRow extends StatelessWidget {
     this.dense = false,
     this.danger = false,
     this.fixedHeight,
+    this.borderRadius,
   });
 
   final Widget? leading;
@@ -27,6 +28,7 @@ class AppActionRow extends StatelessWidget {
   final bool dense;
   final bool danger;
   final double? fixedHeight;
+  final BorderRadiusGeometry? borderRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -41,12 +43,14 @@ class AppActionRow extends StatelessWidget {
     final subtitleColor =
         isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
     final fixedHeight = this.fixedHeight;
+    final borderRadius = this.borderRadius;
     final verticalPadding = fixedHeight == null
         ? (dense ? AppSpacing.sm : AppSpacing.md)
         : AppSpacing.none;
 
     final row = AppPressableSurface(
       onPressed: onTap,
+      borderRadius: borderRadius,
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.cardPadding,
         vertical: verticalPadding,

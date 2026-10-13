@@ -18,7 +18,7 @@ final syncDiagnosticsProvider =
     recent: await recentFuture,
     outstanding: await outstandingFuture,
   );
-});
+}, dependencies: [appDatabaseProvider, syncStatusProvider]);
 
 SyncDiagnostics buildSyncDiagnostics({
   required SyncRuntimeStatus status,

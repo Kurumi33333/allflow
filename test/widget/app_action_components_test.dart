@@ -32,7 +32,6 @@ import 'package:allflow/shared/widgets/app_inline_header_search.dart';
 import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
-import 'package:allflow/shared/widgets/app_press_motion.dart';
 import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:allflow/shared/widgets/app_edge_fade_overlay.dart';
 import 'package:allflow/shared/widgets/app_soft_edge_blur.dart';
@@ -46,19 +45,24 @@ import 'package:figma_squircle/figma_squircle.dart';
 import 'package:motor/motor.dart';
 
 void main() {
+  test('AppTheme uses standard InkRipple in light and dark modes', () {
+    expect(AppTheme.light.splashFactory, same(InkRipple.splashFactory));
+    expect(AppTheme.dark.splashFactory, same(InkRipple.splashFactory));
+  });
+
   testWidgets('AppShapes exposes shared Figma smooth corner tokens',
       (tester) async {
     final shape = AppShapes.smoothRect(AppRadius.card);
 
-    expect(AppRadius.sm, 21);
-    expect(AppRadius.dayCell, 18);
-    expect(AppRadius.taskCard, 22);
-    expect(AppRadius.card, 31);
-    expect(AppRadius.button, AppRadius.pageOptionCard);
-    expect(AppRadius.input, AppRadius.pageOptionCard);
-    expect(AppRadius.pageOptionCard, 29);
-    expect(AppRadius.dialog, 29);
-    expect(AppRadius.sheet, 29);
+    expect(AppRadius.sm, 12);
+    expect(AppRadius.dayCell, 16);
+    expect(AppRadius.taskCard, 16);
+    expect(AppRadius.card, 18);
+    expect(AppRadius.button, AppRadius.taskCard);
+    expect(AppRadius.input, AppRadius.taskCard);
+    expect(AppRadius.pageOptionCard, 20);
+    expect(AppRadius.dialog, 20);
+    expect(AppRadius.sheet, 20);
     expect(AppShapeTokens.cornerSmoothing, 0.65);
     expect(shape, isA<SmoothRectangleBorder>());
     expect(shape.borderRadius, isA<SmoothBorderRadius>());
@@ -124,6 +128,34 @@ void main() {
     expect(material.shape, isA<SmoothRectangleBorder>());
   });
 
+  testWidgets('AppCard lets its InkWell ripple paint over the card surface',
+      (tester) async {
+    var tapped = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppCard(
+            onTap: () => tapped = true,
+            child: const Text('可点击卡片'),
+          ),
+        ),
+      ),
+    );
+
+    final inkWell = find.descendant(
+      of: find.byType(AppCard),
+      matching: find.byType(InkWell),
+    );
+    expect(inkWell, findsOneWidget);
+    expect(
+      find.descendant(of: inkWell, matching: find.byType(Material)),
+      findsNothing,
+    );
+
+    await tester.tap(find.text('可点击卡片'));
+    expect(tapped, isTrue);
+  });
+
   testWidgets('AppTaskCard dark surface matches sampled Reminders card grey',
       (tester) async {
     await tester.pumpWidget(
@@ -182,6 +214,8 @@ void main() {
         .firstWhere((material) => material.shape is StadiumBorder);
     expect(smoothMaterial.shape, isA<SmoothRectangleBorder>());
     expect(customMaterial.shape, isA<StadiumBorder>());
+    expect(smoothMaterial.clipBehavior, Clip.antiAlias);
+    expect(customMaterial.clipBehavior, Clip.antiAlias);
   });
 
   testWidgets('circle icon buttons remain true circles', (tester) async {
@@ -491,24 +525,18 @@ void main() {
       AppMotion.motion(capturedContext, AppMotionPreset.interactive),
       isA<CupertinoMotion>(),
     );
-    expect(AppMotion.pressScale, greaterThan(AppMotion.restScale));
-    expect(AppMotion.actionPressScale, greaterThan(AppMotion.pressScale));
-    expect(AppMotion.bottomNavPressScale, lessThan(AppMotion.pressScale));
-    expect(AppMotion.pressOpacity, AppMotion.restOpacity);
+    final taskStackMotion = AppMotion.taskStackMotion(capturedContext);
+    expect(taskStackMotion, isA<CupertinoMotion>());
+    expect((taskStackMotion as CupertinoMotion).bounce, 0);
 
-    final buttonPressMotion = AppMotion.buttonPressMotion(capturedContext);
-    expect(buttonPressMotion, isA<CupertinoMotion>());
-    final cupertinoPressMotion = buttonPressMotion as CupertinoMotion;
-    expect(cupertinoPressMotion.duration, AppMotion.pressSpring);
-    expect(cupertinoPressMotion.bounce, AppMotion.pressBounce);
-    expect(cupertinoPressMotion.snapToEnd, isTrue);
+    final selectionMotion =
+        AppMotion.segmentedControlIndicatorMotion(capturedContext);
+    expect(selectionMotion, isA<CupertinoMotion>());
+    expect((selectionMotion as CupertinoMotion).bounce, 0);
 
-    final actionPressMotion = AppMotion.actionPressMotion(capturedContext);
-    expect(actionPressMotion, isA<CupertinoMotion>());
-    final cupertinoActionPressMotion = actionPressMotion as CupertinoMotion;
-    expect(cupertinoActionPressMotion.duration, AppMotion.actionPressSpring);
-    expect(cupertinoActionPressMotion.bounce, AppMotion.pressBounce);
-    expect(cupertinoActionPressMotion.snapToEnd, isTrue);
+    final tabActiveMotion = AppMotion.bottomNavActiveMotion(capturedContext);
+    expect(tabActiveMotion, isA<CupertinoMotion>());
+    expect((tabActiveMotion as CupertinoMotion).bounce, greaterThan(0));
 
     final slidableRevealMotion =
         AppMotion.slidableActionRevealMotion(capturedContext);
@@ -521,19 +549,13 @@ void main() {
     );
     expect(slidableRevealSpring.snapToEnd, isFalse);
 
-    final menuAnchorMotion = AppMotion.menuAnchorMotion(capturedContext);
-    expect(menuAnchorMotion, isA<CupertinoMotion>());
-    final menuAnchorSpring = menuAnchorMotion as CupertinoMotion;
-    expect(menuAnchorSpring.bounce, greaterThan(0));
-    expect(menuAnchorSpring.snapToEnd, isFalse);
-
-    final pageSwitchMotion = AppMotion.pageSwitchScaleMotion(capturedContext);
-    expect(pageSwitchMotion, isA<CupertinoMotion>());
-    final pageSwitchSpring = pageSwitchMotion as CupertinoMotion;
-    expect(pageSwitchSpring.duration, AppMotion.pageSwitchScale);
-    expect(pageSwitchSpring.bounce, AppMotion.pageSwitchScaleBounce);
-    expect(pageSwitchSpring.snapToEnd, isTrue);
-    expect(AppMotion.pageSwitchEnterScale, greaterThanOrEqualTo(0.99));
+    final pageSwitchMotion = AppMotion.pageSwitchMotion(capturedContext);
+    expect(pageSwitchMotion, isA<CurvedMotion>());
+    final pageSwitchCurve = pageSwitchMotion as CurvedMotion;
+    expect(pageSwitchCurve.duration, AppMotion.pageSwitch);
+    expect(AppMotion.pageSwitch, AppMotion.normal);
+    expect(AppMotion.pageSwitchOffset, 24);
+    expect(pageSwitchCurve.curve, Curves.easeOutCubic);
     expect(AppMotion.pageSwitchMinOpacity, greaterThanOrEqualTo(0.95));
 
     await tester.pumpWidget(
@@ -565,17 +587,17 @@ void main() {
 
     expect(route.transitionDuration, AppMotion.normal);
     expect(route.reverseTransitionDuration, AppMotion.fast);
-    expect(route.opaque, isFalse);
+    expect(route.opaque, isTrue);
   });
 
-  testWidgets('appSecondaryPageRouteTransition uses iOS-like slide', (
+  testWidgets('appRouteTransition uses the shared Motor-driven page slide', (
     tester,
   ) async {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
         child: Builder(
-          builder: (context) => appSecondaryPageRouteTransition(
+          builder: (context) => appRouteTransition(
             context,
             const AlwaysStoppedAnimation<double>(
               AppMotion.pageSwitchMidProgress,
@@ -593,42 +615,34 @@ void main() {
     expect(find.byType(FadeTransition), findsNothing);
   });
 
-  testWidgets('appPageRouteTransition uses visible shared fade and scale', (
+  testWidgets('appRouteTransition respects the reduced-motion setting', (
     tester,
   ) async {
     await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: Builder(
-          builder: (context) => appPageRouteTransition(
-            context,
-            const AlwaysStoppedAnimation<double>(
-              AppMotion.pageSwitchMidProgress,
+      MaterialApp(
+        home: AppMotionScope(
+          reduceMotion: true,
+          child: Builder(
+            builder: (context) => appRouteTransition(
+              context,
+              const AlwaysStoppedAnimation<double>(
+                AppMotion.pageSwitchMidProgress,
+              ),
+              const AlwaysStoppedAnimation<double>(
+                AppMotion.pageSwitchMidProgress,
+              ),
+              const Text('低动态效果页面'),
             ),
-            const AlwaysStoppedAnimation<double>(
-              AppMotion.pageSwitchMidProgress,
-            ),
-            const Text('底层页面'),
           ),
         ),
       ),
     );
 
-    final fadeTransitions =
-        tester.widgetList<FadeTransition>(find.byType(FadeTransition)).toList();
-    final scaleTransitions = tester
-        .widgetList<ScaleTransition>(find.byType(ScaleTransition))
-        .toList();
-
-    expect(fadeTransitions.length, 1);
-    expect(scaleTransitions.length, 1);
-    expect(find.byType(SlideTransition), findsNothing);
-    expect(find.byType(FractionalTranslation), findsNothing);
-    expect(fadeTransitions.single.opacity.value, lessThan(1));
-    expect(scaleTransitions.single.scale.value, lessThan(1));
+    expect(find.byType(CupertinoPageTransition), findsNothing);
+    expect(find.text('低动态效果页面'), findsOneWidget);
   });
 
-  testWidgets('app route fade curve has stable Flutter tween endpoints', (
+  testWidgets('app route transition curve has stable endpoints', (
     tester,
   ) async {
     late BuildContext capturedContext;
@@ -644,59 +658,48 @@ void main() {
       ),
     );
 
-    final curve = AppMotion.routeFadeCurve(capturedContext);
+    final curve = AppMotion.routeTransitionCurve(capturedContext);
     expect(curve.transform(0), 0);
     expect(curve.transform(1), 1);
     expect(curve.transform(AppMotion.pageSwitchMidProgress), greaterThan(0));
     expect(curve.transform(AppMotion.pageSwitchMidProgress), lessThan(1));
   });
 
-  testWidgets('AppPressableSurface drives press feedback with motor', (
+  testWidgets('AppPressableSurface keeps InkWell ripple without press scaling',
+      (
     tester,
   ) async {
+    var pressed = false;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: AppPressableSurface(
-            onPressed: () {},
+            onPressed: () => pressed = true,
             child: const SizedBox(width: 80, height: 40),
           ),
         ),
       ),
     );
 
-    expect(find.byType(SingleMotionBuilder), findsOneWidget);
+    expect(find.byType(SingleMotionBuilder), findsNothing);
 
     final gesture = await tester.startGesture(
       tester.getCenter(find.byType(AppPressableSurface)),
     );
     await tester.pump();
 
-    final pressBuilder = tester.widget<SingleMotionBuilder>(
-      find.byType(SingleMotionBuilder),
+    final inkWell = tester.widget<InkWell>(
+      find.descendant(
+        of: find.byType(AppPressableSurface),
+        matching: find.byType(InkWell),
+      ),
     );
-    expect(pressBuilder.value, AppMotion.pressScale);
-    expect(pressBuilder.value, greaterThan(AppMotion.restScale));
-    expect(pressBuilder.motion, isA<CupertinoMotion>());
-    final pressMotion = pressBuilder.motion as CupertinoMotion;
-    expect(pressMotion.duration, AppMotion.pressSpring);
-    expect(pressMotion.bounce, AppMotion.pressBounce);
-    expect(pressMotion.snapToEnd, isTrue);
+    expect(inkWell.onTap, isNotNull);
+    expect(inkWell.splashFactory, isNull);
 
     await gesture.up();
-    await tester.pump();
-
-    var releaseBuilder = tester.widget<SingleMotionBuilder>(
-      find.byType(SingleMotionBuilder),
-    );
-    expect(releaseBuilder.value, AppMotion.pressScale);
-
-    await tester.pump(AppMotion.pressMinVisible);
-
-    releaseBuilder = tester.widget<SingleMotionBuilder>(
-      find.byType(SingleMotionBuilder),
-    );
-    expect(releaseBuilder.value, AppMotion.restScale);
+    await tester.pumpAndSettle();
+    expect(pressed, isTrue);
   });
 
   testWidgets('AppPressableSurface ignores stale pointer up after disposal', (
@@ -738,7 +741,7 @@ void main() {
   });
 
   testWidgets(
-      'AppPressableSurface keeps light press when reduceMotion is enabled',
+      'AppPressableSurface keeps ripple feedback when reduceMotion is enabled',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -754,10 +757,17 @@ void main() {
       ),
     );
 
-    expect(find.byType(SingleMotionBuilder), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppPressableSurface),
+        matching: find.byType(InkWell),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(SingleMotionBuilder), findsNothing);
   });
 
-  testWidgets('AppPressableSurface disables scale for system reduced motion',
+  testWidgets('AppPressableSurface honors system reduced motion',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -774,6 +784,7 @@ void main() {
     );
 
     expect(find.byType(SingleMotionBuilder), findsNothing);
+    expect(find.byType(InkWell), findsOneWidget);
   });
 
   testWidgets('AppMotion keeps motion for accessible navigation only',
@@ -969,7 +980,8 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
-  testWidgets('AppButton uses stronger action press motion', (tester) async {
+  testWidgets('AppButton responds to taps without press scaling',
+      (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -986,17 +998,18 @@ void main() {
     );
     await tester.pump();
 
-    final pressBuilder = tester.widget<SingleMotionBuilder>(
-      find.byType(SingleMotionBuilder),
-    );
-    expect(pressBuilder.value, AppMotion.actionPressScale);
-    expect(pressBuilder.motion, isA<CupertinoMotion>());
-    expect(
-      (pressBuilder.motion as CupertinoMotion).duration,
-      AppMotion.actionPressSpring,
-    );
+    expect(find.byType(SingleMotionBuilder), findsNothing);
 
+    final inkWell = tester.widget<InkWell>(
+      find.descendant(
+        of: find.byType(AppButton),
+        matching: find.byType(InkWell),
+      ),
+    );
+    expect(inkWell.onTap, isNotNull);
+    expect(inkWell.splashFactory, isNull);
     await gesture.up();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('AppButton uses size-aware smooth rectangle radii', (
@@ -1142,7 +1155,7 @@ void main() {
     expect(await circleIconHasShadowFor(AppActionVariant.neutral), isTrue);
   });
 
-  testWidgets('AppIconButton shadow scales inside shared press motion',
+  testWidgets('AppIconButton retains its action shadow without scaling',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -1158,7 +1171,7 @@ void main() {
 
     final shadow = find
         .descendant(
-          of: find.byType(AppPressMotion),
+          of: find.byType(AppIconButton),
           matching: find.byType(DecoratedBox),
         )
         .evaluate()
@@ -1173,7 +1186,7 @@ void main() {
     expect(shadow, isNotEmpty);
   });
 
-  testWidgets('AppIconButton uses stronger action press motion by default',
+  testWidgets('AppIconButton responds to taps without press scaling',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -1192,17 +1205,18 @@ void main() {
     );
     await tester.pump();
 
-    final pressBuilder = tester.widget<SingleMotionBuilder>(
-      find.byType(SingleMotionBuilder),
-    );
-    expect(pressBuilder.value, AppMotion.actionPressScale);
-    expect(pressBuilder.motion, isA<CupertinoMotion>());
-    expect(
-      (pressBuilder.motion as CupertinoMotion).duration,
-      AppMotion.actionPressSpring,
-    );
+    expect(find.byType(SingleMotionBuilder), findsNothing);
 
+    final inkWell = tester.widget<InkWell>(
+      find.descendant(
+        of: find.byType(AppIconButton),
+        matching: find.byType(InkWell),
+      ),
+    );
+    expect(inkWell.onTap, isNotNull);
+    expect(inkWell.splashFactory, isNull);
     await gesture.up();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('AppHeaderRoundIconAction enforces standard header style', (
@@ -1546,6 +1560,13 @@ void main() {
     expect(badge.iconColor, AppColors.iconTertiary);
     expect(find.byKey(AppEmptyState.quietShellKey), findsOneWidget);
     expect(find.byKey(AppEmptyState.standardShellKey), findsNothing);
+    final content = tester.widget<Column>(
+      find.descendant(
+        of: find.byType(AppEmptyState),
+        matching: find.byType(Column),
+      ),
+    );
+    expect(content.children.first, isA<AppIconBadge>());
   });
 
   testWidgets('AppActionRow uses whole row tap target', (tester) async {
@@ -1682,9 +1703,12 @@ void main() {
       find.byKey(AppSegmentedControl.selectedIndicatorMotionKey),
     );
     expect(indicatorMotion.motion, isA<CupertinoMotion>());
-    final indicatorSpring = indicatorMotion.motion as CupertinoMotion;
-    expect(indicatorSpring.bounce, greaterThan(0));
-    expect(indicatorSpring.duration, AppMotion.segmentedControlIndicator);
+    final indicatorMotionCurve = indicatorMotion.motion as CupertinoMotion;
+    expect(indicatorMotionCurve.bounce, 0);
+    expect(
+      indicatorMotionCurve.duration,
+      AppMotion.segmentedControlIndicator,
+    );
 
     await tester.pump(AppMotion.fast);
     final movingPill = tester.widget<FractionalTranslation>(

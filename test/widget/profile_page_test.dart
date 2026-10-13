@@ -19,7 +19,6 @@ void main() {
         ProfileUserCard(
           displayName: 'Theo',
           email: 'theo@example.com',
-          onLogout: () {},
         ),
         colors: AppColorsExtension.light.copyWith(
           primary: primary,
@@ -35,7 +34,7 @@ void main() {
     expect(initial.style?.color, primary);
   });
 
-  testWidgets('profile page cards use shared card shadows', (tester) async {
+  testWidgets('profile menu uses one flat grouped surface', (tester) async {
     await tester.pumpWidget(
       _buildTestApp(
         Column(
@@ -43,7 +42,6 @@ void main() {
             ProfileUserCard(
               displayName: 'Theo',
               email: 'theo@example.com',
-              onLogout: () {},
             ),
             ProfileMenuSection(
               title: '其他',
@@ -63,8 +61,8 @@ void main() {
     );
 
     final cards = tester.widgetList<AppCard>(find.byType(AppCard)).toList();
-    expect(cards, hasLength(2));
-    expect(cards.every((card) => card.showShadow), isTrue);
+    expect(cards, hasLength(1));
+    expect(cards.single.showShadow, isFalse);
   });
 }
 

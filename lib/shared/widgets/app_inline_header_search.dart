@@ -174,10 +174,8 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
               onChanged: _handleChanged,
             )
           : const SizedBox.shrink(),
-      builder: (context, springWidth, child) {
-        // 弹簧直接驱动宽度本身：过冲会越过全宽再回弹（物理回弹，非手算）。
-        // 上限 clamp 到可用宽度只为防溢出，不影响正常屏下的回弹空间。
-        final width = springWidth
+      builder: (context, animatedWidth, child) {
+        final width = animatedWidth
             .clamp(AppActionTokens.inlineSearchCollapsedWidth, maxWidth)
             .toDouble();
         final span = expandedWidth - AppActionTokens.inlineSearchCollapsedWidth;
@@ -193,70 +191,52 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
                 .clamp(AppMotion.hiddenProgress, double.infinity)
                 .toDouble();
 
-        // 收起时 springWidth 会过冲到按钮宽度下限以下（向内回弹），这段被
-        // width 的 clamp 裁掉。把它转成整体 scale 收缩再弹回 1，让收起的
-        // 弹性可见——与展开向外撑宽度的弹性视觉对称。
-        final undershoot =
-            (AppActionTokens.inlineSearchCollapsedWidth - springWidth)
-                .clamp(AppMotion.hiddenProgress, double.infinity)
-                .toDouble();
-        final scale = AppMotion.restScale -
-            (undershoot / AppActionTokens.inlineSearchCollapsedWidth) *
-                AppMotion.inlineSearchOvershootScaleGain;
-
         return TapRegion(
           onTapOutside: (_) => _handleTapOutside(),
-          child: Transform.scale(
-            scale: scale,
-            alignment: Alignment.centerRight,
-            child: SizedBox(
-              width: width,
-              height: AppActionTokens.inlineSearchHeight,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    right: AppSpacing.none,
-                    top: AppSpacing.none,
-                    bottom: AppSpacing.none,
-                    width: fieldWidth,
-                    child: ClipRect(
-                      child: _renderField
-                          ? _InlineSearchFieldShell(
-                              contentWidth: expandedFieldWidth,
-                              controller: _controller,
-                              hintText: widget.hintText,
-                              hintColor: hintColor,
-                              fieldColor: fieldColor,
-                              lineColor: lineColor,
-                              progress: clamped,
-                              editable: _active ? child : null,
-                            )
-                          : const SizedBox.shrink(),
-                    ),
+          child: SizedBox(
+            width: width,
+            height: AppActionTokens.inlineSearchHeight,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  right: AppSpacing.none,
+                  top: AppSpacing.none,
+                  bottom: AppSpacing.none,
+                  width: fieldWidth,
+                  child: ClipRect(
+                    child: _renderField
+                        ? _InlineSearchFieldShell(
+                            contentWidth: expandedFieldWidth,
+                            controller: _controller,
+                            hintText: widget.hintText,
+                            hintColor: hintColor,
+                            fieldColor: fieldColor,
+                            lineColor: lineColor,
+                            progress: clamped,
+                            editable: _active ? child : null,
+                          )
+                        : const SizedBox.shrink(),
                   ),
-                  Positioned(
-                    right: fieldWidth + gap,
-                    top: AppSpacing.none,
-                    bottom: AppSpacing.none,
-                    width: AppActionTokens.iconBtnSizeMd,
-                    child: AppIconButton(
-                      icon: AppIcons.search_outlined,
-                      tooltip: widget.tooltip,
-                      semanticLabel: widget.semanticLabel,
-                      onPressed: _activate,
-                      variant: AppActionVariant.secondary,
-                      size: AppActionSize.md,
-                      shape: AppIconButtonShape.circle,
-                      buttonSize: AppActionTokens.iconBtnSizeMd,
-                      iconSize: AppActionTokens.iconBtnIconSizeMd,
-                      pressScale: AppMotion.searchPressScale,
-                      pressOpacity: AppMotion.searchPressOpacity,
-                      pressMotionBuilder: AppMotion.searchButtonPressMotion,
-                    ),
+                ),
+                Positioned(
+                  right: fieldWidth + gap,
+                  top: AppSpacing.none,
+                  bottom: AppSpacing.none,
+                  width: AppActionTokens.iconBtnSizeMd,
+                  child: AppIconButton(
+                    icon: AppIcons.search_outlined,
+                    tooltip: widget.tooltip,
+                    semanticLabel: widget.semanticLabel,
+                    onPressed: _activate,
+                    variant: AppActionVariant.secondary,
+                    size: AppActionSize.md,
+                    shape: AppIconButtonShape.circle,
+                    buttonSize: AppActionTokens.iconBtnSizeMd,
+                    iconSize: AppActionTokens.iconBtnIconSizeMd,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );

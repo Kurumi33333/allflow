@@ -19,7 +19,7 @@ class SettingsPage extends ConsumerStatefulWidget {
     this.loadSyncDiagnostics,
   });
 
-  final Future<bool> Function()? onSendDebugNotification;
+  final Future<NotificationTestResult> Function()? onSendDebugNotification;
   final Future<bool> Function()? onRequestExactAlarmPermission;
   final Future<NotificationDiagnostics> Function()? loadNotificationDiagnostics;
   final Future<void> Function()? onRetrySync;

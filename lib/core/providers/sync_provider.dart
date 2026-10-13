@@ -8,6 +8,7 @@ import 'package:allflow/data/sync/sync_engine.dart';
 import 'package:allflow/data/sync/sync_log.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/data/sync/sync_scheduler.dart';
+import 'package:allflow/features/notifications/presentation/providers/notification_task_action_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -73,6 +74,9 @@ final syncBootstrapProvider = Provider<void>(
         repairUnsyncedSpaces: engine.repairUnsyncedSpaces,
         pushPending: scheduler.syncNow,
         pullRemote: ({DateTime? since}) => scheduler.pullNow(since: since),
+        reconcileLocalReminders: () => ref
+            .read(notificationTaskActionProvider)
+            .synchronizeLocalReminders(),
       );
     }
 
@@ -145,6 +149,7 @@ Future<void> runSyncBootstrapSequence({
   required Future<void> Function() repairUnsyncedSpaces,
   required Future<void> Function() pushPending,
   required Future<void> Function({DateTime? since}) pullRemote,
+  required Future<void> Function() reconcileLocalReminders,
 }) async {
   SyncLog.info('bootstrap sequence: user=$userId hasCursor=$hasCursor');
   await repairUnsyncedSpaces();
@@ -154,5 +159,6 @@ Future<void> runSyncBootstrapSequence({
   } else {
     await pullRemote(since: DateTime.fromMillisecondsSinceEpoch(0));
   }
+  await reconcileLocalReminders();
   await pushPending();
 }

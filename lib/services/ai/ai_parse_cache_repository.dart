@@ -51,6 +51,10 @@ class AiParseCacheRepository {
     await _trim();
   }
 
+  Future<int> clear() {
+    return _db.delete(_db.aiParseCacheEntries).go();
+  }
+
   Future<void> _trim() {
     return _db.customStatement(
       'DELETE FROM ai_parse_cache_entries '

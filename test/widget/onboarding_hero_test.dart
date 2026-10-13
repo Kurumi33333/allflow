@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/features/auth/presentation/pages/onboarding_page.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
@@ -33,6 +34,25 @@ void main() {
     final heroTop = tester.getTopLeft(find.byIcon(AppIcons.fact_check_rounded));
 
     expect(heroTop.dy - scrollableTop.dy, greaterThanOrEqualTo(AppSpacing.xl));
+  });
+
+  testWidgets('feature subtitles use dark theme secondary text color',
+      (tester) async {
+    await tester.pumpWidget(_OnboardingTestApp(theme: AppTheme.dark));
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(OnboardingPage)),
+    )!;
+    final subtitles = [
+      l10n.onboardingFeatureCaptureSubtitle,
+      l10n.onboardingFeatureSpacesSubtitle,
+      l10n.onboardingFeatureReminderSubtitle,
+    ];
+
+    for (final subtitle in subtitles) {
+      final text = tester.widget<Text>(find.text(subtitle));
+      expect(text.style?.color, AppTheme.dark.colorScheme.onSurfaceVariant);
+    }
   });
 
   testWidgets('onboarding actions are vertical smooth buttons', (tester) async {
@@ -92,11 +112,14 @@ void main() {
 }
 
 class _OnboardingTestApp extends StatelessWidget {
-  const _OnboardingTestApp();
+  const _OnboardingTestApp({this.theme});
+
+  final ThemeData? theme;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      theme: theme ?? AppTheme.light,
       locale: const Locale('zh', 'CN'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

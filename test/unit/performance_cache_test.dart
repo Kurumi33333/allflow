@@ -47,6 +47,31 @@ void main() {
     expect(jsonDecode(cached!.resultJson)['tasks'][0]['title'], '交数学作业');
   });
 
+  test('AI parse cache can be cleared without affecting other cache tables',
+      () async {
+    final aiRepository = AiParseCacheRepository(db);
+    final ocrRepository = OcrTextCacheRepository(db);
+    final aiKey = AiParseCacheRepository.cacheKey(
+      sourceText: '明天交数学作业',
+      currentDate: DateTime(2026, 6, 17),
+      parserVersion: 1,
+    );
+    final ocrKey = OcrTextCacheRepository.cacheKey([1, 2, 3, 4]);
+
+    await aiRepository.put(
+      inputHash: aiKey,
+      sourceText: '明天交数学作业',
+      resultJson: jsonEncode({'tasks': []}),
+      model: 'deepseek-v4-flash',
+      parserVersion: 1,
+    );
+    await ocrRepository.put(imageHash: ocrKey, recognizedText: '周五交报告');
+
+    expect(await aiRepository.clear(), 1);
+    expect(await aiRepository.get(aiKey), isNull);
+    expect((await ocrRepository.get(ocrKey))?.recognizedText, '周五交报告');
+  });
+
   test('OCR text cache returns stored text for the same image hash', () async {
     final repository = OcrTextCacheRepository(db);
     final key = OcrTextCacheRepository.cacheKey([1, 2, 3, 4]);

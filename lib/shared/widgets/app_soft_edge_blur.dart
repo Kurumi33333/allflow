@@ -49,7 +49,7 @@ class AppSoftEdgeBlur extends StatelessWidget {
               AppEdgeFadeDirection.bottom => EdgeType.bottomEdge,
             },
             size: edge.edgeExtent,
-            sigma: AppPageLayoutTokens.softEdgeBlurSigma,
+            sigma: edge.blurSigma ?? AppPageLayoutTokens.softEdgeBlurSigma,
             tintColor: edge.tintColor,
             controlPoints: [
               ControlPoint(
@@ -79,10 +79,12 @@ class AppSoftEdgeBlurEdge {
     required this.edgeExtent,
     this.tintColor,
     this.visibleUntil,
+    this.blurSigma,
   });
 
   final AppEdgeFadeDirection direction;
   final double edgeExtent;
   final Color? tintColor;
   final double? visibleUntil;
+  final double? blurSigma;
 }

@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/data/local/app_database.dart';
+import 'package:allflow/features/notifications/data/reminder_repository.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/domain/task_recurrence_rule.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_reminder_picker.dart';
@@ -8,6 +13,7 @@ import 'package:allflow/features/tasks/presentation/widgets/edit_task_recurrence
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_schedule_section.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/models/reminder.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_chip.dart';
 import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
@@ -21,6 +27,206 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('unchanged task editor closes without an unsaved prompt',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        prefs,
+        db,
+        _taskEditorLauncher(_task('task-clean-close')),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open-task-editor')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('返回'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EditTaskPage), findsNothing);
+    expect(find.text('打开编辑器'), findsOneWidget);
+    expect(find.text('放弃未保存的更改？'), findsNothing);
+  });
+
+  testWidgets('toolbar and system back guard unsaved title edits',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        prefs,
+        db,
+        _taskEditorLauncher(_task('task-unsaved-title')),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open-task-editor')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '修改后的标题');
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('返回'));
+    await tester.pumpAndSettle();
+    expect(find.text('放弃未保存的更改？'), findsOneWidget);
+    expect(find.text('继续编辑'), findsOneWidget);
+    expect(find.text('放弃更改'), findsOneWidget);
+
+    await tester.tap(find.text('继续编辑'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditTaskPage), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('放弃未保存的更改？'), findsOneWidget);
+
+    await tester.tap(find.text('放弃更改'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditTaskPage), findsNothing);
+    expect(find.text('打开编辑器'), findsOneWidget);
+  });
+
+  testWidgets('reverting a task property clears the unsaved warning',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        prefs,
+        db,
+        _taskEditorLauncher(_task('task-revert-change')),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open-task-editor')));
+    await tester.pumpAndSettle();
+
+    final important = find.text('重要');
+    await tester.ensureVisible(important);
+    await tester.tap(important);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('返回'));
+    await tester.pumpAndSettle();
+    expect(find.text('放弃未保存的更改？'), findsOneWidget);
+
+    await tester.tap(find.text('继续编辑'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(important);
+    await tester.tap(important);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('返回'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EditTaskPage), findsNothing);
+    expect(find.text('放弃未保存的更改？'), findsNothing);
+  });
+
+  testWidgets('saving edited task still closes without discard prompt',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final savedReminderLeadMinutes = Completer<List<int>?>();
+    final taskActions = _RecordingTaskActionsNotifier(
+      savedReminderLeadMinutes,
+    );
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        prefs,
+        db,
+        _taskEditorLauncher(_task('task-save-after-edit')),
+        overrides: [taskActionsProvider.overrideWith(() => taskActions)],
+      ),
+    );
+    await tester.tap(find.byKey(const Key('open-task-editor')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '已保存的新标题');
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('保存'));
+    await tester.pumpAndSettle();
+
+    expect(savedReminderLeadMinutes.isCompleted, isTrue);
+    expect(find.byType(EditTaskPage), findsNothing);
+    expect(find.text('放弃未保存的更改？'), findsNothing);
+  });
+
+  testWidgets('saving waits for existing reminders to load before replacing',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final task = _task(
+      'task-reminder-load-race',
+      dueAt: DateTime.now().add(const Duration(days: 5)),
+    );
+    final loadGate = Completer<void>();
+    final savedReminderLeadMinutes = Completer<List<int>?>();
+    final reminderRepository = _DelayedReminderRepository(
+      db,
+      loadGate.future,
+      [
+        for (final leadMinutes in const [0, 30, 1440])
+          Reminder(
+            id: 'reminder-$leadMinutes',
+            taskId: task.id,
+            userId: task.userId,
+            remindAt: task.dueAt.subtract(Duration(minutes: leadMinutes)),
+            reminderType: ReminderType.custom,
+            notificationId: leadMinutes,
+          ),
+      ],
+    );
+    final taskActions = _RecordingTaskActionsNotifier(
+      savedReminderLeadMinutes,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          reminderRepositoryProvider.overrideWithValue(reminderRepository),
+          taskActionsProvider.overrideWith(() => taskActions),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: EditTaskPage(task: task),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('保存'));
+    await tester.pump();
+    expect(find.byType(EditTaskPage), findsOneWidget);
+
+    loadGate.complete();
+    await tester.pumpAndSettle();
+    expect(await savedReminderLeadMinutes.future, [0, 30, 1440]);
+  });
+
   testWidgets('edit task reminder shows required on-time reminder by default',
       (tester) async {
     SharedPreferences.setMockInitialValues({
@@ -43,6 +249,39 @@ void main() {
     expect(find.text('提前 2 小时'), findsNothing);
   });
 
+  testWidgets('quick deadline action updates the task date and preserves time',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    final now = DateTime.now();
+    final originalDueAt = DateTime(now.year, now.month, now.day + 3, 15, 45);
+    final expectedDueAt = DateTime(now.year, now.month, now.day + 1, 15, 45);
+    await tester.pumpWidget(
+      _buildTestApp(
+        prefs,
+        db,
+        EditTaskPage(
+          task: _task('task-quick-date', dueAt: originalDueAt),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final quickTomorrow =
+        find.byKey(const Key('edit-task-quick-date-tomorrow'));
+    await tester.ensureVisible(quickTomorrow);
+    await tester.tap(quickTomorrow);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(formatTaskSubtitle(expectedDueAt, now: now)),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('edit task reminder supports preset selection', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -54,7 +293,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('提醒'));
+    await _tapReminder(tester);
     await tester.pumpAndSettle();
     await tester.drag(
       find.byType(CupertinoPicker).first,
@@ -79,7 +318,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('提醒'));
+    await _tapReminder(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('准时'), findsWidgets);
@@ -101,7 +340,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('提醒'));
+    await _tapReminder(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('准时'), findsWidgets);
@@ -124,7 +363,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('提醒'));
+    await _tapReminder(tester);
     await tester.pumpAndSettle();
     await tester.drag(
       find.byType(CupertinoPicker).first,
@@ -146,7 +385,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('提醒'));
+    await _tapReminder(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text('自定义...'));
     await tester.pumpAndSettle();
@@ -173,7 +412,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('提醒'));
+    await _tapReminder(tester);
     await tester.pumpAndSettle();
 
     expect(find.byType(AppSegmentedControl), findsNothing);
@@ -313,19 +552,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('edit task reminder empty preset opens custom mode directly',
+  testWidgets('edit task reminder explains when a past deadline blocks alerts',
       (tester) async {
     await tester.pumpWidget(
       _buildBareTestApp(
         Builder(
           builder: (context) {
-            return AppButton(
-              label: '打开过期提醒',
-              onPressed: () => showEditTaskReminderPicker(
-                context: context,
-                dueAt: DateTime.now().subtract(const Duration(minutes: 1)),
-                initialLeadMinutes: const [],
-              ),
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppButton(
+                  label: '打开过期提醒',
+                  onPressed: () => showEditTaskReminderPicker(
+                    context: context,
+                    dueAt: DateTime.now().subtract(const Duration(minutes: 1)),
+                    initialLeadMinutes: const [],
+                  ),
+                ),
+                AppButton(
+                  label: '打开正常提醒',
+                  onPressed: () => showEditTaskReminderPicker(
+                    context: context,
+                    dueAt: DateTime.now().add(const Duration(days: 2)),
+                    initialLeadMinutes: const [],
+                  ),
+                ),
+              ],
             );
           },
         ),
@@ -334,18 +586,28 @@ void main() {
 
     await tester.tap(find.text('打开过期提醒'));
     await tester.pumpAndSettle();
-
-    expect(find.text('没有可添加的预设'), findsNothing);
-    expect(find.text('分钟'), findsOneWidget);
-    expect(find.text('返回预设'), findsNothing);
-    final presetHeight = tester
+    final pastDueSheetHeight = tester
         .getSize(find.byKey(const Key('edit-task-reminder-sheet')))
         .height;
 
     expect(
-      tester.getSize(find.byKey(const Key('edit-task-reminder-sheet'))).height,
-      presetHeight,
+      find.text('截止时间已过，无法设置提前提醒。调整截止时间后即可添加。'),
+      findsOneWidget,
     );
+    expect(find.byType(CupertinoPicker), findsNothing);
+    expect(find.widgetWithText(AppButton, '添加'), findsNothing);
+    expect(find.widgetWithText(AppButton, '完成'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(AppButton, '完成'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('打开正常提醒'));
+    await tester.pumpAndSettle();
+
+    final futureSheetHeight = tester
+        .getSize(find.byKey(const Key('edit-task-reminder-sheet')))
+        .height;
+    expect(futureSheetHeight, greaterThan(pastDueSheetHeight));
+    expect(find.byType(CupertinoPicker), findsOneWidget);
   });
 
   testWidgets('edit task reminder disables presets outside task span',
@@ -369,7 +631,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('提醒'));
+    await _tapReminder(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('前5分钟'), findsOneWidget);
@@ -390,7 +652,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('提醒'));
+    await _tapReminder(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text('添加'));
     await tester.pumpAndSettle();
@@ -414,7 +676,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('提醒'));
+    await _tapReminder(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text('添加'));
     await tester.pumpAndSettle();
@@ -435,6 +697,7 @@ void main() {
           dueAt: DateTime(2026, 6, 29, 8),
           reminderLeadMinutes: const [0],
           recurrenceRule: TaskRecurrenceRule.weekly(),
+          onSetDeadlineDay: (_) {},
           onPickDeadline: () {},
           onPickReminders: () {},
           onPickRecurrence: () {},
@@ -587,6 +850,41 @@ void main() {
   });
 }
 
+class _DelayedReminderRepository extends ReminderRepository {
+  _DelayedReminderRepository(
+    super._db,
+    this._loadGate,
+    this._reminders,
+  );
+
+  final Future<void> _loadGate;
+  final List<Reminder> _reminders;
+
+  @override
+  Future<List<Reminder>> getByTaskId(String taskId) async {
+    await _loadGate;
+    return _reminders;
+  }
+}
+
+class _RecordingTaskActionsNotifier extends TaskActionsNotifier {
+  _RecordingTaskActionsNotifier(this._savedReminderLeadMinutes);
+
+  final Completer<List<int>?> _savedReminderLeadMinutes;
+
+  @override
+  void build() {}
+
+  @override
+  Future<void> updateTask(
+    Task task, {
+    Iterable<int>? reminderLeadMinutes,
+    void Function()? onReminderSchedulingFailed,
+  }) async {
+    _savedReminderLeadMinutes.complete(reminderLeadMinutes?.toList());
+  }
+}
+
 Task _task(String id, {DateTime? dueAt}) {
   return Task(
     id: id,
@@ -641,11 +939,17 @@ Finder _segmentedControls() {
   return find.byWidgetPredicate((widget) => widget is AppSegmentedControl);
 }
 
-Widget _buildTestApp(SharedPreferences prefs, AppDatabase db, Widget home) {
+Widget _buildTestApp(
+  SharedPreferences prefs,
+  AppDatabase db,
+  Widget home, {
+  List<Override> overrides = const [],
+}) {
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       appDatabaseProvider.overrideWithValue(db),
+      ...overrides,
     ],
     child: MaterialApp(
       locale: const Locale('zh', 'CN'),
@@ -657,6 +961,24 @@ Widget _buildTestApp(SharedPreferences prefs, AppDatabase db, Widget home) {
         GlobalCupertinoLocalizations.delegate,
       ],
       home: home,
+    ),
+  );
+}
+
+Widget _taskEditorLauncher(Task task) {
+  return Builder(
+    builder: (context) => Scaffold(
+      body: Center(
+        child: TextButton(
+          key: const Key('open-task-editor'),
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => EditTaskPage(task: task),
+            ),
+          ),
+          child: const Text('打开编辑器'),
+        ),
+      ),
     ),
   );
 }
@@ -673,4 +995,11 @@ Widget _buildBareTestApp(Widget home) {
     ],
     home: Scaffold(body: home),
   );
+}
+
+Future<void> _tapReminder(WidgetTester tester) async {
+  final reminder = find.text('提醒');
+  await tester.ensureVisible(reminder);
+  await tester.pumpAndSettle();
+  await tester.tap(reminder);
 }

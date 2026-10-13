@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:allflow/core/logging/app_log.dart';
-import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/models/shared_task.dart';
@@ -9,6 +8,7 @@ import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/sync_provider.dart';
 import 'package:allflow/features/spaces/data/shared_task_repository.dart';
 import 'package:allflow/models/shared_task_update_event.dart';
+import 'package:allflow/models/space_recent_activity.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 
@@ -24,6 +24,42 @@ final sharedTasksProvider =
     AsyncNotifierProvider<SharedTasksNotifier, List<SharedTask>>(
   SharedTasksNotifier.new,
 );
+
+final myPendingSharedTasksProvider = Provider<List<SharedTask>>((ref) {
+  final tasks = ref.watch(sharedTasksProvider).valueOrNull ?? const [];
+  final userId = currentUserIdOrLocal();
+  return tasks
+      .where(
+        (task) =>
+            task.status != SharedTaskStatus.completed &&
+            (task.assigneeId == null || task.assigneeId == userId),
+      )
+      .toList(growable: false);
+});
+
+final unclaimedSharedTasksProvider = Provider<List<SharedTask>>((ref) {
+  return ref
+      .watch(myPendingSharedTasksProvider)
+      .where((task) => task.assigneeId == null)
+      .toList(growable: false);
+});
+
+final sharedTasksAssignedToCurrentUserProvider = Provider<List<SharedTask>>(
+  (ref) {
+    final tasks = ref.watch(sharedTasksProvider).valueOrNull ?? const [];
+    final userId = currentUserIdOrLocal();
+    return tasks
+        .where((task) => task.assigneeId == userId)
+        .toList(growable: false);
+  },
+);
+
+final myAssignedSharedTasksProvider = Provider<List<SharedTask>>((ref) {
+  return ref
+      .watch(sharedTasksAssignedToCurrentUserProvider)
+      .where((task) => task.status != SharedTaskStatus.completed)
+      .toList(growable: false);
+});
 
 final ignoredSharedTasksProvider =
     StreamProvider.autoDispose<List<SharedTask>>((ref) {
@@ -102,31 +138,10 @@ final sharedTaskActivityBySpaceProvider =
   },
 );
 
-final pendingSharedTaskSpaceIdsProvider =
-    Provider.autoDispose<SharedTaskSpaceIds>((ref) {
-  final tasks = ref.watch(sharedTasksProvider).valueOrNull ?? const [];
-  return SharedTaskSpaceIds({
-    for (final task in tasks) task.spaceId,
-  });
+final recentSpaceActivityProvider =
+    StreamProvider.autoDispose<List<SpaceRecentActivity>>((ref) {
+  return ref.watch(sharedTaskRepositoryProvider).watchLatestActivityBySpace();
 });
-
-class SharedTaskSpaceIds {
-  SharedTaskSpaceIds(Set<String> values) : _values = Set.unmodifiable(values);
-
-  final Set<String> _values;
-
-  Set<String> get values => _values;
-
-  bool contains(String spaceId) => _values.contains(spaceId);
-
-  @override
-  bool operator ==(Object other) {
-    return other is SharedTaskSpaceIds && setEquals(_values, other._values);
-  }
-
-  @override
-  int get hashCode => Object.hashAllUnordered(_values);
-}
 
 class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
   StreamSubscription<List<SharedTask>>? _watchSub;
@@ -172,7 +187,9 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
       final after = next[index];
       if (before.id != after.id ||
           before.updatedAt != after.updatedAt ||
-          before.pulledCount != after.pulledCount) {
+          before.pulledCount != after.pulledCount ||
+          before.assigneeId != after.assigneeId ||
+          before.status != after.status) {
         return false;
       }
     }
@@ -223,6 +240,29 @@ class SharedTasksNotifier extends AsyncNotifier<List<SharedTask>> {
     final repo = ref.read(sharedTaskRepositoryProvider);
     final updated = await repo.update(task, userId: _currentUserId());
     ref.invalidate(sharedTaskCanManageProvider(task));
+    ref.invalidate(sharedTasksBySpaceProvider(task.spaceId));
+    return updated;
+  }
+
+  Future<SharedTask> claimSharedTask(SharedTask task) async {
+    final updated = await ref.read(sharedTaskRepositoryProvider).claimTask(
+          task,
+          userId: _currentUserId(),
+        );
+    ref.invalidate(sharedTasksBySpaceProvider(task.spaceId));
+    return updated;
+  }
+
+  Future<SharedTask> updateAssignedTaskStatus(
+    SharedTask task,
+    SharedTaskStatus status,
+  ) async {
+    final updated =
+        await ref.read(sharedTaskRepositoryProvider).updateAssignedTaskStatus(
+              task,
+              userId: _currentUserId(),
+              status: status,
+            );
     ref.invalidate(sharedTasksBySpaceProvider(task.spaceId));
     return updated;
   }

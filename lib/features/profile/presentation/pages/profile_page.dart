@@ -1,5 +1,6 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
@@ -7,23 +8,26 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_menu_section.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_user_card.dart';
+import 'package:allflow/features/settings/presentation/providers/app_metadata_provider.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
-import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final packageInfo = ref.watch(appMetadataProvider).asData?.value;
     final user = Supabase.instance.client.auth.currentUser;
     final displayName = user?.userMetadata?['display_name'] as String? ??
         l10n.settingsProfileName;
@@ -32,15 +36,7 @@ class ProfilePage extends StatelessWidget {
 
     return AppLargeTitlePageScaffold(
       title: l10n.navProfile,
-      actions: [
-        AppHeaderRoundIconAction(
-          icon: AppIcons.settings_outlined,
-          tooltip: l10n.settingsTitle,
-          onPressed: () => Navigator.of(context).push(
-            appSecondaryPageRoute(builder: (_) => const SettingsPage()),
-          ),
-        ),
-      ],
+      expandedHeight: AppLargeTitleTokens.compactExpandedHeight,
       slivers: [
         SliverPadding(
           padding: EdgeInsets.fromLTRB(
@@ -54,12 +50,17 @@ class ProfilePage extends StatelessWidget {
               ProfileUserCard(
                 displayName: displayName,
                 email: email,
-                onLogout: () => _confirmLogout(context),
               ),
-              const SizedBox(height: AppSpacing.sectionGap),
+              const SizedBox(height: AppSpacing.blockGap),
               ProfileMenuSection(
                 title: l10n.profileSectionOther,
                 items: [
+                  ProfileMenuItemData(
+                    AppIcons.settings_outlined,
+                    l10n.settingsTitle,
+                    '',
+                    ProfileMenuAction.settings,
+                  ),
                   ProfileMenuItemData(
                     AppIcons.help_outline,
                     l10n.profileMenuHelp,
@@ -69,11 +70,23 @@ class ProfilePage extends StatelessWidget {
                   ProfileMenuItemData(
                     AppIcons.info_outline,
                     l10n.profileMenuAbout,
-                    l10n.profileMenuAboutSubtitle,
+                    l10n.profileMenuAboutSubtitle(
+                      packageInfo == null
+                          ? '—'
+                          : packageInfo.version + '+' + packageInfo.buildNumber,
+                    ),
                     ProfileMenuAction.about,
                   ),
+                  ProfileMenuItemData(
+                    AppIcons.logout,
+                    l10n.profileLogout,
+                    '',
+                    ProfileMenuAction.logout,
+                    destructive: true,
+                  ),
                 ],
-                onAction: _handleMenuAction,
+                onAction: (context, action) =>
+                    _handleMenuAction(context, action, packageInfo),
               ),
             ],
           ),
@@ -82,9 +95,18 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  void _handleMenuAction(BuildContext context, ProfileMenuAction action) {
+  void _handleMenuAction(
+    BuildContext context,
+    ProfileMenuAction action,
+    PackageInfo? packageInfo,
+  ) {
     final l10n = context.l10n;
     switch (action) {
+      case ProfileMenuAction.settings:
+        Navigator.of(context).push(
+          appSecondaryPageRoute(builder: (_) => const SettingsPage()),
+        );
+        break;
       case ProfileMenuAction.help:
         showDialog<void>(
           context: context,
@@ -110,7 +132,12 @@ class ProfilePage extends StatelessWidget {
           builder: (dialogContext) => AlertDialog(
             shape: AppShapes.smoothRect(AppRadius.dialog),
             title: Text(l10n.profileAboutTitle),
-            content: Text(l10n.profileAboutMessage),
+            content: Text(
+              l10n.profileAboutMessage(
+                packageInfo?.version ?? '—',
+                packageInfo?.buildNumber ?? '—',
+              ),
+            ),
             actions: [
               AppButton(
                 onPressed: () => Navigator.of(dialogContext).maybePop(),
@@ -122,6 +149,9 @@ class ProfilePage extends StatelessWidget {
             ],
           ),
         );
+        break;
+      case ProfileMenuAction.logout:
+        _confirmLogout(context);
         break;
     }
   }

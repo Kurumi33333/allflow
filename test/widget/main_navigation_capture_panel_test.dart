@@ -45,6 +45,24 @@ void main() {
     expect(find.byType(ImageFiltered), findsNothing);
   });
 
+  testWidgets('capture panel explains the selected calendar date', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildApp(
+        prefs,
+        _FakeSpeech(),
+        initialDueAt: DateTime(2026, 10, 11, 23, 59),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('bottom-tab-capture')));
+    await _pumpPanelMotion(tester);
+
+    expect(find.textContaining('默认安排在'), findsOneWidget);
+    expect(find.textContaining('10月11日'), findsOneWidget);
+  });
+
   testWidgets('system back closes panel before leaving current tab', (
     tester,
   ) async {
@@ -74,7 +92,8 @@ void main() {
       '明天下午3点提交数学作业',
     );
     await tester.pump();
-    expect(find.textContaining('已识别时间'), findsOneWidget);
+    expect(
+        find.byKey(const Key('captureRecognizedTimeButton')), findsOneWidget);
 
     await tester.tapAt(const Offset(8, 8));
     await _pumpPanelMotion(tester);
@@ -90,7 +109,8 @@ void main() {
       find.byKey(const Key('captureQuickAddTextField')),
     );
     expect(field.controller?.text, '明天下午3点提交数学作业');
-    expect(find.textContaining('已识别时间'), findsOneWidget);
+    expect(
+        find.byKey(const Key('captureRecognizedTimeButton')), findsOneWidget);
   });
 
   testWidgets('panel voice partial fills input without auto submit', (
@@ -176,6 +196,7 @@ Widget _buildApp(
   SharedPreferences prefs,
   CaptureSpeechService speech, {
   bool dismissEnabled = true,
+  DateTime? initialDueAt,
   List<Override> overrides = const [],
 }) {
   return ProviderScope(
@@ -195,6 +216,7 @@ Widget _buildApp(
       home: _CaptureNavigationHarness(
         speech: speech,
         dismissEnabled: dismissEnabled,
+        initialDueAt: initialDueAt,
       ),
     ),
   );
@@ -204,10 +226,12 @@ class _CaptureNavigationHarness extends StatefulWidget {
   const _CaptureNavigationHarness({
     required this.speech,
     required this.dismissEnabled,
+    this.initialDueAt,
   });
 
   final CaptureSpeechService speech;
   final bool dismissEnabled;
+  final DateTime? initialDueAt;
 
   @override
   State<_CaptureNavigationHarness> createState() =>
@@ -250,6 +274,7 @@ class _CaptureNavigationHarnessState extends State<_CaptureNavigationHarness> {
               isActive: _visible,
               onDestinationOpening: _close,
               speech: widget.speech,
+              initialDueAt: widget.initialDueAt,
             )
           : null,
       syncStatus: const SyncRuntimeStatus.idle(),

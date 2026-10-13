@@ -10,20 +10,4 @@ mixin _$SharedTaskDaoMixin on DatabaseAccessor<AppDatabase> {
       attachedDatabase.localSharedTaskReceipts;
   $LocalSharedTaskUpdateEventsTable get localSharedTaskUpdateEvents =>
       attachedDatabase.localSharedTaskUpdateEvents;
-  SharedTaskDaoManager get managers => SharedTaskDaoManager(this);
-}
-
-class SharedTaskDaoManager {
-  final _$SharedTaskDaoMixin _db;
-  SharedTaskDaoManager(this._db);
-  $$LocalSharedTasksTableTableManager get localSharedTasks =>
-      $$LocalSharedTasksTableTableManager(
-          _db.attachedDatabase, _db.localSharedTasks);
-  $$LocalSharedTaskReceiptsTableTableManager get localSharedTaskReceipts =>
-      $$LocalSharedTaskReceiptsTableTableManager(
-          _db.attachedDatabase, _db.localSharedTaskReceipts);
-  $$LocalSharedTaskUpdateEventsTableTableManager
-      get localSharedTaskUpdateEvents =>
-          $$LocalSharedTaskUpdateEventsTableTableManager(
-              _db.attachedDatabase, _db.localSharedTaskUpdateEvents);
 }

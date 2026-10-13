@@ -70,7 +70,9 @@ abstract final class AppIcons {
   static final IconData person = SolarIconsBold.userCircle;
   static final IconData person_outline = SolarIconsBold.user;
   static final IconData pin = SolarIconsBold.pin;
+  static final IconData pause = SolarIconsBold.pause;
   static final IconData stop_circle = SolarIconsBold.stopCircle;
+  static final IconData play = SolarIconsBold.play;
   static final IconData plus = Icons.add_rounded;
   static final IconData psychology_outlined = SolarIconsBold.meditation;
   static final IconData restart_alt_outlined = SolarIconsBold.refresh;
@@ -81,6 +83,7 @@ abstract final class AppIcons {
   static final IconData schedule_outlined = SolarIconsBold.clockCircle;
   static final IconData school_outlined = SolarIconsBold.squareAcademicCap;
   static final IconData search_outlined = SolarIconsBold.minimalisticMagnifier;
+  static final IconData share = SolarIconsBold.share;
   static final IconData settings_outlined = SolarIconsBold.settings;
   static final IconData shield_outlined = SolarIconsBold.shield;
   static final IconData south = SolarIconsBold.altArrowDown;

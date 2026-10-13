@@ -164,7 +164,7 @@ class _ProfileForm extends StatelessWidget {
                   onPressed: isSaving ? null : () => onResetProfile(),
                   label: l10n.commonCancel,
                   variant: AppActionVariant.tertiary,
-                  size: AppActionSize.sm,
+                  size: AppActionSize.md,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -172,7 +172,7 @@ class _ProfileForm extends StatelessWidget {
                 child: AppButton(
                   onPressed: isSaving ? null : () => onSaveProfile(),
                   label: l10n.commonSave,
-                  size: AppActionSize.sm,
+                  size: AppActionSize.md,
                 ),
               ),
             ],

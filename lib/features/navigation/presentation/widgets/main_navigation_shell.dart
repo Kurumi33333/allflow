@@ -1,5 +1,5 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_large_title_tokens.dart';
+import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/providers/sync_provider.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
@@ -10,6 +10,7 @@ import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:allflow/shared/widgets/app_modal_bottom_panel.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
 import 'package:allflow/shared/widgets/actions/app_capture_fab.dart';
+import 'package:allflow/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -52,6 +53,15 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final contentInset = AppPageLayoutTokens.contentHorizontalInset(
+      MediaQuery.sizeOf(context).width,
+    );
+    final captureFabRight = contentInset > AppSpacing.pageHorizontal
+        ? contentInset
+        : AppSpacing.pageHorizontal;
+    final actionBottom =
+        MediaQuery.viewPaddingOf(context).bottom + 72 + AppSpacing.sm;
+    final captureLabel = AppLocalizations.of(context)?.navCapture ?? '捕获';
     final showCaptureFab = widget.selectedIndex != _spacesIndex &&
         widget.selectedIndex != _profileIndex;
     return PopScope(
@@ -88,15 +98,13 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                 ),
                 if (showCaptureFab)
                   Positioned(
-                    right: AppSpacing.pageHorizontal,
-                    bottom: MediaQuery.viewPaddingOf(context).bottom +
-                        72 +
-                        AppSpacing.sm,
+                    right: captureFabRight,
+                    bottom: actionBottom,
                     child: AppCaptureFab(
                       buttonKey: const Key('bottom-tab-capture'),
                       onPressed: widget.onCaptureTap,
-                      tooltip: 'capture',
-                      semanticLabel: 'capture',
+                      tooltip: captureLabel,
+                      semanticLabel: captureLabel,
                     ),
                   ),
               ],
@@ -152,9 +160,7 @@ class _SyncStatusPositioned extends StatelessWidget {
     return Positioned(
       left: 0,
       right: 0,
-      top: MediaQuery.paddingOf(context).top +
-          AppLargeTitleTokens.expandedHeight +
-          AppSpacing.xs,
+      top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
       child: Align(
         alignment: Alignment.topCenter,
         child: AppMotionOpacity(

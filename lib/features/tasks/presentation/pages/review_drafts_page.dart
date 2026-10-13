@@ -209,9 +209,19 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                 ? () {}
                 : () async {
                     final task = primaryDraft;
-                    await ref
-                        .read(taskActionsProvider.notifier)
-                        .createTask(task);
+                    final messenger = ScaffoldMessenger.of(context);
+                    final reminderFailureMessage =
+                        l10n.taskReminderSchedulingFailed;
+                    await ref.read(taskActionsProvider.notifier).createTask(
+                      task,
+                      onReminderSchedulingFailed: () {
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(reminderFailureMessage),
+                          ),
+                        );
+                      },
+                    );
                     if (mounted) _completeSavedDraft(task.id);
                   },
             onPostToSpace: primaryDraft == null

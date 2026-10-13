@@ -46,7 +46,7 @@ void main() {
     expect(find.byKey(AppInlineHeaderSearch.motionKey), findsOneWidget);
   });
 
-  testWidgets('tap focuses editable field before spring settles', (
+  testWidgets('tap focuses editable field while smooth expansion continues', (
     tester,
   ) async {
     await tester.pumpWidget(_buildHost());
@@ -56,6 +56,11 @@ void main() {
 
     expect(find.byKey(AppInlineHeaderSearch.fieldShellKey), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
+    final motion = tester.widget<SingleMotionBuilder>(
+      find.byKey(AppInlineHeaderSearch.motionKey),
+    );
+    expect(motion.motion, isA<CupertinoMotion>());
+    expect((motion.motion as CupertinoMotion).bounce, 0);
     expect(
       tester.widget<TextField>(find.byType(TextField)).focusNode?.hasFocus,
       isTrue,
@@ -97,7 +102,7 @@ void main() {
     expect(tester.getSize(shell).width, initialEditorWidth);
   });
 
-  testWidgets('hint stays horizontally fixed while spring settles', (
+  testWidgets('hint stays horizontally fixed while expansion settles', (
     tester,
   ) async {
     await tester.pumpWidget(_buildHost());
@@ -117,7 +122,7 @@ void main() {
     expect(afterFocusInset, beforeFocusInset);
   });
 
-  testWidgets('button position animates during expand and collapse', (
+  testWidgets('button position animates smoothly during expand and collapse', (
     tester,
   ) async {
     await tester.pumpWidget(_buildHost());
@@ -133,9 +138,8 @@ void main() {
 
     await tester.pumpAndSettle();
     final expandedLeft = tester.getRect(searchButton).left;
-    // 弹簧回弹：展开过程中会过冲到比落定更靠左，落定后回拉到稳定位。
-    // 因此只断言落定位仍明显左于收起位，不再要求单调左移。
     expect(expandedLeft, lessThan(collapsedLeft));
+    expect(expandingLeft, greaterThan(expandedLeft));
 
     await tester.tapAt(const Offset(20, 20));
     await tester.pump();
@@ -145,30 +149,16 @@ void main() {
     expect(collapsingLeft, greaterThan(expandedLeft));
   });
 
-  testWidgets('search button uses shared grow press spring', (tester) async {
+  testWidgets('search button uses the shared InkWell ripple', (tester) async {
     await tester.pumpWidget(_buildHost());
 
     final searchButton = find.byType(AppIconButton);
-    final pressMotionFinder = find.descendant(
+    final inkWellFinder = find.descendant(
       of: searchButton,
-      matching: find.byType(SingleMotionBuilder),
+      matching: find.byType(InkWell),
     );
-    final initialBuilder =
-        tester.widget<SingleMotionBuilder>(pressMotionFinder);
-    expect(initialBuilder.motion, isA<CupertinoMotion>());
-    final initialMotion = initialBuilder.motion as CupertinoMotion;
-    expect(initialMotion.duration, AppMotion.searchPressSpring);
-    expect(initialMotion.bounce, AppMotion.searchPressBounce);
-
-    final gesture = await tester.startGesture(tester.getCenter(searchButton));
-    await tester.pump();
-
-    final pressedBuilder =
-        tester.widget<SingleMotionBuilder>(pressMotionFinder);
-    expect(pressedBuilder.value, AppMotion.searchPressScale);
-    expect(pressedBuilder.value, greaterThan(AppMotion.restScale));
-
-    await gesture.up();
+    expect(inkWellFinder, findsOneWidget);
+    expect(tester.widget<InkWell>(inkWellFinder).splashFactory, isNull);
   });
 
   testWidgets('expanded field keeps token gap and smooth rectangle shell', (

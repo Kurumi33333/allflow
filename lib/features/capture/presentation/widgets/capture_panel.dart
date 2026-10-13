@@ -14,6 +14,7 @@ class CapturePanel extends StatelessWidget {
     this.recognizedImageTextSubmitter,
     this.targetSpace,
     this.speech,
+    this.initialDueAt,
   });
 
   final bool isActive;
@@ -23,6 +24,7 @@ class CapturePanel extends StatelessWidget {
   final Future<void> Function(String text)? recognizedImageTextSubmitter;
   final Space? targetSpace;
   final CaptureSpeechService? speech;
+  final DateTime? initialDueAt;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +35,7 @@ class CapturePanel extends StatelessWidget {
       recognizedImageTextSubmitter: recognizedImageTextSubmitter,
       targetSpace: targetSpace,
       speech: speech,
+      initialDueAt: initialDueAt,
       presentation: CaptureFlowPresentation.panel,
       onDestinationOpening: onDestinationOpening,
     );

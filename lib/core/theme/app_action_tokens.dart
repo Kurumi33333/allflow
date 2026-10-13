@@ -24,6 +24,7 @@ abstract final class AppActionTokens {
   static const double inlineSearchFieldGap = AppSpacing.sm;
   static const double inlineSearchFieldRadius = AppRadius.input;
   static const Duration inlineSearchDebounce = AppMotion.inlineSearchDebounce;
+  static const double pressInkAlpha = 0.10;
 
   static const double iconBtnIconSizeSm = 18;
   static const double iconBtnIconSizeMd = 20;

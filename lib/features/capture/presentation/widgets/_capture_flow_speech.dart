@@ -45,8 +45,11 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
   }
 
   Future<void> _cancelLateVoiceStart() async {
+    final pendingStop = _stopListeningFuture;
+    if (pendingStop != null) await pendingStop;
     await _speech.stopListening();
     await _speech.cancelListening();
+    _acceptSpeechResults = false;
     _voiceSessionActive = false;
     _setVoiceState(CaptureVoiceState.idle);
   }
@@ -112,8 +115,7 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
       _acceptSpeechResults = true;
       _voiceSessionActive = true;
       final started = await _startSpeechListening(service);
-      if (!mounted || _isDisposing) return;
-      if (_voiceStopRequested) {
+      if (_voiceStopRequested || _isDisposing || !mounted || !widget.isActive) {
         await _cancelLateVoiceStart();
         return;
       }
@@ -165,7 +167,12 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
           _handleSpeechText(text, finalResult: true);
         },
         onListeningChanged: (listening) {
-          if (!mounted || _isDisposing) return;
+          if (!mounted ||
+              _isDisposing ||
+              _voiceStopRequested ||
+              !widget.isActive) {
+            return;
+          }
           final stoppedUnexpectedly = !listening &&
               _acceptSpeechResults &&
               _voiceState != CaptureVoiceState.idle;
@@ -174,9 +181,8 @@ extension _CaptureFlowSpeechMethods on _CaptureFlowState {
             _setVoiceState(CaptureVoiceState.idle);
           }
           _voiceSessionActive = listening;
-          _setVoiceState(listening
-              ? CaptureVoiceState.listening
-              : CaptureVoiceState.idle);
+          _setVoiceState(
+              listening ? CaptureVoiceState.listening : CaptureVoiceState.idle);
         },
         onError: (errorMsg) {
           if (!mounted || _isDisposing) return;

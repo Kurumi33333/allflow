@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/data/remote/supabase_course_client.dart';
 import 'package:allflow/data/remote/supabase_shared_task_client.dart';
 import 'package:allflow/data/remote/supabase_space_client.dart';
+import 'package:allflow/data/remote/supabase_space_task_template_client.dart';
 import 'package:allflow/data/remote/supabase_task_crud_client.dart';
 import 'package:allflow/data/sync/sync_cursor_store.dart';
 import 'package:allflow/data/sync/sync_engine.dart';
@@ -193,6 +196,53 @@ void main() {
 
     final pulled = await db.taskDao.getById('task-recurring-remote');
     expect(pulled?.recurrenceRule, contains('"type":"weekly"'));
+  });
+
+  test('pull stores remote task checklist items', () async {
+    final taskClient = _FakeTaskCrudClient([
+      {
+        'id': 'task-checklist-remote',
+        'user_id': 'user-1',
+        'title': '准备答辩',
+        'due_at': '2026-06-09T05:30:00.000Z',
+        'course_id': null,
+        'is_important': false,
+        'status': 'pending',
+        'completed_at': null,
+        'note': null,
+        'source_id': null,
+        'shared_task_id': null,
+        'space_id': null,
+        'checklist_items': [
+          {'id': 'step-1', 'title': '整理资料', 'is_completed': true},
+          {'id': 'step-2', 'title': '制作演示文稿', 'is_completed': false},
+        ],
+        'deleted_at': null,
+        'created_at': '2026-06-09T01:00:00.000Z',
+        'updated_at': '2026-06-09T01:00:00.000Z',
+      },
+    ]);
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: taskClient,
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+
+    await engine.pullFromRemote();
+
+    final pulled = await db.taskDao.getById('task-checklist-remote');
+    expect(
+      jsonDecode(pulled!.checklistItems),
+      [
+        {'id': 'step-1', 'title': '整理资料', 'is_completed': true},
+        {'id': 'step-2', 'title': '制作演示文稿', 'is_completed': false},
+      ],
+    );
   });
 
   test('pull hydrates remote task category name from pulled course', () async {
@@ -502,6 +552,47 @@ void main() {
     expect(tracked, hasLength(1));
     expect(tracked.single.id, 'space-success-op');
     expect(await db.syncOperationDao.getOutstanding(), isEmpty);
+  });
+
+  test('repair restores a missing membership for the current space owner',
+      () async {
+    final now = DateTime(2026, 6, 18, 10);
+    await db.spaceDao.insert(
+      LocalSpacesCompanion.insert(
+        id: 'space-owned',
+        name: '我的空间',
+        type: 'group',
+        ownerId: const Value('user-1'),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: _FakeTaskCrudClient(const []),
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+
+    await engine.repairUnsyncedSpaces();
+
+    final member = await db.spaceDao.getMemberBySpaceAndUser(
+      spaceId: 'space-owned',
+      userId: 'user-1',
+    );
+    expect(member, isNotNull);
+    expect(member!.role, 'owner');
+    expect(member.status, 'active');
+    final memberOps = (await db.syncOperationDao.getOutstanding())
+        .where((op) => op.entityType == 'space_member')
+        .toList();
+    expect(memberOps, hasLength(1));
+    expect(memberOps.single.entityId, member.id);
+    expect(memberOps.single.payloadJson, contains('"user_id":"user-1"'));
   });
 
   test('push sends task delete through remote soft delete', () async {
@@ -853,7 +944,102 @@ void main() {
     expect(row?['id'], 'space-1');
     expect(row?['member_count'], 1);
   });
+
+  test('pull applies shared templates and remote deletion tombstones',
+      () async {
+    final remoteTemplates = _FakeSpaceTaskTemplateClient([
+      _spaceTaskTemplateRow(
+        updatedAt: '2026-06-01T10:00:00.000Z',
+      ),
+    ]);
+    final engine = _spaceTaskTemplateEngine(db, prefs, remoteTemplates);
+
+    await engine.pullFromRemote(
+      since: DateTime.fromMillisecondsSinceEpoch(0),
+    );
+    expect(
+      (await db.spaceTaskTemplateDao.getById('template-1'))?.title,
+      '准备周会',
+    );
+
+    remoteTemplates.rows = [
+      _spaceTaskTemplateRow(
+        updatedAt: '2026-06-02T10:00:00.000Z',
+        deletedAt: '2026-06-02T10:00:00.000Z',
+      ),
+    ];
+    await engine.pullFromRemote(
+      since: DateTime.fromMillisecondsSinceEpoch(0),
+    );
+
+    expect(await db.spaceTaskTemplateDao.getById('template-1'), isNull);
+  });
+
+  test('push uploads a queued space template operation', () async {
+    final remoteTemplates = _FakeSpaceTaskTemplateClient(const []);
+    final engine = _spaceTaskTemplateEngine(db, prefs, remoteTemplates);
+    final payload = _spaceTaskTemplateRow(
+      updatedAt: '2026-06-02T10:00:00.000Z',
+    );
+    await db.syncOperationDao.enqueue(
+      SyncOperationsCompanion.insert(
+        id: 'template-op',
+        entityType: 'space_task_template',
+        entityId: 'template-1',
+        operation: 'create',
+        payloadJson: jsonEncode(payload),
+        createdAt: DateTime.utc(2026, 6, 2, 10),
+        updatedAt: DateTime.utc(2026, 6, 2, 10),
+      ),
+    );
+
+    await engine.push();
+
+    expect(remoteTemplates.upserts.single['id'], 'template-1');
+    expect(
+      (await db.syncOperationDao.getRecent()).single.status,
+      'success',
+    );
+  });
 }
+
+SyncEngine _spaceTaskTemplateEngine(
+  AppDatabase db,
+  SharedPreferences prefs,
+  _FakeSpaceTaskTemplateClient templateClient,
+) {
+  return SyncEngine(
+    db: db,
+    supabase: null,
+    taskClient: _FakeTaskCrudClient(const []),
+    courseClient: _FakeCourseClient(const []),
+    sharedTaskClient: _FakeSharedTaskClient(),
+    spaceClient: _FakeSpaceSyncClient(),
+    spaceTaskTemplateClient: templateClient,
+    cursorStore: SyncCursorStore(prefs),
+    currentUserIdProvider: () => 'user-1',
+  );
+}
+
+Map<String, dynamic> _spaceTaskTemplateRow({
+  required String updatedAt,
+  String? deletedAt,
+}) =>
+    {
+      'id': 'template-1',
+      'space_id': 'space-1',
+      'created_by': 'user-1',
+      'name': '每周例会',
+      'title': '准备周会',
+      'note': '整理本周进度',
+      'is_important': false,
+      'days_from_now': 2,
+      'hour': 10,
+      'minute': 30,
+      'deleted_at': deletedAt,
+      'created_at': '2026-06-01T09:00:00.000Z',
+      'updated_at': updatedAt,
+    };
 
 class _FakeTaskCrudClient extends SupabaseTaskCrudClient {
   _FakeTaskCrudClient(this._rows) : super.forTesting();
@@ -1006,6 +1192,31 @@ class _FakeSpaceSyncClient extends SupabaseSpaceClient {
   Future<void> softDelete(String id) async {
     calls?.add('space:delete');
   }
+}
+
+class _FakeSpaceTaskTemplateClient extends SupabaseSpaceTaskTemplateClient {
+  _FakeSpaceTaskTemplateClient(this.rows) : super(null);
+
+  List<Map<String, dynamic>> rows;
+  final upserts = <Map<String, dynamic>>[];
+  DateTime? lastSince;
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchSince(DateTime since) async {
+    lastSince = since;
+    return rows;
+  }
+
+  @override
+  Future<void> upsert(Map<String, dynamic> data) async {
+    upserts.add(data);
+  }
+
+  @override
+  Future<void> softDelete(
+    String id, {
+    required DateTime deletedAt,
+  }) async {}
 }
 
 class _FakeSpaceClient implements SpaceJoinRemoteClient {

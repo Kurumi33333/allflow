@@ -9,6 +9,7 @@ extension _CaptureFlowSubmissionMethods on _CaptureFlowState {
     final boundedText = _boundedCaptureInput(text);
     if (boundedText.isEmpty) return;
     if (ref.read(captureDraftsProvider).isProcessing) return;
+    final dueAtOverride = _manualDueAtForText(boundedText);
     final decision = _submissionService.evaluate(boundedText);
     final changed = _quickAddController.updateMatchedSpans(
       decision.parseResult.matchedSpans,
@@ -29,7 +30,7 @@ extension _CaptureFlowSubmissionMethods on _CaptureFlowState {
         await _createTaskWithRules(
           originalText: boundedText,
           resolvedTitle: decision.resolvedTitle,
-          dueAt: decision.parseResult.dueAt!,
+          dueAt: dueAtOverride ?? decision.parseResult.dueAt!,
           source: source,
         );
         return;
@@ -40,7 +41,10 @@ extension _CaptureFlowSubmissionMethods on _CaptureFlowState {
       }
     }
 
-    await _captureTextWithAi(boundedText);
+    await _captureTextWithAi(
+      boundedText,
+      dueAtOverride: dueAtOverride,
+    );
   }
 
   Future<void> _createTaskWithRules({
@@ -54,6 +58,7 @@ extension _CaptureFlowSubmissionMethods on _CaptureFlowState {
     if (!mounted || _isDisposing) return;
 
     final notifier = ref.read(captureDraftsProvider.notifier);
+    final saveSourceText = ref.read(settingsProvider).saveSourceText;
     notifier.setProcessing(true);
     try {
       final userId = currentUserIdOrLocal();
@@ -65,7 +70,7 @@ extension _CaptureFlowSubmissionMethods on _CaptureFlowState {
             : resolvedTitle.trim(),
         dueAt: dueAt,
         status: TaskStatus.pending,
-        sourceText: originalText,
+        sourceText: saveSourceText ? originalText : null,
       );
       if (!mounted || _isDisposing) return;
       _freezeProcessingOverlay();
@@ -99,7 +104,10 @@ extension _CaptureFlowSubmissionMethods on _CaptureFlowState {
     }
   }
 
-  Future<void> _captureTextWithAi(String text) async {
+  Future<void> _captureTextWithAi(
+    String text, {
+    DateTime? dueAtOverride,
+  }) async {
     if (text.trim().isEmpty) return;
     if (ref.read(captureDraftsProvider).isProcessing) return;
 
@@ -107,28 +115,63 @@ extension _CaptureFlowSubmissionMethods on _CaptureFlowState {
     await _stopListening();
     if (!mounted || _isDisposing) return;
 
+    if (ref.read(captureDraftsProvider).drafts.isNotEmpty) {
+      await Navigator.of(context).push<bool>(
+        appSecondaryPageRoute(
+          builder: (_) => const ReviewDraftsPage(),
+        ),
+      );
+      if (!mounted || _isDisposing) return;
+      if (ref.read(captureDraftsProvider).drafts.isNotEmpty) {
+        showAppFeedbackSnackBar(
+          context,
+          context.l10n.capturePendingDraftsReviewFirst,
+        );
+        return;
+      }
+    }
+
     final notifier = ref.read(captureDraftsProvider.notifier);
     final saveSourceText = ref.read(settingsProvider).saveSourceText;
+    final cancelSignal = Completer<void>();
+    _aiParseCancelSignal = cancelSignal;
     notifier.setProcessing(true);
     try {
       final userId = currentUserIdOrLocal();
       List<Task> drafts;
       String? aiRawResponse;
       try {
-        final aiService = AiParsingService(
-          SupabaseRemoteClient(Supabase.instance.client),
-          cacheRepository:
-              AiParseCacheRepository(ref.read(appDatabaseProvider)),
-        );
-        final envelope = await aiService.parseDetailed(text);
+        final parseRequest = widget.aiParseRequest?.call(text) ??
+            AiParsingService(
+              SupabaseRemoteClient(Supabase.instance.client),
+              cacheRepository:
+                  AiParseCacheRepository(ref.read(appDatabaseProvider)),
+            ).parseDetailed(text);
+        final envelope = await Future.any<AiParseEnvelope?>([
+          parseRequest,
+          cancelSignal.future.then<AiParseEnvelope?>((_) => null),
+        ]);
+        if (envelope == null ||
+            !identical(_aiParseCancelSignal, cancelSignal)) {
+          return;
+        }
         aiRawResponse = jsonEncode(envelope.rawResponse);
         drafts = _draftBuilder.buildFromAiResult(
           envelope.result,
           originalText: text,
           userId: userId,
+          saveSourceText: saveSourceText,
+          dueAtOverride: dueAtOverride,
+          defaultDueAt: widget.initialDueAt,
         );
         if (drafts.isEmpty) {
-          drafts = _draftBuilder.buildFromText(text: text, userId: userId);
+          drafts = _draftBuilder.buildFromText(
+            text: text,
+            userId: userId,
+            saveSourceText: saveSourceText,
+            dueAtOverride: dueAtOverride,
+            defaultDueAt: widget.initialDueAt,
+          );
           if (mounted && !_isDisposing) {
             showAppFeedbackSnackBar(
               context,
@@ -137,19 +180,28 @@ extension _CaptureFlowSubmissionMethods on _CaptureFlowState {
           }
         }
       } catch (error) {
+        if (!identical(_aiParseCancelSignal, cancelSignal)) return;
         aiRawResponse = formatAiParseFailureRawResponse(error);
-        drafts = _draftBuilder.buildFromText(text: text, userId: userId);
+        drafts = _draftBuilder.buildFromText(
+          text: text,
+          userId: userId,
+          saveSourceText: saveSourceText,
+          dueAtOverride: dueAtOverride,
+          defaultDueAt: widget.initialDueAt,
+        );
         if (mounted && !_isDisposing) {
           showAppFeedbackSnackBar(context, context.l10n.captureAiParseFallback);
         }
       }
 
       _freezeProcessingOverlay();
-      notifier.setDrafts(
+      final storedForActiveUser = notifier.setDrafts(
         drafts,
         sourceText: saveSourceText ? text : null,
         aiRawResponse: aiRawResponse,
+        userId: userId,
       );
+      if (!storedForActiveUser) return;
       if (!mounted || _isDisposing) return;
       notifier.setProcessing(false);
       widget.onDestinationOpening?.call();
@@ -169,10 +221,23 @@ extension _CaptureFlowSubmissionMethods on _CaptureFlowState {
         return;
       }
     } finally {
-      final current = ref.read(captureDraftsProvider).isProcessing;
-      if (current) {
-        notifier.setProcessing(false);
+      if (identical(_aiParseCancelSignal, cancelSignal)) {
+        _aiParseCancelSignal = null;
+        if (ref.read(captureDraftsProvider).isProcessing) {
+          notifier.setProcessing(false);
+        }
       }
     }
+  }
+
+  void _cancelAiParsing() {
+    final cancelSignal = _aiParseCancelSignal;
+    if (cancelSignal == null) return;
+
+    _aiParseCancelSignal = null;
+    if (!cancelSignal.isCompleted) cancelSignal.complete();
+    _freezeProcessingOverlay();
+    ref.read(captureDraftsProvider.notifier).setProcessing(false);
+    if (mounted && !_isDisposing) _inputFocusNode.requestFocus();
   }
 }

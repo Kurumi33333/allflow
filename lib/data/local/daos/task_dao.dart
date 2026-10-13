@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/data/local/tables/local_tasks.dart';
+import 'package:allflow/models/space_task_stats.dart';
 
 part 'task_dao.g.dart';
 
@@ -8,15 +9,35 @@ part 'task_dao.g.dart';
 class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   TaskDao(super.db);
 
-  Future<List<LocalTask>> getAll({int limit = 200}) => (select(localTasks)
-        ..where((t) => t.deletedAt.isNull())
-        ..limit(limit))
+  Future<List<LocalTask>> getAll() =>
+      (select(localTasks)..where((t) => t.deletedAt.isNull())).get();
+
+  Future<List<LocalTask>> getIncomplete() => (select(localTasks)
+        ..where((t) => t.deletedAt.isNull() & t.isCompleted.equals(false)))
       .get();
 
-  Stream<List<LocalTask>> watchAll({int limit = 200}) => (select(localTasks)
-        ..where((t) => t.deletedAt.isNull())
-        ..limit(limit))
-      .watch();
+  Stream<List<LocalTask>> watchAll() =>
+      (select(localTasks)..where((t) => t.deletedAt.isNull())).watch();
+
+  Stream<Map<String, SpaceTaskStats>> watchSpaceTaskStats() {
+    return customSelect(
+      'SELECT space_id, '
+      'SUM(CASE WHEN is_completed = 0 THEN 1 ELSE 0 END) AS pending_count, '
+      'SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END) AS completed_count '
+      'FROM local_tasks '
+      "WHERE deleted_at IS NULL AND space_id IS NOT NULL AND space_id <> '' "
+      'GROUP BY space_id',
+      readsFrom: {localTasks},
+    ).watch().map(
+          (rows) => {
+            for (final row in rows)
+              row.read<String>('space_id'): SpaceTaskStats(
+                pendingCount: row.read<int>('pending_count'),
+                completedCount: row.read<int>('completed_count'),
+              ),
+          },
+        );
+  }
 
   Future<LocalTask?> getById(String id) =>
       (select(localTasks)..where((t) => t.id.equals(id))).getSingleOrNull();

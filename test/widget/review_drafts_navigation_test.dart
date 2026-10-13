@@ -75,6 +75,66 @@ void main() {
     expect(find.text('open-review'), findsOneWidget);
     expect(find.byType(ReviewDraftsPage), findsNothing);
   });
+
+  testWidgets('shows a warning when the saved draft reminder was not scheduled',
+      (tester) async {
+    final draft = Task(
+      id: 'draft-reminder-failure',
+      userId: 'local_user',
+      title: '交单片机报告',
+      dueAt: DateTime(2026, 6, 22, 12),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          captureDraftsProvider.overrideWith(
+            () => _FakeCaptureDraftsNotifier([draft]),
+          ),
+          taskActionsProvider.overrideWith(
+            () => _FakeTaskActionsNotifier(
+              [],
+              failReminderScheduling: true,
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => AppButton(
+                label: 'open-review',
+                onPressed: () => Navigator.of(context).push(
+                  appSecondaryPageRoute(
+                    builder: (_) => const ReviewDraftsPage(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open-review'));
+    await _pumpRoute(tester);
+    await tester.tap(find.text('加入我的待办'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1000));
+
+    expect(
+      find.text('任务已保存，但系统提醒未能安排，请检查通知和精确闹钟权限。'),
+      findsOneWidget,
+    );
+    expect(find.text('open-review'), findsOneWidget);
+  });
 }
 
 Future<void> _pumpRoute(WidgetTester tester) async {
@@ -100,9 +160,13 @@ class _FakeCaptureDraftsNotifier extends CaptureDraftsNotifier {
 }
 
 class _FakeTaskActionsNotifier extends TaskActionsNotifier {
-  _FakeTaskActionsNotifier(this.created);
+  _FakeTaskActionsNotifier(
+    this.created, {
+    this.failReminderScheduling = false,
+  });
 
   final List<Task> created;
+  final bool failReminderScheduling;
 
   @override
   void build() {}
@@ -111,8 +175,15 @@ class _FakeTaskActionsNotifier extends TaskActionsNotifier {
   Future<Task> createTask(
     Task task, {
     Iterable<int> reminderLeadMinutes = const [],
+    void Function()? onReminderSchedulingFailed,
   }) async {
     created.add(task);
+    if (failReminderScheduling) {
+      Future<void>.delayed(
+        const Duration(milliseconds: 900),
+        onReminderSchedulingFailed,
+      );
+    }
     return task;
   }
 }

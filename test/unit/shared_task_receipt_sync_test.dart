@@ -38,8 +38,8 @@ void main() {
     expect(pushCount, 1);
     final ops = await db.syncOperationDao.getPending();
     expect(
-      ops.map((op) => op.entityType),
-      ['task', 'shared_task_receipt'],
+      ops.map((op) => op.entityType).toSet(),
+      {'task', 'shared_task_receipt', 'shared_task_update_event'},
     );
   });
 
@@ -55,9 +55,13 @@ void main() {
       pullRemote: ({DateTime? since}) async {
         calls.add(since == null ? 'pull-default' : 'pull-full');
       },
+      reconcileLocalReminders: () async => calls.add('reconcile-reminders'),
     );
 
-    expect(calls, ['repair', 'push', 'pull-default', 'push']);
+    expect(
+      calls,
+      ['repair', 'push', 'pull-default', 'reconcile-reminders', 'push'],
+    );
   });
 
   test('first bootstrap still pushes pending receipts before full pull',
@@ -73,8 +77,12 @@ void main() {
         expect(since, DateTime.fromMillisecondsSinceEpoch(0));
         calls.add('pull-full');
       },
+      reconcileLocalReminders: () async => calls.add('reconcile-reminders'),
     );
 
-    expect(calls, ['repair', 'push', 'pull-full', 'push']);
+    expect(
+      calls,
+      ['repair', 'push', 'pull-full', 'reconcile-reminders', 'push'],
+    );
   });
 }

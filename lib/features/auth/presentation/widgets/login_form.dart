@@ -93,9 +93,6 @@ class LoginForm extends StatelessWidget {
                 if (value == null || value.isEmpty) {
                   return l10n.loginPasswordRequired;
                 }
-                if (value.length < 6) {
-                  return l10n.loginPasswordTooShort;
-                }
                 return null;
               },
             ),

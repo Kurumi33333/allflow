@@ -2,8 +2,11 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/features/auth/presentation/pages/login_page.dart';
 import 'package:allflow/features/auth/presentation/pages/register_page.dart';
+import 'package:allflow/features/auth/presentation/widgets/login_form.dart';
+import 'package:allflow/features/auth/presentation/widgets/register_form.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_text_action.dart';
@@ -55,6 +58,96 @@ void main() {
     expect(loginButton.radius, AppRadius.authAction);
   });
 
+  testWidgets('login submits a non-empty password shorter than six characters',
+      (tester) async {
+    final emailController = TextEditingController();
+    final passwordController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    addTearDown(emailController.dispose);
+    addTearDown(passwordController.dispose);
+    var signInCount = 0;
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        Builder(
+          builder: (context) => Scaffold(
+            body: SingleChildScrollView(
+              child: LoginForm(
+                formKey: formKey,
+                theme: Theme.of(context),
+                l10n: context.l10n,
+                emailController: emailController,
+                passwordController: passwordController,
+                isLoading: false,
+                errorText: null,
+                onSignIn: () {
+                  if (formKey.currentState!.validate()) signInCount++;
+                },
+                onResetPassword: () {},
+                onGoRegister: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'a@example.com');
+    await tester.enterText(find.byType(TextFormField).at(1), 'abc');
+    await tester.tap(find.widgetWithText(AppButton, '登录'));
+    await tester.pumpAndSettle();
+
+    expect(signInCount, 1);
+    expect(find.text('密码至少需要 6 位字符。'), findsNothing);
+  });
+
+  testWidgets('registration still requires a six-character password',
+      (tester) async {
+    final nameController = TextEditingController();
+    final emailController = TextEditingController();
+    final passwordController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    addTearDown(nameController.dispose);
+    addTearDown(emailController.dispose);
+    addTearDown(passwordController.dispose);
+    var registerCount = 0;
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        Builder(
+          builder: (context) => Scaffold(
+            body: SingleChildScrollView(
+              child: RegisterForm(
+                formKey: formKey,
+                theme: Theme.of(context),
+                l10n: context.l10n,
+                nameController: nameController,
+                emailController: emailController,
+                passwordController: passwordController,
+                isLoading: false,
+                errorText: null,
+                isSuccess: false,
+                onRegister: () {
+                  if (formKey.currentState!.validate()) registerCount++;
+                },
+                onGoLogin: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Theo');
+    await tester.enterText(find.byType(TextFormField).at(1), 'a@example.com');
+    await tester.enterText(find.byType(TextFormField).at(2), 'abc');
+    await tester.tap(find.widgetWithText(AppButton, '创建账号'));
+    await tester.pumpAndSettle();
+
+    expect(registerCount, 0);
+    expect(find.text('密码至少需要 6 位字符。'), findsOneWidget);
+  });
+
   testWidgets('register existing-account link is text action, not button',
       (tester) async {
     await tester.pumpWidget(_buildTestApp(const RegisterPage()));
@@ -72,6 +165,7 @@ Widget _buildTestApp(Widget home) {
     ],
     child: MaterialApp(
       locale: const Locale('zh', 'CN'),
+      theme: AppTheme.light,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,

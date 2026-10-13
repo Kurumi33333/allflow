@@ -16,6 +16,34 @@ extension SyncEngineRepair on SyncEngine {
     };
     final now = DateTime.now();
     final repairs = <SyncOperationsCompanion>[];
+    final currentUserId = _currentUserIdProvider();
+    if (currentUserId != null) {
+      for (final space in spaces) {
+        if (space.ownerId != currentUserId ||
+            members.any(
+              (member) =>
+                  member.spaceId == space.id && member.userId == currentUserId,
+            )) {
+          continue;
+        }
+        await _db.spaceDao.upsertMember(
+          LocalSpaceMembersCompanion.insert(
+            id: const Uuid().v4(),
+            spaceId: space.id,
+            userId: currentUserId,
+            role: 'owner',
+            status: const Value('active'),
+            joinedAt: space.createdAt,
+            updatedAt: Value(now),
+          ),
+        );
+        final ownerMember = await _db.spaceDao.getMemberBySpaceAndUser(
+          spaceId: space.id,
+          userId: currentUserId,
+        );
+        if (ownerMember != null) members.add(ownerMember);
+      }
+    }
     for (final space in spaces) {
       if (trackedKeys.contains('space:${space.id}')) continue;
       final model = localSpaceToModel(space);

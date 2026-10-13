@@ -1,6 +1,8 @@
-import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/settings/presentation/providers/notification_diagnostics_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_diagnostics_widgets.dart';
 import 'package:allflow/services/notifications/notification_diagnostics.dart';
@@ -16,7 +18,7 @@ class SettingsNotificationDebugPanel extends ConsumerStatefulWidget {
     this.loadDiagnostics,
   });
 
-  final Future<bool> Function() onSendDebugNotification;
+  final Future<NotificationTestResult> Function() onSendDebugNotification;
   final Future<bool> Function() onRequestExactAlarmPermission;
   final Future<NotificationDiagnostics> Function()? loadDiagnostics;
 
@@ -30,13 +32,14 @@ class _SettingsNotificationDebugPanelState
     with WidgetsBindingObserver {
   bool _isSending = false;
   bool _isRequestingExactAlarm = false;
-  late Future<NotificationDiagnostics> _diagnosticsFuture;
+  Future<NotificationDiagnostics>? _injectedDiagnosticsFuture;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _diagnosticsFuture = _loadDiagnostics();
+    final loader = widget.loadDiagnostics;
+    if (loader != null) _injectedDiagnosticsFuture = loader();
   }
 
   @override
@@ -51,32 +54,33 @@ class _SettingsNotificationDebugPanelState
     _refreshDiagnostics();
   }
 
-  Future<NotificationDiagnostics> _loadDiagnostics({bool refresh = false}) {
-    final loader = widget.loadDiagnostics;
-    if (loader != null) return loader();
-    if (refresh) {
-      ref.invalidate(notificationDiagnosticsProvider);
-    }
-    return ref.read(notificationDiagnosticsProvider.future);
-  }
-
   void _refreshDiagnostics() {
     if (!mounted) return;
-    setState(() {
-      _diagnosticsFuture = _loadDiagnostics(refresh: true);
-    });
+    final loader = widget.loadDiagnostics;
+    if (loader != null) {
+      setState(() => _injectedDiagnosticsFuture = loader());
+    } else {
+      ref.invalidate(notificationDiagnosticsProvider);
+    }
   }
 
   Future<void> _send() async {
     if (_isSending) return;
     setState(() => _isSending = true);
     try {
-      final sent = await widget.onSendDebugNotification();
+      final result = await widget.onSendDebugNotification();
       if (!mounted) return;
+      final l10n = context.l10n;
+      final message = switch (result) {
+        NotificationTestResult.submitted =>
+          l10n.settingsDiagnosticsTestNotificationSubmitted,
+        NotificationTestResult.permissionDenied =>
+          l10n.settingsDiagnosticsNotificationPermissionDenied,
+        NotificationTestResult.serviceUnavailable =>
+          l10n.settingsDiagnosticsNotificationServiceUnavailable,
+      };
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(sent ? '测试通知已发送' : '通知权限未开启'),
-        ),
+        SnackBar(content: Text(message)),
       );
     } catch (error) {
       if (!mounted) return;
@@ -96,9 +100,14 @@ class _SettingsNotificationDebugPanelState
     try {
       final granted = await widget.onRequestExactAlarmPermission();
       if (!mounted) return;
+      final l10n = context.l10n;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(granted ? '精确闹钟权限已开启' : '未获得精确闹钟权限，不保证准时'),
+          content: Text(
+            granted
+                ? l10n.settingsDiagnosticsExactAlarmEnabled
+                : l10n.settingsDiagnosticsExactAlarmNotGranted,
+          ),
         ),
       );
       _refreshDiagnostics();
@@ -116,17 +125,21 @@ class _SettingsNotificationDebugPanelState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final diagnosticsFuture = widget.loadDiagnostics == null
+        ? ref.watch(notificationDiagnosticsProvider.future)
+        : _injectedDiagnosticsFuture!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppButton(
-          label: '发送测试通知',
+          label: l10n.settingsDiagnosticsSendTestNotification,
           loading: _isSending,
           onPressed: _isSending ? null : _send,
         ),
         const SizedBox(height: AppSpacing.md),
         FutureBuilder<NotificationDiagnostics>(
-          future: _diagnosticsFuture,
+          future: diagnosticsFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
               return const SettingsDiagnosticsLoading();
@@ -134,7 +147,8 @@ class _SettingsNotificationDebugPanelState
             final data = snapshot.data;
             if (snapshot.hasError || data == null) {
               return SettingsDiagnosticsError(
-                message: snapshot.error?.toString() ?? '诊断读取失败',
+                message: snapshot.error?.toString() ??
+                    l10n.settingsDiagnosticsNotificationReadFailed,
                 onRefresh: _refreshDiagnostics,
               );
             }
@@ -168,113 +182,196 @@ class _DiagnosticsSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final nextReminderAt = diagnostics.nextReminderAt;
     final lastActionAt = diagnostics.lastActionAt;
+    final l10n = context.l10n;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dividerColor = isDark ? AppColors.darkBorder : AppColors.borderSubtle;
+    final headingColor =
+        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
+
+    SettingsDiagnosticsRow row({
+      required String label,
+      required String value,
+      required bool healthy,
+      bool expandedValue = false,
+    }) {
+      return SettingsDiagnosticsRow(
+        label: label,
+        value: value,
+        healthy: healthy,
+        grouped: true,
+        expandedValue: expandedValue,
+      );
+    }
+
+    Widget group({
+      required String title,
+      required List<Widget> rows,
+      bool first = false,
+    }) {
+      return Padding(
+        padding: EdgeInsets.only(top: first ? 0 : AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.cardPadding,
+                0,
+                AppSpacing.cardPadding,
+                AppSpacing.xs,
+              ),
+              child: Text(
+                title,
+                style: AppTypography.labelBold.copyWith(color: headingColor),
+              ),
+            ),
+            for (var index = 0; index < rows.length; index++) ...[
+              if (index > 0)
+                Divider(
+                  height: 1,
+                  indent: AppSpacing.cardPadding,
+                  color: dividerColor,
+                ),
+              rows[index],
+            ],
+          ],
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SettingsDiagnosticsRow(
-          label: '通知权限',
-          value: diagnostics.notificationsEnabled ? '已开启' : '未开启',
-          healthy: diagnostics.notificationsEnabled,
+        group(
+          title: l10n.settingsDiagnosticsSystemCapabilities,
+          first: true,
+          rows: [
+            row(
+              label: l10n.settingsDiagnosticsNotificationPermission,
+              value: diagnostics.notificationsEnabled
+                  ? l10n.settingsDiagnosticsEnabled
+                  : l10n.settingsDiagnosticsDisabled,
+              healthy: diagnostics.notificationsEnabled,
+            ),
+            row(
+              label: l10n.settingsDiagnosticsScheduleMode,
+              value: diagnostics.exactAlarmReady
+                  ? _localizedScheduleMode(
+                      context, diagnostics.scheduleModeLabel)
+                  : context.l10n.notificationScheduleModeUnavailable,
+              healthy: diagnostics.exactAlarmReady,
+            ),
+            row(
+              label: l10n.settingsDiagnosticsExactAlarmPermission,
+              value: diagnostics.exactAlarmPermissionGranted
+                  ? l10n.settingsDiagnosticsGranted
+                  : l10n.settingsDiagnosticsNotGranted,
+              healthy: diagnostics.exactAlarmReady,
+            ),
+            row(
+              label: l10n.settingsDiagnosticsDeliveryTiming,
+              value: diagnostics.exactAlarmReady
+                  ? l10n.settingsDiagnosticsReady
+                  : l10n.settingsDiagnosticsNotGuaranteedTimely,
+              healthy: diagnostics.exactAlarmReady,
+            ),
+          ],
         ),
-        const SizedBox(height: AppSpacing.xs),
-        SettingsDiagnosticsRow(
-          label: '调度模式',
-          value: diagnostics.scheduleModeLabel,
-          healthy: diagnostics.exactAlarmReady,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        SettingsDiagnosticsRow(
-          label: '精确闹钟权限',
-          value: diagnostics.exactAlarmPermissionGranted ? '已授权' : '未授权',
-          healthy: diagnostics.exactAlarmReady,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        SettingsDiagnosticsRow(
-          label: '准时性',
-          value: diagnostics.exactAlarmReady ? '正常' : '不保证准时',
-          healthy: diagnostics.exactAlarmReady,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        SettingsDiagnosticsRow(
-          label: '系统待触发',
-          value: '${diagnostics.systemPendingCount} 条',
-          healthy: diagnostics.systemPendingCount > 0 ||
-              diagnostics.localFutureReminderCount == 0,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        SettingsDiagnosticsRow(
-          label: '本地未来提醒',
-          value: '${diagnostics.localFutureReminderCount} 条',
-          healthy: true,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        SettingsDiagnosticsRow(
-          label: '下个提醒',
-          value:
-              nextReminderAt == null ? '无' : formatTaskListTime(nextReminderAt),
-          healthy: true,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        SettingsDiagnosticsRow(
-          label: '下个通知 ID',
-          value: diagnostics.nextNotificationId?.toString() ?? '无',
-          healthy: true,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        const SettingsDiagnosticsRow(
-          label: '后台限制',
-          value: '需手动检查',
-          healthy: true,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        SettingsDiagnosticsRow(
-          label: '最近动作',
-          value: diagnostics.lastActionId ?? '无',
-          healthy: diagnostics.lastActionError == null,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        SettingsDiagnosticsRow(
-          label: '动作结果',
-          value: diagnostics.lastActionOutcome ?? '无',
-          healthy: diagnostics.lastActionError == null,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        SettingsDiagnosticsRow(
-          label: '动作任务',
-          value: diagnostics.lastActionTaskId ?? '无',
-          healthy: true,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        SettingsDiagnosticsRow(
-          label: '动作时间',
-          value: lastActionAt == null ? '无' : formatTaskListTime(lastActionAt),
-          healthy: true,
-        ),
-        if (diagnostics.lastActionError != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          SettingsDiagnosticsRow(
-            label: '动作错误',
-            value: diagnostics.lastActionError!,
-            healthy: false,
-          ),
-        ],
-        const SizedBox(height: AppSpacing.md),
-        const SettingsDiagnosticsGuidance(
-          title: '后台提醒排查',
-          message: '若任务只在打开 allflow 后才提醒，请在系统设置中允许后台运行、电池优化白名单和自启动。',
-        ),
-        const SizedBox(height: AppSpacing.md),
         if (!diagnostics.exactAlarmPermissionGranted) ...[
+          const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: '开启精确闹钟权限',
+            label: l10n.settingsDiagnosticsEnableExactAlarm,
+            variant: AppActionVariant.secondary,
+            size: AppActionSize.md,
             loading: isRequestingExactAlarm,
             onPressed:
                 isRequestingExactAlarm ? null : onRequestExactAlarmPermission,
           ),
-          const SizedBox(height: AppSpacing.sm),
         ],
+        group(
+          title: l10n.settingsDiagnosticsReminderQueue,
+          rows: [
+            row(
+              label: l10n.settingsDiagnosticsSystemPending,
+              value: l10n.settingsDiagnosticsItemCount(
+                diagnostics.systemPendingCount,
+              ),
+              healthy: diagnostics.systemPendingCount > 0 ||
+                  diagnostics.localFutureReminderCount == 0,
+            ),
+            row(
+              label: l10n.settingsDiagnosticsFutureLocalReminders,
+              value: l10n.settingsDiagnosticsItemCount(
+                diagnostics.localFutureReminderCount,
+              ),
+              healthy: true,
+            ),
+            row(
+              label: l10n.settingsDiagnosticsNextReminder,
+              value: nextReminderAt == null
+                  ? l10n.settingsDiagnosticsNoValue
+                  : formatSettingsDiagnosticsTime(context, nextReminderAt),
+              healthy: true,
+            ),
+            row(
+              label: l10n.settingsDiagnosticsNextNotificationId,
+              value: diagnostics.nextNotificationId?.toString() ??
+                  l10n.settingsDiagnosticsNoValue,
+              healthy: true,
+            ),
+          ],
+        ),
+        group(
+          title: l10n.settingsDiagnosticsDeviceAndRecentActions,
+          rows: [
+            row(
+              label: l10n.settingsDiagnosticsBackgroundRestrictions,
+              value: l10n.settingsDiagnosticsCheckManually,
+              healthy: true,
+            ),
+            row(
+              label: l10n.settingsDiagnosticsMostRecentAction,
+              value:
+                  diagnostics.lastActionId ?? l10n.settingsDiagnosticsNoValue,
+              healthy: diagnostics.lastActionError == null,
+            ),
+            row(
+              label: l10n.settingsDiagnosticsActionResult,
+              value: _localizedActionOutcome(
+                  context, diagnostics.lastActionOutcome),
+              healthy: diagnostics.lastActionError == null,
+            ),
+            row(
+              label: l10n.settingsDiagnosticsActionTask,
+              value: diagnostics.lastActionTaskId ??
+                  l10n.settingsDiagnosticsNoValue,
+              healthy: true,
+            ),
+            row(
+              label: l10n.settingsDiagnosticsActionTime,
+              value: lastActionAt == null
+                  ? l10n.settingsDiagnosticsNoValue
+                  : formatSettingsDiagnosticsTime(context, lastActionAt),
+              healthy: true,
+            ),
+            if (diagnostics.lastActionError != null)
+              row(
+                label: l10n.settingsDiagnosticsActionError,
+                value: diagnostics.lastActionError!,
+                healthy: false,
+                expandedValue: true,
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        SettingsDiagnosticsGuidance(
+          title: l10n.settingsDiagnosticsBackgroundGuidanceTitle,
+          message: l10n.settingsDiagnosticsBackgroundGuidanceMessage,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         AppButton(
-          label: '刷新诊断',
+          label: l10n.settingsDiagnosticsRefresh,
           variant: AppActionVariant.secondary,
           size: AppActionSize.md,
           onPressed: onRefresh,
@@ -282,4 +379,27 @@ class _DiagnosticsSummary extends StatelessWidget {
       ],
     );
   }
+}
+
+String _localizedScheduleMode(BuildContext context, String mode) {
+  final l10n = context.l10n;
+  return switch (mode) {
+    'exactAllowWhileIdle' => l10n.settingsDiagnosticsExactAlarmWhileIdle,
+    'unavailable' => l10n.notificationScheduleModeUnavailable,
+    _ => mode,
+  };
+}
+
+String _localizedActionOutcome(BuildContext context, String? outcome) {
+  final l10n = context.l10n;
+  return switch (outcome?.trim()) {
+    '完成成功' || 'completed' => l10n.settingsNotificationActionCompleted,
+    '稍后提醒成功' || 'snoozed' => l10n.settingsNotificationActionSnoozed,
+    '已忽略' || 'ignored' => l10n.settingsNotificationActionIgnored,
+    '无效负载' || 'invalidPayload' => l10n.settingsNotificationActionInvalidPayload,
+    '未知动作' || 'unsupportedAction' => l10n.settingsNotificationActionUnsupported,
+    '处理失败' || 'failed' => l10n.settingsNotificationActionFailed,
+    null || '' => l10n.settingsDiagnosticsNoValue,
+    final value => value,
+  };
 }

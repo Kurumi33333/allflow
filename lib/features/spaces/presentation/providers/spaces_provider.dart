@@ -39,10 +39,11 @@ final spaceMembersProvider =
     final repo = ref.watch(spaceRepositoryProvider);
     final settings = ref.watch(settingsProvider);
     return repo.watchMembers(spaceId).map(
-          (members) => _withCurrentUserDisplayName(
+          (members) => _withCurrentUserProfile(
             members,
             userId: currentUserIdOrLocal(),
             displayName: settings.displayName,
+            avatarUrl: currentUserAvatarUrlOrNull(),
           ),
         );
   },
@@ -55,10 +56,11 @@ final spaceJoinRequestsProvider =
     final repo = ref.watch(spaceRepositoryProvider);
     final settings = ref.watch(settingsProvider);
     return repo.watchJoinRequests(spaceId).map(
-          (members) => _withCurrentUserDisplayName(
+          (members) => _withCurrentUserProfile(
             members,
             userId: currentUserIdOrLocal(),
             displayName: settings.displayName,
+            avatarUrl: currentUserAvatarUrlOrNull(),
           ),
         );
   },
@@ -70,6 +72,19 @@ final pendingSpaceApplicationsProvider =
   final repo = ref.watch(spaceRepositoryProvider);
   return repo.watchPendingApplications(currentUserIdOrLocal());
 });
+
+final activeSpaceMembersProvider =
+    StreamProvider.autoDispose<List<SpaceMember>>((ref) {
+  final settings = ref.watch(settingsProvider);
+  return ref.watch(spaceRepositoryProvider).watchActiveMembers().map(
+        (members) => _withCurrentUserProfile(
+          members,
+          userId: currentUserIdOrLocal(),
+          displayName: settings.displayName,
+          avatarUrl: currentUserAvatarUrlOrNull(),
+        ),
+      );
+}, dependencies: [settingsProvider]);
 
 final spacePermissionProvider = FutureProvider.autoDispose
     .family<SpacePermission, String>((ref, spaceId) async {
@@ -383,25 +398,33 @@ class SpacesNotifier extends AsyncNotifier<List<Space>> {
   }
 }
 
-List<SpaceMember> _withCurrentUserDisplayName(
+List<SpaceMember> _withCurrentUserProfile(
   List<SpaceMember> members, {
   required String userId,
   required String displayName,
+  required String? avatarUrl,
 }) {
   final resolvedName = displayName.trim();
-  if (resolvedName.isEmpty) return members;
+  final resolvedAvatarUrl = avatarUrl?.trim();
   return [
     for (final member in members)
-      if (member.userId == userId &&
-          (member.displayName == null || member.displayName!.trim().isEmpty))
+      if (member.userId == userId)
         SpaceMember(
           id: member.id,
           spaceId: member.spaceId,
           userId: member.userId,
           role: member.role,
           status: member.status,
-          displayName: resolvedName,
-          avatarUrl: member.avatarUrl,
+          displayName: member.displayName?.trim().isNotEmpty == true
+              ? member.displayName
+              : resolvedName.isNotEmpty
+                  ? resolvedName
+                  : null,
+          avatarUrl: member.avatarUrl?.trim().isNotEmpty == true
+              ? member.avatarUrl
+              : resolvedAvatarUrl?.isNotEmpty == true
+                  ? resolvedAvatarUrl
+                  : null,
           approvedBy: member.approvedBy,
           approvedAt: member.approvedAt,
           removedBy: member.removedBy,

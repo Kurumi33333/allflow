@@ -7,6 +7,7 @@ import 'package:allflow/features/spaces/presentation/providers/shared_tasks_prov
 import 'package:allflow/models/task.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/services/notifications/notification_scheduler.dart';
+import 'package:allflow/models/shared_task.dart';
 
 final taskActionsProvider =
     NotifierProvider<TaskActionsNotifier, void>(TaskActionsNotifier.new);
@@ -18,6 +19,7 @@ class TaskActionsNotifier extends Notifier<void> {
   Future<Task> createTask(
     Task task, {
     Iterable<int> reminderLeadMinutes = taskReminderRequiredLeadMinutes,
+    void Function()? onReminderSchedulingFailed,
   }) async {
     final created = await ref.read(todayTasksProvider.notifier).addTask(task);
     AppLog.fireAndReport(
@@ -25,15 +27,45 @@ class TaskActionsNotifier extends Notifier<void> {
       module: 'task',
       operation: 'category classification failed',
     );
-    AppLog.fireAndReport(
+    _reportReminderScheduling(
       _syncTaskReminders(created, reminderLeadMinutes),
-      module: 'task',
+      onFailure: onReminderSchedulingFailed,
       operation: 'create reminder sync failed',
     );
     return created;
   }
 
-  Future<void> _syncTaskReminders(
+  void _reportReminderScheduling(
+    Future<bool> scheduling, {
+    required void Function()? onFailure,
+    required String operation,
+  }) {
+    AppLog.fireAndReport(
+      _reportReminderSchedulingResult(scheduling, onFailure),
+      module: 'task',
+      operation: operation,
+    );
+  }
+
+  Future<void> _reportReminderSchedulingResult(
+    Future<bool> scheduling,
+    void Function()? onFailure,
+  ) async {
+    var scheduled = false;
+    try {
+      scheduled = await scheduling;
+    } catch (error, stackTrace) {
+      AppLog.error(
+        'task',
+        'reminder scheduling failed',
+        error,
+        stackTrace,
+      );
+    }
+    if (!scheduled) onFailure?.call();
+  }
+
+  Future<bool> _syncTaskReminders(
     Task task,
     Iterable<int> reminderLeadMinutes,
   ) async {
@@ -41,23 +73,24 @@ class TaskActionsNotifier extends Notifier<void> {
       task,
       reminderLeadMinutes,
     );
-    await _rebuildReminderNotifications(
+    return _rebuildReminderNotifications(
       task,
       leadMinutes: effectiveLeadMinutes,
     );
   }
 
-  Future<void> _rebuildReminderNotifications(
+  Future<bool> _rebuildReminderNotifications(
     Task task, {
     required Iterable<int> leadMinutes,
   }) async {
     try {
-      await NotificationScheduler.instance.rebuildForTask(
+      return await NotificationScheduler.instance.rebuildForTask(
         task,
         leadMinutes: leadMinutes,
       );
     } catch (_) {
       // Saving the task must not depend on Android notification permissions.
+      return false;
     }
   }
 
@@ -102,6 +135,20 @@ class TaskActionsNotifier extends Notifier<void> {
     await setComplete(task, !task.isCompleted);
   }
 
+  Future<void> completeAssignedSharedTask(SharedTask sharedTask) async {
+    final personalTask = (ref.read(todayTasksProvider).valueOrNull ?? const [])
+        .where((task) => task.sharedTaskId == sharedTask.id)
+        .firstOrNull;
+    if (personalTask != null && !personalTask.isCompleted) {
+      await setComplete(personalTask, true);
+      return;
+    }
+    await ref.read(sharedTasksProvider.notifier).updateAssignedTaskStatus(
+          sharedTask,
+          SharedTaskStatus.completed,
+        );
+  }
+
   Future<void> deleteTask(String id) async {
     await ref.read(todayTasksProvider.notifier).removeTask(id);
     await _cancelReminderNotifications(id);
@@ -112,23 +159,61 @@ class TaskActionsNotifier extends Notifier<void> {
   Future<void> updateTask(
     Task task, {
     Iterable<int>? reminderLeadMinutes,
+    void Function()? onReminderSchedulingFailed,
   }) async {
     await ref.read(todayTasksProvider.notifier).updateTask(task);
-    AppLog.fireAndReport(
+    _reportReminderScheduling(
       _syncUpdatedTaskReminders(task, reminderLeadMinutes),
-      module: 'task',
+      onFailure: onReminderSchedulingFailed,
       operation: 'update reminder sync failed',
     );
   }
 
-  Future<void> _syncUpdatedTaskReminders(
+  Future<void> toggleChecklistItem({
+    required Task task,
+    required String itemId,
+  }) async {
+    var currentTask = task;
+    for (final candidate
+        in ref.read(todayTasksProvider).valueOrNull ?? const <Task>[]) {
+      if (candidate.id == task.id) {
+        currentTask = candidate;
+        break;
+      }
+    }
+
+    final itemIndex =
+        currentTask.checklistItems.indexWhere((item) => item.id == itemId);
+    if (itemIndex < 0) return;
+    final checklistItems = List.of(currentTask.checklistItems);
+    final item = checklistItems[itemIndex];
+    checklistItems[itemIndex] = item.copyWith(isCompleted: !item.isCompleted);
+    await ref.read(todayTasksProvider.notifier).updateTask(
+          currentTask.copyWith(checklistItems: checklistItems),
+        );
+  }
+
+  Future<void> rescheduleTask(Task task, DateTime dueAt) async {
+    final reminders =
+        await ref.read(reminderRepositoryProvider).getByTaskId(task.id);
+    final reminderLeadMinutes = normalizeTaskReminderLeadMinutes(
+      reminders.map(
+        (reminder) => task.dueAt.difference(reminder.remindAt).inMinutes,
+      ),
+    );
+    final updatedTask = task.copyWith(dueAt: dueAt);
+    await ref.read(todayTasksProvider.notifier).updateTask(updatedTask);
+    await _syncUpdatedTaskReminders(updatedTask, reminderLeadMinutes);
+  }
+
+  Future<bool> _syncUpdatedTaskReminders(
     Task task,
     Iterable<int>? reminderLeadMinutes,
   ) async {
     final effectiveLeadMinutes = reminderLeadMinutes == null
         ? await _storedTaskReminderLeadMinutes(task)
         : await _replaceTaskRemindersSafely(task, reminderLeadMinutes);
-    await _rebuildReminderNotifications(
+    return _rebuildReminderNotifications(
       task,
       leadMinutes: effectiveLeadMinutes,
     );
@@ -155,6 +240,10 @@ class TaskActionsNotifier extends Notifier<void> {
       sourceText: source.sourceText,
       recurrenceRule: rule,
       recurrenceSourceTaskId: source.id,
+      checklistItems: [
+        for (final item in source.checklistItems)
+          item.copyWith(isCompleted: false),
+      ],
     );
     await createTask(next, reminderLeadMinutes: reminderLeadMinutes);
   }
@@ -186,17 +275,19 @@ class TaskActionsNotifier extends Notifier<void> {
     Task task,
     Iterable<int> leadMinutes,
   ) async {
-    final effectiveLeadMinutes = schedulableTaskReminderLeadMinutes(
-      dueAt: task.dueAt,
-      now: DateTime.now(),
-      leadMinutes: leadMinutes,
+    final savedLeadMinutes = normalizeRequiredTaskReminderLeadMinutes(
+      leadMinutes,
     );
     await _cancelReminderNotifications(task.id);
     await ref.read(reminderRepositoryProvider).replaceForTask(
           task: task,
-          leadMinutes: effectiveLeadMinutes,
+          leadMinutes: savedLeadMinutes,
         );
-    return effectiveLeadMinutes;
+    return schedulableTaskReminderLeadMinutes(
+      dueAt: task.dueAt,
+      now: DateTime.now(),
+      leadMinutes: savedLeadMinutes,
+    );
   }
 
   Future<List<int>> _storedTaskReminderLeadMinutes(Task task) async {

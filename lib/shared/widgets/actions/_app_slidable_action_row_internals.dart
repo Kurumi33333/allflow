@@ -24,9 +24,13 @@ class AppSlideCapsuleAction extends StatelessWidget {
     final edge = paneData == null
         ? Alignment.center
         : Alignment(-paneData.alignment.x, 0);
-    final leftGap = edge.x < 0 ? AppSlidableTokens.capsuleGap : AppSpacing.none;
-    final rightGap =
-        edge.x > 0 ? AppSlidableTokens.capsuleGap : AppSpacing.none;
+    final cardAdjacent = paneData != null &&
+        ((paneData.alignment.x > 0 && actionIndex == 0) ||
+            (paneData.alignment.x < 0 && actionIndex == actionCount - 1));
+    final gap = AppSlidableTokens.capsuleGap +
+        (cardAdjacent ? AppSlidableTokens.actionShadowOutset : 0);
+    final leftGap = edge.x < 0 ? gap : AppSpacing.none;
+    final rightGap = edge.x > 0 ? gap : AppSpacing.none;
     return Padding(
       padding: EdgeInsets.only(
         left: leftGap,
@@ -176,12 +180,12 @@ class _AppSlidableActionLaneMotion extends StatelessWidget {
         start: paneData.alignment.x < 0
             ? AppSlidableTokens.outerEdgeGap +
                 AppSlidableTokens.actionShadowOutset
-            : AppSlidableTokens.actionShadowOutset,
+            : AppSpacing.none,
         top: AppSlidableTokens.actionShadowOutset,
         end: paneData.alignment.x > 0
             ? AppSlidableTokens.outerEdgeGap +
                 AppSlidableTokens.actionShadowOutset
-            : AppSlidableTokens.actionShadowOutset,
+            : AppSpacing.none,
         bottom: AppSlidableTokens.actionShadowOutset,
       ),
       child: Flex(

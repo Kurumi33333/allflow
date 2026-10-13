@@ -208,25 +208,25 @@ void main() {
       ),
     );
 
-    Opacity sourceOpacity() => tester.widget<Opacity>(
-          find.byKey(AppContextMenuRegion.sourceOpacityKey),
+    Offstage sourceVisibility() => tester.widget<Offstage>(
+          find.byKey(AppContextMenuRegion.sourceVisibilityKey),
         );
 
-    expect(sourceOpacity().opacity, 1);
+    expect(sourceVisibility().offstage, isFalse);
 
     await tester.longPress(find.text('任务'));
     await tester.pump();
 
-    expect(sourceOpacity().opacity, 0);
+    expect(sourceVisibility().offstage, isTrue);
 
     await tester.tapAt(const Offset(AppSpacing.sm, AppSpacing.sm));
     await tester.pump(AppMotion.fast);
     await tester.pump();
 
-    expect(sourceOpacity().opacity, 1);
+    expect(sourceVisibility().offstage, isFalse);
   });
 
-  testWidgets('mobile task context preview settles at source size',
+  testWidgets('mobile task context preview is inset from screen edges',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -256,19 +256,22 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(AppContextMenuRegion.mobileOverlayKey), findsOneWidget);
-    expect(
-      tester.getSize(find.byKey(AppContextMenuRegion.mobilePreviewKey)),
-      sourceRect.size,
+    final previewRect = tester.getRect(
+      find.byKey(AppContextMenuRegion.mobilePreviewKey),
     );
+    expect(previewRect.left, sourceRect.left + AppSpacing.sm);
+    expect(previewRect.right, sourceRect.right - AppSpacing.sm);
+    expect(previewRect.top, sourceRect.top);
+    expect(previewRect.bottom, sourceRect.bottom);
 
     await tester.pump(AppMotion.fast);
     await tester.pump(AppMotion.fast);
 
-    final settledPreview = tester.widget<Transform>(
-      find.byKey(AppContextMenuRegion.mobilePreviewScaleKey),
+    final settledMenu = tester.widget<Transform>(
+      find.byKey(AppContextMenuRegion.mobileMenuScaleKey),
     );
     expect(
-      settledPreview.transform.getMaxScaleOnAxis(),
+      settledMenu.transform.getMaxScaleOnAxis(),
       moreOrLessEquals(AppMotion.restScale),
     );
   });
@@ -304,10 +307,10 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(AppContextMenuRegion.mobileOverlayKey), findsNothing);
-    final sourceOpacity = tester.widget<Opacity>(
-      find.byKey(AppContextMenuRegion.sourceOpacityKey),
+    final sourceVisibility = tester.widget<Offstage>(
+      find.byKey(AppContextMenuRegion.sourceVisibilityKey),
     );
-    expect(sourceOpacity.opacity, AppMotion.restOpacity);
+    expect(sourceVisibility.offstage, isFalse);
   });
 
   testWidgets('dark task row surface matches sampled Reminders card grey',

@@ -1,5 +1,9 @@
 // ignore_for_file: avoid_public_notifier_properties
 
+import 'dart:async';
+
+import 'package:allflow/features/tasks/presentation/providers/space_task_stats_provider.dart';
+import 'package:allflow/models/space_task_stats.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
@@ -9,19 +13,24 @@ import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
 import 'package:allflow/features/spaces/presentation/pages/space_detail_page.dart';
+import 'package:allflow/features/spaces/presentation/pages/shared_pool_page.dart';
 import 'package:allflow/features/spaces/data/shared_task_repository.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_panel.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_space_card.dart';
+import 'package:allflow/features/spaces/presentation/widgets/space_member_avatar.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_dialogs.dart';
+import 'package:allflow/features/spaces/presentation/widgets/space_activity_feed.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/space_member.dart';
+import 'package:allflow/models/space_recent_activity.dart';
+import 'package:allflow/models/shared_task_update_event.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
@@ -33,6 +42,7 @@ import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:allflow/shared/widgets/app_modal_bottom_panel.dart';
 import 'package:allflow/shared/widgets/app_notification_dot.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
+import 'package:allflow/shared/widgets/shared_task_card.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_context_menu.dart';
@@ -214,6 +224,20 @@ class _FakeSharedTasksNotifier extends SharedTasksNotifier {
   }
 }
 
+class _RetryingSharedTasksNotifier extends SharedTasksNotifier {
+  _RetryingSharedTasksNotifier(this.firstAttempt, this.attempts);
+
+  final Completer<List<SharedTask>> firstAttempt;
+  final List<int> attempts;
+
+  @override
+  Future<List<SharedTask>> build() {
+    attempts.add(1);
+    if (attempts.length == 1) return firstAttempt.future;
+    return Future.value(const <SharedTask>[]);
+  }
+}
+
 class _FakeTodayTasksNotifier extends TodayTasksNotifier {
   _FakeTodayTasksNotifier(this._tasks);
 
@@ -280,6 +304,21 @@ class _FakeCaptureDraftsNotifier extends CaptureDraftsNotifier {
     final updated = List<Task>.from(state.drafts)..removeAt(index);
     state = state.copyWith(drafts: updated);
   }
+
+  @override
+  void removeDraftById(String id) {
+    final updated =
+        state.drafts.where((task) => task.id != id).toList(growable: false);
+    if (updated.length == state.drafts.length) return;
+    state = state.copyWith(drafts: updated);
+  }
+
+  @override
+  void updateDraft(int index, Task task) {
+    if (index < 0 || index >= state.drafts.length) return;
+    final updated = List<Task>.from(state.drafts)..[index] = task;
+    state = state.copyWith(drafts: updated);
+  }
 }
 
 late SharedPreferences _prefs;
@@ -322,6 +361,14 @@ void main() {
       expect(find.text('还没有加入任何空间'), findsOneWidget);
       expect(find.text('加入团队或小组后，就能看到共享任务'), findsOneWidget);
       expect(find.byType(AppEmptyState), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('spaces-task-filter-待认领')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('spaces-task-filter-我负责')),
+        findsNothing,
+      );
       expect(find.byKey(AppEmptyState.quietShellKey), findsOneWidget);
       expect(find.byKey(AppEmptyState.standardShellKey), findsNothing);
       expect(find.text('暂时没有共享任务'), findsNothing);
@@ -388,6 +435,228 @@ void main() {
       expect(find.text('创建空间'), findsOneWidget);
     });
 
+    testWidgets('shows recent collaboration and opens its space',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '项目小组', type: 'group'),
+              ]),
+            ),
+            recentSpaceActivityProvider.overrideWith(
+              (ref) => Stream.value([
+                SpaceRecentActivity(
+                  spaceId: 'space-1',
+                  taskTitle: '发版前检查',
+                  event: SharedTaskUpdateEvent(
+                    id: 'event-1',
+                    sharedTaskId: 'task-1',
+                    updatedBy: 'other-member',
+                    changedFields: const ['completed'],
+                    createdAt: DateTime.now().subtract(
+                      const Duration(minutes: 5),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('最近协作'), findsOneWidget);
+      expect(find.text('成员 完成了「发版前检查」'), findsOneWidget);
+      expect(find.textContaining('项目小组 ·'), findsOneWidget);
+
+      final activityRow = find.byKey(const ValueKey('spaces-activity-space-1'));
+      await tester.ensureVisible(activityRow);
+      await tester.tap(activityRow);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SpaceDetailPage), findsOneWidget);
+    });
+
+    testWidgets('empty collaboration state shares the selected space invite',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final shareCalls = <Map<String, dynamic>>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('dev.fluttercommunity.plus/share'),
+        (call) async {
+          shareCalls.add(Map<String, dynamic>.from(call.arguments as Map));
+          return 'shared';
+        },
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('dev.fluttercommunity.plus/share'),
+          null,
+        );
+      });
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(
+                  id: 'space-1',
+                  name: '项目小组',
+                  type: 'group',
+                  inviteCode: 'ABC12345',
+                ),
+                Space(
+                  id: 'space-2',
+                  name: '产品团队',
+                  type: 'class',
+                  inviteCode: 'XYZ67890',
+                ),
+              ]),
+            ),
+            recentSpaceActivityProvider.overrideWith(
+              (ref) => Stream.value(const <SpaceRecentActivity>[]),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final compactEmptyState = find.byKey(AppEmptyState.inlineShellKey);
+      await tester.ensureVisible(compactEmptyState);
+      expect(tester.getSize(compactEmptyState).height, lessThan(120));
+
+      final inviteAction = find.text('邀请成员');
+      await tester.ensureVisible(inviteAction);
+      await tester.pumpAndSettle();
+      await tester.tap(inviteAction);
+      await tester.pumpAndSettle();
+
+      expect(find.text('选择要邀请的空间'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey('spaces-invite-picker-space-2')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(shareCalls, hasLength(1));
+      expect(shareCalls.single['title'], '分享邀请');
+      expect(
+        shareCalls.single['text'],
+        contains('「产品团队」空间'),
+      );
+      expect(shareCalls.single['text'], contains('XYZ67890'));
+      expect(find.byType(SpacesPage), findsOneWidget);
+    });
+
+    testWidgets('copies the invite code when the native share sheet fails',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final clipboardWrites = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('dev.fluttercommunity.plus/share'),
+        (call) async => throw PlatformException(code: 'share-unavailable'),
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            final data = Map<String, dynamic>.from(call.arguments as Map);
+            clipboardWrites.add(data['text'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('dev.fluttercommunity.plus/share'),
+          null,
+        );
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        );
+      });
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(
+                  id: 'space-1',
+                  name: '项目小组',
+                  type: 'group',
+                  inviteCode: 'ABC12345',
+                ),
+              ]),
+            ),
+            recentSpaceActivityProvider.overrideWith(
+              (ref) => Stream.value(const <SpaceRecentActivity>[]),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final inviteAction = find.text('邀请成员');
+      await tester.ensureVisible(inviteAction);
+      await tester.tap(inviteAction);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('spaces-invite-picker-space-1')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(clipboardWrites, ['ABC12345']);
+      expect(
+        find.text('分享面板未打开，邀请码已复制，可以手动发送。'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('space detail exposes a direct share invite action',
+        (tester) async {
+      final shareCalls = <Map<String, dynamic>>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('dev.fluttercommunity.plus/share'),
+        (call) async {
+          shareCalls.add(Map<String, dynamic>.from(call.arguments as Map));
+          return 'shared';
+        },
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('dev.fluttercommunity.plus/share'),
+          null,
+        );
+      });
+
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(
+            id: 'space-1',
+            name: '项目小组',
+            type: 'group',
+            inviteCode: 'ABC12345',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('分享邀请'));
+      await tester.pumpAndSettle();
+
+      expect(shareCalls, hasLength(1));
+      expect(shareCalls.single['text'], contains('项目小组'));
+      expect(shareCalls.single['text'], contains('ABC12345'));
+    });
+
     testWidgets('empty page add menu shows join and create actions',
         (tester) async {
       await tester.pumpWidget(
@@ -443,8 +712,27 @@ void main() {
                   id: 'space-1',
                   name: '高数班',
                   type: 'class',
-                  memberCount: 3,
+                  memberCount: 5,
                 ),
+              ]),
+            ),
+            activeSpaceMembersProvider.overrideWith(
+              (ref) => Stream.value([
+                for (var index = 0; index < 5; index++)
+                  SpaceMember(
+                    id: 'member-$index',
+                    spaceId: 'space-1',
+                    userId: 'user-$index',
+                    role: SpaceMemberRole.member,
+                    status: SpaceMemberStatus.active,
+                    displayName: [
+                      'Alice',
+                      'Bea',
+                      'Chen',
+                      'Dara',
+                      'Evan'
+                    ][index],
+                  ),
               ]),
             ),
             todayTasksProvider.overrideWith(
@@ -475,6 +763,14 @@ void main() {
                 ),
               ]),
             ),
+            spaceTaskStatsProvider.overrideWith(
+              (ref) => Stream.value({
+                'space-1': const SpaceTaskStats(
+                  pendingCount: 2,
+                  completedCount: 1,
+                ),
+              }),
+            ),
           ],
         ),
       );
@@ -488,14 +784,276 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.byType(AppCard), findsOneWidget);
-      expect(find.byType(AppEmptyState), findsNothing);
+      expect(find.byType(SliverList), findsOneWidget);
+      expect(find.byType(AppCard), findsNothing);
+      expect(find.byType(AppEmptyState), findsOneWidget);
       expect(find.byType(AppTaskCard), findsNothing);
-      expect(find.byIcon(AppIcons.chevron_right), findsOneWidget);
-      expect(find.text('进行中'), findsOneWidget);
-      expect(find.text('2'), findsOneWidget);
-      expect(find.text('已完成'), findsOneWidget);
-      expect(find.text('1'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('待我处理')).dy,
+        lessThan(tester.getTopLeft(find.text('协作空间')).dy),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(SpacesSpaceCard),
+          matching: find.byIcon(AppIcons.chevron_right),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('我的待办 2  ·  已完成 1'), findsOneWidget);
+      final progress = tester.widget<LinearProgressIndicator>(
+        find.descendant(
+          of: find.byType(SpacesSpaceCard),
+          matching: find.byType(LinearProgressIndicator),
+        ),
+      );
+      expect(progress.value, closeTo(1 / 3, 0.001));
+      expect(
+        find.descendant(
+          of: find.byType(SpacesSpaceCard),
+          matching: find.text('+2'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(SpacesSpaceCard),
+          matching: find.byType(SpaceMemberAvatar),
+        ),
+        findsNWidgets(3),
+      );
+    });
+
+    testWidgets('pending entry stays anchored above the space list as it grows',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '小组 1', type: 'group'),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final pendingEntryTop = tester.getTopLeft(find.text('待我处理')).dy;
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(SpacesPage)));
+      container.read(spacesProvider.notifier).state = AsyncValue.data([
+        for (var index = 1; index <= 5; index++)
+          Space(
+            id: 'space-$index',
+            name: '小组 $index',
+            type: 'group',
+          ),
+      ]);
+      await tester.pumpAndSettle();
+
+      expect(tester.getTopLeft(find.text('待我处理')).dy, pendingEntryTop);
+      expect(
+        tester.getTopLeft(find.text('待我处理')).dy,
+        lessThan(tester.getTopLeft(find.text('协作空间')).dy),
+      );
+      expect(find.byType(SpacesSpaceCard), findsNWidgets(5));
+    });
+
+    testWidgets('pending entry distinguishes loading and retries task errors',
+        (tester) async {
+      final firstAttempt = Completer<List<SharedTask>>();
+      final attempts = <int>[];
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '小组 1', type: 'group'),
+              ]),
+            ),
+            sharedTasksProvider.overrideWith(
+              () => _RetryingSharedTasksNotifier(firstAttempt, attempts),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('正在加载共享任务'), findsOneWidget);
+      expect(find.text('0'), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      firstAttempt.completeError(StateError('temporary read error'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('共享任务加载失败，点击重试'), findsOneWidget);
+      expect(find.text('0'), findsNothing);
+      await tester.tap(find.text('待我处理'));
+      await tester.pumpAndSettle();
+
+      expect(attempts, hasLength(2));
+      expect(find.text('当前没有共享任务'), findsOneWidget);
+    });
+
+    testWidgets('three space members show three avatars without overflow',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '高数班', type: 'class'),
+              ]),
+            ),
+            activeSpaceMembersProvider.overrideWith(
+              (ref) => Stream.value([
+                for (var index = 0; index < 3; index++)
+                  SpaceMember(
+                    id: 'member-$index',
+                    spaceId: 'space-1',
+                    userId: 'user-$index',
+                    role: SpaceMemberRole.member,
+                    status: SpaceMemberStatus.active,
+                    displayName: '成员$index',
+                  ),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SpaceMemberAvatar), findsNWidgets(3));
+      expect(find.text('+1'), findsNothing);
+    });
+
+    testWidgets('four space members use a circular +1 overflow avatar',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '高数班', type: 'class'),
+              ]),
+            ),
+            activeSpaceMembersProvider.overrideWith(
+              (ref) => Stream.value([
+                for (var index = 0; index < 4; index++)
+                  SpaceMember(
+                    id: 'member-$index',
+                    spaceId: 'space-1',
+                    userId: 'user-$index',
+                    role: SpaceMemberRole.member,
+                    status: SpaceMemberStatus.active,
+                    displayName: '成员$index',
+                  ),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SpaceMemberAvatar), findsNWidgets(3));
+      final overflowAvatar = tester.widget<Container>(
+        find
+            .ancestor(
+              of: find.text('+1'),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      expect(
+          (overflowAvatar.decoration! as BoxDecoration).shape, BoxShape.circle);
+    });
+
+    testWidgets('completed-only space stats do not show a progress bar',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(
+                  id: 'space-1',
+                  name: '高数班',
+                  type: 'class',
+                  memberCount: 1,
+                ),
+              ]),
+            ),
+            activeSpaceMembersProvider.overrideWith(
+              (ref) => Stream.value(const <SpaceMember>[]),
+            ),
+            todayTasksProvider.overrideWith(
+              () => _FakeTodayTasksNotifier([
+                Task(
+                  id: 'task-done',
+                  userId: 'user-1',
+                  title: '完成任务',
+                  dueAt: DateTime(2026, 6, 7),
+                  isCompleted: true,
+                  status: TaskStatus.completed,
+                  completedAt: DateTime(2026, 6, 7),
+                  spaceId: 'space-1',
+                ),
+              ]),
+            ),
+            spaceTaskStatsProvider.overrideWith(
+              (ref) => Stream.value({
+                'space-1': const SpaceTaskStats(
+                  pendingCount: 0,
+                  completedCount: 1,
+                ),
+              }),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final card = find.byType(SpacesSpaceCard);
+      expect(find.text('我的待办 0  ·  已完成 1'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.byType(LinearProgressIndicator),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('space cards do not show zero stats while stats are loading',
+        (tester) async {
+      final statsController = StreamController<Map<String, SpaceTaskStats>>();
+      addTearDown(statsController.close);
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '高数班', type: 'class'),
+              ]),
+            ),
+            spaceTaskStatsProvider.overrideWith(
+              (ref) => statsController.stream,
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('我的待办 0  ·  已完成 0'), findsNothing);
+      expect(find.byType(SpacesSpaceCard), findsOneWidget);
+
+      statsController.add({
+        'space-1': const SpaceTaskStats(pendingCount: 2, completedCount: 0),
+      });
+      await tester.pumpAndSettle();
+
+      expect(find.text('我的待办 2  ·  已完成 0'), findsOneWidget);
     });
 
     testWidgets('space rows expose pin action and keep pinned spaces first',
@@ -514,6 +1072,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.byType(SliverList), findsOneWidget);
+      expect(find.byType(AppCard), findsNothing);
       expect(
         tester.getTopLeft(find.text('高数班')).dy,
         lessThan(tester.getTopLeft(find.text('项目组')).dy),
@@ -607,7 +1167,7 @@ void main() {
 
       expect(find.text('1 位成员 · 小组'), findsOneWidget);
       expect(find.text('0 位成员 · 小组'), findsNothing);
-      expect(find.text('T'), findsOneWidget);
+      expect(find.text('T'), findsNothing);
     });
 
     testWidgets(
@@ -660,7 +1220,12 @@ void main() {
       );
       await tester.pump();
 
-      final badge = tester.widget<AppIconBadge>(find.byType(AppIconBadge));
+      final badge = tester.widget<AppIconBadge>(
+        find.descendant(
+          of: find.byType(SpacesSpaceCard),
+          matching: find.byType(AppIconBadge),
+        ),
+      );
       expect(badge.backgroundColor, AppColors.success);
       expect(badge.iconColor, Colors.white);
     });
@@ -711,6 +1276,52 @@ void main() {
         findsNothing,
       );
       expect(find.text('共享任务'), findsOneWidget);
+    });
+
+    testWidgets('space detail puts tasks before recent activity', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-task-first', name: '项目小组', type: 'group'),
+          overrides: [
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier([
+                SharedTask(
+                  id: 'shared-task-first',
+                  title: '准备项目评审',
+                  spaceId: 'space-task-first',
+                  dueAt: DateTime(2026, 10, 15, 18),
+                  createdBy: 'owner-id',
+                  postedBy: '发布者',
+                ),
+              ]),
+            ),
+            sharedTaskActivityBySpaceProvider.overrideWith(
+              (ref, _) => Stream.value([
+                SharedTaskUpdateEvent(
+                  id: 'activity-after-task',
+                  sharedTaskId: 'shared-task-first',
+                  updatedBy: 'owner-id',
+                  changedFields: const ['completed'],
+                  createdAt: DateTime(2026, 10, 12, 10),
+                ),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final taskCard = find.byType(SharedTaskCard);
+      final activityFeed = find.byType(SpaceActivityFeed);
+      expect(taskCard, findsOneWidget);
+      expect(activityFeed, findsOneWidget);
+      expect(
+        tester.getTopLeft(taskCard).dy,
+        lessThan(tester.getTopLeft(activityFeed).dy),
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('space detail keeps manage action on the right', (
@@ -834,7 +1445,7 @@ void main() {
       expect(removed.single, 'space-delete');
     });
 
-    testWidgets('space detail copies invite code from manage menu',
+    testWidgets('space detail copies invite code directly from its row',
         (tester) async {
       final clipboardWrites = <String>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -866,9 +1477,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('管理空间'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('复制邀请码').last);
+      await tester.tap(find.byTooltip('复制邀请码'));
       await tester.pump();
 
       expect(clipboardWrites.single, 'ABC12345');
@@ -995,6 +1604,9 @@ void main() {
                 ),
               ]),
             ),
+            spaceJoinRequestsProvider.overrideWith(
+              (ref, spaceId) => Stream.value(const <SpaceMember>[]),
+            ),
             spacePermissionProvider.overrideWith(
               (ref, spaceId) async => const SpacePermission.owner(),
             ),
@@ -1063,7 +1675,7 @@ void main() {
     });
 
     testWidgets(
-        'space detail shows add shared task action when publish allowed',
+        'empty space shows one shared task creation action when publish allowed',
         (tester) async {
       await tester.pumpWidget(
         _buildSpaceDetailTestApp(
@@ -1078,10 +1690,10 @@ void main() {
           ],
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
-      expect(find.byTooltip('新建协同任务'), findsOneWidget);
-      expect(find.byIcon(AppIcons.plus), findsOneWidget);
+      expect(find.byTooltip('新建协同任务'), findsNothing);
+      expect(find.text('新建协同任务'), findsOneWidget);
     });
 
     testWidgets('space detail hides add shared task action when publish denied',
@@ -1102,6 +1714,7 @@ void main() {
       await tester.pump();
 
       expect(find.byTooltip('新建协同任务'), findsNothing);
+      expect(find.text('新建协同任务'), findsNothing);
 
       await tester.tap(find.byTooltip('管理空间'));
       await tester.pumpAndSettle();
@@ -1115,6 +1728,17 @@ void main() {
         _buildSpaceDetailTestApp(
           Space(id: 'space-1', name: 'theo', type: 'group'),
           overrides: [
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier([
+                SharedTask(
+                  id: 'shared-1',
+                  title: '整理材料',
+                  spaceId: 'space-1',
+                  dueAt: DateTime(2026, 6, 8, 22),
+                  createdBy: 'creator-1',
+                ),
+              ]),
+            ),
             sharedTaskRepositoryProvider.overrideWithValue(
               _FakeSharedTaskRepository(
                 db: _database,
@@ -1136,6 +1760,34 @@ void main() {
           find.byKey(const Key('space-detail-capture-panel')), findsOneWidget);
       expect(
           find.byKey(const Key('captureQuickAddSubmitButton')), findsOneWidget);
+    });
+
+    testWidgets('empty shared task state opens the creation panel directly',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildSpaceDetailTestApp(
+          Space(id: 'space-1', name: 'theo', type: 'group'),
+          overrides: [
+            sharedTaskRepositoryProvider.overrideWithValue(
+              _FakeSharedTaskRepository(
+                db: _database,
+                canPublishResult: true,
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('新建协同任务'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CapturePage), findsNothing);
+      expect(find.byType(CapturePanel), findsOneWidget);
+      expect(
+        find.byKey(const Key('captureQuickAddSubmitButton')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('targeted capture save returns to previous space route',
@@ -1513,10 +2165,11 @@ void main() {
       expect(find.byTooltip('忽略'), findsNothing);
       expect(find.text('忽略'), findsNothing);
       expect(find.byType(AppIconButton), findsOneWidget);
-      expect(find.byType(AppButton), findsNothing);
+      expect(find.text('邀请成员'), findsOneWidget);
+      expect(find.byType(AppButton), findsOneWidget);
     });
 
-    testWidgets('spaces with pending shared tasks show icon notification dot',
+    testWidgets('pending tasks do not add an unexplained dot to space cards',
         (tester) async {
       await tester.pumpWidget(
         _buildTestApp(
@@ -1544,7 +2197,164 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(AppNotificationDot), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SpacesSpaceCard),
+          matching: find.byType(AppNotificationDot),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('spaces page opens the cross-space pending task inbox',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '高数班', type: 'class'),
+              ]),
+            ),
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier([
+                SharedTask(
+                  id: 'shared-1',
+                  title: '交实验报告',
+                  spaceId: 'space-1',
+                  dueAt: DateTime(2026, 5, 30, 18),
+                  createdBy: 'u1',
+                  postedBy: '张三',
+                ),
+                SharedTask(
+                  id: 'shared-assigned-elsewhere',
+                  title: '其他成员负责的任务',
+                  spaceId: 'space-1',
+                  dueAt: DateTime(2026, 5, 31, 18),
+                  createdBy: 'u1',
+                  assigneeId: 'another-member',
+                  status: SharedTaskStatus.inProgress,
+                  postedBy: '张三',
+                ),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('待我处理'), findsOneWidget);
+      expect(find.text('1 项共享任务等待你处理'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('待我处理'));
+      await tester.tap(find.text('待我处理'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SharedPoolPage), findsOneWidget);
+      expect(find.text('交实验报告'), findsOneWidget);
+      expect(find.text('其他成员负责的任务'), findsNothing);
+      expect(find.text('认领并加入待办'), findsOneWidget);
+    });
+
+    testWidgets('spaces page opens responsibility shortcuts in their filters',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            spacesProvider.overrideWith(
+              () => _FakeSpacesNotifier([
+                Space(id: 'space-1', name: '项目组', type: 'group'),
+              ]),
+            ),
+            sharedTasksProvider.overrideWith(
+              () => _FakeSharedTasksNotifier([
+                SharedTask(
+                  id: 'unclaimed-shortcut',
+                  title: '待认领任务',
+                  spaceId: 'space-1',
+                  dueAt: DateTime(2026, 10, 15, 18),
+                  createdBy: 'owner-id',
+                  postedBy: '发布者',
+                ),
+                SharedTask(
+                  id: 'mine-shortcut',
+                  title: '我负责的任务',
+                  spaceId: 'space-1',
+                  dueAt: DateTime(2026, 10, 16, 18),
+                  createdBy: 'owner-id',
+                  assigneeId: 'local_user',
+                  status: SharedTaskStatus.inProgress,
+                  postedBy: '发布者',
+                ),
+                SharedTask(
+                  id: 'other-shortcut',
+                  title: '其他成员负责的任务',
+                  spaceId: 'space-1',
+                  dueAt: DateTime(2026, 10, 17, 18),
+                  createdBy: 'owner-id',
+                  assigneeId: 'another-member',
+                  status: SharedTaskStatus.inProgress,
+                  postedBy: '发布者',
+                ),
+                SharedTask(
+                  id: 'completed-shortcut',
+                  title: '已经完成的任务',
+                  spaceId: 'space-1',
+                  dueAt: DateTime(2026, 10, 14, 18),
+                  createdBy: 'owner-id',
+                  status: SharedTaskStatus.completed,
+                  postedBy: '发布者',
+                ),
+              ]),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('spaces-task-filter-待认领')),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('spaces-task-filter-我负责')),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('spaces-task-filter-待认领')),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('spaces-task-filter-待认领')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('待认领任务'), findsOneWidget);
+      expect(find.text('我负责的任务'), findsNothing);
+      expect(find.text('其他成员负责的任务'), findsNothing);
+
+      await tester.tap(find.byTooltip('返回'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('spaces-task-filter-我负责')),
+      );
+      await tester.tap(find.byKey(const ValueKey('spaces-task-filter-我负责')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('我负责的任务'), findsOneWidget);
+      expect(find.text('待认领任务'), findsNothing);
+      expect(find.text('其他成员负责的任务'), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('space detail exposes ignored tasks for that space',
@@ -1614,11 +2424,17 @@ Widget _buildTestApp({List<Override> overrides = const []}) {
       todayTasksProvider.overrideWith(
         () => _FakeTodayTasksNotifier(const <Task>[]),
       ),
+      spaceTaskStatsProvider.overrideWith(
+        (ref) => Stream.value(const <String, SpaceTaskStats>{}),
+      ),
       sharedTasksProvider.overrideWith(
         () => _FakeSharedTasksNotifier(const <SharedTask>[]),
       ),
       pendingSpaceApplicationsProvider.overrideWith(
         (ref) => Stream.value(const <Space>[]),
+      ),
+      activeSpaceMembersProvider.overrideWith(
+        (ref) => Stream.value(const <SpaceMember>[]),
       ),
       pinnedSpaceIdsProvider.overrideWith(_FakePinnedSpaceIdsNotifier.new),
       ...overrides,

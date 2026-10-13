@@ -12,6 +12,7 @@ class AppLargeTitlePageScaffold extends StatefulWidget {
     super.key,
     required this.title,
     required this.slivers,
+    this.expandedHeight = AppLargeTitleTokens.expandedHeight,
     this.subtitle,
     this.leading,
     this.actions = const <Widget>[],
@@ -24,6 +25,7 @@ class AppLargeTitlePageScaffold extends StatefulWidget {
   static const overlayChromeKey = Key('app-large-title-overlay-chrome');
 
   final String title;
+  final double expandedHeight;
   final String? subtitle;
   final Widget? leading;
   final List<Widget> actions;
@@ -53,12 +55,17 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
   @override
   void didUpdateWidget(covariant AppLargeTitlePageScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller == widget.controller) return;
-    oldWidget.controller?.removeListener(_handleControllerScroll);
-    widget.controller?.addListener(_handleControllerScroll);
-    _updateProgress(widget.controller?.hasClients == true
-        ? widget.controller!.offset
-        : widget.controller?.initialScrollOffset ?? 0);
+    final controllerChanged = oldWidget.controller != widget.controller;
+    if (controllerChanged) {
+      oldWidget.controller?.removeListener(_handleControllerScroll);
+      widget.controller?.addListener(_handleControllerScroll);
+    }
+    if (controllerChanged ||
+        oldWidget.expandedHeight != widget.expandedHeight) {
+      _updateProgress(widget.controller?.hasClients == true
+          ? widget.controller!.offset
+          : widget.controller?.initialScrollOffset ?? 0);
+    }
   }
 
   @override
@@ -89,8 +96,8 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
   }
 
   double _progressForOffset(double offset) {
-    final collapseRange = AppLargeTitleTokens.expandedHeight -
-        AppLargeTitleTokens.collapsedHeight;
+    final collapseRange =
+        widget.expandedHeight - AppLargeTitleTokens.collapsedHeight;
     return collapseRange <= 0
         ? 1.0
         : (offset / collapseRange).clamp(0.0, 1.0).toDouble();
@@ -98,6 +105,10 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
 
   @override
   Widget build(BuildContext context) {
+    final viewportWidth = MediaQuery.sizeOf(context).width;
+    final contentInset =
+        AppPageLayoutTokens.contentHorizontalInset(viewportWidth);
+    final contentWidth = AppPageLayoutTokens.contentWidth(viewportWidth);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final effectiveBackground = widget.backgroundColor ??
@@ -113,7 +124,7 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
           AppLargeTitleSliverHeader(
             title: widget.title,
             subtitle: widget.subtitle,
-            expandedHeight: AppLargeTitleTokens.expandedHeight,
+            expandedHeight: widget.expandedHeight,
             collapsedHeight: AppLargeTitleTokens.collapsedHeight,
             showCollapsedChrome: false,
           ),
@@ -140,6 +151,7 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
         actions: widget.actions,
         progress: progress,
         titleColor: titleColor,
+        horizontalInset: contentInset,
       ),
     );
 
@@ -151,7 +163,13 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          blurredScrollView,
+          Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: contentWidth,
+              child: blurredScrollView,
+            ),
+          ),
           ...widget.overlays,
           chromeOverlay,
         ],
@@ -195,6 +213,7 @@ class _LargeTitleScrollEdgeBlur extends StatelessWidget {
         AppSoftEdgeBlurEdge(
           direction: AppEdgeFadeDirection.bottom,
           edgeExtent: AppLargeTitleTokens.bottomEdgeBlurExtent,
+          blurSigma: AppLargeTitleTokens.bottomEdgeBlurSigma,
           tintColor: tintColor,
         ),
       ],
@@ -210,6 +229,7 @@ class _LargeTitleOverlayChrome extends StatelessWidget {
     required this.actions,
     required this.progress,
     required this.titleColor,
+    required this.horizontalInset,
   });
 
   final String title;
@@ -217,6 +237,7 @@ class _LargeTitleOverlayChrome extends StatelessWidget {
   final List<Widget> actions;
   final double progress;
   final Color titleColor;
+  final double horizontalInset;
 
   @override
   Widget build(BuildContext context) {
@@ -229,8 +250,8 @@ class _LargeTitleOverlayChrome extends StatelessWidget {
 
     return Positioned(
       key: AppLargeTitlePageScaffold.overlayChromeKey,
-      left: 0,
-      right: 0,
+      left: horizontalInset,
+      right: horizontalInset,
       top: 0,
       height: topPadding + AppLargeTitleTokens.collapsedHeight,
       child: Padding(
