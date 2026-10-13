@@ -76,11 +76,21 @@ void main() {
           .selected,
       isTrue,
     );
+    final startingButton = tester.widget<CaptureRoundIconAction>(
+      find.byKey(const Key('captureQuickAddVoiceButton')),
+    );
+    expect(startingButton.iconWidget, isNotNull);
+    expect(find.byTooltip('取消启动'), findsOneWidget);
 
     startCompleter.complete(true);
     await tester.pump();
 
     expect(find.text('正在聆听，请说话...'), findsOneWidget);
+    final listeningButton = tester.widget<CaptureRoundIconAction>(
+      find.byKey(const Key('captureQuickAddVoiceButton')),
+    );
+    expect(listeningButton.icon, AppIcons.stop_circle);
+    expect(find.byTooltip('停止语音输入'), findsOneWidget);
   });
 
   testWidgets('tap while voice start is pending cancels late start', (

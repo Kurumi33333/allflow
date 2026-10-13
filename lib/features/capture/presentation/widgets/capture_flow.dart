@@ -47,8 +47,6 @@ part '_capture_flow_submission.dart';
 
 enum CaptureFlowPresentation { page, panel }
 
-enum _CaptureVoiceState { idle, starting, listening }
-
 class CaptureFlow extends ConsumerStatefulWidget {
   const CaptureFlow({
     super.key,
@@ -99,7 +97,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
   );
   bool _isDisposing = false;
   bool _isStartingVoiceCapture = false;
-  _CaptureVoiceState _voiceState = _CaptureVoiceState.idle;
+  CaptureVoiceState _voiceState = CaptureVoiceState.idle;
   bool _voiceSessionActive = false;
   bool _voiceStopRequested = false;
   bool _acceptSpeechResults = true;
@@ -203,21 +201,19 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
     final hasRecognizedDueAt = dueAt != null;
     final hasInput = _quickAddController.text.trim().isNotEmpty;
     final recognitionHint = switch (_voiceState) {
-      _CaptureVoiceState.starting => l10n.captureVoiceStarting,
-      _CaptureVoiceState.listening => l10n.captureVoiceListening,
-      _CaptureVoiceState.idle => hasRecognizedDueAt
+      CaptureVoiceState.starting => l10n.captureVoiceStarting,
+      CaptureVoiceState.listening => l10n.captureVoiceListening,
+      CaptureVoiceState.idle => hasRecognizedDueAt
           ? l10n.captureTimeRecognized(_formatDueAtHint(dueAt))
           : (hasInput ? l10n.captureNoTimeHint : ''),
     };
-    final isVoiceActive = _voiceState != _CaptureVoiceState.idle;
-
     if (widget.presentation == CaptureFlowPresentation.panel) {
       return _buildPanel(
         isDark: isDark,
         isProcessing: isProcessing,
         recognitionHint: recognitionHint,
         hasRecognizedDueAt: hasRecognizedDueAt,
-        isVoiceActive: isVoiceActive,
+        voiceState: _voiceState,
       );
     }
 
@@ -252,7 +248,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                       quickAddSubmitText: l10n.captureSmartCreate,
                       recognitionHint: recognitionHint,
                       hasRecognizedDueAt: hasRecognizedDueAt,
-                      isVoiceActive: isVoiceActive,
+                      voiceState: _voiceState,
                       voiceEnabled: true,
                       voiceUnavailableMessage: l10n.captureVoiceInitFailed,
                       onInputChanged: (_) => _refreshSmartDecision(),
@@ -298,7 +294,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
     required bool isProcessing,
     required String recognitionHint,
     required bool hasRecognizedDueAt,
-    required bool isVoiceActive,
+    required CaptureVoiceState voiceState,
   }) {
     final l10n = context.l10n;
     return Stack(
@@ -319,7 +315,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
                 onInputChanged: (_) => _refreshSmartDecision(),
                 recognitionHint: recognitionHint,
                 hasRecognizedDueAt: hasRecognizedDueAt,
-                isVoiceActive: isVoiceActive,
+                voiceState: voiceState,
                 voiceEnabled: true,
                 voiceUnavailableMessage: l10n.captureVoiceInitFailed,
                 onVoiceTap: () => _fireAndReport(
@@ -363,7 +359,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow> {
     _processingOverlayFreezeSignal.value += 1;
   }
 
-  void _setVoiceState(_CaptureVoiceState state) {
+  void _setVoiceState(CaptureVoiceState state) {
     if (_voiceState == state) return;
     _voiceState = state;
     if (mounted && !_isDisposing) {

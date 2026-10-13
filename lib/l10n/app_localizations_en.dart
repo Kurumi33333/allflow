@@ -869,6 +869,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureVoiceListening => 'Listening, please speak...';
 
   @override
+  String get captureVoiceStartTooltip => 'Start voice input';
+  @override
+  String get captureVoiceCancelTooltip => 'Cancel voice startup';
+  @override
+  String get captureVoiceStopTooltip => 'Stop voice input';
+
+  @override
   String get captureVoiceNoSpeech => 'No speech detected. Try again.';
 
   @override

@@ -6,10 +6,14 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/shared/widgets/app_motion_text_pulse.dart';
 import 'package:allflow/features/capture/presentation/services/capture_input_sanitizer.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'capture_tokens.dart';
+
+enum CaptureVoiceState { idle, starting, listening }
 
 enum _CaptureAttachmentAction { photo, gallery }
 
@@ -24,7 +28,7 @@ class CaptureQuickAddSection extends StatefulWidget {
     required this.onInputChanged,
     required this.recognitionHint,
     required this.hasRecognizedDueAt,
-    this.isVoiceActive = false,
+    this.voiceState = CaptureVoiceState.idle,
     required this.onVoiceTap,
     required this.onSubmit,
     this.voiceEnabled = true,
@@ -44,7 +48,7 @@ class CaptureQuickAddSection extends StatefulWidget {
   final ValueChanged<String> onInputChanged;
   final String recognitionHint;
   final bool hasRecognizedDueAt;
-  final bool isVoiceActive;
+  final CaptureVoiceState voiceState;
   final VoidCallback onVoiceTap;
   final VoidCallback onSubmit;
   final bool voiceEnabled;
@@ -91,6 +95,18 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
+    final isVoiceActive = widget.voiceState != CaptureVoiceState.idle;
+    final isVoiceStarting = widget.voiceState == CaptureVoiceState.starting;
+    final l10n = AppLocalizations.of(context);
+    final voiceTooltip = !widget.voiceEnabled
+        ? widget.voiceUnavailableMessage
+        : switch (widget.voiceState) {
+            CaptureVoiceState.idle => l10n?.captureVoiceStartTooltip ?? '语音输入',
+            CaptureVoiceState.starting =>
+              l10n?.captureVoiceCancelTooltip ?? '取消启动',
+            CaptureVoiceState.listening =>
+              l10n?.captureVoiceStopTooltip ?? '停止语音输入',
+          };
     final backgroundColor =
         isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
     final inputText = widget.controller.text.trim();
@@ -105,10 +121,21 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
     );
     final voiceButton = CaptureRoundIconAction(
       key: const Key('captureQuickAddVoiceButton'),
-      tooltip: widget.voiceEnabled ? '语音输入' : widget.voiceUnavailableMessage,
-      icon: AppIcons.mic_none_outlined,
-      semanticLabel: widget.isVoiceActive ? widget.recognitionHint : null,
-      selected: widget.isVoiceActive,
+      tooltip: voiceTooltip,
+      icon: widget.voiceState == CaptureVoiceState.listening
+          ? AppIcons.stop_circle
+          : AppIcons.mic_none_outlined,
+      iconWidget: isVoiceStarting
+          ? SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 1.8,
+                color: Theme.of(context).colorScheme.onPrimary,
+              ),
+            )
+          : null,
+      semanticLabel: isVoiceActive ? voiceTooltip : null,
+      selected: isVoiceActive,
       onPressed: widget.voiceEnabled ? widget.onVoiceTap : null,
     );
     final submitButton = CaptureRoundIconAction(
@@ -224,18 +251,66 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
                   AppActionTokens.iconBtnSizeMd +
                   AppSpacing.sm,
             ),
-            child: Text(
-              widget.recognitionHint,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.caption.copyWith(
-                color: widget.hasRecognizedDueAt || widget.isVoiceActive
-                    ? AppColors.primary
-                    : (isDark
-                        ? AppColors.darkTextTertiary
-                        : AppColors.textTertiary),
-              ),
-            ),
+            child: isVoiceActive
+                ? AppMotionTextPulse(
+                    pulseKey: widget.voiceState,
+                    child: Semantics(
+                      liveRegion: true,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .primary
+                              .withValues(alpha: 0.08),
+                          borderRadius: AppShapes.smoothBorderRadius(
+                            AppActionTokens.buttonRadius(AppActionSize.sm),
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: AppSpacing.xs2,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const SizedBox.square(dimension: 6),
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Flexible(
+                                child: Text(
+                                  widget.recognitionHint,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.caption.copyWith(
+                                    color: Theme.of(context).colorScheme.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                : Text(
+                    widget.recognitionHint,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(
+                      color: widget.hasRecognizedDueAt
+                          ? AppColors.primary
+                          : (isDark
+                              ? AppColors.darkTextTertiary
+                              : AppColors.textTertiary),
+                    ),
+                  ),
           ),
         ],
       ],
