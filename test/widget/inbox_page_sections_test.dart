@@ -302,13 +302,18 @@ void main() {
 
     await tester.drag(
       find.byType(Slidable).first,
-      Offset(-AppSlidableTokens.actionPaneWidth(2), 0),
+      Offset(
+        AppSlidableTokens.actionPaneWidth(
+          1,
+          actionWidth: AppSlidableTokens.labeledActionWidth,
+        ),
+        0,
+      ),
     );
     await tester.pumpAndSettle();
 
     expect(find.byType(AppSlideCapsuleAction), findsWidgets);
-    expect(find.bySemanticsLabel('编辑'), findsOneWidget);
-    expect(find.bySemanticsLabel('删除'), findsOneWidget);
+    expect(find.bySemanticsLabel('恢复'), findsOneWidget);
   });
 
   testWidgets('task rows keep surfaces inset while slidable stays full width',
@@ -433,7 +438,7 @@ void main() {
     );
     expect(
       tester.getSize(find.bySemanticsLabel('完成')).width,
-      AppSlidableTokens.capsuleHeight,
+      AppSlidableTokens.labeledActionWidth,
     );
   });
 

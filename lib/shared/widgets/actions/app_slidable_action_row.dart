@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_context_menu.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
@@ -19,12 +20,14 @@ class AppSlidableAction {
     required this.label,
     required this.backgroundColor,
     required this.onPressed,
+    this.showLabel = false,
   });
 
   final IconData icon;
   final String label;
   final Color backgroundColor;
   final VoidCallback onPressed;
+  final bool showLabel;
 }
 
 enum AppSlidableSurfaceStyle {
@@ -104,9 +107,16 @@ class AppSlidableActionRow extends StatelessWidget {
 
   ActionPane? _buildPane(List<AppSlidableAction> actions, double rowWidth) {
     if (actions.isEmpty) return null;
+    final actionWidth = actions.first.showLabel
+        ? AppSlidableTokens.labeledActionWidth
+        : AppSlidableTokens.capsuleHeight;
     final extentRatio = rowWidth <= AppSpacing.none
         ? AppMotion.visibleProgress
-        : (AppSlidableTokens.actionPaneWidth(actions.length) / rowWidth)
+        : (AppSlidableTokens.actionPaneWidth(
+                  actions.length,
+                  actionWidth: actionWidth,
+                ) /
+                rowWidth)
             .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
             .toDouble();
     return ActionPane(
@@ -118,6 +128,7 @@ class AppSlidableActionRow extends StatelessWidget {
             action: actions[index],
             actionIndex: index,
             actionCount: actions.length,
+            actionWidth: actionWidth,
           ),
       ],
     );
@@ -210,34 +221,20 @@ class AppSlidableTaskRow extends StatelessWidget {
       horizontalSurfaceInset: horizontalSurfaceInset,
       showBottomDivider: showBottomDivider,
       contextMenuPreviewInset: AppSpacing.sm,
-      startActions: [
-        if (onSendToSpace != null)
-          AppSlidableAction(
-            icon: AppIcons.send,
-            label: '发送',
-            backgroundColor: AppColors.sharedFg,
-            onPressed: onSendToSpace!,
-          ),
-        AppSlidableAction(
-          icon: completed
-              ? AppIcons.restart_alt_outlined
-              : AppIcons.check_rounded,
-          label: completed ? '恢复' : '完成',
-          backgroundColor: completed ? AppColors.warning : AppColors.success,
-          onPressed: onCompleteToggle,
-        ),
-      ],
       endActions: [
-        AppSlidableAction(
-          icon: AppIcons.edit_outlined,
-          label: '编辑',
-          backgroundColor: AppColors.primary,
-          onPressed: onEdit,
-        ),
+        if (!completed)
+          AppSlidableAction(
+            icon: onReschedule == null
+                ? AppIcons.edit_outlined
+                : AppIcons.calendar_month,
+            label: onReschedule == null ? '编辑' : '改期',
+            backgroundColor: AppColors.primary,
+            onPressed: onReschedule ?? onEdit,
+          ),
         AppSlidableAction(
           icon: AppIcons.delete_outline,
           label: '删除',
-          backgroundColor: AppColors.error,
+          backgroundColor: AppColors.danger,
           onPressed: onDelete,
         ),
       ],

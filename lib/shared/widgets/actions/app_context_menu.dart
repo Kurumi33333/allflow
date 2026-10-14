@@ -55,6 +55,7 @@ class AppContextMenuAction<T> extends StatelessWidget {
     this.semanticLabel,
     this.requestFocus,
     this.placement = AppContextMenuPlacement.below,
+    this.triggerBuilder,
   });
 
   final IconData icon;
@@ -62,6 +63,8 @@ class AppContextMenuAction<T> extends StatelessWidget {
   final String? semanticLabel;
   final bool? requestFocus;
   final AppContextMenuPlacement placement;
+  final Widget Function(BuildContext context, VoidCallback onPressed)?
+      triggerBuilder;
   final List<AppContextMenuItem<T>> items;
   final ValueChanged<T> onSelected;
 
@@ -69,12 +72,15 @@ class AppContextMenuAction<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return Builder(
       builder: (buttonContext) {
-        final trigger = AppHeaderRoundIconAction(
-          icon: icon,
-          tooltip: tooltip,
-          semanticLabel: semanticLabel ?? tooltip,
-          onPressed: () => _showTapMenu(buttonContext),
-        );
+        void showTapMenu() => _showTapMenu(buttonContext);
+
+        final trigger = triggerBuilder?.call(buttonContext, showTapMenu) ??
+            AppHeaderRoundIconAction(
+              icon: icon,
+              tooltip: tooltip,
+              semanticLabel: semanticLabel ?? tooltip,
+              onPressed: showTapMenu,
+            );
 
         return trigger;
       },

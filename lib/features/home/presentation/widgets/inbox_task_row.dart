@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_task_category_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
@@ -14,6 +15,15 @@ import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_search_highlighted_text.dart';
 import 'package:flutter/material.dart';
+import 'package:motor/motor.dart';
+
+enum InboxTaskCompletionMotion { none, completing, uncompleting }
+
+typedef InboxTaskCheckboxAnimationBuilder = Widget Function({
+  required double progress,
+  required double pressScale,
+  required bool unchecking,
+});
 
 /// Reusable row for inbox tasks (pending and completed).
 /// Layout: [checkbox] [gap] [title/time stack]
@@ -25,6 +35,9 @@ class InboxTaskRow extends StatefulWidget {
     required this.onTap,
     required this.onCheckboxTap,
     required this.checkbox,
+    this.checkboxChecked = false,
+    this.completionMotion = InboxTaskCompletionMotion.none,
+    this.checkboxAnimationBuilder,
     this.padding,
     this.titleStyle,
     this.timeStyle,
@@ -53,6 +66,9 @@ class InboxTaskRow extends StatefulWidget {
 
   /// The checkbox widget (circle, checked circle, etc).
   final Widget checkbox;
+  final bool checkboxChecked;
+  final InboxTaskCompletionMotion completionMotion;
+  final InboxTaskCheckboxAnimationBuilder? checkboxAnimationBuilder;
 
   final EdgeInsetsGeometry? padding;
 
@@ -77,18 +93,118 @@ class InboxTaskRow extends StatefulWidget {
   State<InboxTaskRow> createState() => _InboxTaskRowState();
 }
 
-class _InboxTaskRowState extends State<InboxTaskRow> {
+class _InboxTaskRowState extends State<InboxTaskRow>
+    with TickerProviderStateMixin {
   final GlobalKey _checkboxKey = GlobalKey();
+  late final MotionController<double> _completionMotion;
+  late final MotionController<double> _pressMotion;
+  var _activeUnchecking = false;
+  var _hasStartedTransition = false;
   bool _checklistExpanded = false;
   bool _checklistUpdating = false;
 
+  @override
+  void initState() {
+    super.initState();
+    _completionMotion = MotionController<double>(
+      motion: Motion.curved(AppMotion.checkComplete, Curves.linear),
+      vsync: this,
+      converter: const SingleMotionConverter(),
+      initialValue: widget.checkboxChecked ? 1 : 0,
+    );
+    _pressMotion = MotionController<double>(
+      motion: Motion.curved(
+        AppMotion.checkboxPress,
+        const Cubic(0.2, 0.8, 0.3, 1),
+      ),
+      vsync: this,
+      converter: const SingleMotionConverter(),
+      initialValue: AppMotion.restScale,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _startInitialTransition();
+  }
+
+  @override
+  void didUpdateWidget(covariant InboxTaskRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.completionMotion != oldWidget.completionMotion) {
+      if (widget.completionMotion == InboxTaskCompletionMotion.completing &&
+          _completionMotion.value < AppMotion.visibleProgress &&
+          !_completionMotion.isAnimating) {
+        _startTransition(unchecking: false);
+      } else if (widget.completionMotion ==
+              InboxTaskCompletionMotion.uncompleting &&
+          _completionMotion.value > AppMotion.hiddenProgress &&
+          !_completionMotion.isAnimating) {
+        _startTransition(unchecking: true);
+      } else if (widget.completionMotion == InboxTaskCompletionMotion.none &&
+          !widget.checkboxChecked &&
+          _completionMotion.value >= AppMotion.visibleProgress &&
+          !_completionMotion.isAnimating) {
+        _startTransition(unchecking: true);
+      }
+    }
+  }
+
+  void _startInitialTransition() {
+    if (_hasStartedTransition) return;
+    if (widget.completionMotion == InboxTaskCompletionMotion.completing) {
+      _startTransition(unchecking: false);
+    } else if (widget.completionMotion ==
+        InboxTaskCompletionMotion.uncompleting) {
+      _startTransition(unchecking: true);
+    }
+  }
+
+  void _startTransition({required bool unchecking}) {
+    _hasStartedTransition = true;
+    _activeUnchecking = unchecking;
+    if (AppMotion.reduced(context)) {
+      _completionMotion.value =
+          unchecking ? AppMotion.hiddenProgress : AppMotion.visibleProgress;
+      return;
+    }
+    final duration =
+        unchecking ? AppMotion.checkboxUncheck : AppMotion.checkComplete;
+    _completionMotion
+      ..motion = Motion.curved(duration, Curves.linear)
+      ..value =
+          unchecking ? AppMotion.visibleProgress : AppMotion.hiddenProgress;
+    _completionMotion.animateTo(
+      unchecking ? AppMotion.hiddenProgress : AppMotion.visibleProgress,
+    );
+  }
+
+  void _setCheckboxPressed(bool pressed) {
+    final target = pressed ? 0.81 : AppMotion.restScale;
+    if (AppMotion.reduced(context)) {
+      _pressMotion.value = target;
+      return;
+    }
+    _pressMotion
+      ..motion = Motion.curved(
+        AppMotion.checkboxPress,
+        const Cubic(0.2, 0.8, 0.3, 1),
+      )
+      ..animateTo(target);
+  }
+
   void _handleCheckboxTap() {
+    if (_completionMotion.isAnimating) return;
     final renderObject = _checkboxKey.currentContext?.findRenderObject();
     Offset center = Offset.zero;
     if (renderObject is RenderBox && renderObject.hasSize) {
       center = renderObject.localToGlobal(
         renderObject.size.center(Offset.zero),
       );
+    }
+    if (widget.checkboxAnimationBuilder != null) {
+      _startTransition(unchecking: widget.checkboxChecked);
     }
     widget.onCheckboxTap(center);
   }
@@ -105,8 +221,80 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
   }
 
   @override
+  void dispose() {
+    _completionMotion.dispose();
+    _pressMotion.dispose();
+    super.dispose();
+  }
+
+  double get _textCompletionProgress {
+    final elapsed = _activeUnchecking
+        ? (AppMotion.checkboxUncheck.inMilliseconds *
+            (1 - _completionMotion.value))
+        : AppMotion.checkComplete.inMilliseconds * _completionMotion.value;
+    if (_activeUnchecking) {
+      return 1 -
+          Curves.ease.transform(
+            (elapsed / 340).clamp(0.0, 1.0).toDouble(),
+          );
+    }
+    return Curves.ease.transform(
+      ((elapsed - 160) / 340).clamp(0.0, 1.0).toDouble(),
+    );
+  }
+
+  double get _strikeProgress {
+    final elapsed = _activeUnchecking
+        ? (AppMotion.checkboxUncheck.inMilliseconds *
+            (1 - _completionMotion.value))
+        : AppMotion.checkComplete.inMilliseconds * _completionMotion.value;
+    if (_activeUnchecking) {
+      return 1 -
+          const Cubic(0.26, 0.9, 0.2, 1)
+              .transform((elapsed / 360).clamp(0.0, 1.0).toDouble());
+    }
+    return const Cubic(0.26, 0.9, 0.2, 1).transform(
+      ((elapsed - 240) / 360).clamp(0.0, 1.0).toDouble(),
+    );
+  }
+
+  double get _metadataCompletionProgress {
+    final elapsed = _activeUnchecking
+        ? (AppMotion.checkboxUncheck.inMilliseconds *
+            (1 - _completionMotion.value))
+        : AppMotion.checkComplete.inMilliseconds * _completionMotion.value;
+    final progress = (elapsed / 320).clamp(0.0, 1.0).toDouble();
+    return _activeUnchecking ? 1 - progress : progress;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([_completionMotion, _pressMotion]),
+      builder: (context, child) => _buildRow(context),
+    );
+  }
+
+  Widget _buildRow(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final checkboxBuilder = widget.checkboxAnimationBuilder;
+    final completionProgress = _completionMotion.value;
+    final textProgress =
+        checkboxBuilder == null ? 0.0 : _textCompletionProgress;
+    final strikeProgress = checkboxBuilder == null ? 0.0 : _strikeProgress;
+    final metadataProgress =
+        checkboxBuilder == null ? 0.0 : _metadataCompletionProgress;
+    final baseTitleStyle = widget.titleStyle ??
+        AppTypography.inboxTaskTitle.copyWith(
+          color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+        );
+    final titleStyle = baseTitleStyle.copyWith(
+      color: Color.lerp(
+        baseTitleStyle.color,
+        isDark ? AppColors.darkTextSecondary : AppColors.completedText,
+        textProgress,
+      ),
+    );
     return AppPressableSurface(
       onPressed: widget.onTap,
       semanticLabel: '打开任务',
@@ -121,15 +309,26 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
         children: [
           KeyedSubtree(
             key: _checkboxKey,
-            child: AppPressableSurface(
-              onPressed: _handleCheckboxTap,
-              semanticLabel: widget.checkboxSemanticLabel,
-              constraints: const BoxConstraints(
-                minWidth: InboxTaskRowTokens.checkboxTapTargetSize,
-                minHeight: InboxTaskRowTokens.checkboxTapTargetSize,
-                maxHeight: InboxTaskRowTokens.checkboxTapTargetSize,
+            child: Listener(
+              onPointerDown: (_) => _setCheckboxPressed(true),
+              onPointerUp: (_) => _setCheckboxPressed(false),
+              onPointerCancel: (_) => _setCheckboxPressed(false),
+              child: AppPressableSurface(
+                onPressed: _handleCheckboxTap,
+                semanticLabel: widget.checkboxSemanticLabel,
+                overlayColor: Colors.transparent,
+                constraints: const BoxConstraints(
+                  minWidth: InboxTaskRowTokens.checkboxTapTargetSize,
+                  minHeight: InboxTaskRowTokens.checkboxTapTargetSize,
+                  maxHeight: InboxTaskRowTokens.checkboxTapTargetSize,
+                ),
+                child: checkboxBuilder?.call(
+                      progress: completionProgress,
+                      pressScale: _pressMotion.value,
+                      unchecking: _activeUnchecking,
+                    ) ??
+                    widget.checkbox,
               ),
-              child: widget.checkbox,
             ),
           ),
           const SizedBox(width: InboxTaskRowTokens.rowContentGap),
@@ -145,21 +344,59 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: AppSearchHighlightedText(
-                            text: widget.title,
-                            query: widget.searchQuery,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textHeightBehavior: const TextHeightBehavior(
-                              applyHeightToFirstAscent: false,
-                              applyHeightToLastDescent: false,
-                            ),
-                            style: widget.titleStyle ??
-                                AppTypography.inboxTaskTitle.copyWith(
-                                  color: isDark
-                                      ? AppColors.darkTextPrimary
-                                      : AppColors.textPrimary,
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              const titleTextHeightBehavior =
+                                  TextHeightBehavior(
+                                applyHeightToFirstAscent: false,
+                                applyHeightToLastDescent: false,
+                              );
+                              final titlePainter = TextPainter(
+                                text: TextSpan(
+                                  text: widget.title,
+                                  style: titleStyle,
                                 ),
+                                textDirection: Directionality.of(context),
+                                textScaler: MediaQuery.textScalerOf(context),
+                                textHeightBehavior: titleTextHeightBehavior,
+                                maxLines: 1,
+                                ellipsis: '…',
+                              )..layout(maxWidth: constraints.maxWidth);
+                              return SizedBox(
+                                width: constraints.maxWidth,
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    AppSearchHighlightedText(
+                                      text: widget.title,
+                                      query: widget.searchQuery,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      textHeightBehavior:
+                                          titleTextHeightBehavior,
+                                      style: titleStyle,
+                                    ),
+                                    if (strikeProgress > 0)
+                                      Positioned(
+                                        left: 0,
+                                        top: 0,
+                                        child: CustomPaint(
+                                          size: Size(
+                                            titlePainter.width,
+                                            titlePainter.height,
+                                          ),
+                                          painter: _InboxTaskTitleStrikePainter(
+                                            progress: strikeProgress,
+                                            color: isDark
+                                                ? AppColors.darkTextTertiary
+                                                : AppColors.completedMeta,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ],
@@ -167,79 +404,82 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
                   ),
                 ),
                 const SizedBox(height: InboxTaskRowTokens.contentVerticalGap),
-                Transform.translate(
-                  offset: const Offset(0, -InboxTaskRowTokens.metaTextLift),
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          widget.timeLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textHeightBehavior: const TextHeightBehavior(
-                            applyHeightToFirstAscent: false,
-                            applyHeightToLastDescent: false,
-                          ),
-                          style: widget.timeStyle ??
-                              AppTypography.inboxTaskMetaTight.copyWith(
-                                color: widget.timeColor ??
-                                    (isDark
-                                        ? AppColors.darkTextTertiary
-                                        : AppColors.textTertiary),
-                              ),
-                        ),
-                      ),
-                      if (widget.categoryAnalyzing) ...[
-                        const SizedBox(width: AppSpacing.xs2),
-                        AppMetaBadge.analyzing(),
-                      ] else if (widget.categoryName != null &&
-                          widget.categoryName!.trim().isNotEmpty) ...[
-                        const SizedBox(width: AppSpacing.xs2),
-                        if (widget.metaBadgeMuted)
-                          AppMetaBadge(
-                            label: widget.categoryName!.trim(),
-                            leading: Icon(
-                              AppTaskCategoryTokens.icon(widget.categoryKey),
+                Opacity(
+                  opacity: 1 - 0.4 * metadataProgress,
+                  child: Transform.translate(
+                    offset: const Offset(0, -InboxTaskRowTokens.metaTextLift),
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            widget.timeLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textHeightBehavior: const TextHeightBehavior(
+                              applyHeightToFirstAscent: false,
+                              applyHeightToLastDescent: false,
                             ),
-                            variant: AppMetaBadgeVariant.muted,
-                          )
-                        else
-                          AppMetaBadge.category(
-                            label: widget.categoryName!.trim(),
-                            categoryKey: widget.categoryKey ?? '',
+                            style: widget.timeStyle ??
+                                AppTypography.inboxTaskMetaTight.copyWith(
+                                  color: widget.timeColor ??
+                                      (isDark
+                                          ? AppColors.darkTextTertiary
+                                          : AppColors.textTertiary),
+                                ),
                           ),
-                      ],
-                      if (widget.isCollaborative) ...[
-                        const SizedBox(width: AppSpacing.xs2),
-                        AppMetaBadge(
-                          label: '协同任务',
-                          leading: Icon(AppIcons.groups_rounded),
-                          variant: widget.metaBadgeMuted
-                              ? AppMetaBadgeVariant.muted
-                              : AppMetaBadgeVariant.collaborative,
                         ),
+                        if (widget.categoryAnalyzing) ...[
+                          const SizedBox(width: AppSpacing.xs2),
+                          AppMetaBadge.analyzing(),
+                        ] else if (widget.categoryName != null &&
+                            widget.categoryName!.trim().isNotEmpty) ...[
+                          const SizedBox(width: AppSpacing.xs2),
+                          if (widget.metaBadgeMuted)
+                            AppMetaBadge(
+                              label: widget.categoryName!.trim(),
+                              leading: Icon(
+                                AppTaskCategoryTokens.icon(widget.categoryKey),
+                              ),
+                              variant: AppMetaBadgeVariant.muted,
+                            )
+                          else
+                            AppMetaBadge.category(
+                              label: widget.categoryName!.trim(),
+                              categoryKey: widget.categoryKey ?? '',
+                            ),
+                        ],
+                        if (widget.isCollaborative) ...[
+                          const SizedBox(width: AppSpacing.xs2),
+                          AppMetaBadge(
+                            label: '协同任务',
+                            leading: Icon(AppIcons.groups_rounded),
+                            variant: widget.metaBadgeMuted
+                                ? AppMetaBadgeVariant.muted
+                                : AppMetaBadgeVariant.collaborative,
+                          ),
+                        ],
+                        if (widget.isOverdue) ...[
+                          const SizedBox(width: AppSpacing.xs2),
+                          AppMetaBadge(
+                            label: '已逾期',
+                            leading: Icon(AppIcons.warning_amber),
+                            variant: widget.metaBadgeMuted
+                                ? AppMetaBadgeVariant.muted
+                                : AppMetaBadgeVariant.overdue,
+                          ),
+                        ],
+                        if (widget.isImportant) ...[
+                          const SizedBox(width: AppSpacing.xs2),
+                          AppMetaBadge(
+                            label: '重要',
+                            leading: Icon(AppIcons.star),
+                            variant: widget.metaBadgeMuted
+                                ? AppMetaBadgeVariant.muted
+                                : AppMetaBadgeVariant.important,
+                          ),
+                        ],
                       ],
-                      if (widget.isOverdue) ...[
-                        const SizedBox(width: AppSpacing.xs2),
-                        AppMetaBadge(
-                          label: '已逾期',
-                          leading: Icon(AppIcons.warning_amber),
-                          variant: widget.metaBadgeMuted
-                              ? AppMetaBadgeVariant.muted
-                              : AppMetaBadgeVariant.overdue,
-                        ),
-                      ],
-                      if (widget.isImportant) ...[
-                        const SizedBox(width: AppSpacing.xs2),
-                        AppMetaBadge(
-                          label: '重要',
-                          leading: Icon(AppIcons.star),
-                          variant: widget.metaBadgeMuted
-                              ? AppMetaBadgeVariant.muted
-                              : AppMetaBadgeVariant.important,
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
                 if (widget.checklistTotalCount > 0) ...[
@@ -291,6 +531,32 @@ class _InboxTaskRowState extends State<InboxTaskRow> {
       ),
     );
   }
+}
+
+class _InboxTaskTitleStrikePainter extends CustomPainter {
+  const _InboxTaskTitleStrikePainter({
+    required this.progress,
+    required this.color,
+  });
+
+  final double progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawLine(
+      Offset(0, size.height * 0.5),
+      Offset(size.width * progress, size.height * 0.5),
+      Paint()
+        ..color = color
+        ..strokeWidth = AppSpacing.micro
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _InboxTaskTitleStrikePainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.color != color;
 }
 
 class _ChecklistProgress extends StatelessWidget {

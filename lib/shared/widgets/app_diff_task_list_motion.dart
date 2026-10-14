@@ -27,6 +27,7 @@ class AppDiffTaskListMotion<T> extends StatefulWidget {
     this.outgoingItems = const [],
     this.animateInsert = true,
     this.animateRemove = true,
+    this.outgoingHoldDurationFor,
     this.onOutgoingChanged,
     this.onOutgoingComplete,
     this.controller,
@@ -38,6 +39,7 @@ class AppDiffTaskListMotion<T> extends StatefulWidget {
   final AppDiffItemBuilder<T> builder;
   final bool animateInsert;
   final bool animateRemove;
+  final Duration? Function(T item)? outgoingHoldDurationFor;
   final ValueChanged<bool>? onOutgoingChanged;
   final ValueChanged<T>? onOutgoingComplete;
   final AppDiffTaskListMotionController<T>? controller;
@@ -56,6 +58,7 @@ class AppDiffTaskSliverListMotion<T> extends StatefulWidget {
     this.outgoingItems = const [],
     this.animateInsert = true,
     this.animateRemove = true,
+    this.outgoingHoldDurationFor,
     this.estimatedExtent,
     this.onOutgoingChanged,
     this.onOutgoingComplete,
@@ -67,6 +70,7 @@ class AppDiffTaskSliverListMotion<T> extends StatefulWidget {
   final AppDiffItemBuilder<T> builder;
   final bool animateInsert;
   final bool animateRemove;
+  final Duration? Function(T item)? outgoingHoldDurationFor;
   final double? estimatedExtent;
   final ValueChanged<bool>? onOutgoingChanged;
   final ValueChanged<T>? onOutgoingComplete;
@@ -89,6 +93,9 @@ class _AppDiffTaskSliverListMotionState<T>
   bool get diffAnimateInsert => widget.animateInsert;
   @override
   bool get diffAnimateRemove => widget.animateRemove;
+  @override
+  Duration? Function(T item)? get diffOutgoingHoldDurationFor =>
+      widget.outgoingHoldDurationFor;
   @override
   ValueChanged<bool>? get diffOnOutgoingChanged => widget.onOutgoingChanged;
   @override
@@ -139,6 +146,9 @@ class _AppDiffTaskListMotionState<T> extends State<AppDiffTaskListMotion<T>>
   bool get diffAnimateInsert => widget.animateInsert;
   @override
   bool get diffAnimateRemove => widget.animateRemove;
+  @override
+  Duration? Function(T item)? get diffOutgoingHoldDurationFor =>
+      widget.outgoingHoldDurationFor;
   @override
   ValueChanged<bool>? get diffOnOutgoingChanged => widget.onOutgoingChanged;
   @override
@@ -200,11 +210,13 @@ class _DiffOutgoingItem<T> {
     required this.id,
     required this.item,
     required this.index,
+    this.holdDuration,
   });
 
   final String id;
   final T item;
   final int index;
+  final Duration? holdDuration;
 }
 
 class _DiffEntry<T> {
@@ -213,6 +225,7 @@ class _DiffEntry<T> {
     required this.id,
     required this.index,
     required this.isOutgoing,
+    this.holdDuration,
   });
 
   factory _DiffEntry.current({
@@ -232,12 +245,14 @@ class _DiffEntry<T> {
     required T item,
     required String id,
     required int index,
+    Duration? holdDuration,
   }) {
     return _DiffEntry._(
       item: item,
       id: id,
       index: index,
       isOutgoing: true,
+      holdDuration: holdDuration,
     );
   }
 
@@ -245,4 +260,5 @@ class _DiffEntry<T> {
   final String id;
   final int index;
   final bool isOutgoing;
+  final Duration? holdDuration;
 }

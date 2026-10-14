@@ -9,12 +9,14 @@ class AppTaskListMotionItem extends StatelessWidget {
     this.animate = true,
     this.visible = true,
     this.fade = true,
+    this.outgoingHoldDuration,
   });
 
   final Widget child;
   final bool animate;
   final bool visible;
   final bool fade;
+  final Duration? outgoingHoldDuration;
 
   @override
   Widget build(BuildContext context) {
@@ -23,13 +25,35 @@ class AppTaskListMotionItem extends StatelessWidget {
     }
 
     return SingleMotionBuilder(
-      motion: AppMotion.taskListTransitionMotion(context),
+      motion: outgoingHoldDuration == null || visible
+          ? AppMotion.taskListTransitionMotion(context)
+          : Motion.curved(
+              outgoingHoldDuration! +
+                  AppMotion.duration(context, AppMotion.taskStateFade),
+              Curves.linear,
+            ),
       from: visible ? AppMotion.hiddenProgress : AppMotion.visibleProgress,
       value: visible ? AppMotion.visibleProgress : AppMotion.hiddenProgress,
       builder: (context, value, child) {
-        final progress = value
+        var progress = value
             .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
             .toDouble();
+        final holdDuration = outgoingHoldDuration;
+        if (!visible && holdDuration != null) {
+          final fadeDuration = AppMotion.duration(
+            context,
+            AppMotion.taskStateFade,
+          );
+          final totalDuration = holdDuration + fadeDuration;
+          final fadeFraction = totalDuration.inMicroseconds == 0
+              ? 1.0
+              : fadeDuration.inMicroseconds / totalDuration.inMicroseconds;
+          progress = fadeFraction == 0
+              ? 0
+              : (progress / fadeFraction)
+                  .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
+                  .toDouble();
+        }
         if (progress <= AppMotion.hiddenProgress) {
           return const SizedBox.shrink();
         }

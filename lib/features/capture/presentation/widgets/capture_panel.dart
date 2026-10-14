@@ -1,5 +1,6 @@
 import 'package:allflow/features/capture/presentation/services/capture_image_recognition_service.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_flow.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_panel_action.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/services/speech/speech_service.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +16,8 @@ class CapturePanel extends StatelessWidget {
     this.targetSpace,
     this.speech,
     this.initialDueAt,
+    this.initialText,
+    this.initialAction,
   });
 
   final bool isActive;
@@ -25,6 +28,8 @@ class CapturePanel extends StatelessWidget {
   final Space? targetSpace;
   final CaptureSpeechService? speech;
   final DateTime? initialDueAt;
+  final String? initialText;
+  final CapturePanelAction? initialAction;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +41,8 @@ class CapturePanel extends StatelessWidget {
       targetSpace: targetSpace,
       speech: speech,
       initialDueAt: initialDueAt,
+      initialText: initialText,
+      initialAction: initialAction,
       presentation: CaptureFlowPresentation.panel,
       onDestinationOpening: onDestinationOpening,
     );

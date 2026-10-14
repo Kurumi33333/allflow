@@ -96,12 +96,17 @@ void main() {
 
     await tester.drag(
       find.byType(Slidable).first,
-      Offset(-AppSlidableTokens.actionPaneWidth(2), 0),
+      Offset(
+        AppSlidableTokens.actionPaneWidth(
+          1,
+          actionWidth: AppSlidableTokens.labeledActionWidth,
+        ),
+        0,
+      ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel('编辑'), findsOneWidget);
-    expect(find.bySemanticsLabel('删除'), findsOneWidget);
+    expect(find.bySemanticsLabel('恢复'), findsOneWidget);
   });
 
   testWidgets('renders pending tasks with inbox task row style',
@@ -175,15 +180,12 @@ void main() {
     );
     await tester.pump(AppMotion.taskStateFade);
 
-    await tester.drag(
-      find.byType(Slidable).first,
-      Offset(AppSlidableTokens.actionPaneWidth(2), 0),
-    );
+    await tester.longPress(find.text('发送任务'));
     await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel('发送'), findsOneWidget);
+    expect(find.bySemanticsLabel('发布到空间'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('发送'), warnIfMissed: false);
+    await tester.tap(find.bySemanticsLabel('发布到空间'), warnIfMissed: false);
     await tester.pumpAndSettle();
 
     expect(sentTask, task);

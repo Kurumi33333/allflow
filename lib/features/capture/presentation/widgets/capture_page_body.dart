@@ -1,5 +1,6 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/features/capture/presentation/services/capture_speech_controller.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_ai_badge.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
 import 'package:flutter/material.dart';

@@ -1,5 +1,6 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_task_stack_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -25,6 +26,8 @@ class InboxPendingGroup extends StatefulWidget {
     required this.horizontalInset,
     required this.onOutgoingChanged,
     required this.onOutgoingComplete,
+    this.completingTaskIds = const {},
+    this.uncompletingTaskIds = const {},
     required this.onTaskOpen,
     required this.onTaskComplete,
     required this.onTaskDelete,
@@ -41,6 +44,8 @@ class InboxPendingGroup extends StatefulWidget {
   final double horizontalInset;
   final ValueChanged<bool> onOutgoingChanged;
   final void Function(Task task) onOutgoingComplete;
+  final Set<String> completingTaskIds;
+  final Set<String> uncompletingTaskIds;
   final void Function(Task task) onTaskOpen;
   final void Function(Task task, Offset checkboxCenter) onTaskComplete;
   final void Function(Task task) onTaskDelete;
@@ -118,6 +123,10 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
             items: widget.group.tasks,
             outgoingItems: widget.outgoingTasks,
             itemKey: (task) => task.id,
+            outgoingHoldDurationFor: (task) =>
+                widget.completingTaskIds.contains(task.id)
+                    ? AppMotion.checkComplete
+                    : null,
             estimatedExtent: AppTaskStackTokens.expandedItemStride,
             onOutgoingChanged: widget.onOutgoingChanged,
             onOutgoingComplete: widget.onOutgoingComplete,
@@ -131,6 +140,10 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
             items: pinnedTasks,
             outgoingItems: widget.outgoingTasks,
             itemKey: (task) => task.id,
+            outgoingHoldDurationFor: (task) =>
+                widget.completingTaskIds.contains(task.id)
+                    ? AppMotion.checkComplete
+                    : null,
             estimatedExtent: AppTaskStackTokens.expandedItemStride,
             onOutgoingChanged: widget.onOutgoingChanged,
             onOutgoingComplete: widget.onOutgoingComplete,
@@ -143,6 +156,10 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
             expanded: _stackExpanded,
             onExpandedChanged: _setStackExpanded,
             itemKey: (task) => task.id,
+            outgoingHoldDurationFor: (task) =>
+                widget.completingTaskIds.contains(task.id)
+                    ? AppMotion.checkComplete
+                    : null,
             onOutgoingChanged: widget.onOutgoingChanged,
             onOutgoingComplete: widget.onOutgoingComplete,
             builder: _buildStackedRow,
@@ -214,6 +231,11 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
       horizontalInset: widget.horizontalInset,
       categoryAnalyzing: widget.categoryAnalyzingTaskIds.contains(task.id),
       searchQuery: widget.searchQuery,
+      completionMotion: widget.completingTaskIds.contains(task.id)
+          ? InboxTaskCompletionMotion.completing
+          : widget.uncompletingTaskIds.contains(task.id)
+              ? InboxTaskCompletionMotion.uncompleting
+              : InboxTaskCompletionMotion.none,
       onChecklistItemToggle: widget.onChecklistItemToggle == null
           ? null
           : (itemId) => widget.onChecklistItemToggle!(task, itemId),
@@ -266,6 +288,7 @@ class _InboxPendingRow extends StatelessWidget {
     required this.horizontalInset,
     required this.categoryAnalyzing,
     required this.searchQuery,
+    required this.completionMotion,
     this.onSendToSpace,
     this.onReschedule,
     this.onChecklistItemToggle,
@@ -279,6 +302,7 @@ class _InboxPendingRow extends StatelessWidget {
   final double horizontalInset;
   final bool categoryAnalyzing;
   final String searchQuery;
+  final InboxTaskCompletionMotion completionMotion;
   final VoidCallback? onSendToSpace;
   final VoidCallback? onReschedule;
   final Future<void> Function(String itemId)? onChecklistItemToggle;
@@ -315,6 +339,23 @@ class _InboxPendingRow extends StatelessWidget {
         categoryAnalyzing: categoryAnalyzing,
         searchQuery: searchQuery,
         checkbox: const InboxTaskCheckbox(checked: false),
+        checkboxChecked: false,
+        completionMotion: completionMotion,
+        checkboxAnimationBuilder: ({
+          required progress,
+          required pressScale,
+          required unchecking,
+        }) =>
+            InboxTaskCheckbox(
+          checked: progress >= 1,
+          completionProgress: progress,
+          unchecking: unchecking,
+          pressScale: pressScale,
+          showCompletionBurst: !unchecking && progress > 0,
+          borderColor: AppColors.borderStrong,
+          checkColor: Colors.white,
+          fillColor: AppColors.completedIcon,
+        ),
       ),
     );
   }

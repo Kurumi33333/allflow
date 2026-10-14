@@ -21,8 +21,7 @@ extension _CaptureFlowImageMethods on _CaptureFlowState {
   Future<void> _captureImage(Future<String?> Function() pickImage) async {
     if (!widget.isActive) return;
     if (ref.read(captureDraftsProvider).isProcessing) return;
-    _acceptSpeechResults = false;
-    await _stopListening();
+    await _voiceController.stopListening();
     if (!mounted || _isDisposing) return;
 
     String? imagePath;

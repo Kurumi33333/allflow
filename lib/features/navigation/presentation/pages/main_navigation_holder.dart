@@ -1,12 +1,29 @@
+import 'package:allflow/core/auth/current_user.dart';
+import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/capture/presentation/services/capture_draft_builder.dart';
+import 'package:allflow/features/capture/presentation/services/capture_due_at_picker.dart';
+import 'package:allflow/features/capture/presentation/services/capture_input_sanitizer.dart';
+import 'package:allflow/features/capture/presentation/services/capture_speech_controller.dart';
+import 'package:allflow/features/capture/presentation/services/capture_submission_service.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_panel.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_panel_action.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_highlight_text_controller.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
 import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
 import 'package:allflow/features/profile/presentation/pages/profile_page.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/spaces/presentation/pages/spaces_page.dart';
+import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
+import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:allflow/models/task.dart';
+import 'package:uuid/uuid.dart';
 
 class MainNavigationHolder extends ConsumerStatefulWidget {
   const MainNavigationHolder({super.key});
@@ -16,7 +33,8 @@ class MainNavigationHolder extends ConsumerStatefulWidget {
       _MainNavigationHolderState();
 }
 
-class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
+class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
+    with WidgetsBindingObserver {
   static const _inboxIndex = 0;
   static const _calendarIndex = 1;
   static const _spacesIndex = 2;
@@ -24,14 +42,60 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
 
   int _selectedIndex = _inboxIndex;
   final Set<int> _visitedIndexes = {_inboxIndex};
+  final CaptureHighlightTextController _quickCaptureController =
+      CaptureHighlightTextController();
+  late final CaptureSpeechController _quickCaptureSpeechController;
+  final CaptureSubmissionService _quickCaptureSubmission =
+      const CaptureSubmissionService();
+  late CaptureSubmissionDecision _quickCaptureDecision;
+  DateTime? _quickCaptureDueAtOverride;
+  String? _quickCaptureDueAtSourceText;
   bool _capturePanelCreated = false;
   bool _capturePanelVisible = false;
+  String? _captureInitialText;
+  CapturePanelAction? _captureInitialAction;
   DateTime? _captureInitialDueAt;
   DateTime? _calendarFocusDate;
   var _calendarFocusRequest = 0;
+  CaptureVoiceState _quickCaptureVoiceState = CaptureVoiceState.idle;
+  var _isDisposing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _quickCaptureDecision = _quickCaptureSubmission.evaluate('');
+    _quickCaptureSpeechController = CaptureSpeechController(
+      isActive: () =>
+          _selectedIndex != _spacesIndex && _selectedIndex != _profileIndex,
+      isDisposing: () => _isDisposing,
+      isProcessing: () => ref.read(captureDraftsProvider).isProcessing,
+      onStateChanged: _setQuickCaptureVoiceState,
+      onText: _applyQuickCaptureSpeechText,
+      onError: _showQuickCaptureSpeechError,
+    );
+  }
+
+  @override
+  void dispose() {
+    _isDisposing = true;
+    WidgetsBinding.instance.removeObserver(this);
+    _quickCaptureSpeechController.dispose();
+    _quickCaptureController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _quickCaptureSpeechController.handleAppLifecycleState(state);
+  }
 
   void _goToTab(int index) {
     if (index == _selectedIndex) return;
+    if (index == _spacesIndex || index == _profileIndex) {
+      _quickCaptureSpeechController
+          .requestStop('stop inline voice capture when leaving capture tabs');
+    }
     setState(() {
       _visitedIndexes.add(index);
       _selectedIndex = index;
@@ -44,13 +108,187 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
     }
   }
 
-  void _openCapture({DateTime? initialDueAt}) {
+  void _openCapture({
+    DateTime? initialDueAt,
+    String? initialText,
+    CapturePanelAction? initialAction,
+  }) {
     if (_capturePanelVisible) return;
+    if (_quickCaptureSpeechController.isActive) {
+      _quickCaptureSpeechController.requestStop(
+          'stop inline voice capture before opening capture panel');
+    }
     setState(() {
       _capturePanelCreated = true;
       _capturePanelVisible = true;
       _captureInitialDueAt = initialDueAt ?? _captureInitialDueAt;
+      _captureInitialText = initialText;
+      _captureInitialAction = initialAction;
     });
+  }
+
+  void _openCaptureWithAction(String text, CapturePanelAction action) {
+    _openCapture(
+      initialText: text.isEmpty ? null : text,
+      initialAction: action,
+    );
+  }
+
+  void _refreshQuickCaptureDecision(String _) {
+    final text = _quickCaptureController.text.trim();
+    if (_quickCaptureDueAtSourceText != null &&
+        _quickCaptureDueAtSourceText != text) {
+      _quickCaptureDueAtOverride = null;
+      _quickCaptureDueAtSourceText = null;
+    }
+    final decision = _quickCaptureSubmission.evaluate(text);
+    _quickCaptureController.updateMatchedSpans(
+      decision.parseResult.matchedSpans,
+    );
+    if (!mounted) return;
+    setState(() => _quickCaptureDecision = decision);
+  }
+
+  bool _applyQuickCaptureSpeechText(
+    String text, {
+    required bool finalResult,
+  }) {
+    if (!mounted || _isDisposing) return false;
+    final bounded = boundCaptureInput(
+      text,
+      maxLength: CaptureTokens.quickAddMaxInputLength,
+      onTooLong: finalResult
+          ? () => showAppFeedbackSnackBar(
+                context,
+                context.l10n.captureInputTooLong(
+                  CaptureTokens.quickAddMaxInputLength,
+                ),
+              )
+          : null,
+    );
+    if (bounded.isEmpty) return false;
+    _quickCaptureController.text = bounded;
+    _quickCaptureController.selection =
+        TextSelection.collapsed(offset: bounded.length);
+    _refreshQuickCaptureDecision(bounded);
+    return true;
+  }
+
+  void _setQuickCaptureVoiceState(CaptureVoiceState state) {
+    if (!mounted || _isDisposing || _quickCaptureVoiceState == state) return;
+    setState(() => _quickCaptureVoiceState = state);
+  }
+
+  void _showQuickCaptureSpeechError(String errorMessage) {
+    if (!mounted || _isDisposing) return;
+    final noSpeechError = errorMessage == 'error_speech_timeout' ||
+        errorMessage == 'error_no_match';
+    showAppFeedbackSnackBar(
+      context,
+      noSpeechError
+          ? context.l10n.captureVoiceNoSpeech
+          : errorMessage == 'initialization_failed'
+              ? context.l10n.captureVoiceInitFailed
+              : context.l10n.captureVoiceRecognitionFailed,
+    );
+  }
+
+  void _toggleQuickCaptureVoice() {
+    if (_capturePanelVisible) return;
+    AppLog.fireAndReport(
+      _quickCaptureSpeechController.toggle(),
+      module: 'capture',
+      operation: 'toggle inline voice capture failed',
+    );
+  }
+
+  DateTime? get _quickCaptureDueAt {
+    final text = _quickCaptureController.text.trim();
+    if (_quickCaptureDueAtSourceText == text) {
+      return _quickCaptureDueAtOverride;
+    }
+    return _quickCaptureDecision.parseResult.dueAt;
+  }
+
+  Widget? _buildQuickCaptureFooter() {
+    final dueAt = _quickCaptureDueAt;
+    if (dueAt == null) return null;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: CaptureRecognizedDueAtChip(
+        label: _formatDueAtHint(dueAt),
+        onPressed: _pickQuickCaptureDueAt,
+      ),
+    );
+  }
+
+  String _formatDueAtHint(DateTime dueAt) {
+    return formatCaptureDueAtHint(dueAt);
+  }
+
+  Future<void> _pickQuickCaptureDueAt() async {
+    final sourceText = _quickCaptureController.text.trim();
+    final currentDueAt = _quickCaptureDueAt;
+    if (sourceText.isEmpty || currentDueAt == null) return;
+
+    FocusScope.of(context).unfocus();
+    final pickedDueAt = await pickCaptureDueAt(
+      context: context,
+      currentDueAt: currentDueAt,
+    );
+    if (pickedDueAt == null || !mounted) return;
+
+    setState(() {
+      _quickCaptureDueAtOverride = pickedDueAt;
+      _quickCaptureDueAtSourceText = sourceText;
+    });
+  }
+
+  Future<bool> _createQuickCapture(String rawText) async {
+    final text = sanitizeCaptureInput(rawText);
+    if (text.isEmpty) return false;
+
+    try {
+      final settings = ref.read(settingsProvider);
+      final decision = _quickCaptureSubmission.evaluate(text);
+      final dueAt = _quickCaptureDueAtSourceText == text
+          ? _quickCaptureDueAtOverride
+          : decision.parseResult.dueAt;
+      final parsedTitle = decision.resolvedTitle.trim();
+      final tasks =
+          dueAt != null && decision.parseResult.cleanedText.trim().isNotEmpty
+              ? [
+                  Task(
+                    id: const Uuid().v4(),
+                    userId: currentUserIdOrLocal(),
+                    title: parsedTitle,
+                    dueAt: dueAt,
+                    status: TaskStatus.pending,
+                    sourceText: settings.saveSourceText ? text : null,
+                  ),
+                ]
+              : const CaptureDraftBuilder().buildFromText(
+                  text: text,
+                  userId: currentUserIdOrLocal(),
+                  saveSourceText: settings.saveSourceText,
+                  dueAtOverride: dueAt,
+                );
+      for (final task in tasks) {
+        await ref.read(taskActionsProvider.notifier).createTask(task);
+      }
+      return tasks.isNotEmpty;
+    } catch (error, stackTrace) {
+      AppLog.error(
+        'capture',
+        'quick capture create failed',
+        error,
+        stackTrace,
+      );
+      if (mounted) {
+        showAppFeedbackSnackBar(context, context.l10n.authUnknownError);
+      }
+      return false;
+    }
   }
 
   void _openCaptureAt(DateTime dueAt) {
@@ -68,14 +306,20 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
 
   void _closeCapture() {
     if (!_capturePanelVisible) return;
-    setState(() => _capturePanelVisible = false);
+    setState(() {
+      _capturePanelVisible = false;
+      _captureInitialText = null;
+      _captureInitialAction = null;
+    });
   }
 
   void _closeCaptureForDestination() {
     if (!_capturePanelVisible && _captureInitialDueAt == null) return;
     setState(() {
       _capturePanelVisible = false;
+      _captureInitialText = null;
       _captureInitialDueAt = null;
+      _captureInitialAction = null;
     });
   }
 
@@ -108,6 +352,16 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
       onTabSelected: _goToTab,
       onCaptureTap: _openCapture,
       onBackToHome: _goHome,
+      onQuickCapture: _createQuickCapture,
+      voiceState: _quickCaptureVoiceState,
+      onVoiceToggle: _toggleQuickCaptureVoice,
+      onPhotoCapture: (text) =>
+          _openCaptureWithAction(text, CapturePanelAction.camera),
+      onGalleryCapture: (text) =>
+          _openCaptureWithAction(text, CapturePanelAction.gallery),
+      quickCaptureController: _quickCaptureController,
+      onQuickCaptureInputChanged: _refreshQuickCaptureDecision,
+      quickCaptureFooter: _buildQuickCaptureFooter(),
       capturePanelVisible: _capturePanelVisible,
       capturePanelDismissEnabled: !captureProcessing,
       onCaptureDismiss: _closeCapture,
@@ -115,6 +369,8 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder> {
           ? CapturePanel(
               key: const Key('main-navigation-capture-panel'),
               isActive: _capturePanelVisible,
+              initialText: _captureInitialText,
+              initialAction: _captureInitialAction,
               initialDueAt: _captureInitialDueAt,
               onDestinationOpening: _closeCaptureForDestination,
             )

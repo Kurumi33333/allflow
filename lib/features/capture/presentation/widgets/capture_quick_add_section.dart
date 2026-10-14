@@ -9,12 +9,11 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/app_motion_text_pulse.dart';
 import 'package:allflow/features/capture/presentation/services/capture_input_sanitizer.dart';
+import 'package:allflow/features/capture/presentation/services/capture_speech_controller.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'capture_tokens.dart';
-
-enum CaptureVoiceState { idle, starting, listening }
 
 enum _CaptureAttachmentAction { photo, gallery }
 
@@ -258,37 +257,10 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
             ),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: AppPressableSurface(
+              child: CaptureRecognizedDueAtChip(
                 key: const Key('captureRecognizedTimeButton'),
+                label: widget.recognizedDueAtLabel!,
                 onPressed: widget.onRecognizedDueAtTap,
-                tooltip: '修改提醒时间',
-                semanticLabel: '提醒时间 ${widget.recognizedDueAtLabel}',
-                constraints: const BoxConstraints(minHeight: 40),
-                widthFactor: 1,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs,
-                  vertical: AppSpacing.xs2,
-                ),
-                borderRadius: AppShapes.smoothBorderRadius(
-                  AppActionTokens.buttonRadius(AppActionSize.sm),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      AppIcons.calendar_today_outlined,
-                      size: 16,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(
-                      widget.recognizedDueAtLabel!,
-                      style: AppTypography.caption.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
               ),
             ),
           ),
@@ -364,6 +336,52 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
           ),
         ],
       ],
+    );
+  }
+}
+
+class CaptureRecognizedDueAtChip extends StatelessWidget {
+  const CaptureRecognizedDueAtChip({
+    super.key,
+    required this.label,
+    this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppPressableSurface(
+      onPressed: onPressed,
+      tooltip: '修改提醒时间',
+      semanticLabel: '提醒时间 $label',
+      constraints: const BoxConstraints(minHeight: 40),
+      widthFactor: 1,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: AppSpacing.xs2,
+      ),
+      borderRadius: AppShapes.smoothBorderRadius(
+        AppActionTokens.buttonRadius(AppActionSize.sm),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            AppIcons.calendar_today_outlined,
+            size: 16,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            label,
+            style: AppTypography.caption.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
