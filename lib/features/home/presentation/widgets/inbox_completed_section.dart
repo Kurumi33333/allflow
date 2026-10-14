@@ -16,6 +16,7 @@ class InboxCompletedRow extends StatelessWidget {
   const InboxCompletedRow({
     super.key,
     required this.task,
+    this.completionMotion = InboxTaskCompletionMotion.none,
     required this.onTap,
     required this.onCompleteTap,
     required this.onDelete,
@@ -26,6 +27,7 @@ class InboxCompletedRow extends StatelessWidget {
   });
 
   final Task task;
+  final InboxTaskCompletionMotion completionMotion;
   final VoidCallback onTap;
   final void Function(Offset checkboxCenter) onCompleteTap;
   final VoidCallback onDelete;
@@ -52,6 +54,22 @@ class InboxCompletedRow extends StatelessWidget {
         timeLabel: formatTaskSubtitle(task.dueAt),
         onTap: onTap,
         onCheckboxTap: onCompleteTap,
+        checkboxChecked: true,
+        completionMotion: completionMotion,
+        checkboxAnimationBuilder: ({
+          required progress,
+          required pressScale,
+          required unchecking,
+        }) =>
+            InboxTaskCheckbox(
+          checked: progress >= 1,
+          completionProgress: progress,
+          unchecking: unchecking,
+          pressScale: pressScale,
+          borderColor: AppColors.completedIcon,
+          fillColor: AppColors.completedIcon,
+          checkColor: Colors.white,
+        ),
         isCollaborative: task.isCollaborative,
         isImportant: task.isImportant,
         checklistCompletedCount: task.checklistCompletedCount,
@@ -87,53 +105,39 @@ class InboxCompletedRow extends StatelessWidget {
   }
 }
 
-class InboxCompletedSectionToggle extends StatelessWidget {
-  const InboxCompletedSectionToggle({
+class InboxCompletedSectionIndicator extends StatelessWidget {
+  const InboxCompletedSectionIndicator({
     super.key,
     required this.count,
     required this.isExpanded,
-    required this.onTap,
   });
 
   final int count;
   final bool isExpanded;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textTheme = Theme.of(context).textTheme;
-    return AppPressableSurface(
-      onPressed: onTap,
-      semanticLabel: isExpanded ? '收起已完成任务' : '展开已完成任务',
-      clipBehavior: Clip.none,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.none,
-        vertical: AppSpacing.none,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            '$count',
-            style:
-                (textTheme.titleMedium ?? AppTypography.titleMedium).copyWith(
-              color:
-                  isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-              fontWeight: FontWeight.w500,
-            ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '$count',
+          style: (textTheme.titleMedium ?? AppTypography.titleMedium).copyWith(
+            color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+            fontWeight: FontWeight.w500,
           ),
-          const SizedBox(width: AppSpacing.micro),
-          Icon(
-            isExpanded
-                ? AppIcons.keyboard_arrow_up
-                : AppIcons.keyboard_arrow_down,
-            size: AppSpacing.md2,
-            color:
-                isDark ? AppColors.darkTextTertiary : AppColors.completedArrow,
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(width: AppSpacing.micro),
+        Icon(
+          isExpanded
+              ? AppIcons.keyboard_arrow_up
+              : AppIcons.keyboard_arrow_down,
+          size: AppSpacing.md2,
+          color: isDark ? AppColors.darkTextTertiary : AppColors.completedArrow,
+        ),
+      ],
     );
   }
 }

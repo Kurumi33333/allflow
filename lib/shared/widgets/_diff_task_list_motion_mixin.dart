@@ -13,6 +13,7 @@ mixin AppDiffMotionTracking<T, W extends StatefulWidget> on State<W> {
   List<T> get diffOutgoingItems;
   bool get diffAnimateInsert;
   bool get diffAnimateRemove;
+  Duration? Function(T item)? get diffOutgoingHoldDurationFor;
   ValueChanged<bool>? get diffOnOutgoingChanged;
   ValueChanged<T>? get diffOnOutgoingComplete;
 
@@ -29,6 +30,7 @@ mixin AppDiffMotionTracking<T, W extends StatefulWidget> on State<W> {
           item: outgoing.item,
           id: outgoing.id,
           index: outgoing.index,
+          holdDuration: outgoing.holdDuration,
         ),
     ]..sort((a, b) => a.index.compareTo(b.index));
   }
@@ -38,12 +40,13 @@ mixin AppDiffMotionTracking<T, W extends StatefulWidget> on State<W> {
     AppDiffItemBuilder<T> builder,
   ) {
     return AppTaskListMotionItem(
-      key: ValueKey('diff-${entry.id}-${entry.isOutgoing}'),
+      key: ValueKey('diff-${entry.id}'),
       animate: entry.isOutgoing
           ? diffAnimateRemove
           : diffAnimateInsert && diffInsertedIds.contains(entry.id),
       visible: !entry.isOutgoing,
       fade: !entry.isOutgoing,
+      outgoingHoldDuration: entry.isOutgoing ? entry.holdDuration : null,
       child: builder(context, entry.item),
     );
   }
@@ -105,7 +108,12 @@ mixin AppDiffMotionTracking<T, W extends StatefulWidget> on State<W> {
         index += 1;
         continue;
       }
-      addOutgoing(id: id, item: entry.value, index: index);
+      addOutgoing(
+        id: id,
+        item: entry.value,
+        index: index,
+        holdDuration: diffOutgoingHoldDurationFor?.call(entry.value),
+      );
       index += 1;
     }
   }
@@ -132,6 +140,7 @@ mixin AppDiffMotionTracking<T, W extends StatefulWidget> on State<W> {
         id: id,
         item: previous[id] ?? item,
         index: index,
+        holdDuration: diffOutgoingHoldDurationFor?.call(item),
       );
     }
   }
@@ -140,14 +149,17 @@ mixin AppDiffMotionTracking<T, W extends StatefulWidget> on State<W> {
     required String id,
     required T item,
     required int index,
+    Duration? holdDuration,
   }) {
-    final delay = AppMotion.duration(context, AppMotion.taskStateFade);
+    final delay = AppMotion.duration(context, AppMotion.taskStateFade) +
+        (holdDuration ?? Duration.zero);
     if (delay == Duration.zero) return;
     setState(() {
       diffOutgoing[id] = _DiffOutgoingItem(
         id: id,
         item: item,
         index: index,
+        holdDuration: holdDuration,
       );
     });
     notifyOutgoingChanged();

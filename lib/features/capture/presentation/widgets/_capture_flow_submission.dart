@@ -53,8 +53,7 @@ extension _CaptureFlowSubmissionMethods on _CaptureFlowState {
     required DateTime dueAt,
     required CaptureInputSource source,
   }) async {
-    _acceptSpeechResults = false;
-    await _stopListening();
+    await _voiceController.stopListening();
     if (!mounted || _isDisposing) return;
 
     final notifier = ref.read(captureDraftsProvider.notifier);
@@ -111,8 +110,7 @@ extension _CaptureFlowSubmissionMethods on _CaptureFlowState {
     if (text.trim().isEmpty) return;
     if (ref.read(captureDraftsProvider).isProcessing) return;
 
-    _acceptSpeechResults = false;
-    await _stopListening();
+    await _voiceController.stopListening();
     if (!mounted || _isDisposing) return;
 
     if (ref.read(captureDraftsProvider).drafts.isNotEmpty) {

@@ -25,6 +25,7 @@ class AppStackedTaskSliver<T> extends StatefulWidget {
     this.expanded,
     this.onExpandedChanged,
     this.onExpandedSettled,
+    this.outgoingHoldDurationFor,
     this.onOutgoingChanged,
     this.onOutgoingComplete,
   });
@@ -37,6 +38,7 @@ class AppStackedTaskSliver<T> extends StatefulWidget {
   final bool? expanded;
   final ValueChanged<bool>? onExpandedChanged;
   final VoidCallback? onExpandedSettled;
+  final Duration? Function(T item)? outgoingHoldDurationFor;
   final ValueChanged<bool>? onOutgoingChanged;
   final ValueChanged<T>? onOutgoingComplete;
 
@@ -67,6 +69,9 @@ class _AppStackedTaskSliverState<T> extends State<AppStackedTaskSliver<T>>
   bool get diffAnimateInsert => true;
   @override
   bool get diffAnimateRemove => true;
+  @override
+  Duration? Function(T item)? get diffOutgoingHoldDurationFor =>
+      widget.outgoingHoldDurationFor;
   @override
   ValueChanged<bool>? get diffOnOutgoingChanged => widget.onOutgoingChanged;
   @override

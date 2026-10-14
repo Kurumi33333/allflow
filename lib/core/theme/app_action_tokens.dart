@@ -36,6 +36,7 @@ abstract final class AppActionTokens {
 
   static const double captureFabSize = 56;
   static const double captureFabIconSize = 28;
+  static const double captureFabExpandedMaxWidth = 420;
   static const double captureFabShadowAlpha = 0.22;
   static const double captureFabShadowBlurRadius = 12;
   static const Offset captureFabShadowOffset = Offset(0, 3);

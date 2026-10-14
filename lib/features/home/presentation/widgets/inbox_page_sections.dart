@@ -9,11 +9,13 @@ import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dar
 import 'package:allflow/features/home/presentation/widgets/inbox_pending_group.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_pending_time_logic.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_section_head.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_diff_task_list_motion.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 
 class InboxTasksSection extends StatefulWidget {
@@ -68,6 +70,8 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
   final _pendingOutgoingTasks = <Task>[];
   final _pendingOutgoingByBucket = <PendingTimeBucket, bool>{};
   final _completedOutgoingTasks = <Task>[];
+  final _completingTaskIds = <String>{};
+  final _uncompletingTaskIds = <String>{};
 
   @override
   void initState() {
@@ -115,6 +119,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
           if (_completedOutgoingTasks.every((item) => item.id != task.id)) {
             _completedOutgoingTasks.add(task);
           }
+          _uncompletingTaskIds.add(task.id);
         });
       }
       widget.onTaskComplete(task, checkboxCenter);
@@ -126,6 +131,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
         if (_pendingOutgoingTasks.every((item) => item.id != task.id)) {
           _pendingOutgoingTasks.add(task);
         }
+        _completingTaskIds.add(task.id);
       });
     }
     widget.onTaskComplete(task, checkboxCenter);
@@ -136,6 +142,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
     final bucket = bucketForPendingTask(task, widget.now);
     setState(() {
       _pendingOutgoingTasks.removeWhere((item) => item.id == task.id);
+      _completingTaskIds.remove(task.id);
       _pendingOutgoingByBucket[bucket] = _pendingOutgoingTasks
           .any((item) => bucketForPendingTask(item, widget.now) == bucket);
       _pendingHasOutgoing =
@@ -147,6 +154,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
     if (_completedOutgoingTasks.every((item) => item.id != task.id)) return;
     setState(() {
       _completedOutgoingTasks.removeWhere((item) => item.id == task.id);
+      _uncompletingTaskIds.remove(task.id);
     });
   }
 
@@ -154,7 +162,17 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final pendingGroups = _pendingGroupsWithOutgoing();
-    final completedAll = widget.completed;
+    final completedAll = widget.completed
+        .where((task) => !_completingTaskIds.contains(task.id))
+        .toList(growable: false);
+    final completedCount = completedAll.length +
+        _completedOutgoingTasks
+            .where(
+              (task) =>
+                  _uncompletingTaskIds.contains(task.id) &&
+                  completedAll.every((item) => item.id != task.id),
+            )
+            .length;
     final visibleEnd = _visibleCount.clamp(0, completedAll.length);
     final hasMore = completedAll.length > visibleEnd;
     final completedVisible = completedAll.take(visibleEnd).toList();
@@ -197,6 +215,8 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                 hasOutgoing,
               ),
               onOutgoingComplete: _removePendingOutgoing,
+              completingTaskIds: _completingTaskIds,
+              uncompletingTaskIds: _uncompletingTaskIds,
               onTaskOpen: widget.onTaskOpen,
               onTaskComplete: _handleCompleteTap,
               onTaskDelete: widget.onTaskDelete,
@@ -227,20 +247,26 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
               padding: EdgeInsets.symmetric(
                 horizontal: widget.horizontalInset + AppSpacing.xs2,
               ),
-              child: InboxSectionHead(
-                title: '已完成',
-                titleStyle: (Theme.of(context).textTheme.titleLarge ??
-                        AppTypography.titleLarge)
-                    .copyWith(
-                  color: isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.textTertiary,
-                  fontWeight: FontWeight.w600,
-                ),
-                trailingWidget: InboxCompletedSectionToggle(
-                  count: completedAll.length,
-                  isExpanded: _showCompleted,
-                  onTap: _toggleCompleted,
+              child: AppPressableSurface(
+                onPressed: _toggleCompleted,
+                semanticLabel: _showCompleted ? '收起已完成任务' : '展开已完成任务',
+                child: SizedBox(
+                  width: double.infinity,
+                  child: InboxSectionHead(
+                    title: '已完成',
+                    titleStyle: (Theme.of(context).textTheme.titleLarge ??
+                            AppTypography.titleLarge)
+                        .copyWith(
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.textTertiary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    trailingWidget: InboxCompletedSectionIndicator(
+                      count: completedCount,
+                      isExpanded: _showCompleted,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -256,6 +282,10 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
             items: completedMotionItems,
             outgoingItems: _completedOutgoingTasks,
             itemKey: (task) => task.id,
+            outgoingHoldDurationFor: (task) =>
+                _uncompletingTaskIds.contains(task.id)
+                    ? AppMotion.checkboxUncheck
+                    : null,
             estimatedExtent: AppTaskStackTokens.expandedItemStride,
             onOutgoingChanged: (hasOutgoing) {
               if (_completedHasOutgoing == hasOutgoing) return;
@@ -265,6 +295,9 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
             builder: (context, task) {
               return InboxCompletedRow(
                 task: task,
+                completionMotion: _uncompletingTaskIds.contains(task.id)
+                    ? InboxTaskCompletionMotion.uncompleting
+                    : InboxTaskCompletionMotion.none,
                 onTap: () => widget.onTaskOpen(task),
                 onCompleteTap: (center) => _handleCompleteTap(task, center),
                 onDelete: () => widget.onTaskDelete(task),
@@ -299,11 +332,14 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
   List<PendingTimeGroup> _pendingGroupsWithOutgoing() {
     final groups = [
       for (final group in widget.pendingGroups)
-        PendingTimeGroup(
-          bucket: group.bucket,
-          label: group.label,
-          tasks: group.tasks,
-        ),
+        if (group.tasks.any((task) => !_uncompletingTaskIds.contains(task.id)))
+          PendingTimeGroup(
+            bucket: group.bucket,
+            label: group.label,
+            tasks: group.tasks
+                .where((task) => !_uncompletingTaskIds.contains(task.id))
+                .toList(growable: false),
+          ),
     ];
     final existingBuckets = groups.map((group) => group.bucket).toSet();
     for (final task in _pendingOutgoingTasks) {

@@ -12,14 +12,17 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/data/remote/supabase_task_client.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/capture/presentation/services/capture_draft_builder.dart';
+import 'package:allflow/features/capture/presentation/services/capture_due_at_picker.dart';
 import 'package:allflow/features/capture/presentation/services/capture_image_recognition_service.dart';
 import 'package:allflow/features/capture/presentation/services/ocr_text_cache_repository.dart';
 import 'package:allflow/features/capture/presentation/services/capture_input_sanitizer.dart';
 import 'package:allflow/features/capture/presentation/services/capture_submission_service.dart';
 import 'package:allflow/features/capture/presentation/services/capture_time_rule_parser.dart';
+import 'package:allflow/features/capture/presentation/services/capture_speech_controller.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_blocking_overlay.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_page_body.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_highlight_text_controller.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_panel_action.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
@@ -32,7 +35,6 @@ import 'package:allflow/services/ai/ai_parsing_service.dart';
 import 'package:allflow/services/ai/ai_parse_cache_repository.dart';
 import 'package:allflow/services/speech/speech_service.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
-import 'package:allflow/shared/widgets/app_time_picker.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
@@ -61,6 +63,8 @@ class CaptureFlow extends ConsumerStatefulWidget {
     this.targetSpace,
     this.speech,
     this.initialDueAt,
+    this.initialText,
+    this.initialAction,
     this.presentation = CaptureFlowPresentation.page,
     this.onDestinationOpening,
   })  : imagePicker = imagePicker ?? const _DefaultCaptureImagePicker(),
@@ -76,6 +80,8 @@ class CaptureFlow extends ConsumerStatefulWidget {
   final Space? targetSpace;
   final CaptureSpeechService? speech;
   final DateTime? initialDueAt;
+  final String? initialText;
+  final CapturePanelAction? initialAction;
   final CaptureFlowPresentation presentation;
   final VoidCallback? onDestinationOpening;
 
@@ -103,19 +109,14 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
     resolvedTitle: '',
   );
   bool _isDisposing = false;
-  bool _isStartingVoiceCapture = false;
   CaptureVoiceState _voiceState = CaptureVoiceState.idle;
-  bool _voiceSessionActive = false;
-  bool _voiceStopRequested = false;
-  bool _acceptSpeechResults = true;
-  bool _speechHadResult = false;
+  late final CaptureSpeechController _voiceController;
   Completer<void>? _aiParseCancelSignal;
   DateTime? _manualDueAtOverride;
   String? _manualDueAtSourceText;
-  Future<bool>? _speechWarmUpFuture;
-  Future<void>? _stopListeningFuture;
   Timer? _highlightEntryTimer;
   Timer? _panelFocusTimer;
+  Timer? _initialActionTimer;
   final FocusNode _inputFocusNode = FocusNode();
   final ValueNotifier<int> _processingOverlayFreezeSignal =
       ValueNotifier<int>(0);
@@ -125,12 +126,25 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _voiceController = CaptureSpeechController(
+      speech: widget.speech,
+      isActive: () => widget.isActive,
+      isDisposing: () => _isDisposing,
+      isProcessing: () => ref.read(captureDraftsProvider).isProcessing,
+      onStateChanged: _setVoiceState,
+      onText: (text, {required finalResult}) =>
+          _handleSpeechText(text, finalResult: finalResult),
+      onError: _handleSpeechError,
+    );
     _quickAddController.setHighlightOpacity(1);
+    final initialText = widget.initialText;
+    if (initialText != null) _quickAddController.text = initialText;
     _refreshSmartDecision(rebuild: false);
     if (widget.isActive) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _focusAfterRouteEntry();
+        if (widget.initialAction == null) _focusAfterRouteEntry();
         _prewarmSpeech();
+        _scheduleInitialAction();
       });
     }
   }
@@ -138,48 +152,41 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
   @override
   void didUpdateWidget(covariant CaptureFlow oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final initialText = widget.initialText;
+    if (initialText != oldWidget.initialText && initialText != null) {
+      _quickAddController.text = initialText;
+      _manualDueAtOverride = null;
+      _manualDueAtSourceText = null;
+      _refreshSmartDecision(rebuild: false);
+    }
     if (!oldWidget.isActive && widget.isActive) {
-      _acceptSpeechResults = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _focusAfterRouteEntry();
+        if (widget.initialAction == null) _focusAfterRouteEntry();
         _prewarmSpeech();
+        _scheduleInitialAction();
       });
     } else if (oldWidget.isActive && !widget.isActive) {
       _panelFocusTimer?.cancel();
+      _initialActionTimer?.cancel();
       _inputFocusNode.unfocus();
-      _requestVoiceStop('stop listening on inactive failed');
+      _voiceController.requestStop('stop listening on inactive failed');
     }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (_isDisposing || !widget.isActive || _voiceStopRequested) return;
-    final isTemporarilyInactive = state == AppLifecycleState.inactive;
-    final isBackgrounded = state == AppLifecycleState.hidden ||
-        state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached;
-    if (!isTemporarilyInactive && !isBackgrounded) return;
-
-    if (isTemporarilyInactive && !_voiceSessionActive && !_speech.isListening) {
-      return;
-    }
-    final hasVoiceActivity = _voiceSessionActive ||
-        _isStartingVoiceCapture ||
-        _voiceState != CaptureVoiceState.idle ||
-        _speech.isListening;
-    if (!hasVoiceActivity) return;
-
-    _requestVoiceStop('stop listening when app is backgrounded failed');
+    _voiceController.handleAppLifecycleState(state);
   }
 
   @override
   void dispose() {
     _isDisposing = true;
     WidgetsBinding.instance.removeObserver(this);
-    _requestVoiceStop('stop listening on dispose failed');
+    _voiceController.dispose();
     _routeAnimation?.removeStatusListener(_handleRouteAnimationStatus);
     _highlightEntryTimer?.cancel();
     _panelFocusTimer?.cancel();
+    _initialActionTimer?.cancel();
     _inputFocusNode.dispose();
     _quickAddController.dispose();
     _processingOverlayFreezeSignal.dispose();
@@ -220,6 +227,28 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
     if (!_inputFocusNode.hasFocus) {
       _inputFocusNode.requestFocus();
     }
+  }
+
+  void _scheduleInitialAction() {
+    _initialActionTimer?.cancel();
+    final action = widget.initialAction;
+    if (action == null) return;
+    _initialActionTimer = Timer(AppBottomPanelTokens.motionDuration, () {
+      _initialActionTimer = null;
+      if (!mounted || _isDisposing || !widget.isActive) return;
+      switch (action) {
+        case CapturePanelAction.camera:
+          _fireAndReport(
+            _captureImageFromCamera(),
+            'capture image from camera quick action failed',
+          );
+        case CapturePanelAction.gallery:
+          _fireAndReport(
+            _captureImageFromGallery(),
+            'capture image from gallery quick action failed',
+          );
+      }
+    });
   }
 
   @override
@@ -300,7 +329,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
                       ),
                       onRecognizedDueAtTap: _pickRecognizedDueAt,
                       onVoiceInputTap: () => _fireAndReport(
-                        _toggleVoiceCapture(),
+                        _voiceController.toggle(),
                         'toggle voice capture failed',
                       ),
                       onPhotoTap: () => _fireAndReport(
@@ -364,7 +393,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
                 voiceEnabled: true,
                 voiceUnavailableMessage: l10n.captureVoiceInitFailed,
                 onVoiceTap: () => _fireAndReport(
-                  _toggleVoiceCapture(),
+                  _voiceController.toggle(),
                   'toggle voice capture failed',
                 ),
                 onSubmit: () => _fireAndReport(
@@ -413,13 +442,6 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
     }
   }
 
-  void _requestVoiceStop(String operation) {
-    _acceptSpeechResults = false;
-    _voiceStopRequested = true;
-    _voiceSessionActive = false;
-    _fireAndReport(_stopListening(cancelAfterStop: true), operation);
-  }
-
   void _refreshSmartDecision({bool rebuild = true}) {
     if (_isDisposing) return;
     final text = _quickAddController.text.trim();
@@ -459,38 +481,13 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
     if (currentDueAt == null || !widget.isActive) return;
 
     _inputFocusNode.unfocus();
-    final now = DateTime.now();
-    final firstDate = DateTime(now.year - 1, now.month, now.day);
-    final lastDate = DateTime(now.year + 3, now.month, now.day);
-    var initialDate = DateTime(
-      currentDueAt.year,
-      currentDueAt.month,
-      currentDueAt.day,
-    );
-    if (initialDate.isBefore(firstDate)) initialDate = firstDate;
-    if (initialDate.isAfter(lastDate)) initialDate = lastDate;
-
-    final pickedDate = await showDatePicker(
+    final pickedDueAt = await pickCaptureDueAt(
       context: context,
-      initialDate: initialDate,
-      firstDate: firstDate,
-      lastDate: lastDate,
+      currentDueAt: currentDueAt,
     );
-    if (pickedDate == null || !mounted || !widget.isActive) return;
+    if (pickedDueAt == null || !mounted || !widget.isActive) return;
 
-    final pickedTime = await showAppTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(currentDueAt),
-    );
-    if (pickedTime == null || !mounted || !widget.isActive) return;
-
-    _manualDueAtOverride = DateTime(
-      pickedDate.year,
-      pickedDate.month,
-      pickedDate.day,
-      pickedTime.hour,
-      pickedTime.minute,
-    );
+    _manualDueAtOverride = pickedDueAt;
     _manualDueAtSourceText = sourceText;
     setState(() {});
   }
@@ -504,8 +501,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
   }
 
   Future<void> _handleBack() async {
-    _acceptSpeechResults = false;
-    await _stopListening();
+    await _voiceController.stopListening();
     if (!mounted) return;
     final navigator = Navigator.of(context);
     if (navigator.canPop()) {
@@ -516,20 +512,18 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
   }
 
   String _boundedCaptureInput(String text, {bool notify = true}) {
-    final trimmed = sanitizeCaptureInput(text);
-    final characters = trimmed.characters;
-    if (characters.length <= CaptureTokens.quickAddMaxInputLength) {
-      return trimmed;
-    }
-    if (notify && mounted && !_isDisposing) {
-      showAppFeedbackSnackBar(
-        context,
-        context.l10n.captureInputTooLong(
-          CaptureTokens.quickAddMaxInputLength,
-        ),
-      );
-    }
-    return characters.take(CaptureTokens.quickAddMaxInputLength).toString();
+    return boundCaptureInput(
+      text,
+      maxLength: CaptureTokens.quickAddMaxInputLength,
+      onTooLong: notify && mounted && !_isDisposing
+          ? () => showAppFeedbackSnackBar(
+                context,
+                context.l10n.captureInputTooLong(
+                  CaptureTokens.quickAddMaxInputLength,
+                ),
+              )
+          : null,
+    );
   }
 
   void _refocusAfterImagePicker() {
@@ -538,11 +532,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
   }
 
   String _formatDueAtHint(DateTime dueAt) {
-    final month = dueAt.month.toString().padLeft(2, '0');
-    final day = dueAt.day.toString().padLeft(2, '0');
-    final hour = dueAt.hour.toString().padLeft(2, '0');
-    final minute = dueAt.minute.toString().padLeft(2, '0');
-    return '$month-$day $hour:$minute';
+    return formatCaptureDueAtHint(dueAt);
   }
 }
 

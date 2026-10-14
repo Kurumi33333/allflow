@@ -9,11 +9,13 @@ class AppSlideCapsuleAction extends StatelessWidget {
     required this.action,
     required this.actionIndex,
     required this.actionCount,
+    required this.actionWidth,
   });
 
   final AppSlidableAction action;
   final int actionIndex;
   final int actionCount;
+  final double actionWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -41,20 +43,25 @@ class AppSlideCapsuleAction extends StatelessWidget {
           final maxWidth = constraints.maxWidth.isFinite
               ? constraints.maxWidth
               : AppSlidableTokens.capsuleHeight;
-          final buttonSize = maxWidth < AppSlidableTokens.capsuleHeight
-              ? maxWidth
-              : AppSlidableTokens.capsuleHeight;
+          final buttonWidth = maxWidth < actionWidth ? maxWidth : actionWidth;
           final content = AppPressableSurface(
             onPressed: action.onPressed,
             semanticLabel: action.label,
             backgroundColor: action.backgroundColor,
             boxShadow: AppShadows.iconActionSurface(isDark),
-            customBorder: AppShapes.circle(),
+            customBorder: action.showLabel
+                ? AppShapes.smoothRect(AppSlidableTokens.capsuleHeight / 2)
+                : AppShapes.circle(),
+            padding: action.showLabel
+                ? const EdgeInsets.symmetric(
+                    horizontal: AppSlidableTokens.actionLabelHorizontalPadding,
+                  )
+                : null,
             constraints: BoxConstraints(
-              minWidth: buttonSize,
-              maxWidth: buttonSize,
-              minHeight: buttonSize,
-              maxHeight: buttonSize,
+              minWidth: buttonWidth,
+              maxWidth: buttonWidth,
+              minHeight: AppSlidableTokens.capsuleHeight,
+              maxHeight: AppSlidableTokens.capsuleHeight,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.max,
@@ -65,6 +72,20 @@ class AppSlideCapsuleAction extends StatelessWidget {
                   size: AppSlidableTokens.capsuleIconSize,
                   color: Colors.white,
                 ),
+                if (action.showLabel) ...[
+                  const SizedBox(width: AppSlidableTokens.actionLabelGap),
+                  Flexible(
+                    child: Text(
+                      action.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           );
@@ -72,6 +93,10 @@ class AppSlideCapsuleAction extends StatelessWidget {
           return _SlideCapsuleReveal(
             actionIndex: actionIndex,
             actionCount: actionCount,
+            actionWidth: actionWidth,
+            revealScale: action.showLabel
+                ? AppSlidableTokens.labeledActionRevealScale
+                : AppSlidableTokens.capsuleRevealScale,
             child: content,
           );
         },
@@ -204,11 +229,15 @@ class _SlideCapsuleReveal extends StatelessWidget {
   const _SlideCapsuleReveal({
     required this.actionIndex,
     required this.actionCount,
+    required this.actionWidth,
+    required this.revealScale,
     required this.child,
   });
 
   final int actionIndex;
   final int actionCount;
+  final double actionWidth;
+  final double revealScale;
   final Widget child;
 
   @override
@@ -238,10 +267,8 @@ class _SlideCapsuleReveal extends StatelessWidget {
                   AppMotion.visibleProgress,
                 )
                 .toDouble();
-            final scale = AppSlidableTokens.capsuleRevealScale +
-                (AppMotion.visibleProgress -
-                        AppSlidableTokens.capsuleRevealScale) *
-                    value;
+            final scale =
+                revealScale + (AppMotion.visibleProgress - revealScale) * value;
             return Transform.scale(
               key: AppSlideCapsuleAction.revealScaleKey,
               scale: scale,
@@ -258,14 +285,16 @@ class _SlideCapsuleReveal extends StatelessWidget {
   }
 
   double _actionRevealProgress(ActionPaneData paneData, double paneProgress) {
-    final paneWidth = AppSlidableTokens.actionPaneWidth(actionCount);
+    final paneWidth = AppSlidableTokens.actionPaneWidth(
+      actionCount,
+      actionWidth: actionWidth,
+    );
     final exposedWidth = paneWidth * paneProgress;
     final revealOrder =
         paneData.alignment.x > 0 ? actionCount - actionIndex - 1 : actionIndex;
     final revealStart = AppSlidableTokens.outerEdgeGap +
-        AppSlidableTokens.capsuleHeight +
-        revealOrder *
-            (AppSlidableTokens.capsuleHeight + AppSlidableTokens.capsuleGap);
+        actionWidth +
+        revealOrder * (actionWidth + AppSlidableTokens.capsuleGap);
     return exposedWidth >= revealStart
         ? AppMotion.visibleProgress
         : AppMotion.hiddenProgress;

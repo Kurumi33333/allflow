@@ -1,3 +1,4 @@
+import 'package:characters/characters.dart';
 import 'package:flutter/services.dart';
 
 final RegExp captureInputDisallowedPattern = RegExp(
@@ -6,6 +7,18 @@ final RegExp captureInputDisallowedPattern = RegExp(
 
 String sanitizeCaptureInput(String input) {
   return input.replaceAll(captureInputDisallowedPattern, '').trim();
+}
+
+String boundCaptureInput(
+  String input, {
+  required int maxLength,
+  void Function()? onTooLong,
+}) {
+  final sanitized = sanitizeCaptureInput(input);
+  final characters = sanitized.characters;
+  if (characters.length <= maxLength) return sanitized;
+  onTooLong?.call();
+  return characters.take(maxLength).toString();
 }
 
 TextInputFormatter captureInputSanitizingFormatter() {

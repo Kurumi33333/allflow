@@ -1,9 +1,11 @@
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/providers/sync_provider.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
+import 'package:allflow/features/capture/presentation/services/capture_speech_controller.dart';
 import 'package:allflow/shared/widgets/app_bottom_nav.dart';
 import 'package:allflow/shared/widgets/app_motion_indexed_stack.dart';
 import 'package:allflow/shared/widgets/app_motion_opacity.dart';
@@ -22,6 +24,14 @@ class MainNavigationShell extends StatefulWidget {
     required this.onTabSelected,
     required this.onCaptureTap,
     required this.onBackToHome,
+    this.onQuickCapture,
+    this.voiceState = CaptureVoiceState.idle,
+    this.onVoiceToggle,
+    this.onPhotoCapture,
+    this.onGalleryCapture,
+    this.quickCaptureController,
+    this.onQuickCaptureInputChanged,
+    this.quickCaptureFooter,
     this.capturePanel,
     this.capturePanelVisible = false,
     this.capturePanelDismissEnabled = true,
@@ -35,6 +45,14 @@ class MainNavigationShell extends StatefulWidget {
   final ValueChanged<int> onTabSelected;
   final VoidCallback onCaptureTap;
   final VoidCallback onBackToHome;
+  final Future<bool> Function(String text)? onQuickCapture;
+  final CaptureVoiceState voiceState;
+  final VoidCallback? onVoiceToggle;
+  final ValueChanged<String>? onPhotoCapture;
+  final ValueChanged<String>? onGalleryCapture;
+  final TextEditingController? quickCaptureController;
+  final ValueChanged<String>? onQuickCaptureInputChanged;
+  final Widget? quickCaptureFooter;
   final Widget? capturePanel;
   final bool capturePanelVisible;
   final bool capturePanelDismissEnabled;
@@ -49,6 +67,12 @@ class MainNavigationShell extends StatefulWidget {
 class _MainNavigationShellState extends State<MainNavigationShell> {
   static const _spacesIndex = 2;
   static const _profileIndex = 3;
+  var _captureExpanded = false;
+
+  void _handleCaptureExpandedChanged(bool expanded) {
+    if (_captureExpanded == expanded) return;
+    setState(() => _captureExpanded = expanded);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,11 +83,36 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     final captureFabRight = contentInset > AppSpacing.pageHorizontal
         ? contentInset
         : AppSpacing.pageHorizontal;
-    final actionBottom =
-        MediaQuery.viewPaddingOf(context).bottom + 72 + AppSpacing.sm;
-    final captureLabel = AppLocalizations.of(context)?.navCapture ?? '捕获';
+    final viewPaddingBottom = MediaQuery.viewPaddingOf(context).bottom;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final keyboardOverlap = (keyboardInset - viewPaddingBottom)
+        .clamp(0.0, double.infinity)
+        .toDouble();
+    final keyboardOpen = keyboardOverlap > 0;
+    final navigationBarOffset =
+        (72.0 - keyboardOverlap).clamp(0.0, 72.0).toDouble();
+    final actionBottom = viewPaddingBottom +
+        keyboardOverlap +
+        navigationBarOffset +
+        AppSpacing.sm;
+    final l10n = AppLocalizations.of(context);
+    final captureLabel = l10n?.navCapture ?? '捕获';
+    final quickCaptureHint = l10n?.captureQuickAddHint ?? '快速添加任务…';
+    final voiceCaptureLabel = l10n?.captureVoiceStartTooltip ?? '语音输入';
+    final voiceCaptureCancelLabel = l10n?.captureVoiceCancelTooltip ?? '取消启动';
+    final voiceCaptureStopLabel = l10n?.captureVoiceStopTooltip ?? '停止语音输入';
+    final photoCaptureLabel = l10n?.capturePhoto ?? '拍照';
+    final galleryCaptureLabel = l10n?.captureGallery ?? '相册';
     final showCaptureFab = widget.selectedIndex != _spacesIndex &&
         widget.selectedIndex != _profileIndex;
+    final contentKeyboardInset = keyboardOpen && showCaptureFab
+        ? keyboardInset +
+            (_captureExpanded
+                ? AppActionTokens.captureFabSize + AppSpacing.sm
+                : 0.0)
+        : 0.0;
+    final captureFabVisible =
+        showCaptureFab && (!keyboardOpen || _captureExpanded);
     return PopScope(
       canPop: !widget.capturePanelVisible && widget.selectedIndex == 0,
       onPopInvokedWithResult: (didPop, result) {
@@ -89,14 +138,17 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             body: Stack(
               fit: StackFit.expand,
               children: [
-                AppMotionIndexedStack(
-                  index: widget.selectedIndex,
-                  children: widget.pages,
+                Padding(
+                  padding: EdgeInsets.only(bottom: contentKeyboardInset),
+                  child: AppMotionIndexedStack(
+                    index: widget.selectedIndex,
+                    children: widget.pages,
+                  ),
                 ),
                 _SyncStatusOverlay(
                   statusOverride: widget.syncStatus,
                 ),
-                if (showCaptureFab)
+                if (captureFabVisible)
                   Positioned(
                     right: captureFabRight,
                     bottom: actionBottom,
@@ -105,6 +157,27 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                       onPressed: widget.onCaptureTap,
                       tooltip: captureLabel,
                       semanticLabel: captureLabel,
+                      onQuickCapture: widget.onQuickCapture,
+                      onExpandedChanged: _handleCaptureExpandedChanged,
+                      onVoiceTap: widget.onVoiceToggle,
+                      voiceIsStarting:
+                          widget.voiceState == CaptureVoiceState.starting,
+                      voiceIsListening:
+                          widget.voiceState == CaptureVoiceState.listening,
+                      onPhotoCapture: widget.onPhotoCapture,
+                      onGalleryCapture: widget.onGalleryCapture,
+                      quickCaptureController: widget.quickCaptureController,
+                      onQuickCaptureInputChanged:
+                          widget.onQuickCaptureInputChanged,
+                      quickCaptureFooter: widget.quickCaptureFooter,
+                      quickCaptureHint: quickCaptureHint,
+                      quickCaptureSubmitTooltip: captureLabel,
+                      attachmentTooltip: '添加附件',
+                      voiceCaptureTooltip: voiceCaptureLabel,
+                      voiceCaptureCancelTooltip: voiceCaptureCancelLabel,
+                      voiceCaptureStopTooltip: voiceCaptureStopLabel,
+                      photoCaptureLabel: photoCaptureLabel,
+                      galleryCaptureLabel: galleryCaptureLabel,
                     ),
                   ),
               ],
