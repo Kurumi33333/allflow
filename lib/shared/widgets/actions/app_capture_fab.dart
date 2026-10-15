@@ -30,6 +30,7 @@ class AppCaptureFab extends StatefulWidget {
     this.onGalleryCapture,
     this.quickCaptureController,
     this.onQuickCaptureInputChanged,
+    this.expandRequest = 0,
     this.quickCaptureFooter,
     this.quickCaptureHint,
     this.quickCaptureSubmitTooltip,
@@ -54,6 +55,7 @@ class AppCaptureFab extends StatefulWidget {
   final ValueChanged<String>? onGalleryCapture;
   final TextEditingController? quickCaptureController;
   final ValueChanged<String>? onQuickCaptureInputChanged;
+  final int expandRequest;
   final Widget? quickCaptureFooter;
   final String? quickCaptureHint;
   final String? quickCaptureSubmitTooltip;
@@ -112,6 +114,11 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
   @override
   void didUpdateWidget(covariant AppCaptureFab oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.expandRequest != widget.expandRequest) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _expand();
+      });
+    }
     if (widget.quickCaptureFooter != null) {
       _retainedQuickCaptureFooter = widget.quickCaptureFooter;
     } else if (_expanded) {
@@ -150,6 +157,7 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
   }
 
   void _expand() {
+    if (_expanded || _submitting) return;
     setState(() => _expanded = true);
     widget.onExpandedChanged?.call(true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
