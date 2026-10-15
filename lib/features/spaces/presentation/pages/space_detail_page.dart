@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:allflow/core/auth/current_user.dart';
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
@@ -8,8 +10,18 @@ import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
-import 'package:allflow/features/capture/presentation/widgets/capture_panel.dart';
+import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
+import 'package:allflow/features/capture/presentation/services/capture_draft_builder.dart';
+import 'package:allflow/features/capture/presentation/services/capture_due_at_picker.dart';
+import 'package:allflow/features/capture/presentation/services/capture_input_sanitizer.dart';
+import 'package:allflow/features/capture/presentation/services/capture_speech_controller.dart';
+import 'package:allflow/features/capture/presentation/services/capture_submission_service.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_panel_action.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_quick_add_section.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
+import 'package:allflow/features/notifications/data/reminder_repository.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
+import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:allflow/shared/widgets/actions/app_capture_fab.dart';
 import 'package:allflow/features/spaces/presentation/widgets/rename_space_dialog.dart';
 import 'package:allflow/features/spaces/presentation/widgets/space_activity_feed.dart';
@@ -20,9 +32,12 @@ import 'package:allflow/features/spaces/presentation/providers/spaces_provider.d
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
+import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
 import 'package:allflow/shared/widgets/shared_task_card.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
+import 'package:allflow/models/task.dart';
+import 'package:allflow/services/notifications/notification_scheduler.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
@@ -32,11 +47,10 @@ import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
-import 'package:allflow/shared/widgets/app_modal_bottom_panel.dart';
 import 'package:allflow/shared/widgets/app_skeleton.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/auth/current_user.dart';
+import 'package:uuid/uuid.dart';
 
 enum _SpaceDetailMenuAction { members, rename, delete }
 
@@ -49,16 +63,54 @@ class SpaceDetailPage extends ConsumerStatefulWidget {
   ConsumerState<SpaceDetailPage> createState() => _SpaceDetailPageState();
 }
 
-class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
+class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
+    with WidgetsBindingObserver {
   bool _showIgnoredTasks = false;
-  bool _capturePanelCreated = false;
-  bool _capturePanelVisible = false;
+  bool _isDisposing = false;
+  bool _isCreatingSharedTask = false;
+  bool _captureFabExpanded = false;
+  int _captureExpandRequest = 0;
+  CaptureVoiceState _captureVoiceState = CaptureVoiceState.idle;
+  final _quickCaptureController = TextEditingController();
+  final _captureSubmission = const CaptureSubmissionService();
+  late CaptureSubmissionDecision _captureDecision;
+  late final CaptureSpeechController _captureSpeechController;
+  DateTime? _quickCaptureDueAtOverride;
+  String? _quickCaptureDueAtSourceText;
   late Space _space;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _space = widget.space;
+    _captureDecision = _captureSubmission.evaluate('');
+    _captureSpeechController = CaptureSpeechController(
+      isActive: () => mounted,
+      isDisposing: () => _isDisposing,
+      isProcessing: () => _isCreatingSharedTask,
+      onStateChanged: (state) {
+        if (mounted && !_isDisposing) {
+          setState(() => _captureVoiceState = state);
+        }
+      },
+      onText: _applyQuickCaptureSpeechText,
+      onError: _showQuickCaptureSpeechError,
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _captureSpeechController.handleAppLifecycleState(state);
+  }
+
+  @override
+  void dispose() {
+    _isDisposing = true;
+    WidgetsBinding.instance.removeObserver(this);
+    _captureSpeechController.dispose();
+    _quickCaptureController.dispose();
+    super.dispose();
   }
 
   @override
@@ -103,17 +155,220 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
     setState(() => _showIgnoredTasks = false);
   }
 
-  void _openCreateSharedTask() {
-    if (_capturePanelVisible) return;
+  void _requestCreateTask() {
+    setState(() => _captureExpandRequest++);
+  }
+
+  void _refreshQuickCaptureDecision(String text) {
+    final normalizedText = text.trim();
+    if (_quickCaptureDueAtSourceText != null &&
+        _quickCaptureDueAtSourceText != normalizedText) {
+      _quickCaptureDueAtOverride = null;
+      _quickCaptureDueAtSourceText = null;
+    }
+    _captureDecision = _captureSubmission.evaluate(normalizedText);
+    if (mounted) setState(() {});
+  }
+
+  DateTime? get _quickCaptureDueAt {
+    final text = _quickCaptureController.text.trim();
+    if (_quickCaptureDueAtSourceText == text) {
+      return _quickCaptureDueAtOverride;
+    }
+    return _captureDecision.parseResult.dueAt;
+  }
+
+  Widget? _buildQuickCaptureFooter() {
+    final dueAt = _quickCaptureDueAt;
+    if (dueAt == null) return null;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: CaptureRecognizedDueAtChip(
+        label: formatCaptureDueAtHint(dueAt),
+        onPressed: _pickQuickCaptureDueAt,
+      ),
+    );
+  }
+
+  Future<void> _pickQuickCaptureDueAt() async {
+    final sourceText = _quickCaptureController.text.trim();
+    final currentDueAt = _quickCaptureDueAt;
+    if (sourceText.isEmpty || currentDueAt == null) return;
+    FocusScope.of(context).unfocus();
+    final dueAt = await pickCaptureDueAt(
+      context: context,
+      currentDueAt: currentDueAt,
+    );
+    if (dueAt == null || !mounted) return;
     setState(() {
-      _capturePanelCreated = true;
-      _capturePanelVisible = true;
+      _quickCaptureDueAtOverride = dueAt;
+      _quickCaptureDueAtSourceText = sourceText;
     });
   }
 
-  void _closeCreateSharedTask() {
-    if (!_capturePanelVisible) return;
-    setState(() => _capturePanelVisible = false);
+  bool _applyQuickCaptureSpeechText(
+    String text, {
+    required bool finalResult,
+  }) {
+    if (!mounted || _isDisposing) return false;
+    final boundedText = boundCaptureInput(
+      text,
+      maxLength: CaptureTokens.quickAddMaxInputLength,
+      onTooLong: finalResult
+          ? () => showAppFeedbackSnackBar(
+                context,
+                context.l10n.captureInputTooLong(
+                  CaptureTokens.quickAddMaxInputLength,
+                ),
+              )
+          : null,
+    );
+    if (boundedText.isEmpty) return false;
+    _quickCaptureController.text = boundedText;
+    _quickCaptureController.selection =
+        TextSelection.collapsed(offset: boundedText.length);
+    _refreshQuickCaptureDecision(boundedText);
+    return true;
+  }
+
+  void _showQuickCaptureSpeechError(String errorMessage) {
+    if (!mounted || _isDisposing) return;
+    final noSpeechError = errorMessage == 'error_speech_timeout' ||
+        errorMessage == 'error_no_match';
+    showAppFeedbackSnackBar(
+      context,
+      noSpeechError
+          ? context.l10n.captureVoiceNoSpeech
+          : errorMessage == 'initialization_failed'
+              ? context.l10n.captureVoiceInitFailed
+              : context.l10n.captureVoiceRecognitionFailed,
+    );
+  }
+
+  void _toggleQuickCaptureVoice() {
+    AppLog.fireAndReport(
+      _captureSpeechController.toggle(),
+      module: 'capture',
+      operation: 'toggle space task voice capture failed',
+    );
+  }
+
+  void _openCaptureWithAction(String text, CapturePanelAction action) {
+    if (_captureSpeechController.isActive) {
+      _captureSpeechController.requestStop(
+        'stop space task voice capture before opening capture page',
+      );
+    }
+    Navigator.of(context).push(
+      appSecondaryPageRoute(
+        builder: (_) => CapturePage(
+          targetSpace: _space,
+          initialText: text.isEmpty ? null : text,
+          initialAction: action,
+        ),
+      ),
+    );
+  }
+
+  Future<bool> _createSharedTasksFromQuickCapture(String rawText) async {
+    final text = boundCaptureInput(
+      rawText,
+      maxLength: CaptureTokens.quickAddMaxInputLength,
+      onTooLong: () => showAppFeedbackSnackBar(
+        context,
+        context.l10n.captureInputTooLong(CaptureTokens.quickAddMaxInputLength),
+      ),
+    );
+    if (text.isEmpty || _isCreatingSharedTask) return false;
+
+    setState(() => _isCreatingSharedTask = true);
+    try {
+      final userId = currentUserIdOrLocal();
+      final settings = ref.read(settingsProvider);
+      final decision = _captureSubmission.evaluate(text);
+      final dueAt = _quickCaptureDueAtSourceText == text
+          ? _quickCaptureDueAtOverride
+          : decision.parseResult.dueAt;
+      final tasks =
+          dueAt != null && decision.parseResult.cleanedText.trim().isNotEmpty
+              ? [
+                  Task(
+                    id: const Uuid().v4(),
+                    userId: userId,
+                    title: decision.resolvedTitle,
+                    dueAt: dueAt,
+                    status: TaskStatus.pending,
+                    sourceText: settings.saveSourceText ? text : null,
+                  ),
+                ]
+              : const CaptureDraftBuilder().buildFromText(
+                  text: text,
+                  userId: userId,
+                  saveSourceText: settings.saveSourceText,
+                  dueAtOverride: dueAt,
+                );
+
+      for (final task in tasks) {
+        final created =
+            await ref.read(sharedTasksProvider.notifier).addSharedTask(
+                  SharedTask.fromTask(
+                    task,
+                    spaceId: _space.id,
+                    spaceName: _space.name,
+                    createdBy: userId,
+                    postedBy: publisherNameFrom(settings.displayName),
+                  ),
+                );
+        final reminderTask = Task(
+          id: created.id,
+          userId: userId,
+          title: created.title,
+          dueAt: created.dueAt,
+        );
+        final reminderLeadMinutes = schedulableTaskReminderLeadMinutes(
+          dueAt: created.dueAt,
+          now: DateTime.now(),
+          leadMinutes: fallbackReminderLeadMinutes,
+        );
+        AppLog.fireAndReport(
+          _syncRemindersForSavedTask(reminderTask, reminderLeadMinutes),
+          module: 'shared-task',
+          operation: 'sync quick-created shared task reminders failed',
+        );
+      }
+      return tasks.isNotEmpty;
+    } catch (error, stackTrace) {
+      AppLog.error(
+        'shared-task',
+        'quick capture create failed',
+        error,
+        stackTrace,
+      );
+      if (mounted) {
+        showAppFeedbackSnackBar(context, context.l10n.sharedTaskSaveFailed);
+      }
+      return false;
+    } finally {
+      if (mounted) setState(() => _isCreatingSharedTask = false);
+    }
+  }
+
+  Future<void> _syncRemindersForSavedTask(
+    Task task,
+    Iterable<int> leadMinutes,
+  ) async {
+    try {
+      await ref.read(reminderRepositoryProvider).replaceForTask(
+            task: task,
+            leadMinutes: leadMinutes,
+          );
+      await NotificationScheduler.instance.rebuildForTask(
+        task,
+        leadMinutes: leadMinutes,
+      );
+    } catch (_) {
+      // Shared task creation already succeeded; notification setup is best effort.
+    }
   }
 
   void _openEditSharedTask(SharedTask task) {
@@ -218,17 +473,18 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
         ref.watch(spaceMembersProvider(_space.id)).valueOrNull ?? const [];
     final canPublish =
         ref.watch(sharedTaskCanPublishProvider(_space.id)).value ?? false;
-    final showCreateFab =
-        canPublish && (activeTasks.isNotEmpty || activeTasksLoading);
+    final showCreateFab = canPublish;
     final currentUserId = currentUserIdOrLocal();
     final canManageSpaceTasks = permission?.canManageMembers == true;
     final isActiveMember = permission?.status?.name == 'active';
     final inviteCode = _space.resolvedInviteCode;
     final hasInviteCode = inviteCode.isNotEmpty;
     final bottomInset = AppPageLayoutTokens.bottomInset(context);
-    final captureProcessing = ref.watch(
-      captureDraftsProvider.select((value) => value.isProcessing),
-    );
+    final viewPaddingBottom = MediaQuery.viewPaddingOf(context).bottom;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final keyboardOverlap = (keyboardInset - viewPaddingBottom)
+        .clamp(0.0, double.infinity)
+        .toDouble();
 
     return AppLargeTitlePageScaffold(
       title: _space.name,
@@ -365,12 +621,14 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
                       ? l10n.spacesNoIgnoredTasks
                       : l10n.spacesSharedPoolEmpty,
                   variant: AppEmptyStateVariant.quiet,
-                  actionLabel: !_showIgnoredTasks && canPublish
-                      ? l10n.sharedTaskCreateTitle
-                      : null,
-                  onAction: !_showIgnoredTasks && canPublish
-                      ? _openCreateSharedTask
-                      : null,
+                  actionLabel:
+                      !_showIgnoredTasks && canPublish && !_captureFabExpanded
+                          ? l10n.sharedTaskCreateTitle
+                          : null,
+                  onAction:
+                      !_showIgnoredTasks && canPublish && !_captureFabExpanded
+                          ? _requestCreateTask
+                          : null,
                 ),
             ]),
           ),
@@ -442,24 +700,45 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage> {
         if (showCreateFab)
           Positioned(
             right: AppSpacing.pageHorizontal,
-            bottom: MediaQuery.paddingOf(context).bottom +
-                AppSpacing.pageHorizontal,
+            bottom: viewPaddingBottom +
+                keyboardOverlap +
+                (keyboardOverlap > 0
+                    ? AppSpacing.sm
+                    : AppSpacing.pageHorizontal),
             child: AppCaptureFab(
-              onPressed: _openCreateSharedTask,
+              key: const Key('space-detail-capture-fab'),
+              onPressed: _requestCreateTask,
               tooltip: l10n.sharedTaskCreateTitle,
               semanticLabel: l10n.sharedTaskCreateTitle,
-            ),
-          ),
-        if (_capturePanelCreated)
-          AppModalBottomPanel(
-            visible: _capturePanelVisible,
-            dismissEnabled: !captureProcessing,
-            onDismiss: _closeCreateSharedTask,
-            child: CapturePanel(
-              key: const Key('space-detail-capture-panel'),
-              isActive: _capturePanelVisible,
-              targetSpace: _space,
-              onDestinationOpening: _closeCreateSharedTask,
+              onQuickCapture: _createSharedTasksFromQuickCapture,
+              onExpandedChanged: (expanded) {
+                if (_captureFabExpanded == expanded) return;
+                setState(() => _captureFabExpanded = expanded);
+              },
+              onVoiceTap: _toggleQuickCaptureVoice,
+              voiceIsStarting: _captureVoiceState == CaptureVoiceState.starting,
+              voiceIsListening:
+                  _captureVoiceState == CaptureVoiceState.listening,
+              onPhotoCapture: (text) => _openCaptureWithAction(
+                text,
+                CapturePanelAction.camera,
+              ),
+              onGalleryCapture: (text) => _openCaptureWithAction(
+                text,
+                CapturePanelAction.gallery,
+              ),
+              quickCaptureController: _quickCaptureController,
+              onQuickCaptureInputChanged: _refreshQuickCaptureDecision,
+              expandRequest: _captureExpandRequest,
+              quickCaptureFooter: _buildQuickCaptureFooter(),
+              quickCaptureHint: l10n.captureQuickAddHint,
+              quickCaptureSubmitTooltip: l10n.sharedTaskCreateTitle,
+              attachmentTooltip: '添加附件',
+              voiceCaptureTooltip: l10n.captureVoiceStartTooltip,
+              voiceCaptureCancelTooltip: l10n.captureVoiceCancelTooltip,
+              voiceCaptureStopTooltip: l10n.captureVoiceStopTooltip,
+              photoCaptureLabel: l10n.capturePhoto,
+              galleryCaptureLabel: l10n.captureGallery,
             ),
           ),
       ],
