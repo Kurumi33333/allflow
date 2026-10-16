@@ -37,14 +37,12 @@ class AppEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final isInline = variant == AppEmptyStateVariant.inline;
     final isQuiet = variant != AppEmptyStateVariant.standard;
-    final badgeBackgroundColor = isQuiet
-        ? (isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted)
-        : (isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight);
-    final badgeIconColor = isQuiet
-        ? (isDark ? AppColors.darkTextTertiary : AppColors.iconTertiary)
-        : (isDark ? AppColors.darkPrimary : AppColors.primary);
+    final badgeBackgroundColor =
+        isQuiet ? colors.surfaceMuted : colors.primaryLight;
+    final badgeIconColor = isQuiet ? colors.textTertiary : colors.primary;
     final iconBadge = AppIconBadge(
       icon: icon,
       backgroundColor: badgeBackgroundColor,

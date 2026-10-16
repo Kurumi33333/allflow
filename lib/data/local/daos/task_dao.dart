@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/data/local/tables/local_tasks.dart';
 import 'package:allflow/models/space_task_stats.dart';
+import 'package:allflow/models/task.dart';
 
 part 'task_dao.g.dart';
 
@@ -89,6 +90,53 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
 
   Future<bool> updateRow(LocalTasksCompanion entry) =>
       update(localTasks).replace(entry);
+
+  Future<int> updatePendingIfUnchanged({
+    required String id,
+    required DateTime expectedUpdatedAt,
+    required LocalTasksCompanion changes,
+    String? recurrenceSourceTaskId,
+  }) {
+    return (update(localTasks)
+          ..where(
+            (t) =>
+                t.id.equals(id) &
+                t.updatedAt.equals(expectedUpdatedAt) &
+                t.isCompleted.equals(false) &
+                t.status.isNotValue('completed') &
+                t.deletedAt.isNull() &
+                (recurrenceSourceTaskId == null
+                    ? const Constant(true)
+                    : t.recurrenceSourceTaskId.equals(recurrenceSourceTaskId)),
+          ))
+        .write(changes);
+  }
+
+  Future<int> restoreCompletionIfUnchanged({
+    required String id,
+    required DateTime expectedUpdatedAt,
+    required TaskStatus restoredStatus,
+    required DateTime? completedAt,
+    required DateTime updatedAt,
+  }) {
+    return (update(localTasks)
+          ..where(
+            (t) =>
+                t.id.equals(id) &
+                t.updatedAt.equals(expectedUpdatedAt) &
+                t.isCompleted.equals(true) &
+                t.status.equals('completed') &
+                t.deletedAt.isNull(),
+          ))
+        .write(
+      LocalTasksCompanion(
+        isCompleted: const Value(false),
+        status: Value(restoredStatus.name),
+        completedAt: Value(completedAt),
+        updatedAt: Value(updatedAt),
+      ),
+    );
+  }
 
   Future<void> updateCourseNamesByCourseId(
       Map<String, String> namesById) async {

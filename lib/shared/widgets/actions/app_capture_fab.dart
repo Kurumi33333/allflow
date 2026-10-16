@@ -7,6 +7,8 @@ import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
@@ -21,6 +23,7 @@ class AppCaptureFab extends StatefulWidget {
     required this.tooltip,
     this.semanticLabel,
     this.buttonKey,
+    this.onCaptureUsed,
     this.onQuickCapture,
     this.onExpandedChanged,
     this.onVoiceTap,
@@ -34,6 +37,9 @@ class AppCaptureFab extends StatefulWidget {
     this.quickCaptureFooter,
     this.quickCaptureHint,
     this.quickCaptureSubmitTooltip,
+    this.quickCaptureExpandTooltip = '展开编辑',
+    this.quickCaptureEditorTitle = '编辑识别内容',
+    this.quickCaptureEditorCloseTooltip = '完成编辑',
     this.attachmentTooltip = '添加附件',
     this.voiceCaptureTooltip = '语音输入',
     this.voiceCaptureCancelTooltip = '取消启动',
@@ -46,6 +52,7 @@ class AppCaptureFab extends StatefulWidget {
   final String tooltip;
   final String? semanticLabel;
   final Key? buttonKey;
+  final VoidCallback? onCaptureUsed;
   final Future<bool> Function(String text)? onQuickCapture;
   final ValueChanged<bool>? onExpandedChanged;
   final VoidCallback? onVoiceTap;
@@ -59,6 +66,9 @@ class AppCaptureFab extends StatefulWidget {
   final Widget? quickCaptureFooter;
   final String? quickCaptureHint;
   final String? quickCaptureSubmitTooltip;
+  final String quickCaptureExpandTooltip;
+  final String quickCaptureEditorTitle;
+  final String quickCaptureEditorCloseTooltip;
   final String attachmentTooltip;
   final String voiceCaptureTooltip;
   final String voiceCaptureCancelTooltip;
@@ -85,6 +95,11 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
   void initState() {
     super.initState();
     _bindController(widget.quickCaptureController);
+    if (widget.expandRequest > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _expand();
+      });
+    }
   }
 
   @override
@@ -169,6 +184,7 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
     if (_expanded) {
       _collapse();
     } else {
+      widget.onCaptureUsed?.call();
       _expand();
     }
   }
@@ -188,6 +204,7 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
   }
 
   void _selectAttachment(_CaptureAttachmentAction action) {
+    widget.onCaptureUsed?.call();
     final text = _controller.text.trim();
     if (_voiceActive) _toggleVoiceCapture();
     _clearController();
@@ -205,6 +222,7 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
 
   void _toggleVoiceCapture() {
     if (_submitting || !_expanded || widget.onVoiceTap == null) return;
+    widget.onCaptureUsed?.call();
     widget.onVoiceTap!.call();
   }
 
@@ -229,6 +247,7 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
       return;
     }
 
+    widget.onCaptureUsed?.call();
     _focusNode.unfocus();
     setState(() => _submitting = true);
     final saved = await widget.onQuickCapture!(text);
@@ -243,6 +262,88 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
     _clearController();
     setState(() => _showSaved = true);
     _successTimer = Timer(AppMotion.fast, _collapse);
+  }
+
+  Future<void> _openExpandedEditor() async {
+    if (!_expanded || _submitting) return;
+    _focusNode.unfocus();
+    await showDialog<void>(
+      context: context,
+      useSafeArea: false,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        final colors = AppColors.of(dialogContext);
+        return Dialog.fullscreen(
+          backgroundColor: colors.surfaceRaised,
+          child: Scaffold(
+            backgroundColor: colors.surfaceRaised,
+            appBar: AppBar(
+              backgroundColor: colors.surfaceRaised,
+              surfaceTintColor: Colors.transparent,
+              leadingWidth: 56,
+              leading: AppIconButton(
+                icon: AppIcons.close,
+                tooltip: widget.quickCaptureEditorCloseTooltip,
+                semanticLabel: widget.quickCaptureEditorCloseTooltip,
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                variant: AppActionVariant.tertiary,
+                size: AppActionSize.sm,
+                buttonSize: 40,
+                iconSize: 20,
+                shadowEnabled: false,
+              ),
+              title: Text(
+                widget.quickCaptureEditorTitle,
+                style: AppTypography.titleLarge.copyWith(
+                  color: colors.textPrimary,
+                ),
+              ),
+            ),
+            body: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.pageHorizontal,
+                  AppSpacing.md,
+                  AppSpacing.pageHorizontal,
+                  AppSpacing.md,
+                ),
+                child: TextField(
+                  controller: _controller,
+                  autofocus: true,
+                  keyboardType: TextInputType.multiline,
+                  textInputAction: TextInputAction.newline,
+                  textAlignVertical: TextAlignVertical.top,
+                  expands: true,
+                  maxLines: null,
+                  style: AppTypography.bodyLarge.copyWith(
+                    color: colors.textPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: widget.quickCaptureHint ?? '记下一件事…',
+                    hintStyle: AppTypography.bodyLarge.copyWith(
+                      color: colors.textTertiary,
+                    ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    filled: false,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                  onChanged: (value) {
+                    widget.onCaptureUsed?.call();
+                    widget.onQuickCaptureInputChanged?.call(value);
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    if (!mounted) return;
+    if (_expanded) _focusNode.requestFocus();
   }
 
   @override
@@ -317,13 +418,13 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
   }
 
   Widget _buildComposer(BuildContext context, double width, double progress) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primary = AppColors.of(context).primary;
-    final surface =
-        isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
-    final foreground =
-        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
-    final borderColor = isDark ? AppColors.darkBorder : AppColors.borderSubtle;
+    final colors = AppColors.of(context);
+    final primary = colors.primary;
+    final surface = colors.surfaceRaised;
+    final foreground = colors.textPrimary;
+    final borderColor = colors.borderSubtle;
+    final hasLongInput = _controller.text.contains('\n') ||
+        _controller.text.length > CaptureTokens.quickAddExpandedInputThreshold;
     final shape = AppShapes.smoothRect(
       AppActionTokens.captureFabSize / 2 +
           (AppRadius.button - AppActionTokens.captureFabSize / 2) * progress,
@@ -336,244 +437,290 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        SizedBox(
-          width: width,
-          height: AppActionTokens.captureFabSize,
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: Color.lerp(primary, surface, progress),
-              shape: shape,
-              shadows: AppMotion.reduceExpensiveEffects(context)
-                  ? const []
-                  : [
-                      BoxShadow(
-                        color: primary.withValues(
-                          alpha: AppActionTokens.captureFabShadowAlpha *
-                              (1 - progress * 0.55),
+        SingleMotionBuilder(
+          motion: AppMotion.inlineSearchMotion(context),
+          value: _expanded && hasLongInput
+              ? CaptureTokens.quickAddMaxHeight
+              : AppActionTokens.captureFabSize.toDouble(),
+          builder: (context, animatedHeight, _) => SizedBox(
+            width: width,
+            height: animatedHeight,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: Color.lerp(primary, surface, progress),
+                shape: shape,
+                shadows: AppMotion.reduceExpensiveEffects(context)
+                    ? const []
+                    : [
+                        BoxShadow(
+                          color: primary.withValues(
+                            alpha: AppActionTokens.captureFabShadowAlpha *
+                                (1 - progress * 0.55),
+                          ),
+                          blurRadius:
+                              AppActionTokens.captureFabShadowBlurRadius,
+                          offset: AppActionTokens.captureFabShadowOffset,
                         ),
-                        blurRadius: AppActionTokens.captureFabShadowBlurRadius,
-                        offset: AppActionTokens.captureFabShadowOffset,
-                      ),
-                    ],
-            ),
-            child: Material(
-              color: Colors.transparent,
-              shape: shape,
-              clipBehavior: Clip.antiAlias,
-              child: Stack(
-                children: [
-                  Positioned(
-                    left: 4,
-                    top: 4,
-                    width: 48,
-                    height: 48,
-                    child: _expanded
-                        ? IgnorePointer(
-                            ignoring: _submitting,
-                            child: Opacity(
-                              opacity: progress,
-                              child: AppHeaderRoundMenuAction<
-                                  _CaptureAttachmentAction>(
-                                icon: AppIcons.plus,
-                                tooltip: widget.attachmentTooltip,
-                                semanticLabel: widget.attachmentTooltip,
-                                requestFocus: false,
-                                placement: AppHeaderRoundMenuPlacement.above,
-                                triggerBuilder: (context, onPressed) =>
-                                    AppPressableSurface(
-                                  onPressed: onPressed,
+                      ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                shape: shape,
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: 4,
+                      top: 4,
+                      width: 48,
+                      height: 48,
+                      child: _expanded
+                          ? IgnorePointer(
+                              ignoring: _submitting,
+                              child: Opacity(
+                                opacity: progress,
+                                child: AppHeaderRoundMenuAction<
+                                    _CaptureAttachmentAction>(
+                                  icon: AppIcons.plus,
                                   tooltip: widget.attachmentTooltip,
                                   semanticLabel: widget.attachmentTooltip,
-                                  backgroundColor: Colors.transparent,
-                                  overlayColor:
-                                      Colors.black.withValues(alpha: 0.08),
-                                  customBorder: const CircleBorder(),
-                                  constraints: const BoxConstraints.tightFor(
-                                    width: 48,
-                                    height: 48,
+                                  requestFocus: false,
+                                  placement: AppHeaderRoundMenuPlacement.above,
+                                  triggerBuilder: (context, onPressed) =>
+                                      AppPressableSurface(
+                                    onPressed: onPressed,
+                                    tooltip: widget.attachmentTooltip,
+                                    semanticLabel: widget.attachmentTooltip,
+                                    backgroundColor: Colors.transparent,
+                                    overlayColor:
+                                        Colors.black.withValues(alpha: 0.08),
+                                    customBorder: const CircleBorder(),
+                                    constraints: const BoxConstraints.tightFor(
+                                      width: 48,
+                                      height: 48,
+                                    ),
+                                    child: Icon(
+                                      AppIcons.plus,
+                                      size: AppActionTokens.captureFabIconSize,
+                                      color: colors.textSecondary,
+                                    ),
                                   ),
-                                  child: Icon(
-                                    AppIcons.plus,
-                                    size: AppActionTokens.captureFabIconSize,
-                                    color: isDark
-                                        ? AppColors.darkTextSecondary
-                                        : AppColors.textSecondary,
-                                  ),
+                                  items: [
+                                    AppHeaderRoundMenuActionItem(
+                                      value: _CaptureAttachmentAction.photo,
+                                      label: widget.photoCaptureLabel,
+                                      icon: AppIcons.camera_alt_outlined,
+                                    ),
+                                    AppHeaderRoundMenuActionItem(
+                                      value: _CaptureAttachmentAction.gallery,
+                                      label: widget.galleryCaptureLabel,
+                                      icon: AppIcons.image_outlined,
+                                    ),
+                                  ],
+                                  onSelected: _selectAttachment,
                                 ),
-                                items: [
-                                  AppHeaderRoundMenuActionItem(
-                                    value: _CaptureAttachmentAction.photo,
-                                    label: widget.photoCaptureLabel,
-                                    icon: AppIcons.camera_alt_outlined,
-                                  ),
-                                  AppHeaderRoundMenuActionItem(
-                                    value: _CaptureAttachmentAction.gallery,
-                                    label: widget.galleryCaptureLabel,
-                                    icon: AppIcons.image_outlined,
-                                  ),
-                                ],
-                                onSelected: _selectAttachment,
+                              ),
+                            )
+                          : AppPressableSurface(
+                              onPressed: _submitting ? null : _toggleExpanded,
+                              tooltip: widget.tooltip,
+                              semanticLabel:
+                                  widget.semanticLabel ?? widget.tooltip,
+                              backgroundColor: Colors.transparent,
+                              overlayColor:
+                                  Colors.black.withValues(alpha: 0.08),
+                              customBorder: const CircleBorder(),
+                              constraints: const BoxConstraints.tightFor(
+                                width: 48,
+                                height: 48,
+                              ),
+                              child: Icon(
+                                AppIcons.plus,
+                                size: AppActionTokens.captureFabIconSize,
+                                color: Color.lerp(
+                                  colors.primaryForeground,
+                                  colors.textSecondary,
+                                  progress,
+                                ),
                               ),
                             ),
-                          )
-                        : AppPressableSurface(
-                            onPressed: _submitting ? null : _toggleExpanded,
-                            tooltip: widget.tooltip,
-                            semanticLabel:
-                                widget.semanticLabel ?? widget.tooltip,
-                            backgroundColor: Colors.transparent,
-                            overlayColor: Colors.black.withValues(alpha: 0.08),
-                            customBorder: const CircleBorder(),
-                            constraints: const BoxConstraints.tightFor(
-                              width: 48,
-                              height: 48,
-                            ),
-                            child: Icon(
-                              AppIcons.plus,
-                              size: AppActionTokens.captureFabIconSize,
-                              color: Color.lerp(
-                                Colors.white,
-                                isDark
-                                    ? AppColors.darkTextSecondary
-                                    : AppColors.textSecondary,
-                                progress,
-                              ),
-                            ),
+                    ),
+                    if (_expanded && inputWidth > 0)
+                      Positioned(
+                        left: AppActionTokens.captureFabSize,
+                        width: hasLongInput
+                            ? (width - AppActionTokens.captureFabSize - 8)
+                                .clamp(0.0, double.infinity)
+                                .toDouble()
+                            : inputWidth,
+                        top: hasLongInput ? AppSpacing.sm : 0,
+                        bottom: hasLongInput
+                            ? AppActionTokens.iconBtnSizeSm + AppSpacing.md
+                            : 0,
+                        child: TextField(
+                          controller: _controller,
+                          focusNode: _focusNode,
+                          onChanged: (value) {
+                            widget.onCaptureUsed?.call();
+                            widget.onQuickCaptureInputChanged?.call(value);
+                          },
+                          minLines: hasLongInput ? 1 : null,
+                          maxLines: hasLongInput
+                              ? CaptureTokens.quickAddTextMaxLines
+                              : 1,
+                          keyboardType: hasLongInput
+                              ? TextInputType.multiline
+                              : TextInputType.text,
+                          textAlignVertical: hasLongInput
+                              ? TextAlignVertical.top
+                              : const TextAlignVertical(y: -0.8),
+                          textInputAction: hasLongInput
+                              ? TextInputAction.newline
+                              : TextInputAction.done,
+                          onSubmitted: hasLongInput
+                              ? null
+                              : (_) => _submitQuickCapture(),
+                          style: AppTypography.bodyLarge.copyWith(
+                            color: foreground,
                           ),
-                  ),
-                  if (_expanded && inputWidth > 0)
+                          decoration: InputDecoration(
+                            hintText: widget.quickCaptureHint ?? '记下一件事…',
+                            hintStyle: AppTypography.bodyLarge.copyWith(
+                              color: colors.textTertiary,
+                            ),
+                            filled: false,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                            contentPadding: EdgeInsets.zero,
+                            isDense: true,
+                          ),
+                        ),
+                      ),
+                    if (_expanded && hasLongInput)
+                      Positioned(
+                        right: 92,
+                        bottom: AppSpacing.sm,
+                        width: 40,
+                        height: 40,
+                        child: Opacity(
+                          opacity: progress,
+                          child: AppIconButton(
+                            icon: AppIcons.maximize,
+                            tooltip: widget.quickCaptureExpandTooltip,
+                            semanticLabel: widget.quickCaptureExpandTooltip,
+                            onPressed: _submitting
+                                ? null
+                                : () => unawaited(_openExpandedEditor()),
+                            variant: AppActionVariant.tertiary,
+                            size: AppActionSize.sm,
+                            shape: AppIconButtonShape.circle,
+                            buttonSize: 40,
+                            iconSize: 18,
+                            iconColor: colors.textSecondary,
+                            shadowEnabled: false,
+                          ),
+                        ),
+                      ),
                     Positioned(
-                      left: AppActionTokens.captureFabSize,
-                      width: inputWidth,
-                      top: 0,
-                      bottom: 0,
-                      child: Center(
-                        child: SizedBox(
-                          height: 48,
-                          child: TextField(
-                            controller: _controller,
-                            focusNode: _focusNode,
-                            onChanged: widget.onQuickCaptureInputChanged,
-                            maxLines: 1,
-                            textAlignVertical: const TextAlignVertical(y: -0.8),
-                            textInputAction: TextInputAction.done,
-                            onSubmitted: (_) => _submitQuickCapture(),
-                            style: TextStyle(color: foreground, fontSize: 15),
-                            decoration: InputDecoration(
-                              hintText: widget.quickCaptureHint ?? '记下一件事…',
-                              hintStyle: TextStyle(
-                                color: isDark
-                                    ? AppColors.darkTextTertiary
-                                    : AppColors.textTertiary,
-                              ),
-                              filled: false,
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              disabledBorder: InputBorder.none,
-                              contentPadding: EdgeInsets.zero,
-                            ),
+                      right: 48,
+                      top: hasLongInput ? null : 8,
+                      bottom: hasLongInput ? AppSpacing.sm : null,
+                      width: 40,
+                      height: 40,
+                      child: IgnorePointer(
+                        ignoring: !_expanded || _submitting,
+                        child: Opacity(
+                          opacity: progress,
+                          child: AppIconButton(
+                            icon: widget.voiceIsListening
+                                ? AppIcons.stop_circle
+                                : AppIcons.mic_none_outlined,
+                            tooltip: widget.voiceIsStarting
+                                ? widget.voiceCaptureCancelTooltip
+                                : widget.voiceIsListening
+                                    ? widget.voiceCaptureStopTooltip
+                                    : widget.voiceCaptureTooltip,
+                            semanticLabel: widget.voiceIsStarting
+                                ? widget.voiceCaptureCancelTooltip
+                                : widget.voiceIsListening
+                                    ? widget.voiceCaptureStopTooltip
+                                    : widget.voiceCaptureTooltip,
+                            onPressed: _expanded &&
+                                    !_submitting &&
+                                    widget.onVoiceTap != null
+                                ? _toggleVoiceCapture
+                                : null,
+                            variant: _voiceActive
+                                ? AppActionVariant.primary
+                                : AppActionVariant.tertiary,
+                            size: AppActionSize.sm,
+                            shape: AppIconButtonShape.circle,
+                            buttonSize: 40,
+                            iconSize: 20,
+                            iconColor: _voiceActive
+                                ? colors.primaryForeground
+                                : colors.textSecondary,
+                            iconWidget: widget.voiceIsStarting
+                                ? SizedBox.square(
+                                    dimension: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: colors.primaryForeground,
+                                    ),
+                                  )
+                                : null,
+                            shadowEnabled: false,
                           ),
                         ),
                       ),
                     ),
-                  Positioned(
-                    right: 48,
-                    top: 8,
-                    width: 40,
-                    height: 40,
-                    child: IgnorePointer(
-                      ignoring: !_expanded || _submitting,
-                      child: Opacity(
-                        opacity: progress,
-                        child: AppIconButton(
-                          icon: widget.voiceIsListening
-                              ? AppIcons.stop_circle
-                              : AppIcons.mic_none_outlined,
-                          tooltip: widget.voiceIsStarting
-                              ? widget.voiceCaptureCancelTooltip
-                              : widget.voiceIsListening
-                                  ? widget.voiceCaptureStopTooltip
-                                  : widget.voiceCaptureTooltip,
-                          semanticLabel: widget.voiceIsStarting
-                              ? widget.voiceCaptureCancelTooltip
-                              : widget.voiceIsListening
-                                  ? widget.voiceCaptureStopTooltip
-                                  : widget.voiceCaptureTooltip,
-                          onPressed: _expanded &&
-                                  !_submitting &&
-                                  widget.onVoiceTap != null
-                              ? _toggleVoiceCapture
-                              : null,
-                          variant: _voiceActive
-                              ? AppActionVariant.primary
-                              : AppActionVariant.tertiary,
-                          size: AppActionSize.sm,
-                          shape: AppIconButtonShape.circle,
-                          buttonSize: 40,
-                          iconSize: 20,
-                          iconColor: _voiceActive
-                              ? Colors.white
-                              : isDark
-                                  ? AppColors.darkTextSecondary
-                                  : AppColors.textSecondary,
-                          iconWidget: widget.voiceIsStarting
-                              ? const SizedBox.square(
-                                  dimension: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : null,
-                          shadowEnabled: false,
+                    Positioned(
+                      right: 4,
+                      top: hasLongInput ? null : 8,
+                      bottom: hasLongInput ? AppSpacing.sm : null,
+                      width: 40,
+                      height: 40,
+                      child: IgnorePointer(
+                        ignoring: !_expanded ||
+                            _voiceActive ||
+                            _controller.text.trim().isEmpty,
+                        child: Opacity(
+                          opacity: progress,
+                          child: AppIconButton(
+                            icon: _showSaved ? AppIcons.check : AppIcons.send,
+                            tooltip: widget.quickCaptureSubmitTooltip ??
+                                widget.tooltip,
+                            semanticLabel: widget.quickCaptureSubmitTooltip ??
+                                widget.tooltip,
+                            onPressed: _expanded &&
+                                    !_submitting &&
+                                    !_voiceActive &&
+                                    _controller.text.trim().isNotEmpty
+                                ? _submitQuickCapture
+                                : null,
+                            variant: AppActionVariant.primary,
+                            size: AppActionSize.sm,
+                            shape: AppIconButtonShape.roundedRect,
+                            buttonSize: 40,
+                            iconSize: 20,
+                            iconWidget: _submitting
+                                ? SizedBox.square(
+                                    dimension: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: colors.primaryForeground,
+                                    ),
+                                  )
+                                : null,
+                            shadowEnabled: false,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    right: 4,
-                    top: 8,
-                    width: 40,
-                    height: 40,
-                    child: IgnorePointer(
-                      ignoring: !_expanded ||
-                          _voiceActive ||
-                          _controller.text.trim().isEmpty,
-                      child: Opacity(
-                        opacity: progress,
-                        child: AppIconButton(
-                          icon: _showSaved ? AppIcons.check : AppIcons.send,
-                          tooltip: widget.quickCaptureSubmitTooltip ??
-                              widget.tooltip,
-                          semanticLabel: widget.quickCaptureSubmitTooltip ??
-                              widget.tooltip,
-                          onPressed: _expanded &&
-                                  !_submitting &&
-                                  !_voiceActive &&
-                                  _controller.text.trim().isNotEmpty
-                              ? _submitQuickCapture
-                              : null,
-                          variant: AppActionVariant.primary,
-                          size: AppActionSize.sm,
-                          shape: AppIconButtonShape.roundedRect,
-                          buttonSize: 40,
-                          iconSize: 20,
-                          iconWidget: _submitting
-                              ? const SizedBox.square(
-                                  dimension: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : null,
-                          shadowEnabled: false,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

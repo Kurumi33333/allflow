@@ -123,6 +123,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   const AppColorsExtension({
     required this.primary,
     required this.primaryLight,
+    required this.primaryStrong,
+    required this.primaryForeground,
     required this.textPrimary,
     required this.textSecondary,
     required this.textTertiary,
@@ -143,6 +145,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
 
   final Color primary;
   final Color primaryLight;
+  final Color primaryStrong;
+  final Color primaryForeground;
   final Color textPrimary;
   final Color textSecondary;
   final Color textTertiary;
@@ -163,6 +167,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   static const light = AppColorsExtension(
     primary: AppColors.primary,
     primaryLight: AppColors.primaryLight,
+    primaryStrong: AppColors.primaryStrong,
+    primaryForeground: Colors.white,
     textPrimary: AppColors.textPrimary,
     textSecondary: AppColors.textSecondary,
     textTertiary: AppColors.textTertiary,
@@ -184,6 +190,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   static const dark = AppColorsExtension(
     primary: AppColors.darkPrimary,
     primaryLight: AppColors.darkPrimaryLight,
+    primaryStrong: AppColors.primaryStrong,
+    primaryForeground: Colors.white,
     textPrimary: AppColors.darkTextPrimary,
     textSecondary: AppColors.darkTextSecondary,
     textTertiary: AppColors.darkTextTertiary,
@@ -203,16 +211,46 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   );
 
   static AppColorsExtension lightFor(AppThemePreset preset) {
-    return light.copyWith(
+    final base = light.copyWith(
       primary: preset.lightPrimary,
       primaryLight: preset.lightPrimaryLight,
+    );
+    if (!preset.isShadcn) return base;
+    return base.copyWith(
+      primaryStrong: const Color(0xFF18181B),
+      primaryForeground: const Color(0xFFFAFAFA),
+      textPrimary: const Color(0xFF09090B),
+      textSecondary: const Color(0xFF71717A),
+      textTertiary: const Color(0xFF71717A),
+      surface: const Color(0xFFFFFFFF),
+      surfaceRaised: const Color(0xFFFFFFFF),
+      surfaceSecondary: const Color(0xFFF4F4F5),
+      surfaceMuted: const Color(0xFFF4F4F5),
+      border: const Color(0xFFE4E4E7),
+      borderSubtle: const Color(0xFFE4E4E7),
+      taskCardSurface: const Color(0xFFFFFFFF),
     );
   }
 
   static AppColorsExtension darkFor(AppThemePreset preset) {
-    return dark.copyWith(
+    final base = dark.copyWith(
       primary: preset.darkPrimary,
       primaryLight: preset.darkPrimaryLight,
+    );
+    if (!preset.isShadcn) return base;
+    return base.copyWith(
+      primaryStrong: const Color(0xFFFAFAFA),
+      primaryForeground: const Color(0xFF18181B),
+      textPrimary: const Color(0xFFFAFAFA),
+      textSecondary: const Color(0xFFA1A1AA),
+      textTertiary: const Color(0xFFA1A1AA),
+      surface: const Color(0xFF09090B),
+      surfaceRaised: const Color(0xFF09090B),
+      surfaceSecondary: const Color(0xFF18181B),
+      surfaceMuted: const Color(0xFF27272A),
+      border: const Color(0xFF27272A),
+      borderSubtle: const Color(0xFF27272A),
+      taskCardSurface: const Color(0xFF18181B),
     );
   }
 
@@ -220,6 +258,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   AppColorsExtension copyWith({
     Color? primary,
     Color? primaryLight,
+    Color? primaryStrong,
+    Color? primaryForeground,
     Color? textPrimary,
     Color? textSecondary,
     Color? textTertiary,
@@ -240,6 +280,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     return AppColorsExtension(
       primary: primary ?? this.primary,
       primaryLight: primaryLight ?? this.primaryLight,
+      primaryStrong: primaryStrong ?? this.primaryStrong,
+      primaryForeground: primaryForeground ?? this.primaryForeground,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textTertiary: textTertiary ?? this.textTertiary,
@@ -268,6 +310,9 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     return AppColorsExtension(
       primary: Color.lerp(primary, other.primary, t)!,
       primaryLight: Color.lerp(primaryLight, other.primaryLight, t)!,
+      primaryStrong: Color.lerp(primaryStrong, other.primaryStrong, t)!,
+      primaryForeground:
+          Color.lerp(primaryForeground, other.primaryForeground, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       textTertiary: Color.lerp(textTertiary, other.textTertiary, t)!,

@@ -47,7 +47,9 @@ class CalendarHeatDayCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeColors = AppColors.of(context);
     final colors = resolveCalendarHeatColors(
+      themeColors: themeColors,
       isDark: isDark,
       isInVisibleMonth: isInVisibleMonth,
       isSelected: isSelected,
@@ -63,9 +65,9 @@ class CalendarHeatDayCell extends StatelessWidget {
     final secondaryLabel = showHoliday ? holidayLabel!.text : lunarLabel;
     final showSecondaryLabel = secondaryLabel != null;
     final secondaryTextColor = isSelected
-        ? AppColors.surfaceOverlay
+        ? themeColors.primaryForeground
         : !showHoliday
-            ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
+            ? themeColors.textTertiary
             : switch (holidayLabel?.kind) {
                 CalendarHolidayLabelKind.restDay =>
                   isDark ? AppColors.darkError : AppColors.error,

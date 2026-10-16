@@ -40,7 +40,6 @@ class AppSegmentedControl<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
     final colors = AppColors.of(context);
 
@@ -48,13 +47,11 @@ class AppSegmentedControl<T> extends StatelessWidget {
       height: AppActionTokens.segmentedHeight(size),
       padding: const EdgeInsets.all(AppSpacing.xs),
       decoration: ShapeDecoration(
-        color: isDark
-            ? AppColors.darkSurfaceSecondary
-            : AppColors.surfaceOverlay.withValues(alpha: 0.2),
+        color: colors.surfaceSecondary,
         shape: AppShapes.smoothRect(
           AppRadius.button,
           side: BorderSide(
-            color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+            color: colors.borderSubtle,
           ),
         ),
       ),

@@ -263,7 +263,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
               : l10n.draftsHighConfidence,
           confidenceColor: needsConfirm
               ? (isDark ? AppColors.darkError : AppColors.error)
-              : (isDark ? AppColors.darkPrimary : AppColors.primary),
+              : AppColors.of(context).primary,
           borderColor: needsConfirm
               ? (isDark ? AppColors.darkError : AppColors.error)
                   .withValues(alpha: 0.3)

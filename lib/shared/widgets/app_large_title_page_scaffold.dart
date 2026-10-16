@@ -109,12 +109,9 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
     final contentInset =
         AppPageLayoutTokens.contentHorizontalInset(viewportWidth);
     final contentWidth = AppPageLayoutTokens.contentWidth(viewportWidth);
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final effectiveBackground = widget.backgroundColor ??
-        (isDark ? AppColors.darkSurface : AppColors.background);
-    final titleColor =
-        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    final colors = AppColors.of(context);
+    final effectiveBackground = widget.backgroundColor ?? colors.surface;
+    final titleColor = colors.textPrimary;
     final scrollView = NotificationListener<ScrollNotification>(
       onNotification: _handleScrollNotification,
       child: CustomScrollView(

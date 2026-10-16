@@ -62,8 +62,8 @@ class AppChip extends StatelessWidget {
   (Color, Color) _resolveColors(bool isDark, AppColorsExtension colors) {
     if (!selected) {
       return (
-        isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
-        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+        colors.surfaceMuted,
+        colors.textSecondary,
       );
     }
 

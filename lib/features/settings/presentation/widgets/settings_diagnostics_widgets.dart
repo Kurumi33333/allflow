@@ -38,7 +38,7 @@ class SettingsDiagnosticsRow extends StatelessWidget {
     final valueColor = healthy
         ? grouped
             ? (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary)
-            : (isDark ? AppColors.darkPrimary : AppColors.primary)
+            : AppColors.of(context).primary
         : (isDark ? AppColors.darkError : AppColors.error);
 
     return Container(

@@ -39,6 +39,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final cardRadius = borderRadius ?? radius ?? AppRadius.card;
     final shadowOn = shadowEnabled ?? showShadow;
     final cardShape = AppShapes.smoothRect(cardRadius);
@@ -51,8 +52,7 @@ class AppCard extends StatelessWidget {
     );
 
     // 普通卡片不裁剪内容；可点击卡片只裁切 InkWell 水波纹到卡片形状。
-    final cardBackground = backgroundColor ??
-        (isDark ? AppColors.darkSurfaceRaised : AppColors.card);
+    final cardBackground = backgroundColor ?? colors.surfaceRaised;
     final wrappedCard = onTap == null
         ? Material(
             color: cardBackground,

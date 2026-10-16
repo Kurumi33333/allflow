@@ -17,6 +17,8 @@ class CapturePanel extends StatelessWidget {
     this.speech,
     this.initialDueAt,
     this.initialText,
+    this.initialImagePaths = const [],
+    this.initialShareId,
     this.initialAction,
   });
 
@@ -29,6 +31,8 @@ class CapturePanel extends StatelessWidget {
   final CaptureSpeechService? speech;
   final DateTime? initialDueAt;
   final String? initialText;
+  final List<String> initialImagePaths;
+  final String? initialShareId;
   final CapturePanelAction? initialAction;
 
   @override
@@ -42,6 +46,8 @@ class CapturePanel extends StatelessWidget {
       speech: speech,
       initialDueAt: initialDueAt,
       initialText: initialText,
+      initialImagePaths: initialImagePaths,
+      initialShareId: initialShareId,
       initialAction: initialAction,
       presentation: CaptureFlowPresentation.panel,
       onDestinationOpening: onDestinationOpening,

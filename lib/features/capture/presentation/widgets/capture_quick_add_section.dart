@@ -327,7 +327,7 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.caption.copyWith(
                       color: widget.hasRecognizedDueAt
-                          ? AppColors.primary
+                          ? AppColors.of(context).primary
                           : (isDark
                               ? AppColors.darkTextTertiary
                               : AppColors.textTertiary),

@@ -8,6 +8,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_menu_section.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_user_card.dart';
+import 'package:allflow/features/profile/presentation/pages/help_feedback_page.dart';
 import 'package:allflow/features/settings/presentation/providers/app_metadata_provider.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
@@ -108,22 +109,8 @@ class ProfilePage extends ConsumerWidget {
         );
         break;
       case ProfileMenuAction.help:
-        showDialog<void>(
-          context: context,
-          builder: (dialogContext) => AlertDialog(
-            shape: AppShapes.smoothRect(AppRadius.dialog),
-            title: Text(l10n.profileHelpTitle),
-            content: Text(l10n.profileHelpMessage),
-            actions: [
-              AppButton(
-                onPressed: () => Navigator.of(dialogContext).maybePop(),
-                label: l10n.commonClose,
-                variant: AppActionVariant.tertiary,
-                size: AppActionSize.sm,
-                expand: false,
-              ),
-            ],
-          ),
+        Navigator.of(context).push(
+          appSecondaryPageRoute(builder: (_) => const HelpFeedbackPage()),
         );
         break;
       case ProfileMenuAction.about:

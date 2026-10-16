@@ -90,6 +90,15 @@ enum AppThemePreset {
     lightPrimaryLight: Color(0xFFE9ECFF),
     darkPrimary: Color(0xFF98A6FF),
     darkPrimaryLight: Color(0xFF252B55),
+  ),
+  shadcn(
+    id: 'shadcn',
+    label: 'Shadcn 黑白',
+    seedColor: Color(0xFF18181B),
+    lightPrimary: Color(0xFF18181B),
+    lightPrimaryLight: Color(0xFFF4F4F5),
+    darkPrimary: Color(0xFFFAFAFA),
+    darkPrimaryLight: Color(0xFF27272A),
   );
 
   const AppThemePreset({
@@ -117,6 +126,8 @@ enum AppThemePreset {
   Color primaryLightFor(Brightness brightness) {
     return brightness == Brightness.dark ? darkPrimaryLight : lightPrimaryLight;
   }
+
+  bool get isShadcn => this == AppThemePreset.shadcn;
 
   static AppThemePreset byId(String? id) {
     for (final preset in values) {

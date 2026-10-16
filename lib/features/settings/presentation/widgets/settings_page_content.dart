@@ -44,6 +44,7 @@ class SettingsPageContent extends StatelessWidget {
     this.loadSyncDiagnostics,
     required this.onResetProfile,
     required this.onSaveProfile,
+    required this.onManageAccountData,
   });
 
   final bool isDark;
@@ -72,12 +73,13 @@ class SettingsPageContent extends StatelessWidget {
   final Future<SyncDiagnostics> Function()? loadSyncDiagnostics;
   final Future<void> Function() onResetProfile;
   final Future<void> Function() onSaveProfile;
+  final VoidCallback onManageAccountData;
 
   @override
   Widget build(BuildContext context) {
     return AppLargeTitlePageScaffold(
       title: l10n.settingsTitle,
-      backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
+      backgroundColor: AppColors.of(context).surface,
       leading: AppHeaderRoundIconAction(
         icon: AppIcons.arrow_back_ios_new,
         tooltip: l10n.navBack,
@@ -156,6 +158,7 @@ class SettingsPageContent extends StatelessWidget {
                 emailController: emailController,
                 onResetProfile: onResetProfile,
                 onSaveProfile: onSaveProfile,
+                onManageAccountData: onManageAccountData,
               ),
             ],
           ),

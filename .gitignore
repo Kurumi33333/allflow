@@ -76,3 +76,4 @@ test_artifacts/
 supabase/.temp/
 supabase/functions/.env
 /artifacts
+/node_modules/

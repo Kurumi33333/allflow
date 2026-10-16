@@ -6,12 +6,14 @@
 
 - **任务收集箱**：集中查看未完成任务、已完成任务和共享任务。
 - **智能捕获**：支持快速文本、图片 OCR、语音、手动录入，并可通过 AI 解析生成待确认草稿。
+- **系统分享**：Android 可从其他应用分享文字、链接和图片进入捕获；图片 OCR 后回填到输入框，由用户检查再提交。
 - **日历视图**：按月/日期查看任务密度和任务列表。
 - **默认提醒**：系统保留兜底提醒，可配置额外提前提醒。
 - **每日摘要**：可开启每日摘要并设置摘要时间。
 - **空间协作**：创建团队/小组空间，通过邀请码加入，发布共享任务，支持成员管理和申请审核。
 - **同步链路**：本地 Drift/SQLite 优先，使用 Supabase 同步任务、空间、成员和共享任务。
-- **多端基础**：Flutter 项目结构包含 Android、iOS、Web、macOS、Windows、Linux 目录。
+- **账号数据**：包含问题反馈、账号数据 JSON 导出和账号删除实现；对应 Supabase 迁移与 Edge Functions 部署后可用。
+- **平台状态**：Android 是当前验证平台；iOS、Web、macOS、Windows、Linux 目录不代表已完成对应平台验收。iOS 系统分享扩展尚未配置。
 
 ## 技术栈
 
@@ -21,7 +23,7 @@
 - Supabase Auth、Postgres、Edge Functions
 - Supabase Edge Function `ai-parse` 调用 AI 服务
 - `flutter_local_notifications` 本地通知
-- `speech_to_text` 语音识别
+- `sherpa_onnx` 本地语音识别与 `record` 音频采集
 - Google ML Kit OCR
 - `motor` 动效
 - `solar_icons` 图标
@@ -206,6 +208,6 @@ flutter test integration_test
 
 ## 注意事项
 
-- `pubspec.yaml` 当前描述仍是 Nowa 默认文案，可后续改为正式项目描述。
 - Supabase 迁移历史如果远端和本地不一致，先执行 `npx supabase migration list` 核对，不要直接 repair。
 - AI 解析结果只进入草稿确认流程，不应绕过用户确认直接写入正式任务。
+- 隐私与服务条款页目前是按当前代码和服务配置整理的产品说明草稿，正式公开前仍需复核部署配置与法律文本。

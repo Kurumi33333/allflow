@@ -21,10 +21,8 @@ class AppTextAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isEnabled = onPressed != null;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final color = isEnabled
-        ? (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary)
-        : AppColors.disabledText;
+    final color =
+        isEnabled ? AppColors.of(context).textPrimary : AppColors.disabledText;
 
     return AppPressableSurface(
       onPressed: onPressed,

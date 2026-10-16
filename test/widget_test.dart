@@ -213,6 +213,7 @@ void main() {
     tester,
   ) async {
     final colors = resolveCalendarHeatColors(
+      themeColors: AppColorsExtension.light,
       isDark: false,
       isInVisibleMonth: true,
       isSelected: false,

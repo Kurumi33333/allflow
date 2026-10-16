@@ -138,9 +138,7 @@ class AppBottomSheetScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final panelColor =
-        isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
+    final panelColor = AppColors.of(context).surfaceRaised;
     final bottomPadding = includeBottomSafeArea
         ? MediaQuery.viewPaddingOf(context).bottom + AppSpacing.lg
         : AppSpacing.lg;
@@ -319,8 +317,7 @@ class _AppBottomSheetDragHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final handleColor = isDark ? AppColors.darkBorder : AppColors.border;
+    final handleColor = AppColors.of(context).border;
     final handle = Semantics(
       label: '下滑关闭面板',
       child: Padding(

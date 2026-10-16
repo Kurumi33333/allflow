@@ -7,6 +7,8 @@ class AppRoutes {
   static const home = '/';
   static const permissionGuide = '/permission-guide';
   static const reviewDrafts = '/review-drafts';
+  static const privacy = '/privacy';
+  static const terms = '/terms';
 
   static const publicAuthPaths = {onboarding, login, register};
 }

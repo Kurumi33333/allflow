@@ -39,15 +39,17 @@ mixin AppDiffMotionTracking<T, W extends StatefulWidget> on State<W> {
     _DiffEntry<T> entry,
     AppDiffItemBuilder<T> builder,
   ) {
-    return AppTaskListMotionItem(
-      key: ValueKey('diff-${entry.id}'),
-      animate: entry.isOutgoing
-          ? diffAnimateRemove
-          : diffAnimateInsert && diffInsertedIds.contains(entry.id),
-      visible: !entry.isOutgoing,
-      fade: !entry.isOutgoing,
-      outgoingHoldDuration: entry.isOutgoing ? entry.holdDuration : null,
-      child: builder(context, entry.item),
+    return Builder(
+      builder: (itemContext) => AppTaskListMotionItem(
+        key: ValueKey('diff-${entry.id}'),
+        animate: entry.isOutgoing
+            ? diffAnimateRemove
+            : diffAnimateInsert && diffInsertedIds.contains(entry.id),
+        visible: !entry.isOutgoing,
+        fade: !entry.isOutgoing,
+        outgoingHoldDuration: entry.isOutgoing ? entry.holdDuration : null,
+        child: builder(itemContext, entry.item),
+      ),
     );
   }
 

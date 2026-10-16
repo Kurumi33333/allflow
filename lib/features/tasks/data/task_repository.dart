@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:uuid/uuid.dart';
+import 'package:drift/drift.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/data/local/daos/task_dao.dart';
 import 'package:allflow/data/local/daos/sync_operation_dao.dart';
@@ -102,8 +103,12 @@ class TaskRepository {
   }
 
   Future<Task> update(Task task) async {
-    final now = DateTime.now();
-    final categorized = await _withResolvedCategory(task, now: now);
+    final categorized = await _withResolvedCategory(
+      task,
+      now: DateTime.now(),
+    );
+    final existing = await _taskDao.getById(categorized.id);
+    final now = _updatedAtAfter(DateTime.now(), existing?.updatedAt);
     final t = Task(
       id: categorized.id,
       userId: categorized.userId,
@@ -136,6 +141,147 @@ class TaskRepository {
     );
     SyncLog.info('enqueue task update: task_id=${t.id} user_id=${t.userId}');
     return t;
+  }
+
+  Future<Task?> completePending(
+    Task expected, {
+    required DateTime completedAt,
+  }) async {
+    final updatedAt = _updatedAtAfter(completedAt, expected.updatedAt);
+    return _persistTaskUpdate(
+      id: expected.id,
+      now: updatedAt,
+      write: () => _taskDao.updatePendingIfUnchanged(
+        id: expected.id,
+        expectedUpdatedAt: expected.updatedAt,
+        changes: LocalTasksCompanion(
+          isCompleted: const Value(true),
+          status: Value(TaskStatus.completed.name),
+          completedAt: Value(completedAt),
+          updatedAt: Value(updatedAt),
+        ),
+      ),
+    );
+  }
+
+  Future<Task?> restoreCompletion({
+    required Task completedTask,
+    required Task originalTask,
+  }) async {
+    final now = _updatedAtAfter(DateTime.now(), completedTask.updatedAt);
+    return _persistTaskUpdate(
+      id: completedTask.id,
+      now: now,
+      write: () => _taskDao.restoreCompletionIfUnchanged(
+        id: completedTask.id,
+        expectedUpdatedAt: completedTask.updatedAt,
+        restoredStatus: originalTask.status,
+        completedAt: originalTask.completedAt,
+        updatedAt: now,
+      ),
+    );
+  }
+
+  Future<Task?> reschedulePending(
+    Task expected,
+    DateTime dueAt, {
+    DateTime? updatedAt,
+  }) async {
+    final now = _updatedAtAfter(
+      updatedAt ?? DateTime.now(),
+      expected.updatedAt,
+    );
+    return _persistTaskUpdate(
+      id: expected.id,
+      now: now,
+      write: () => _taskDao.updatePendingIfUnchanged(
+        id: expected.id,
+        expectedUpdatedAt: expected.updatedAt,
+        changes: LocalTasksCompanion(
+          dueAt: Value(dueAt),
+          updatedAt: Value(now),
+        ),
+      ),
+    );
+  }
+
+  Future<PendingTaskDeletion?> softDeletePending(Task expected) async {
+    return _softDeletePendingTask(
+      id: expected.id,
+      expectedUpdatedAt: expected.updatedAt,
+    );
+  }
+
+  Future<bool> softDeleteCreatedRecurringChild({
+    required Task child,
+    required String sourceTaskId,
+  }) async {
+    return await _softDeletePendingTask(
+          id: child.id,
+          expectedUpdatedAt: child.updatedAt,
+          recurrenceSourceTaskId: sourceTaskId,
+        ) !=
+        null;
+  }
+
+  Future<Task?> _persistTaskUpdate({
+    required String id,
+    required DateTime now,
+    required Future<int> Function() write,
+  }) async {
+    return _db.transaction(() async {
+      if (await write() != 1) return null;
+      final row = await _taskDao.getById(id);
+      if (row == null) return null;
+      final updated = localTaskToModel(row);
+      await _syncWriter.enqueueOrMerge(
+        entityType: _taskEntityType,
+        entityId: id,
+        operation: 'update',
+        payloadJson: jsonEncode(taskToJson(updated)),
+        now: now,
+      );
+      SyncLog.info(
+          'enqueue task update: task_id=${updated.id} user_id=${updated.userId}');
+      return updated;
+    });
+  }
+
+  Future<PendingTaskDeletion?> _softDeletePendingTask({
+    required String id,
+    required DateTime expectedUpdatedAt,
+    String? recurrenceSourceTaskId,
+  }) async {
+    final now = _updatedAtAfter(DateTime.now(), expectedUpdatedAt);
+    return _db.transaction(() async {
+      final reminders = await _db.reminderDao.getByTaskId(id);
+      final changed = await _taskDao.updatePendingIfUnchanged(
+        id: id,
+        expectedUpdatedAt: expectedUpdatedAt,
+        recurrenceSourceTaskId: recurrenceSourceTaskId,
+        changes: LocalTasksCompanion(
+          deletedAt: Value(now),
+          updatedAt: Value(now),
+        ),
+      );
+      if (changed != 1) return null;
+      // This transaction preserves the task if persisted reminder cleanup fails.
+      await _db.reminderDao.deleteByTaskId(id);
+      final row = await _taskDao.getById(id);
+      if (row == null) return null;
+      final deleted = localTaskToModel(row);
+      await _syncWriter.enqueueOrMerge(
+        entityType: _taskEntityType,
+        entityId: id,
+        operation: _deleteOperation,
+        payloadJson: jsonEncode(taskToJson(deleted)),
+        now: now,
+      );
+      SyncLog.info('enqueue task delete: task_id=$id');
+      return PendingTaskDeletion(
+        notificationIds: reminders.map((reminder) => reminder.notificationId),
+      );
+    });
   }
 
   Future<void> complete(String id) async {
@@ -246,4 +392,18 @@ class TaskRepository {
     );
     return course;
   }
+
+  DateTime _updatedAtAfter(DateTime candidate, DateTime? previous) {
+    if (previous == null ||
+        candidate.millisecondsSinceEpoch > previous.millisecondsSinceEpoch) {
+      return candidate;
+    }
+    return previous.add(const Duration(milliseconds: 1));
+  }
+}
+
+class PendingTaskDeletion {
+  const PendingTaskDeletion({required this.notificationIds});
+
+  final Iterable<int> notificationIds;
 }

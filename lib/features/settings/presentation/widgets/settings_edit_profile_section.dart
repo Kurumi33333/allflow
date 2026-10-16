@@ -26,6 +26,7 @@ class SettingsEditProfileSection extends ConsumerWidget {
     required this.emailController,
     required this.onResetProfile,
     required this.onSaveProfile,
+    required this.onManageAccountData,
   });
 
   final bool isDark;
@@ -37,6 +38,7 @@ class SettingsEditProfileSection extends ConsumerWidget {
   final TextEditingController emailController;
   final Future<void> Function() onResetProfile;
   final Future<void> Function() onSaveProfile;
+  final VoidCallback onManageAccountData;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,6 +68,18 @@ class SettingsEditProfileSection extends ConsumerWidget {
             orElse: () => '读取中',
           ),
           trailing: const SizedBox.shrink(),
+        ),
+        Divider(
+          height: 1,
+          indent: AppActionTokens.settingsDividerIndent,
+          color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+        ),
+        SettingsActionRow(
+          isDark: isDark,
+          icon: AppIcons.shield_outlined,
+          title: l10n.settingsAccountData,
+          onTap: onManageAccountData,
+          trailing: SettingsChevron(isDark: isDark),
         ),
       ],
     );

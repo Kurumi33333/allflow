@@ -47,6 +47,33 @@ class SharedTaskDao extends DatabaseAccessor<AppDatabase>
   Future<int> insert(LocalSharedTasksCompanion entry) =>
       into(localSharedTasks).insertOnConflictUpdate(entry);
 
+  Future<int> updateAssignedStatusIfUnchanged({
+    required String id,
+    required String assigneeId,
+    required DateTime expectedUpdatedAt,
+    required String expectedStatus,
+    required String status,
+    required String updatedBy,
+    required DateTime updatedAt,
+  }) {
+    return (update(localSharedTasks)
+          ..where(
+            (t) =>
+                t.id.equals(id) &
+                t.assigneeId.equals(assigneeId) &
+                t.updatedAt.equals(expectedUpdatedAt) &
+                t.status.equals(expectedStatus) &
+                t.deletedAt.isNull(),
+          ))
+        .write(
+      LocalSharedTasksCompanion(
+        status: Value(status),
+        updatedBy: Value(updatedBy),
+        updatedAt: Value(updatedAt),
+      ),
+    );
+  }
+
   Future<void> upsertAllTasks(List<LocalSharedTasksCompanion> entries) {
     if (entries.isEmpty) return Future.value();
     return batch((batch) {

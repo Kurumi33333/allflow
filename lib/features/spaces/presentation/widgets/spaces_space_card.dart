@@ -51,28 +51,25 @@ class SpacesSpaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeColors = AppColors.of(context);
     final isClass = space.type == 'class';
     final selectedAccent =
         accentColorValue == null ? null : Color(accentColorValue!);
-    final accent = isClass
-        ? (selectedAccent ??
-            (isDark ? AppColors.darkPrimary : AppColors.primary))
-        : Colors.white;
+    final accent =
+        isClass ? (selectedAccent ?? themeColors.primary) : Colors.white;
     final background = selectedAccent != null
         ? selectedAccent.withValues(alpha: isDark ? 0.24 : 0.14)
         : isClass
-            ? (isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight)
+            ? themeColors.primaryLight
             : (isDark ? AppColors.darkSuccess : AppColors.success);
     final badgeIconColor = selectedAccent ?? accent;
     final progressColor = selectedAccent ??
         (isClass
-            ? (isDark ? AppColors.darkPrimary : AppColors.primary)
+            ? themeColors.primary
             : (isDark ? AppColors.darkSuccess : AppColors.success));
-    final titleColor =
-        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
-    final subtitleColor =
-        isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
-    final surfaceColor = isDark ? AppColors.darkSurfaceRaised : AppColors.card;
+    final titleColor = themeColors.textPrimary;
+    final subtitleColor = themeColors.textTertiary;
+    final surfaceColor = themeColors.surfaceRaised;
     final borderRadius = AppShapes.smoothBorderRadiusOnly(
       topLeft: isFirst ? AppSpacesTokens.cardRadius : 0,
       topRight: isFirst ? AppSpacesTokens.cardRadius : 0,
@@ -129,7 +126,6 @@ class SpacesSpaceCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                   _SpaceMemberAvatarStack(
                     members: members,
-                    isDark: isDark,
                     accentColor: selectedAccent,
                   ),
                 ],
@@ -249,12 +245,10 @@ class _SpaceTitleBlock extends StatelessWidget {
 class _SpaceMemberAvatarStack extends StatelessWidget {
   const _SpaceMemberAvatarStack({
     required this.members,
-    required this.isDark,
     this.accentColor,
   });
 
   final List<SpaceMember> members;
-  final bool isDark;
   final Color? accentColor;
 
   @override
@@ -265,9 +259,9 @@ class _SpaceMemberAvatarStack extends StatelessWidget {
     final avatarCount = visibleMembers.length + (showOverflow ? 1 : 0);
     final size = AppSpacesTokens.memberAvatarSize;
     final step = size - AppSpacesTokens.memberAvatarOverlap;
-    final surfaceColor = isDark ? AppColors.darkSurfaceRaised : AppColors.card;
-    final initialColor =
-        accentColor ?? (isDark ? AppColors.darkPrimary : AppColors.primary);
+    final colors = AppColors.of(context);
+    final surfaceColor = colors.surfaceRaised;
+    final initialColor = accentColor ?? colors.primary;
     final stackWidth = size + (avatarCount - 1) * step;
     final memberNames = members.map(_memberName).join('、');
 
@@ -301,9 +295,7 @@ class _SpaceMemberAvatarStack extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: isDark
-                          ? AppColors.darkSurfaceMuted
-                          : AppColors.surfaceMuted,
+                      color: colors.surfaceMuted,
                       border: Border.all(
                         color: surfaceColor,
                         width: AppSpacesTokens.memberAvatarBorderWidth,
@@ -312,9 +304,7 @@ class _SpaceMemberAvatarStack extends StatelessWidget {
                     child: Text(
                       '+$overflowCount',
                       style: AppTypography.micro.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.textSecondary,
+                        color: colors.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -348,7 +338,7 @@ class _PinnedSpaceIndicator extends StatelessWidget {
         child: Icon(
           key: SpacesSpaceCard.pinnedIndicatorKey,
           AppIcons.pin,
-          color: AppColors.primary,
+          color: AppColors.of(context).primary,
           size: AppIconTokens.xs,
         ),
       ),

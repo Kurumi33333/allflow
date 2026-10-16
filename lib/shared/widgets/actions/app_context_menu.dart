@@ -317,6 +317,7 @@ class _AppMobileContextMenuOverlay<T> extends StatelessWidget {
 
   Widget _buildPreview(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final inset = previewHorizontalInset
         .clamp(AppSpacing.none, sourceRect.width / 2)
         .toDouble();
@@ -330,9 +331,7 @@ class _AppMobileContextMenuOverlay<T> extends StatelessWidget {
       child: IgnorePointer(
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: isDark
-                ? AppColors.darkTaskCardSurface
-                : AppColors.surfaceRaised,
+            color: colors.taskCardSurface,
             shape: AppShapes.smoothRect(previewRadius),
             shadows: AppShadows.surfaceCard(isDark),
           ),
@@ -475,12 +474,12 @@ class _AppMobileContextMenuItem<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final textColor = item.disabled
-        ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
+        ? colors.textTertiary
         : item.destructive
             ? AppColors.error
-            : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary);
+            : colors.textPrimary;
 
     return AppPressableSurface(
       onPressed: item.disabled || item.onPressed == null
@@ -521,12 +520,12 @@ class _AppContextMenuFallbackItem<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final textColor = item.disabled
-        ? (isDark ? AppColors.darkTextTertiary : AppColors.textTertiary)
+        ? colors.textTertiary
         : item.destructive
             ? AppColors.error
-            : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary);
+            : colors.textPrimary;
 
     return Row(
       children: [

@@ -697,7 +697,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
             child: AbsorbPointer(
               child: ColoredBox(
                 key: const Key('calendar-collapsed-header-scrim'),
-                color: isDark ? AppColors.darkSurface : AppColors.background,
+                color: AppColors.of(context).surface,
               ),
             ),
           ),

@@ -1,7 +1,11 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
+import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/core/providers/sync_provider.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
@@ -12,6 +16,8 @@ import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:allflow/shared/widgets/app_modal_bottom_panel.dart';
 import 'package:allflow/shared/widgets/sync_status_banner.dart';
 import 'package:allflow/shared/widgets/actions/app_capture_fab.dart';
+import 'package:allflow/shared/widgets/actions/app_action_style.dart';
+import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +30,9 @@ class MainNavigationShell extends StatefulWidget {
     required this.onTabSelected,
     required this.onCaptureTap,
     required this.onBackToHome,
+    this.hideCaptureFab = false,
+    this.showCaptureFirstUseHint = false,
+    this.onCaptureFirstUseHintSeen,
     this.onQuickCapture,
     this.voiceState = CaptureVoiceState.idle,
     this.onVoiceToggle,
@@ -31,6 +40,8 @@ class MainNavigationShell extends StatefulWidget {
     this.onGalleryCapture,
     this.quickCaptureController,
     this.onQuickCaptureInputChanged,
+    this.captureExpandRequest = 0,
+    this.onCaptureExpandedChanged,
     this.quickCaptureFooter,
     this.capturePanel,
     this.capturePanelVisible = false,
@@ -45,6 +56,9 @@ class MainNavigationShell extends StatefulWidget {
   final ValueChanged<int> onTabSelected;
   final VoidCallback onCaptureTap;
   final VoidCallback onBackToHome;
+  final bool hideCaptureFab;
+  final bool showCaptureFirstUseHint;
+  final VoidCallback? onCaptureFirstUseHintSeen;
   final Future<bool> Function(String text)? onQuickCapture;
   final CaptureVoiceState voiceState;
   final VoidCallback? onVoiceToggle;
@@ -52,6 +66,8 @@ class MainNavigationShell extends StatefulWidget {
   final ValueChanged<String>? onGalleryCapture;
   final TextEditingController? quickCaptureController;
   final ValueChanged<String>? onQuickCaptureInputChanged;
+  final int captureExpandRequest;
+  final ValueChanged<bool>? onCaptureExpandedChanged;
   final Widget? quickCaptureFooter;
   final Widget? capturePanel;
   final bool capturePanelVisible;
@@ -68,15 +84,39 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   static const _spacesIndex = 2;
   static const _profileIndex = 3;
   var _captureExpanded = false;
+  var _captureFirstUseHintSeen = false;
+  var _pendingCaptureExpandRequest = 0;
+  var _captureExpandRequestClearScheduled = false;
+
+  @override
+  void didUpdateWidget(covariant MainNavigationShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.captureExpandRequest != widget.captureExpandRequest) {
+      _pendingCaptureExpandRequest = widget.captureExpandRequest;
+    }
+    if ((widget.selectedIndex == _spacesIndex ||
+            widget.selectedIndex == _profileIndex) &&
+        _captureExpanded) {
+      _captureExpanded = false;
+    }
+  }
 
   void _handleCaptureExpandedChanged(bool expanded) {
     if (_captureExpanded == expanded) return;
-    setState(() => _captureExpanded = expanded);
+    setState(() {
+      _captureExpanded = expanded;
+    });
+    widget.onCaptureExpandedChanged?.call(expanded);
+  }
+
+  void _markCaptureFirstUseHintSeen() {
+    if (_captureFirstUseHintSeen) return;
+    setState(() => _captureFirstUseHintSeen = true);
+    widget.onCaptureFirstUseHintSeen?.call();
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final contentInset = AppPageLayoutTokens.contentHorizontalInset(
       MediaQuery.sizeOf(context).width,
     );
@@ -96,8 +136,24 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         navigationBarOffset +
         AppSpacing.sm;
     final l10n = AppLocalizations.of(context);
-    final captureLabel = l10n?.navCapture ?? '捕获';
+    final captureExpandRequest = _pendingCaptureExpandRequest;
+    if (captureExpandRequest > 0 && !_captureExpandRequestClearScheduled) {
+      _captureExpandRequestClearScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _captureExpandRequestClearScheduled = false;
+        if (!mounted) return;
+        setState(() => _pendingCaptureExpandRequest = 0);
+      });
+    }
+    final captureLabel = l10n?.captureQuickAddTooltip ?? '快速添加任务';
+    final captureFirstUseHint =
+        l10n?.inboxQuickCaptureFirstUseHint ?? '点 + 快速记下任务';
     final quickCaptureHint = l10n?.captureQuickAddHint ?? '快速添加任务…';
+    final quickCaptureExpandTooltip = l10n?.captureQuickAddExpand ?? '展开编辑';
+    final quickCaptureEditorTitle =
+        l10n?.captureQuickAddEditorTitle ?? '编辑识别内容';
+    final quickCaptureEditorCloseTooltip =
+        l10n?.captureQuickAddEditorClose ?? '完成编辑';
     final voiceCaptureLabel = l10n?.captureVoiceStartTooltip ?? '语音输入';
     final voiceCaptureCancelLabel = l10n?.captureVoiceCancelTooltip ?? '取消启动';
     final voiceCaptureStopLabel = l10n?.captureVoiceStopTooltip ?? '停止语音输入';
@@ -111,8 +167,18 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                 ? AppActionTokens.captureFabSize + AppSpacing.sm
                 : 0.0)
         : 0.0;
-    final captureFabVisible =
-        showCaptureFab && (!keyboardOpen || _captureExpanded);
+    final captureFabCanShow = showCaptureFab &&
+        (!keyboardOpen || _captureExpanded || captureExpandRequest > 0);
+    final captureFabVisible = captureFabCanShow && !widget.hideCaptureFab;
+    final captureFabHiddenForSelection =
+        showCaptureFab && widget.hideCaptureFab;
+    final captureFabMounted = captureFabVisible || captureFabHiddenForSelection;
+    final showCaptureFirstUseHint = widget.showCaptureFirstUseHint &&
+        !_captureFirstUseHintSeen &&
+        widget.selectedIndex == 0 &&
+        captureFabVisible &&
+        !_captureExpanded &&
+        captureExpandRequest == 0;
     return PopScope(
       canPop: !widget.capturePanelVisible && widget.selectedIndex == 0,
       onPopInvokedWithResult: (didPop, result) {
@@ -131,8 +197,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         fit: StackFit.expand,
         children: [
           Scaffold(
-            backgroundColor:
-                isDark ? AppColors.darkSurface : AppColors.background,
+            backgroundColor: AppColors.of(context).surface,
             extendBody: true,
             resizeToAvoidBottomInset: false,
             body: Stack(
@@ -148,36 +213,71 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                 _SyncStatusOverlay(
                   statusOverride: widget.syncStatus,
                 ),
-                if (captureFabVisible)
+                if (captureFabMounted)
                   Positioned(
                     right: captureFabRight,
                     bottom: actionBottom,
-                    child: AppCaptureFab(
-                      buttonKey: const Key('bottom-tab-capture'),
-                      onPressed: widget.onCaptureTap,
-                      tooltip: captureLabel,
-                      semanticLabel: captureLabel,
-                      onQuickCapture: widget.onQuickCapture,
-                      onExpandedChanged: _handleCaptureExpandedChanged,
-                      onVoiceTap: widget.onVoiceToggle,
-                      voiceIsStarting:
-                          widget.voiceState == CaptureVoiceState.starting,
-                      voiceIsListening:
-                          widget.voiceState == CaptureVoiceState.listening,
-                      onPhotoCapture: widget.onPhotoCapture,
-                      onGalleryCapture: widget.onGalleryCapture,
-                      quickCaptureController: widget.quickCaptureController,
-                      onQuickCaptureInputChanged:
-                          widget.onQuickCaptureInputChanged,
-                      quickCaptureFooter: widget.quickCaptureFooter,
-                      quickCaptureHint: quickCaptureHint,
-                      quickCaptureSubmitTooltip: captureLabel,
-                      attachmentTooltip: '添加附件',
-                      voiceCaptureTooltip: voiceCaptureLabel,
-                      voiceCaptureCancelTooltip: voiceCaptureCancelLabel,
-                      voiceCaptureStopTooltip: voiceCaptureStopLabel,
-                      photoCaptureLabel: photoCaptureLabel,
-                      galleryCaptureLabel: galleryCaptureLabel,
+                    child: Visibility(
+                      visible: captureFabVisible,
+                      maintainState: true,
+                      maintainAnimation: true,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          if (showCaptureFirstUseHint) ...[
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: MediaQuery.sizeOf(context).width -
+                                    AppSpacing.pageHorizontal * 2,
+                              ),
+                              child: _CaptureFirstUseHint(
+                                message: captureFirstUseHint,
+                                onDismiss: _markCaptureFirstUseHintSeen,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
+                          AppCaptureFab(
+                            buttonKey: const Key('bottom-tab-capture'),
+                            onCaptureUsed: _markCaptureFirstUseHintSeen,
+                            onPressed: () {
+                              _markCaptureFirstUseHintSeen();
+                              widget.onCaptureTap();
+                            },
+                            tooltip: captureLabel,
+                            semanticLabel: captureLabel,
+                            onQuickCapture: widget.onQuickCapture,
+                            onExpandedChanged: _handleCaptureExpandedChanged,
+                            expandRequest: captureExpandRequest,
+                            onVoiceTap: widget.onVoiceToggle,
+                            voiceIsStarting:
+                                widget.voiceState == CaptureVoiceState.starting,
+                            voiceIsListening: widget.voiceState ==
+                                CaptureVoiceState.listening,
+                            onPhotoCapture: widget.onPhotoCapture,
+                            onGalleryCapture: widget.onGalleryCapture,
+                            quickCaptureController:
+                                widget.quickCaptureController,
+                            onQuickCaptureInputChanged:
+                                widget.onQuickCaptureInputChanged,
+                            quickCaptureFooter: widget.quickCaptureFooter,
+                            quickCaptureHint: quickCaptureHint,
+                            quickCaptureSubmitTooltip: captureLabel,
+                            quickCaptureExpandTooltip:
+                                quickCaptureExpandTooltip,
+                            quickCaptureEditorTitle: quickCaptureEditorTitle,
+                            quickCaptureEditorCloseTooltip:
+                                quickCaptureEditorCloseTooltip,
+                            attachmentTooltip: '添加附件',
+                            voiceCaptureTooltip: voiceCaptureLabel,
+                            voiceCaptureCancelTooltip: voiceCaptureCancelLabel,
+                            voiceCaptureStopTooltip: voiceCaptureStopLabel,
+                            photoCaptureLabel: photoCaptureLabel,
+                            galleryCaptureLabel: galleryCaptureLabel,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
               ],
@@ -196,6 +296,64 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               child: panel,
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _CaptureFirstUseHint extends StatelessWidget {
+  const _CaptureFirstUseHint({
+    required this.message,
+    required this.onDismiss,
+  });
+
+  final String message;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+
+    return Material(
+      color: colors.surfaceRaised,
+      elevation: 4,
+      shape: AppShapes.smoothRect(
+        AppRadius.card,
+        side: BorderSide(color: colors.borderSubtle),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md3,
+          AppSpacing.xs,
+          AppSpacing.xs,
+          AppSpacing.xs,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                message,
+                style: AppTypography.bodySmall.copyWith(
+                  color: colors.textPrimary,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            AppIconButton(
+              icon: AppIcons.close,
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              onPressed: onDismiss,
+              variant: AppActionVariant.tertiary,
+              size: AppActionSize.sm,
+              buttonSize: 32,
+              iconSize: 16,
+              iconColor: colors.textSecondary,
+              shadowEnabled: false,
+            ),
+          ],
+        ),
       ),
     );
   }

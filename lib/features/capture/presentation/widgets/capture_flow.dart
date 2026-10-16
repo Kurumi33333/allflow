@@ -64,6 +64,8 @@ class CaptureFlow extends ConsumerStatefulWidget {
     this.speech,
     this.initialDueAt,
     this.initialText,
+    this.initialImagePaths = const [],
+    this.initialShareId,
     this.initialAction,
     this.presentation = CaptureFlowPresentation.page,
     this.onDestinationOpening,
@@ -81,6 +83,8 @@ class CaptureFlow extends ConsumerStatefulWidget {
   final CaptureSpeechService? speech;
   final DateTime? initialDueAt;
   final String? initialText;
+  final List<String> initialImagePaths;
+  final String? initialShareId;
   final CapturePanelAction? initialAction;
   final CaptureFlowPresentation presentation;
   final VoidCallback? onDestinationOpening;
@@ -117,6 +121,7 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
   Timer? _highlightEntryTimer;
   Timer? _panelFocusTimer;
   Timer? _initialActionTimer;
+  String? _processedSharedImageShareId;
   final FocusNode _inputFocusNode = FocusNode();
   final ValueNotifier<int> _processingOverlayFreezeSignal =
       ValueNotifier<int>(0);
@@ -138,13 +143,22 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
     );
     _quickAddController.setHighlightOpacity(1);
     final initialText = widget.initialText;
-    if (initialText != null) _quickAddController.text = initialText;
+    if (initialText != null) {
+      final boundedText = _boundedCaptureInput(
+        initialText,
+        notify: false,
+      );
+      _quickAddController.text = boundedText;
+      _quickAddController.selection =
+          TextSelection.collapsed(offset: boundedText.length);
+    }
     _refreshSmartDecision(rebuild: false);
     if (widget.isActive) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (widget.initialAction == null) _focusAfterRouteEntry();
         _prewarmSpeech();
         _scheduleInitialAction();
+        _scheduleSharedImages();
       });
     }
   }
@@ -153,8 +167,17 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
   void didUpdateWidget(covariant CaptureFlow oldWidget) {
     super.didUpdateWidget(oldWidget);
     final initialText = widget.initialText;
-    if (initialText != oldWidget.initialText && initialText != null) {
-      _quickAddController.text = initialText;
+    final isNewSharedCapture = widget.initialShareId != null &&
+        widget.initialShareId != oldWidget.initialShareId;
+    if (isNewSharedCapture ||
+        (initialText != oldWidget.initialText && initialText != null)) {
+      final boundedText = _boundedCaptureInput(
+        initialText ?? '',
+        notify: false,
+      );
+      _quickAddController.text = boundedText;
+      _quickAddController.selection =
+          TextSelection.collapsed(offset: boundedText.length);
       _manualDueAtOverride = null;
       _manualDueAtSourceText = null;
       _refreshSmartDecision(rebuild: false);
@@ -164,7 +187,11 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
         if (widget.initialAction == null) _focusAfterRouteEntry();
         _prewarmSpeech();
         _scheduleInitialAction();
+        _scheduleSharedImages();
       });
+    } else if (widget.initialShareId != oldWidget.initialShareId &&
+        widget.isActive) {
+      _scheduleSharedImages();
     } else if (oldWidget.isActive && !widget.isActive) {
       _panelFocusTimer?.cancel();
       _initialActionTimer?.cancel();

@@ -147,7 +147,11 @@ class CalendarTaskListSliver extends StatelessWidget {
                     : () => onSharedTaskTap!(entry.sharedTask!),
               );
             }
-            final meta = _buildPendingTimeMeta(task, now);
+            final meta = _buildPendingTimeMeta(
+              task,
+              now,
+              AppColors.of(context).primary,
+            );
             return AppSlidableTaskRow(
               taskId: task.id,
               completed: false,
@@ -330,7 +334,11 @@ class _CalendarSharedTaskRow extends StatelessWidget {
   }
 }
 
-_PendingTimeMeta _buildPendingTimeMeta(Task task, DateTime now) {
+_PendingTimeMeta _buildPendingTimeMeta(
+  Task task,
+  DateTime now,
+  Color primary,
+) {
   final today = DateTime(now.year, now.month, now.day);
   final tomorrow = today.add(const Duration(days: 1));
   final dueDay = DateTime(task.dueAt.year, task.dueAt.month, task.dueAt.day);
@@ -345,13 +353,13 @@ _PendingTimeMeta _buildPendingTimeMeta(Task task, DateTime now) {
   if (dueDay == today || dueDay == tomorrow) {
     return _PendingTimeMeta(
       label: formatTaskListTime(task.dueAt, now: now),
-      color: AppColors.primary,
+      color: primary,
       isOverdue: false,
     );
   }
   return _PendingTimeMeta(
     label: formatTaskListTime(task.dueAt, now: now),
-    color: AppColors.primary,
+    color: primary,
     isOverdue: false,
   );
 }

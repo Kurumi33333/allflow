@@ -27,6 +27,7 @@ class ReviewDraftsSourceSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final displayText = sourceText.trim();
     final isLongSource =
         displayText.runes.length > _sourcePreviewCharacterThreshold;
@@ -34,7 +35,7 @@ class ReviewDraftsSourceSummary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
       decoration: ShapeDecoration(
-        color: isDark ? AppColors.darkPrimary : AppColors.primary,
+        color: colors.primary,
         shape: AppShapes.smoothRect(AppRadius.card),
       ),
       child: Row(
@@ -42,7 +43,7 @@ class ReviewDraftsSourceSummary extends StatelessWidget {
         children: [
           Icon(
             AppIcons.description_outlined,
-            color: Colors.white.withValues(alpha: 0.8),
+            color: colors.primaryForeground.withValues(alpha: 0.8),
             size: AppIconTokens.iconSizeSm,
           ),
           const SizedBox(width: AppSpacing.md),
@@ -53,13 +54,15 @@ class ReviewDraftsSourceSummary extends StatelessWidget {
                 Text(
                   title,
                   style: AppTypography.captionBold.copyWith(
-                    color: Colors.white.withValues(alpha: 0.7),
+                    color: colors.primaryForeground.withValues(alpha: 0.7),
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   displayText,
-                  style: AppTypography.bodyMedium.copyWith(color: Colors.white),
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: colors.primaryForeground,
+                  ),
                   maxLines: _sourcePreviewMaxLines,
                   overflow: TextOverflow.fade,
                 ),
@@ -70,7 +73,8 @@ class ReviewDraftsSourceSummary extends StatelessWidget {
                       child: Text(
                         '${displayText.runes.length} 字',
                         style: AppTypography.caption.copyWith(
-                          color: Colors.white.withValues(alpha: 0.68),
+                          color:
+                              colors.primaryForeground.withValues(alpha: 0.68),
                         ),
                       ),
                     ),
@@ -84,8 +88,8 @@ class ReviewDraftsSourceSummary extends StatelessWidget {
                         size: AppActionSize.sm,
                         expand: false,
                         backgroundColor: isDark
-                            ? Colors.black.withValues(alpha: 0.18)
-                            : Colors.white.withValues(alpha: 0.92),
+                            ? colors.primaryForeground
+                            : colors.primaryForeground.withValues(alpha: 0.92),
                       ),
                   ],
                 ),
