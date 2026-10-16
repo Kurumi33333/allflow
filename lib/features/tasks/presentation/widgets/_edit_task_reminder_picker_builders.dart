@@ -37,8 +37,7 @@ extension _EditTaskReminderPickerBuilders on _EditTaskReminderSheetState {
       return const SizedBox(height: AppSpacing.xl);
     }
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final color = isDark ? AppColors.darkPrimary : AppColors.primary;
+    final color = AppColors.of(context).primary;
     final isPreset = _mode == _ReminderPickerMode.preset;
     return Center(
       child: AppPressableSurface(

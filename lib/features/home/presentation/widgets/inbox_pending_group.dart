@@ -1,3 +1,4 @@
+import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_motion.dart';
@@ -36,6 +37,9 @@ class InboxPendingGroup extends StatefulWidget {
     this.onChecklistItemToggle,
     this.categoryAnalyzingTaskIds = const {},
     this.searchQuery = '',
+    this.selectionMode = false,
+    this.selectedTaskIds = const {},
+    this.onTaskSelect,
   });
 
   final PendingTimeGroup group;
@@ -54,6 +58,9 @@ class InboxPendingGroup extends StatefulWidget {
   final Future<void> Function(Task task, String itemId)? onChecklistItemToggle;
   final Set<String> categoryAnalyzingTaskIds;
   final String searchQuery;
+  final bool selectionMode;
+  final Set<String> selectedTaskIds;
+  final ValueChanged<String>? onTaskSelect;
 
   @override
   State<InboxPendingGroup> createState() => _InboxPendingGroupState();
@@ -102,10 +109,10 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
                 Text(
                   heading,
                   style: AppTypography.captionBold.copyWith(
-                    color: pendingGroupColor(context, widget.group.bucket),
+                    color: pendingGroupColor(context),
                   ),
                 ),
-                if (stackable) ...[
+                if (stackable && !widget.selectionMode) ...[
                   const Spacer(),
                   _PendingStackToggle(
                     label: widget.group.label,
@@ -117,7 +124,7 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
             ),
           ),
         ),
-        if (!stackable)
+        if (!stackable || widget.selectionMode)
           AppDiffTaskSliverListMotion<Task>(
             key: ValueKey('pending-diff-list-${widget.group.bucket.name}'),
             items: widget.group.tasks,
@@ -132,7 +139,7 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
             onOutgoingComplete: widget.onOutgoingComplete,
             builder: _buildRow,
           ),
-        if (stackable) ...[
+        if (stackable && !widget.selectionMode) ...[
           AppDiffTaskSliverListMotion<Task>(
             key: ValueKey(
               'pending-diff-list-${widget.group.bucket.name}-pinned',
@@ -189,13 +196,13 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
                       Icon(
                         AppIcons.unfold_more_rounded,
                         size: AppSpacing.md2,
-                        color: AppColors.primary,
+                        color: AppColors.of(context).primary,
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       Text(
                         '还有 ${stackedTasks.length - 1} 项任务',
                         style: AppTypography.captionBold.copyWith(
-                          color: AppColors.primary,
+                          color: AppColors.of(context).primary,
                         ),
                       ),
                     ],
@@ -219,6 +226,9 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
     return _InboxPendingRow(
       task: task,
       now: widget.now,
+      selectionMode: widget.selectionMode,
+      selected: widget.selectedTaskIds.contains(task.id),
+      onSelectionToggle: () => widget.onTaskSelect?.call(task.id),
       onTap: () => widget.onTaskOpen(task),
       onCompleteTap: (center) => widget.onTaskComplete(task, center),
       onDelete: () => widget.onTaskDelete(task),
@@ -282,6 +292,9 @@ class _InboxPendingRow extends StatelessWidget {
   const _InboxPendingRow({
     required this.task,
     required this.now,
+    required this.selectionMode,
+    required this.selected,
+    required this.onSelectionToggle,
     required this.onTap,
     required this.onCompleteTap,
     required this.onDelete,
@@ -296,6 +309,9 @@ class _InboxPendingRow extends StatelessWidget {
 
   final Task task;
   final DateTime now;
+  final bool selectionMode;
+  final bool selected;
+  final VoidCallback onSelectionToggle;
   final VoidCallback onTap;
   final void Function(Offset checkboxCenter) onCompleteTap;
   final VoidCallback onDelete;
@@ -309,8 +325,80 @@ class _InboxPendingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final timeMeta = buildPendingTimeMeta(task, now);
+    final l10n = context.l10n;
+    final timeMeta = buildPendingTimeMeta(
+      task,
+      now,
+      primary: AppColors.of(context).primary,
+    );
+    final InboxTaskCheckboxAnimationBuilder? checkboxAnimationBuilder =
+        selectionMode
+            ? null
+            : ({
+                required double progress,
+                required double pressScale,
+                required bool unchecking,
+              }) =>
+                InboxTaskCheckbox(
+                  checked: progress >= 1,
+                  completionProgress: progress,
+                  unchecking: unchecking,
+                  pressScale: pressScale,
+                  showCompletionBurst: !unchecking && progress > 0,
+                  borderColor: AppColors.borderStrong,
+                  checkColor: Colors.white,
+                  fillColor: AppColors.completedIcon,
+                );
 
+    final row = InboxTaskRow(
+      title: task.title,
+      timeLabel: timeMeta.label,
+      onTap: selectionMode ? onSelectionToggle : onTap,
+      onCheckboxTap: selectionMode ? (_) => onSelectionToggle() : onCompleteTap,
+      timeColor: timeMeta.color,
+      isCollaborative: task.isCollaborative,
+      isOverdue: timeMeta.isOverdue,
+      overdueBadgeMuted: true,
+      isImportant: task.isImportant,
+      checklistCompletedCount: task.checklistCompletedCount,
+      checklistTotalCount: task.checklistTotalCount,
+      checklistItems: task.checklistItems,
+      onChecklistItemToggle: selectionMode ? null : onChecklistItemToggle,
+      categoryKey: TaskCategoryPresets.categoryForTask(task).key,
+      categoryName: TaskCategoryPresets.categoryForTask(task).name,
+      categoryAnalyzing: categoryAnalyzing,
+      searchQuery: searchQuery,
+      checkbox: InboxTaskCheckbox(
+        checked: selectionMode ? selected : false,
+        borderColor: selectionMode && selected
+            ? AppColors.of(context).primary
+            : AppColors.borderStrong,
+        checkColor: Colors.white,
+        fillColor:
+            selectionMode && selected ? AppColors.of(context).primary : null,
+      ),
+      checkboxChecked: selectionMode ? selected : false,
+      checkboxSemanticLabel: selectionMode
+          ? selected
+              ? l10n.inboxDeselectTask(task.title)
+              : l10n.inboxSelectTask(task.title)
+          : '标记为已完成',
+      completionMotion:
+          selectionMode ? InboxTaskCompletionMotion.none : completionMotion,
+      checkboxAnimationBuilder: checkboxAnimationBuilder,
+    );
+    if (selectionMode) {
+      return Semantics(
+        container: true,
+        button: true,
+        selected: selected,
+        label: selected
+            ? l10n.inboxDeselectTask(task.title)
+            : l10n.inboxSelectTask(task.title),
+        onTap: onSelectionToggle,
+        child: ExcludeSemantics(child: row),
+      );
+    }
     return AppSlidableTaskRow(
       taskId: task.id,
       completed: false,
@@ -321,42 +409,7 @@ class _InboxPendingRow extends StatelessWidget {
       onReschedule: onReschedule,
       surfaceStyle: AppSlidableSurfaceStyle.divider,
       horizontalSurfaceInset: horizontalInset,
-      child: InboxTaskRow(
-        title: task.title,
-        timeLabel: timeMeta.label,
-        onTap: onTap,
-        onCheckboxTap: onCompleteTap,
-        timeColor: timeMeta.color,
-        isCollaborative: task.isCollaborative,
-        isOverdue: timeMeta.isOverdue,
-        isImportant: task.isImportant,
-        checklistCompletedCount: task.checklistCompletedCount,
-        checklistTotalCount: task.checklistTotalCount,
-        checklistItems: task.checklistItems,
-        onChecklistItemToggle: onChecklistItemToggle,
-        categoryKey: TaskCategoryPresets.categoryForTask(task).key,
-        categoryName: TaskCategoryPresets.categoryForTask(task).name,
-        categoryAnalyzing: categoryAnalyzing,
-        searchQuery: searchQuery,
-        checkbox: const InboxTaskCheckbox(checked: false),
-        checkboxChecked: false,
-        completionMotion: completionMotion,
-        checkboxAnimationBuilder: ({
-          required progress,
-          required pressScale,
-          required unchecking,
-        }) =>
-            InboxTaskCheckbox(
-          checked: progress >= 1,
-          completionProgress: progress,
-          unchecking: unchecking,
-          pressScale: pressScale,
-          showCompletionBurst: !unchecking && progress > 0,
-          borderColor: AppColors.borderStrong,
-          checkColor: Colors.white,
-          fillColor: AppColors.completedIcon,
-        ),
-      ),
+      child: row,
     );
   }
 }

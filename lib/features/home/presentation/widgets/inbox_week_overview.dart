@@ -41,7 +41,7 @@ class _InboxWeekOverviewState extends State<InboxWeekOverview> {
     final today = _localDay(widget.now);
     final days = List.generate(
       7,
-      (index) => DateTime(today.year, today.month, today.day + index),
+      (index) => DateTime(today.year, today.month, today.day + index + 1),
       growable: false,
     );
     final counts = List<int>.filled(days.length, 0);
@@ -153,7 +153,6 @@ class _InboxWeekOverviewState extends State<InboxWeekOverview> {
                     child: _WeekDayButton(
                       day: days[index],
                       count: counts[index],
-                      isToday: index == 0,
                       locale: locale,
                       onTap: widget.onDateTap,
                     ),
@@ -180,22 +179,18 @@ class _WeekDayButton extends StatelessWidget {
   const _WeekDayButton({
     required this.day,
     required this.count,
-    required this.isToday,
     required this.locale,
     required this.onTap,
   });
 
   final DateTime day;
   final int count;
-  final bool isToday;
   final String locale;
   final ValueChanged<DateTime>? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final dayColor = isToday ? colors.primary : colors.textSecondary;
-    final countColor = isToday ? colors.primary : colors.textTertiary;
     final semanticLabel = '${DateFormat.yMMMMEEEEd(locale).format(day)}, '
         '${context.l10n.calendarTaskCount(count)}';
 
@@ -203,9 +198,8 @@ class _WeekDayButton extends StatelessWidget {
       key: ValueKey('inbox-week-day-${day.year}-${day.month}-${day.day}'),
       onPressed: onTap == null ? null : () => onTap!(day),
       semanticLabel: semanticLabel,
-      selected: isToday,
       customBorder: AppShapes.smoothRect(AppRadius.dayCell),
-      backgroundColor: isToday ? colors.primaryLight : Colors.transparent,
+      backgroundColor: Colors.transparent,
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -213,13 +207,13 @@ class _WeekDayButton extends StatelessWidget {
           Text(
             DateFormat.E(locale).format(day),
             maxLines: 1,
-            style: AppTypography.micro.copyWith(color: dayColor),
+            style: AppTypography.micro.copyWith(color: colors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.micro),
           Text(
             '${day.day}',
             style: AppTypography.titleMedium.copyWith(
-              color: isToday ? colors.primary : colors.textPrimary,
+              color: colors.textPrimary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -230,7 +224,7 @@ class _WeekDayButton extends StatelessWidget {
             ),
             '$count',
             style: AppTypography.micro.copyWith(
-              color: countColor,
+              color: colors.textTertiary,
               fontWeight: FontWeight.w600,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),

@@ -84,9 +84,7 @@ class _MemberInitial extends StatelessWidget {
     return ColoredBox(
       color: backgroundColor ??
           accentColor?.withValues(alpha: 0.14) ??
-          (Theme.of(context).brightness == Brightness.dark
-              ? AppColors.darkPrimaryLight
-              : AppColors.primaryLight),
+          AppColors.of(context).primaryLight,
       child: Center(
         child: initial == null
             ? Icon(

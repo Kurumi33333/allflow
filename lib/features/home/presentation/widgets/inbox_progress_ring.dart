@@ -38,6 +38,8 @@ class InboxProgressRing extends StatelessWidget {
             painter: _RingPainter(
               progress: progress,
               trackColor: colors.borderSubtle,
+              primaryColor: colors.primary,
+              primaryStrongColor: colors.primaryStrong,
             ),
           ),
           FittedBox(
@@ -72,10 +74,17 @@ class InboxProgressRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter({required this.progress, required this.trackColor});
+  _RingPainter({
+    required this.progress,
+    required this.trackColor,
+    required this.primaryColor,
+    required this.primaryStrongColor,
+  });
 
   final double progress;
   final Color trackColor;
+  final Color primaryColor;
+  final Color primaryStrongColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -93,10 +102,10 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = stroke
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [AppColors.primaryHover, AppColors.primaryStrong],
+        colors: [primaryColor, primaryStrongColor],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
 
     const start = -math.pi / 2;
@@ -119,5 +128,8 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RingPainter oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.trackColor != trackColor;
+      oldDelegate.progress != progress ||
+      oldDelegate.trackColor != trackColor ||
+      oldDelegate.primaryColor != primaryColor ||
+      oldDelegate.primaryStrongColor != primaryStrongColor;
 }

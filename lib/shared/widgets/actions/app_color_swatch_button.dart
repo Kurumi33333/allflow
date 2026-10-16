@@ -26,7 +26,9 @@ class AppColorSwatchButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final ringColor = isDark ? AppColors.darkBorderStrong : color;
+    final ringColor = isDark ? Theme.of(context).colorScheme.outline : color;
+    final checkColor =
+        color.computeLuminance() > 0.42 ? AppColors.textPrimary : Colors.white;
 
     return AppPressableSurface(
       onPressed: onPressed,
@@ -65,7 +67,7 @@ class AppColorSwatchButton extends StatelessWidget {
           if (selected)
             Icon(
               AppIcons.check_circle_outline,
-              color: Colors.white,
+              color: checkColor,
               size: AppIconTokens.iconSizeSm,
             ),
         ],

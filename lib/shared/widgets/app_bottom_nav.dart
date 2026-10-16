@@ -76,7 +76,7 @@ class AppBottomNav extends StatelessWidget {
           height: AppBottomNavTokens.barHeight,
           padding: const EdgeInsets.all(AppBottomNavTokens.barPadding),
           decoration: ShapeDecoration(
-            color: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
+            color: colors.surfaceRaised,
             shape: AppShapes.smoothRect(AppBottomNavTokens.surfaceRadius),
             shadows: AppShadows.surfaceCard(isDark),
           ),
@@ -99,9 +99,7 @@ class AppBottomNav extends StatelessWidget {
                 },
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
-                    color: isDark
-                        ? AppColors.darkPrimaryLight
-                        : colors.primaryLight,
+                    color: colors.primaryLight,
                     shape: AppShapes.smoothRect(
                       AppBottomNavTokens.indicatorRadius,
                     ),

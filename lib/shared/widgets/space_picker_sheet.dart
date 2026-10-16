@@ -80,12 +80,11 @@ class _SpacePickerItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final isClass = space.type == 'class';
-    final accent = isClass
-        ? (isDark ? AppColors.darkPrimary : AppColors.primary)
-        : Colors.white;
+    final accent = isClass ? colors.primary : Colors.white;
     final background = isClass
-        ? (isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight)
+        ? colors.primaryLight
         : (isDark ? AppColors.darkSuccess : AppColors.success);
     final titleColor =
         isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;

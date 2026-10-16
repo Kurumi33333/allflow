@@ -4,6 +4,7 @@ import 'package:allflow/features/notifications/data/reminder_repository.dart';
 import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_category_analysis_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
+import 'package:allflow/features/spaces/data/shared_task_repository.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/services/notifications/notification_scheduler.dart';
@@ -131,6 +132,140 @@ class TaskActionsNotifier extends Notifier<void> {
     }
   }
 
+  Future<TaskCompletionUndoReceipt?> completePendingTask(Task task) async {
+    if (task.isCompleted || task.deletedAt != null) return null;
+    final leadMinutes = await _storedTaskReminderLeadMinutes(task);
+    final completedAt = DateTime.now();
+    final completedTask = await ref
+        .read(todayTasksProvider.notifier)
+        .completePendingTask(task, completedAt: completedAt);
+    if (completedTask == null) return null;
+
+    await _cancelReminderNotifications(completedTask.id);
+    await _rebuildReminderNotifications(
+      completedTask,
+      leadMinutes: leadMinutes,
+    );
+    final sharedTaskReceipt = await _recordSharedTaskCompletion(completedTask);
+    Task? recurringChild;
+    try {
+      recurringChild = await _createNextRecurringTask(
+        source: task,
+        reminderLeadMinutes: leadMinutes,
+      );
+    } catch (error, stackTrace) {
+      AppLog.error(
+        'task',
+        'recurring task creation failed after completion',
+        error,
+        stackTrace,
+      );
+    }
+    return TaskCompletionUndoReceipt(
+      originalTask: task,
+      completedTask: completedTask,
+      reminderLeadMinutes: leadMinutes,
+      recurringChild: recurringChild,
+      sharedTaskReceipt: sharedTaskReceipt,
+    );
+  }
+
+  Future<TaskCompletionUndoResult> undoTaskCompletion(
+    TaskCompletionUndoReceipt receipt,
+  ) async {
+    final restoredTask =
+        await ref.read(todayTasksProvider.notifier).restoreCompletion(
+              completedTask: receipt.completedTask,
+              originalTask: receipt.originalTask,
+            );
+    if (restoredTask == null) {
+      return const TaskCompletionUndoResult(taskRestored: false);
+    }
+
+    await _rebuildReminderNotifications(
+      restoredTask,
+      leadMinutes: receipt.reminderLeadMinutes,
+    );
+
+    bool? recurringChildRemoved;
+    final child = receipt.recurringChild;
+    if (child != null) {
+      try {
+        recurringChildRemoved = await ref
+            .read(todayTasksProvider.notifier)
+            .softDeleteCreatedRecurringChild(
+              child: child,
+              sourceTaskId: receipt.originalTask.id,
+            );
+        if (recurringChildRemoved) {
+          await _cancelPlatformNotificationsAfterDelete(child.id);
+        }
+      } catch (error, stackTrace) {
+        recurringChildRemoved = false;
+        AppLog.error(
+          'task',
+          'recurring task cleanup failed during undo',
+          error,
+          stackTrace,
+        );
+      }
+    }
+
+    bool? sharedTaskStatusRestored;
+    final sharedReceipt = receipt.sharedTaskReceipt;
+    if (sharedReceipt != null) {
+      try {
+        sharedTaskStatusRestored = await ref
+            .read(sharedTaskRepositoryProvider)
+            .restoreCompletionStatus(sharedReceipt);
+      } catch (error, stackTrace) {
+        sharedTaskStatusRestored = false;
+        AppLog.error(
+          'task',
+          'shared task status restore failed during undo',
+          error,
+          stackTrace,
+        );
+      }
+    }
+
+    return TaskCompletionUndoResult(
+      taskRestored: true,
+      recurringChildRemoved: recurringChildRemoved,
+      sharedTaskStatusRestored: sharedTaskStatusRestored,
+    );
+  }
+
+  Future<bool> reschedulePendingTask(Task task, DateTime dueAt) async {
+    if (task.isCompleted || task.deletedAt != null) return false;
+    final reminders =
+        await ref.read(reminderRepositoryProvider).getByTaskId(task.id);
+    final reminderLeadMinutes = normalizeTaskReminderLeadMinutes(
+      reminders.map(
+        (reminder) => task.dueAt.difference(reminder.remindAt).inMinutes,
+      ),
+    );
+    final updatedTask = await ref
+        .read(todayTasksProvider.notifier)
+        .reschedulePendingTask(task, dueAt);
+    if (updatedTask == null) return false;
+    await _syncUpdatedTaskReminders(updatedTask, reminderLeadMinutes);
+    return true;
+  }
+
+  Future<bool> deletePendingTask(Task task) async {
+    if (task.isCompleted || task.deletedAt != null) return false;
+    final deletion =
+        await ref.read(todayTasksProvider.notifier).softDeletePendingTask(task);
+    if (deletion == null) return false;
+
+    await _cancelPlatformNotificationsAfterDelete(
+      task.id,
+      notificationIds: deletion.notificationIds,
+    );
+    return true;
+  }
+
   Future<void> toggleComplete(Task task) async {
     await setComplete(task, !task.isCompleted);
   }
@@ -219,14 +354,14 @@ class TaskActionsNotifier extends Notifier<void> {
     );
   }
 
-  Future<void> _createNextRecurringTask({
+  Future<Task?> _createNextRecurringTask({
     required Task source,
     required Iterable<int> reminderLeadMinutes,
   }) async {
     final rule = source.recurrenceRule;
-    if (rule == null) return;
+    if (rule == null) return null;
     final repo = ref.read(taskRepositoryProvider);
-    if (await repo.hasRecurrenceChild(source.id)) return;
+    if (await repo.hasRecurrenceChild(source.id)) return null;
     final next = Task(
       id: '',
       userId: source.userId,
@@ -245,7 +380,7 @@ class TaskActionsNotifier extends Notifier<void> {
           item.copyWith(isCompleted: false),
       ],
     );
-    await createTask(next, reminderLeadMinutes: reminderLeadMinutes);
+    return createTask(next, reminderLeadMinutes: reminderLeadMinutes);
   }
 
   Future<void> toggleImportant(Task task) async {
@@ -258,16 +393,26 @@ class TaskActionsNotifier extends Notifier<void> {
     );
   }
 
-  Future<void> _recordSharedTaskCompletion(Task task) async {
+  Future<SharedTaskCompletionReceipt?> _recordSharedTaskCompletion(
+    Task task,
+  ) async {
     final sharedTaskId = task.sharedTaskId;
-    if (sharedTaskId == null || sharedTaskId.trim().isEmpty) return;
+    if (sharedTaskId == null || sharedTaskId.trim().isEmpty) return null;
     try {
-      await ref.read(sharedTaskRepositoryProvider).recordCompletion(
+      return await ref
+          .read(sharedTaskRepositoryProvider)
+          .recordCompletionWithReceipt(
             sharedTaskId: sharedTaskId,
             userId: task.userId,
           );
-    } catch (_) {
-      // Personal completion must not fail because shared activity write failed.
+    } catch (error, stackTrace) {
+      AppLog.error(
+        'task',
+        'shared task completion update failed',
+        error,
+        stackTrace,
+      );
+      return null;
     }
   }
 
@@ -317,4 +462,67 @@ class TaskActionsNotifier extends Notifier<void> {
       // Tests and first-run local stores may not have a reminder table ready.
     }
   }
+
+  Future<void> _cancelPlatformNotificationsAfterDelete(
+    String taskId, {
+    Iterable<int>? notificationIds,
+  }) async {
+    if (notificationIds != null) {
+      try {
+        await NotificationScheduler.instance.cancelNotificationIds(
+          notificationIds,
+        );
+      } catch (error, stackTrace) {
+        AppLog.error(
+          'task',
+          'persisted notification cancellation failed after task deletion',
+          error,
+          stackTrace,
+        );
+      }
+    }
+    try {
+      await NotificationScheduler.instance.cancelForTask(taskId);
+    } catch (error, stackTrace) {
+      AppLog.error(
+        'task',
+        'task notification cancellation failed after task deletion',
+        error,
+        stackTrace,
+      );
+    }
+  }
+}
+
+class TaskCompletionUndoReceipt {
+  const TaskCompletionUndoReceipt({
+    required this.originalTask,
+    required this.completedTask,
+    required this.reminderLeadMinutes,
+    required this.recurringChild,
+    required this.sharedTaskReceipt,
+  });
+
+  final Task originalTask;
+  final Task completedTask;
+  final List<int> reminderLeadMinutes;
+  final Task? recurringChild;
+  final SharedTaskCompletionReceipt? sharedTaskReceipt;
+}
+
+class TaskCompletionUndoResult {
+  const TaskCompletionUndoResult({
+    required this.taskRestored,
+    this.recurringChildRemoved,
+    this.sharedTaskStatusRestored,
+  });
+
+  final bool taskRestored;
+  final bool? recurringChildRemoved;
+  final bool? sharedTaskStatusRestored;
+
+  bool get completed =>
+      taskRestored &&
+      recurringChildRemoved != false &&
+      sharedTaskStatusRestored != false;
 }

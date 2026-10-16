@@ -5,14 +5,9 @@ import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.da
 import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
 
-/// 待办分组标题的强调色:逾期用错误色,其余用次要文字色。
-Color pendingGroupColor(BuildContext context, PendingTimeBucket bucket) {
-  if (bucket == PendingTimeBucket.overdue) {
-    return AppColors.error
-        .withValues(alpha: InboxPageTokens.overdueAccentAlpha);
-  }
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  return isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
+/// 待办分组标题使用常规三级文字色，避免与任务逾期时间提示竞争。
+Color pendingGroupColor(BuildContext context) {
+  return AppColors.of(context).textTertiary;
 }
 
 /// 根据截止时间把任务归入逾期 / 今天 / 明天 / 之后。
@@ -40,7 +35,11 @@ String pendingBucketLabel(PendingTimeBucket bucket) {
 }
 
 /// 由分桶结果派生待办行的时间展示(标签 / 颜色 / 是否逾期)。
-PendingTimeMeta buildPendingTimeMeta(Task task, DateTime now) {
+PendingTimeMeta buildPendingTimeMeta(
+  Task task,
+  DateTime now, {
+  required Color primary,
+}) {
   final bucket = bucketForPendingTask(task, now);
   return switch (bucket) {
     PendingTimeBucket.overdue => PendingTimeMeta(
@@ -51,12 +50,12 @@ PendingTimeMeta buildPendingTimeMeta(Task task, DateTime now) {
       ),
     PendingTimeBucket.today || PendingTimeBucket.tomorrow => PendingTimeMeta(
         label: formatTaskListTime(task.dueAt, now: now),
-        color: AppColors.primary,
+        color: primary,
         isOverdue: false,
       ),
     PendingTimeBucket.later => PendingTimeMeta(
         label: formatTaskListTime(task.dueAt, now: now),
-        color: AppColors.primary,
+        color: primary,
         isOverdue: false,
       ),
   };

@@ -1,5 +1,5 @@
 name: allflow
-description: A new Nowa project.
+description: Allflow task manager for capturing, organizing, and sharing tasks.
 publish_to: none
 version: 1.0.6+2008
 environment:
@@ -45,6 +45,7 @@ dependencies:
   share_plus: ^12.0.2
   sherpa_onnx: 1.13.8
   record: 6.1.2
+  receive_sharing_intent: '>=1.8.1 <1.9.0'
 
 dev_dependencies:
   flutter_test: # Flutter 测试框架
@@ -52,10 +53,10 @@ dev_dependencies:
   integration_test: # 集成测试框架
     sdk: flutter
   flutter_lints: ^5.0.0 # 官方 lint 规则
+  flutter_launcher_icons: ^0.14.4
+  image: ^4.11.0
   drift_dev: ^2.23.1 # Drift 代码生成
   build_runner: ^2.4.13 # 通用代码生成器
-  riverpod_lint: ^2.6.5
-  custom_lint: ^0.7.6
 flutter:
   generate: true
   uses-material-design: true

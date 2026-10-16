@@ -38,6 +38,9 @@ class InboxTasksSection extends StatefulWidget {
     this.categoryAnalyzingTaskIds = const {},
     this.horizontalInset = AppSpacing.none,
     this.searchQuery = '',
+    this.selectionMode = false,
+    this.selectedTaskIds = const {},
+    this.onTaskSelect,
   });
 
   final List<PendingTimeGroup> pendingGroups;
@@ -57,6 +60,9 @@ class InboxTasksSection extends StatefulWidget {
   final Set<String> categoryAnalyzingTaskIds;
   final double horizontalInset;
   final String searchQuery;
+  final bool selectionMode;
+  final Set<String> selectedTaskIds;
+  final ValueChanged<String>? onTaskSelect;
 
   @override
   State<InboxTasksSection> createState() => _InboxTasksSectionState();
@@ -225,6 +231,9 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
               onChecklistItemToggle: widget.onChecklistItemToggle,
               categoryAnalyzingTaskIds: widget.categoryAnalyzingTaskIds,
               searchQuery: widget.searchQuery,
+              selectionMode: widget.selectionMode,
+              selectedTaskIds: widget.selectedTaskIds,
+              onTaskSelect: widget.onTaskSelect,
             ),
         ],
         if (widget.pendingFooter != null)

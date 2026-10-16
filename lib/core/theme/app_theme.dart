@@ -25,48 +25,46 @@ abstract final class AppTheme {
     AppThemePreset preset,
   ) {
     final isDark = brightness == Brightness.dark;
-
-    final primary = preset.primaryFor(brightness);
-    final primaryLight = preset.primaryLightFor(brightness);
-    final surface = isDark ? AppColors.darkSurface : AppColors.background;
-    final surfaceRaised = isDark ? AppColors.darkSurfaceRaised : AppColors.card;
-    final surfaceSecondary =
-        isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary;
-    final surfaceMuted =
-        isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted;
-    final border = isDark ? AppColors.darkBorder : AppColors.border;
-    final textPrimary =
-        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
-    final textSecondary =
-        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
-    final textTertiary =
-        isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
+    final colors = isDark
+        ? AppColorsExtension.darkFor(preset)
+        : AppColorsExtension.lightFor(preset);
+    final primary = colors.primary;
+    final primaryLight = colors.primaryLight;
+    final surface = colors.surface;
+    final surfaceRaised = colors.surfaceRaised;
+    final surfaceSecondary = colors.surfaceSecondary;
+    final surfaceMuted = colors.surfaceMuted;
+    final border = colors.border;
+    final textPrimary = colors.textPrimary;
+    final textSecondary = colors.textSecondary;
+    final textTertiary = colors.textTertiary;
     final errorColor = isDark ? AppColors.darkError : AppColors.danger;
+    final secondary = preset.isShadcn ? primaryLight : textSecondary;
 
     final colorScheme = ColorScheme.fromSeed(
       seedColor: preset.seedColor,
       brightness: brightness,
     ).copyWith(
       primary: primary,
-      secondary: textSecondary,
+      secondary: secondary,
       tertiary: isDark ? AppColors.darkSuccess : AppColors.success,
       surface: surface,
-      surfaceContainerHighest:
-          isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
+      surfaceContainerHighest: surfaceMuted,
       error: errorColor,
       outline: border,
       primaryContainer: primaryLight,
-      onPrimary: Colors.white,
+      onPrimary: colors.primaryForeground,
       onPrimaryContainer: primary,
-      onSecondary: isDark ? AppColors.darkSurface : Colors.white,
-      secondaryContainer:
-          isDark ? AppColors.darkSurfaceSecondary : AppColors.surfaceSecondary,
+      onSecondary: preset.isShadcn
+          ? textPrimary
+          : (isDark ? AppColors.darkSurface : Colors.white),
+      secondaryContainer: surfaceSecondary,
       onSurface: textPrimary,
       onSurfaceVariant: textSecondary,
       onError: Colors.white,
       errorContainer: isDark ? AppColors.darkErrorSoft : AppColors.errorSoft,
       onErrorContainer: errorColor,
-      outlineVariant: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+      outlineVariant: colors.borderSubtle,
       tertiaryContainer:
           isDark ? AppColors.darkSuccessSoft : AppColors.successSoft,
       onTertiary: Colors.white,
@@ -97,7 +95,7 @@ abstract final class AppTheme {
     final elevatedStyle = ElevatedButton.styleFrom(
       minimumSize: const Size(0, 52),
       backgroundColor: primary,
-      foregroundColor: Colors.white,
+      foregroundColor: colors.primaryForeground,
       shape: AppShapes.smoothRect(AppRadius.button),
       elevation: 0,
       textStyle: AppTypography.button,
@@ -143,7 +141,9 @@ abstract final class AppTheme {
         titleTextStyle: AppTypography.pageTitle.copyWith(color: textPrimary),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: isDark ? AppColors.darkSurface : AppColors.navBg,
+        backgroundColor: preset.isShadcn
+            ? surfaceRaised
+            : (isDark ? AppColors.darkSurface : AppColors.navBg),
         indicatorColor: primary,
         labelTextStyle: WidgetStateProperty.all(
           AppTypography.caption.copyWith(
@@ -185,11 +185,11 @@ abstract final class AppTheme {
         hintStyle: AppTypography.bodyLarge.copyWith(color: textTertiary),
       ),
       dividerTheme: DividerThemeData(
-        color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+        color: colors.borderSubtle,
         thickness: 1,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: isDark ? AppColors.darkSurfaceMuted : surfaceMuted,
+        backgroundColor: surfaceMuted,
         contentTextStyle: AppTypography.bodyMedium.copyWith(
           color: textPrimary,
         ),
@@ -200,7 +200,7 @@ abstract final class AppTheme {
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return Colors.white;
+            return colors.primaryForeground;
           }
           return null;
         }),
@@ -229,11 +229,7 @@ abstract final class AppTheme {
           TargetPlatform.fuchsia: AppPageTransitionsBuilder(),
         },
       ),
-      extensions: [
-        isDark
-            ? AppColorsExtension.darkFor(preset)
-            : AppColorsExtension.lightFor(preset),
-      ],
+      extensions: [colors],
     );
   }
 }

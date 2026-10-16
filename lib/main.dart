@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,11 +19,13 @@ import 'package:allflow/core/providers/sync_provider.dart';
 import 'package:allflow/core/router/app_router.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_theme.dart';
+import 'package:allflow/features/capture/presentation/providers/shared_capture_queue_provider.dart';
 import 'package:allflow/features/notifications/presentation/providers/notification_task_action_provider.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_refresh_coordinator.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/services/display/display_refresh_rate_service.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 late final SharedPreferences sharedPrefs;
@@ -158,11 +161,13 @@ class MyApp extends ConsumerStatefulWidget {
 class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   late bool _appliedReduceMotion;
   Timer? _reduceMotionTimer;
+  StreamSubscription<List<SharedMediaFile>>? _sharedMediaSubscription;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _listenForSharedMedia();
     _appliedReduceMotion = ref.read(settingsProvider).reduceMotion;
     AppLog.fireAndReport(
       _applyHighRefreshRate(
@@ -187,7 +192,52 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _reduceMotionTimer?.cancel();
+    _sharedMediaSubscription?.cancel();
     super.dispose();
+  }
+
+  void _listenForSharedMedia() {
+    if (kIsWeb ||
+        (defaultTargetPlatform != TargetPlatform.android &&
+            defaultTargetPlatform != TargetPlatform.iOS)) {
+      return;
+    }
+    try {
+      _sharedMediaSubscription =
+          ReceiveSharingIntent.instance.getMediaStream().listen(
+                _enqueueSharedMedia,
+                onError: (Object error, StackTrace stackTrace) => AppLog.error(
+                  'capture',
+                  'shared media stream failed',
+                  error,
+                  stackTrace,
+                ),
+              );
+      unawaited(_loadInitialSharedMedia());
+    } on MissingPluginException {
+      // The plugin is only registered on Android and iOS.
+    } catch (error, stackTrace) {
+      AppLog.error(
+          'capture', 'shared media listener failed', error, stackTrace);
+    }
+  }
+
+  Future<void> _loadInitialSharedMedia() async {
+    try {
+      final media = await ReceiveSharingIntent.instance.getInitialMedia();
+      _enqueueSharedMedia(media);
+      await ReceiveSharingIntent.instance.reset();
+    } on MissingPluginException {
+      // The plugin is only registered on Android and iOS.
+    } catch (error, stackTrace) {
+      AppLog.error('capture', 'initial shared media failed', error, stackTrace);
+    }
+  }
+
+  void _enqueueSharedMedia(List<SharedMediaFile> media) {
+    final payload = SharedCapturePayload.fromMedia(media);
+    if (payload.isEmpty) return;
+    ref.read(sharedCaptureQueueProvider.notifier).enqueue(payload);
   }
 
   @override
@@ -324,14 +374,22 @@ class _StartupSplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
-      color: Colors.white,
-      child: Center(
-        child: Image(
-          image: AssetImage('assets/icon/splash_icon.png'),
-          width: _logoWidth,
-          filterQuality: FilterQuality.high,
-          isAntiAlias: true,
+    return const AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.black,
+        statusBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: Colors.black,
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+      child: ColoredBox(
+        color: Colors.black,
+        child: Center(
+          child: Image(
+            image: AssetImage('assets/icon/app_icon.png'),
+            width: _logoWidth,
+            filterQuality: FilterQuality.high,
+            isAntiAlias: true,
+          ),
         ),
       ),
     );

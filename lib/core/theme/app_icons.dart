@@ -62,6 +62,7 @@ abstract final class AppIcons {
   static final IconData more = SolarIconsBold.menuDots;
   static final IconData motion_photos_off_outlined =
       SolarIconsBold.accessibility;
+  static final IconData maximize = SolarIconsBold.maximize;
   static final IconData north = SolarIconsBold.altArrowUp;
   static final IconData notes_outlined = SolarIconsBold.document;
   static final IconData notifications_active_outlined = SolarIconsBold.bell;

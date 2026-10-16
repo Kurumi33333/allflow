@@ -12,15 +12,14 @@ class InboxCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
+        color: colors.surfaceRaised,
         shape: AppShapes.smoothRect(
           InboxPageTokens.cardRadius,
           side: BorderSide(
-            color: (isDark ? AppColors.darkBorder : AppColors.borderSubtle)
-                .withValues(
+            color: colors.borderSubtle.withValues(
               alpha: InboxPageTokens.cardBorderAlpha,
             ),
           ),

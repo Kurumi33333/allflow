@@ -117,6 +117,78 @@ class TodayTasksNotifier extends AsyncNotifier<List<Task>> {
     return updated;
   }
 
+  Future<Task?> completePendingTask(
+    Task expected, {
+    required DateTime completedAt,
+  }) async {
+    final updated = await ref.read(taskRepositoryProvider).completePending(
+          expected,
+          completedAt: completedAt,
+        );
+    if (updated != null) _replaceLoadedTask(updated);
+    return updated;
+  }
+
+  Future<Task?> restoreCompletion({
+    required Task completedTask,
+    required Task originalTask,
+  }) async {
+    final restored = await ref.read(taskRepositoryProvider).restoreCompletion(
+          completedTask: completedTask,
+          originalTask: originalTask,
+        );
+    if (restored != null) _replaceLoadedTask(restored);
+    return restored;
+  }
+
+  Future<Task?> reschedulePendingTask(
+    Task expected,
+    DateTime dueAt, {
+    DateTime? updatedAt,
+  }) async {
+    final updated = await ref.read(taskRepositoryProvider).reschedulePending(
+          expected,
+          dueAt,
+          updatedAt: updatedAt,
+        );
+    if (updated != null) _replaceLoadedTask(updated);
+    return updated;
+  }
+
+  Future<PendingTaskDeletion?> softDeletePendingTask(Task expected) async {
+    final deletion =
+        await ref.read(taskRepositoryProvider).softDeletePending(expected);
+    if (deletion != null) _removeLoadedTask(expected.id);
+    return deletion;
+  }
+
+  Future<bool> softDeleteCreatedRecurringChild({
+    required Task child,
+    required String sourceTaskId,
+  }) async {
+    final deleted =
+        await ref.read(taskRepositoryProvider).softDeleteCreatedRecurringChild(
+              child: child,
+              sourceTaskId: sourceTaskId,
+            );
+    if (deleted) _removeLoadedTask(child.id);
+    return deleted;
+  }
+
+  void _replaceLoadedTask(Task updated) {
+    final current = state.value ?? const <Task>[];
+    if (!current.any((task) => task.id == updated.id)) return;
+    state = AsyncValue.data([
+      for (final task in current)
+        if (task.id == updated.id) updated else task,
+    ]);
+  }
+
+  void _removeLoadedTask(String id) {
+    final current = state.value ?? const <Task>[];
+    state = AsyncValue.data(current.where((task) => task.id != id).toList());
+  }
+
   Future<void> toggleImportant(Task task) async {
     final updated = Task(
       id: task.id,

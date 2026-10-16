@@ -147,8 +147,8 @@ class AppMetaBadge extends StatelessWidget {
           colors.warning,
         ),
       AppMetaBadgeVariant.analyzing => (
-          isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
-          isDark ? AppColors.darkPrimary : AppColors.primary,
+          isDark ? AppColors.darkInfoSoft : AppColors.aiBg,
+          isDark ? AppColors.darkInfo : AppColors.aiFg,
         ),
       AppMetaBadgeVariant.muted => (
           colors.surfaceMuted,

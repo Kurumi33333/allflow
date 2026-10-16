@@ -9,9 +9,12 @@
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
-analyzer:
-  plugins:
-    - custom_lint
+plugins:
+  riverpod_lint:
+    version: ^3.1.4
+    diagnostics:
+      # _BootstrapApp installs ProviderScope after asynchronous initialization.
+      missing_provider_scope: false
 
 linter:
   # The lint rules applied to this project can be customized in the

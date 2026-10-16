@@ -86,7 +86,7 @@ class EditTaskScheduleSection extends StatelessWidget {
             children: [
               Icon(
                 AppIcons.calendar_today_outlined,
-                color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                color: AppColors.of(context).primary,
                 size: 24,
               ),
               const SizedBox(width: AppSpacing.md),
@@ -220,12 +220,12 @@ class _QuickDeadlineDayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final backgroundColor = selected
-        ? (isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight)
+        ? AppColors.of(context).primaryLight
         : (isDark
             ? AppColors.darkSurfaceSecondary
             : AppColors.surfaceSecondary);
     final foregroundColor = selected
-        ? (isDark ? AppColors.darkPrimary : AppColors.primary)
+        ? AppColors.of(context).primary
         : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary);
 
     return AppPressableSurface(

@@ -2,6 +2,7 @@ import 'package:allflow/core/auth/auth_state_notifier.dart';
 import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/features/auth/presentation/pages/login_page.dart';
 import 'package:allflow/features/auth/presentation/pages/onboarding_page.dart';
+import 'package:allflow/features/auth/presentation/pages/product_policy_page.dart';
 import 'package:allflow/features/auth/presentation/pages/register_page.dart';
 import 'package:allflow/features/navigation/presentation/pages/main_navigation_holder.dart';
 import 'package:allflow/features/onboarding/presentation/pages/permission_guide_page.dart';
@@ -49,6 +50,20 @@ GoRouter createAppRouter(
         path: AppRoutes.register,
         pageBuilder: (context, state) =>
             _buildAuthPage(state, const RegisterPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.privacy,
+        pageBuilder: (context, state) => _buildPage(
+          state,
+          const ProductPolicyPage(kind: ProductPolicyKind.privacy),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.terms,
+        pageBuilder: (context, state) => _buildPage(
+          state,
+          const ProductPolicyPage(kind: ProductPolicyKind.terms),
+        ),
       ),
       GoRoute(
         path: AppRoutes.home,

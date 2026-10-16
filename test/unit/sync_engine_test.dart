@@ -10,6 +10,8 @@ import 'package:allflow/data/sync/sync_cursor_store.dart';
 import 'package:allflow/data/sync/sync_engine.dart';
 import 'package:allflow/data/sync/sync_scheduler.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_actions.dart';
+import 'package:allflow/features/tasks/data/task_repository.dart';
+import 'package:allflow/models/task.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -491,6 +493,47 @@ void main() {
     await scheduler.syncNow();
 
     expect(taskClient.upsertCount, 1);
+    expect(await db.syncOperationDao.getOutstanding(), isEmpty);
+  });
+
+  test('created task stays queued offline and uploads after connection returns',
+      () async {
+    final created = await TaskRepository(db).create(
+      Task(
+        id: 'offline-retry-task',
+        userId: 'user-1',
+        title: '断网后自动同步',
+        dueAt: DateTime(2026, 6, 9, 11),
+      ),
+    );
+    final taskClient = _FakeTaskCrudClient(const []);
+    final engine = SyncEngine(
+      db: db,
+      supabase: null,
+      taskClient: taskClient,
+      courseClient: _FakeCourseClient(const []),
+      sharedTaskClient: _FakeSharedTaskClient(),
+      spaceClient: _FakeSpaceSyncClient(),
+      cursorStore: SyncCursorStore(prefs),
+      currentUserIdProvider: () => 'user-1',
+    );
+    var isOnline = false;
+    final scheduler = SyncScheduler(
+      engine,
+      hasInternetAccess: () async => isOnline,
+    );
+
+    await scheduler.syncNow();
+
+    expect(taskClient.upsertCount, 0);
+    expect(await db.syncOperationDao.getOutstanding(), hasLength(1));
+
+    isOnline = true;
+    await scheduler.syncNow();
+
+    expect(taskClient.upsertCount, 1);
+    expect(taskClient.lastUpsert?['id'], created.id);
+    expect(taskClient.lastUpsert?['title'], created.title);
     expect(await db.syncOperationDao.getOutstanding(), isEmpty);
   });
 

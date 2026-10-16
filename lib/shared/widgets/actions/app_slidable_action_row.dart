@@ -21,11 +21,13 @@ class AppSlidableAction {
     required this.backgroundColor,
     required this.onPressed,
     this.showLabel = false,
+    this.foregroundColor = Colors.white,
   });
 
   final IconData icon;
   final String label;
   final Color backgroundColor;
+  final Color foregroundColor;
   final VoidCallback onPressed;
   final bool showLabel;
 }
@@ -228,7 +230,8 @@ class AppSlidableTaskRow extends StatelessWidget {
                 ? AppIcons.edit_outlined
                 : AppIcons.calendar_month,
             label: onReschedule == null ? '编辑' : '改期',
-            backgroundColor: AppColors.primary,
+            backgroundColor: AppColors.of(context).primary,
+            foregroundColor: AppColors.of(context).primaryForeground,
             onPressed: onReschedule ?? onEdit,
           ),
         AppSlidableAction(

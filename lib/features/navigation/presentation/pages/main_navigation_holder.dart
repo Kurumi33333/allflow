@@ -1,10 +1,16 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/logging/app_log.dart';
+import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/capture/presentation/providers/shared_capture_queue_provider.dart';
 import 'package:allflow/features/capture/presentation/services/capture_draft_builder.dart';
 import 'package:allflow/features/capture/presentation/services/capture_due_at_picker.dart';
 import 'package:allflow/features/capture/presentation/services/capture_input_sanitizer.dart';
+import 'package:allflow/features/capture/presentation/services/capture_image_recognition_service.dart';
 import 'package:allflow/features/capture/presentation/services/capture_speech_controller.dart';
 import 'package:allflow/features/capture/presentation/services/capture_submission_service.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_panel.dart';
@@ -39,6 +45,8 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
   static const _calendarIndex = 1;
   static const _spacesIndex = 2;
   static const _profileIndex = 3;
+  static const _captureQuickAddHintSeenKey =
+      'inbox_capture_quick_add_first_use_hint_seen';
 
   int _selectedIndex = _inboxIndex;
   final Set<int> _visitedIndexes = {_inboxIndex};
@@ -59,11 +67,21 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
   var _calendarFocusRequest = 0;
   CaptureVoiceState _quickCaptureVoiceState = CaptureVoiceState.idle;
   var _isDisposing = false;
+  bool _sharedCaptureOpenScheduled = false;
+  bool _isOpeningSharedCapture = false;
+  bool _quickCaptureExpanded = false;
+  bool _captureQuickAddHintSeen = false;
+  bool _inboxSelectionMode = false;
+  var _quickCaptureExpandRequest = 0;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _captureQuickAddHintSeen = ref
+            .read(sharedPreferencesProvider)
+            .getBool(_captureQuickAddHintSeenKey) ??
+        false;
     _quickCaptureDecision = _quickCaptureSubmission.evaluate('');
     _quickCaptureSpeechController = CaptureSpeechController(
       isActive: () =>
@@ -99,6 +117,9 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
     setState(() {
       _visitedIndexes.add(index);
       _selectedIndex = index;
+      if (index == _spacesIndex || index == _profileIndex) {
+        _quickCaptureExpanded = false;
+      }
     });
   }
 
@@ -127,6 +148,104 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
     });
   }
 
+  void _scheduleSharedCaptureOpen() {
+    if (!_canOpenSharedCapture ||
+        _sharedCaptureOpenScheduled ||
+        _isOpeningSharedCapture) {
+      return;
+    }
+    _sharedCaptureOpenScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _sharedCaptureOpenScheduled = false;
+      unawaited(_openNextSharedCapture());
+    });
+  }
+
+  bool get _canOpenSharedCapture =>
+      mounted &&
+      !_capturePanelVisible &&
+      !_quickCaptureExpanded &&
+      _quickCaptureController.text.trim().isEmpty;
+
+  Future<void> _openNextSharedCapture() async {
+    if (!_canOpenSharedCapture || _isOpeningSharedCapture) return;
+    _isOpeningSharedCapture = true;
+    try {
+      final queue = ref.read(sharedCaptureQueueProvider);
+      if (queue.isEmpty) return;
+      final payload = queue.first;
+      final imageText = await _recognizeSharedImages(payload.imagePaths);
+      if (!_canOpenSharedCapture) return;
+
+      ref.read(sharedCaptureQueueProvider.notifier).takeNext();
+      final sharedText = [
+        if (payload.text?.trim().isNotEmpty ?? false) payload.text!.trim(),
+        if (imageText.isNotEmpty) imageText,
+      ].join('\n\n');
+      if (sharedText.isNotEmpty) {
+        _applyQuickCaptureSpeechText(sharedText, finalResult: true);
+      } else if (payload.imagePaths.isNotEmpty && mounted) {
+        showAppFeedbackSnackBar(context, context.l10n.captureOcrFailed);
+      }
+
+      setState(() {
+        _selectedIndex = _inboxIndex;
+        _visitedIndexes.add(_inboxIndex);
+        _quickCaptureExpandRequest++;
+      });
+      await _removeSharedImageCopies(payload.imagePaths);
+    } finally {
+      _isOpeningSharedCapture = false;
+    }
+  }
+
+  Future<String> _recognizeSharedImages(List<String> imagePaths) async {
+    if (imagePaths.isEmpty) return '';
+    const recognizer = MlKitCaptureImageRecognitionService();
+    final recognizedTexts = <String>[];
+    for (final path in imagePaths) {
+      try {
+        final text = await recognizer.recognizeText(path);
+        if (text.trim().isNotEmpty) recognizedTexts.add(text.trim());
+      } catch (_) {
+        // Continue so one unreadable image does not discard the others.
+      }
+    }
+    return recognizedTexts.join('\n\n');
+  }
+
+  Future<void> _removeSharedImageCopies(List<String> imagePaths) async {
+    for (final path in imagePaths) {
+      try {
+        final file = File(path);
+        if (await file.exists()) await file.delete();
+      } catch (_) {
+        // Temporary share copies may already have been removed by the OS.
+      }
+    }
+  }
+
+  void _handleQuickCaptureExpandedChanged(bool expanded) {
+    if (_quickCaptureExpanded == expanded) return;
+    setState(() => _quickCaptureExpanded = expanded);
+    if (!expanded) _scheduleSharedCaptureOpen();
+  }
+
+  void _handleInboxSelectionModeChanged(bool active) {
+    if (_inboxSelectionMode == active) return;
+    setState(() => _inboxSelectionMode = active);
+  }
+
+  void _markCaptureQuickAddHintSeen() {
+    if (_captureQuickAddHintSeen) return;
+    setState(() => _captureQuickAddHintSeen = true);
+    unawaited(
+      ref
+          .read(sharedPreferencesProvider)
+          .setBool(_captureQuickAddHintSeenKey, true),
+    );
+  }
+
   void _openCaptureWithAction(String text, CapturePanelAction action) {
     _openCapture(
       initialText: text.isEmpty ? null : text,
@@ -147,6 +266,7 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
     );
     if (!mounted) return;
     setState(() => _quickCaptureDecision = decision);
+    if (text.isEmpty) _scheduleSharedCaptureOpen();
   }
 
   bool _applyQuickCaptureSpeechText(
@@ -276,7 +396,15 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
       for (final task in tasks) {
         await ref.read(taskActionsProvider.notifier).createTask(task);
       }
-      return tasks.isNotEmpty;
+      final createdCount = tasks.length;
+      if (createdCount == 0) return false;
+      if (mounted) {
+        showAppFeedbackSnackBar(
+          context,
+          context.l10n.captureQuickAddTasksCreated(createdCount),
+        );
+      }
+      return true;
     } catch (error, stackTrace) {
       AppLog.error(
         'capture',
@@ -311,6 +439,7 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
       _captureInitialText = null;
       _captureInitialAction = null;
     });
+    _scheduleSharedCaptureOpen();
   }
 
   void _closeCaptureForDestination() {
@@ -325,13 +454,30 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<List<SharedCapturePayload>>(
+      sharedCaptureQueueProvider,
+      (previous, next) {
+        if (next.isNotEmpty && _canOpenSharedCapture) {
+          _scheduleSharedCaptureOpen();
+        }
+      },
+    );
+    if (!_capturePanelVisible &&
+        !_quickCaptureExpanded &&
+        _quickCaptureController.text.trim().isEmpty &&
+        ref.read(sharedCaptureQueueProvider).isNotEmpty) {
+      _scheduleSharedCaptureOpen();
+    }
     final captureProcessing = ref.watch(
       captureDraftsProvider.select((value) => value.isProcessing),
     );
     return MainNavigationShell(
       selectedIndex: _selectedIndex,
       pages: [
-        InboxPage(onOpenCalendarDate: _openCalendarForDate),
+        InboxPage(
+          onOpenCalendarDate: _openCalendarForDate,
+          onSelectionModeChanged: _handleInboxSelectionModeChanged,
+        ),
         if (_visitedIndexes.contains(_calendarIndex))
           CalendarPage(
             focusDate: _calendarFocusDate,
@@ -352,6 +498,9 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
       onTabSelected: _goToTab,
       onCaptureTap: _openCapture,
       onBackToHome: _goHome,
+      hideCaptureFab: _selectedIndex == _inboxIndex && _inboxSelectionMode,
+      showCaptureFirstUseHint: !_captureQuickAddHintSeen,
+      onCaptureFirstUseHintSeen: _markCaptureQuickAddHintSeen,
       onQuickCapture: _createQuickCapture,
       voiceState: _quickCaptureVoiceState,
       onVoiceToggle: _toggleQuickCaptureVoice,
@@ -361,6 +510,8 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
           _openCaptureWithAction(text, CapturePanelAction.gallery),
       quickCaptureController: _quickCaptureController,
       onQuickCaptureInputChanged: _refreshQuickCaptureDecision,
+      captureExpandRequest: _quickCaptureExpandRequest,
+      onCaptureExpandedChanged: _handleQuickCaptureExpandedChanged,
       quickCaptureFooter: _buildQuickCaptureFooter(),
       capturePanelVisible: _capturePanelVisible,
       capturePanelDismissEnabled: !captureProcessing,

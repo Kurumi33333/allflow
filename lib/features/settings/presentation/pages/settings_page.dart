@@ -6,6 +6,8 @@ import 'package:allflow/data/sync/sync_diagnostics.dart';
 import 'package:allflow/services/notifications/notification_diagnostics.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
 import 'package:allflow/shared/widgets/app_time_picker.dart';
+import 'package:allflow/features/settings/presentation/pages/account_data_page.dart';
+import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -175,6 +177,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               email: _emailController.text.trim(),
             ));
       },
+      onManageAccountData: () => Navigator.of(context).push(
+        appSecondaryPageRoute(builder: (_) => const AccountDataPage()),
+      ),
     );
   }
 }

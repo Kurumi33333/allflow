@@ -22,6 +22,7 @@ const _darkHeatAlphas = [0.14, 0.20, 0.28, 0.36];
 const _selectedCountAlpha = 0.82;
 
 CalendarHeatColors resolveCalendarHeatColors({
+  required AppColorsExtension themeColors,
   required bool isDark,
   required bool isInVisibleMonth,
   required bool isSelected,
@@ -33,28 +34,28 @@ CalendarHeatColors resolveCalendarHeatColors({
     return CalendarHeatColors(
       background: Colors.transparent,
       border: Colors.transparent,
-      text: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+      text: themeColors.textTertiary,
       count: Colors.transparent,
     );
   }
 
   if (isSelected) {
     return CalendarHeatColors(
-      background: isDark ? AppColors.darkPrimary : AppColors.primary,
+      background: themeColors.primary,
       border: Colors.transparent,
-      text: AppColors.surfaceOverlay,
-      count: AppColors.surfaceOverlay.withValues(alpha: _selectedCountAlpha),
+      text: themeColors.primaryForeground,
+      count: themeColors.primaryForeground.withValues(
+        alpha: _selectedCountAlpha,
+      ),
     );
   }
 
   if (count <= 0) {
     return CalendarHeatColors(
       background: Colors.transparent,
-      border: isToday
-          ? (isDark ? AppColors.darkPrimary : AppColors.primary)
-          : Colors.transparent,
-      text: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-      count: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+      border: isToday ? themeColors.primary : Colors.transparent,
+      text: themeColors.textPrimary,
+      count: themeColors.textTertiary,
     );
   }
 
@@ -62,13 +63,11 @@ CalendarHeatColors resolveCalendarHeatColors({
   final lightAlpha = _lightHeatAlphas[intensity];
   final darkAlpha = _darkHeatAlphas[intensity];
   return CalendarHeatColors(
-    background: (isDark ? AppColors.darkPrimary : AppColors.primary)
-        .withValues(alpha: isDark ? darkAlpha : lightAlpha),
-    border: isToday
-        ? (isDark ? AppColors.darkPrimary : AppColors.primaryStrong)
-        : Colors.transparent,
-    text: isDark ? AppColors.darkPrimary : AppColors.primaryStrong,
-    count: isDark ? AppColors.darkPrimary : AppColors.primarySoft2,
+    background:
+        themeColors.primary.withValues(alpha: isDark ? darkAlpha : lightAlpha),
+    border: isToday ? themeColors.primaryStrong : Colors.transparent,
+    text: themeColors.primaryStrong,
+    count: themeColors.primary,
   );
 }
 

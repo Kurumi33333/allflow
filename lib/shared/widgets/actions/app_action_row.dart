@@ -32,16 +32,13 @@ class AppActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final titleColor = danger
-        ? (isDark ? AppColors.darkError : AppColors.error)
-        : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary);
+    final colors = AppColors.of(context);
+    final titleColor = danger ? colors.error : colors.textPrimary;
     final subtitle = this.subtitle;
     final hasSubtitle = subtitle != null && subtitle.isNotEmpty;
     final trailingValue = this.trailingValue;
     final hasTrailingValue = trailingValue != null && trailingValue.isNotEmpty;
-    final subtitleColor =
-        isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
+    final subtitleColor = colors.textTertiary;
     final fixedHeight = this.fixedHeight;
     final borderRadius = this.borderRadius;
     final verticalPadding = fixedHeight == null

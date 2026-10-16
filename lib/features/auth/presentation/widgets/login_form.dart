@@ -1,6 +1,7 @@
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_feedback_banner.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -8,6 +9,7 @@ import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_text_action.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 
@@ -144,10 +146,15 @@ class LoginForm extends StatelessWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: AppSpacing.xs2),
-                Text(
-                  l10n.loginPrivacyNotice,
-                  style: AppTypography.micro.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                InkWell(
+                  onTap: () => context.push(AppRoutes.privacy),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  child: Text(
+                    l10n.loginPrivacyNotice,
+                    style: AppTypography.micro.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      decoration: TextDecoration.underline,
+                    ),
                   ),
                 ),
               ],

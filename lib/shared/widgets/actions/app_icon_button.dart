@@ -108,10 +108,8 @@ class AppIconButton extends StatelessWidget {
   ) {
     if (!isEnabled) {
       return AppActionStyle(
-        backgroundColor:
-            isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
-        foregroundColor:
-            isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+        backgroundColor: colors.surfaceMuted,
+        foregroundColor: colors.textTertiary,
       );
     }
 
@@ -120,35 +118,27 @@ class AppIconButton extends StatelessWidget {
     return switch (variant) {
       AppActionVariant.primary => AppActionStyle(
           backgroundColor: colors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: colors.primaryForeground,
           overlayColor: overlay,
         ),
       AppActionVariant.secondary => AppActionStyle(
-          backgroundColor: isDark
-              ? AppColors.darkSurfaceSecondary
-              : AppColors.surfaceSecondary,
-          foregroundColor:
-              isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+          backgroundColor: colors.surfaceSecondary,
+          foregroundColor: colors.textPrimary,
           overlayColor: overlay,
         ),
       AppActionVariant.tertiary => AppActionStyle(
           backgroundColor: Colors.transparent,
-          foregroundColor:
-              isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+          foregroundColor: colors.textPrimary,
           overlayColor: overlay,
         ),
       AppActionVariant.danger => AppActionStyle(
-          backgroundColor: isDark
-              ? AppColors.darkSurfaceSecondary
-              : AppColors.surfaceSecondary,
+          backgroundColor: colors.surfaceSecondary,
           foregroundColor: colors.error,
           overlayColor: overlay,
         ),
       AppActionVariant.neutral => AppActionStyle(
-          backgroundColor:
-              isDark ? AppColors.darkSurfaceMuted : AppColors.surfaceMuted,
-          foregroundColor:
-              isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+          backgroundColor: colors.surfaceMuted,
+          foregroundColor: colors.textSecondary,
           overlayColor: overlay,
         ),
     };

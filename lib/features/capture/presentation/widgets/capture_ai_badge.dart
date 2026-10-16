@@ -20,7 +20,7 @@ class CaptureAiBadge extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.sm2, vertical: 5),
           decoration: ShapeDecoration(
-            color: isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight,
+            color: isDark ? AppColors.darkInfoSoft : AppColors.aiBg,
             shape: AppShapes.smoothRect(AppRadius.sm),
           ),
           child: Row(
@@ -29,13 +29,13 @@ class CaptureAiBadge extends StatelessWidget {
               Icon(
                 AppIcons.auto_awesome,
                 size: AppIconTokens.xs,
-                color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                color: isDark ? AppColors.darkInfo : AppColors.aiFg,
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
                 'AI POWERED',
                 style: AppTypography.captionBold.copyWith(
-                  color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                  color: isDark ? AppColors.darkInfo : AppColors.aiFg,
                   letterSpacing: 0.8,
                 ),
               ),

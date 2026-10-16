@@ -243,10 +243,10 @@ class SharedTaskRepository {
     required String userId,
   }) async {
     _validateResponsibilityStatus(task);
-    final now = DateTime.now();
     final existingRow = await _dao.getById(task.id);
     final existing =
         existingRow == null ? null : localSharedTaskToModel(existingRow);
+    final now = _updatedAtAfter(DateTime.now(), existing?.updatedAt);
     final updated = task.copyWith(updatedBy: userId, updatedAt: now);
     await _dao.insert(sharedTaskToCompanion(updated));
     await _syncWriter.enqueueOrMerge(
@@ -320,35 +320,106 @@ class SharedTaskRepository {
   Future<void> recordCompletion({
     required String sharedTaskId,
     required String userId,
-  }) {
-    return _recordCompletionForUser(
+  }) async {
+    await recordCompletionWithReceipt(
       sharedTaskId: sharedTaskId,
       userId: userId,
     );
   }
 
-  Future<void> _recordCompletionForUser({
+  Future<SharedTaskCompletionReceipt?> recordCompletionWithReceipt({
     required String sharedTaskId,
     required String userId,
-  }) async {
-    final row = await _dao.getById(sharedTaskId);
-    if (row != null) {
-      final task = localSharedTaskToModel(row);
-      if (task.assigneeId == userId &&
-          task.status != SharedTaskStatus.completed) {
-        await updateAssignedTaskStatus(
-          task,
-          userId: userId,
-          status: SharedTaskStatus.completed,
-        );
-        return;
+  }) {
+    return _db.transaction(() async {
+      final row = await _dao.getById(sharedTaskId);
+      if (row != null) {
+        final task = localSharedTaskToModel(row);
+        if (task.assigneeId == userId &&
+            task.status != SharedTaskStatus.completed) {
+          final completedAt = DateTime.now();
+          final updated = await _updateAssignedStatusIfUnchanged(
+            sharedTaskId: task.id,
+            expectedUpdatedAt: task.updatedAt,
+            expectedStatus: task.status,
+            userId: userId,
+            status: SharedTaskStatus.completed,
+            updatedAt: completedAt,
+          );
+          if (updated != null) {
+            return SharedTaskCompletionReceipt(
+              sharedTaskId: updated.id,
+              userId: userId,
+              previousStatus: task.status,
+              completedAt: updated.updatedAt,
+            );
+          }
+        }
       }
-    }
-    return recordActivity(
-      sharedTaskId: sharedTaskId,
-      userId: userId,
-      changedFields: const ['completed'],
+      await recordActivity(
+        sharedTaskId: sharedTaskId,
+        userId: userId,
+        changedFields: const ['completed'],
+      );
+      return null;
+    });
+  }
+
+  Future<bool> restoreCompletionStatus(
+    SharedTaskCompletionReceipt receipt,
+  ) {
+    return _db.transaction(() async {
+      final restored = await _updateAssignedStatusIfUnchanged(
+        sharedTaskId: receipt.sharedTaskId,
+        expectedUpdatedAt: receipt.completedAt,
+        expectedStatus: SharedTaskStatus.completed,
+        userId: receipt.userId,
+        status: receipt.previousStatus,
+        updatedAt: DateTime.now(),
+      );
+      return restored != null;
+    });
+  }
+
+  Future<SharedTask?> _updateAssignedStatusIfUnchanged({
+    required String sharedTaskId,
+    required DateTime expectedUpdatedAt,
+    required SharedTaskStatus expectedStatus,
+    required String userId,
+    required SharedTaskStatus status,
+    required DateTime updatedAt,
+  }) async {
+    final effectiveUpdatedAt = _updatedAtAfter(
+      updatedAt,
+      expectedUpdatedAt,
     );
+    final changed = await _dao.updateAssignedStatusIfUnchanged(
+      id: sharedTaskId,
+      assigneeId: userId,
+      expectedUpdatedAt: expectedUpdatedAt,
+      expectedStatus: expectedStatus.value,
+      status: status.value,
+      updatedBy: userId,
+      updatedAt: effectiveUpdatedAt,
+    );
+    if (changed != 1) return null;
+    final row = await _dao.getById(sharedTaskId);
+    if (row == null) return null;
+    final updated = localSharedTaskToModel(row);
+    await _syncWriter.enqueueOrMerge(
+      entityType: _sharedTaskEntityType,
+      entityId: updated.id,
+      operation: 'upsert',
+      payloadJson: jsonEncode(sharedTaskToJson(updated)),
+      now: effectiveUpdatedAt,
+    );
+    await recordActivity(
+      sharedTaskId: updated.id,
+      userId: userId,
+      changedFields: const ['status'],
+      now: effectiveUpdatedAt,
+    );
+    return updated;
   }
 
   Future<void> recordActivity({
@@ -458,6 +529,14 @@ class SharedTaskRepository {
       throw ArgumentError('进行中的协同任务必须指定负责人');
     }
   }
+
+  DateTime _updatedAtAfter(DateTime candidate, DateTime? previous) {
+    if (previous == null ||
+        candidate.millisecondsSinceEpoch > previous.millisecondsSinceEpoch) {
+      return candidate;
+    }
+    return previous.add(const Duration(milliseconds: 1));
+  }
 }
 
 class _SpaceAccess {
@@ -472,4 +551,18 @@ class _SpaceAccess {
   final LocalSpaceMember? member;
   final bool ownsSpace;
   final bool isActiveMember;
+}
+
+class SharedTaskCompletionReceipt {
+  const SharedTaskCompletionReceipt({
+    required this.sharedTaskId,
+    required this.userId,
+    required this.previousStatus,
+    required this.completedAt,
+  });
+
+  final String sharedTaskId;
+  final String userId;
+  final SharedTaskStatus previousStatus;
+  final DateTime completedAt;
 }

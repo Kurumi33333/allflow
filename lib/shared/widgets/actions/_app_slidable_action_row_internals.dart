@@ -70,7 +70,7 @@ class AppSlideCapsuleAction extends StatelessWidget {
                 Icon(
                   action.icon,
                   size: AppSlidableTokens.capsuleIconSize,
-                  color: Colors.white,
+                  color: action.foregroundColor,
                 ),
                 if (action.showLabel) ...[
                   const SizedBox(width: AppSlidableTokens.actionLabelGap),
@@ -80,7 +80,7 @@ class AppSlideCapsuleAction extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.bodySmall.copyWith(
-                        color: Colors.white,
+                        color: action.foregroundColor,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -122,8 +122,8 @@ class _AppSlidableMovingSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surface = _buildSurface(context, isDark);
+    final colors = AppColors.of(context);
+    final surface = _buildSurface(context, colors);
     if (horizontalInset <= AppSpacing.none) return surface;
 
     final controller = Slidable.of(context);
@@ -152,7 +152,7 @@ class _AppSlidableMovingSurface extends StatelessWidget {
     );
   }
 
-  Widget _buildSurface(BuildContext context, bool isDark) {
+  Widget _buildSurface(BuildContext context, AppColorsExtension colors) {
     if (surfaceStyle == AppSlidableSurfaceStyle.divider) {
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: horizontalInset),
@@ -162,7 +162,7 @@ class _AppSlidableMovingSurface extends StatelessWidget {
             color: Colors.transparent,
             border: Border(
               bottom: showBottomDivider
-                  ? const BorderSide(color: AppColors.divider)
+                  ? BorderSide(color: colors.borderSubtle)
                   : BorderSide.none,
             ),
           ),
@@ -177,12 +177,11 @@ class _AppSlidableMovingSurface extends StatelessWidget {
         key: AppSlidableTaskRow.surfaceKey,
         clipBehavior: Clip.none,
         decoration: ShapeDecoration(
-          color:
-              isDark ? AppColors.darkTaskCardSurface : AppColors.surfaceRaised,
+          color: colors.taskCardSurface,
           shape: AppShapes.smoothRect(
             AppSlidableTokens.rowRadius,
             side: BorderSide(
-              color: (isDark ? AppColors.darkBorder : AppColors.borderSubtle)
+              color: colors.borderSubtle
                   .withValues(alpha: AppSlidableTokens.cardBorderAlpha),
             ),
           ),

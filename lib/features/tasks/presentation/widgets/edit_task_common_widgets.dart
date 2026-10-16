@@ -106,7 +106,7 @@ class EditTaskTagChip extends StatelessWidget {
       onPressed: onTap,
       selected: selected,
       backgroundColor: selected
-          ? (isDark ? AppColors.darkPrimaryLight : AppColors.primaryLight)
+          ? AppColors.of(context).primaryLight
           : (isDark
               ? AppColors.darkSurfaceSecondary
               : AppColors.surfaceSecondary),
@@ -121,7 +121,7 @@ class EditTaskTagChip extends StatelessWidget {
               icon,
               size: AppIconTokens.xs,
               color: selected
-                  ? (isDark ? AppColors.darkPrimary : AppColors.primary)
+                  ? AppColors.of(context).primary
                   : (isDark
                       ? AppColors.darkTextSecondary
                       : AppColors.textSecondary),
@@ -132,7 +132,7 @@ class EditTaskTagChip extends StatelessWidget {
             label,
             style: AppTypography.chipText.copyWith(
               color: selected
-                  ? (isDark ? AppColors.darkPrimary : AppColors.primary)
+                  ? AppColors.of(context).primary
                   : (isDark
                       ? AppColors.darkTextSecondary
                       : AppColors.textSecondary),

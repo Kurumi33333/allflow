@@ -121,7 +121,8 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
             AppSlidableAction(
               icon: AppIcons.pin,
               label: isPinned ? '取消置顶' : '置顶',
-              backgroundColor: isPinned ? AppColors.warning : AppColors.primary,
+              backgroundColor:
+                  isPinned ? AppColors.warning : AppColors.of(context).primary,
               onPressed: () =>
                   ref.read(pinnedSpaceIdsProvider.notifier).toggle(space.id),
             ),
@@ -233,12 +234,8 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
                       children: [
                         AppIconBadge(
                           icon: AppIcons.inbox_outlined,
-                          backgroundColor: isDark
-                              ? AppColors.darkPrimaryLight
-                              : AppColors.primaryLight,
-                          iconColor: isDark
-                              ? AppColors.darkPrimary
-                              : AppColors.primary,
+                          backgroundColor: AppColors.of(context).primaryLight,
+                          iconColor: AppColors.of(context).primary,
                           shape: AppIconBadgeShape.circle,
                           size: AppSpacesTokens.cardAvatarSize,
                           iconSize: AppSpacesTokens.cardAvatarIconSize,
@@ -306,9 +303,7 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
                                       ? (isDark
                                           ? AppColors.darkTextTertiary
                                           : AppColors.textTertiary)
-                                      : (isDark
-                                          ? AppColors.darkPrimary
-                                          : AppColors.primary),
+                                      : AppColors.of(context).primary,
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
@@ -474,7 +469,6 @@ class _SpacesInvitePickerSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = AppColors.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return AppBottomSheetScaffold(
       child: SingleChildScrollView(
@@ -521,11 +515,8 @@ class _SpacesInvitePickerSheet extends StatelessWidget {
                         icon: space.type == 'class'
                             ? AppIcons.school_outlined
                             : AppIcons.groups_outlined,
-                        backgroundColor: isDark
-                            ? AppColors.darkPrimaryLight
-                            : AppColors.primaryLight,
-                        iconColor:
-                            isDark ? AppColors.darkPrimary : AppColors.primary,
+                        backgroundColor: AppColors.of(context).primaryLight,
+                        iconColor: AppColors.of(context).primary,
                         shape: AppIconBadgeShape.circle,
                         size: AppSpacesTokens.cardAvatarSize,
                         iconSize: AppSpacesTokens.cardAvatarIconSize,

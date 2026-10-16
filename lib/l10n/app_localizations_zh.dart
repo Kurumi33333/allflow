@@ -54,6 +54,86 @@ class AppLocalizationsZh extends AppLocalizations {
   String get inboxOverdueReview => '逾期整理';
 
   @override
+  String get inboxOverdueReviewTooltip => '查看并重新安排逾期任务';
+
+  @override
+  String get inboxOverdueReviewFirstUseHint => '可将逾期任务改到新日期或顺延到明天。';
+
+  @override
+  String get inboxQuickCaptureFirstUseHint => '点此快速记下任务';
+
+  @override
+  String get inboxSelectTasks => '选择待办';
+
+  @override
+  String inboxSelectTask(String title) {
+    return '选择任务 $title';
+  }
+
+  @override
+  String inboxDeselectTask(String title) {
+    return '取消选择任务 $title';
+  }
+
+  @override
+  String inboxSelectedCount(int count) {
+    return '已选 $count 项';
+  }
+
+  @override
+  String get inboxSelectAllTasks => '全选';
+
+  @override
+  String get inboxClearTaskSelection => '取消全选';
+
+  @override
+  String get inboxBatchComplete => '完成';
+
+  @override
+  String get inboxBatchReschedule => '改期';
+
+  @override
+  String get inboxBatchDelete => '删除';
+
+  @override
+  String inboxBatchCompleteSuccess(int count) {
+    return '已完成 $count 项任务。';
+  }
+
+  @override
+  String inboxBatchRescheduleSuccess(int count) {
+    return '已改期 $count 项任务。';
+  }
+
+  @override
+  String inboxBatchDeleteSuccess(int count) {
+    return '已删除 $count 项任务。';
+  }
+
+  @override
+  String inboxBatchPartial(int success, int failed) {
+    return '成功处理 $success 项，$failed 项失败，可重试。';
+  }
+
+  @override
+  String inboxBatchUndoSuccess(int count) {
+    return '已撤销 $count 项任务的完成操作。';
+  }
+
+  @override
+  String inboxBatchUndoPartial(int restored, int failed) {
+    return '已完整撤销 $restored 项，$failed 项未能完整撤销。';
+  }
+
+  @override
+  String get inboxBatchDeleteConfirmTitle => '删除所选任务？';
+
+  @override
+  String inboxBatchDeleteConfirmMessage(int count) {
+    return '将删除 $count 项任务，此操作无法撤销。';
+  }
+
+  @override
   String get overdueReviewProcessing => '处理中';
 
   @override
@@ -133,6 +213,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get navCapture => '捕获';
+
+  @override
+  String get captureQuickAddTooltip => '快速添加任务';
 
   @override
   String get navSpaces => '空间';
@@ -279,6 +362,81 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingTermsNotice => '继续即表示你同意我们的服务条款';
 
   @override
+  String get policyDraftNotice => '产品说明草稿（2026-10-15）。内容根据当前代码和服务配置整理，正式发布前仍需核对实际部署与法律文本。';
+
+  @override
+  String get privacyTitle => '隐私与数据说明';
+
+  @override
+  String get privacyIntroHeading => '说明范围';
+
+  @override
+  String get privacyIntro => 'Allflow 面向个人任务管理和小组协作。登录后，邮箱、个人资料、任务、课程、提醒、来源和空间协作记录会通过 Supabase 同步；数据也会保存在此设备的本地数据库，供离线使用。';
+
+  @override
+  String get privacyAccountHeading => '账户与产品数据';
+
+  @override
+  String get privacyAccountBody => '你创建的任务、课程、提醒、来源、空间成员关系和共享任务会随功能使用而保存。应用内的支持反馈会提交类别、反馈内容、应用版本和平台信息。系统通知由设备上的本地通知服务安排。';
+
+  @override
+  String get privacyProcessingHeading => '文字、图片、语音与 AI';
+
+  @override
+  String get privacyProcessingBody => '图片捕获先由设备上的 Google ML Kit 识别文字；语音输入使用设备上的 sherpa-onnx 模型转写。你主动提交智能解析时，解析内容会经 Allflow 的 ai-parse 服务发送给当前配置的 DeepSeek；支持图像输入的解析入口也可能发送图像。AI 结果是待检查的任务建议。原文保存开关只控制任务记录是否保存原文，不改变解析请求或本机解析缓存。';
+
+  @override
+  String get privacyLocalHeading => '设备上的缓存';
+
+  @override
+  String get privacyLocalBody => '应用会在本机缓存 OCR 文字和 AI 解析原文/结果，以减少重复识别或请求。设置中可以清除 AI 解析缓存；删除账号时应用也会清理本机任务、空间数据和识别缓存。';
+
+  @override
+  String get privacySharingHeading => '空间协作';
+
+  @override
+  String get privacySharingBody => '共享空间中的任务和模板会提供给有权访问该空间的成员。退出或删除账号不会撤销其他成员已经获得的空间数据访问权。';
+
+  @override
+  String get privacyControlsHeading => '导出与删除';
+
+  @override
+  String get privacyControlsBody => '设置中的账号数据页面可以导出 JSON 或发起账号删除。导出前应用会尝试同步，并在仍有未同步修改时停止导出。删除账号会请求服务端删除账户并清理此设备的数据；为保留仍在使用的空间，部分共享任务可能继续保留，并显示为已注销用户。';
+
+  @override
+  String get termsTitle => '服务条款';
+
+  @override
+  String get termsUseHeading => '服务用途';
+
+  @override
+  String get termsUseBody => 'Allflow 提供任务捕获、整理、日历、提醒和空间协作功能。你可以从其他应用分享文字、链接或图片进入捕获流程，并在保存前检查内容。';
+
+  @override
+  String get termsContentHeading => '账号与共享内容';
+
+  @override
+  String get termsContentBody => '请检查你提交的任务内容，并仅在你有权使用的空间中发布共享内容。空间成员可能查看并处理该空间中的共享任务和模板。删除账号后，为保留仍在使用的空间，部分共享任务可能保留并以已注销用户标记。';
+
+  @override
+  String get termsAiHeading => '智能解析';
+
+  @override
+  String get termsAiBody => 'AI 解析可能遗漏或误读任务、日期和提醒信息。请在保存前核对并修正建议；AI 解析结果会进入待确认流程，不替你确认任务内容。';
+
+  @override
+  String get termsOfflineHeading => '同步与提醒';
+
+  @override
+  String get termsOfflineBody => '离线期间的修改先保存在本机，网络可用时再同步。导出功能会在仍有未同步修改时停止，以避免生成不完整的数据文件。通知是否按时显示也会受到系统权限和设备设置影响。';
+
+  @override
+  String get termsAccountHeading => '账号管理';
+
+  @override
+  String get termsAccountBody => '你可以在设置中导出账号数据或发起账号删除。账号删除会清理个人账户数据和本机数据；仍被空间成员使用的共享内容可能按隐私说明保留。';
+
+  @override
   String get onboardingFeatureCaptureTitle => 'AI 任务捕获';
 
   @override
@@ -373,6 +531,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get captureQuickAddHint => '快速添加任务…';
+
+  @override
+  String get captureQuickAddExpand => '展开编辑';
+
+  @override
+  String get captureQuickAddEditorTitle => '编辑识别内容';
+
+  @override
+  String get captureQuickAddEditorClose => '完成编辑';
 
   @override
   String get captureEmptyQuickAdd => '请先输入任务内容。';
@@ -1214,6 +1381,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAccount => '账号';
 
   @override
+  String get settingsAccountData => '账号数据';
+
+  @override
   String get settingsAccountDetails => '账号资料';
 
   @override
@@ -1291,7 +1461,106 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileHelpTitle => '帮助与反馈';
 
   @override
-  String get profileHelpMessage => '当前为演示帮助中心，后续会接入常见问题与反馈入口。';
+  String get helpFeedbackIntro => '查看常见问题，或把问题和建议直接发给我们。';
+
+  @override
+  String get helpFaqTitle => '常见问题';
+
+  @override
+  String get helpFaqCaptureTitle => '怎么快速创建任务？';
+
+  @override
+  String get helpFaqCaptureBody => '在首页使用文字、语音或图片捕获。识别结果会先进入草稿，确认后才保存为任务。';
+
+  @override
+  String get helpFaqReminderTitle => '为什么没有收到提醒？';
+
+  @override
+  String get helpFaqReminderBody => '请确认系统通知权限已开启。Android 设备仍未提醒时，可在设置页查看通知诊断和精确闹钟权限。';
+
+  @override
+  String get helpFaqSyncTitle => '任务什么时候会同步？';
+
+  @override
+  String get helpFaqSyncBody => '任务先保存在本机，网络恢复后自动同步。你也可以在设置页手动重试并查看同步诊断。';
+
+  @override
+  String get helpFaqDataTitle => '如何导出或删除账号数据？';
+
+  @override
+  String get helpFaqDataBody => '打开设置中的“账号数据”，可以导出 JSON 数据或永久删除账号。';
+
+  @override
+  String get helpFeedbackTitle => '发送反馈';
+
+  @override
+  String get helpFeedbackBug => '问题反馈';
+
+  @override
+  String get helpFeedbackIdea => '功能建议';
+
+  @override
+  String get helpFeedbackOther => '其他';
+
+  @override
+  String get helpFeedbackHint => '请描述你遇到的问题或想法（至少 5 个字）';
+
+  @override
+  String get helpFeedbackSubmit => '提交反馈';
+
+  @override
+  String get helpFeedbackSent => '反馈已提交，谢谢。';
+
+  @override
+  String get helpFeedbackFailed => '提交失败，请检查网络后重试。';
+
+  @override
+  String get helpFeedbackTooShort => '请至少输入 5 个字。';
+
+  @override
+  String get accountDataTitle => '账号数据';
+
+  @override
+  String get accountDataExportTitle => '导出数据';
+
+  @override
+  String get accountDataExportBody => '联网后会先同步，再生成 JSON 文件，包含个人任务、分类、提醒，以及你加入的空间和其中可见的协作内容。';
+
+  @override
+  String get accountDataExportButton => '导出 JSON';
+
+  @override
+  String get accountDataExportShareText => 'Allflow 账号数据导出';
+
+  @override
+  String get accountDataExportSyncRequired => '还有数据未同步。联网并完成同步后再导出，避免遗漏本机修改。';
+
+  @override
+  String get accountDataExportFailed => '导出失败，请检查网络和同步状态后重试。';
+
+  @override
+  String get accountDataDeleteTitle => '删除账号';
+
+  @override
+  String get accountDataDeleteBody => '这会永久删除账号和云端个人数据。仍有活跃成员的空间会转让给其他成员；没有其他活跃成员的空间及其共享任务会删除。此操作无法撤销。';
+
+  @override
+  String get accountDataDeleteButton => '删除账号';
+
+  @override
+  String get accountDataDeleteConfirmTitle => '确认永久删除账号？';
+
+  @override
+  String get accountDataDeleteConfirmBody => '请输入下方文字以确认删除。';
+
+  @override
+  String get accountDataDeleteConfirmPhrase => '删除';
+
+  @override
+  String get accountDataDeleteFailed => '账号删除失败，请检查网络后重试。';
+
+  @override
+  String get accountDataDeleteLocalCleanupFailed => '云端账号已删除，但本机数据未能全部清理。请重新打开应用检查。';
 
   @override
   String get profileAboutTitle => '关于 allflow';
@@ -1351,6 +1620,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get captureTaskCreated => '任务已创建，已打开详情。';
+
+  @override
+  String captureQuickAddTasksCreated(int count) {
+    return '已创建 $count 个任务。';
+  }
 
   @override
   String get captureRuleFallback => '规则创建失败，已切换到 AI 解析流程。';

@@ -134,10 +134,15 @@ class OnboardingHero extends StatelessWidget {
             radius: AppRadius.authAction,
           ),
           const SizedBox(height: AppSpacing.md3),
-          Text(
-            l10n.onboardingTermsNotice,
-            style: AppTypography.micro.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          InkWell(
+            onTap: () => context.push(AppRoutes.terms),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            child: Text(
+              l10n.onboardingTermsNotice,
+              style: AppTypography.micro.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                decoration: TextDecoration.underline,
+              ),
             ),
           ),
         ],

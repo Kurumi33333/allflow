@@ -1,7 +1,10 @@
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/capture/presentation/pages/capture_page.dart';
 import 'package:allflow/features/capture/presentation/services/capture_image_recognition_service.dart';
+import 'package:allflow/features/capture/presentation/widgets/capture_flow.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -9,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:drift/native.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -43,6 +47,78 @@ void main() {
 
     expect(find.text('OCR 文本预览'), findsNothing);
     expect(submittedTexts, ['明天交数学作业']);
+  });
+
+  testWidgets('shared image OCR fills capture text without submitting',
+      (tester) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final submittedTexts = <String>[];
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        prefs,
+        CaptureFlow(
+          initialImagePaths: const ['/cache/shared.png'],
+          initialShareId: 'share-1',
+          imageRecognitionService:
+              const _FakeCaptureImageRecognitionService('周五提交实验报告'),
+          recognizedImageTextSubmitter: (text) async {
+            submittedTexts.add(text);
+          },
+        ),
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<TextField>(
+      find.byKey(const Key('captureQuickAddTextField')),
+    );
+    expect(field.controller?.text, '周五提交实验报告');
+    expect(submittedTexts, isEmpty);
+    await database.close();
+  });
+
+  testWidgets('new shared image does not inherit prior capture text',
+      (tester) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    late StateSetter updateShare;
+    var shareId = 'share-before-image';
+    String? initialText = '之前未提交的文字';
+    var imagePaths = const <String>[];
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        prefs,
+        StatefulBuilder(
+          builder: (context, setState) {
+            updateShare = setState;
+            return CaptureFlow(
+              initialText: initialText,
+              initialImagePaths: imagePaths,
+              initialShareId: shareId,
+              imageRecognitionService:
+                  const _FakeCaptureImageRecognitionService('图片识别的新任务'),
+            );
+          },
+        ),
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    updateShare(() {
+      shareId = 'share-image';
+      initialText = null;
+      imagePaths = const ['/cache/shared.png'];
+    });
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<TextField>(
+      find.byKey(const Key('captureQuickAddTextField')),
+    );
+    expect(field.controller?.text, '图片识别的新任务');
+    await database.close();
   });
 
   testWidgets('camera image OCR submits recognized text directly',
@@ -210,9 +286,16 @@ Future<void> _openAttachmentMenu(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Widget _buildTestApp(SharedPreferences prefs, Widget home) {
+Widget _buildTestApp(
+  SharedPreferences prefs,
+  Widget home, {
+  List<Override> overrides = const [],
+}) {
   return ProviderScope(
-    overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      ...overrides,
+    ],
     child: MaterialApp(
       locale: const Locale('zh', 'CN'),
       supportedLocales: AppLocalizations.supportedLocales,

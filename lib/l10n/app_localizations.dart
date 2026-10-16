@@ -185,6 +185,126 @@ abstract class AppLocalizations {
   /// **'Review overdue'**
   String get inboxOverdueReview;
 
+  /// No description provided for @inboxOverdueReviewTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'View and reschedule overdue tasks'**
+  String get inboxOverdueReviewTooltip;
+
+  /// No description provided for @inboxOverdueReviewFirstUseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move overdue tasks to a new date or push them to tomorrow.'**
+  String get inboxOverdueReviewFirstUseHint;
+
+  /// No description provided for @inboxQuickCaptureFirstUseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap here to jot down a task'**
+  String get inboxQuickCaptureFirstUseHint;
+
+  /// No description provided for @inboxSelectTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Select tasks'**
+  String get inboxSelectTasks;
+
+  /// No description provided for @inboxSelectTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Select task {title}'**
+  String inboxSelectTask(String title);
+
+  /// No description provided for @inboxDeselectTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect task {title}'**
+  String inboxDeselectTask(String title);
+
+  /// No description provided for @inboxSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String inboxSelectedCount(int count);
+
+  /// No description provided for @inboxSelectAllTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get inboxSelectAllTasks;
+
+  /// No description provided for @inboxClearTaskSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get inboxClearTaskSelection;
+
+  /// No description provided for @inboxBatchComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get inboxBatchComplete;
+
+  /// No description provided for @inboxBatchReschedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule'**
+  String get inboxBatchReschedule;
+
+  /// No description provided for @inboxBatchDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get inboxBatchDelete;
+
+  /// No description provided for @inboxBatchCompleteSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed {count} tasks.'**
+  String inboxBatchCompleteSuccess(int count);
+
+  /// No description provided for @inboxBatchRescheduleSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescheduled {count} tasks.'**
+  String inboxBatchRescheduleSuccess(int count);
+
+  /// No description provided for @inboxBatchDeleteSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {count} tasks.'**
+  String inboxBatchDeleteSuccess(int count);
+
+  /// No description provided for @inboxBatchPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Processed {success}; {failed} failed. You can retry.'**
+  String inboxBatchPartial(int success, int failed);
+
+  /// No description provided for @inboxBatchUndoSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Undid completion for {count} tasks.'**
+  String inboxBatchUndoSuccess(int count);
+
+  /// No description provided for @inboxBatchUndoPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully undid {restored}; {failed} could not be fully undone.'**
+  String inboxBatchUndoPartial(int restored, int failed);
+
+  /// No description provided for @inboxBatchDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete selected tasks?'**
+  String get inboxBatchDeleteConfirmTitle;
+
+  /// No description provided for @inboxBatchDeleteConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This will delete {count} tasks and can\'t be undone.'**
+  String inboxBatchDeleteConfirmMessage(int count);
+
   /// No description provided for @overdueReviewProcessing.
   ///
   /// In en, this message translates to:
@@ -322,6 +442,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Capture'**
   String get navCapture;
+
+  /// No description provided for @captureQuickAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick add a task'**
+  String get captureQuickAddTooltip;
 
   /// No description provided for @navSpaces.
   ///
@@ -611,6 +737,156 @@ abstract class AppLocalizations {
   /// **'By continuing, you agree to our Terms of Service'**
   String get onboardingTermsNotice;
 
+  /// No description provided for @policyDraftNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Product information draft (2026-10-15). Prepared from the current code and service configuration; deployment details and legal wording still need review before publication.'**
+  String get policyDraftNotice;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and data'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyIntroHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope'**
+  String get privacyIntroHeading;
+
+  /// No description provided for @privacyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Allflow supports personal task management and group collaboration. When you sign in, your email, profile, tasks, courses, reminders, sources, and collaboration records sync through Supabase. Data is also stored in the local database on this device for offline use.'**
+  String get privacyIntro;
+
+  /// No description provided for @privacyAccountHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and product data'**
+  String get privacyAccountHeading;
+
+  /// No description provided for @privacyAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks, courses, reminders, sources, space memberships, and shared tasks are stored as you use these features. Support feedback submits its category, message, app version, and platform. Local notifications are scheduled by the notification service on your device.'**
+  String get privacyAccountBody;
+
+  /// No description provided for @privacyProcessingHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Text, images, voice, and AI'**
+  String get privacyProcessingHeading;
+
+  /// No description provided for @privacyProcessingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Image capture first uses Google ML Kit on this device to recognize text. Voice input uses the on-device sherpa-onnx model. When you submit content for smart parsing, the parsing input is sent through Allflow\'s ai-parse service to the currently configured DeepSeek provider; parsing flows that accept images may also send the image. AI results are task suggestions for you to review. The source-text setting controls whether task records retain the original text; it does not change parsing requests or the local parse cache.'**
+  String get privacyProcessingBody;
+
+  /// No description provided for @privacyLocalHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device caches'**
+  String get privacyLocalHeading;
+
+  /// No description provided for @privacyLocalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app caches OCR text and AI parsing input/results on this device to reduce repeated recognition and requests. You can clear the AI parse cache in Settings. Deleting your account also clears local tasks, space data, and recognition caches.'**
+  String get privacyLocalBody;
+
+  /// No description provided for @privacySharingHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Space collaboration'**
+  String get privacySharingHeading;
+
+  /// No description provided for @privacySharingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks and templates in a shared space are available to members with access to that space. Leaving or deleting an account does not revoke data access other members already have through the space.'**
+  String get privacySharingBody;
+
+  /// No description provided for @privacyControlsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Export and deletion'**
+  String get privacyControlsHeading;
+
+  /// No description provided for @privacyControlsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The Account Data page in Settings can export JSON or request account deletion. Before exporting, the app tries to sync and stops if changes are still unsynced. Account deletion requests server-side deletion and clears this device; some shared tasks may remain for active space members and be attributed to a deleted account.'**
+  String get privacyControlsBody;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of service'**
+  String get termsTitle;
+
+  /// No description provided for @termsUseHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'What the service does'**
+  String get termsUseHeading;
+
+  /// No description provided for @termsUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allflow provides task capture, organization, calendar, reminders, and space collaboration. You can share text, links, or images from other apps into capture and review the content before saving it.'**
+  String get termsUseBody;
+
+  /// No description provided for @termsContentHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts and shared content'**
+  String get termsContentHeading;
+
+  /// No description provided for @termsContentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the task content you submit and publish shared content only in spaces where you are authorized to use it. Space members may view and work with shared tasks and templates in that space. Some shared tasks may remain for active members after account deletion and be attributed to a deleted account.'**
+  String get termsContentBody;
+
+  /// No description provided for @termsAiHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart parsing'**
+  String get termsAiHeading;
+
+  /// No description provided for @termsAiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'AI parsing can miss or misread tasks, dates, and reminders. Review and correct suggestions before saving; AI results enter a confirmation flow and do not confirm task details for you.'**
+  String get termsAiBody;
+
+  /// No description provided for @termsOfflineHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync and reminders'**
+  String get termsOfflineHeading;
+
+  /// No description provided for @termsOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes made offline are saved on this device first and sync when a network is available. Export stops while changes remain unsynced to avoid creating an incomplete file. System permissions and device settings can affect notification delivery.'**
+  String get termsOfflineBody;
+
+  /// No description provided for @termsAccountHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Account controls'**
+  String get termsAccountHeading;
+
+  /// No description provided for @termsAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can export account data or request account deletion in Settings. Deletion clears personal account data and local data; shared content still used by space members may remain as described in the privacy information.'**
+  String get termsAccountBody;
+
   /// No description provided for @onboardingFeatureCaptureTitle.
   ///
   /// In en, this message translates to:
@@ -790,6 +1066,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quick add a task…'**
   String get captureQuickAddHint;
+
+  /// No description provided for @captureQuickAddExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand editor'**
+  String get captureQuickAddExpand;
+
+  /// No description provided for @captureQuickAddEditorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit captured text'**
+  String get captureQuickAddEditorTitle;
+
+  /// No description provided for @captureQuickAddEditorClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Done editing'**
+  String get captureQuickAddEditorClose;
 
   /// No description provided for @captureEmptyQuickAdd.
   ///
@@ -2357,6 +2651,12 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get settingsAccount;
 
+  /// No description provided for @settingsAccountData.
+  ///
+  /// In en, this message translates to:
+  /// **'Account data'**
+  String get settingsAccountData;
+
   /// No description provided for @settingsAccountDetails.
   ///
   /// In en, this message translates to:
@@ -2507,11 +2807,209 @@ abstract class AppLocalizations {
   /// **'Help & Feedback'**
   String get profileHelpTitle;
 
-  /// No description provided for @profileHelpMessage.
+  /// No description provided for @helpFeedbackIntro.
   ///
   /// In en, this message translates to:
-  /// **'Demo help center. FAQ and feedback entry can be connected later.'**
-  String get profileHelpMessage;
+  /// **'Browse common questions or send us a problem or suggestion.'**
+  String get helpFeedbackIntro;
+
+  /// No description provided for @helpFaqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequently asked questions'**
+  String get helpFaqTitle;
+
+  /// No description provided for @helpFaqCaptureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I create a task quickly?'**
+  String get helpFaqCaptureTitle;
+
+  /// No description provided for @helpFaqCaptureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture text, speech, or an image from Home. Recognized items go to drafts first and become tasks only after you confirm them.'**
+  String get helpFaqCaptureBody;
+
+  /// No description provided for @helpFaqReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why didn\'t I receive a reminder?'**
+  String get helpFaqReminderTitle;
+
+  /// No description provided for @helpFaqReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that system notifications are enabled. On Android, open Settings to review notification diagnostics and exact-alarm access.'**
+  String get helpFaqReminderBody;
+
+  /// No description provided for @helpFaqSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When do tasks sync?'**
+  String get helpFaqSyncTitle;
+
+  /// No description provided for @helpFaqSyncBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks are saved on this device first and sync when the network returns. You can also retry sync and view diagnostics in Settings.'**
+  String get helpFaqSyncBody;
+
+  /// No description provided for @helpFaqDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I export or delete my account data?'**
+  String get helpFaqDataTitle;
+
+  /// No description provided for @helpFaqDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Account data in Settings to export a JSON file or permanently delete your account.'**
+  String get helpFaqDataBody;
+
+  /// No description provided for @helpFeedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get helpFeedbackTitle;
+
+  /// No description provided for @helpFeedbackBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get helpFeedbackBug;
+
+  /// No description provided for @helpFeedbackIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a feature'**
+  String get helpFeedbackIdea;
+
+  /// No description provided for @helpFeedbackOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get helpFeedbackOther;
+
+  /// No description provided for @helpFeedbackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the problem or idea (at least 5 characters)'**
+  String get helpFeedbackHint;
+
+  /// No description provided for @helpFeedbackSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get helpFeedbackSubmit;
+
+  /// No description provided for @helpFeedbackSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback sent. Thank you.'**
+  String get helpFeedbackSent;
+
+  /// No description provided for @helpFeedbackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send feedback. Check your connection and try again.'**
+  String get helpFeedbackFailed;
+
+  /// No description provided for @helpFeedbackTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least 5 characters.'**
+  String get helpFeedbackTooShort;
+
+  /// No description provided for @accountDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account data'**
+  String get accountDataTitle;
+
+  /// No description provided for @accountDataExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get accountDataExportTitle;
+
+  /// No description provided for @accountDataExportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When online, Allflow syncs first and creates a JSON file with your tasks, categories, reminders, spaces, and collaboration content visible to you.'**
+  String get accountDataExportBody;
+
+  /// No description provided for @accountDataExportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Export JSON'**
+  String get accountDataExportButton;
+
+  /// No description provided for @accountDataExportShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Allflow account data export'**
+  String get accountDataExportShareText;
+
+  /// No description provided for @accountDataExportSyncRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes are still waiting to sync. Connect to the internet and finish syncing before exporting.'**
+  String get accountDataExportSyncRequired;
+
+  /// No description provided for @accountDataExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed. Check your connection and sync status, then try again.'**
+  String get accountDataExportFailed;
+
+  /// No description provided for @accountDataDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDataDeleteTitle;
+
+  /// No description provided for @accountDataDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your account and personal cloud data. Spaces with active members transfer to another member; spaces without active members and their shared tasks are deleted. This can\'t be undone.'**
+  String get accountDataDeleteBody;
+
+  /// No description provided for @accountDataDeleteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDataDeleteButton;
+
+  /// No description provided for @accountDataDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete your account?'**
+  String get accountDataDeleteConfirmTitle;
+
+  /// No description provided for @accountDataDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the text below to confirm deletion.'**
+  String get accountDataDeleteConfirmBody;
+
+  /// No description provided for @accountDataDeleteConfirmPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE'**
+  String get accountDataDeleteConfirmPhrase;
+
+  /// No description provided for @accountDataDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the account. Check your connection and try again.'**
+  String get accountDataDeleteFailed;
+
+  /// No description provided for @accountDataDeleteLocalCleanupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The cloud account was deleted, but some data could not be cleared from this device. Reopen the app to check.'**
+  String get accountDataDeleteLocalCleanupFailed;
 
   /// No description provided for @profileAboutTitle.
   ///
@@ -2626,6 +3124,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Task created. Opening details.'**
   String get captureTaskCreated;
+
+  /// No description provided for @captureQuickAddTasksCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Created # task.} other{Created # tasks.}}'**
+  String captureQuickAddTasksCreated(int count);
 
   /// No description provided for @captureRuleFallback.
   ///
