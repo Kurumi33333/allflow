@@ -36,6 +36,7 @@ import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
 import 'package:allflow/shared/widgets/shared_task_card.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/models/space.dart';
+import 'package:allflow/models/space_member.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/notifications/notification_scheduler.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
@@ -479,6 +480,8 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
     final showCreateFab = canPublish;
     final currentUserId = currentUserIdOrLocal();
     final canManageSpaceTasks = permission?.canManageMembers == true;
+    // 只有群主能删除空间（服务端 spaces 表的更新策略仅允许 owner）。
+    final canDeleteSpace = permission?.role == SpaceMemberRole.owner;
     final isActiveMember = permission?.status?.name == 'active';
     final inviteCode = _space.resolvedInviteCode;
     final hasInviteCode = inviteCode.isNotEmpty;
@@ -650,7 +653,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
                 : bottomInset,
           ),
           sliver: SliverToBoxAdapter(
-            child: canManageSpaceTasks
+            child: canDeleteSpace
                 ? SpaceGroupCard(
                     padding: EdgeInsets.zero,
                     children: [
