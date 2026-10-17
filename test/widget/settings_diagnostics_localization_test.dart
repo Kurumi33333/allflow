@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 
 void main() {
   setUpAll(() async {
@@ -154,7 +155,14 @@ void main() {
     expect(find.text('Failed queue'), findsOneWidget);
     expect(find.text('1 item'), findsOneWidget);
     expect(find.text('Most recent success'), findsOneWidget);
-    expect(find.text('Oct 10, 2026 3:00 PM'), findsOneWidget);
+    // CLDR 42+ separates the time and day period with U+202F, so derive the
+    // expectation from the same locale data instead of a literal space.
+    expect(
+      find.text(
+        DateFormat.yMMMd('en').add_jm().format(DateTime(2026, 10, 10, 15)),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Most recent error'), findsOneWidget);
     expect(find.text('SocketException: test failure'), findsOneWidget);
     _expectNoChineseText(tester);
