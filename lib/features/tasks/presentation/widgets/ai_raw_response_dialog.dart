@@ -1,3 +1,4 @@
+import 'package:allflow/shared/widgets/app_dialog.dart';
 import 'dart:convert';
 
 import 'package:allflow/core/theme/app_action_tokens.dart';
@@ -29,7 +30,7 @@ Future<void> showAiRawResponseDialog(
   String? rawResponse,
 ) async {
   final display = formatAiRawResponse(rawResponse);
-  await showDialog<void>(
+  await showAppDialog<void>(
     context: context,
     builder: (ctx) {
       final isDark = Theme.of(ctx).brightness == Brightness.dark;

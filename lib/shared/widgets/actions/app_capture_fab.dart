@@ -1,3 +1,4 @@
+import 'package:allflow/shared/widgets/app_dialog.dart';
 import 'dart:async';
 import 'package:allflow/core/logging/app_log.dart';
 
@@ -272,7 +273,7 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
   Future<void> _openExpandedEditor() async {
     if (!_expanded || _submitting) return;
     _focusNode.unfocus();
-    await showDialog<void>(
+    await showAppDialog<void>(
       context: context,
       useSafeArea: false,
       barrierDismissible: false,
