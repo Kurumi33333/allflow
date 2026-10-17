@@ -14,7 +14,6 @@ import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
-import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_bottom_sheet_scaffold.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:flutter/material.dart';
@@ -59,27 +58,35 @@ class SharedTaskCard extends StatelessWidget {
         ? task.postedBy.substring(0, 1).toUpperCase()
         : '?';
 
-    return AppCard(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(l10n, publisher, initial, colors),
-          const SizedBox(height: AppSpacing.sm),
-          _buildDueDateRow(colors),
-          if (task.assigneeId != null ||
-              task.status != SharedTaskStatus.open) ...[
-            const SizedBox(height: AppSpacing.sm),
-            _buildResponsibilityRow(colors),
-          ],
-          if (_hasReadableDetails(task)) ...[
-            const SizedBox(height: AppSpacing.xs),
-            _buildDetailsRow(context, l10n, colors),
-          ],
-          const SizedBox(height: AppSpacing.md),
-          _buildActionRow(l10n, colors),
-        ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md3),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: colors.surfaceRaised,
+          shape: AppShapes.smoothRect(AppSpacing.lg),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(l10n, publisher, initial, colors),
+              const SizedBox(height: AppSpacing.sm),
+              _buildDueDateRow(colors),
+              if (task.assigneeId != null ||
+                  task.status != SharedTaskStatus.open) ...[
+                const SizedBox(height: AppSpacing.sm),
+                _buildResponsibilityRow(colors),
+              ],
+              if (_hasReadableDetails(task)) ...[
+                const SizedBox(height: AppSpacing.xs),
+                _buildDetailsRow(context, l10n, colors),
+              ],
+              const SizedBox(height: AppSpacing.md),
+              _buildActionRow(l10n, colors),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -133,11 +140,11 @@ class SharedTaskCard extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 16,
-          backgroundColor: colors.primaryLight,
+          backgroundColor: colors.primary,
           child: Text(
             initial,
             style: AppTypography.captionBold.copyWith(
-              color: colors.primary,
+              color: Colors.white,
             ),
           ),
         ),
@@ -155,7 +162,7 @@ class SharedTaskCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.micro),
               Text(
                 task.title,
-                style: AppTypography.sectionTitle.copyWith(
+                style: AppTypography.titleMedium.copyWith(
                   color: colors.textPrimary,
                 ),
               ),

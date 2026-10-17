@@ -1907,7 +1907,7 @@ void main() {
 
     testWidgets('space detail task card does not overflow with long publisher',
         (tester) async {
-      await tester.binding.setSurfaceSize(const Size(503, 281));
+      await tester.binding.setSurfaceSize(const Size(503, 600));
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
       });

@@ -48,6 +48,10 @@ import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_skeleton.dart';
+import 'package:allflow/shared/widgets/app_stat_tile.dart';
+import 'package:allflow/shared/widgets/actions/app_action_row.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
+import 'package:allflow/features/spaces/presentation/widgets/space_group_card.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:uuid/uuid.dart';
@@ -455,7 +459,6 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final tasksAsync = ref.watch(sharedTasksBySpaceProvider(_space.id));
     final activityEvents =
@@ -527,85 +530,15 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
           ),
           sliver: SliverList(
             delegate: SliverChildListDelegate.fixed([
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.spacesDetailSharedTasks,
-                      style: AppTypography.sectionTitle.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  if (ignoredTasks.isNotEmpty)
-                    AppButton(
-                      label: _showIgnoredTasks
-                          ? l10n.spacesDetailSharedTasks
-                          : l10n.spacesIgnoredTasks,
-                      size: AppActionSize.sm,
-                      variant: AppActionVariant.tertiary,
-                      expand: false,
-                      onPressed: () => setState(
-                        () => _showIgnoredTasks = !_showIgnoredTasks,
-                      ),
-                    ),
-                ],
-              ),
+              _SpaceDetailStatTiles(tasks: tasks),
               if (hasInviteCode) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Row(
+                const SizedBox(height: AppSpacing.md),
+                SpaceGroupCard(
                   children: [
-                    Text(
-                      l10n.spacesJoinCode,
-                      style: AppTypography.captionBold.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextTertiary
-                            : AppColors.textTertiary,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    AppPressableSurface(
-                      onPressed: _copyInviteCode,
-                      tooltip: l10n.spacesCopyInviteCode,
-                      semanticLabel: l10n.spacesCopyInviteCode,
-                      customBorder: AppShapes.smoothRect(AppSpacing.sm),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xs2,
-                        vertical: AppSpacing.xs2,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            inviteCode,
-                            style: AppTypography.captionBold.copyWith(
-                              color: isDark
-                                  ? AppColors.darkTextPrimary
-                                  : AppColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Icon(
-                            AppIcons.content_copy,
-                            size: AppSpacing.md2,
-                            color: isDark
-                                ? AppColors.darkTextTertiary
-                                : AppColors.textTertiary,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    AppIconButton(
-                      icon: AppIcons.share,
-                      tooltip: l10n.spacesShareInvite,
-                      semanticLabel: l10n.spacesShareInvite,
-                      variant: AppActionVariant.tertiary,
-                      size: AppActionSize.sm,
-                      shadowEnabled: false,
-                      onPressed: () => shareSpaceInvite(
+                    _SpaceInviteCodeRow(
+                      inviteCode: inviteCode,
+                      onCopy: _copyInviteCode,
+                      onShare: () => shareSpaceInvite(
                         context: context,
                         space: _space,
                       ),
@@ -614,6 +547,24 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
                 ),
               ],
               const SizedBox(height: AppSpacing.blockGap),
+              SpaceSectionHeader(
+                label: l10n.spacesDetailSharedTasks,
+                count: activeTasks.isEmpty ? null : activeTasks.length,
+                trailing: ignoredTasks.isNotEmpty
+                    ? AppButton(
+                        label: _showIgnoredTasks
+                            ? l10n.spacesDetailSharedTasks
+                            : l10n.spacesIgnoredTasks,
+                        size: AppActionSize.sm,
+                        variant: AppActionVariant.tertiary,
+                        expand: false,
+                        onPressed: () => setState(
+                          () => _showIgnoredTasks = !_showIgnoredTasks,
+                        ),
+                      )
+                    : null,
+              ),
+              const SizedBox(height: AppSpacing.sm),
               if (activeTasks.isEmpty && !activeTasksLoading)
                 AppEmptyState(
                   icon: AppIcons.inbox_outlined,
@@ -644,12 +595,8 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
           ),
         ),
         SliverPadding(
-          padding: EdgeInsets.only(
-            left: AppSpacing.pageHorizontal,
-            right: AppSpacing.pageHorizontal,
-            bottom: showCreateFab
-                ? AppActionTokens.captureFabSize + AppSpacing.xl2
-                : bottomInset,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.pageHorizontal,
           ),
           sliver: SliverList.builder(
             itemCount: activeTasks.length,
@@ -680,13 +627,11 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
         ),
         if (activityEvents.isNotEmpty)
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(
+            padding: const EdgeInsets.fromLTRB(
               AppSpacing.pageHorizontal,
-              AppSpacing.blockGap,
+              AppSpacing.sm,
               AppSpacing.pageHorizontal,
-              showCreateFab
-                  ? AppActionTokens.captureFabSize + AppSpacing.xl2
-                  : bottomInset,
+              0,
             ),
             sliver: SliverToBoxAdapter(
               child: SpaceActivityFeed(
@@ -695,6 +640,36 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
               ),
             ),
           ),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.pageHorizontal,
+            AppSpacing.blockGap,
+            AppSpacing.pageHorizontal,
+            showCreateFab
+                ? AppActionTokens.captureFabSize + AppSpacing.xl2
+                : bottomInset,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: canManageSpaceTasks
+                ? SpaceGroupCard(
+                    padding: EdgeInsets.zero,
+                    children: [
+                      AppActionRow(
+                        key: const Key('space-detail-delete-row'),
+                        leading: SettingsIconBadge(
+                          icon: AppIcons.delete_outline,
+                          color: AppColors.of(context).error,
+                        ),
+                        title: l10n.spacesDeleteTitle,
+                        danger: true,
+                        trailing: const SizedBox.shrink(),
+                        onTap: _deleteSpace,
+                      ),
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
       ],
       overlays: [
         if (showCreateFab)
@@ -741,6 +716,133 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
               galleryCaptureLabel: l10n.captureGallery,
             ),
           ),
+      ],
+    );
+  }
+}
+
+class _SpaceDetailStatTiles extends StatelessWidget {
+  const _SpaceDetailStatTiles({required this.tasks});
+
+  final List<SharedTask> tasks;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    int countOf(SharedTaskStatus status) =>
+        tasks.where((task) => task.status == status).length;
+    final open = countOf(SharedTaskStatus.open);
+    final inProgress = countOf(SharedTaskStatus.inProgress);
+    final completed = countOf(SharedTaskStatus.completed);
+    Widget tile({
+      required IconData icon,
+      required Color tint,
+      required int count,
+      required String label,
+    }) {
+      return Expanded(
+        child: AppStatTile(
+          icon: icon,
+          tint: count > 0 ? tint : colors.textTertiary,
+          value: '$count',
+          label: label,
+          semanticLabel: '$label，$count 项共享任务',
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        tile(
+          icon: AppIcons.groups_outlined,
+          tint: AppColors.warning,
+          count: open,
+          label: '待认领',
+        ),
+        const SizedBox(width: AppSpacing.sm2),
+        tile(
+          icon: AppIcons.bolt_outlined,
+          tint: colors.primary,
+          count: inProgress,
+          label: '进行中',
+        ),
+        const SizedBox(width: AppSpacing.sm2),
+        tile(
+          icon: AppIcons.check_circle_outline,
+          tint: colors.success,
+          count: completed,
+          label: '已完成',
+        ),
+      ],
+    );
+  }
+}
+
+class _SpaceInviteCodeRow extends StatelessWidget {
+  const _SpaceInviteCodeRow({
+    required this.inviteCode,
+    required this.onCopy,
+    required this.onShare,
+  });
+
+  final String inviteCode;
+  final VoidCallback onCopy;
+  final VoidCallback onShare;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = AppColors.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: AppPressableSurface(
+            onPressed: onCopy,
+            tooltip: l10n.spacesCopyInviteCode,
+            semanticLabel: l10n.spacesCopyInviteCode,
+            customBorder: AppShapes.smoothRect(AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md3),
+            child: Row(
+              children: [
+                SettingsIconBadge(
+                  icon: AppIcons.vpn_key_outlined,
+                  color: SettingsIconBadge.indigo,
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Text(
+                  l10n.spacesJoinCode,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: colors.textPrimary,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  inviteCode,
+                  style: AppTypography.bodyMedium.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Icon(
+                  AppIcons.content_copy,
+                  size: AppSpacing.md2,
+                  color: colors.textTertiary,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        AppIconButton(
+          icon: AppIcons.share,
+          tooltip: l10n.spacesShareInvite,
+          semanticLabel: l10n.spacesShareInvite,
+          variant: AppActionVariant.tertiary,
+          size: AppActionSize.sm,
+          shadowEnabled: false,
+          onPressed: onShare,
+        ),
       ],
     );
   }

@@ -3,7 +3,7 @@ import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/shared_task_card.dart';
 import 'package:allflow/models/shared_task.dart';
-import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,15 +38,30 @@ void main() {
       ),
     );
 
-    final appCard = tester.widget<AppCard>(find.byType(AppCard));
+    final decorated = tester.widget<DecoratedBox>(
+      find
+          .descendant(
+            of: find.byType(SharedTaskCard),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    final decoration = decorated.decoration as ShapeDecoration;
+    final colors = AppColors.of(tester.element(find.byType(SharedTaskCard)));
 
-    expect(
-      appCard.margin,
-      const EdgeInsets.only(bottom: AppSpacing.md),
+    expect(decoration.color, colors.surfaceRaised);
+    expect(decoration.shadows, isNull);
+    final outerPadding = tester.widget<Padding>(
+      find
+          .descendant(
+            of: find.byType(SharedTaskCard),
+            matching: find.byType(Padding),
+          )
+          .first,
     );
     expect(
-      appCard.padding,
-      const EdgeInsets.all(AppSpacing.cardPaddingLarge),
+      outerPadding.padding,
+      const EdgeInsets.only(bottom: AppSpacing.md3),
     );
   });
 
