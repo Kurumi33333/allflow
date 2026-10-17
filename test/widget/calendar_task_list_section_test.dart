@@ -463,7 +463,7 @@ void main() {
     expect(importantBadge.variant, AppMetaBadgeVariant.muted);
   });
 
-  testWidgets('keeps task surfaces inset while slidable stays full width',
+  testWidgets('insets the grouped card while rows span it edge to edge',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -489,7 +489,10 @@ void main() {
     await tester.pump(AppMotion.taskStateFade);
 
     final screenWidth = tester.getSize(find.byType(Scaffold)).width;
-    expect(tester.getSize(find.byType(Slidable)).width, screenWidth);
+    expect(
+      tester.getSize(find.byType(Slidable)).width,
+      screenWidth - AppSpacing.pageHorizontal * 2,
+    );
     expect(
       tester.getTopLeft(find.byKey(AppSlidableTaskRow.surfaceKey)).dx,
       AppSpacing.pageHorizontal,

@@ -7,6 +7,7 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
@@ -38,7 +39,6 @@ import 'package:allflow/shared/widgets/app_bottom_sheet_scaffold.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_inline_header_search.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
-import 'package:allflow/shared/widgets/app_section_header.dart';
 import 'package:allflow/shared/widgets/app_skeleton.dart';
 import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
@@ -398,7 +398,6 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final now = ref.watch(activeNowProvider).value ?? DateTime.now();
     final categoryAnalyzingTaskIds = ref.watch(taskCategoryAnalysisProvider);
@@ -409,19 +408,16 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     );
     final minimumCalendarGridWidth =
         calendarDaysPerWeek * AppActionTokens.iconBtnSizeMd;
-    final calendarGridInset = ((viewportWidth - minimumCalendarGridWidth) / 2)
-        .clamp(0.0, AppSpacing.pageHorizontal)
-        .toDouble();
-    final calendarGridWidth = viewportWidth - calendarGridInset * 2;
+    const calendarGridPadding = AppSpacing.sm;
+    final calendarGridWidth =
+        viewportWidth - (AppSpacing.pageHorizontal + calendarGridPadding) * 2;
     final calendarGridHorizontalSpacing =
         ((calendarGridWidth - minimumCalendarGridWidth) /
                 (calendarDaysPerWeek - 1))
             .clamp(0.0, AppSpacing.xs)
             .toDouble();
-    final calendarContentInset = AppSpacing.pageHorizontal - calendarGridInset;
     final bottomInset = AppPageLayoutTokens.bottomInset(context);
-    final calendarSectionGap =
-        _isCalendarExpanded ? AppSpacing.sectionGap : AppSpacing.xs;
+    final colors = AppColors.of(context);
 
     final slivers = calendarDataAsync.when(
       skipLoadingOnRefresh: true,
@@ -480,118 +476,120 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
             canPlanDay;
         return <Widget>[
           SliverPadding(
-            padding: EdgeInsets.symmetric(
-              horizontal: calendarGridInset,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pageHorizontal,
             ),
             sliver: SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: AppSpacing.sm),
-                  CalendarMonthGrid(
-                    visibleMonth: _visibleMonth,
-                    selectedDate: _selectedDate,
-                    today: _normalizeDate(now),
-                    localeTag: _localeTag(context),
-                    taskCounts: data.taskCounts,
-                    dayMarkers: data.dayMarkers,
-                    isExpanded: _isCalendarExpanded,
-                    gridHorizontalPadding: AppSpacing.none,
-                    headerHorizontalPadding: calendarContentInset,
-                    horizontalSpacing: calendarGridHorizontalSpacing,
-                    onSelectDate: _selectDate,
-                    onMonthChanged: _changeMonth,
-                    onSelectToday: () => _selectToday(now),
-                    onToggleExpanded: () => setState(
-                      () => _isCalendarExpanded = !_isCalendarExpanded,
+                  DecoratedBox(
+                    decoration: ShapeDecoration(
+                      color: colors.surfaceRaised,
+                      shape: AppShapes.smoothRect(AppSpacing.lg),
                     ),
-                  ),
-                  SizedBox(height: calendarSectionGap),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: calendarContentInset,
-                    ),
-                    child: TaskCategoryFilterChips(
-                      selectedKey: _selectedCategoryKey,
-                      onChanged: (value) =>
-                          setState(() => _selectedCategoryKey = value),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.blockGap),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: calendarContentInset,
-                    ),
-                    child: AppSectionHeader(
-                      title:
-                          isSearching ? l10n.commonSearch : _dayHeader(context),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            l10n.calendarTaskCount(calendarEntries.length),
-                            style: AppTypography.captionBold.copyWith(
-                              color: isDark
-                                  ? AppColors.darkTextTertiary
-                                  : AppColors.textTertiary,
-                            ),
-                          ),
-                          if (showDateAction) ...[
-                            const SizedBox(width: AppSpacing.xs),
-                            AppIconButton(
-                              key: ValueKey(
-                                hasTasksToPlan
-                                    ? 'calendar-plan-day-button'
-                                    : 'calendar-create-task-button',
-                              ),
-                              icon: hasTasksToPlan
-                                  ? AppIcons.calendar_month_outlined
-                                  : AppIcons.plus,
-                              tooltip: hasTasksToPlan
-                                  ? l10n.calendarPlanScheduleAction
-                                  : l10n.calendarPlanNewTask,
-                              semanticLabel: hasTasksToPlan
-                                  ? l10n.calendarPlanScheduleAction
-                                  : l10n.calendarPlanNewTask,
-                              onPressed: hasTasksToPlan
-                                  ? () => _openPlanDaySheet(
-                                        date: _selectedDate,
-                                        tasks: data.tasks,
-                                        now: now,
-                                      )
-                                  : () => _createTaskAtDate(_selectedDate),
-                              variant: AppActionVariant.tertiary,
-                              size: AppActionSize.sm,
-                              shadowEnabled: false,
-                            ),
-                          ],
-                        ],
+                    child: CalendarMonthGrid(
+                      visibleMonth: _visibleMonth,
+                      selectedDate: _selectedDate,
+                      today: _normalizeDate(now),
+                      localeTag: _localeTag(context),
+                      taskCounts: data.taskCounts,
+                      dayMarkers: data.dayMarkers,
+                      isExpanded: _isCalendarExpanded,
+                      gridHorizontalPadding: calendarGridPadding,
+                      headerHorizontalPadding: AppSpacing.sm,
+                      horizontalSpacing: calendarGridHorizontalSpacing,
+                      onSelectDate: _selectDate,
+                      onMonthChanged: _changeMonth,
+                      onSelectToday: () => _selectToday(now),
+                      onToggleExpanded: () => setState(
+                        () => _isCalendarExpanded = !_isCalendarExpanded,
                       ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.blockGap),
+                  TaskCategoryFilterChips(
+                    selectedKey: _selectedCategoryKey,
+                    onChanged: (value) =>
+                        setState(() => _selectedCategoryKey = value),
+                  ),
+                  const SizedBox(height: AppSpacing.blockGap),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs2,
+                    ),
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            isSearching
+                                ? l10n.commonSearch
+                                : _dayHeader(context),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.titleMedium.copyWith(
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          l10n.calendarTaskCount(calendarEntries.length),
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: colors.textTertiary,
+                          ),
+                        ),
+                        const Spacer(),
+                        if (showDateAction)
+                          AppIconButton(
+                            key: ValueKey(
+                              hasTasksToPlan
+                                  ? 'calendar-plan-day-button'
+                                  : 'calendar-create-task-button',
+                            ),
+                            icon: hasTasksToPlan
+                                ? AppIcons.calendar_month_outlined
+                                : AppIcons.plus,
+                            tooltip: hasTasksToPlan
+                                ? l10n.calendarPlanScheduleAction
+                                : l10n.calendarPlanNewTask,
+                            semanticLabel: hasTasksToPlan
+                                ? l10n.calendarPlanScheduleAction
+                                : l10n.calendarPlanNewTask,
+                            onPressed: hasTasksToPlan
+                                ? () => _openPlanDaySheet(
+                                      date: _selectedDate,
+                                      tasks: data.tasks,
+                                      now: now,
+                                    )
+                                : () => _createTaskAtDate(_selectedDate),
+                            variant: AppActionVariant.tertiary,
+                            size: AppActionSize.sm,
+                            shadowEnabled: false,
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
                   if (!isSearching &&
                       (hasCalendarEntries ||
                           widget.onCreateTaskAt != null)) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: calendarContentInset,
-                      ),
-                      child: CalendarDayTimeline(
+                    CalendarDayTimeline(
+                      tasks: filteredTasks,
+                      sharedTasks: filteredSharedTasks,
+                      now: now,
+                      selectedDate: _selectedDate,
+                      showTrack: hasCalendarEntries,
+                      onOpenAgenda: () => _openDayAgenda(
+                        date: _selectedDate,
                         tasks: filteredTasks,
                         sharedTasks: filteredSharedTasks,
                         now: now,
-                        selectedDate: _selectedDate,
-                        showTrack: hasCalendarEntries,
-                        onOpenAgenda: () => _openDayAgenda(
-                          date: _selectedDate,
-                          tasks: filteredTasks,
-                          sharedTasks: filteredSharedTasks,
-                          now: now,
-                        ),
                       ),
                     ),
+                    if (hasCalendarEntries)
+                      const SizedBox(height: AppSpacing.blockGap),
                   ],
                 ],
               ),
