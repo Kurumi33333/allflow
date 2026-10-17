@@ -1693,6 +1693,31 @@ void main() {
       expect(find.text('申请审核'), findsNothing);
     });
 
+    for (final (label, permission, visible) in const [
+      ('owner', SpacePermission.owner(), true),
+      ('admin', SpacePermission.admin(), false),
+    ]) {
+      testWidgets('delete space card is shown only to the owner ($label)',
+          (tester) async {
+        await tester.pumpWidget(
+          _buildSpaceDetailTestApp(
+            Space(id: 'space-delete-$label', name: '项目小组', type: 'group'),
+            overrides: [
+              spacePermissionProvider.overrideWith(
+                (ref, spaceId) async => permission,
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('space-detail-delete-row'), skipOffstage: false),
+          visible ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
     testWidgets(
         'empty space shows one shared task creation action when publish allowed',
         (tester) async {
