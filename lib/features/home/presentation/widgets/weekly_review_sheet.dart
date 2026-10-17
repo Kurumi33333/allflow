@@ -1,5 +1,6 @@
 import 'package:allflow/core/providers/active_now_provider.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
@@ -62,18 +63,20 @@ class WeeklyReviewSheet extends ConsumerWidget {
 
     return AppBottomSheetScaffold(
       height: MediaQuery.sizeOf(context).height *
-          (hasCompletionHistory ? 0.56 : 0.42),
+          (hasCompletionHistory ? 0.6 : 0.46),
+      backgroundColor: colors.surface,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.pageHorizontal,
-          AppSpacing.sm,
-          AppSpacing.pageHorizontal,
-          AppSpacing.sm,
-        ),
+        padding: const EdgeInsets.only(top: AppSpacing.xs),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('本周回顾', style: AppTypography.titleLarge),
+            Text(
+              '本周回顾',
+              style: AppTypography.titleLarge.copyWith(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               '$startLabel — $endLabel',
@@ -81,7 +84,7 @@ class WeeklyReviewSheet extends ConsumerWidget {
                 color: colors.textSecondary,
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             _WeeklyMetrics(
               completed: completedCount,
               created: createdCount,
@@ -90,7 +93,12 @@ class WeeklyReviewSheet extends ConsumerWidget {
             const SizedBox(height: AppSpacing.md),
             Row(
               children: [
-                Text('每天完成', style: AppTypography.labelBold),
+                Text(
+                  '每天完成',
+                  style: AppTypography.titleMedium.copyWith(
+                    color: colors.textPrimary,
+                  ),
+                ),
                 if (!hasCompletionHistory) ...[
                   const Spacer(),
                   Text(
@@ -102,16 +110,25 @@ class WeeklyReviewSheet extends ConsumerWidget {
                 ],
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
-            SizedBox(
-              height: hasCompletionHistory ? 174 : 100,
-              child: _WeeklyCompletionChart(
-                weekStart: start,
-                counts: completionsByDay,
-                locale: locale,
-                hasHistory: hasCompletionHistory,
-                today: now,
-                onDayTap: onOpenCalendarDate,
+            const SizedBox(height: AppSpacing.sm),
+            DecoratedBox(
+              decoration: ShapeDecoration(
+                color: colors.surfaceRaised,
+                shape: AppShapes.smoothRect(InboxPageTokens.groupRadius),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: SizedBox(
+                  height: hasCompletionHistory ? 174 : 100,
+                  child: _WeeklyCompletionChart(
+                    weekStart: start,
+                    counts: completionsByDay,
+                    locale: locale,
+                    hasHistory: hasCompletionHistory,
+                    today: now,
+                    onDayTap: onOpenCalendarDate,
+                  ),
+                ),
               ),
             ),
           ],
@@ -155,32 +172,38 @@ class _WeeklyMetrics extends StatelessWidget {
     return Row(
       children: [
         for (var index = 0; index < metrics.length; index++) ...[
-          if (index > 0)
-            Container(
-              width: 1,
-              height: 38,
-              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              color: colors.borderSubtle,
-            ),
+          if (index > 0) const SizedBox(width: AppSpacing.sm2),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${metrics[index].$2}',
-                  style: AppTypography.titleLarge.copyWith(
-                    color: metrics[index].$3,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: colors.surfaceRaised,
+                shape: AppShapes.smoothRect(InboxPageTokens.groupRadius),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${metrics[index].$2}',
+                      style: AppTypography.titleLarge.copyWith(
+                        color: metrics[index].$3,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      metrics[index].$1,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  metrics[index].$1,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: colors.textTertiary,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ],

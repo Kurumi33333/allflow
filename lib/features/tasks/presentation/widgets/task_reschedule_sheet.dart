@@ -6,6 +6,8 @@ import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
@@ -117,13 +119,9 @@ class _TaskRescheduleSheet extends StatelessWidget {
     );
 
     return AppBottomSheetScaffold(
+      backgroundColor: colors.surface,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.pageHorizontal,
-          AppSpacing.md3,
-          AppSpacing.pageHorizontal,
-          AppSpacing.lg,
-        ),
+        padding: const EdgeInsets.only(top: AppSpacing.xs),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,6 +130,7 @@ class _TaskRescheduleSheet extends StatelessWidget {
               l10n.taskRescheduleTitle,
               style: AppTypography.sectionTitle.copyWith(
                 color: colors.textPrimary,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -144,30 +143,47 @@ class _TaskRescheduleSheet extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                for (var index = 0; index < days.length; index++) ...[
-                  if (index > 0) const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: _QuickScheduleDateButton(
-                      day: days[index],
-                      localeTag: localeTag,
-                      isDueDate: _sameDay(days[index], dueAt),
-                      onPressed: onDateSelected,
-                    ),
-                  ),
-                ],
-              ],
+            const SizedBox(height: AppSpacing.md),
+            DecoratedBox(
+              decoration: ShapeDecoration(
+                color: colors.surfaceRaised,
+                shape: AppShapes.smoothRect(InboxPageTokens.groupRadius),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: AppSpacing.sm,
+                ),
+                child: Row(
+                  children: [
+                    for (var index = 0; index < days.length; index++) ...[
+                      if (index > 0) const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: _QuickScheduleDateButton(
+                          day: days[index],
+                          localeTag: localeTag,
+                          isDueDate: _sameDay(days[index], dueAt),
+                          onPressed: onDateSelected,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Material(
+              color: colors.surfaceRaised,
+              shape: AppShapes.smoothRect(InboxPageTokens.groupRadius),
+              clipBehavior: Clip.antiAlias,
+              child: _TaskRescheduleOption(
+                icon: AppIcons.calendar_month_outlined,
+                title: l10n.taskRescheduleChooseDate,
+                subtitle: l10n.taskRescheduleChooseDateHint,
+                onPressed: onChooseDate,
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            _TaskRescheduleOption(
-              icon: AppIcons.calendar_month_outlined,
-              title: l10n.taskRescheduleChooseDate,
-              subtitle: l10n.taskRescheduleChooseDateHint,
-              onPressed: onChooseDate,
-            ),
-            const SizedBox(height: AppSpacing.xs),
             Text(
               l10n.taskReschedulePreserveTime(
                 DateFormat.Hm(localeTag).format(dueAt),
@@ -260,15 +276,14 @@ class _TaskRescheduleOption extends StatelessWidget {
     return AppPressableSurface(
       onPressed: onPressed,
       semanticLabel: '$title, $subtitle',
-      borderRadius: AppShapes.smoothBorderRadius(AppRadius.md),
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md3,
       ),
       child: Row(
         children: [
-          Icon(icon, size: AppIconTokens.iconSizeSm, color: colors.primary),
-          const SizedBox(width: AppSpacing.sm),
+          SettingsIconBadge(icon: icon, color: colors.primary),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
