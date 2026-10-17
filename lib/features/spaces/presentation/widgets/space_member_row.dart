@@ -4,29 +4,11 @@ import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_spaces_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:allflow/features/spaces/presentation/widgets/space_member_avatar.dart';
 import 'package:allflow/models/space_member.dart';
-import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:flutter/material.dart';
-
-class SpaceMemberSectionTitle extends StatelessWidget {
-  const SpaceMemberSectionTitle({super.key, required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      label,
-      style: AppTypography.sectionTitle.copyWith(
-        color: Theme.of(context).brightness == Brightness.dark
-            ? AppColors.darkTextPrimary
-            : AppColors.textPrimary,
-      ),
-    );
-  }
-}
 
 class SpaceMemberRow extends StatelessWidget {
   const SpaceMemberRow({
@@ -45,19 +27,22 @@ class SpaceMemberRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = memberDisplayName(member);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return AppCard(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      padding: const EdgeInsets.all(AppSpacing.md),
+    final colors = AppColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md3),
       child: Row(
         children: [
           SpaceMemberAvatar(
             member: member,
             size: AppIconTokens.iconSizeMd * 2,
             borderWidth: AppSpacesTokens.memberAvatarBorderWidth,
-            surfaceColor: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
-            initialColor: AppColors.sharedFg,
-            fallbackBackgroundColor: AppColors.sharedBg,
+            surfaceColor: colors.surfaceRaised,
+            initialColor: Colors.white,
+            fallbackBackgroundColor: switch (member.role) {
+              SpaceMemberRole.owner => AppColors.warning,
+              SpaceMemberRole.admin => colors.primary,
+              SpaceMemberRole.member => SettingsIconBadge.gray,
+            },
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -69,9 +54,7 @@ class SpaceMemberRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.bodyMedium.copyWith(
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
