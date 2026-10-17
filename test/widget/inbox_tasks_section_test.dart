@@ -113,10 +113,8 @@ void main() {
     );
     await tester.pump();
 
-    final overdueBadge = tester.widget<AppMetaBadge>(
-      find.widgetWithText(AppMetaBadge, '已逾期'),
-    );
-    expect(overdueBadge.variant, AppMetaBadgeVariant.overdue);
+    // 逾期已由分组标题和红色时间表达，行内不再重复显示徽标。
+    expect(find.widgetWithText(AppMetaBadge, '已逾期'), findsNothing);
     expect(find.text('已逾期 · 1天前'), findsNothing);
     expect(find.text('1天前'), findsOneWidget);
   });
@@ -253,12 +251,10 @@ void main() {
 
     final timeLeft = tester.getTopLeft(find.text('1天前')).dx;
     final collaborativeLeft = tester.getTopLeft(find.text('协同任务')).dx;
-    final overdueLeft = tester.getTopLeft(find.text('已逾期')).dx;
     final importantLeft = tester.getTopLeft(find.text('重要')).dx;
 
     expect(timeLeft, lessThan(collaborativeLeft));
-    expect(collaborativeLeft, lessThan(overdueLeft));
-    expect(overdueLeft, lessThan(importantLeft));
+    expect(collaborativeLeft, lessThan(importantLeft));
   });
 
   testWidgets('completed task meta badges use muted styling', (tester) async {
