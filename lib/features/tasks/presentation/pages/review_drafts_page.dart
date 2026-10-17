@@ -35,7 +35,7 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/auth/current_user.dart';
 
-enum _ReviewDraftsMenuAction { source, aiResponse }
+enum _ReviewDraftsMenuAction { source, aiResponse, addAllToTodo, postAll }
 
 class ReviewDraftsPage extends ConsumerStatefulWidget {
   const ReviewDraftsPage({super.key, this.targetSpace});
@@ -133,6 +133,21 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
           icon: AppIcons.more,
           tooltip: '更多',
           items: [
+            if (activeDraftCount > 1) ...[
+              if (widget.targetSpace == null)
+                AppHeaderRoundMenuActionItem(
+                  value: _ReviewDraftsMenuAction.addAllToTodo,
+                  label: '全部加入待办',
+                  icon: AppIcons.check,
+                ),
+              AppHeaderRoundMenuActionItem(
+                value: _ReviewDraftsMenuAction.postAll,
+                label: widget.targetSpace == null
+                    ? '全部发布到空间'
+                    : '全部发布到${widget.targetSpace!.name}',
+                icon: AppIcons.groups_outlined,
+              ),
+            ],
             AppHeaderRoundMenuActionItem(
               value: _ReviewDraftsMenuAction.source,
               label: l10n.draftsViewSource,
@@ -153,6 +168,10 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                 );
               case _ReviewDraftsMenuAction.aiResponse:
                 showAiRawResponseDialog(context, draftsState.aiRawResponse);
+              case _ReviewDraftsMenuAction.addAllToTodo:
+                _addAllToTodo();
+              case _ReviewDraftsMenuAction.postAll:
+                _postAllToSpace();
             }
           },
         ),
@@ -313,17 +332,14 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     );
   }
 
-  Future<void> _selectSpaceAndPost(Task draft) async {
-    if (widget.targetSpace != null) {
-      await _postDraftToSpace(draft, widget.targetSpace!);
-      return;
-    }
+  Future<Space?> _pickSpaceToPost() async {
+    if (widget.targetSpace != null) return widget.targetSpace;
     final spaces = ref.read(spacesProvider).value ?? [];
     if (spaces.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.draftsJoinSpaceFirst)),
       );
-      return;
+      return null;
     }
     final userId = currentUserIdOrLocal();
     final sharedTaskRepo = ref.read(sharedTaskRepositoryProvider);
@@ -333,21 +349,98 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
         publishableSpaces.add(space);
       }
     }
-    if (!mounted) return;
+    if (!mounted) return null;
     if (publishableSpaces.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.draftsNoPublishPermission)),
       );
-      return;
+      return null;
     }
-    final selected = await showAppBottomSheet<Space>(
+    return showAppBottomSheet<Space>(
       context: context,
       builder: (_) => AppBottomSheetScaffold(
         child: ReviewDraftsSpacePickerSheet(spaces: publishableSpaces),
       ),
     );
-    if (selected == null) return;
+  }
+
+  Future<void> _selectSpaceAndPost(Task draft) async {
+    final selected = await _pickSpaceToPost();
+    if (selected == null || !mounted) return;
     await _postDraftToSpace(draft, selected);
+  }
+
+  List<Task> _remainingDrafts() => ref
+      .read(captureDraftsProvider)
+      .drafts
+      .where((task) => !_exitingIds.contains(task.id))
+      .toList(growable: false);
+
+  /// Saves every remaining draft in one go and closes the page.
+  Future<void> _addAllToTodo() async {
+    final drafts = _remainingDrafts();
+    if (drafts.isEmpty) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final reminderFailureMessage = context.l10n.taskReminderSchedulingFailed;
+    try {
+      for (final task in drafts) {
+        await ref.read(taskActionsProvider.notifier).createTask(
+          task,
+          onReminderSchedulingFailed: () {
+            messenger.showSnackBar(
+              SnackBar(content: Text(reminderFailureMessage)),
+            );
+          },
+        );
+        ref.read(captureDraftsProvider.notifier).removeDraftById(task.id);
+      }
+    } catch (_) {
+      // Saved drafts are already removed; the rest stay for another try.
+      messenger.showSnackBar(
+        SnackBar(content: Text(context.l10n.authUnknownError)),
+      );
+      return;
+    }
+    if (!mounted) return;
+    messenger.showSnackBar(
+      SnackBar(content: Text('已加入 ${drafts.length} 项待办')),
+    );
+    Navigator.of(context).pop(true);
+  }
+
+  Future<void> _postAllToSpace() async {
+    final drafts = _remainingDrafts();
+    if (drafts.isEmpty) return;
+    final selected = await _pickSpaceToPost();
+    if (selected == null || !mounted) return;
+    final userId = currentUserIdOrLocal();
+    final messenger = ScaffoldMessenger.of(context);
+    final postedBy = publisherNameFrom(ref.read(settingsProvider).displayName);
+    try {
+      for (final task in drafts) {
+        await ref.read(sharedTasksProvider.notifier).addSharedTask(
+              SharedTask.fromTask(
+                task,
+                spaceId: selected.id,
+                spaceName: selected.name,
+                createdBy: userId,
+                postedBy: postedBy,
+              ),
+            );
+        ref.read(captureDraftsProvider.notifier).removeDraftById(task.id);
+      }
+    } catch (_) {
+      // Posted drafts are already removed; the rest stay for another try.
+      messenger.showSnackBar(
+        SnackBar(content: Text(context.l10n.sharedTaskSaveFailed)),
+      );
+      return;
+    }
+    if (!mounted) return;
+    messenger.showSnackBar(
+      SnackBar(content: Text('已向${selected.name}发布 ${drafts.length} 项任务')),
+    );
+    Navigator.of(context).pop(true);
   }
 
   Future<void> _postDraftToSpace(Task draft, Space selected) async {
