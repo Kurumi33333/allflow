@@ -11,6 +11,7 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_time_logic.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_summary_tiles.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
@@ -18,6 +19,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_week_overview.d
 import 'package:allflow/features/home/presentation/widgets/overdue_review_sheet.dart';
 import 'package:allflow/features/home/presentation/widgets/weekly_review_sheet.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/features/tasks/presentation/actions/task_space_actions.dart';
@@ -702,7 +704,6 @@ class _InboxPageState extends ConsumerState<InboxPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = ref.watch(activeNowProvider).value ?? DateTime.now();
     final categoryAnalyzingTaskIds = ref.watch(taskCategoryAnalysisProvider);
     final baseBuckets = ref.watch(inboxBucketsProvider);
@@ -789,28 +790,30 @@ class _InboxPageState extends ConsumerState<InboxPage> {
           if (pendingDraftCount > 0)
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.none,
+                AppSpacing.pageHorizontal,
                 AppSpacing.sm,
-                AppSpacing.none,
+                AppSpacing.pageHorizontal,
                 AppSpacing.xs,
               ),
               sliver: SliverToBoxAdapter(
-                child: AppActionRow(
-                  key: const ValueKey('inbox-pending-capture-drafts'),
-                  leading: Icon(
-                    AppIcons.description_outlined,
-                    color: AppColors.of(context).primary,
+                child: Material(
+                  color: AppColors.of(context).surfaceRaised,
+                  shape: AppShapes.smoothRect(InboxPageTokens.groupRadius),
+                  clipBehavior: Clip.antiAlias,
+                  child: AppActionRow(
+                    key: const ValueKey('inbox-pending-capture-drafts'),
+                    leading: SettingsIconBadge(
+                      icon: AppIcons.description_outlined,
+                      color: AppColors.of(context).primary,
+                    ),
+                    title: l10n.draftsTitle,
+                    trailingValue: '$pendingDraftCount',
+                    trailing: Icon(
+                      AppIcons.chevron_right,
+                      color: AppColors.of(context).textTertiary,
+                    ),
+                    onTap: _openPendingDrafts,
                   ),
-                  title: l10n.draftsTitle,
-                  trailingValue: '$pendingDraftCount',
-                  trailing: Icon(
-                    AppIcons.chevron_right,
-                    color: isDark
-                        ? AppColors.darkTextTertiary
-                        : AppColors.textTertiary,
-                  ),
-                  borderRadius: BorderRadius.circular(AppRadius.pageOptionCard),
-                  onTap: _openPendingDrafts,
                 ),
               ),
             ),

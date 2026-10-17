@@ -121,6 +121,7 @@ class AppBottomSheetScaffold extends StatelessWidget {
     this.onHandleVerticalDragUpdate,
     this.onHandleVerticalDragEnd,
     this.surfaceMeasureKey,
+    this.backgroundColor,
   });
 
   static const heightMotionKey = Key('app-bottom-sheet-height-motion');
@@ -136,9 +137,13 @@ class AppBottomSheetScaffold extends StatelessWidget {
   final GestureDragEndCallback? onHandleVerticalDragEnd;
   final GlobalKey? surfaceMeasureKey;
 
+  /// Overrides the panel color (defaults to `surfaceRaised`), e.g. the iOS
+  /// grouped background for sheets that hold inset-grouped cards.
+  final Color? backgroundColor;
+
   @override
   Widget build(BuildContext context) {
-    final panelColor = AppColors.of(context).surfaceRaised;
+    final panelColor = backgroundColor ?? AppColors.of(context).surfaceRaised;
     final bottomPadding = includeBottomSafeArea
         ? MediaQuery.viewPaddingOf(context).bottom + AppSpacing.lg
         : AppSpacing.lg;

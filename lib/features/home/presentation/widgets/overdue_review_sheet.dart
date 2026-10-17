@@ -9,6 +9,7 @@ import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/tasks/presentation/actions/task_reschedule_undo.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/models/task.dart';
@@ -352,17 +353,17 @@ class _OverdueReviewSheetState extends ConsumerState<OverdueReviewSheet> {
                   ? l10n.overdueReviewDeselectAll
                   : l10n.overdueReviewSelectAll,
               size: AppActionSize.sm,
-              variant: AppActionVariant.tertiary,
+              variant: AppActionVariant.secondary,
               expand: false,
-              backgroundColor: Colors.transparent,
+              backgroundColor: colors.surfaceRaised,
             ),
             AppButton(
               onPressed: isBusy ? null : _cancelSelection,
               label: l10n.commonCancel,
               size: AppActionSize.sm,
-              variant: AppActionVariant.tertiary,
+              variant: AppActionVariant.secondary,
               expand: false,
-              backgroundColor: Colors.transparent,
+              backgroundColor: colors.surfaceRaised,
             ),
           ]
         : <Widget>[
@@ -372,9 +373,9 @@ class _OverdueReviewSheetState extends ConsumerState<OverdueReviewSheet> {
               label: l10n.overdueReviewSelectToReschedule,
               leading: Icon(AppIcons.calendar_month_outlined, size: 17),
               size: AppActionSize.sm,
-              variant: AppActionVariant.tertiary,
+              variant: AppActionVariant.secondary,
               expand: false,
-              backgroundColor: Colors.transparent,
+              backgroundColor: colors.surfaceRaised,
             ),
             AppButton(
               onPressed: isBusy ? null : () => _rescheduleAll(overdue, now),
@@ -388,21 +389,15 @@ class _OverdueReviewSheetState extends ConsumerState<OverdueReviewSheet> {
                     )
                   : Icon(AppIcons.calendar_today_outlined, size: 17),
               size: AppActionSize.sm,
-              variant: AppActionVariant.tertiary,
               expand: false,
-              backgroundColor: Colors.transparent,
             ),
           ];
 
     return AppBottomSheetScaffold(
       height: MediaQuery.sizeOf(context).height * 0.52,
+      backgroundColor: colors.surface,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.pageHorizontal,
-          AppSpacing.sm,
-          AppSpacing.pageHorizontal,
-          AppSpacing.sm,
-        ),
+        padding: const EdgeInsets.only(top: AppSpacing.xs),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -410,7 +405,10 @@ class _OverdueReviewSheetState extends ConsumerState<OverdueReviewSheet> {
               builder: (context, constraints) {
                 final title = Text(
                   l10n.inboxOverdueReview,
-                  style: AppTypography.titleLarge,
+                  style: AppTypography.titleLarge.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 );
                 if (constraints.maxWidth < 480) {
                   return Column(
@@ -500,31 +498,40 @@ class _OverdueReviewSheetState extends ConsumerState<OverdueReviewSheet> {
                   : CustomScrollView(
                       primary: false,
                       slivers: [
-                        SliverList.builder(
-                          itemCount: overdue.length,
-                          itemBuilder: (context, index) => Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _OverdueTaskRow(
-                                task: overdue[index],
-                                now: now,
-                                busy: _reschedulingAll ||
-                                    _busyTaskIds.contains(overdue[index].id),
-                                selecting: _selectionMode,
-                                selected: _selectedTaskIds
-                                    .contains(overdue[index].id),
-                                onTap: () => widget.onTaskTap(overdue[index]),
-                                onToggleSelected: () =>
-                                    _toggleSelectedTask(overdue[index].id),
-                                onReschedule: () =>
-                                    _rescheduleOne(overdue[index], now),
-                              ),
-                              if (index < overdue.length - 1)
-                                Divider(
-                                  height: 1,
-                                  color: colors.borderSubtle,
+                        DecoratedSliver(
+                          decoration: ShapeDecoration(
+                            color: colors.surfaceRaised,
+                            shape: AppShapes.smoothRect(
+                              InboxPageTokens.groupRadius,
+                            ),
+                          ),
+                          sliver: SliverList.builder(
+                            itemCount: overdue.length,
+                            itemBuilder: (context, index) => Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _OverdueTaskRow(
+                                  task: overdue[index],
+                                  now: now,
+                                  busy: _reschedulingAll ||
+                                      _busyTaskIds.contains(overdue[index].id),
+                                  selecting: _selectionMode,
+                                  selected: _selectedTaskIds
+                                      .contains(overdue[index].id),
+                                  onTap: () => widget.onTaskTap(overdue[index]),
+                                  onToggleSelected: () =>
+                                      _toggleSelectedTask(overdue[index].id),
+                                  onReschedule: () =>
+                                      _rescheduleOne(overdue[index], now),
                                 ),
-                            ],
+                                if (index < overdue.length - 1)
+                                  Divider(
+                                    height: 1,
+                                    indent: AppSpacing.md,
+                                    color: colors.borderSubtle,
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -563,7 +570,10 @@ class _OverdueTaskRow extends StatelessWidget {
     final colors = AppColors.of(context);
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      padding: const EdgeInsets.only(
+        left: AppSpacing.md,
+        right: AppSpacing.sm,
+      ),
       child: Row(
         children: [
           if (selecting)
@@ -616,9 +626,8 @@ class _OverdueTaskRow extends StatelessWidget {
                   ? l10n.overdueReviewProcessing
                   : l10n.overdueReviewTomorrow,
               size: AppActionSize.sm,
-              variant: AppActionVariant.tertiary,
+              variant: AppActionVariant.secondary,
               expand: false,
-              backgroundColor: Colors.transparent,
             ),
           ],
         ],
