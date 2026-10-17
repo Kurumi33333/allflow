@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
+import 'package:allflow/data/sync/shared_space_realtime_sync.dart';
 import 'package:allflow/data/sync/sync_cursor_store.dart';
 import 'package:allflow/data/sync/sync_engine.dart';
 import 'package:allflow/data/sync/sync_log.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/data/sync/sync_scheduler.dart';
 import 'package:allflow/features/notifications/presentation/providers/notification_task_action_provider.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -60,9 +62,50 @@ final syncSchedulerProvider = Provider<SyncScheduler>(
   dependencies: [syncEngineProvider],
 );
 
+class _ForegroundObserver with WidgetsBindingObserver {
+  _ForegroundObserver(this.onChanged);
+
+  final void Function(bool foreground) onChanged;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    onChanged(state == AppLifecycleState.resumed);
+  }
+}
+
+/// Near-real-time shared-space updates: Realtime events trigger a debounced
+/// normal pull while signed in and in the foreground.
+final sharedSpaceRealtimeProvider = Provider<void>(
+  (ref) {
+    final scheduler = ref.watch(syncSchedulerProvider);
+    final auth = Supabase.instance.client.auth;
+    final realtime = SharedSpaceRealtimeSync(
+      source: SupabaseSharedSpaceEventSource(Supabase.instance.client),
+      requestSync: scheduler.pullNow,
+    );
+    final observer = _ForegroundObserver(realtime.setForeground);
+    WidgetsBinding.instance.addObserver(observer);
+    realtime.setForeground(
+      WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused &&
+          WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden,
+    );
+    realtime.setSignedIn(auth.currentUser != null);
+    final sub = auth.onAuthStateChange.listen(
+      (state) => realtime.setSignedIn(state.session != null),
+    );
+    ref.onDispose(() {
+      WidgetsBinding.instance.removeObserver(observer);
+      sub.cancel();
+      realtime.dispose();
+    });
+  },
+  dependencies: [syncSchedulerProvider],
+);
+
 final syncBootstrapProvider = Provider<void>(
   (ref) {
     SyncLog.info('syncBootstrapProvider init');
+    ref.watch(sharedSpaceRealtimeProvider);
     final scheduler = ref.watch(syncSchedulerProvider);
     final cursorStore = SyncCursorStore(ref.watch(sharedPreferencesProvider));
 
@@ -140,6 +183,7 @@ final syncBootstrapProvider = Provider<void>(
     sharedPreferencesProvider,
     syncEngineProvider,
     syncSchedulerProvider,
+    sharedSpaceRealtimeProvider,
   ],
 );
 
