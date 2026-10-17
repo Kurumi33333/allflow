@@ -41,6 +41,8 @@ class InboxTasksSection extends StatefulWidget {
     this.selectionMode = false,
     this.selectedTaskIds = const {},
     this.onTaskSelect,
+    this.completedTotal,
+    this.onCompletedVisibleCountChanged,
   });
 
   final List<PendingTimeGroup> pendingGroups;
@@ -63,6 +65,13 @@ class InboxTasksSection extends StatefulWidget {
   final bool selectionMode;
   final Set<String> selectedTaskIds;
   final ValueChanged<String>? onTaskSelect;
+
+  /// Total completed tasks when [completed] holds only the newest of them.
+  final int? completedTotal;
+
+  /// Reports how many completed rows the section wants shown, so the owner
+  /// can load that many.
+  final ValueChanged<int>? onCompletedVisibleCountChanged;
 
   @override
   State<InboxTasksSection> createState() => _InboxTasksSectionState();
@@ -104,6 +113,9 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
         _visibleCount = InboxPageTokens.completedPageSize;
       }
     });
+    if (!_showCompleted) {
+      widget.onCompletedVisibleCountChanged?.call(_visibleCount);
+    }
   }
 
   void _setPendingGroupOutgoing(
@@ -171,7 +183,10 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
     final completedAll = widget.completed
         .where((task) => !_completingTaskIds.contains(task.id))
         .toList(growable: false);
-    final completedCount = completedAll.length +
+    final completedTotal = (widget.completedTotal ?? 0) > completedAll.length
+        ? widget.completedTotal!
+        : completedAll.length;
+    final completedCount = completedTotal +
         _completedOutgoingTasks
             .where(
               (task) =>
@@ -180,7 +195,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
             )
             .length;
     final visibleEnd = _visibleCount.clamp(0, completedAll.length);
-    final hasMore = completedAll.length > visibleEnd;
+    final hasMore = completedTotal > visibleEnd;
     final completedVisible = completedAll.take(visibleEnd).toList();
     final completedMotionItems =
         _showCompleted ? completedVisible : const <Task>[];
@@ -321,9 +336,12 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
           if (_showCompleted && hasMore)
             SliverToBoxAdapter(
               child: InboxLoadMoreButton(
-                onTap: () => setState(() {
-                  _visibleCount += InboxPageTokens.completedLoadMoreStep;
-                }),
+                onTap: () {
+                  setState(() {
+                    _visibleCount += InboxPageTokens.completedLoadMoreStep;
+                  });
+                  widget.onCompletedVisibleCountChanged?.call(_visibleCount);
+                },
               ),
             ),
         ],

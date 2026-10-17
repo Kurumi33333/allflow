@@ -3,12 +3,35 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/core/providers/database_provider.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/tasks/data/task_repository.dart';
 
 final taskRepositoryProvider = Provider<TaskRepository>((ref) {
   return TaskRepository(ref.watch(appDatabaseProvider));
 });
 
+/// How many completed tasks [todayTasksProvider] keeps loaded: the newest
+/// `limit` (all when null), narrowed to those matching `searchQuery`.
+final inboxCompletedWindowProvider =
+    StateProvider<({int? limit, String searchQuery})>(
+  (ref) => (limit: InboxPageTokens.completedPageSize, searchQuery: ''),
+);
+
+/// Total number of completed tasks, independent of how many are loaded.
+final completedTaskCountProvider = StreamProvider.autoDispose<int>((ref) {
+  return ref.watch(taskRepositoryProvider).watchCompletedCount();
+});
+
+/// Tasks completed or created within `[from, to)`.
+final activityTasksProvider = StreamProvider.autoDispose
+    .family<List<Task>, (DateTime, DateTime)>((ref, range) {
+  return ref
+      .watch(taskRepositoryProvider)
+      .watchActivityBetween(range.$1, range.$2);
+});
+
+/// Incomplete tasks plus a window of completed ones (see
+/// [inboxCompletedWindowProvider]); not the full history.
 final todayTasksProvider =
     AsyncNotifierProvider<TodayTasksNotifier, List<Task>>(
   TodayTasksNotifier.new,
@@ -20,9 +43,15 @@ class TodayTasksNotifier extends AsyncNotifier<List<Task>> {
   @override
   Future<List<Task>> build() async {
     final repo = ref.watch(taskRepositoryProvider);
+    final window = ref.watch(inboxCompletedWindowProvider);
     _watchSub?.cancel();
     final initial = Completer<List<Task>>();
-    _watchSub = repo.watchAll().listen(
+    _watchSub = repo
+        .watchInboxTasks(
+      completedLimit: window.limit,
+      searchQuery: window.searchQuery,
+    )
+        .listen(
       (tasks) {
         if (!initial.isCompleted) {
           initial.complete(tasks);
@@ -67,7 +96,7 @@ class TodayTasksNotifier extends AsyncNotifier<List<Task>> {
     final repo = ref.read(taskRepositoryProvider);
     final created = await repo.create(task);
     final current = state.value ?? [];
-    // watchAll() 流可能在 await 期间已把 created 推入 state，
+    // watchInboxTasks() 流可能在 await 期间已把 created 推入 state，
     // 不去重会导致同一 id 在列表中出现两次（Column ValueKey 撞）。
     if (current.any((t) => t.id == created.id)) return created;
     state = AsyncValue.data([...current, created]);

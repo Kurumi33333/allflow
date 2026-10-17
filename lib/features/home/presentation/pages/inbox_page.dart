@@ -97,6 +97,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
   Timer? _snackBarDismissTimer;
   var _searchQuery = '';
   var _selectedCategoryKey = TaskCategoryPresets.allKey;
+  var _completedVisibleCount = InboxPageTokens.completedPageSize;
   var _selectionMode = false;
   var _batchBusy = false;
   var _overdueHintPreferenceLoaded = false;
@@ -221,7 +222,29 @@ class _InboxPageState extends ConsumerState<InboxPage> {
       _selectionMode = false;
       updateFilter();
     });
+    _syncCompletedWindow();
     if (wasSelecting) widget.onSelectionModeChanged?.call(false);
+  }
+
+  bool get _hasCategoryFilter =>
+      _selectedCategoryKey != TaskCategoryPresets.allKey;
+
+  /// Loads only the completed tasks the inbox can show: the visible page
+  /// normally, everything while a category filter needs the whole history,
+  /// or the SQL matches while searching.
+  void _syncCompletedWindow() {
+    final query = _searchQuery.trim();
+    ref.read(inboxCompletedWindowProvider.notifier).state = (
+      limit: _hasCategoryFilter || query.isNotEmpty
+          ? null
+          : _completedVisibleCount,
+      searchQuery: query,
+    );
+  }
+
+  void _setCompletedVisibleCount(int count) {
+    _completedVisibleCount = count;
+    _syncCompletedWindow();
   }
 
   void _toggleTaskSelection(String taskId) {
@@ -977,6 +1000,11 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                     selectionMode: _selectionMode,
                     selectedTaskIds: selectedTaskIds,
                     onTaskSelect: _toggleTaskSelection,
+                    completedTotal:
+                        normalizedQuery.isEmpty && !hasCategoryFilter
+                            ? ref.watch(completedTaskCountProvider).valueOrNull
+                            : null,
+                    onCompletedVisibleCountChanged: _setCompletedVisibleCount,
                     pendingFooter: normalizedQuery.isEmpty && !hasCategoryFilter
                         ? InboxWeekOverview(
                             tasks: allTasks,
