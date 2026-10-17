@@ -104,7 +104,7 @@ abstract final class AppColors {
   static const Color darkInfoSoft = Color(0xFF1D2D4A);
 
   // Dark brand
-  static const Color darkPrimary = Color(0xFF64B5F6);
+  static const Color darkPrimary = Color(0xFF0A84FF);
   static const Color darkPrimaryLight = Color(0xFF1D2D4A);
   static const Color darkTextPrimary = Color(0xFFF4F6FA);
   static const Color darkTextSecondary = Color(0xFFBDC4D1);
