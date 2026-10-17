@@ -1,13 +1,10 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
-import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:allflow/shared/widgets/app_stat_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,98 +31,45 @@ class ProfileStatTiles extends ConsumerWidget {
           at.month == now.month &&
           at.day == now.day;
     }).length;
+    final pendingValue = tasks.hasValue ? '${buckets.pendingCount}' : '–';
+    final completedValue = tasks.hasValue ? '$completedToday' : '–';
+    final spacesValue = spaces.hasValue ? '${spaces.requireValue.length}' : '–';
 
     return Row(
       children: [
         Expanded(
-          child: _StatTile(
+          child: AppStatTile(
             key: pendingKey,
             icon: AppIcons.inbox_outlined,
             tint: colors.primary,
-            value: tasks.hasValue ? '${buckets.pendingCount}' : '–',
+            value: pendingValue,
             label: '待完成',
+            semanticLabel: '待完成 $pendingValue',
           ),
         ),
         const SizedBox(width: AppSpacing.sm2),
         Expanded(
-          child: _StatTile(
+          child: AppStatTile(
             key: completedTodayKey,
             icon: AppIcons.check_circle_outline,
             tint: colors.success,
-            value: tasks.hasValue ? '$completedToday' : '–',
+            value: completedValue,
             label: '今日完成',
+            semanticLabel: '今日完成 $completedValue',
           ),
         ),
         const SizedBox(width: AppSpacing.sm2),
         Expanded(
-          child: _StatTile(
+          child: AppStatTile(
             key: spacesKey,
             icon: AppIcons.groups_outlined,
             tint: AppColors.warning,
-            value: spaces.hasValue ? '${spaces.requireValue.length}' : '–',
+            value: spacesValue,
             label: '空间',
+            semanticLabel: '空间 $spacesValue',
           ),
         ),
       ],
-    );
-  }
-}
-
-class _StatTile extends StatelessWidget {
-  const _StatTile({
-    super.key,
-    required this.icon,
-    required this.tint,
-    required this.value,
-    required this.label,
-  });
-
-  final IconData icon;
-  final Color tint;
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    return AppPressableSurface(
-      semanticLabel: '$label $value',
-      backgroundColor: colors.surfaceRaised,
-      customBorder: AppShapes.smoothRect(InboxPageTokens.summaryTileRadius),
-      padding: const EdgeInsets.all(InboxPageTokens.summaryTilePadding),
-      alignment: Alignment.topLeft,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: InboxPageTokens.summaryIconCircle,
-                height: InboxPageTokens.summaryIconCircle,
-                decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
-                child: Icon(icon, size: AppSpacing.md, color: Colors.white),
-              ),
-              const Spacer(),
-              Text(
-                value,
-                style: AppTypography.headlineMedium.copyWith(
-                  fontSize: InboxPageTokens.summaryCountSize,
-                  fontWeight: FontWeight.w700,
-                  color: colors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs2),
-          Text(
-            label,
-            style: AppTypography.bodyMedium.copyWith(
-              fontWeight: FontWeight.w600,
-              color: colors.textSecondary,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
