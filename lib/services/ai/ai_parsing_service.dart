@@ -21,16 +21,23 @@ class AiParsingService {
     DateTime Function()? now,
     int parserVersion = 2,
     String model = 'deepseek-v4-flash',
+    Duration timeout = defaultTimeout,
   })  : _cacheRepository = cacheRepository,
         _now = now ?? DateTime.now,
         _parserVersion = parserVersion,
-        _model = model;
+        _model = model,
+        _timeout = timeout;
+
+  /// Past this the capture flow falls back to local parsing instead of
+  /// leaving the user on the processing overlay over a weak connection.
+  static const defaultTimeout = Duration(seconds: 25);
 
   final SupabaseRemoteClient _remoteClient;
   final AiParseCacheRepository? _cacheRepository;
   final DateTime Function() _now;
   final int _parserVersion;
   final String _model;
+  final Duration _timeout;
 
   Future<AiParseResult> parse(String text, {String? imageBase64}) async {
     final envelope = await parseDetailed(text, imageBase64: imageBase64);
@@ -67,8 +74,9 @@ class AiParsingService {
       }
     }
 
-    final json =
-        await _remoteClient.callAiParse(text, imageBase64: imageBase64);
+    final json = await _remoteClient
+        .callAiParse(text, imageBase64: imageBase64)
+        .timeout(_timeout);
     if (cache != null && cacheKey != null) {
       await cache.put(
         inputHash: cacheKey,
