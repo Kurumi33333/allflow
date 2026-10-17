@@ -71,6 +71,7 @@ class _TaskCategoryFilterChipsState extends State<TaskCategoryFilterChips> {
                       : Icon(
                           AppTaskCategoryTokens.icon(items[index].key),
                           size: AppActionTokens.iconSize(AppActionSize.sm),
+                          color: AppTaskCategoryTokens.color(items[index].key),
                         ),
                   variant: AppChipVariant.course,
                   size: AppActionSize.sm,

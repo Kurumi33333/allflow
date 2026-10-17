@@ -2,9 +2,13 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_task_stack_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_pending_time_logic.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
@@ -83,6 +87,8 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final heading =
         '${widget.group.label} ${widget.group.tasks.length + widget.outgoingTasks.length}';
     final stackable =
@@ -124,100 +130,115 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
             ),
           ),
         ),
-        if (!stackable || widget.selectionMode)
-          AppDiffTaskSliverListMotion<Task>(
-            key: ValueKey('pending-diff-list-${widget.group.bucket.name}'),
-            items: widget.group.tasks,
-            outgoingItems: widget.outgoingTasks,
-            itemKey: (task) => task.id,
-            outgoingHoldDurationFor: (task) =>
-                widget.completingTaskIds.contains(task.id)
-                    ? AppMotion.checkComplete
-                    : null,
-            estimatedExtent: AppTaskStackTokens.expandedItemStride,
-            onOutgoingChanged: widget.onOutgoingChanged,
-            onOutgoingComplete: widget.onOutgoingComplete,
-            builder: _buildRow,
-          ),
-        if (stackable && !widget.selectionMode) ...[
-          AppDiffTaskSliverListMotion<Task>(
-            key: ValueKey(
-              'pending-diff-list-${widget.group.bucket.name}-pinned',
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: widget.horizontalInset),
+          sliver: DecoratedSliver(
+            decoration: ShapeDecoration(
+              color: colors.surfaceRaised,
+              shape: AppShapes.smoothRect(AppRadius.card),
+              shadows: AppShadows.surfaceCard(isDark),
             ),
-            items: pinnedTasks,
-            outgoingItems: widget.outgoingTasks,
-            itemKey: (task) => task.id,
-            outgoingHoldDurationFor: (task) =>
-                widget.completingTaskIds.contains(task.id)
-                    ? AppMotion.checkComplete
-                    : null,
-            estimatedExtent: AppTaskStackTokens.expandedItemStride,
-            onOutgoingChanged: widget.onOutgoingChanged,
-            onOutgoingComplete: widget.onOutgoingComplete,
-            builder: _buildRow,
-          ),
-          AppStackedTaskSliver<Task>(
-            key: ValueKey('pending-stack-${widget.group.bucket.name}'),
-            items: stackedTasks,
-            outgoingItems: widget.outgoingTasks,
-            expanded: _stackExpanded,
-            onExpandedChanged: _setStackExpanded,
-            itemKey: (task) => task.id,
-            outgoingHoldDurationFor: (task) =>
-                widget.completingTaskIds.contains(task.id)
-                    ? AppMotion.checkComplete
-                    : null,
-            onOutgoingChanged: widget.onOutgoingChanged,
-            onOutgoingComplete: widget.onOutgoingComplete,
-            builder: _buildStackedRow,
-          ),
-          if (!_stackExpanded &&
-              widget.outgoingTasks.isEmpty &&
-              stackedTasks.length > 1)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  left: widget.horizontalInset +
-                      InboxTaskRowTokens.rowHorizontalPadding +
-                      InboxTaskRowTokens.checkboxTapTargetSize,
-                  right: widget.horizontalInset +
-                      InboxTaskRowTokens.rowHorizontalPadding,
-                  top: AppSpacing.xs2,
-                  bottom: AppSpacing.xs2,
-                ),
-                child: AppPressableSurface(
-                  onPressed: () => _setStackExpanded(true),
-                  semanticLabel: '展开剩余${stackedTasks.length - 1}项任务',
-                  padding: const EdgeInsets.symmetric(
-                    vertical: AppSpacing.xs2,
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                if (!stackable || widget.selectionMode)
+                  AppDiffTaskSliverListMotion<Task>(
+                    key: ValueKey(
+                        'pending-diff-list-${widget.group.bucket.name}'),
+                    items: widget.group.tasks,
+                    outgoingItems: widget.outgoingTasks,
+                    itemKey: (task) => task.id,
+                    outgoingHoldDurationFor: (task) =>
+                        widget.completingTaskIds.contains(task.id)
+                            ? AppMotion.checkComplete
+                            : null,
+                    estimatedExtent: AppTaskStackTokens.expandedItemStride,
+                    onOutgoingChanged: widget.onOutgoingChanged,
+                    onOutgoingComplete: widget.onOutgoingComplete,
+                    builder: _buildRow,
                   ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        AppIcons.unfold_more_rounded,
-                        size: AppSpacing.md2,
-                        color: AppColors.of(context).primary,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        '还有 ${stackedTasks.length - 1} 项任务',
-                        style: AppTypography.captionBold.copyWith(
-                          color: AppColors.of(context).primary,
+                if (stackable && !widget.selectionMode) ...[
+                  AppDiffTaskSliverListMotion<Task>(
+                    key: ValueKey(
+                      'pending-diff-list-${widget.group.bucket.name}-pinned',
+                    ),
+                    items: pinnedTasks,
+                    outgoingItems: widget.outgoingTasks,
+                    itemKey: (task) => task.id,
+                    outgoingHoldDurationFor: (task) =>
+                        widget.completingTaskIds.contains(task.id)
+                            ? AppMotion.checkComplete
+                            : null,
+                    estimatedExtent: AppTaskStackTokens.expandedItemStride,
+                    onOutgoingChanged: widget.onOutgoingChanged,
+                    onOutgoingComplete: widget.onOutgoingComplete,
+                    builder: _buildRow,
+                  ),
+                  AppStackedTaskSliver<Task>(
+                    key: ValueKey('pending-stack-${widget.group.bucket.name}'),
+                    items: stackedTasks,
+                    outgoingItems: widget.outgoingTasks,
+                    expanded: _stackExpanded,
+                    onExpandedChanged: _setStackExpanded,
+                    itemKey: (task) => task.id,
+                    outgoingHoldDurationFor: (task) =>
+                        widget.completingTaskIds.contains(task.id)
+                            ? AppMotion.checkComplete
+                            : null,
+                    onOutgoingChanged: widget.onOutgoingChanged,
+                    onOutgoingComplete: widget.onOutgoingComplete,
+                    builder: _buildStackedRow,
+                  ),
+                  if (!_stackExpanded &&
+                      widget.outgoingTasks.isEmpty &&
+                      stackedTasks.length > 1)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          left: widget.horizontalInset +
+                              InboxTaskRowTokens.rowHorizontalPadding +
+                              InboxTaskRowTokens.checkboxTapTargetSize,
+                          right: widget.horizontalInset +
+                              InboxTaskRowTokens.rowHorizontalPadding,
+                          top: AppSpacing.xs2,
+                          bottom: AppSpacing.xs2,
+                        ),
+                        child: AppPressableSurface(
+                          onPressed: () => _setStackExpanded(true),
+                          semanticLabel: '展开剩余${stackedTasks.length - 1}项任务',
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.xs2,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                AppIcons.unfold_more_rounded,
+                                size: AppSpacing.md2,
+                                color: AppColors.of(context).primary,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Text(
+                                '还有 ${stackedTasks.length - 1} 项任务',
+                                style: AppTypography.captionBold.copyWith(
+                                  color: AppColors.of(context).primary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
+                    ),
+                ],
+              ],
             ),
-        ],
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildStackedRow(BuildContext context, Task task) {
     return ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: AppColors.of(context).surfaceRaised,
       child: _buildRow(context, task),
     );
   }
@@ -238,7 +259,8 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
       onReschedule: widget.onTaskReschedule != null
           ? () => widget.onTaskReschedule!(task)
           : null,
-      horizontalInset: widget.horizontalInset,
+      horizontalInset: InboxPageTokens.groupRowInset,
+      showBottomDivider: task.id != widget.group.tasks.lastOrNull?.id,
       categoryAnalyzing: widget.categoryAnalyzingTaskIds.contains(task.id),
       searchQuery: widget.searchQuery,
       completionMotion: widget.completingTaskIds.contains(task.id)
@@ -299,6 +321,7 @@ class _InboxPendingRow extends StatelessWidget {
     required this.onCompleteTap,
     required this.onDelete,
     required this.horizontalInset,
+    required this.showBottomDivider,
     required this.categoryAnalyzing,
     required this.searchQuery,
     required this.completionMotion,
@@ -316,6 +339,7 @@ class _InboxPendingRow extends StatelessWidget {
   final void Function(Offset checkboxCenter) onCompleteTap;
   final VoidCallback onDelete;
   final double horizontalInset;
+  final bool showBottomDivider;
   final bool categoryAnalyzing;
   final String searchQuery;
   final InboxTaskCompletionMotion completionMotion;
@@ -409,6 +433,7 @@ class _InboxPendingRow extends StatelessWidget {
       onReschedule: onReschedule,
       surfaceStyle: AppSlidableSurfaceStyle.divider,
       horizontalSurfaceInset: horizontalInset,
+      showBottomDivider: showBottomDivider,
       child: row,
     );
   }

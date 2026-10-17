@@ -78,6 +78,20 @@ abstract final class AppColors {
   static const Color aiAssistFg = primary;
   static const Color aiAssistBg = aiBg;
 
+  // Hero surfaces（品牌渐变卡片）
+  static const Color heroGradientStart = Color(0xFF1E7BFF);
+  static const Color heroGradientEnd = Color(0xFF5B4FE9);
+  static const Color darkHeroGradientStart = Color(0xFF1456C4);
+  static const Color darkHeroGradientEnd = Color(0xFF3E3399);
+
+  static LinearGradient heroGradient(bool isDark) => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: isDark
+            ? const [darkHeroGradientStart, darkHeroGradientEnd]
+            : const [heroGradientStart, heroGradientEnd],
+      );
+
   // Navigation
   static const Color navBg = Color(0xFF1C1C1E);
   static const Color navIcon = Color(0xFFA1A1AA);
