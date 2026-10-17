@@ -1,24 +1,51 @@
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:flutter/cupertino.dart';
 
+/// Secondary pages push like iOS: the page slides in over a parallaxed
+/// parent and can be dragged back from the left edge.
 Route<T> appSecondaryPageRoute<T>({
   required WidgetBuilder builder,
   RouteSettings? settings,
 }) {
-  return PageRouteBuilder<T>(
-    settings: settings,
-    transitionDuration: AppMotion.normal,
-    reverseTransitionDuration: AppMotion.fast,
-    pageBuilder: (context, animation, secondaryAnimation) => builder(context),
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      return appRouteTransition(
-        context,
-        animation,
-        secondaryAnimation,
-        child,
-      );
-    },
-  );
+  return AppSecondaryPageRoute<T>(builder: builder, settings: settings);
+}
+
+class AppSecondaryPageRoute<T> extends PageRoute<T>
+    with CupertinoRouteTransitionMixin<T> {
+  AppSecondaryPageRoute({required this.builder, super.settings});
+
+  final WidgetBuilder builder;
+
+  @override
+  Widget buildContent(BuildContext context) => builder(context);
+
+  @override
+  String? get title => null;
+
+  @override
+  bool get maintainState => true;
+
+  @override
+  Duration get transitionDuration => AppMotion.pageTransition;
+
+  @override
+  Duration get reverseTransitionDuration => AppMotion.pageTransition;
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (AppMotion.reduced(context)) return child;
+    return super.buildTransitions(
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    );
+  }
 }
 
 class AppPageTransitionsBuilder extends PageTransitionsBuilder {

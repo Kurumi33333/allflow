@@ -583,8 +583,8 @@ void main() {
       builder: (_) => const Text('目标页面'),
     ) as PageRoute<void>;
 
-    expect(route.transitionDuration, AppMotion.normal);
-    expect(route.reverseTransitionDuration, AppMotion.fast);
+    expect(route.transitionDuration, AppMotion.pageTransition);
+    expect(route.reverseTransitionDuration, AppMotion.pageTransition);
     expect(route.opaque, isTrue);
   });
 
