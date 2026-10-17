@@ -1,4 +1,4 @@
-import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/shared_task_card.dart';
@@ -14,9 +14,7 @@ void main() {
     await initializeDateFormatting('zh_CN');
   });
 
-  testWidgets('uses shared card and spacing tokens', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
+  Widget cardApp({bool showDivider = true}) => MaterialApp(
         theme: AppTheme.light,
         locale: const Locale('zh', 'CN'),
         supportedLocales: AppLocalizations.supportedLocales,
@@ -33,36 +31,48 @@ void main() {
             ),
             onAdd: () {},
             onIgnore: () {},
+            showDivider: showDivider,
           ),
         ),
+      );
+
+  Finder hairline() => find.descendant(
+        of: find.byType(SharedTaskCard),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is SizedBox &&
+              widget.height == AppSlidableTokens.hairlineThickness,
+        ),
+      );
+
+  testWidgets('is a plain row with a hairline separator, not a card',
+      (tester) async {
+    await tester.pumpWidget(cardApp());
+
+    expect(
+      find.descendant(
+        of: find.byType(SharedTaskCard),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is DecoratedBox && widget.decoration is ShapeDecoration,
+        ),
       ),
+      findsNothing,
     );
-
-    final decorated = tester.widget<DecoratedBox>(
-      find
-          .descendant(
-            of: find.byType(SharedTaskCard),
-            matching: find.byType(DecoratedBox),
-          )
-          .first,
-    );
-    final decoration = decorated.decoration as ShapeDecoration;
-    final colors = AppColors.of(tester.element(find.byType(SharedTaskCard)));
-
-    expect(decoration.color, colors.surfaceRaised);
-    expect(decoration.shadows, isNull);
-    final outerPadding = tester.widget<Padding>(
-      find
-          .descendant(
-            of: find.byType(SharedTaskCard),
-            matching: find.byType(Padding),
-          )
-          .first,
+    expect(hairline(), findsOneWidget);
+    final line = tester.widget<ColoredBox>(
+      find.descendant(of: hairline(), matching: find.byType(ColoredBox)),
     );
     expect(
-      outerPadding.padding,
-      const EdgeInsets.only(bottom: AppSpacing.md3),
+      line.color,
+      AppColors.of(tester.element(find.byType(SharedTaskCard))).border,
     );
+  });
+
+  testWidgets('the last row can drop its hairline', (tester) async {
+    await tester.pumpWidget(cardApp(showDivider: false));
+
+    expect(hairline(), findsNothing);
   });
 
   testWidgets('shows the task publisher once', (tester) async {

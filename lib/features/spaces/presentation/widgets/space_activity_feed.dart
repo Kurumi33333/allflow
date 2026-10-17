@@ -16,10 +16,12 @@ class SpaceActivityFeed extends StatelessWidget {
     super.key,
     required this.events,
     required this.members,
+    this.cardColor,
   });
 
   final List<SharedTaskUpdateEvent> events;
   final List<SpaceMember> members;
+  final Color? cardColor;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +33,7 @@ class SpaceActivityFeed extends StatelessWidget {
         const SpaceSectionHeader(label: '最近动态'),
         const SizedBox(height: AppSpacing.sm),
         SpaceGroupCard(
+          color: cardColor,
           children: [
             for (final event in visibleEvents)
               Padding(
