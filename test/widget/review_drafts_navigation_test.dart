@@ -139,6 +139,66 @@ void main() {
     expect(find.text('open-review'), findsOneWidget);
   });
 
+  testWidgets('menu saves every remaining draft and returns to the parent',
+      (tester) async {
+    final drafts = [
+      for (final n in [1, 2, 3])
+        Task(
+          id: 'draft-$n',
+          userId: 'local_user',
+          title: '任务$n',
+          dueAt: DateTime(2026, 6, 22, 12),
+        ),
+    ];
+    final created = <Task>[];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          captureDraftsProvider.overrideWith(
+            () => _FakeCaptureDraftsNotifier(drafts),
+          ),
+          taskActionsProvider.overrideWith(
+            () => _FakeTaskActionsNotifier(created),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => AppButton(
+                label: 'open-review',
+                onPressed: () => Navigator.of(context).push(
+                  appSecondaryPageRoute(
+                    builder: (_) => const ReviewDraftsPage(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open-review'));
+    await _pumpRoute(tester);
+    await tester.tap(find.byTooltip('更多'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('全部加入待办'));
+    await tester.pumpAndSettle();
+
+    expect(created.map((t) => t.title), ['任务1', '任务2', '任务3']);
+    expect(find.byType(ReviewDraftsPage), findsNothing);
+    expect(find.text('open-review'), findsOneWidget);
+  });
+
   testWidgets('picking a different draft category records a personal rule',
       (tester) async {
     SharedPreferences.setMockInitialValues({});

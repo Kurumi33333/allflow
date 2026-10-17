@@ -286,6 +286,10 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
       ),
     );
     if (text.isEmpty || _isCreatingSharedTask) return false;
+    if (_captureSubmission.prefersAiReview(text)) {
+      _openCaptureWithAction(text, CapturePanelAction.submitText);
+      return true;
+    }
 
     setState(() => _isCreatingSharedTask = true);
     try {

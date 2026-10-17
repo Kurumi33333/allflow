@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:allflow/data/remote/supabase_task_client.dart';
@@ -13,6 +14,19 @@ void main() {
     await expectLater(service.parseDetailed(' \t\n '), throwsArgumentError);
 
     expect(remoteClient.aiParseCalls, 0);
+  });
+
+  test('gives up on a hung edge call after the timeout', () async {
+    final remoteClient = _HangingSupabaseRemoteClient();
+    final service = AiParsingService(
+      remoteClient,
+      timeout: const Duration(milliseconds: 20),
+    );
+
+    await expectLater(
+      service.parseDetailed('周五交报告'),
+      throwsA(isA<TimeoutException>()),
+    );
   });
 
   test('formatAiParseFailureRawResponse preserves edge error body', () {
@@ -43,5 +57,15 @@ class _CountingSupabaseRemoteClient extends SupabaseRemoteClient {
       {String? imageBase64}) async {
     aiParseCalls += 1;
     return {};
+  }
+}
+
+class _HangingSupabaseRemoteClient extends SupabaseRemoteClient {
+  _HangingSupabaseRemoteClient()
+      : super(SupabaseClient('https://example.supabase.co', 'test-key'));
+
+  @override
+  Future<Map<String, dynamic>> callAiParse(String text, {String? imageBase64}) {
+    return Completer<Map<String, dynamic>>().future;
   }
 }

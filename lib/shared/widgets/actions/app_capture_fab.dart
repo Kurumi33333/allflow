@@ -507,6 +507,8 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
                                   semanticLabel: widget.attachmentTooltip,
                                   requestFocus: false,
                                   placement: AppHeaderRoundMenuPlacement.above,
+                                  sourceColor: colors.surface,
+                                  sourceInset: 6,
                                   triggerBuilder: (context, onPressed) =>
                                       AppPressableSurface(
                                     onPressed: onPressed,
