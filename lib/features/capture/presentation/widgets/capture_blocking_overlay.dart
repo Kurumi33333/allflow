@@ -106,18 +106,22 @@ class _CaptureBlockingOverlayState extends State<CaptureBlockingOverlay> {
         color: widget.isDark
             ? AppColors.darkSurfaceRaised
             : AppColors.surfaceRaised,
+        // The compact overlay covers the single-row quick-add composer, so the
+        // status and cancel action sit side by side to fit its height.
         child: Center(
-          child: Column(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _CaptureProcessingCopySwitcher(
-                stageIndex: _stageIndex,
-                statusText: _statusText,
-                textStyle: titleStyle,
-                blurred: false,
+              Flexible(
+                child: _CaptureProcessingCopySwitcher(
+                  stageIndex: _stageIndex,
+                  statusText: _statusText,
+                  textStyle: titleStyle,
+                  blurred: false,
+                ),
               ),
               if (widget.onCancel != null) ...[
-                const SizedBox(height: AppSpacing.xs2),
+                const SizedBox(width: AppSpacing.xs2),
                 AppButton(
                   key: const Key('captureCancelParsingButton'),
                   onPressed: widget.onCancel,

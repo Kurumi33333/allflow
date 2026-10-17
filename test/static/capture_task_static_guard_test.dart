@@ -62,16 +62,16 @@ void main() {
     final service =
         File('lib/services/speech/speech_service.dart').readAsStringSync();
 
-    expect(service, contains('_needsReset'));
-    expect(service, contains('_speech.hasPermission'));
-    expect(service, contains('SpeechToText.androidNoBluetooth'));
-    expect(service, contains('SpeechToText.androidIntentLookup'));
+    // On-device sherpa-onnx recognition: init failure leaves no cached state
+    // so the next start retries, and recording is guarded by mic permission.
+    expect(service, contains('_recorder.hasPermission()'));
+    expect(service, contains('_initializeFuture = null'));
+    expect(service, contains('_recognizer == null && !await initialize()'));
     expect(service, isNot(contains('_initializationFailed')));
-    expect(service, contains('on PlatformException'));
-    expect(service, contains('on MissingPluginException'));
-    expect(service, contains("errorMsg == 'error_client'"));
+    expect(service, contains('local sherpa-onnx initialization failed'));
+    expect(service, contains('microphone stream failed to start'));
     expect(service, contains('cancelListening'));
-    expect(service, contains('_speech.cancel()'));
+    expect(service, contains('_recorder.stop()'));
     expect(service, isNot(contains('return started')));
   });
 

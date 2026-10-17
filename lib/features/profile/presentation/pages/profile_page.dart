@@ -1,4 +1,5 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/features/tasks/data/personal_category_rule_store.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
@@ -86,7 +87,7 @@ class ProfilePage extends ConsumerWidget {
                   ),
                 ],
                 onAction: (context, action) =>
-                    _handleMenuAction(context, action, packageInfo),
+                    _handleMenuAction(context, ref, action, packageInfo),
               ),
               const SizedBox(height: AppSpacing.blockGap),
               ProfileMenuSection(
@@ -100,7 +101,7 @@ class ProfilePage extends ConsumerWidget {
                   ),
                 ],
                 onAction: (context, action) =>
-                    _handleMenuAction(context, action, packageInfo),
+                    _handleMenuAction(context, ref, action, packageInfo),
               ),
             ],
           ),
@@ -111,6 +112,7 @@ class ProfilePage extends ConsumerWidget {
 
   void _handleMenuAction(
     BuildContext context,
+    WidgetRef ref,
     ProfileMenuAction action,
     PackageInfo? packageInfo,
   ) {
@@ -151,12 +153,12 @@ class ProfilePage extends ConsumerWidget {
         );
         break;
       case ProfileMenuAction.logout:
-        _confirmLogout(context);
+        _confirmLogout(context, ref);
         break;
     }
   }
 
-  Future<void> _confirmLogout(BuildContext context) async {
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final confirmed = await showAppConfirmDialog(
       context: context,
@@ -165,6 +167,7 @@ class ProfilePage extends ConsumerWidget {
       destructive: true,
     );
     if (!confirmed) return;
+    await ref.read(personalCategoryRuleStoreProvider).clear();
     await Supabase.instance.client.auth.signOut();
     if (!context.mounted) return;
     context.go(AppRoutes.login);

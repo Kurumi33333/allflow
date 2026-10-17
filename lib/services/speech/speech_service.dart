@@ -216,7 +216,11 @@ class SpeechService implements CaptureSpeechService {
     } catch (error, stackTrace) {
       _log('local speech decoding failed: $error\n$stackTrace');
       _onError?.call('recognition_failed');
-      unawaited(_endListening());
+      AppLog.fireAndReport(
+        _endListening(),
+        module: 'speech',
+        operation: 'end listening',
+      );
     }
   }
 
@@ -234,14 +238,22 @@ class SpeechService implements CaptureSpeechService {
     if (!_isListening) return;
     _log('microphone stream error: $error\n$stackTrace');
     _onError?.call('audio_stream_failed');
-    unawaited(_endListening());
+    AppLog.fireAndReport(
+      _endListening(),
+      module: 'speech',
+      operation: 'end listening',
+    );
   }
 
   void _handleAudioDone() {
     if (!_isListening) return;
     _log('microphone stream ended unexpectedly');
     _onError?.call('audio_stream_ended');
-    unawaited(_endListening());
+    AppLog.fireAndReport(
+      _endListening(),
+      module: 'speech',
+      operation: 'end listening',
+    );
   }
 
   @override

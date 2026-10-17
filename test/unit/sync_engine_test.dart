@@ -152,9 +152,12 @@ void main() {
     await engine.pullFromRemote();
 
     final pulled = await db.taskDao.getById('task-local-time');
+    // 05:30Z is stored as the same instant in the host time zone.
+    final expectedLocal = DateTime.utc(2026, 6, 9, 5, 30).toLocal();
     expect(pulled?.dueAt.isUtc, isFalse);
-    expect(pulled?.dueAt.hour, 13);
-    expect(pulled?.dueAt.minute, 30);
+    expect(pulled?.dueAt, expectedLocal);
+    expect(pulled?.dueAt.hour, expectedLocal.hour);
+    expect(pulled?.dueAt.minute, expectedLocal.minute);
   });
 
   test('pull stores remote task recurrence rule', () async {

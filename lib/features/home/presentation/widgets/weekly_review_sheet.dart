@@ -26,10 +26,16 @@ class WeeklyReviewSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tasks = ref.watch(todayTasksProvider).value ?? const <Task>[];
     final now = ref.watch(activeNowProvider).value ?? initialNow;
     final start = _weekStart(now);
     final end = start.add(const Duration(days: 7));
+    final tasks = {
+      for (final task in ref.watch(todayTasksProvider).value ?? const <Task>[])
+        task.id: task,
+      for (final task in ref.watch(activityTasksProvider((start, end))).value ??
+          const <Task>[])
+        task.id: task,
+    }.values;
     final completionsByDay = List<int>.filled(7, 0);
     var completedCount = 0;
     var createdCount = 0;

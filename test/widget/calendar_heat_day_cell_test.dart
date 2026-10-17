@@ -51,6 +51,8 @@ void main() {
     );
 
     await tester.pumpWidget(_calendarCellApp(AppTheme.dark, isDark: true));
+    // MaterialApp animates theme changes; let the light->dark lerp finish.
+    await tester.pumpAndSettle();
     expect(
       tester.widget<Text>(find.text('31')).style?.color,
       AppColors.darkTextTertiary,

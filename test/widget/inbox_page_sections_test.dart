@@ -1,3 +1,4 @@
+import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_slidable_tokens.dart';
@@ -48,6 +49,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -107,6 +111,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -150,6 +157,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -169,7 +179,7 @@ void main() {
     await tester.tap(find.text('${completedTasks.length}'));
     await tester.pump();
 
-    final outgoingKey = const ValueKey('diff-smooth-collapse-completed-0-true');
+    final outgoingKey = const ValueKey('diff-smooth-collapse-completed-0');
     expect(find.byKey(outgoingKey), findsOneWidget);
     final outgoingItem =
         tester.widget<AppTaskListMotionItem>(find.byKey(outgoingKey));
@@ -188,6 +198,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -212,6 +225,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -254,6 +270,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -287,7 +306,7 @@ void main() {
     final firstBoxDecoration = firstDecoration! as BoxDecoration;
     final lastBoxDecoration = lastDecoration! as BoxDecoration;
     expect(firstBoxDecoration.color, Colors.transparent);
-    expect(firstBoxDecoration.border?.bottom.color, AppColors.divider);
+    expect(firstBoxDecoration.border?.bottom.color, AppColors.borderSubtle);
     expect(firstBoxDecoration.border?.top, BorderSide.none);
     expect(lastBoxDecoration.color, Colors.transparent);
     expect(lastBoxDecoration.border?.bottom, BorderSide.none);
@@ -303,7 +322,7 @@ void main() {
     await tester.drag(
       find.byType(Slidable).first,
       Offset(
-        AppSlidableTokens.actionPaneWidth(
+        -AppSlidableTokens.actionPaneWidth(
           1,
           actionWidth: AppSlidableTokens.labeledActionWidth,
         ),
@@ -313,7 +332,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AppSlideCapsuleAction), findsWidgets);
-    expect(find.bySemanticsLabel('恢复'), findsOneWidget);
+    expect(find.bySemanticsLabel('删除'), findsOneWidget);
   });
 
   testWidgets('task rows keep surfaces inset while slidable stays full width',
@@ -328,6 +347,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -343,11 +365,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // Pending rows live in an inset-grouped card: the Slidable spans the full
+    // card width and the row surface is inset inside that card.
     final screenWidth = tester.getSize(find.byType(Scaffold)).width;
-    expect(tester.getSize(find.byType(Slidable)).width, screenWidth);
+    expect(
+      tester.getSize(find.byType(Slidable)).width,
+      screenWidth - AppSpacing.pageHorizontal * 2,
+    );
+    expect(
+      tester.getTopLeft(find.byType(Slidable)).dx,
+      AppSpacing.pageHorizontal,
+    );
     expect(
       tester.getTopLeft(find.byKey(AppSlidableTaskRow.surfaceKey)).dx,
-      AppSpacing.pageHorizontal,
+      AppSpacing.pageHorizontal + InboxPageTokens.groupRowInset,
     );
   });
 
@@ -362,6 +393,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -396,25 +430,27 @@ void main() {
 
   testWidgets('start slide action aligns to inset task surface edge',
       (tester) async {
-    final now = DateTime(2026, 5, 29, 12);
-    final task = Task(
-      id: 'pending-start-action-edge',
-      userId: 'user-1',
-      title: '左侧贴边',
-      dueAt: now,
-    );
-
+    // Task rows no longer expose start actions (completion is the checkbox),
+    // so the start lane alignment is exercised on the shared action row.
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: CustomScrollView(
-            slivers: [
-              _buildInboxTasksSection(
-                pending: [task],
-                now: now,
-                horizontalInset: AppSpacing.pageHorizontal,
-              ),
-            ],
+          body: SlidableAutoCloseBehavior(
+            child: AppSlidableActionRow(
+              horizontalSurfaceInset: AppSpacing.pageHorizontal,
+              startActions: [
+                AppSlidableAction(
+                  icon: Icons.check_rounded,
+                  label: '完成',
+                  backgroundColor: AppColors.success,
+                  onPressed: () {},
+                ),
+              ],
+              child: const ListTile(title: Text('左侧贴边')),
+            ),
           ),
         ),
       ),
@@ -438,8 +474,43 @@ void main() {
     );
     expect(
       tester.getSize(find.bySemanticsLabel('完成')).width,
-      AppSlidableTokens.labeledActionWidth,
+      AppSlidableTokens.capsuleHeight,
     );
+  });
+
+  testWidgets('pending task rows have no start action to swipe right',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final task = Task(
+      id: 'pending-no-start-action',
+      userId: 'user-1',
+      title: '无左滑操作',
+      dueAt: now,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              _buildInboxTasksSection(pending: [task], now: now),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.drag(
+      find.byType(Slidable),
+      Offset(AppSlidableTokens.actionPaneWidth(1), 0),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppSlideCapsuleAction), findsNothing);
   });
 
   testWidgets('pending tasks render lightweight time bucket headings',
@@ -474,6 +545,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -539,11 +613,13 @@ void main() {
     expect(pendingDecoration, isA<BoxDecoration>());
     final dividerDecoration = pendingDecoration! as BoxDecoration;
     expect(dividerDecoration.color, Colors.transparent);
-    expect(dividerDecoration.border?.bottom.color, AppColors.divider);
+    // Each bucket is its own inset card; a lone row has no bottom divider.
+    expect(dividerDecoration.border?.bottom, BorderSide.none);
     expect(dividerDecoration.border?.top, BorderSide.none);
     expect(
       tester.getSize(find.byKey(AppSlidableTaskRow.surfaceKey).first).height,
-      closeTo(InboxTaskRowTokens.defaultSurfaceHeight, 0.1),
+      // The lone row of a bucket has no 1px bottom divider.
+      closeTo(InboxTaskRowTokens.defaultSurfaceHeight - 1, 0.1),
     );
   });
 
@@ -562,6 +638,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -607,6 +686,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -659,6 +741,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -707,6 +792,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -744,6 +832,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -780,6 +871,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -841,6 +935,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -887,6 +984,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -934,6 +1034,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -974,6 +1077,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -991,9 +1097,17 @@ void main() {
       matching: find.byType(ScaleTransition),
     );
     expect(tailScale, findsOneWidget);
+    // The scaled content is the task card plus its back sheet, which fades via
+    // colour alpha rather than an Opacity layer.
+    final tailPose = tester.widget<ScaleTransition>(tailScale.first).child;
+    expect(tailPose, isA<Stack>());
+    expect((tailPose as Stack).children.first, isA<RepaintBoundary>());
     expect(
-      tester.widget<ScaleTransition>(tailScale.first).child,
-      isA<RepaintBoundary>(),
+      find.descendant(
+        of: find.byWidget((tailPose as Stack).children.last),
+        matching: find.byType(Opacity),
+      ),
+      findsNothing,
     );
 
     await tester.tap(find.bySemanticsLabel('展开今天剩余任务'));
@@ -1030,6 +1144,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -1083,6 +1200,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -1134,6 +1254,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -1179,6 +1302,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -1216,6 +1342,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -1249,6 +1378,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
           child: Scaffold(
@@ -1290,6 +1422,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: _InboxTasksSectionToggleHarness(
             initialPending: pendingTasks,
@@ -1307,11 +1442,11 @@ void main() {
     await tester.pump();
 
     expect(
-      find.byKey(const ValueKey('diff-stack-transition-0-true')),
+      find.byKey(const ValueKey('diff-stack-transition-0')),
       findsOneWidget,
     );
     final existingMotion = tester.widget<AppTaskListMotionItem>(
-      find.byKey(const ValueKey('diff-stack-transition-1-false')),
+      find.byKey(const ValueKey('diff-stack-transition-1')),
     );
     expect(existingMotion.animate, false);
   });
@@ -1336,6 +1471,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: ThemeData.dark(),
         home: Scaffold(
           body: CustomScrollView(
@@ -1368,6 +1506,9 @@ void main() {
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: Center(
             child: InboxTaskRow(
@@ -1396,6 +1537,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: StatefulBuilder(
           builder: (context, setState) {
             return TextButton(
@@ -1435,6 +1579,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: _InboxTasksSectionToggleHarness(
             initialPending: [task],
@@ -1456,10 +1603,10 @@ void main() {
       find.byType(AppTaskListMotionItem),
     );
     expect(items.any((item) => !item.visible && !item.fade), true);
-    expect(find.byKey(const ValueKey('diff-pending-transition-true')),
+    expect(find.byKey(const ValueKey('diff-pending-transition')),
         findsOneWidget);
     final existingCompletedMotion = tester.widget<AppTaskListMotionItem>(
-      find.byKey(const ValueKey('diff-existing-completed-false')),
+      find.byKey(const ValueKey('diff-existing-completed')),
     );
     expect(existingCompletedMotion.animate, false);
   });
@@ -1485,6 +1632,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: _InboxTasksSectionToggleHarness(
             initialPending: [existingPending],
@@ -1506,10 +1656,10 @@ void main() {
       find.byType(AppTaskListMotionItem),
     );
     expect(items.any((item) => !item.visible && !item.fade), true);
-    expect(find.byKey(const ValueKey('diff-completed-transition-true')),
+    expect(find.byKey(const ValueKey('diff-completed-transition')),
         findsOneWidget);
     final existingPendingMotion = tester.widget<AppTaskListMotionItem>(
-      find.byKey(const ValueKey('diff-existing-pending-false')),
+      find.byKey(const ValueKey('diff-existing-pending')),
     );
     expect(existingPendingMotion.animate, false);
   });
@@ -1529,6 +1679,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: _InboxTasksSectionToggleHarness(
             initialPending: const [],
@@ -1560,6 +1713,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: MediaQuery(
           data: const MediaQueryData(accessibleNavigation: true),
           child: Scaffold(

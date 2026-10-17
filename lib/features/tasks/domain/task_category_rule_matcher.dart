@@ -21,7 +21,7 @@ class TaskCategoryRuleMatcher {
     String? note,
     String? sourceText,
   }) {
-    final text = _normalize('$title ${note ?? ''} ${sourceText ?? ''}');
+    final text = normalize('$title ${note ?? ''} ${sourceText ?? ''}');
     if (text.isEmpty) return null;
 
     final direct = _directCategory(text);
@@ -54,7 +54,7 @@ class TaskCategoryRuleMatcher {
     return TaskCategoryPresets.byName(direct?.group(2));
   }
 
-  String _normalize(String input) {
+  static String normalize(String input) {
     return input.replaceAll(RegExp(r'\s+'), '').trim().toLowerCase();
   }
 }

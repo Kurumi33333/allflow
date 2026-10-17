@@ -90,14 +90,14 @@ void main() {
     final firstBoxDecoration = firstDecoration! as BoxDecoration;
     final lastBoxDecoration = lastDecoration! as BoxDecoration;
     expect(firstBoxDecoration.color, Colors.transparent);
-    expect(firstBoxDecoration.border?.bottom.color, AppColors.divider);
+    expect(firstBoxDecoration.border?.bottom.color, AppColors.borderSubtle);
     expect(lastBoxDecoration.color, Colors.transparent);
     expect(lastBoxDecoration.border?.bottom, BorderSide.none);
 
     await tester.drag(
       find.byType(Slidable).first,
       Offset(
-        AppSlidableTokens.actionPaneWidth(
+        -AppSlidableTokens.actionPaneWidth(
           1,
           actionWidth: AppSlidableTokens.labeledActionWidth,
         ),
@@ -106,7 +106,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel('恢复'), findsOneWidget);
+    expect(find.bySemanticsLabel('删除'), findsOneWidget);
   });
 
   testWidgets('renders pending tasks with inbox task row style',

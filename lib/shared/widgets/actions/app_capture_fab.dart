@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:allflow/core/logging/app_log.dart';
 
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
@@ -258,7 +259,11 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
       return;
     }
 
-    unawaited(HapticFeedback.selectionClick());
+    AppLog.fireAndReport(
+      HapticFeedback.selectionClick(),
+      module: 'capture',
+      operation: 'haptic feedback',
+    );
     _clearController();
     setState(() => _showSaved = true);
     _successTimer = Timer(AppMotion.fast, _collapse);
@@ -644,7 +649,11 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
                             semanticLabel: widget.quickCaptureExpandTooltip,
                             onPressed: _submitting
                                 ? null
-                                : () => unawaited(_openExpandedEditor()),
+                                : () => AppLog.fireAndReport(
+                                      _openExpandedEditor(),
+                                      module: 'capture',
+                                      operation: 'open expanded editor',
+                                    ),
                             variant: AppActionVariant.tertiary,
                             size: AppActionSize.sm,
                             shape: AppIconButtonShape.circle,

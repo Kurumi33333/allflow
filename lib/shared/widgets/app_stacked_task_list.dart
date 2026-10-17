@@ -221,24 +221,29 @@ class _AppStackedTaskPose extends StatelessWidget {
     );
     final colors = AppColors.of(context);
     // 折叠时把后层任务盖成圆角卡片，露出的边缘读作叠放；展开过程中淡出。
+    // 通过颜色透明度淡出，避免 Opacity 产生离屏图层。
     final backSheet = Positioned.fill(
       child: IgnorePointer(
         child: AnimatedBuilder(
           animation: progress,
-          builder: (context, sheet) => Opacity(
-            opacity: (AppMotion.visibleProgress - progress.value)
-                .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress),
-            child: sheet,
-          ),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: colors.surface,
-              shape: AppShapes.smoothRect(
-                AppTaskStackTokens.backCardRadius,
-                side: BorderSide(color: colors.borderSubtle),
+          builder: (context, _) {
+            final fade = (AppMotion.visibleProgress - progress.value)
+                .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress);
+            return DecoratedBox(
+              decoration: ShapeDecoration(
+                color:
+                    colors.surface.withValues(alpha: colors.surface.a * fade),
+                shape: AppShapes.smoothRect(
+                  AppTaskStackTokens.backCardRadius,
+                  side: BorderSide(
+                    color: colors.borderSubtle.withValues(
+                      alpha: colors.borderSubtle.a * fade,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

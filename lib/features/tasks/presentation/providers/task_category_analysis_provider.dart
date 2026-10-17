@@ -1,4 +1,5 @@
 import 'package:allflow/data/remote/supabase_task_client.dart';
+import 'package:allflow/features/tasks/data/personal_category_rule_store.dart';
 import 'package:allflow/features/tasks/data/task_category_classifier.dart';
 import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
@@ -9,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 final taskCategoryClassifierProvider = Provider<TaskCategoryClassifier>((ref) {
   return AiTaskCategoryClassifier(
     SupabaseRemoteClient(Supabase.instance.client),
+    personalRules: ref.watch(personalCategoryRuleStoreProvider),
   );
 });
 

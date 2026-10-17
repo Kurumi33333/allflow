@@ -7,6 +7,7 @@ import 'package:allflow/features/spaces/presentation/providers/space_task_templa
 import 'package:allflow/features/notifications/data/reminder_repository.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:allflow/features/tasks/domain/task_reminder_options.dart';
+import 'package:allflow/features/tasks/data/personal_category_rule_store.dart';
 import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/features/tasks/domain/task_recurrence_rule.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
@@ -257,8 +258,21 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
         onReminderSchedulingFailed: onReminderSchedulingFailed,
       );
     }
+    await _learnManualCategory(updated);
     if (mounted) {
       await _popEditor(result: widget.initialDraft != null);
+    }
+  }
+
+  Future<void> _learnManualCategory(Task saved) async {
+    final name = saved.courseName.trim();
+    if (name == _originalTask.courseName.trim()) return;
+    final store = ref.read(personalCategoryRuleStoreProvider);
+    final category = TaskCategoryPresets.byName(name);
+    if (name.isEmpty) {
+      await store.remove(saved.title);
+    } else if (category != null) {
+      await store.record(saved.title, category.key);
     }
   }
 

@@ -1,3 +1,4 @@
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/dev/preview_seed.dart';
 import 'package:drift/native.dart';
@@ -56,7 +57,7 @@ class PreviewDeviceFrame extends StatelessWidget {
                   height: 5,
                   decoration: BoxDecoration(
                     color: foreground,
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: AppShapes.smoothBorderRadius(3),
                   ),
                 ),
               ),
@@ -96,7 +97,7 @@ class _StatusBar extends StatelessWidget {
               margin: const EdgeInsets.only(left: 2),
               decoration: BoxDecoration(
                 color: color,
-                borderRadius: BorderRadius.circular(1),
+                borderRadius: AppShapes.smoothBorderRadius(1),
               ),
             ),
           const SizedBox(width: 8),
@@ -106,12 +107,12 @@ class _StatusBar extends StatelessWidget {
             padding: const EdgeInsets.all(2),
             decoration: BoxDecoration(
               border: Border.all(color: color.withValues(alpha: 0.4)),
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: AppShapes.smoothBorderRadius(4),
             ),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: color,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: AppShapes.smoothBorderRadius(2),
               ),
             ),
           ),
