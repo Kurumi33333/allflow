@@ -1,4 +1,5 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -8,6 +9,7 @@ import 'package:allflow/features/spaces/presentation/providers/shared_tasks_prov
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:allflow/features/spaces/presentation/pages/shared_task_edit_page.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
+import 'package:allflow/features/tasks/data/personal_category_rule_store.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/widgets/ai_raw_response_dialog.dart';
@@ -418,5 +420,14 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
           index,
           task.copyWith(courseName: selected.name),
         );
+    if (selected.name != task.courseName.trim()) {
+      AppLog.fireAndReport(
+        ref
+            .read(personalCategoryRuleStoreProvider)
+            .record(task.title, selected.key),
+        module: 'tasks',
+        operation: 'record personal category rule',
+      );
+    }
   }
 }
