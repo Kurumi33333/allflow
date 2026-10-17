@@ -25,11 +25,13 @@ void main() {
 
       final dueAt = result.tasks.single.dueAt;
       expect(dueAt, isNotNull);
-      expect(dueAt!.year, 2026);
-      expect(dueAt.month, 6);
-      expect(dueAt.day, 22);
-      expect(dueAt.hour, 18);
-      expect(dueAt.minute, 30);
+      // 18:30+08:00 is 10:30Z; it must be stored as that instant in the host
+      // time zone, whatever the zone is.
+      expect(dueAt!.isUtc, isFalse);
+      expect(dueAt.isAtSameMomentAs(DateTime.utc(2026, 6, 22, 10, 30)), isTrue);
+      final expectedLocal = DateTime.utc(2026, 6, 22, 10, 30).toLocal();
+      expect(dueAt.hour, expectedLocal.hour);
+      expect(dueAt.minute, expectedLocal.minute);
     });
 
     test('prefers structured category fields over legacy course_name', () {
