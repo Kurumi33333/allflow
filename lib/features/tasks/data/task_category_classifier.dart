@@ -1,4 +1,5 @@
 import 'package:allflow/data/remote/supabase_task_client.dart';
+import 'package:allflow/features/tasks/data/personal_category_rule_store.dart';
 import 'package:allflow/features/tasks/domain/task_category.dart';
 import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/features/tasks/domain/task_category_rule_matcher.dart';
@@ -19,21 +20,30 @@ class AiTaskCategoryClassifier implements TaskCategoryClassifier {
   AiTaskCategoryClassifier(
     SupabaseRemoteClient remoteClient, {
     TaskCategoryRuleMatcher? ruleMatcher,
+    PersonalCategoryRuleStore? personalRules,
   }) : this.withRemoteLoader(
           remoteClient.callAiClassifyTask,
           ruleMatcher: ruleMatcher,
+          personalRules: personalRules,
         );
 
   AiTaskCategoryClassifier.withRemoteLoader(
     this._loadRemoteCategory, {
     TaskCategoryRuleMatcher? ruleMatcher,
-  }) : _ruleMatcher = ruleMatcher ?? const TaskCategoryRuleMatcher();
+    PersonalCategoryRuleStore? personalRules,
+  })  : _personalRules = personalRules,
+        _ruleMatcher = ruleMatcher ?? const TaskCategoryRuleMatcher();
 
   final TaskCategoryJsonLoader _loadRemoteCategory;
   final TaskCategoryRuleMatcher _ruleMatcher;
+  final PersonalCategoryRuleStore? _personalRules;
 
   @override
   Future<TaskCategory> classify(Task task) async {
+    final personal =
+        TaskCategoryPresets.byKey(_personalRules?.match(task.title));
+    if (personal != null) return personal;
+
     final localCategory = _ruleMatcher.matchTask(task);
     if (localCategory != null) return localCategory;
 

@@ -5,6 +5,7 @@ import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/providers/sync_provider.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/data/sync/sync_scheduler.dart';
+import 'package:allflow/features/tasks/data/personal_category_rule_store.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -83,6 +84,11 @@ class AccountDataRepository {
     }
     try {
       await _clearLocalData();
+    } catch (_) {
+      cleanupFailed = true;
+    }
+    try {
+      await PersonalCategoryRuleStore(_preferences).clear();
     } catch (_) {
       cleanupFailed = true;
     }
