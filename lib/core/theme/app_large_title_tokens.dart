@@ -25,10 +25,9 @@ abstract final class AppLargeTitleTokens {
       topFadeSolidExtent + topFadeTailExtent;
   static const double topFadeContentExtent = expandedHeight + AppSpacing.lg;
   static const double bottomEdgeBlurExtent = AppSpacing.lg;
-  static const double bottomEdgeBlurSigma = AppSpacing.xs;
-  // 逻辑像素；soft_edge_blur 的 sigma 以物理像素计，使用处按 devicePixelRatio 换算。
-  static const double topEdgeBlurSigma = 14;
-  static const double topEdgeTintAlpha = 0.8;
+  // 顶部边缘只有渐变遮罩、没有模糊，所以比之前（0.8 + 模糊）更不透明一些，
+  // 保证状态栏下面滚过的内容不会干扰阅读。
+  static const double topEdgeTintAlpha = 0.92;
 
   static double topFadeTailExtentFor(double collapseProgress) {
     final progress = collapseProgress.clamp(0.0, 1.0).toDouble();

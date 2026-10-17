@@ -222,15 +222,12 @@ class _LargeTitleScrollEdgeBlur extends StatelessWidget {
         AppSoftEdgeBlurEdge(
           direction: AppEdgeFadeDirection.top,
           edgeExtent: topEdgeExtent,
-          blurSigma: AppLargeTitleTokens.topEdgeBlurSigma *
-              MediaQuery.devicePixelRatioOf(context),
           tintColor: topTintColor,
           visibleUntil: topVisibleUntil.toDouble(),
         ),
         AppSoftEdgeBlurEdge(
           direction: AppEdgeFadeDirection.bottom,
           edgeExtent: AppLargeTitleTokens.bottomEdgeBlurExtent,
-          blurSigma: AppLargeTitleTokens.bottomEdgeBlurSigma,
           tintColor: tintColor,
         ),
       ],
