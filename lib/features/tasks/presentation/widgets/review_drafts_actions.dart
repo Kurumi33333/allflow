@@ -29,8 +29,7 @@ class ReviewDraftsActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final surfaceColor =
-        isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised;
+    final surfaceColor = AppColors.of(context).surface;
 
     return AppEdgeFadeOverlay(
       direction: AppEdgeFadeDirection.bottom,

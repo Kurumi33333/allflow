@@ -1,12 +1,10 @@
-import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
-import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:flutter/material.dart';
-import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
 class EditTaskNotesSection extends StatelessWidget {
@@ -33,92 +31,69 @@ class EditTaskNotesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final hasAction = showSourceTextAction || showAiRawAction;
-    final textColor =
-        isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
-    final primaryColor =
-        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.cardPadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    final colors = AppColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.cardPadding,
+            vertical: AppSpacing.md,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                AppIcons.notes_outlined,
-                size: AppIconTokens.iconSizeSm,
-                color: textColor,
+              SettingsIconBadge(
+                icon: AppIcons.notes_outlined,
+                color: SettingsIconBadge.gray,
               ),
               const SizedBox(width: AppSpacing.md),
-              Text(
-                l10n.editTaskNotes,
-                style: AppTypography.cardTitle.copyWith(color: primaryColor),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.editTaskNotes,
+                      style: AppTypography.cardTitle
+                          .copyWith(color: colors.textPrimary),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      note ?? noNotesText,
+                      style: AppTypography.bodyMedium
+                          .copyWith(color: colors.textSecondary),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            note ?? noNotesText,
-            style: AppTypography.bodyLarge.copyWith(color: textColor),
-          ),
-          if (hasAction) ...[
-            const SizedBox(height: AppSpacing.md),
+        ),
+        if (hasAction) ...[
+          if (showSourceTextAction) ...[
             EditTaskDivider(isDark: isDark),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                if (showSourceTextAction) ...[
-                  Expanded(
-                    child: _NoteActionButton(
-                      isDark: isDark,
-                      icon: AppIcons.description_outlined,
-                      label: '查看原文',
-                      onTap: onShowSourceText,
-                    ),
-                  ),
-                ],
-                if (showSourceTextAction && showAiRawAction)
-                  const SizedBox(width: AppSpacing.sm),
-                if (showAiRawAction) ...[
-                  Expanded(
-                    child: _NoteActionButton(
-                      isDark: isDark,
-                      icon: AppIcons.bug_report_outlined,
-                      label: '查看识别结果',
-                      onTap: onShowAiRawResponse,
-                    ),
-                  ),
-                ],
-              ],
+            EditTaskRow(
+              isDark: isDark,
+              icon: AppIcons.description_outlined,
+              iconColor: SettingsIconBadge.indigo,
+              label: '查看原文',
+              value: '',
+              onTap: onShowSourceText,
+            ),
+          ],
+          if (showAiRawAction) ...[
+            EditTaskDivider(isDark: isDark),
+            EditTaskRow(
+              isDark: isDark,
+              icon: AppIcons.bug_report_outlined,
+              iconColor: SettingsIconBadge.teal,
+              label: '查看识别结果',
+              value: '',
+              onTap: onShowAiRawResponse,
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _NoteActionButton extends StatelessWidget {
-  const _NoteActionButton({
-    required this.isDark,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final bool isDark;
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppButton(
-      label: label,
-      leading: Icon(icon, size: 16),
-      onPressed: onTap,
-      variant: AppActionVariant.tertiary,
-      size: AppActionSize.sm,
+      ],
     );
   }
 }
