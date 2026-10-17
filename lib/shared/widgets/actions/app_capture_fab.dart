@@ -4,7 +4,7 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_motion.dart';
-import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -274,11 +274,11 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
       builder: (dialogContext) {
         final colors = AppColors.of(dialogContext);
         return Dialog.fullscreen(
-          backgroundColor: colors.surfaceRaised,
+          backgroundColor: colors.surface,
           child: Scaffold(
-            backgroundColor: colors.surfaceRaised,
+            backgroundColor: colors.surface,
             appBar: AppBar(
-              backgroundColor: colors.surfaceRaised,
+              backgroundColor: colors.surface,
               surfaceTintColor: Colors.transparent,
               leadingWidth: 56,
               leading: AppIconButton(
@@ -308,33 +308,42 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
                   AppSpacing.pageHorizontal,
                   AppSpacing.md,
                 ),
-                child: TextField(
-                  controller: _controller,
-                  autofocus: true,
-                  keyboardType: TextInputType.multiline,
-                  textInputAction: TextInputAction.newline,
-                  textAlignVertical: TextAlignVertical.top,
-                  expands: true,
-                  maxLines: null,
-                  style: AppTypography.bodyLarge.copyWith(
-                    color: colors.textPrimary,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: colors.surfaceRaised,
+                    shape: AppShapes.smoothRect(AppSpacing.lg),
                   ),
-                  decoration: InputDecoration(
-                    hintText: widget.quickCaptureHint ?? '记下一件事…',
-                    hintStyle: AppTypography.bodyLarge.copyWith(
-                      color: colors.textTertiary,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: TextField(
+                      controller: _controller,
+                      autofocus: true,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.newline,
+                      textAlignVertical: TextAlignVertical.top,
+                      expands: true,
+                      maxLines: null,
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: colors.textPrimary,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: widget.quickCaptureHint ?? '记下一件事…',
+                        hintStyle: AppTypography.bodyLarge.copyWith(
+                          color: colors.textTertiary,
+                        ),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        filled: false,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      onChanged: (value) {
+                        widget.onCaptureUsed?.call();
+                        widget.onQuickCaptureInputChanged?.call(value);
+                      },
                     ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    filled: false,
-                    contentPadding: EdgeInsets.zero,
                   ),
-                  onChanged: (value) {
-                    widget.onCaptureUsed?.call();
-                    widget.onQuickCaptureInputChanged?.call(value);
-                  },
                 ),
               ),
             ),
@@ -427,7 +436,9 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
         _controller.text.length > CaptureTokens.quickAddExpandedInputThreshold;
     final shape = AppShapes.smoothRect(
       AppActionTokens.captureFabSize / 2 +
-          (AppRadius.button - AppActionTokens.captureFabSize / 2) * progress,
+          ((hasLongInput ? AppSpacing.lg : AppActionTokens.captureFabSize / 2) -
+                  AppActionTokens.captureFabSize / 2) *
+              progress,
       side: BorderSide(
           color: borderColor.withValues(alpha: progress), width: progress),
     );
@@ -451,17 +462,22 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
                 shape: shape,
                 shadows: AppMotion.reduceExpensiveEffects(context)
                     ? const []
-                    : [
-                        BoxShadow(
-                          color: primary.withValues(
-                            alpha: AppActionTokens.captureFabShadowAlpha *
-                                (1 - progress * 0.55),
+                    : BoxShadow.lerpList(
+                        [
+                          BoxShadow(
+                            color: primary.withValues(
+                              alpha: AppActionTokens.captureFabShadowAlpha,
+                            ),
+                            blurRadius:
+                                AppActionTokens.captureFabShadowBlurRadius,
+                            offset: AppActionTokens.captureFabShadowOffset,
                           ),
-                          blurRadius:
-                              AppActionTokens.captureFabShadowBlurRadius,
-                          offset: AppActionTokens.captureFabShadowOffset,
+                        ],
+                        AppShadows.surfaceCard(
+                          Theme.of(context).brightness == Brightness.dark,
                         ),
-                      ],
+                        progress,
+                      ),
               ),
               child: Material(
                 color: Colors.transparent,
@@ -499,10 +515,21 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
                                       width: 48,
                                       height: 48,
                                     ),
-                                    child: Icon(
-                                      AppIcons.plus,
-                                      size: AppActionTokens.captureFabIconSize,
-                                      color: colors.textSecondary,
+                                    child: Center(
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          color: colors.surface,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: SizedBox.square(
+                                          dimension: 36,
+                                          child: Icon(
+                                            AppIcons.plus,
+                                            size: 22,
+                                            color: colors.textSecondary,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                   items: [
@@ -557,44 +584,49 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
                         bottom: hasLongInput
                             ? AppActionTokens.iconBtnSizeSm + AppSpacing.md
                             : 0,
-                        child: TextField(
-                          controller: _controller,
-                          focusNode: _focusNode,
-                          onChanged: (value) {
-                            widget.onCaptureUsed?.call();
-                            widget.onQuickCaptureInputChanged?.call(value);
-                          },
-                          minLines: hasLongInput ? 1 : null,
-                          maxLines: hasLongInput
-                              ? CaptureTokens.quickAddTextMaxLines
-                              : 1,
-                          keyboardType: hasLongInput
-                              ? TextInputType.multiline
-                              : TextInputType.text,
-                          textAlignVertical: hasLongInput
-                              ? TextAlignVertical.top
-                              : const TextAlignVertical(y: -0.8),
-                          textInputAction: hasLongInput
-                              ? TextInputAction.newline
-                              : TextInputAction.done,
-                          onSubmitted: hasLongInput
-                              ? null
-                              : (_) => _submitQuickCapture(),
-                          style: AppTypography.bodyLarge.copyWith(
-                            color: foreground,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: widget.quickCaptureHint ?? '记下一件事…',
-                            hintStyle: AppTypography.bodyLarge.copyWith(
-                              color: colors.textTertiary,
+                        child: Align(
+                          alignment: hasLongInput
+                              ? Alignment.topLeft
+                              : Alignment.centerLeft,
+                          child: TextField(
+                            controller: _controller,
+                            focusNode: _focusNode,
+                            onChanged: (value) {
+                              widget.onCaptureUsed?.call();
+                              widget.onQuickCaptureInputChanged?.call(value);
+                            },
+                            minLines: hasLongInput ? 1 : null,
+                            maxLines: hasLongInput
+                                ? CaptureTokens.quickAddTextMaxLines
+                                : 1,
+                            keyboardType: hasLongInput
+                                ? TextInputType.multiline
+                                : TextInputType.text,
+                            textAlignVertical: hasLongInput
+                                ? TextAlignVertical.top
+                                : TextAlignVertical.center,
+                            textInputAction: hasLongInput
+                                ? TextInputAction.newline
+                                : TextInputAction.done,
+                            onSubmitted: hasLongInput
+                                ? null
+                                : (_) => _submitQuickCapture(),
+                            style: AppTypography.bodyLarge.copyWith(
+                              color: foreground,
                             ),
-                            filled: false,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            disabledBorder: InputBorder.none,
-                            contentPadding: EdgeInsets.zero,
-                            isDense: true,
+                            decoration: InputDecoration(
+                              hintText: widget.quickCaptureHint ?? '记下一件事…',
+                              hintStyle: AppTypography.bodyLarge.copyWith(
+                                color: colors.textTertiary,
+                              ),
+                              filled: false,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              disabledBorder: InputBorder.none,
+                              contentPadding: EdgeInsets.zero,
+                              isDense: true,
+                            ),
                           ),
                         ),
                       ),
@@ -702,7 +734,7 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
                                 : null,
                             variant: AppActionVariant.primary,
                             size: AppActionSize.sm,
-                            shape: AppIconButtonShape.roundedRect,
+                            shape: AppIconButtonShape.circle,
                             buttonSize: 40,
                             iconSize: 20,
                             iconWidget: _submitting
