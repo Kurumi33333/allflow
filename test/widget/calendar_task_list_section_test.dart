@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_task_list_section.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_card.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_completed_section.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
@@ -17,6 +18,15 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+
+Finder _hairlineIn(Finder surface) => find.descendant(
+      of: surface,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is SizedBox &&
+            widget.height == AppSlidableTokens.hairlineThickness,
+      ),
+    );
 
 void main() {
   setUpAll(() async {
@@ -79,20 +89,29 @@ void main() {
         ),
       );
     }
-    final surfaces = tester
-        .widgetList<Container>(find.byKey(AppSlidableTaskRow.surfaceKey))
-        .toList();
-    expect(surfaces.length, 2);
-    final firstDecoration = surfaces.first.decoration;
-    final lastDecoration = surfaces.last.decoration;
-    expect(firstDecoration, isA<BoxDecoration>());
-    expect(lastDecoration, isA<BoxDecoration>());
-    final firstBoxDecoration = firstDecoration! as BoxDecoration;
-    final lastBoxDecoration = lastDecoration! as BoxDecoration;
-    expect(firstBoxDecoration.color, Colors.transparent);
-    expect(firstBoxDecoration.border?.bottom.color, AppColors.borderSubtle);
-    expect(lastBoxDecoration.color, Colors.transparent);
-    expect(lastBoxDecoration.border?.bottom, BorderSide.none);
+    final surfaces = find.byKey(AppSlidableTaskRow.surfaceKey);
+    expect(surfaces, findsNWidgets(2));
+    // Plain list: a hairline in the border token under every row but
+    // the last, starting at the title's leading edge (past the checkbox).
+    final firstHairline = _hairlineIn(surfaces.first);
+    expect(firstHairline, findsOneWidget);
+    expect(
+      tester
+          .widget<ColoredBox>(
+            find.descendant(
+              of: firstHairline,
+              matching: find.byType(ColoredBox),
+            ),
+          )
+          .color,
+      AppColors.border,
+    );
+    expect(
+      tester.getTopLeft(firstHairline).dx -
+          tester.getTopLeft(surfaces.first).dx,
+      InboxPageTokens.rowDividerIndent,
+    );
+    expect(_hairlineIn(surfaces.last), findsNothing);
 
     await tester.drag(
       find.byType(Slidable).first,
@@ -145,14 +164,11 @@ void main() {
     expect(find.byType(InboxTaskRow), findsOneWidget);
     expect(find.byType(InboxCard), findsNothing);
     expect(find.byType(InboxCompletedRow), findsNothing);
-    final surface = tester.widget<Container>(
-      find.byKey(AppSlidableTaskRow.surfaceKey),
+    // A lone row has no separator.
+    expect(
+      _hairlineIn(find.byKey(AppSlidableTaskRow.surfaceKey)),
+      findsNothing,
     );
-    final decoration = surface.decoration;
-    expect(decoration, isA<BoxDecoration>());
-    final boxDecoration = decoration! as BoxDecoration;
-    expect(boxDecoration.color, Colors.transparent);
-    expect(boxDecoration.border?.bottom, BorderSide.none);
   });
 
   testWidgets('pending rows can expose send to space action', (tester) async {
