@@ -149,10 +149,25 @@ class CalendarHeatDayCell extends StatelessWidget {
   }
 }
 
+// Lunar.fromDate recomputes solar terms on every call; the label depends only
+// on the date, so it is memoized across month-grid rebuilds.
+final _lunarLabelCache = <int, String>{};
+const _lunarLabelCacheLimit = 512;
+
 String? _lunarDateLabel(DateTime date, String localeTag) {
   final languageCode = localeTag.replaceAll('_', '-').split('-').first;
   if (languageCode.toLowerCase() != 'zh') return null;
 
+  final key = date.year * 10000 + date.month * 100 + date.day;
+  final cached = _lunarLabelCache[key];
+  if (cached != null) return cached;
+  if (_lunarLabelCache.length >= _lunarLabelCacheLimit) {
+    _lunarLabelCache.clear();
+  }
+  return _lunarLabelCache[key] = _computeLunarDateLabel(date);
+}
+
+String _computeLunarDateLabel(DateTime date) {
   final lunarDate = Lunar.fromDate(date);
   final day = lunarDate.getDayInChinese();
   return day == '初一' ? '${lunarDate.getMonthInChinese()}月' : day;
