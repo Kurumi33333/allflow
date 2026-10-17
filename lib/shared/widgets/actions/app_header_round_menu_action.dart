@@ -26,6 +26,8 @@ class AppHeaderRoundMenuAction<T> extends StatelessWidget {
     this.requestFocus,
     this.placement = AppHeaderRoundMenuPlacement.below,
     this.triggerBuilder,
+    this.sourceColor,
+    this.sourceInset = 0,
   });
 
   final IconData icon;
@@ -35,6 +37,8 @@ class AppHeaderRoundMenuAction<T> extends StatelessWidget {
   final AppHeaderRoundMenuPlacement placement;
   final Widget Function(BuildContext context, VoidCallback onPressed)?
       triggerBuilder;
+  final Color? sourceColor;
+  final double sourceInset;
   final List<AppHeaderRoundMenuActionItem<T>> items;
   final ValueChanged<T> onSelected;
 
@@ -46,6 +50,8 @@ class AppHeaderRoundMenuAction<T> extends StatelessWidget {
       semanticLabel: semanticLabel,
       requestFocus: requestFocus,
       triggerBuilder: triggerBuilder,
+      sourceColor: sourceColor,
+      sourceInset: sourceInset,
       placement: switch (placement) {
         AppHeaderRoundMenuPlacement.below => AppContextMenuPlacement.below,
         AppHeaderRoundMenuPlacement.above => AppContextMenuPlacement.above,
