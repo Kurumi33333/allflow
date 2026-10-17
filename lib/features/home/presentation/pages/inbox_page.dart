@@ -1,3 +1,4 @@
+import 'package:allflow/core/providers/sync_provider.dart';
 import 'dart:async';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
@@ -785,6 +786,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
 
     return AppSlidableActionScope(
       child: AppLargeTitlePageScaffold(
+        onRefresh: () => ref.read(syncSchedulerProvider).syncNow(),
         title: '收集箱',
         backgroundColor: InboxPageTokens.canvas(context),
         actions: [
