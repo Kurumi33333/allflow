@@ -1,7 +1,9 @@
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'dart:async';
 import 'dart:io';
 
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/logging/app_log.dart';
@@ -97,6 +99,7 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
   bool _quickCaptureExpanded = false;
   bool _captureQuickAddHintSeen = false;
   bool _inboxSelectionMode = false;
+  Timer? _tabWarmUpTimer;
   var _quickCaptureExpandRequest = 0;
 
   @override
@@ -117,11 +120,38 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
       onText: _applyQuickCaptureSpeechText,
       onError: _showQuickCaptureSpeechError,
     );
+    _tabWarmUpTimer = Timer(AppMotion.tabWarmUpDelay, _warmUpNextTab);
+  }
+
+  /// Builds unvisited tabs offstage while the app is idle, one at a time, so
+  /// the first tap on a tab does not pay for its first build (the calendar's
+  /// first frame was ~65ms in a profile build). Idle-priority tasks only run
+  /// when no frame is pending, so this never competes with a scroll or an
+  /// animation.
+  void _warmUpNextTab() {
+    if (!mounted || _isDisposing) return;
+    int? next;
+    for (final index in const [_calendarIndex, _spacesIndex, _profileIndex]) {
+      if (!_visitedIndexes.contains(index)) {
+        next = index;
+        break;
+      }
+    }
+    if (next == null) return;
+    final tab = next;
+    SchedulerBinding.instance.scheduleTask<void>(() {
+      if (!mounted || _isDisposing) return;
+      if (!_visitedIndexes.contains(tab)) {
+        setState(() => _visitedIndexes.add(tab));
+      }
+      _tabWarmUpTimer = Timer(AppMotion.tabWarmUpGap, _warmUpNextTab);
+    }, Priority.idle);
   }
 
   @override
   void dispose() {
     _isDisposing = true;
+    _tabWarmUpTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _quickCaptureSpeechController.dispose();
     _quickCaptureController.dispose();
