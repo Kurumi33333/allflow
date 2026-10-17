@@ -1,3 +1,4 @@
+import 'package:allflow/shared/widgets/app_date_time_picker.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/theme/app_colors.dart';
@@ -466,11 +467,12 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
   }
 
   Future<void> _pickDraftDate(int index, Task task) async {
-    final pickedDate = await showDatePicker(
+    final pickedDate = await showAppDateTimePicker(
       context: context,
-      initialDate: task.dueAt,
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 3)),
+      mode: AppDateTimePickerMode.date,
+      initial: task.dueAt,
+      minimum: DateTime.now().subtract(const Duration(days: 365)),
+      maximum: DateTime.now().add(const Duration(days: 365 * 3)),
     );
     if (pickedDate == null || !mounted) return;
 

@@ -1,3 +1,4 @@
+import 'package:allflow/shared/widgets/app_date_time_picker.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
@@ -64,13 +65,11 @@ Future<DateTime?> showTaskRescheduleDatePicker({
       today: today,
       onDateSelected: (date) => Navigator.of(sheetContext).pop(date),
       onChooseDate: () async {
-        final selected = await showDatePicker(
+        final selected = await showAppDateTimePicker(
           context: sheetContext,
-          initialDate:
-              DateTime(localDueAt.year, localDueAt.month, localDueAt.day),
-          firstDate: DateTime(1900),
-          lastDate: DateTime(2100, 12, 31),
-          helpText: context.l10n.taskRescheduleChooseDate,
+          mode: AppDateTimePickerMode.date,
+          initial: DateTime(localDueAt.year, localDueAt.month, localDueAt.day),
+          title: context.l10n.taskRescheduleChooseDate,
         );
         if (selected != null && sheetContext.mounted) {
           Navigator.of(sheetContext).pop(selected);

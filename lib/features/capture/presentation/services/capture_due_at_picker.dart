@@ -1,4 +1,4 @@
-import 'package:allflow/shared/widgets/app_time_picker.dart';
+import 'package:allflow/shared/widgets/app_date_time_picker.dart';
 import 'package:flutter/material.dart';
 
 Future<DateTime?> pickCaptureDueAt({
@@ -8,35 +8,18 @@ Future<DateTime?> pickCaptureDueAt({
   final now = DateTime.now();
   final firstDate = DateTime(now.year - 1, now.month, now.day);
   final lastDate = DateTime(now.year + 3, now.month, now.day);
-  var initialDate = DateTime(
-    currentDueAt.year,
-    currentDueAt.month,
-    currentDueAt.day,
-  );
-  if (initialDate.isBefore(firstDate)) initialDate = firstDate;
-  if (initialDate.isAfter(lastDate)) initialDate = lastDate;
+  var initial = currentDueAt;
+  if (initial.isBefore(firstDate)) initial = firstDate;
+  if (initial.isAfter(lastDate)) initial = lastDate;
 
-  final pickedDate = await showDatePicker(
+  final picked = await showAppDateTimePicker(
     context: context,
-    initialDate: initialDate,
-    firstDate: firstDate,
-    lastDate: lastDate,
+    initial: initial,
+    minimum: firstDate,
+    maximum: lastDate,
   );
-  if (pickedDate == null || !context.mounted) return null;
-
-  final pickedTime = await showAppTimePicker(
-    context: context,
-    initialTime: TimeOfDay.fromDateTime(currentDueAt),
-  );
-  if (pickedTime == null || !context.mounted) return null;
-
-  return DateTime(
-    pickedDate.year,
-    pickedDate.month,
-    pickedDate.day,
-    pickedTime.hour,
-    pickedTime.minute,
-  );
+  if (picked == null || !context.mounted) return null;
+  return picked;
 }
 
 String formatCaptureDueAtHint(DateTime dueAt) {

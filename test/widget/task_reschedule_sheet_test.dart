@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoDatePicker;
 import 'package:allflow/features/tasks/presentation/widgets/task_reschedule_sheet.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -95,9 +96,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('选择日期').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('20').last);
+    tester
+        .widget<CupertinoDatePicker>(find.byType(CupertinoDatePicker))
+        .onDateTimeChanged(DateTime(2026, 10, 20));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('确定'));
+    await tester.tap(find.byKey(const Key('app-date-time-picker-done')));
     await tester.pumpAndSettle();
 
     expect(selectedDate, DateTime(2026, 10, 20, 15, 45, 32, 123, 456));
