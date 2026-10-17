@@ -48,6 +48,7 @@ void main() {
         'lib/shared/widgets/actions/app_action_style.dart',
         'lib/shared/widgets/actions/app_capture_fab.dart',
         'lib/shared/widgets/actions/app_icon_button.dart',
+        'lib/shared/widgets/actions/app_morph_menu.dart',
         'lib/shared/widgets/actions/app_pressable_surface.dart',
         'lib/shared/widgets/app_card.dart',
         'lib/shared/widgets/app_motion_blurred_transition.dart',
@@ -74,6 +75,7 @@ void main() {
       final allowedFiles = {
         'lib/features/tasks/presentation/widgets/edit_task_recurrence_picker.dart',
         'lib/shared/widgets/actions/_app_slidable_action_row_internals.dart',
+        'lib/shared/widgets/app_dialog.dart',
         'lib/shared/widgets/app_feedback_snack_bar.dart',
         'lib/shared/widgets/app_motion_blurred_transition.dart',
         'lib/shared/widgets/app_motion_opacity.dart',
@@ -156,6 +158,7 @@ void main() {
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_stacked_task_list.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_task_list_motion_item.dart',
         'lib${Platform.pathSeparator}shared${Platform.pathSeparator}navigation${Platform.pathSeparator}app_page_route.dart',
+        'lib${Platform.pathSeparator}shared${Platform.pathSeparator}widgets${Platform.pathSeparator}app_dialog.dart',
       };
       final bannedPatterns = [
         'Animated',
