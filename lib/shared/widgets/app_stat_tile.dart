@@ -20,6 +20,7 @@ class AppStatTile extends StatelessWidget {
     this.isLoading = false,
     this.hasLoadError = false,
     this.backgroundColor,
+    this.compact = false,
   });
 
   final IconData icon;
@@ -33,6 +34,9 @@ class AppStatTile extends StatelessWidget {
 
   /// Overrides the tile fill (defaults to `surfaceRaised`).
   final Color? backgroundColor;
+
+  /// Shorter tile for page headers that should leave room for the list.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -54,17 +58,24 @@ class AppStatTile extends StatelessWidget {
             : Text(
                 value,
                 style: AppTypography.headlineMedium.copyWith(
-                  fontSize: AppStatTileTokens.countSize,
+                  fontSize: compact
+                      ? AppStatTileTokens.compactCountSize
+                      : AppStatTileTokens.countSize,
                   fontWeight: FontWeight.w700,
                   color: colors.textPrimary,
                 ),
               );
+    final iconCircle = compact
+        ? AppStatTileTokens.compactIconCircle
+        : AppStatTileTokens.iconCircle;
     return AppPressableSurface(
       onPressed: onPressed,
       semanticLabel: semanticLabel,
       backgroundColor: backgroundColor ?? colors.surfaceRaised,
       customBorder: AppShapes.smoothRect(AppStatTileTokens.radius),
-      padding: const EdgeInsets.all(AppStatTileTokens.padding),
+      padding: EdgeInsets.all(
+        compact ? AppStatTileTokens.compactPadding : AppStatTileTokens.padding,
+      ),
       alignment: Alignment.topLeft,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,8 +83,8 @@ class AppStatTile extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: AppStatTileTokens.iconCircle,
-                height: AppStatTileTokens.iconCircle,
+                width: iconCircle,
+                height: iconCircle,
                 decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
                 child: Icon(icon, size: AppSpacing.md, color: Colors.white),
               ),
@@ -81,12 +92,14 @@ class AppStatTile extends StatelessWidget {
               trailing,
             ],
           ),
-          const SizedBox(height: AppSpacing.xs2),
+          SizedBox(height: compact ? AppSpacing.micro : AppSpacing.xs2),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodyMedium.copyWith(
+            style:
+                (compact ? AppTypography.bodySmall : AppTypography.bodyMedium)
+                    .copyWith(
               fontWeight: FontWeight.w600,
               color: colors.textSecondary,
             ),

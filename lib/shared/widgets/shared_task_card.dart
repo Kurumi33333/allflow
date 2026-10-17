@@ -8,6 +8,7 @@ import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
+import 'package:allflow/core/theme/app_slidable_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/shared_task.dart';
@@ -33,6 +34,7 @@ class SharedTaskCard extends StatelessWidget {
     this.currentUserId,
     this.ignored = false,
     this.canManage = false,
+    this.showDivider = true,
   });
 
   final SharedTask task;
@@ -48,6 +50,9 @@ class SharedTaskCard extends StatelessWidget {
   final bool ignored;
   final bool canManage;
 
+  /// Hairline under the row; the last row of a list turns it off.
+  final bool showDivider;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -58,38 +63,53 @@ class SharedTaskCard extends StatelessWidget {
         ? task.postedBy.substring(0, 1).toUpperCase()
         : '?';
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md3),
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: colors.surfaceRaised,
-          shape: AppShapes.smoothRect(AppSpacing.lg),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(l10n, publisher, initial, colors),
-              const SizedBox(height: AppSpacing.sm),
-              _buildDueDateRow(colors),
-              if (task.assigneeId != null ||
-                  task.status != SharedTaskStatus.open) ...[
-                const SizedBox(height: AppSpacing.sm),
-                _buildResponsibilityRow(colors),
-              ],
-              if (_hasReadableDetails(task)) ...[
-                const SizedBox(height: AppSpacing.xs),
-                _buildDetailsRow(context, l10n, colors),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              _buildActionRow(l10n, colors),
+              Padding(
+                padding: const EdgeInsets.only(left: _contentIndent),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: AppSpacing.sm),
+                    _buildDueDateRow(colors),
+                    if (task.assigneeId != null ||
+                        task.status != SharedTaskStatus.open) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      _buildResponsibilityRow(colors),
+                    ],
+                    if (_hasReadableDetails(task)) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      _buildDetailsRow(context, l10n, colors),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    _buildActionRow(l10n, colors),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
-      ),
+        if (showDivider)
+          Padding(
+            padding: const EdgeInsets.only(left: _contentIndent),
+            child: SizedBox(
+              height: AppSlidableTokens.hairlineThickness,
+              child: ColoredBox(color: colors.border),
+            ),
+          ),
+      ],
     );
   }
+
+  /// Avatar (2 * radius) plus its gap: where the title text starts.
+  static const double _contentIndent = 32 + AppSpacing.sm;
 
   Widget _buildResponsibilityRow(AppColorsExtension colors) {
     final status = task.status;

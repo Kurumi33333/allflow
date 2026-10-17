@@ -36,6 +36,7 @@ class InboxSummaryTiles extends StatelessWidget {
         Expanded(
           child: AppStatTile(
             backgroundColor: tileColor,
+            compact: true,
             key: overdueKey,
             icon: AppIcons.warning_amber,
             tint: overdueCount > 0 ? colors.error : colors.textTertiary,
@@ -51,6 +52,7 @@ class InboxSummaryTiles extends StatelessWidget {
         Expanded(
           child: AppStatTile(
             backgroundColor: tileColor,
+            compact: true,
             key: todayKey,
             icon: AppIcons.calendar_today_outlined,
             tint: colors.primary,
@@ -63,6 +65,7 @@ class InboxSummaryTiles extends StatelessWidget {
         Expanded(
           child: AppStatTile(
             backgroundColor: tileColor,
+            compact: true,
             key: pendingKey,
             icon: AppIcons.inbox_outlined,
             tint: colors.textTertiary,
