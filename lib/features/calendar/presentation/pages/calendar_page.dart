@@ -323,8 +323,10 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
       duration: const Duration(seconds: 5),
       action: SnackBarAction(
         label: context.l10n.taskUndo,
-        onPressed: () => unawaited(
+        onPressed: () => AppLog.fireAndReport(
           _undoPlanDayReschedules(container, movedTasks),
+          module: 'calendar',
+          operation: 'undo plan day reschedules',
         ),
       ),
     );

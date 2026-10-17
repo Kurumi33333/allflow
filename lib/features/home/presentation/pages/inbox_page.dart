@@ -111,7 +111,11 @@ class _InboxPageState extends ConsumerState<InboxPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(_loadOverdueHintPreference());
+    AppLog.fireAndReport(
+      _loadOverdueHintPreference(),
+      module: 'inbox',
+      operation: 'load overdue hint preference',
+    );
   }
 
   Future<void> _loadOverdueHintPreference() async {
@@ -170,7 +174,11 @@ class _InboxPageState extends ConsumerState<InboxPage> {
         _showOverdueFirstUseHint = false;
       });
     }
-    unawaited(_persistOverdueHintSeen());
+    AppLog.fireAndReport(
+      _persistOverdueHintSeen(),
+      module: 'inbox',
+      operation: 'persist overdue hint seen',
+    );
   }
 
   Future<void> _persistOverdueHintSeen() async {
@@ -470,8 +478,10 @@ class _InboxPageState extends ConsumerState<InboxPage> {
           ? null
           : SnackBarAction(
               label: l10n.taskUndo,
-              onPressed: () => unawaited(
+              onPressed: () => AppLog.fireAndReport(
                 _undoBatchCompletions(container, undoEntries),
+                module: 'inbox',
+                operation: 'undo batch completions',
               ),
             ),
     );
@@ -604,8 +614,10 @@ class _InboxPageState extends ConsumerState<InboxPage> {
           ? null
           : SnackBarAction(
               label: l10n.taskUndo,
-              onPressed: () => unawaited(
+              onPressed: () => AppLog.fireAndReport(
                 _undoBatchReschedules(container, movedEntries),
+                module: 'inbox',
+                operation: 'undo batch reschedules',
               ),
             ),
     );
@@ -908,13 +920,21 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                           allSelected: allPendingTasksSelected,
                           busy: _batchBusy,
                           onToggleAll: () => _toggleAllTasks(pendingTasks),
-                          onComplete: () => unawaited(
-                              _completeSelectedTasks(selectedPendingTasks)),
-                          onReschedule: () => unawaited(
-                            _rescheduleSelectedTasks(selectedPendingTasks, now),
+                          onComplete: () => AppLog.fireAndReport(
+                            _completeSelectedTasks(selectedPendingTasks),
+                            module: 'inbox',
+                            operation: 'complete selected tasks',
                           ),
-                          onDelete: () => unawaited(
-                              _deleteSelectedTasks(selectedPendingTasks)),
+                          onReschedule: () => AppLog.fireAndReport(
+                            _rescheduleSelectedTasks(selectedPendingTasks, now),
+                            module: 'inbox',
+                            operation: 'reschedule selected tasks',
+                          ),
+                          onDelete: () => AppLog.fireAndReport(
+                            _deleteSelectedTasks(selectedPendingTasks),
+                            module: 'inbox',
+                            operation: 'delete selected tasks',
+                          ),
                         ),
                       ),
                     ),
