@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:allflow/shared/widgets/app_date_time_picker.dart';
 import 'package:allflow/core/logging/app_log.dart';
 
 import 'package:allflow/core/formatters/date_formatters.dart';
@@ -174,12 +175,13 @@ class _OverdueReviewSheetState extends ConsumerState<OverdueReviewSheet> {
     if (_reschedulingAll || _selectedTaskIds.isEmpty) return;
     final localNow = now.toLocal();
     final firstDate = DateTime(localNow.year, localNow.month, localNow.day + 1);
-    final selectedDate = await showDatePicker(
+    final selectedDate = await showAppDateTimePicker(
       context: context,
-      initialDate: firstDate,
-      firstDate: firstDate,
-      lastDate: DateTime(firstDate.year + 3, firstDate.month, firstDate.day),
-      helpText: context.l10n.taskRescheduleChooseDate,
+      mode: AppDateTimePickerMode.date,
+      initial: firstDate,
+      minimum: firstDate,
+      maximum: DateTime(firstDate.year + 3, firstDate.month, firstDate.day),
+      title: context.l10n.taskRescheduleChooseDate,
     );
     if (!mounted || selectedDate == null) return;
 

@@ -1,3 +1,4 @@
+import 'package:allflow/shared/widgets/app_date_time_picker.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/providers/sync_provider.dart';
@@ -25,7 +26,6 @@ import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart
 import 'package:allflow/shared/widgets/app_bottom_sheet_scaffold.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_source_text_dialog.dart';
-import 'package:allflow/shared/widgets/app_time_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/core/auth/current_user.dart';
@@ -540,20 +540,14 @@ class _SharedTaskEditPageState extends ConsumerState<SharedTaskEditPage> {
   }
 
   Future<void> _pickDeadline() async {
-    final date = await showDatePicker(
+    final picked = await showAppDateTimePicker(
       context: context,
-      initialDate: _dueAt,
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      initial: _dueAt,
+      minimum: DateTime.now().subtract(const Duration(days: 365)),
+      maximum: DateTime.now().add(const Duration(days: 365)),
     );
-    if (date == null || !mounted) return;
-    final time = await showAppTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(_dueAt),
-    );
-    if (time == null) return;
-    _setDueAt(
-        DateTime(date.year, date.month, date.day, time.hour, time.minute));
+    if (picked == null || !mounted) return;
+    _setDueAt(picked);
   }
 
   void _setDeadlineDay(DateTime day) {

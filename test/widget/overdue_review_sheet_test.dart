@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoDatePicker;
 import 'dart:async';
 
 import 'package:allflow/core/providers/active_now_provider.dart';
@@ -430,14 +431,13 @@ void main() {
       find.byKey(const ValueKey('overdue-move-selected-button')),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(DatePickerDialog), findsOneWidget);
+    expect(find.byKey(const Key('app-date-time-picker')), findsOneWidget);
 
-    final calendar = tester.widget<CalendarDatePicker>(
-      find.byType(CalendarDatePicker),
-    );
-    calendar.onDateChanged(DateTime(2026, 10, 12));
+    tester
+        .widget<CupertinoDatePicker>(find.byType(CupertinoDatePicker))
+        .onDateTimeChanged(DateTime(2026, 10, 12));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('确定'));
+    await tester.tap(find.byKey(const Key('app-date-time-picker-done')));
     await tester.pumpAndSettle();
 
     expect(rescheduledDueAt['morning'], DateTime(2026, 10, 12, 9, 15));
@@ -511,7 +511,7 @@ void main() {
       find.byKey(const ValueKey('overdue-move-selected-button')),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('确定'));
+    await tester.tap(find.byKey(const Key('app-date-time-picker-done')));
     await tester.pumpAndSettle();
 
     expect(rescheduledIds, ['older', 'newer']);
@@ -532,7 +532,7 @@ void main() {
       find.byKey(const ValueKey('overdue-move-selected-button')),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('确定'));
+    await tester.tap(find.byKey(const Key('app-date-time-picker-done')));
     await tester.pumpAndSettle();
 
     expect(rescheduledIds, ['older', 'newer', 'older']);
