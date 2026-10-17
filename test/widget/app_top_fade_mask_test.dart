@@ -6,10 +6,9 @@ import 'package:allflow/shared/widgets/app_soft_edge_blur.dart';
 import 'package:allflow/shared/widgets/app_top_fade_mask.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soft_edge_blur/soft_edge_blur.dart';
 
 void main() {
-  testWidgets('uses soft edge blur for top fade', (tester) async {
+  testWidgets('top fade is a gradient tint over the content', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -29,10 +28,9 @@ void main() {
     );
     expect(blur.direction, AppEdgeFadeDirection.top);
     expect(blur.edgeExtent, 80);
-    expect(find.byType(SoftEdgeBlur), findsOneWidget);
     expect(find.byType(ShaderMask), findsNothing);
     expect(find.byType(BackdropFilter), findsNothing);
-    expect(AppPageLayoutTokens.softEdgeBlurSigma, 18);
+    expect(find.byType(ImageFiltered), findsNothing);
     expect(AppPageLayoutTokens.softEdgeTintAlpha, 0.08);
     expect(AppPageLayoutTokens.softEdgeVisibleStop, 0);
     expect(AppPageLayoutTokens.softEdgeTransparentStop, 1);
@@ -45,9 +43,9 @@ void main() {
     expect(AppPageLayoutTokens.edgeFadeCurveOpacities.last, 1);
   });
 
-  testWidgets('soft edge blur forwards top and bottom edges to package', (
-    tester,
-  ) async {
+  testWidgets('soft edge paints a tint gradient per edge, solid until the stop',
+      (tester) async {
+    const tint = Color(0xFF112233);
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -56,12 +54,17 @@ void main() {
               AppSoftEdgeBlurEdge(
                 direction: AppEdgeFadeDirection.top,
                 edgeExtent: 96,
+                tintColor: tint,
                 visibleUntil: 0.75,
               ),
               AppSoftEdgeBlurEdge(
                 direction: AppEdgeFadeDirection.bottom,
                 edgeExtent: 176,
-                blurSigma: AppLargeTitleTokens.bottomEdgeBlurSigma,
+                tintColor: tint,
+              ),
+              AppSoftEdgeBlurEdge(
+                direction: AppEdgeFadeDirection.bottom,
+                edgeExtent: 50,
               ),
             ],
             child: ColoredBox(color: Colors.red),
@@ -70,28 +73,29 @@ void main() {
       ),
     );
 
-    final softEdgeBlur = tester.widget<SoftEdgeBlur>(
-      find.byType(SoftEdgeBlur),
-    );
-    final topEdge = softEdgeBlur.edges.firstWhere(
-      (edge) => edge.type == EdgeType.topEdge,
-    );
-    final bottomEdge = softEdgeBlur.edges.firstWhere(
-      (edge) => edge.type == EdgeType.bottomEdge,
-    );
-
-    expect(topEdge.size, 96);
-    expect(topEdge.sigma, AppPageLayoutTokens.softEdgeBlurSigma);
-    expect(topEdge.controlPoints.length, 3);
-    expect(topEdge.controlPoints[1].position, 0.75);
-    expect(bottomEdge.size, 176);
-    expect(bottomEdge.sigma, AppLargeTitleTokens.bottomEdgeBlurSigma);
-    expect(bottomEdge.controlPoints.length, 2);
+    final gradients = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(AppSoftEdgeBlur),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((box) => (box.decoration as BoxDecoration).gradient!)
+        .cast<LinearGradient>()
+        .toList();
+    // The untinted edge paints nothing.
+    expect(gradients, hasLength(2));
+    final top = gradients.first;
+    expect(top.begin, Alignment.topCenter);
+    expect(top.stops, [0, 0.75, AppPageLayoutTokens.softEdgeTransparentStop]);
+    expect(top.colors.first, tint);
+    expect(top.colors.last.a, 0);
+    expect(gradients.last.begin, Alignment.bottomCenter);
+    expect(find.byType(BackdropFilter), findsNothing);
   });
 
   test('large-title bottom edge stays compact and subtle', () {
     expect(AppLargeTitleTokens.bottomEdgeBlurExtent, AppSpacing.lg);
-    expect(AppLargeTitleTokens.bottomEdgeBlurSigma, AppSpacing.xs);
     expect(
       AppLargeTitleTokens.bottomEdgeBlurExtent,
       lessThan(AppLargeTitleTokens.topFadeContentExtent),
