@@ -1,3 +1,5 @@
+import 'package:allflow/core/theme/app_shapes.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -134,11 +136,21 @@ class SpaceMemberManagementPage extends ConsumerWidget {
                 ),
               )
             else
-              SliverToBoxAdapter(
-                child: SpaceGroupCard(
-                  children: [
-                    for (final member in members)
-                      SpaceMemberRow(
+              // A class can have dozens of members: build rows lazily and let
+              // DecoratedSliver paint the grouped card behind them.
+              DecoratedSliver(
+                decoration: ShapeDecoration(
+                  color: AppColors.of(context).surfaceRaised,
+                  shape: AppShapes.smoothRect(AppSpacing.lg),
+                ),
+                sliver: SliverPadding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  sliver: SliverList.builder(
+                    itemCount: members.length,
+                    itemBuilder: (context, index) {
+                      final member = members[index];
+                      final row = SpaceMemberRow(
                         member: member,
                         roleLabel: memberRoleLabel(context, member.role),
                         trailing: _canManageMember(permission, member)
@@ -158,8 +170,21 @@ class SpaceMemberManagementPage extends ConsumerWidget {
                                 ),
                               )
                             : null,
-                      ),
-                  ],
+                      );
+                      if (index == members.length - 1) return row;
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          row,
+                          Divider(
+                            height: 1,
+                            thickness: 1,
+                            color: AppColors.of(context).borderSubtle,
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
           ];
