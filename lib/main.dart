@@ -34,6 +34,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 late final SharedPreferences sharedPrefs;
 
 void main() {
+  if (kPreviewMode) debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
   final binding = WidgetsFlutterBinding.ensureInitialized();
   _RuntimeDiagnostics.install(binding);
   runApp(const _BootstrapApp());
@@ -307,9 +308,12 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           GlobalCupertinoLocalizations.delegate,
         ],
         routerConfig: widget.routerConfig,
-        builder: (context, child) => _StartupSplashOverlay(
-          child: child ?? const SizedBox.shrink(),
-        ),
+        builder: (context, child) {
+          final app = _StartupSplashOverlay(
+            child: child ?? const SizedBox.shrink(),
+          );
+          return kPreviewMode ? PreviewDeviceFrame(child: app) : app;
+        },
       ),
     );
   }

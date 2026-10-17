@@ -9,13 +9,10 @@ abstract final class InboxPageTokens {
   static const double cardBorderAlpha = 0.55;
   static const double cardRadius = AppSpacing.md4;
 
-  static const double heroPadding = AppSpacing.cardPadding;
-  static const double heroRadius = AppSpacing.lg;
-  static const double heroHeadlineSize = 24;
-  static const double heroProgressHeight = AppSpacing.xs2;
-  static const double heroMutedAlpha = 0.78;
-  static const double heroTrackAlpha = 0.24;
-  static const double heroPillAlpha = 0.18;
-  static const double heroShadowAlpha = 0.28;
+  static const double summaryTileRadius = AppSpacing.md4;
+  static const double summaryTilePadding = AppSpacing.md3;
+  static const double summaryIconCircle = AppSpacing.xl - AppSpacing.xs;
+  static const double summaryCountSize = 26;
+  static const double groupRadius = AppSpacing.lg;
   static const double groupRowInset = AppSpacing.xs2;
 }

@@ -2,8 +2,6 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_motion.dart';
-import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_task_stack_tokens.dart';
@@ -88,9 +86,7 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final heading =
-        '${widget.group.label} ${widget.group.tasks.length + widget.outgoingTasks.length}';
+    final count = widget.group.tasks.length + widget.outgoingTasks.length;
     final stackable =
         _taskCountWithOutgoing > AppTaskStackTokens.maxCollapsedItems;
     final pinnedTasks = widget.group.tasks
@@ -112,10 +108,20 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
             ),
             child: Row(
               children: [
-                Text(
-                  heading,
-                  style: AppTypography.captionBold.copyWith(
-                    color: pendingGroupColor(context),
+                Text.rich(
+                  TextSpan(
+                    text: widget.group.label,
+                    style: AppTypography.titleMedium.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: ' $count',
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: pendingGroupColor(context),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 if (stackable && !widget.selectionMode) ...[
@@ -135,8 +141,7 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
           sliver: DecoratedSliver(
             decoration: ShapeDecoration(
               color: colors.surfaceRaised,
-              shape: AppShapes.smoothRect(AppRadius.card),
-              shadows: AppShadows.surfaceCard(isDark),
+              shape: AppShapes.smoothRect(InboxPageTokens.groupRadius),
             ),
             sliver: SliverMainAxisGroup(
               slivers: [
