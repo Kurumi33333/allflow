@@ -208,14 +208,22 @@ class EditTaskRow extends StatelessWidget {
         children: [
           SettingsIconBadge(icon: icon, color: iconColor ?? colors.primary),
           const SizedBox(width: AppSpacing.md),
-          Text(
-            label,
-            style: AppTypography.cardTitle.copyWith(color: colors.textPrimary),
+          // 附加标记放在标题下方，给右侧数值留出整行宽度。
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style:
+                    AppTypography.cardTitle.copyWith(color: colors.textPrimary),
+              ),
+              if (titleAccessory case final accessory?) ...[
+                const SizedBox(height: AppSpacing.micro),
+                accessory,
+              ],
+            ],
           ),
-          if (titleAccessory case final accessory?) ...[
-            const SizedBox(width: AppSpacing.xs),
-            accessory,
-          ],
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
