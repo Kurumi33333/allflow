@@ -373,6 +373,10 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
   Future<bool> _createQuickCapture(String rawText) async {
     final text = sanitizeCaptureInput(rawText);
     if (text.isEmpty) return false;
+    if (_quickCaptureSubmission.prefersAiReview(text)) {
+      _openCaptureWithAction(text, CapturePanelAction.submitText);
+      return true;
+    }
 
     try {
       final settings = ref.read(settingsProvider);
