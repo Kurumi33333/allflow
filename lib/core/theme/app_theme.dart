@@ -216,7 +216,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
-      splashFactory: InkRipple.splashFactory,
+      splashFactory: NoSplash.splashFactory,
       textTheme: textTheme,
       cardTheme: CardThemeData(
         elevation: 0,
