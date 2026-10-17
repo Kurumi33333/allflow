@@ -9,6 +9,7 @@ abstract final class AppTaskStackTokens {
   static const double expandedItemStride =
       AppSpacing.xxl + AppSpacing.md - AppSpacing.micro / 2;
   static const double backCardOffset = AppSpacing.sm;
+  static const double backCardRadius = AppSpacing.md3;
   static const double expandedFadeStart = 0.2;
   static const double secondCardScale = 0.97;
   static const double thirdCardScale = 0.94;
