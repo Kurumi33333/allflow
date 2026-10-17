@@ -1,3 +1,4 @@
+import 'package:allflow/shared/widgets/app_dialog.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/features/tasks/data/personal_category_rule_store.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
@@ -129,7 +130,7 @@ class ProfilePage extends ConsumerWidget {
         );
         break;
       case ProfileMenuAction.about:
-        showDialog<void>(
+        showAppDialog<void>(
           context: context,
           builder: (dialogContext) => AlertDialog(
             shape: AppShapes.smoothRect(AppRadius.dialog),

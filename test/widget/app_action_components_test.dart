@@ -45,9 +45,9 @@ import 'package:figma_squircle/figma_squircle.dart';
 import 'package:motor/motor.dart';
 
 void main() {
-  test('AppTheme uses standard InkRipple in light and dark modes', () {
-    expect(AppTheme.light.splashFactory, same(InkRipple.splashFactory));
-    expect(AppTheme.dark.splashFactory, same(InkRipple.splashFactory));
+  test('AppTheme uses the flat iOS press highlight, not ripples', () {
+    expect(AppTheme.light.splashFactory, same(NoSplash.splashFactory));
+    expect(AppTheme.dark.splashFactory, same(NoSplash.splashFactory));
   });
 
   testWidgets('AppShapes exposes shared Figma smooth corner tokens',
@@ -583,8 +583,8 @@ void main() {
       builder: (_) => const Text('目标页面'),
     ) as PageRoute<void>;
 
-    expect(route.transitionDuration, AppMotion.normal);
-    expect(route.reverseTransitionDuration, AppMotion.fast);
+    expect(route.transitionDuration, AppMotion.pageTransition);
+    expect(route.reverseTransitionDuration, AppMotion.pageTransition);
     expect(route.opaque, isTrue);
   });
 

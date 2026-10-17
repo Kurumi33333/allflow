@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -110,6 +111,7 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
 
   void _goToTab(int index) {
     if (index == _selectedIndex) return;
+    HapticFeedback.selectionClick();
     if (index == _spacesIndex || index == _profileIndex) {
       _quickCaptureSpeechController
           .requestStop('stop inline voice capture when leaving capture tabs');

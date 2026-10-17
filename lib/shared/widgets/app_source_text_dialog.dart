@@ -1,3 +1,4 @@
+import 'package:allflow/shared/widgets/app_dialog.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_dialog_tokens.dart';
@@ -15,7 +16,7 @@ Future<void> showAppSourceTextDialog(
   required String text,
   TextStyle? textStyle,
 }) {
-  return showDialog<void>(
+  return showAppDialog<void>(
     context: context,
     builder: (ctx) {
       final isDark = Theme.of(ctx).brightness == Brightness.dark;

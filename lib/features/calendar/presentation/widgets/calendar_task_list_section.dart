@@ -139,13 +139,10 @@ class CalendarTaskListSliver extends StatelessWidget {
         horizontalInset,
         bottomPadding,
       ),
-      sliver: SliverToBoxAdapter(
-        child: Column(
-          children: [
-            for (var index = 0; index < itemCount; index++)
-              _buildItem(context, index, pending, completed, rowInset),
-          ],
-        ),
+      sliver: SliverList.builder(
+        itemCount: itemCount,
+        itemBuilder: (context, index) =>
+            _buildItem(context, index, pending, completed, rowInset),
       ),
     );
   }

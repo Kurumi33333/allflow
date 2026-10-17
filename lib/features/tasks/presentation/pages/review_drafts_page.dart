@@ -382,6 +382,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     if (drafts.isEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
     final reminderFailureMessage = context.l10n.taskReminderSchedulingFailed;
+    final failureMessage = context.l10n.authUnknownError;
     try {
       for (final task in drafts) {
         await ref.read(taskActionsProvider.notifier).createTask(
@@ -397,7 +398,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     } catch (_) {
       // Saved drafts are already removed; the rest stay for another try.
       messenger.showSnackBar(
-        SnackBar(content: Text(context.l10n.authUnknownError)),
+        SnackBar(content: Text(failureMessage)),
       );
       return;
     }
@@ -416,6 +417,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     final userId = currentUserIdOrLocal();
     final messenger = ScaffoldMessenger.of(context);
     final postedBy = publisherNameFrom(ref.read(settingsProvider).displayName);
+    final failureMessage = context.l10n.sharedTaskSaveFailed;
     try {
       for (final task in drafts) {
         await ref.read(sharedTasksProvider.notifier).addSharedTask(
@@ -432,7 +434,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     } catch (_) {
       // Posted drafts are already removed; the rest stay for another try.
       messenger.showSnackBar(
-        SnackBar(content: Text(context.l10n.sharedTaskSaveFailed)),
+        SnackBar(content: Text(failureMessage)),
       );
       return;
     }
