@@ -47,7 +47,7 @@ void main() {
     final manifest =
         File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
     final receiver = File(
-      'android/app/src/main/kotlin/com/example/allflow/'
+      'android/app/src/main/kotlin/com/kurumi33333/allflow/'
       'ExactAlarmPermissionReceiver.kt',
     ).readAsStringSync();
 
