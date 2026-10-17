@@ -7,4 +7,8 @@ abstract final class AppStatTileTokens {
   static const double padding = AppSpacing.md3;
   static const double iconCircle = AppSpacing.xl - AppSpacing.xs;
   static const double countSize = 26;
+
+  static const double compactPadding = AppSpacing.sm;
+  static const double compactIconCircle = AppSpacing.lg - AppSpacing.micro;
+  static const double compactCountSize = 20;
 }
