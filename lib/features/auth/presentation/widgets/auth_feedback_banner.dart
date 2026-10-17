@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 
 class AuthFeedbackBanner extends StatelessWidget {
   const AuthFeedbackBanner({
@@ -16,20 +17,19 @@ class AuthFeedbackBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = isSuccess ? theme.colorScheme.primary : AppColors.error;
-    final backgroundColor = color.withValues(alpha: 0.08);
+    final colors = AppColors.of(context);
+    final color = isSuccess ? colors.primary : colors.error;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.md3),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: ShapeDecoration(
-        color: backgroundColor,
+        color: color.withValues(alpha: 0.12),
         shape: AppShapes.smoothRect(AppRadius.sm),
       ),
       child: Text(
         message,
-        style: TextStyle(color: color),
+        style: AppTypography.label.copyWith(color: color),
       ),
     );
   }
