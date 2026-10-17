@@ -40,6 +40,28 @@ class CalendarDayTimeline extends StatelessWidget {
     final colors = AppColors.of(context);
     final isToday = isSameDay(selectedDate, now);
 
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: colors.surfaceRaised,
+        shape: AppShapes.smoothRect(AppSpacing.lg),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.xs,
+          AppSpacing.md,
+          AppSpacing.md3,
+        ),
+        child: _buildContent(context, colors, isToday),
+      ),
+    );
+  }
+
+  Widget _buildContent(
+    BuildContext context,
+    AppColorsExtension colors,
+    bool isToday,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -50,7 +72,7 @@ class CalendarDayTimeline extends StatelessWidget {
               children: [
                 Text(
                   context.l10n.calendarTimelineTitle,
-                  style: AppTypography.caption.copyWith(
+                  style: AppTypography.captionBold.copyWith(
                     color: colors.textSecondary,
                   ),
                 ),

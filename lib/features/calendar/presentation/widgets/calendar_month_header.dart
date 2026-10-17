@@ -44,21 +44,23 @@ class CalendarMonthHeader extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _CalendarMonthSwitcher(
+          child: _CalendarMonthTitle(
             visibleMonth: visibleMonth,
             localeTag: localeTag,
             isDark: isDark,
-            onPreviousMonth: onPreviousMonth,
-            onNextMonth: onNextMonth,
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        _CalendarMonthSwitcher(
+          onPreviousMonth: onPreviousMonth,
+          onNextMonth: onNextMonth,
+        ),
+        const SizedBox(width: AppSpacing.xs),
         _CalendarTodayButton(
           isDark: isDark,
           enabled: !isTodaySelected,
           onTap: onSelectToday,
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.xs),
         _CalendarViewToggleButton(
           isDark: isDark,
           isExpanded: isExpanded,
@@ -69,53 +71,60 @@ class CalendarMonthHeader extends StatelessWidget {
   }
 }
 
-class _CalendarMonthSwitcher extends StatelessWidget {
-  const _CalendarMonthSwitcher({
+class _CalendarMonthTitle extends StatelessWidget {
+  const _CalendarMonthTitle({
     required this.visibleMonth,
     required this.localeTag,
     required this.isDark,
-    required this.onPreviousMonth,
-    required this.onNextMonth,
   });
 
   final DateTime visibleMonth;
   final String localeTag;
   final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(
+        DateFormat.yMMMM(localeTag).format(visibleMonth),
+        maxLines: 1,
+        style: AppTypography.titleMedium.copyWith(
+          color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+        ),
+      ),
+    );
+  }
+}
+
+class _CalendarMonthSwitcher extends StatelessWidget {
+  const _CalendarMonthSwitcher({
+    required this.onPreviousMonth,
+    required this.onNextMonth,
+  });
+
   final VoidCallback onPreviousMonth;
   final VoidCallback onNextMonth;
 
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         AppIconButton(
           icon: AppIcons.chevron_left_rounded,
           tooltip: context.l10n.calendarSwitchMonth,
           variant: AppActionVariant.tertiary,
+          size: AppActionSize.sm,
           shadowEnabled: false,
           onPressed: onPreviousMonth,
         ),
-        const SizedBox(width: AppSpacing.sm),
-        Flexible(
-          fit: FlexFit.loose,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              DateFormat.yMMMM(localeTag).format(visibleMonth),
-              maxLines: 1,
-              style: AppTypography.navTitle.copyWith(
-                color:
-                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
         AppIconButton(
           icon: AppIcons.chevron_right_rounded,
           tooltip: context.l10n.calendarSwitchMonth,
           variant: AppActionVariant.tertiary,
+          size: AppActionSize.sm,
           shadowEnabled: false,
           onPressed: onNextMonth,
         ),
@@ -153,8 +162,8 @@ class _CalendarTodayButton extends StatelessWidget {
       backgroundColor: backgroundColor,
       customBorder: AppShapes.smoothRect(AppRadius.pill),
       constraints: const BoxConstraints.tightFor(
-        width: AppActionTokens.iconBtnSizeMd,
-        height: AppActionTokens.iconBtnSizeMd,
+        width: AppActionTokens.iconBtnSizeSm,
+        height: AppActionTokens.iconBtnSizeSm,
       ),
       child: Text(
         '今',
@@ -184,6 +193,7 @@ class _CalendarViewToggleButton extends StatelessWidget {
           : AppIcons.keyboard_arrow_down,
       tooltip: isExpanded ? l10n.commonHide : l10n.commonShow,
       variant: AppActionVariant.tertiary,
+      size: AppActionSize.sm,
       shadowEnabled: false,
       onPressed: onTap,
     );

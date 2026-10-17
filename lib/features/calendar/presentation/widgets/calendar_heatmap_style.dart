@@ -16,8 +16,8 @@ class CalendarHeatColors {
 }
 
 // Heatmap intensity alpha levels — index 0..3 maps to low→high task density.
-const _lightHeatAlphas = [0.08, 0.14, 0.20, 0.28];
-const _darkHeatAlphas = [0.14, 0.20, 0.28, 0.36];
+const _lightHeatAlphas = [0.04, 0.07, 0.10, 0.13];
+const _darkHeatAlphas = [0.10, 0.14, 0.18, 0.22];
 
 const _selectedCountAlpha = 0.82;
 
@@ -53,8 +53,8 @@ CalendarHeatColors resolveCalendarHeatColors({
   if (count <= 0) {
     return CalendarHeatColors(
       background: Colors.transparent,
-      border: isToday ? themeColors.primary : Colors.transparent,
-      text: themeColors.textPrimary,
+      border: Colors.transparent,
+      text: isToday ? themeColors.primary : themeColors.textPrimary,
       count: themeColors.textTertiary,
     );
   }
@@ -65,8 +65,8 @@ CalendarHeatColors resolveCalendarHeatColors({
   return CalendarHeatColors(
     background:
         themeColors.primary.withValues(alpha: isDark ? darkAlpha : lightAlpha),
-    border: isToday ? themeColors.primaryStrong : Colors.transparent,
-    text: themeColors.primaryStrong,
+    border: Colors.transparent,
+    text: isToday ? themeColors.primary : themeColors.textPrimary,
     count: themeColors.primary,
   );
 }
