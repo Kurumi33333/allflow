@@ -199,10 +199,10 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: EdgeInsets.only(
-                          left: widget.horizontalInset +
+                          left: InboxPageTokens.groupRowInset +
                               InboxTaskRowTokens.rowHorizontalPadding +
                               InboxTaskRowTokens.checkboxTapTargetSize,
-                          right: widget.horizontalInset +
+                          right: InboxPageTokens.groupRowInset +
                               InboxTaskRowTokens.rowHorizontalPadding,
                           top: AppSpacing.xs2,
                           bottom: AppSpacing.xs2,
@@ -242,8 +242,17 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
   }
 
   Widget _buildStackedRow(BuildContext context, Task task) {
-    return ColoredBox(
-      color: AppColors.of(context).surfaceRaised,
+    // 层叠行需要不透明底色遮住后层；最后一行贴着卡片底边，补上卡片圆角。
+    final isLast = task.id == widget.group.tasks.lastOrNull?.id;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.of(context).surfaceRaised,
+        borderRadius: isLast
+            ? const BorderRadius.vertical(
+                bottom: Radius.circular(InboxPageTokens.groupRadius),
+              )
+            : null,
+      ),
       child: _buildRow(context, task),
     );
   }

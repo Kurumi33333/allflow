@@ -63,7 +63,7 @@ class InboxSummaryTiles extends StatelessWidget {
           child: _SummaryTile(
             key: pendingKey,
             icon: AppIcons.inbox_outlined,
-            tint: colors.textSecondary,
+            tint: colors.textTertiary,
             count: pendingCount,
             label: '待完成',
             semanticLabel: '$pendingCount 项待完成',
