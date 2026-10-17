@@ -1365,7 +1365,76 @@ void main() {
     await tester.tap(find.byTooltip('附件操作'));
     await tester.pumpAndSettle();
 
-    expect(tester.getRect(find.text('相册')).bottom, lessThan(triggerRect.top));
+    // The panel grows upward out of the trigger, so it reaches above it.
+    expect(tester.getRect(find.text('拍照')).top, lessThan(triggerRect.top));
+  });
+
+  testWidgets('tap menu morphs open, reports the choice once it has closed',
+      (tester) async {
+    final selected = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topRight,
+            child: AppHeaderRoundMenuAction<String>(
+              icon: Icons.add,
+              tooltip: '更多',
+              items: const [
+                AppHeaderRoundMenuActionItem(value: 'a', label: '选项甲'),
+                AppHeaderRoundMenuActionItem(value: 'b', label: '选项乙'),
+              ],
+              onSelected: selected.add,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('更多'));
+    await tester.pump(const Duration(milliseconds: 30));
+    // Mid-morph the panel is still smaller than its final size.
+    final early = tester.getSize(find.byType(DecoratedBox).last);
+    await tester.pumpAndSettle();
+    expect(find.text('选项乙'), findsOneWidget);
+    expect(early.height, lessThan(tester.getRect(find.text('选项乙')).bottom));
+
+    await tester.tap(find.text('选项乙'));
+    await tester.pump();
+    expect(selected, isEmpty);
+    await tester.pumpAndSettle();
+    expect(selected, ['b']);
+    expect(find.text('选项乙'), findsNothing);
+  });
+
+  testWidgets('tapping outside closes the tap menu without choosing',
+      (tester) async {
+    final selected = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topRight,
+            child: AppHeaderRoundMenuAction<String>(
+              icon: Icons.add,
+              tooltip: '更多',
+              items: const [
+                AppHeaderRoundMenuActionItem(value: 'a', label: '选项甲'),
+              ],
+              onSelected: selected.add,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('更多'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(20, 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('选项甲'), findsNothing);
+    expect(selected, isEmpty);
   });
 
   testWidgets('AppGlassAppBar only renders title chrome', (

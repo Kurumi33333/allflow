@@ -205,7 +205,7 @@ void main() {
 
     await _openAttachmentMenu(tester);
     await tester.tap(find.text('相册'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('图片选择器未就绪，请重启应用'), findsOneWidget);
     expect(find.byType(SnackBar), findsOneWidget);
@@ -226,7 +226,7 @@ void main() {
 
     await _openAttachmentMenu(tester);
     await tester.tap(find.text('拍照'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('当前设备不支持拍照，请改用相册'), findsOneWidget);
     expect(find.text('OCR 文本预览'), findsNothing);

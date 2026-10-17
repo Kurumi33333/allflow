@@ -943,7 +943,7 @@ void main() {
     await tester.tap(find.byTooltip('添加附件'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('拍照'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(speech.stopCount, 1);
   });
@@ -966,7 +966,7 @@ void main() {
     await tester.tap(find.byTooltip('添加附件'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('相册'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(speech.stopCount, 1);
   });
