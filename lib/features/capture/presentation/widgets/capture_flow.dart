@@ -274,6 +274,14 @@ class _CaptureFlowState extends ConsumerState<CaptureFlow>
             _captureImageFromGallery(),
             'capture image from gallery quick action failed',
           );
+        case CapturePanelAction.submitText:
+          _fireAndReport(
+            _submitSmartCreate(
+              _quickAddController.text,
+              source: CaptureInputSource.typed,
+            ),
+            'submit pre-filled capture text failed',
+          );
       }
     });
   }
