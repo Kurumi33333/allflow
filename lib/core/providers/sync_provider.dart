@@ -62,6 +62,11 @@ final syncSchedulerProvider = Provider<SyncScheduler>(
   dependencies: [syncEngineProvider],
 );
 
+bool _isForeground(AppLifecycleState? state) =>
+    state != AppLifecycleState.paused &&
+    state != AppLifecycleState.hidden &&
+    state != AppLifecycleState.detached;
+
 class _ForegroundObserver with WidgetsBindingObserver {
   _ForegroundObserver(this.onChanged);
 
@@ -69,7 +74,8 @@ class _ForegroundObserver with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    onChanged(state == AppLifecycleState.resumed);
+    // inactive（通知中心、多任务切换）仍算前台，避免频繁重订阅。
+    onChanged(_isForeground(state));
   }
 }
 
@@ -85,10 +91,8 @@ final sharedSpaceRealtimeProvider = Provider<void>(
     );
     final observer = _ForegroundObserver(realtime.setForeground);
     WidgetsBinding.instance.addObserver(observer);
-    realtime.setForeground(
-      WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused &&
-          WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden,
-    );
+    realtime
+        .setForeground(_isForeground(WidgetsBinding.instance.lifecycleState));
     realtime.setSignedIn(auth.currentUser != null);
     final sub = auth.onAuthStateChange.listen(
       (state) => realtime.setSignedIn(state.session != null),
