@@ -1869,7 +1869,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('保存'));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
 
       expect(added.single.title, '项目汇报');
       expect(find.text('space-detail-parent'), findsOneWidget);

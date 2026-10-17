@@ -71,8 +71,7 @@ void main() {
     await _pumpRoute(tester);
 
     await tester.tap(find.text('加入我的待办'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
 
     expect(created.single.title, '交单片机报告');
     expect(find.text('open-review'), findsOneWidget);
