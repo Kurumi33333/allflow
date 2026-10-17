@@ -2,6 +2,7 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/shared/widgets/app_stat_tile.dart';
 import 'package:flutter/material.dart';
 
@@ -29,10 +30,12 @@ class InboxSummaryTiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final tileColor = InboxPageTokens.secondaryFill(context);
     return Row(
       children: [
         Expanded(
           child: AppStatTile(
+            backgroundColor: tileColor,
             key: overdueKey,
             icon: AppIcons.warning_amber,
             tint: overdueCount > 0 ? colors.error : colors.textTertiary,
@@ -47,6 +50,7 @@ class InboxSummaryTiles extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm2),
         Expanded(
           child: AppStatTile(
+            backgroundColor: tileColor,
             key: todayKey,
             icon: AppIcons.calendar_today_outlined,
             tint: colors.primary,
@@ -58,6 +62,7 @@ class InboxSummaryTiles extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm2),
         Expanded(
           child: AppStatTile(
+            backgroundColor: tileColor,
             key: pendingKey,
             icon: AppIcons.inbox_outlined,
             tint: colors.textTertiary,

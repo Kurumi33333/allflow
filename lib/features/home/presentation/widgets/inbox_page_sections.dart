@@ -264,7 +264,9 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
             ),
           ),
         if (showPendingSection && showCompletedSection)
-          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md3)),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: InboxPageTokens.groupHeaderTopGap),
+          ),
         if (showCompletedSection) ...[
           SliverToBoxAdapter(
             child: Padding(

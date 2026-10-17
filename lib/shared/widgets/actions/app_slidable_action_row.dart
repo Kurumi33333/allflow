@@ -47,6 +47,7 @@ class AppSlidableActionRow extends StatelessWidget {
     this.surfaceStyle = AppSlidableSurfaceStyle.card,
     this.horizontalSurfaceInset = AppSpacing.none,
     this.showBottomDivider = true,
+    this.dividerIndent,
     this.contextMenuItems = const [],
     this.contextMenuRadius,
     this.contextMenuPreviewInset = AppSpacing.none,
@@ -59,6 +60,10 @@ class AppSlidableActionRow extends StatelessWidget {
   final AppSlidableSurfaceStyle surfaceStyle;
   final double horizontalSurfaceInset;
   final bool showBottomDivider;
+
+  /// With [AppSlidableSurfaceStyle.divider]: draws the separator as a 0.5px
+  /// hairline starting this far from the leading edge (iOS plain list).
+  final double? dividerIndent;
   final List<AppContextMenuItem<void>> contextMenuItems;
   final double? contextMenuRadius;
   final double contextMenuPreviewInset;
@@ -69,6 +74,7 @@ class AppSlidableActionRow extends StatelessWidget {
       surfaceStyle: surfaceStyle,
       horizontalInset: horizontalSurfaceInset,
       showBottomDivider: showBottomDivider,
+      dividerIndent: dividerIndent,
       child: child,
     );
     final surface = contextMenuItems.isEmpty
@@ -167,6 +173,7 @@ class AppSlidableTaskRow extends StatelessWidget {
     this.surfaceStyle = AppSlidableSurfaceStyle.card,
     this.horizontalSurfaceInset = AppSpacing.none,
     this.showBottomDivider = true,
+    this.dividerIndent,
   });
 
   final String taskId;
@@ -180,6 +187,7 @@ class AppSlidableTaskRow extends StatelessWidget {
   final AppSlidableSurfaceStyle surfaceStyle;
   final double horizontalSurfaceInset;
   final bool showBottomDivider;
+  final double? dividerIndent;
 
   @override
   Widget build(BuildContext context) {
@@ -222,6 +230,7 @@ class AppSlidableTaskRow extends StatelessWidget {
       surfaceStyle: surfaceStyle,
       horizontalSurfaceInset: horizontalSurfaceInset,
       showBottomDivider: showBottomDivider,
+      dividerIndent: dividerIndent,
       contextMenuPreviewInset: AppSpacing.sm,
       endActions: [
         if (!completed)
