@@ -2,7 +2,7 @@
     "version": "3.7.3",
     "app": {
         "name": "allflow",
-        "bundleId": "com.example.allflow"
+        "bundleId": "com.kurumi33333.allflow"
     },
     "main": {},
     "experimental": {
