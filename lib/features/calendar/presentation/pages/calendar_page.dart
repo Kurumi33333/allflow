@@ -5,9 +5,9 @@ import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/providers/active_now_provider.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
-import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
@@ -498,32 +498,28 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: AppSpacing.sm),
-                  DecoratedBox(
-                    decoration: ShapeDecoration(
-                      color: colors.surfaceRaised,
-                      shape: AppShapes.smoothRect(AppSpacing.lg),
-                    ),
-                    child: CalendarMonthGrid(
-                      visibleMonth: _visibleMonth,
-                      selectedDate: _selectedDate,
-                      today: _normalizeDate(now),
-                      localeTag: _localeTag(context),
-                      taskCounts: data.taskCounts,
-                      dayMarkers: data.dayMarkers,
-                      isExpanded: _isCalendarExpanded,
-                      gridHorizontalPadding: calendarGridPadding,
-                      headerHorizontalPadding: AppSpacing.sm,
-                      horizontalSpacing: calendarGridHorizontalSpacing,
-                      onSelectDate: _selectDate,
-                      onMonthChanged: _changeMonth,
-                      onSelectToday: () => _selectToday(now),
-                      onToggleExpanded: () => setState(
-                        () => _isCalendarExpanded = !_isCalendarExpanded,
-                      ),
+                  CalendarMonthGrid(
+                    visibleMonth: _visibleMonth,
+                    selectedDate: _selectedDate,
+                    today: _normalizeDate(now),
+                    localeTag: _localeTag(context),
+                    taskCounts: data.taskCounts,
+                    dayMarkers: data.dayMarkers,
+                    isExpanded: _isCalendarExpanded,
+                    gridHorizontalPadding: calendarGridPadding,
+                    headerHorizontalPadding: AppSpacing.xs2,
+                    horizontalSpacing: calendarGridHorizontalSpacing,
+                    onSelectDate: _selectDate,
+                    onMonthChanged: _changeMonth,
+                    onSelectToday: () => _selectToday(now),
+                    onToggleExpanded: () => setState(
+                      () => _isCalendarExpanded = !_isCalendarExpanded,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.blockGap),
                   TaskCategoryFilterChips(
+                    canvasColor: InboxPageTokens.canvas(context),
+                    chipColor: InboxPageTokens.secondaryFill(context),
                     selectedKey: _selectedCategoryKey,
                     onChanged: (value) =>
                         setState(() => _selectedCategoryKey = value),
@@ -699,6 +695,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     return AppSlidableActionScope(
       child: AppLargeTitlePageScaffold(
         title: l10n.navCalendar,
+        backgroundColor: InboxPageTokens.canvas(context),
         overlays: [
           Positioned(
             top: AppSpacing.none,
@@ -709,7 +706,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
             child: AbsorbPointer(
               child: ColoredBox(
                 key: const Key('calendar-collapsed-header-scrim'),
-                color: AppColors.of(context).surface,
+                color: InboxPageTokens.canvas(context),
               ),
             ),
           ),
