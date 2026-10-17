@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_motion.dart';
@@ -152,6 +153,11 @@ class SettingsSwitchRow extends StatelessWidget {
   final bool dense;
   final Color? badgeColor;
 
+  void _toggle(bool next) {
+    HapticFeedback.selectionClick();
+    onChanged?.call(next);
+  }
+
   @override
   Widget build(BuildContext context) {
     return SettingsActionRow(
@@ -160,8 +166,11 @@ class SettingsSwitchRow extends StatelessWidget {
       badgeColor: badgeColor,
       title: title,
       subtitle: subtitle,
-      onTap: onChanged == null ? null : () => onChanged!(!value),
-      trailing: Switch(value: value, onChanged: onChanged),
+      onTap: onChanged == null ? null : () => _toggle(!value),
+      trailing: Switch(
+        value: value,
+        onChanged: onChanged == null ? null : _toggle,
+      ),
       dense: dense,
       waitForInkFeedback: false,
     );
