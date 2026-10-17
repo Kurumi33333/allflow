@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
@@ -493,6 +494,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
         .toDouble();
 
     return AppLargeTitlePageScaffold(
+      backgroundColor: InboxPageTokens.canvas(context),
       title: _space.name,
       expandedHeight: AppLargeTitleTokens.compactExpandedHeight,
       leading: AppHeaderRoundIconAction(
@@ -533,10 +535,14 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
           ),
           sliver: SliverList(
             delegate: SliverChildListDelegate.fixed([
-              _SpaceDetailStatTiles(tasks: tasks),
+              _SpaceDetailStatTiles(
+                tasks: tasks,
+                tileColor: InboxPageTokens.secondaryFill(context),
+              ),
               if (hasInviteCode) ...[
                 const SizedBox(height: AppSpacing.md),
                 SpaceGroupCard(
+                  color: InboxPageTokens.secondaryFill(context),
                   children: [
                     _SpaceInviteCodeRow(
                       inviteCode: inviteCode,
@@ -624,6 +630,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
                 onRestore: () => _restoreTask(task),
                 onEdit: () => _openEditSharedTask(task),
                 onDelete: () => _deleteSharedTask(task),
+                showDivider: index != activeTasks.length - 1,
               );
             },
           ),
@@ -640,6 +647,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
               child: SpaceActivityFeed(
                 events: activityEvents,
                 members: members,
+                cardColor: InboxPageTokens.secondaryFill(context),
               ),
             ),
           ),
@@ -655,6 +663,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
           sliver: SliverToBoxAdapter(
             child: canDeleteSpace
                 ? SpaceGroupCard(
+                    color: InboxPageTokens.secondaryFill(context),
                     padding: EdgeInsets.zero,
                     children: [
                       AppActionRow(
@@ -725,9 +734,10 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
 }
 
 class _SpaceDetailStatTiles extends StatelessWidget {
-  const _SpaceDetailStatTiles({required this.tasks});
+  const _SpaceDetailStatTiles({required this.tasks, required this.tileColor});
 
   final List<SharedTask> tasks;
+  final Color tileColor;
 
   @override
   Widget build(BuildContext context) {
@@ -747,6 +757,7 @@ class _SpaceDetailStatTiles extends StatelessWidget {
         child: AppStatTile(
           icon: icon,
           tint: count > 0 ? tint : colors.textTertiary,
+          backgroundColor: tileColor,
           value: '$count',
           label: label,
           semanticLabel: '$label，$count 项共享任务',
@@ -867,6 +878,7 @@ class _SpaceDetailSharedTaskCard extends ConsumerWidget {
     required this.onRestore,
     required this.onEdit,
     required this.onDelete,
+    required this.showDivider,
   });
 
   final SharedTask task;
@@ -883,6 +895,7 @@ class _SpaceDetailSharedTaskCard extends ConsumerWidget {
   final VoidCallback onRestore;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final bool showDivider;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -903,6 +916,7 @@ class _SpaceDetailSharedTaskCard extends ConsumerWidget {
       onRestore: onRestore,
       onEdit: onEdit,
       onDelete: onDelete,
+      showDivider: showDivider,
     );
   }
 }
