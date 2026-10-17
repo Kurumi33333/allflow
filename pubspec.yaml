@@ -25,7 +25,6 @@ dependencies:
   characters: ^1.4.1 # Unicode grapheme-aware input limits
   uuid: ^4.5.1 # UUID 生成
   motor: ^1.1.0 # 动画驱动工具
-  rive: # Rive 动画支持
   lottie: # Lottie 动画支持
   super_sliver_list: # 高性能 Sliver 列表
   flutter_slidable: # 侧滑操作列表项
@@ -62,7 +61,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon/
-    - assets/rive/
     - assets/lottie/
     - assets/speech/
     - assets/speech/zipformer-small-ctc-zh-int8-2025-04-01/sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01/
