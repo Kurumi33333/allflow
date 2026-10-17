@@ -20,6 +20,7 @@ import 'package:allflow/features/capture/presentation/providers/capture_drafts_p
 import 'package:allflow/features/capture/presentation/widgets/capture_panel.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_space_card.dart';
+import 'package:allflow/features/spaces/presentation/widgets/spaces_summary_tiles.dart';
 import 'package:allflow/features/spaces/presentation/widgets/space_member_avatar.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
@@ -362,12 +363,11 @@ void main() {
       expect(find.text('加入团队或小组后，就能看到共享任务'), findsOneWidget);
       expect(find.byType(AppEmptyState), findsOneWidget);
       expect(
-        find.byKey(const ValueKey('spaces-task-filter-待认领')),
-        findsNothing,
-      );
-      expect(
-        find.byKey(const ValueKey('spaces-task-filter-我负责')),
-        findsNothing,
+        find.descendant(
+          of: find.byKey(SpacesSummaryTiles.pendingKey),
+          matching: find.text('0'),
+        ),
+        findsOneWidget,
       );
       expect(find.byKey(AppEmptyState.quietShellKey), findsOneWidget);
       expect(find.byKey(AppEmptyState.standardShellKey), findsNothing);
@@ -856,7 +856,8 @@ void main() {
         tester.getTopLeft(find.text('待我处理')).dy,
         lessThan(tester.getTopLeft(find.text('协作空间')).dy),
       );
-      expect(find.byType(SpacesSpaceCard), findsNWidgets(5));
+      await tester.scrollUntilVisible(find.text('小组 5'), 200);
+      expect(find.text('小组 5'), findsOneWidget);
     });
 
     testWidgets('pending entry distinguishes loading and retries task errors',
@@ -879,15 +880,33 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('正在加载共享任务'), findsOneWidget);
-      expect(find.text('0'), findsNothing);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      final pendingTile = find.byKey(SpacesSummaryTiles.pendingKey);
+      expect(
+        find.descendant(
+          of: pendingTile,
+          matching: find.byType(CircularProgressIndicator),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: pendingTile, matching: find.text('0')),
+        findsNothing,
+      );
 
       firstAttempt.completeError(StateError('temporary read error'));
       await tester.pumpAndSettle();
 
-      expect(find.text('共享任务加载失败，点击重试'), findsOneWidget);
-      expect(find.text('0'), findsNothing);
+      expect(
+        find.descendant(
+          of: pendingTile,
+          matching: find.byIcon(AppIcons.restart_alt_outlined),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: pendingTile, matching: find.text('0')),
+        findsNothing,
+      );
       await tester.tap(find.text('待我处理'));
       await tester.pumpAndSettle();
 
@@ -2244,7 +2263,13 @@ void main() {
       await tester.pump();
 
       expect(find.text('待我处理'), findsOneWidget);
-      expect(find.text('1 项共享任务等待你处理'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(SpacesSummaryTiles.pendingKey),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
 
       await tester.ensureVisible(find.text('待我处理'));
       await tester.tap(find.text('待我处理'));
