@@ -5,7 +5,13 @@ import 'package:allflow/features/profile/presentation/widgets/profile_menu_secti
 import 'package:allflow/features/profile/presentation/widgets/profile_user_card.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/features/profile/presentation/widgets/profile_stat_tiles.dart';
+import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
+import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
+import 'package:allflow/models/space.dart';
+import 'package:allflow/models/task.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -68,6 +74,73 @@ void main() {
     expect(find.byType(AppCard), findsNothing);
     expect(find.text('帮助'), findsOneWidget);
   });
+
+  testWidgets('profile stat tiles render counts from providers',
+      (tester) async {
+    final now = DateTime.now();
+    final tasks = [
+      Task(id: 'p1', userId: 'u', title: '待办一', dueAt: now),
+      Task(id: 'p2', userId: 'u', title: '待办二', dueAt: now),
+      Task(
+        id: 'c1',
+        userId: 'u',
+        title: '今日完成',
+        dueAt: now,
+        isCompleted: true,
+        completedAt: now,
+      ),
+      Task(
+        id: 'c2',
+        userId: 'u',
+        title: '早前完成',
+        dueAt: now,
+        isCompleted: true,
+        completedAt: now.subtract(const Duration(days: 2)),
+      ),
+    ];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          todayTasksProvider.overrideWith(() => _FakeTasks(tasks)),
+          spacesProvider.overrideWith(() => _FakeSpaces([
+                Space(id: 's1', name: '家', type: 'family'),
+                Space(id: 's2', name: '组', type: 'team'),
+                Space(id: 's3', name: '班', type: 'team'),
+              ])),
+        ],
+        child: _buildTestApp(const ProfileStatTiles()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    String valueOf(Key key) => tester
+        .widget<Text>(
+          find
+              .descendant(of: find.byKey(key), matching: find.byType(Text))
+              .first,
+        )
+        .data!;
+    expect(valueOf(ProfileStatTiles.pendingKey), '2');
+    expect(valueOf(ProfileStatTiles.completedTodayKey), '1');
+    expect(valueOf(ProfileStatTiles.spacesKey), '3');
+  });
+}
+
+class _FakeTasks extends TodayTasksNotifier {
+  _FakeTasks(this._tasks);
+  final List<Task> _tasks;
+
+  @override
+  Future<List<Task>> build() async => _tasks;
+}
+
+class _FakeSpaces extends SpacesNotifier {
+  _FakeSpaces(this._spaces);
+  final List<Space> _spaces;
+
+  @override
+  Future<List<Space>> build() async => _spaces;
 }
 
 Widget _buildTestApp(
