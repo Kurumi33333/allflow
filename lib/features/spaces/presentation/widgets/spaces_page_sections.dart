@@ -127,38 +127,56 @@ class SpacesRecentActivitySection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          '最近协作',
-          style: AppTypography.sectionTitle.copyWith(
-            color: colors.textPrimary,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs2),
+          child: Text(
+            '最近协作',
+            style: AppTypography.titleMedium.copyWith(
+              color: colors.textPrimary,
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (visibleActivities.isEmpty)
-          AppEmptyState(
-            icon: AppIcons.groups_outlined,
-            message: context.l10n.spacesActivityEmptyTitle,
-            supportingText: context.l10n.spacesActivityEmptyHint,
-            actionLabel: context.l10n.spacesInviteMember,
-            onAction: onInviteMember,
-            variant: AppEmptyStateVariant.inline,
-          )
-        else
-          for (var index = 0; index < visibleActivities.length; index++) ...[
-            _SpacesActivityRow(
-              activity: visibleActivities[index],
-              space: spacesById[visibleActivities[index].spaceId]!,
-              members:
-                  membersBySpace[visibleActivities[index].spaceId] ?? const [],
-              accentColorValue:
-                  accentColorValues[visibleActivities[index].spaceId],
-              onTap: () => onOpenSpace(
-                spacesById[visibleActivities[index].spaceId]!,
-              ),
-            ),
-            if (index != visibleActivities.length - 1)
-              const SizedBox(height: AppSpacing.sm),
-          ],
+        DecoratedBox(
+          decoration: ShapeDecoration(
+            color: colors.surfaceRaised,
+            shape: AppShapes.smoothRect(AppSpacing.lg),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: visibleActivities.isEmpty
+                ? AppEmptyState(
+                    icon: AppIcons.groups_outlined,
+                    message: context.l10n.spacesActivityEmptyTitle,
+                    supportingText: context.l10n.spacesActivityEmptyHint,
+                    actionLabel: context.l10n.spacesInviteMember,
+                    onAction: onInviteMember,
+                    variant: AppEmptyStateVariant.inline,
+                  )
+                : Column(
+                    children: [
+                      for (var index = 0;
+                          index < visibleActivities.length;
+                          index++) ...[
+                        _SpacesActivityRow(
+                          activity: visibleActivities[index],
+                          space: spacesById[visibleActivities[index].spaceId]!,
+                          members: membersBySpace[
+                                  visibleActivities[index].spaceId] ??
+                              const [],
+                          accentColorValue: accentColorValues[
+                              visibleActivities[index].spaceId],
+                          onTap: () => onOpenSpace(
+                            spacesById[visibleActivities[index].spaceId]!,
+                          ),
+                        ),
+                        if (index != visibleActivities.length - 1)
+                          Divider(height: 1, color: colors.borderSubtle),
+                      ],
+                    ],
+                  ),
+          ),
+        ),
       ],
     );
   }
