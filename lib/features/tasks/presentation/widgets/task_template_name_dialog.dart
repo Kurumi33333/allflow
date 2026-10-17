@@ -1,3 +1,4 @@
+import 'package:allflow/shared/widgets/app_dialog.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
@@ -8,7 +9,7 @@ Future<String?> showTaskTemplateNameDialog({
   required String title,
   required String initialName,
 }) {
-  return showDialog<String>(
+  return showAppDialog<String>(
     context: context,
     builder: (dialogContext) => _TaskTemplateNameDialog(
       title: title,

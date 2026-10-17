@@ -58,6 +58,7 @@ abstract final class AppMotion {
   static const Duration morphMenu = Duration(milliseconds: 380);
 
   /// Push and pop of secondary pages (iOS uses ~0.5s with a long ease-out).
+  static const Duration dialog = Duration(milliseconds: 260);
   static const Duration pageTransition = Duration(milliseconds: 420);
   static const Duration draftCollapse = Duration(milliseconds: 320);
   static const Duration taskStateFade = Duration(milliseconds: 160);

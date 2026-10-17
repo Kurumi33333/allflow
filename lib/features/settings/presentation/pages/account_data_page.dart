@@ -1,3 +1,4 @@
+import 'package:allflow/shared/widgets/app_dialog.dart';
 import 'dart:convert';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
@@ -78,7 +79,7 @@ class _AccountDataPageState extends ConsumerState<AccountDataPage> {
   Future<bool> _confirmDeletion() async {
     final l10n = context.l10n;
     final controller = TextEditingController();
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(

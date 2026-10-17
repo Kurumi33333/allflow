@@ -1,3 +1,4 @@
+import 'package:allflow/shared/widgets/app_dialog.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/core/theme/app_colors.dart';
@@ -156,7 +157,7 @@ Future<void> chooseSpaceAccentColor({
     (name: '红色', color: AppColors.danger),
   ];
   final current = ref.read(spaceAccentColorsProvider)[spaceId];
-  final selected = await showDialog<int>(
+  final selected = await showAppDialog<int>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: const Text('空间颜色'),

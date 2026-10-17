@@ -1,3 +1,4 @@
+import 'package:allflow/shared/widgets/app_dialog.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
@@ -8,7 +9,7 @@ Future<String?> showRenameSpaceDialog(
   BuildContext context,
   String currentName,
 ) {
-  return showDialog<String>(
+  return showAppDialog<String>(
     context: context,
     builder: (_) => _RenameSpaceDialog(currentName: currentName),
   );
