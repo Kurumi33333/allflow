@@ -24,6 +24,7 @@ class InboxCompletedRow extends StatelessWidget {
     required this.showBottomDivider,
     this.categoryAnalyzing = false,
     this.searchQuery = '',
+    this.dividerIndent,
   });
 
   final Task task;
@@ -35,6 +36,9 @@ class InboxCompletedRow extends StatelessWidget {
   final bool showBottomDivider;
   final bool categoryAnalyzing;
   final String searchQuery;
+
+  /// Draws the row separator as a hairline starting at this indent.
+  final double? dividerIndent;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +52,7 @@ class InboxCompletedRow extends StatelessWidget {
       onDelete: onDelete,
       surfaceStyle: AppSlidableSurfaceStyle.divider,
       horizontalSurfaceInset: horizontalInset,
+      dividerIndent: dividerIndent,
       showBottomDivider: showBottomDivider,
       child: InboxTaskRow(
         title: task.title,

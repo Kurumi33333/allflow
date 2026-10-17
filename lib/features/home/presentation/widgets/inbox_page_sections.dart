@@ -264,7 +264,9 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
             ),
           ),
         if (showPendingSection && showCompletedSection)
-          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md3)),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: InboxPageTokens.groupHeaderTopGap),
+          ),
         if (showCompletedSection) ...[
           SliverToBoxAdapter(
             child: Padding(
@@ -326,6 +328,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
                 onCompleteTap: (center) => _handleCompleteTap(task, center),
                 onDelete: () => widget.onTaskDelete(task),
                 horizontalInset: widget.horizontalInset,
+                dividerIndent: InboxPageTokens.rowDividerIndent,
                 showBottomDivider: task.id != lastCompletedVisibleId,
                 categoryAnalyzing:
                     widget.categoryAnalyzingTaskIds.contains(task.id),

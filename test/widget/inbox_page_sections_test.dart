@@ -25,6 +25,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:motor/motor.dart';
 
+Finder _hairlineIn(Finder surface) => find.descendant(
+      of: surface,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is SizedBox &&
+            widget.height == AppSlidableTokens.hairlineThickness,
+      ),
+    );
+
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('zh_CN');
@@ -295,21 +304,33 @@ void main() {
       ),
       findsNWidgets(2),
     );
-    final surfaces = tester
-        .widgetList<Container>(find.byKey(AppSlidableTaskRow.surfaceKey))
-        .toList();
-    expect(surfaces.length, 2);
-    final firstDecoration = surfaces.first.decoration;
-    final lastDecoration = surfaces.last.decoration;
-    expect(firstDecoration, isA<BoxDecoration>());
-    expect(lastDecoration, isA<BoxDecoration>());
-    final firstBoxDecoration = firstDecoration! as BoxDecoration;
-    final lastBoxDecoration = lastDecoration! as BoxDecoration;
-    expect(firstBoxDecoration.color, Colors.transparent);
-    expect(firstBoxDecoration.border?.bottom.color, AppColors.borderSubtle);
-    expect(firstBoxDecoration.border?.top, BorderSide.none);
-    expect(lastBoxDecoration.color, Colors.transparent);
-    expect(lastBoxDecoration.border?.bottom, BorderSide.none);
+    final surfaces = find.byKey(AppSlidableTaskRow.surfaceKey);
+    expect(surfaces, findsNWidgets(2));
+    // Plain list: a 0.5px hairline in the border token under every row but the
+    // last, starting at the title's leading edge (past the checkbox).
+    final firstHairline = _hairlineIn(surfaces.first);
+    expect(firstHairline, findsOneWidget);
+    expect(
+      tester
+          .widget<ColoredBox>(
+            find.descendant(
+                of: firstHairline, matching: find.byType(ColoredBox)),
+          )
+          .color,
+      AppColors.border,
+    );
+    expect(tester.getSize(firstHairline).height,
+        AppSlidableTokens.hairlineThickness);
+    expect(
+      tester.getTopLeft(firstHairline).dx -
+          tester.getTopLeft(surfaces.first).dx,
+      InboxPageTokens.rowDividerIndent,
+    );
+    expect(
+      tester.getTopRight(firstHairline).dx,
+      tester.getTopRight(surfaces.first).dx,
+    );
+    expect(_hairlineIn(surfaces.last), findsNothing);
     final row = tester.widget<InboxTaskRow>(find.byType(InboxTaskRow).first);
     expect(
       row.padding,
@@ -365,8 +386,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Pending rows live in an inset-grouped card: the Slidable spans the full
-    // card width and the row surface is inset inside that card.
+    // Pending rows sit directly on the page canvas (plain list): the Slidable
+    // and the row surface both span the content width, no extra card inset.
     final screenWidth = tester.getSize(find.byType(Scaffold)).width;
     expect(
       tester.getSize(find.byType(Slidable)).width,
@@ -378,7 +399,11 @@ void main() {
     );
     expect(
       tester.getTopLeft(find.byKey(AppSlidableTaskRow.surfaceKey)).dx,
-      AppSpacing.pageHorizontal + InboxPageTokens.groupRowInset,
+      AppSpacing.pageHorizontal,
+    );
+    expect(
+      tester.getSize(find.byKey(AppSlidableTaskRow.surfaceKey)).width,
+      screenWidth - AppSpacing.pageHorizontal * 2,
     );
   });
 
@@ -606,19 +631,15 @@ void main() {
     for (final item in motionItems) {
       expect(item.animate, false);
     }
-    final pendingSurface = tester.widget<Container>(
-      find.byKey(AppSlidableTaskRow.surfaceKey).first,
-    );
-    final pendingDecoration = pendingSurface.decoration;
-    expect(pendingDecoration, isA<BoxDecoration>());
-    final dividerDecoration = pendingDecoration! as BoxDecoration;
-    expect(dividerDecoration.color, Colors.transparent);
-    // Each bucket is its own inset card; a lone row has no bottom divider.
-    expect(dividerDecoration.border?.bottom, BorderSide.none);
-    expect(dividerDecoration.border?.top, BorderSide.none);
+    final pendingSurface = find.byKey(AppSlidableTaskRow.surfaceKey).first;
+    // Plain list: no card fill/decoration around a bucket, and a lone row has
+    // no separator.
+    expect(tester.widget(pendingSurface), isA<Column>());
+    expect(find.byType(DecoratedSliver), findsNothing);
+    expect(_hairlineIn(pendingSurface), findsNothing);
     expect(
       tester.getSize(find.byKey(AppSlidableTaskRow.surfaceKey).first).height,
-      // The lone row of a bucket has no 1px bottom divider.
+      // The lone row of a bucket has no separator slot.
       closeTo(InboxTaskRowTokens.defaultSurfaceHeight - 1, 0.1),
     );
   });
@@ -1603,8 +1624,8 @@ void main() {
       find.byType(AppTaskListMotionItem),
     );
     expect(items.any((item) => !item.visible && !item.fade), true);
-    expect(find.byKey(const ValueKey('diff-pending-transition')),
-        findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('diff-pending-transition')), findsOneWidget);
     final existingCompletedMotion = tester.widget<AppTaskListMotionItem>(
       find.byKey(const ValueKey('diff-existing-completed')),
     );

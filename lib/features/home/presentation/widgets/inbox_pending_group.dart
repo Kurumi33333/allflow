@@ -2,7 +2,6 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_motion.dart';
-import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_task_stack_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -102,7 +101,7 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               widget.horizontalInset + AppSpacing.xs2,
-              AppSpacing.xs,
+              InboxPageTokens.groupHeaderTopGap,
               widget.horizontalInset + AppSpacing.xs2,
               AppSpacing.xs,
             ),
@@ -138,103 +137,95 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
         ),
         SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: widget.horizontalInset),
-          sliver: DecoratedSliver(
-            decoration: ShapeDecoration(
-              color: colors.surfaceRaised,
-              shape: AppShapes.smoothRect(InboxPageTokens.groupRadius),
-            ),
-            sliver: SliverMainAxisGroup(
-              slivers: [
-                if (!stackable || widget.selectionMode)
-                  AppDiffTaskSliverListMotion<Task>(
-                    key: ValueKey(
-                        'pending-diff-list-${widget.group.bucket.name}'),
-                    items: widget.group.tasks,
-                    outgoingItems: widget.outgoingTasks,
-                    itemKey: (task) => task.id,
-                    outgoingHoldDurationFor: (task) =>
-                        widget.completingTaskIds.contains(task.id)
-                            ? AppMotion.checkComplete
-                            : null,
-                    estimatedExtent: AppTaskStackTokens.expandedItemStride,
-                    onOutgoingChanged: widget.onOutgoingChanged,
-                    onOutgoingComplete: widget.onOutgoingComplete,
-                    builder: _buildRow,
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              if (!stackable || widget.selectionMode)
+                AppDiffTaskSliverListMotion<Task>(
+                  key:
+                      ValueKey('pending-diff-list-${widget.group.bucket.name}'),
+                  items: widget.group.tasks,
+                  outgoingItems: widget.outgoingTasks,
+                  itemKey: (task) => task.id,
+                  outgoingHoldDurationFor: (task) =>
+                      widget.completingTaskIds.contains(task.id)
+                          ? AppMotion.checkComplete
+                          : null,
+                  estimatedExtent: AppTaskStackTokens.expandedItemStride,
+                  onOutgoingChanged: widget.onOutgoingChanged,
+                  onOutgoingComplete: widget.onOutgoingComplete,
+                  builder: _buildRow,
+                ),
+              if (stackable && !widget.selectionMode) ...[
+                AppDiffTaskSliverListMotion<Task>(
+                  key: ValueKey(
+                    'pending-diff-list-${widget.group.bucket.name}-pinned',
                   ),
-                if (stackable && !widget.selectionMode) ...[
-                  AppDiffTaskSliverListMotion<Task>(
-                    key: ValueKey(
-                      'pending-diff-list-${widget.group.bucket.name}-pinned',
-                    ),
-                    items: pinnedTasks,
-                    outgoingItems: widget.outgoingTasks,
-                    itemKey: (task) => task.id,
-                    outgoingHoldDurationFor: (task) =>
-                        widget.completingTaskIds.contains(task.id)
-                            ? AppMotion.checkComplete
-                            : null,
-                    estimatedExtent: AppTaskStackTokens.expandedItemStride,
-                    onOutgoingChanged: widget.onOutgoingChanged,
-                    onOutgoingComplete: widget.onOutgoingComplete,
-                    builder: _buildRow,
-                  ),
-                  AppStackedTaskSliver<Task>(
-                    key: ValueKey('pending-stack-${widget.group.bucket.name}'),
-                    items: stackedTasks,
-                    outgoingItems: widget.outgoingTasks,
-                    expanded: _stackExpanded,
-                    onExpandedChanged: _setStackExpanded,
-                    itemKey: (task) => task.id,
-                    outgoingHoldDurationFor: (task) =>
-                        widget.completingTaskIds.contains(task.id)
-                            ? AppMotion.checkComplete
-                            : null,
-                    onOutgoingChanged: widget.onOutgoingChanged,
-                    onOutgoingComplete: widget.onOutgoingComplete,
-                    builder: _buildStackedRow,
-                  ),
-                  if (!_stackExpanded &&
-                      widget.outgoingTasks.isEmpty &&
-                      stackedTasks.length > 1)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          left: InboxPageTokens.groupRowInset +
-                              InboxTaskRowTokens.rowHorizontalPadding +
-                              InboxTaskRowTokens.checkboxTapTargetSize,
-                          right: InboxPageTokens.groupRowInset +
-                              InboxTaskRowTokens.rowHorizontalPadding,
-                          top: AppSpacing.xs2,
-                          bottom: AppSpacing.xs2,
+                  items: pinnedTasks,
+                  outgoingItems: widget.outgoingTasks,
+                  itemKey: (task) => task.id,
+                  outgoingHoldDurationFor: (task) =>
+                      widget.completingTaskIds.contains(task.id)
+                          ? AppMotion.checkComplete
+                          : null,
+                  estimatedExtent: AppTaskStackTokens.expandedItemStride,
+                  onOutgoingChanged: widget.onOutgoingChanged,
+                  onOutgoingComplete: widget.onOutgoingComplete,
+                  builder: _buildRow,
+                ),
+                AppStackedTaskSliver<Task>(
+                  key: ValueKey('pending-stack-${widget.group.bucket.name}'),
+                  items: stackedTasks,
+                  outgoingItems: widget.outgoingTasks,
+                  expanded: _stackExpanded,
+                  onExpandedChanged: _setStackExpanded,
+                  itemKey: (task) => task.id,
+                  outgoingHoldDurationFor: (task) =>
+                      widget.completingTaskIds.contains(task.id)
+                          ? AppMotion.checkComplete
+                          : null,
+                  onOutgoingChanged: widget.onOutgoingChanged,
+                  onOutgoingComplete: widget.onOutgoingComplete,
+                  backSheetColor: InboxPageTokens.secondaryFill(context),
+                  builder: _buildStackedRow,
+                ),
+                if (!_stackExpanded &&
+                    widget.outgoingTasks.isEmpty &&
+                    stackedTasks.length > 1)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        left: InboxPageTokens.rowDividerIndent,
+                        right: InboxTaskRowTokens.rowHorizontalPadding,
+                        top: AppSpacing.xs2,
+                        bottom: AppSpacing.xs2,
+                      ),
+                      child: AppPressableSurface(
+                        onPressed: () => _setStackExpanded(true),
+                        semanticLabel: '展开剩余${stackedTasks.length - 1}项任务',
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.xs2,
                         ),
-                        child: AppPressableSurface(
-                          onPressed: () => _setStackExpanded(true),
-                          semanticLabel: '展开剩余${stackedTasks.length - 1}项任务',
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.xs2,
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                AppIcons.unfold_more_rounded,
-                                size: AppSpacing.md2,
+                        child: Row(
+                          children: [
+                            Icon(
+                              AppIcons.unfold_more_rounded,
+                              size: AppSpacing.md2,
+                              color: AppColors.of(context).primary,
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Text(
+                              '还有 ${stackedTasks.length - 1} 项任务',
+                              style: AppTypography.captionBold.copyWith(
                                 color: AppColors.of(context).primary,
                               ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Text(
-                                '还有 ${stackedTasks.length - 1} 项任务',
-                                style: AppTypography.captionBold.copyWith(
-                                  color: AppColors.of(context).primary,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                ],
+                  ),
               ],
-            ),
+            ],
           ),
         ),
       ],
@@ -242,17 +233,9 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
   }
 
   Widget _buildStackedRow(BuildContext context, Task task) {
-    // 层叠行需要不透明底色遮住后层；最后一行贴着卡片底边，补上卡片圆角。
-    final isLast = task.id == widget.group.tasks.lastOrNull?.id;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.of(context).surfaceRaised,
-        borderRadius: isLast
-            ? const BorderRadius.vertical(
-                bottom: Radius.circular(InboxPageTokens.groupRadius),
-              )
-            : null,
-      ),
+    // 层叠行需要不透明底色（页面画布色）遮住后层。
+    return ColoredBox(
+      color: InboxPageTokens.canvas(context),
       child: _buildRow(context, task),
     );
   }
@@ -273,7 +256,6 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
       onReschedule: widget.onTaskReschedule != null
           ? () => widget.onTaskReschedule!(task)
           : null,
-      horizontalInset: InboxPageTokens.groupRowInset,
       showBottomDivider: task.id != widget.group.tasks.lastOrNull?.id,
       categoryAnalyzing: widget.categoryAnalyzingTaskIds.contains(task.id),
       searchQuery: widget.searchQuery,
@@ -334,7 +316,6 @@ class _InboxPendingRow extends StatelessWidget {
     required this.onTap,
     required this.onCompleteTap,
     required this.onDelete,
-    required this.horizontalInset,
     required this.showBottomDivider,
     required this.categoryAnalyzing,
     required this.searchQuery,
@@ -352,7 +333,6 @@ class _InboxPendingRow extends StatelessWidget {
   final VoidCallback onTap;
   final void Function(Offset checkboxCenter) onCompleteTap;
   final VoidCallback onDelete;
-  final double horizontalInset;
   final bool showBottomDivider;
   final bool categoryAnalyzing;
   final String searchQuery;
@@ -444,7 +424,7 @@ class _InboxPendingRow extends StatelessWidget {
       onSendToSpace: onSendToSpace,
       onReschedule: onReschedule,
       surfaceStyle: AppSlidableSurfaceStyle.divider,
-      horizontalSurfaceInset: horizontalInset,
+      dividerIndent: InboxPageTokens.rowDividerIndent,
       showBottomDivider: showBottomDivider,
       child: row,
     );
