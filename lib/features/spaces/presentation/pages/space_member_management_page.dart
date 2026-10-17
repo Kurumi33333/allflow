@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
+import 'package:allflow/features/spaces/presentation/widgets/space_group_card.dart';
 import 'package:allflow/features/spaces/presentation/widgets/space_member_actions_sheet.dart';
 import 'package:allflow/features/spaces/presentation/widgets/space_member_row.dart';
 import 'package:allflow/models/space.dart';
@@ -43,7 +44,10 @@ class SpaceMemberManagementPage extends ConsumerWidget {
         : <Widget>[
             if (permission.canManageMembers) ...[
               SliverToBoxAdapter(
-                child: SpaceMemberSectionTitle(label: l10n.spacesJoinRequests),
+                child: SpaceSectionHeader(
+                  label: l10n.spacesJoinRequests,
+                  count: requestsAsync.hasValue ? requests.length : null,
+                ),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
               if (!requestsAsync.hasValue)
@@ -53,57 +57,67 @@ class SpaceMemberManagementPage extends ConsumerWidget {
                 )
               else if (requests.isEmpty)
                 SliverToBoxAdapter(
-                  child: AppEmptyState(
-                    icon: AppIcons.groups_outlined,
-                    message: l10n.spacesNoJoinRequests,
-                    variant: AppEmptyStateVariant.quiet,
+                  child: SpaceGroupCard(
+                    children: [
+                      AppEmptyState(
+                        icon: AppIcons.groups_outlined,
+                        message: l10n.spacesNoJoinRequests,
+                        variant: AppEmptyStateVariant.inline,
+                      ),
+                    ],
                   ),
                 )
               else
-                SliverList.builder(
-                  itemCount: requests.length,
-                  itemBuilder: (context, index) {
-                    final request = requests[index];
-                    return SpaceMemberRow(
-                      member: request,
-                      roleLabel: memberRoleLabel(context, request.role),
-                      statusLabel: l10n.spacesStatusPending,
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AppButton(
-                            label: l10n.spacesReject,
-                            size: AppActionSize.sm,
-                            variant: AppActionVariant.danger,
-                            expand: false,
-                            onPressed: () =>
-                                ref.read(spacesProvider.notifier).rejectMember(
+                SliverToBoxAdapter(
+                  child: SpaceGroupCard(
+                    children: [
+                      for (final request in requests)
+                        SpaceMemberRow(
+                          member: request,
+                          roleLabel: memberRoleLabel(context, request.role),
+                          statusLabel: l10n.spacesStatusPending,
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AppButton(
+                                label: l10n.spacesReject,
+                                size: AppActionSize.sm,
+                                variant: AppActionVariant.danger,
+                                expand: false,
+                                onPressed: () => ref
+                                    .read(spacesProvider.notifier)
+                                    .rejectMember(
                                       spaceId: space.id,
                                       userId: request.userId,
                                     ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          AppButton(
-                            label: l10n.spacesApprove,
-                            size: AppActionSize.sm,
-                            expand: false,
-                            onPressed: () =>
-                                ref.read(spacesProvider.notifier).approveMember(
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              AppButton(
+                                label: l10n.spacesApprove,
+                                size: AppActionSize.sm,
+                                expand: false,
+                                onPressed: () => ref
+                                    .read(spacesProvider.notifier)
+                                    .approveMember(
                                       spaceId: space.id,
                                       userId: request.userId,
                                     ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    );
-                  },
+                        ),
+                    ],
+                  ),
                 ),
               const SliverToBoxAdapter(
                 child: SizedBox(height: AppSpacing.sectionGap),
               ),
             ],
             SliverToBoxAdapter(
-              child: SpaceMemberSectionTitle(label: l10n.spacesMembersList),
+              child: SpaceSectionHeader(
+                label: l10n.spacesMembersList,
+                count: membersAsync.hasValue ? members.length : null,
+              ),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
             if (!membersAsync.hasValue)
@@ -120,32 +134,33 @@ class SpaceMemberManagementPage extends ConsumerWidget {
                 ),
               )
             else
-              SliverList.builder(
-                itemCount: members.length,
-                itemBuilder: (context, index) {
-                  final member = members[index];
-                  return SpaceMemberRow(
-                    member: member,
-                    roleLabel: memberRoleLabel(context, member.role),
-                    trailing: _canManageMember(permission, member)
-                        ? AppIconButton(
-                            icon: AppIcons.settings_outlined,
-                            tooltip: l10n.spacesMemberActions,
-                            semanticLabel: l10n.spacesMemberActions,
-                            variant: AppActionVariant.tertiary,
-                            size: AppActionSize.sm,
-                            shape: AppIconButtonShape.roundedRect,
-                            onPressed: () => showSpaceMemberActionsSheet(
-                              context: context,
-                              ref: ref,
-                              spaceId: space.id,
-                              permission: permission,
-                              member: member,
-                            ),
-                          )
-                        : null,
-                  );
-                },
+              SliverToBoxAdapter(
+                child: SpaceGroupCard(
+                  children: [
+                    for (final member in members)
+                      SpaceMemberRow(
+                        member: member,
+                        roleLabel: memberRoleLabel(context, member.role),
+                        trailing: _canManageMember(permission, member)
+                            ? AppIconButton(
+                                icon: AppIcons.settings_outlined,
+                                tooltip: l10n.spacesMemberActions,
+                                semanticLabel: l10n.spacesMemberActions,
+                                variant: AppActionVariant.tertiary,
+                                size: AppActionSize.sm,
+                                shape: AppIconButtonShape.roundedRect,
+                                onPressed: () => showSpaceMemberActionsSheet(
+                                  context: context,
+                                  ref: ref,
+                                  spaceId: space.id,
+                                  permission: permission,
+                                  member: member,
+                                ),
+                              )
+                            : null,
+                      ),
+                  ],
+                ),
               ),
           ];
 

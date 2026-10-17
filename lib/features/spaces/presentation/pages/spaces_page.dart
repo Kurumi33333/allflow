@@ -2,7 +2,6 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
-import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spaces_tokens.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
@@ -17,6 +16,7 @@ import 'package:allflow/features/spaces/presentation/widgets/spaces_page_actions
 import 'package:allflow/features/spaces/presentation/widgets/spaces_page_sections.dart';
 import 'package:allflow/features/spaces/presentation/widgets/space_invite_share.dart';
 import 'package:allflow/features/spaces/presentation/widgets/spaces_space_card.dart';
+import 'package:allflow/features/spaces/presentation/widgets/spaces_summary_tiles.dart';
 import 'package:allflow/features/tasks/presentation/providers/space_task_stats_provider.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/space_member.dart';
@@ -211,157 +211,25 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
               AppSpacing.xs,
             ),
             sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppPressableSurface(
-                    onPressed: () => openSharedPool(SharedPoolFilter.all),
-                    semanticLabel: isLoadingSharedTasks
-                        ? l10n.spacesSharedTasksLoading
-                        : hasSharedTasksLoadError
-                            ? l10n.spacesSharedTasksLoadFailedRetry
-                            : l10n.spacesPendingTasksAccessibilityLabel(
-                                sharedTasks.length,
-                              ),
-                    borderRadius: AppShapes.smoothBorderRadius(
-                      AppSpacesTokens.cardRadius,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Row(
-                      children: [
-                        AppIconBadge(
-                          icon: AppIcons.inbox_outlined,
-                          backgroundColor: AppColors.of(context).primaryLight,
-                          iconColor: AppColors.of(context).primary,
-                          shape: AppIconBadgeShape.circle,
-                          size: AppSpacesTokens.cardAvatarSize,
-                          iconSize: AppSpacesTokens.cardAvatarIconSize,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '待我处理',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleSmall
-                                    ?.copyWith(
-                                      color: isDark
-                                          ? AppColors.darkTextPrimary
-                                          : AppColors.textPrimary,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                              ),
-                              Text(
-                                isLoadingSharedTasks
-                                    ? l10n.spacesSharedTasksLoading
-                                    : hasSharedTasksLoadError
-                                        ? l10n.spacesSharedTasksLoadFailedRetry
-                                        : sharedTasks.isEmpty
-                                            ? '查看所有空间共享任务'
-                                            : '${sharedTasks.length} 项共享任务等待你处理',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      color: isDark
-                                          ? AppColors.darkTextTertiary
-                                          : AppColors.textTertiary,
-                                    ),
-                              ),
-                            ],
+              child: SpacesSummaryTiles(
+                pendingCount: sharedTasks.length,
+                unclaimedCount: unclaimedTasks.length,
+                mineCount: myAssignedTasks.length,
+                pendingSemanticLabel: isLoadingSharedTasks
+                    ? l10n.spacesSharedTasksLoading
+                    : hasSharedTasksLoadError
+                        ? l10n.spacesSharedTasksLoadFailedRetry
+                        : l10n.spacesPendingTasksAccessibilityLabel(
+                            sharedTasks.length,
                           ),
-                        ),
-                        if (isLoadingSharedTasks)
-                          SizedBox.square(
-                            dimension: AppSpacesTokens.cardChevronSize,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              semanticsLabel: l10n.spacesSharedTasksLoading,
-                            ),
-                          )
-                        else if (hasSharedTasksLoadError)
-                          Icon(
-                            AppIcons.restart_alt_outlined,
-                            color:
-                                isDark ? AppColors.darkError : AppColors.error,
-                            size: AppSpacesTokens.cardChevronSize,
-                          )
-                        else
-                          Text(
-                            '${sharedTasks.length}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleSmall
-                                ?.copyWith(
-                                  color: sharedTasks.isEmpty
-                                      ? (isDark
-                                          ? AppColors.darkTextTertiary
-                                          : AppColors.textTertiary)
-                                      : AppColors.of(context).primary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Icon(
-                          AppIcons.chevron_right,
-                          color: isDark
-                              ? AppColors.darkTextTertiary
-                              : AppColors.textTertiary,
-                          size: AppSpacesTokens.cardChevronSize,
-                        ),
-                      ],
-                    ),
-                  ),
-                  AnimatedSize(
-                    duration: AppMotion.sectionExpand,
-                    curve: AppMotion.standard,
-                    alignment: Alignment.topCenter,
-                    child: sharedTasks.isEmpty
-                        ? const SizedBox.shrink()
-                        : Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.sm,
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: _SpacesTaskFilterShortcut(
-                                    label: l10n.sharedPoolFilterUnclaimed,
-                                    count: unclaimedTasks.length,
-                                    onPressed: () => openSharedPool(
-                                      SharedPoolFilter.unclaimed,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  height: AppSpacing.xl,
-                                  child: VerticalDivider(
-                                    width: 1,
-                                    color: isDark
-                                        ? AppColors.darkBorder
-                                        : AppColors.borderSubtle,
-                                  ),
-                                ),
-                                Expanded(
-                                  child: _SpacesTaskFilterShortcut(
-                                    label: l10n.sharedPoolFilterMine,
-                                    count: myAssignedTasks.length,
-                                    onPressed: () => openSharedPool(
-                                      SharedPoolFilter.mine,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                  ),
-                ],
+                isLoading: isLoadingSharedTasks,
+                hasLoadError: hasSharedTasksLoadError,
+                unclaimedLabel: l10n.sharedPoolFilterUnclaimed,
+                mineLabel: l10n.sharedPoolFilterMine,
+                onOpenPending: () => openSharedPool(SharedPoolFilter.all),
+                onOpenUnclaimed: () =>
+                    openSharedPool(SharedPoolFilter.unclaimed),
+                onOpenMine: () => openSharedPool(SharedPoolFilter.mine),
               ),
             ),
           ),
@@ -374,26 +242,29 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
                 AppSpacing.xs,
               ),
               sliver: SliverToBoxAdapter(
-                child: Row(
-                  children: [
-                    Text(
-                      '协作空间',
-                      style: AppTypography.sectionTitle.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs2,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        '协作空间',
+                        style: AppTypography.titleMedium.copyWith(
+                          color: AppColors.of(context).textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(
-                      '$rowCount',
-                      style: AppTypography.meta.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextTertiary
-                            : AppColors.textTertiary,
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        '$rowCount',
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.of(context).textTertiary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -557,57 +428,6 @@ class _SpacesInvitePickerSheet extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _SpacesTaskFilterShortcut extends StatelessWidget {
-  const _SpacesTaskFilterShortcut({
-    required this.label,
-    required this.count,
-    required this.onPressed,
-  });
-
-  final String label;
-  final int count;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    return AppPressableSurface(
-      key: ValueKey('spaces-task-filter-$label'),
-      onPressed: onPressed,
-      semanticLabel: '$label，$count 项共享任务',
-      customBorder: AppShapes.smoothRect(AppSpacesTokens.cardRadius),
-      constraints: const BoxConstraints(minHeight: 48),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xs,
-        vertical: AppSpacing.xs,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            '$count',
-            style: AppTypography.bodyMedium.copyWith(
-              color: count > 0 ? colors.primary : colors.textTertiary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.captionBold.copyWith(
-                color: colors.textSecondary,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

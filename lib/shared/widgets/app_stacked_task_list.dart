@@ -1,4 +1,6 @@
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_task_stack_tokens.dart';
 import 'package:allflow/shared/widgets/app_diff_task_list_motion.dart';
 import 'package:allflow/shared/widgets/app_stacked_task_list_layout.dart';
@@ -217,10 +219,33 @@ class _AppStackedTaskPose extends StatelessWidget {
         end: AppMotion.restScale,
       ),
     );
+    final colors = AppColors.of(context);
+    // 折叠时把后层任务盖成圆角卡片，露出的边缘读作叠放；展开过程中淡出。
+    final backSheet = Positioned.fill(
+      child: IgnorePointer(
+        child: AnimatedBuilder(
+          animation: progress,
+          builder: (context, sheet) => Opacity(
+            opacity: (AppMotion.visibleProgress - progress.value)
+                .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress),
+            child: sheet,
+          ),
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: colors.surface,
+              shape: AppShapes.smoothRect(
+                AppTaskStackTokens.backCardRadius,
+                side: BorderSide(color: colors.borderSubtle),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     final scaledChild = ScaleTransition(
       alignment: Alignment.topCenter,
       scale: scale,
-      child: child,
+      child: Stack(children: [child, backSheet]),
     );
 
     return scaledChild;

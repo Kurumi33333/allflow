@@ -1,5 +1,7 @@
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/tasks/domain/task_category.dart';
 import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/features/tasks/domain/task_recurrence_rule.dart';
@@ -10,6 +12,7 @@ import 'package:allflow/features/tasks/presentation/widgets/edit_task_title_sect
 import 'package:allflow/models/task.dart';
 import 'package:allflow/models/task_checklist_item.dart';
 import 'package:allflow/features/tasks/presentation/widgets/task_checklist_section.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 
 class EditTaskContent extends StatelessWidget {
@@ -38,6 +41,7 @@ class EditTaskContent extends StatelessWidget {
     this.showRecurrencePicker = true,
     this.showTaskChecklist = false,
     this.onChecklistChanged,
+    this.onDelete,
   }) : assert(!showTaskChecklist || onChecklistChanged != null);
 
   final Task task;
@@ -63,56 +67,62 @@ class EditTaskContent extends StatelessWidget {
   final bool showRecurrencePicker;
   final bool showTaskChecklist;
   final ValueChanged<List<TaskChecklistItem>>? onChecklistChanged;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = AppColors.of(context);
     final children = <Widget>[
-      Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.cardPadding,
-        ),
-        child: EditTaskTitleSection(
-          isDark: isDark,
-          titleController: titleController,
-        ),
-      ),
-      const SizedBox(height: AppSpacing.blockGap),
       EditTaskSectionCard(
         isDark: isDark,
-        padding: EdgeInsets.zero,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            EditTaskScheduleSection(
+            EditTaskTitleSection(
               isDark: isDark,
-              dueAt: dueAt,
-              isCompleted: task.isCompleted,
-              reminderLeadMinutes: reminderLeadMinutes,
-              recurrenceRule: recurrenceRule,
-              onSetDeadlineDay: onSetDeadlineDay,
-              category: showCategoryPicker
-                  ? TaskCategoryPresets.categoryForTask(task)
-                  : null,
-              onPickCategory: showCategoryPicker ? onPickCategory : null,
-              onPickDeadline: onPickDeadline,
-              onPickReminders: onPickReminders,
-              onPickRecurrence: onPickRecurrence,
-              showRecurrencePicker: showRecurrencePicker,
+              titleController: titleController,
             ),
             EditTaskDivider(isDark: isDark),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.cardPadding,
-              ),
-              child: EditTaskPropertiesSection(
-                isDark: isDark,
-                task: task,
-                onToggleImportant: onToggleImportant,
-                onToggleCompleted: onToggleCompleted,
-                showCompletedToggle: showCompletedToggle,
-              ),
+            EditTaskNotesSection(
+              isDark: isDark,
+              note: task.note,
+              noNotesText: l10n.editTaskNoNotes,
+              onShowSourceText: onShowSourceText,
+              onShowAiRawResponse: onShowAiRawResponse,
+              showSourceTextAction: hasSourceText,
+              showAiRawAction: hasAiRawResponse,
             ),
           ],
+        ),
+      ),
+      const SizedBox(height: AppSpacing.sectionGap),
+      EditTaskScheduleSection(
+        isDark: isDark,
+        dueAt: dueAt,
+        isCompleted: task.isCompleted,
+        reminderLeadMinutes: reminderLeadMinutes,
+        recurrenceRule: recurrenceRule,
+        onSetDeadlineDay: onSetDeadlineDay,
+        category: showCategoryPicker
+            ? TaskCategoryPresets.categoryForTask(task)
+            : null,
+        onPickCategory: showCategoryPicker ? onPickCategory : null,
+        onPickDeadline: onPickDeadline,
+        onPickReminders: onPickReminders,
+        onPickRecurrence: onPickRecurrence,
+        showRecurrencePicker: showRecurrencePicker,
+      ),
+      const SizedBox(height: AppSpacing.sectionGap),
+      const EditTaskSectionHeader(title: '选项'),
+      EditTaskSectionCard(
+        isDark: isDark,
+        child: EditTaskPropertiesSection(
+          isDark: isDark,
+          task: task,
+          onToggleImportant: onToggleImportant,
+          onToggleCompleted: onToggleCompleted,
+          showCompletedToggle: showCompletedToggle,
         ),
       ),
       if (showTaskChecklist) ...[
@@ -122,16 +132,20 @@ class EditTaskContent extends StatelessWidget {
           onChanged: onChecklistChanged!,
         ),
       ],
-      const SizedBox(height: AppSpacing.sectionGap),
-      EditTaskNotesSection(
-        isDark: isDark,
-        note: task.note,
-        noNotesText: l10n.editTaskNoNotes,
-        onShowSourceText: onShowSourceText,
-        onShowAiRawResponse: onShowAiRawResponse,
-        showSourceTextAction: hasSourceText,
-        showAiRawAction: hasAiRawResponse,
-      ),
+      if (onDelete case final onDelete?) ...[
+        const SizedBox(height: AppSpacing.sectionGap),
+        EditTaskSectionCard(
+          isDark: isDark,
+          child: AppPressableSurface(
+            onPressed: onDelete,
+            constraints: const BoxConstraints(minHeight: EditTaskRow.minHeight),
+            child: Text(
+              l10n.editTaskDeleteTitle,
+              style: AppTypography.titleMedium.copyWith(color: colors.error),
+            ),
+          ),
+        ),
+      ],
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

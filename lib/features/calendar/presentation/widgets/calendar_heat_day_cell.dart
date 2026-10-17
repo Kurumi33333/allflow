@@ -10,9 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lunar/lunar.dart';
 
-const _borderWidthToday = 1.0;
-const _borderWidthNormal = 0.5;
-
 class CalendarHeatDayCell extends StatelessWidget {
   const CalendarHeatDayCell({
     super.key,
@@ -92,14 +89,7 @@ class CalendarHeatDayCell extends StatelessWidget {
         if (lunarLabel != null) '农历 $lunarLabel',
       ].join(', '),
       backgroundColor: colors.background,
-      customBorder: CircleBorder(
-        side: BorderSide(
-          color: colors.border,
-          width: isSelected
-              ? 0
-              : (isToday ? _borderWidthToday : _borderWidthNormal),
-        ),
-      ),
+      customBorder: const CircleBorder(),
       padding: const EdgeInsets.all(AppSpacing.xs),
       child: Stack(
         fit: StackFit.expand,
@@ -114,7 +104,7 @@ class CalendarHeatDayCell extends StatelessWidget {
                 style: AppTypography.bodySmall.copyWith(
                   color: colors.text,
                   fontWeight:
-                      isSelected || isToday ? FontWeight.w700 : FontWeight.w600,
+                      isSelected || isToday ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
             ),

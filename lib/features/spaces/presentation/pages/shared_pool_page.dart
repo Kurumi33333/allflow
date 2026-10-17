@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:allflow/features/spaces/presentation/providers/shared_tasks_provider.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
+import 'package:allflow/features/spaces/presentation/widgets/space_group_card.dart';
 import 'package:allflow/shared/widgets/shared_task_card.dart';
 import 'package:allflow/models/shared_task.dart';
 import 'package:allflow/core/auth/current_user.dart';
@@ -202,23 +203,9 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
                     AppSpacing.pageHorizontal,
                     AppSpacing.xs,
                   ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          group.name,
-                          style: AppTypography.sectionTitle.copyWith(
-                            color: AppColors.of(context).textSecondary,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        l10n.sharedPoolSpaceTaskCount(group.tasks.length),
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.of(context).textTertiary,
-                        ),
-                      ),
-                    ],
+                  child: SpaceSectionHeader(
+                    label: group.name,
+                    count: group.tasks.length,
                   ),
                 ),
               ),

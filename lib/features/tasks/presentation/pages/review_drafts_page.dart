@@ -264,10 +264,6 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
           confidenceColor: needsConfirm
               ? (isDark ? AppColors.darkError : AppColors.error)
               : AppColors.of(context).primary,
-          borderColor: needsConfirm
-              ? (isDark ? AppColors.darkError : AppColors.error)
-                  .withValues(alpha: 0.3)
-              : null,
           onDelete: () => _confirmDeleteDraft(task),
           onToggleImportant: (value) {
             ref.read(captureDraftsProvider.notifier).updateDraft(

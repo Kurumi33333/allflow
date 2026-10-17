@@ -2,11 +2,14 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/router/app_routes.dart';
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_feedback_banner.dart';
+import 'package:allflow/features/auth/presentation/widgets/auth_field_group.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/actions/app_text_action.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -50,7 +53,6 @@ class LoginForm extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: AppSpacing.xxl),
-            const SizedBox(height: AppSpacing.lg),
             Text(
               l10n.appTitle,
               textAlign: TextAlign.center,
@@ -69,34 +71,35 @@ class LoginForm extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xl2),
-            AuthTextField(
-              controller: emailController,
-              label: l10n.loginEmailLabel,
-              hint: l10n.loginEmailHint,
-              icon: AppIcons.email_outlined,
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return l10n.loginEmailRequired;
-                }
-                if (!value.contains('@')) {
-                  return l10n.loginEmailInvalid;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: AppSpacing.pageHorizontal),
-            AuthTextField(
-              controller: passwordController,
-              label: l10n.loginPasswordLabel,
-              hint: l10n.loginPasswordHint,
-              icon: AppIcons.lock_outline,
-              isPassword: true,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return l10n.loginPasswordRequired;
-                }
-                return null;
-              },
+            AuthFieldGroup(
+              children: [
+                AuthTextField(
+                  controller: emailController,
+                  label: l10n.loginEmailLabel,
+                  hint: l10n.loginEmailHint,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return l10n.loginEmailRequired;
+                    }
+                    if (!value.contains('@')) {
+                      return l10n.loginEmailInvalid;
+                    }
+                    return null;
+                  },
+                ),
+                AuthTextField(
+                  controller: passwordController,
+                  label: l10n.loginPasswordLabel,
+                  hint: l10n.loginPasswordHint,
+                  isPassword: true,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return l10n.loginPasswordRequired;
+                    }
+                    return null;
+                  },
+                ),
+              ],
             ),
             if (errorText != null) ...[
               const SizedBox(height: AppSpacing.md),
@@ -133,6 +136,7 @@ class LoginForm extends StatelessWidget {
                   variant: AppActionVariant.tertiary,
                   size: AppActionSize.sm,
                   expand: false,
+                  backgroundColor: AppColors.of(context).surfaceRaised,
                 ),
               ],
             ),
@@ -146,14 +150,14 @@ class LoginForm extends StatelessWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: AppSpacing.xs2),
-                InkWell(
-                  onTap: () => context.push(AppRoutes.privacy),
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                AppPressableSurface(
+                  onPressed: () => context.push(AppRoutes.privacy),
+                  semanticLabel: l10n.loginPrivacyNotice,
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                   child: Text(
                     l10n.loginPrivacyNotice,
-                    style: AppTypography.micro.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      decoration: TextDecoration.underline,
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.of(context).textSecondary,
                     ),
                   ),
                 ),

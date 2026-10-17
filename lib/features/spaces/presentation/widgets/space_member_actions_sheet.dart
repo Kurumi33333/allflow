@@ -4,9 +4,11 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/features/spaces/presentation/providers/spaces_provider.dart';
 import 'package:allflow/features/spaces/presentation/widgets/space_member_row.dart';
 import 'package:allflow/models/space_member.dart';
-import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
-import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_colors.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
+import 'package:allflow/features/spaces/presentation/widgets/space_group_card.dart';
 import 'package:allflow/shared/widgets/app_bottom_sheet_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,66 +24,119 @@ Future<void> showSpaceMemberActionsSheet({
   await showAppBottomSheet<void>(
     context: context,
     builder: (sheetContext) {
+      final colors = AppColors.of(sheetContext);
+      final canMakeAdmin =
+          permission.canAssignAdmin && member.role == SpaceMemberRole.member;
+      final canRevokeAdmin =
+          permission.canAssignAdmin && member.role == SpaceMemberRole.admin;
       return AppBottomSheetScaffold(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (permission.canAssignAdmin &&
-                member.role == SpaceMemberRole.member)
-              AppButton(
-                label: l10n.spacesMakeAdmin,
-                leading: Icon(AppIcons.shield_outlined),
-                onPressed: () {
-                  Navigator.of(sheetContext).pop();
-                  ref.read(spacesProvider.notifier).setMemberRole(
-                        spaceId: spaceId,
-                        userId: member.userId,
-                        role: SpaceMemberRole.admin,
-                      );
-                },
+            if (canMakeAdmin ||
+                canRevokeAdmin ||
+                permission.canTransferOwnership) ...[
+              SpaceGroupCard(
+                padding: EdgeInsets.zero,
+                color: colors.surface,
+                children: [
+                  if (canMakeAdmin)
+                    _SheetActionRow(
+                      icon: AppIcons.shield_outlined,
+                      color: colors.primary,
+                      label: l10n.spacesMakeAdmin,
+                      onTap: () {
+                        Navigator.of(sheetContext).pop();
+                        ref.read(spacesProvider.notifier).setMemberRole(
+                              spaceId: spaceId,
+                              userId: member.userId,
+                              role: SpaceMemberRole.admin,
+                            );
+                      },
+                    ),
+                  if (canRevokeAdmin)
+                    _SheetActionRow(
+                      icon: AppIcons.person_outline,
+                      color: SettingsIconBadge.gray,
+                      label: l10n.spacesRevokeAdmin,
+                      onTap: () {
+                        Navigator.of(sheetContext).pop();
+                        ref.read(spacesProvider.notifier).setMemberRole(
+                              spaceId: spaceId,
+                              userId: member.userId,
+                              role: SpaceMemberRole.member,
+                            );
+                      },
+                    ),
+                  if (permission.canTransferOwnership)
+                    _SheetActionRow(
+                      icon: AppIcons.groups_rounded,
+                      color: AppColors.warning,
+                      label: l10n.spacesTransferOwner,
+                      onTap: () async {
+                        Navigator.of(sheetContext).pop();
+                        await _confirmTransfer(context, ref, spaceId, member);
+                      },
+                    ),
+                ],
               ),
-            if (permission.canAssignAdmin &&
-                member.role == SpaceMemberRole.admin) ...[
-              AppButton(
-                label: l10n.spacesRevokeAdmin,
-                leading: Icon(AppIcons.person_outline),
-                onPressed: () {
-                  Navigator.of(sheetContext).pop();
-                  ref.read(spacesProvider.notifier).setMemberRole(
-                        spaceId: spaceId,
-                        userId: member.userId,
-                        role: SpaceMemberRole.member,
-                      );
-                },
-              ),
+              const SizedBox(height: AppSpacing.md),
             ],
-            if (permission.canTransferOwnership) ...[
-              const SizedBox(height: AppSpacing.sm),
-              AppButton(
-                label: l10n.spacesTransferOwner,
-                leading: Icon(AppIcons.groups_rounded),
-                variant: AppActionVariant.secondary,
-                onPressed: () async {
-                  Navigator.of(sheetContext).pop();
-                  await _confirmTransfer(context, ref, spaceId, member);
-                },
-              ),
-            ],
-            const SizedBox(height: AppSpacing.sm),
-            AppButton(
-              label: l10n.spacesRemoveMember,
-              leading: Icon(AppIcons.delete_outline),
-              variant: AppActionVariant.danger,
-              onPressed: () async {
-                Navigator.of(sheetContext).pop();
-                await _confirmRemove(context, ref, spaceId, member);
-              },
+            SpaceGroupCard(
+              padding: EdgeInsets.zero,
+              color: colors.surface,
+              children: [
+                _SheetActionRow(
+                  icon: AppIcons.delete_outline,
+                  color: colors.error,
+                  label: l10n.spacesRemoveMember,
+                  danger: true,
+                  onTap: () async {
+                    Navigator.of(sheetContext).pop();
+                    await _confirmRemove(context, ref, spaceId, member);
+                  },
+                ),
+              ],
             ),
           ],
         ),
       );
     },
   );
+}
+
+class _SheetActionRow extends StatelessWidget {
+  const _SheetActionRow({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.onTap,
+    this.danger = false,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String label;
+  final VoidCallback onTap;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppActionRow(
+      leading: SettingsIconBadge(icon: icon, color: color),
+      title: label,
+      danger: danger,
+      trailing: danger
+          ? const SizedBox.shrink()
+          : Icon(
+              AppIcons.chevron_right,
+              size: AppSpacing.md,
+              color: AppColors.of(context).textTertiary,
+            ),
+      onTap: onTap,
+    );
+  }
 }
 
 Future<void> _confirmTransfer(

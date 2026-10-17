@@ -12,6 +12,7 @@ import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
 import 'package:allflow/features/home/presentation/pages/inbox_page.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_summary_tiles.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/features/tasks/presentation/providers/today_tasks_provider.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
@@ -407,18 +408,27 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final headerSubtitle = find.descendant(
-        of: find.byKey(AppLargeTitleSliverHeader.subtitleKey),
-        matching: find.text('1 逾期 · 1 今天 · 3 待完成'),
-      );
-      expect(headerSubtitle, findsOneWidget);
+      Finder summaryCount(Key key, String count) => find.descendant(
+            of: find.byKey(key),
+            matching: find.text(count),
+          );
+      final summaryCounts = [
+        summaryCount(InboxSummaryTiles.overdueKey, '1'),
+        summaryCount(InboxSummaryTiles.todayKey, '1'),
+        summaryCount(InboxSummaryTiles.pendingKey, '3'),
+      ];
+      for (final finder in summaryCounts) {
+        expect(finder, findsOneWidget);
+      }
 
       await tester.tap(find.byTooltip('搜索'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '今天任务');
       await tester.pump(const Duration(milliseconds: 350));
 
-      expect(headerSubtitle, findsOneWidget);
+      for (final finder in summaryCounts) {
+        expect(finder, findsOneWidget);
+      }
       expect(find.text('未来任务'), findsNothing);
     });
 
