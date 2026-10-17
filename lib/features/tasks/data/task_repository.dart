@@ -49,6 +49,36 @@ class TaskRepository {
         );
   }
 
+  Stream<List<Task>> watchInboxTasks({
+    int? completedLimit,
+    String searchQuery = '',
+  }) {
+    return _taskDao
+        .watchInboxTasks(
+          completedLimit: completedLimit,
+          searchQuery: searchQuery,
+        )
+        .map((rows) => rows.map(localTaskToModel).toList());
+  }
+
+  Stream<int> watchCompletedCount() => _taskDao.watchCompletedCount();
+
+  Stream<List<Task>> watchActivityBetween(DateTime from, DateTime to) {
+    return _taskDao
+        .watchActivityBetween(from, to)
+        .map((rows) => rows.map(localTaskToModel).toList());
+  }
+
+  Stream<List<Task>> watchCalendarTasks(
+    DateTime from,
+    DateTime to, {
+    String searchQuery = '',
+  }) {
+    return _taskDao
+        .watchCalendarTasks(from, to, searchQuery: searchQuery)
+        .map((rows) => rows.map(localTaskToModel).toList());
+  }
+
   Stream<Map<String, SpaceTaskStats>> watchSpaceTaskStats() =>
       _taskDao.watchSpaceTaskStats();
 
