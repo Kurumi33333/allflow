@@ -12,10 +12,18 @@ class TaskCategoryFilterChips extends StatefulWidget {
     super.key,
     required this.selectedKey,
     required this.onChanged,
+    this.canvasColor,
+    this.chipColor,
   });
 
   final String selectedKey;
   final ValueChanged<String> onChanged;
+
+  /// Page background the scroll-edge fades blend into (defaults to surface).
+  final Color? canvasColor;
+
+  /// Unselected chip fill (defaults to the chip's own).
+  final Color? chipColor;
 
   @override
   State<TaskCategoryFilterChips> createState() =>
@@ -50,7 +58,7 @@ class _TaskCategoryFilterChipsState extends State<TaskCategoryFilterChips> {
       for (final category in TaskCategoryPresets.all)
         _FilterItem(key: category.key, label: category.name),
     ];
-    final surface = AppColors.of(context).surface;
+    final surface = widget.canvasColor ?? AppColors.of(context).surface;
 
     return Stack(
       children: [
@@ -75,6 +83,7 @@ class _TaskCategoryFilterChipsState extends State<TaskCategoryFilterChips> {
                         ),
                   variant: AppChipVariant.course,
                   size: AppActionSize.sm,
+                  idleColor: widget.chipColor,
                   onTap: () => widget.onChanged(items[index].key),
                 ),
                 if (index < items.length - 1)

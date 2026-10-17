@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
@@ -48,6 +49,7 @@ class InboxCompletedRow extends StatelessWidget {
       onDelete: onDelete,
       surfaceStyle: AppSlidableSurfaceStyle.divider,
       horizontalSurfaceInset: horizontalInset,
+      dividerIndent: InboxPageTokens.rowDividerIndent,
       showBottomDivider: showBottomDivider,
       child: InboxTaskRow(
         title: task.title,

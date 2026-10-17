@@ -112,12 +112,14 @@ class _AppSlidableMovingSurface extends StatelessWidget {
     required this.surfaceStyle,
     required this.horizontalInset,
     required this.showBottomDivider,
+    required this.dividerIndent,
     required this.child,
   });
 
   final AppSlidableSurfaceStyle surfaceStyle;
   final double horizontalInset;
   final bool showBottomDivider;
+  final double? dividerIndent;
   final Widget child;
 
   @override
@@ -153,6 +155,27 @@ class _AppSlidableMovingSurface extends StatelessWidget {
   }
 
   Widget _buildSurface(BuildContext context, AppColorsExtension colors) {
+    if (surfaceStyle == AppSlidableSurfaceStyle.divider &&
+        dividerIndent != null) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: horizontalInset),
+        child: Stack(
+          key: AppSlidableTaskRow.surfaceKey,
+          fit: StackFit.passthrough,
+          children: [
+            child,
+            if (showBottomDivider)
+              Positioned(
+                left: dividerIndent,
+                right: 0,
+                bottom: 0,
+                height: AppSlidableTokens.hairlineThickness,
+                child: ColoredBox(color: colors.border),
+              ),
+          ],
+        ),
+      );
+    }
     if (surfaceStyle == AppSlidableSurfaceStyle.divider) {
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: horizontalInset),
