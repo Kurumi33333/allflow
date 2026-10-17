@@ -157,7 +157,11 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
     _sharedCaptureOpenScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _sharedCaptureOpenScheduled = false;
-      unawaited(_openNextSharedCapture());
+      AppLog.fireAndReport(
+        _openNextSharedCapture(),
+        module: 'capture',
+        operation: 'open shared capture',
+      );
     });
   }
 
@@ -239,10 +243,12 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
   void _markCaptureQuickAddHintSeen() {
     if (_captureQuickAddHintSeen) return;
     setState(() => _captureQuickAddHintSeen = true);
-    unawaited(
+    AppLog.fireAndReport(
       ref
           .read(sharedPreferencesProvider)
           .setBool(_captureQuickAddHintSeenKey, true),
+      module: 'navigation',
+      operation: 'persist quick add hint seen',
     );
   }
 
