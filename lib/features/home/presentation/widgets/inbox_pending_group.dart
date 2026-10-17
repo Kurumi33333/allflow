@@ -386,8 +386,6 @@ class _InboxPendingRow extends StatelessWidget {
       onCheckboxTap: selectionMode ? (_) => onSelectionToggle() : onCompleteTap,
       timeColor: timeMeta.color,
       isCollaborative: task.isCollaborative,
-      isOverdue: timeMeta.isOverdue,
-      overdueBadgeMuted: true,
       isImportant: task.isImportant,
       checklistCompletedCount: task.checklistCompletedCount,
       checklistTotalCount: task.checklistTotalCount,

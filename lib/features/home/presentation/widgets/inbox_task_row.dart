@@ -44,7 +44,6 @@ class InboxTaskRow extends StatefulWidget {
     this.timeColor,
     this.isCollaborative = false,
     this.isOverdue = false,
-    this.overdueBadgeMuted = false,
     this.isImportant = false,
     this.categoryKey,
     this.categoryName,
@@ -78,7 +77,6 @@ class InboxTaskRow extends StatefulWidget {
   final Color? timeColor;
   final bool isCollaborative;
   final bool isOverdue;
-  final bool overdueBadgeMuted;
   final bool isImportant;
   final String? categoryKey;
   final String? categoryName;
@@ -465,8 +463,7 @@ class _InboxTaskRowState extends State<InboxTaskRow>
                           AppMetaBadge(
                             label: '已逾期',
                             leading: Icon(AppIcons.warning_amber),
-                            variant: widget.overdueBadgeMuted ||
-                                    widget.metaBadgeMuted
+                            variant: widget.metaBadgeMuted
                                 ? AppMetaBadgeVariant.muted
                                 : AppMetaBadgeVariant.overdue,
                           ),
