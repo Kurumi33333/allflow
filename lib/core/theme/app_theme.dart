@@ -3,6 +3,7 @@ import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'app_colors.dart';
 import 'app_radius.dart';
 import 'app_shapes.dart';
+import 'app_spacing.dart';
 import 'app_theme_preset.dart';
 import 'app_typography.dart';
 
@@ -121,6 +122,96 @@ abstract final class AppTheme {
       foregroundColor: textSecondary,
     );
 
+    final pickerShape = AppShapes.smoothRect(AppSpacing.lg);
+    final pickerActionStyle = TextButton.styleFrom(
+      textStyle: AppTypography.button,
+      foregroundColor: primary,
+    );
+    final datePickerTheme = DatePickerThemeData(
+      backgroundColor: surfaceRaised,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: Colors.transparent,
+      elevation: 0,
+      shape: pickerShape,
+      headerBackgroundColor: surfaceRaised,
+      headerForegroundColor: textPrimary,
+      headerHeadlineStyle:
+          AppTypography.titleLarge.copyWith(color: textPrimary),
+      headerHelpStyle: AppTypography.bodySmall.copyWith(color: textSecondary),
+      weekdayStyle: AppTypography.caption.copyWith(color: textTertiary),
+      dayStyle: AppTypography.bodyMedium.copyWith(color: textPrimary),
+      dayForegroundColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return colors.primaryForeground;
+        }
+        if (states.contains(WidgetState.disabled)) return textTertiary;
+        return textPrimary;
+      }),
+      dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
+        return states.contains(WidgetState.selected) ? primary : null;
+      }),
+      dayOverlayColor: WidgetStatePropertyAll(primary.withValues(alpha: 0.08)),
+      todayForegroundColor: WidgetStateProperty.resolveWith((states) {
+        return states.contains(WidgetState.selected)
+            ? colors.primaryForeground
+            : primary;
+      }),
+      todayBackgroundColor: WidgetStateProperty.resolveWith((states) {
+        return states.contains(WidgetState.selected) ? primary : null;
+      }),
+      todayBorder: BorderSide(color: primary),
+      yearStyle: AppTypography.bodyMedium.copyWith(color: textPrimary),
+      yearForegroundColor: WidgetStateProperty.resolveWith((states) {
+        return states.contains(WidgetState.selected)
+            ? colors.primaryForeground
+            : textPrimary;
+      }),
+      yearBackgroundColor: WidgetStateProperty.resolveWith((states) {
+        return states.contains(WidgetState.selected) ? primary : null;
+      }),
+      yearOverlayColor: WidgetStatePropertyAll(primary.withValues(alpha: 0.08)),
+      dividerColor: colors.borderSubtle,
+      cancelButtonStyle: pickerActionStyle,
+      confirmButtonStyle: pickerActionStyle,
+    );
+    final timePickerTheme = TimePickerThemeData(
+      backgroundColor: surfaceRaised,
+      elevation: 0,
+      shape: pickerShape,
+      hourMinuteShape: AppShapes.smoothRect(AppRadius.md),
+      hourMinuteColor: WidgetStateColor.resolveWith((states) {
+        return states.contains(WidgetState.selected)
+            ? primaryLight
+            : surfaceSecondary;
+      }),
+      hourMinuteTextColor: WidgetStateColor.resolveWith((states) {
+        return states.contains(WidgetState.selected) ? primary : textPrimary;
+      }),
+      dayPeriodShape: AppShapes.smoothRect(
+        AppRadius.md,
+        side: BorderSide(color: border),
+      ),
+      dayPeriodColor: WidgetStateColor.resolveWith((states) {
+        return states.contains(WidgetState.selected)
+            ? primaryLight
+            : Colors.transparent;
+      }),
+      dayPeriodTextColor: WidgetStateColor.resolveWith((states) {
+        return states.contains(WidgetState.selected) ? primary : textSecondary;
+      }),
+      dialBackgroundColor: surfaceSecondary,
+      dialHandColor: primary,
+      dialTextColor: WidgetStateColor.resolveWith((states) {
+        return states.contains(WidgetState.selected)
+            ? colors.primaryForeground
+            : textPrimary;
+      }),
+      entryModeIconColor: textSecondary,
+      helpTextStyle: AppTypography.bodySmall.copyWith(color: textSecondary),
+      cancelButtonStyle: pickerActionStyle,
+      confirmButtonStyle: pickerActionStyle,
+    );
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -184,6 +275,8 @@ abstract final class AppTheme {
         ),
         hintStyle: AppTypography.bodyLarge.copyWith(color: textTertiary),
       ),
+      datePickerTheme: datePickerTheme,
+      timePickerTheme: timePickerTheme,
       dividerTheme: DividerThemeData(
         color: colors.borderSubtle,
         thickness: 1,

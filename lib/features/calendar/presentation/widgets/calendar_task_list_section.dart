@@ -125,105 +125,131 @@ class CalendarTaskListSliver extends StatelessWidget {
     for (final entry in orderedEntries) {
       (entry.isCompleted ? completed : pending).add(entry);
     }
+    final colors = AppColors.of(context);
+    final groupShape = AppShapes.smoothRect(AppSpacing.lg);
+    final itemCount = pending.length +
+        (pending.isNotEmpty && completed.isNotEmpty ? 1 : 0) +
+        completed.length;
+    // Rows sit inside one inset-grouped card, so they span the card edge to
+    // edge and the card itself carries the page inset.
+    const rowInset = AppSpacing.none;
     return SliverPadding(
-      padding: EdgeInsets.only(bottom: bottomPadding),
-      sliver: SliverList.builder(
-        itemCount: pending.length +
-            (pending.isNotEmpty && completed.isNotEmpty ? 1 : 0) +
-            completed.length,
-        itemBuilder: (context, index) {
-          if (index < pending.length) {
-            final entry = pending[index];
-            final task = entry.task;
-            if (task == null) {
-              return _CalendarSharedTaskRow(
-                entry: entry,
-                now: now,
-                horizontalInset: horizontalInset,
-                showBottomDivider:
-                    index < pending.length - 1 || completed.isNotEmpty,
-                onTap: onSharedTaskTap == null
-                    ? null
-                    : () => onSharedTaskTap!(entry.sharedTask!),
-              );
-            }
-            final meta = _buildPendingTimeMeta(
-              task,
-              now,
-              AppColors.of(context).primary,
-            );
-            return AppSlidableTaskRow(
-              taskId: task.id,
-              completed: false,
-              onCompleteToggle: () => onTaskCompleteTap(task, Offset.zero),
-              onEdit: () => onTaskTap(task),
-              onDelete: () => onTaskDelete(task),
-              onSendToSpace: onTaskSendToSpace == null
-                  ? null
-                  : () => onTaskSendToSpace!(task),
-              onReschedule: onTaskReschedule == null
-                  ? null
-                  : () => onTaskReschedule!(task),
-              surfaceStyle: AppSlidableSurfaceStyle.divider,
-              horizontalSurfaceInset: horizontalInset,
-              showBottomDivider:
-                  index < pending.length - 1 || completed.isNotEmpty,
-              child: InboxTaskRow(
-                title: task.title,
-                timeLabel: meta.label,
-                onTap: () => onTaskTap(task),
-                onCheckboxTap: (center) => onTaskCompleteTap(task, center),
-                timeColor: meta.color,
-                isCollaborative: task.isCollaborative,
-                isOverdue: meta.isOverdue,
-                isImportant: task.isImportant,
-                checklistCompletedCount: task.checklistCompletedCount,
-                checklistTotalCount: task.checklistTotalCount,
-                checklistItems: task.checklistItems,
-                onChecklistItemToggle: onChecklistItemToggle == null
-                    ? null
-                    : (itemId) => onChecklistItemToggle!(task, itemId),
-                categoryKey: TaskCategoryPresets.categoryForTask(task).key,
-                categoryName: TaskCategoryPresets.categoryForTask(task).name,
-                categoryAnalyzing: categoryAnalyzingTaskIds.contains(task.id),
-                searchQuery: searchQuery,
-                checkbox: const InboxTaskCheckbox(checked: false),
-              ),
-            );
-          }
-          if (pending.isNotEmpty &&
-              completed.isNotEmpty &&
-              index == pending.length) {
-            return const SizedBox(height: AppSpacing.sm);
-          }
-          final completedIndex = index -
-              pending.length -
-              (pending.isNotEmpty && completed.isNotEmpty ? 1 : 0);
-          final entry = completed[completedIndex];
-          final task = entry.task;
-          if (task == null) {
-            return _CalendarSharedTaskRow(
-              entry: entry,
-              now: now,
-              horizontalInset: horizontalInset,
-              showBottomDivider: completedIndex < completed.length - 1,
-              onTap: onSharedTaskTap == null
-                  ? null
-                  : () => onSharedTaskTap!(entry.sharedTask!),
-            );
-          }
-          return InboxCompletedRow(
-            task: task,
-            onTap: () => onTaskTap(task),
-            onCompleteTap: (center) => onTaskCompleteTap(task, center),
-            onDelete: () => onTaskDelete(task),
-            horizontalInset: horizontalInset,
-            categoryAnalyzing: categoryAnalyzingTaskIds.contains(task.id),
-            searchQuery: searchQuery,
-            showBottomDivider: completedIndex < completed.length - 1,
-          );
-        },
+      padding: EdgeInsets.fromLTRB(
+        horizontalInset,
+        AppSpacing.none,
+        horizontalInset,
+        bottomPadding,
       ),
+      sliver: SliverToBoxAdapter(
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: colors.surfaceRaised,
+            shape: groupShape,
+          ),
+          child: ClipPath(
+            clipper: ShapeBorderClipper(shape: groupShape),
+            child: Column(
+              children: [
+                for (var index = 0; index < itemCount; index++)
+                  _buildItem(context, index, pending, completed, rowInset),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildItem(
+    BuildContext context,
+    int index,
+    List<CalendarScheduleEntry> pending,
+    List<CalendarScheduleEntry> completed,
+    double horizontalInset,
+  ) {
+    if (index < pending.length) {
+      final entry = pending[index];
+      final task = entry.task;
+      if (task == null) {
+        return _CalendarSharedTaskRow(
+          entry: entry,
+          now: now,
+          horizontalInset: horizontalInset,
+          showBottomDivider: index < pending.length - 1 || completed.isNotEmpty,
+          onTap: onSharedTaskTap == null
+              ? null
+              : () => onSharedTaskTap!(entry.sharedTask!),
+        );
+      }
+      final meta = _buildPendingTimeMeta(
+        task,
+        now,
+        AppColors.of(context).primary,
+      );
+      return AppSlidableTaskRow(
+        taskId: task.id,
+        completed: false,
+        onCompleteToggle: () => onTaskCompleteTap(task, Offset.zero),
+        onEdit: () => onTaskTap(task),
+        onDelete: () => onTaskDelete(task),
+        onSendToSpace:
+            onTaskSendToSpace == null ? null : () => onTaskSendToSpace!(task),
+        onReschedule:
+            onTaskReschedule == null ? null : () => onTaskReschedule!(task),
+        surfaceStyle: AppSlidableSurfaceStyle.divider,
+        horizontalSurfaceInset: horizontalInset,
+        showBottomDivider: index < pending.length - 1 || completed.isNotEmpty,
+        child: InboxTaskRow(
+          title: task.title,
+          timeLabel: meta.label,
+          onTap: () => onTaskTap(task),
+          onCheckboxTap: (center) => onTaskCompleteTap(task, center),
+          timeColor: meta.color,
+          isCollaborative: task.isCollaborative,
+          isOverdue: meta.isOverdue,
+          isImportant: task.isImportant,
+          checklistCompletedCount: task.checklistCompletedCount,
+          checklistTotalCount: task.checklistTotalCount,
+          checklistItems: task.checklistItems,
+          onChecklistItemToggle: onChecklistItemToggle == null
+              ? null
+              : (itemId) => onChecklistItemToggle!(task, itemId),
+          categoryKey: TaskCategoryPresets.categoryForTask(task).key,
+          categoryName: TaskCategoryPresets.categoryForTask(task).name,
+          categoryAnalyzing: categoryAnalyzingTaskIds.contains(task.id),
+          searchQuery: searchQuery,
+          checkbox: const InboxTaskCheckbox(checked: false),
+        ),
+      );
+    }
+    if (pending.isNotEmpty && completed.isNotEmpty && index == pending.length) {
+      return const SizedBox.shrink();
+    }
+    final completedIndex = index -
+        pending.length -
+        (pending.isNotEmpty && completed.isNotEmpty ? 1 : 0);
+    final entry = completed[completedIndex];
+    final task = entry.task;
+    if (task == null) {
+      return _CalendarSharedTaskRow(
+        entry: entry,
+        now: now,
+        horizontalInset: horizontalInset,
+        showBottomDivider: completedIndex < completed.length - 1,
+        onTap: onSharedTaskTap == null
+            ? null
+            : () => onSharedTaskTap!(entry.sharedTask!),
+      );
+    }
+    return InboxCompletedRow(
+      task: task,
+      onTap: () => onTaskTap(task),
+      onCompleteTap: (center) => onTaskCompleteTap(task, center),
+      onDelete: () => onTaskDelete(task),
+      horizontalInset: horizontalInset,
+      categoryAnalyzing: categoryAnalyzingTaskIds.contains(task.id),
+      searchQuery: searchQuery,
+      showBottomDivider: completedIndex < completed.length - 1,
     );
   }
 }

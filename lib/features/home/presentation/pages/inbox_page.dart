@@ -11,12 +11,15 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_sections.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_time_logic.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_summary_tiles.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_week_overview.dart';
 import 'package:allflow/features/home/presentation/widgets/overdue_review_sheet.dart';
 import 'package:allflow/features/home/presentation/widgets/weekly_review_sheet.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:allflow/features/tasks/presentation/pages/edit_task_page.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/features/tasks/presentation/actions/task_space_actions.dart';
@@ -701,7 +704,6 @@ class _InboxPageState extends ConsumerState<InboxPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = ref.watch(activeNowProvider).value ?? DateTime.now();
     final categoryAnalyzingTaskIds = ref.watch(taskCategoryAnalysisProvider);
     final baseBuckets = ref.watch(inboxBucketsProvider);
@@ -742,11 +744,6 @@ class _InboxPageState extends ConsumerState<InboxPage> {
             : l10n.inboxTasksEmpty;
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom +
         AppSpacing.todayCaptureScrollBottom;
-    final subtitle = hasTaskData
-        ? '${baseBuckets.overduePendingCount} 逾期 · '
-            '${baseBuckets.todayPendingCount} 今天 · '
-            '${baseBuckets.pendingCount} 待完成'
-        : null;
     final showOverdueReview =
         normalizedQuery.isEmpty && buckets.overduePendingCount > 0;
     _setOverdueHintEligibility(showOverdueReview);
@@ -754,7 +751,6 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     return AppSlidableActionScope(
       child: AppLargeTitlePageScaffold(
         title: '收集箱',
-        subtitle: subtitle,
         backgroundColor: AppColors.of(context).surface,
         actions: [
           if (_selectionMode || pendingTasks.isNotEmpty)
@@ -794,28 +790,30 @@ class _InboxPageState extends ConsumerState<InboxPage> {
           if (pendingDraftCount > 0)
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.none,
+                AppSpacing.pageHorizontal,
                 AppSpacing.sm,
-                AppSpacing.none,
+                AppSpacing.pageHorizontal,
                 AppSpacing.xs,
               ),
               sliver: SliverToBoxAdapter(
-                child: AppActionRow(
-                  key: const ValueKey('inbox-pending-capture-drafts'),
-                  leading: Icon(
-                    AppIcons.description_outlined,
-                    color: AppColors.of(context).primary,
+                child: Material(
+                  color: AppColors.of(context).surfaceRaised,
+                  shape: AppShapes.smoothRect(InboxPageTokens.groupRadius),
+                  clipBehavior: Clip.antiAlias,
+                  child: AppActionRow(
+                    key: const ValueKey('inbox-pending-capture-drafts'),
+                    leading: SettingsIconBadge(
+                      icon: AppIcons.description_outlined,
+                      color: AppColors.of(context).primary,
+                    ),
+                    title: l10n.draftsTitle,
+                    trailingValue: '$pendingDraftCount',
+                    trailing: Icon(
+                      AppIcons.chevron_right,
+                      color: AppColors.of(context).textTertiary,
+                    ),
+                    onTap: _openPendingDrafts,
                   ),
-                  title: l10n.draftsTitle,
-                  trailingValue: '$pendingDraftCount',
-                  trailing: Icon(
-                    AppIcons.chevron_right,
-                    color: isDark
-                        ? AppColors.darkTextTertiary
-                        : AppColors.textTertiary,
-                  ),
-                  borderRadius: BorderRadius.circular(AppRadius.pageOptionCard),
-                  onTap: _openPendingDrafts,
                 ),
               ),
             ),
@@ -855,6 +853,25 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                     ),
                   ),
                 if (hasTaskData) ...[
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.pageHorizontal,
+                        AppSpacing.xs,
+                        AppSpacing.pageHorizontal,
+                        AppSpacing.md,
+                      ),
+                      child: InboxSummaryTiles(
+                        overdueCount: baseBuckets.overduePendingCount,
+                        todayCount: baseBuckets.todayPendingCount,
+                        pendingCount: baseBuckets.pendingCount,
+                        onOverdueReview: () {
+                          _markOverdueHintSeen();
+                          _openOverdueReview(now);
+                        },
+                      ),
+                    ),
+                  ),
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(
@@ -901,7 +918,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                         ),
                       ),
                     ),
-                  if (showOverdueReview)
+                  if (showOverdueReview && _showOverdueFirstUseHint)
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(
@@ -910,14 +927,8 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                           AppSpacing.pageHorizontal,
                           AppSpacing.xs,
                         ),
-                        child: _InboxOverdueReviewAction(
-                          overdueCount: buckets.overduePendingCount,
-                          firstUseHint: _showOverdueFirstUseHint,
-                          onDismissHint: _markOverdueHintSeen,
-                          onPressed: () {
-                            _markOverdueHintSeen();
-                            _openOverdueReview(now);
-                          },
+                        child: _InboxOverdueFirstUseHint(
+                          onDismiss: _markOverdueHintSeen,
                         ),
                       ),
                     ),
@@ -998,112 +1009,55 @@ class _InboxPageState extends ConsumerState<InboxPage> {
   }
 }
 
-class _InboxOverdueReviewAction extends StatelessWidget {
-  const _InboxOverdueReviewAction({
-    required this.overdueCount,
-    required this.firstUseHint,
-    required this.onDismissHint,
-    required this.onPressed,
-  });
+class _InboxOverdueFirstUseHint extends StatelessWidget {
+  const _InboxOverdueFirstUseHint({required this.onDismiss});
 
-  final int overdueCount;
-  final bool firstUseHint;
-  final VoidCallback onDismissHint;
-  final VoidCallback onPressed;
+  final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AppPressableSurface(
-          onPressed: onPressed,
-          tooltip: l10n.inboxOverdueReviewTooltip,
-          semanticLabel:
-              '${l10n.inboxOverdueReviewTooltip}, ${l10n.calendarTaskCount(overdueCount)}',
-          customBorder: AppShapes.smoothRect(AppSpacing.sm),
-          constraints: const BoxConstraints(minHeight: AppSpacing.xxl),
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs2),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                AppIcons.warning_amber,
-                size: AppSpacing.md2,
-                color: colors.textSecondary,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                l10n.inboxOverdueReview,
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: colors.surfaceRaised,
+        shape: AppShapes.smoothRect(AppRadius.md),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.sm,
+          AppSpacing.xs,
+          AppSpacing.xs,
+          AppSpacing.xs,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              AppIcons.info_outline,
+              size: AppSpacing.md2,
+              color: colors.textSecondary,
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(
+                l10n.inboxOverdueReviewFirstUseHint,
                 style: AppTypography.caption.copyWith(
                   color: colors.textSecondary,
                 ),
               ),
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                l10n.calendarTaskCount(overdueCount),
-                style: AppTypography.captionBold.copyWith(
-                  color: colors.textSecondary,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Icon(
-                AppIcons.chevron_right_rounded,
-                size: AppSpacing.md2,
-                color: colors.textTertiary,
-              ),
-            ],
-          ),
-        ),
-        if (firstUseHint)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: colors.surfaceSecondary,
-                shape: AppShapes.smoothRect(AppRadius.md),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.sm,
-                  AppSpacing.xs,
-                  AppSpacing.xs,
-                  AppSpacing.xs,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      AppIcons.info_outline,
-                      size: AppSpacing.md2,
-                      color: colors.textSecondary,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: Text(
-                        l10n.inboxOverdueReviewFirstUseHint,
-                        style: AppTypography.caption.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    ),
-                    AppIconButton(
-                      icon: AppIcons.close,
-                      tooltip: l10n.commonClose,
-                      semanticLabel: l10n.commonClose,
-                      size: AppActionSize.sm,
-                      shape: AppIconButtonShape.roundedRect,
-                      shadowEnabled: false,
-                      onPressed: onDismissHint,
-                    ),
-                  ],
-                ),
-              ),
             ),
-          ),
-      ],
+            AppIconButton(
+              icon: AppIcons.close,
+              tooltip: l10n.commonClose,
+              semanticLabel: l10n.commonClose,
+              size: AppActionSize.sm,
+              shape: AppIconButtonShape.circle,
+              shadowEnabled: false,
+              onPressed: onDismiss,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

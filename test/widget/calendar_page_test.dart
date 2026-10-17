@@ -548,7 +548,7 @@ void main() {
     }
   });
 
-  testWidgets('calendar month switch buttons flank the month title',
+  testWidgets('calendar month switch buttons sit after the month title',
       (tester) async {
     final now = DateTime.now();
 
@@ -613,12 +613,12 @@ void main() {
       expect(iconButton.shadow, isNull);
     }
     expect(
-      tester.getRect(previousButton).right,
-      lessThan(tester.getRect(monthTitle).left),
+      tester.getRect(monthTitle).right,
+      lessThan(tester.getRect(previousButton).left),
     );
     expect(
-      tester.getRect(monthTitle).right,
-      lessThan(tester.getRect(nextButton).left),
+      tester.getRect(previousButton).right,
+      lessThanOrEqualTo(tester.getRect(nextButton).left),
     );
     expect(
       tester.getRect(nextButton).right,

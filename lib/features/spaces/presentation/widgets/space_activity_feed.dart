@@ -8,7 +8,7 @@ import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/models/shared_task_update_event.dart';
 import 'package:allflow/models/space_member.dart';
 import 'package:allflow/features/spaces/presentation/widgets/space_member_row.dart';
-import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/features/spaces/presentation/widgets/space_group_card.dart';
 import 'package:flutter/material.dart';
 
 class SpaceActivityFeed extends StatelessWidget {
@@ -24,28 +24,22 @@ class SpaceActivityFeed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (events.isEmpty) return const SizedBox.shrink();
-    final colors = AppColors.of(context);
     final visibleEvents = events.take(5).toList(growable: false);
-    return AppCard(
-      margin: const EdgeInsets.only(bottom: AppSpacing.blockGap),
-      padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '最近动态',
-            style: AppTypography.sectionTitle.copyWith(
-              color: colors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          for (final event in visibleEvents) ...[
-            _ActivityRow(event: event, members: members),
-            if (event != visibleEvents.last)
-              const SizedBox(height: AppSpacing.sm),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SpaceSectionHeader(label: '最近动态'),
+        const SizedBox(height: AppSpacing.sm),
+        SpaceGroupCard(
+          children: [
+            for (final event in visibleEvents)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md3),
+                child: _ActivityRow(event: event, members: members),
+              ),
           ],
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -62,10 +56,19 @@ class _ActivityRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          _iconFor(event.changedFields),
-          size: AppIconTokens.xs,
-          color: colors.primary,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.primary,
+            shape: BoxShape.circle,
+          ),
+          child: SizedBox.square(
+            dimension: AppSpacing.lg2,
+            child: Icon(
+              _iconFor(event.changedFields),
+              size: AppIconTokens.xs,
+              color: Colors.white,
+            ),
+          ),
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(

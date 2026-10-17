@@ -1,3 +1,4 @@
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
@@ -41,6 +42,7 @@ class SettingsDiagnosticsSection extends StatelessWidget {
         SettingsActionRow(
           isDark: isDark,
           icon: AppIcons.notifications_active_outlined,
+          badgeColor: SettingsIconBadge.red,
           title: l10n.settingsDiagnosticsNotificationTest,
           trailingValue: l10n.settingsDiagnosticsTest,
           onTap: () => openSettingsDetail(
@@ -63,6 +65,7 @@ class SettingsDiagnosticsSection extends StatelessWidget {
         SettingsActionRow(
           isDark: isDark,
           icon: AppIcons.restart_alt_outlined,
+          badgeColor: SettingsIconBadge.teal,
           title: l10n.settingsDiagnosticsSync,
           trailingValue: l10n.settingsDiagnosticsDiagnose,
           onTap: () => openSettingsDetail(
@@ -84,6 +87,7 @@ class SettingsDiagnosticsSection extends StatelessWidget {
         SettingsActionRow(
           isDark: isDark,
           icon: AppIcons.notes_outlined,
+          badgeColor: SettingsIconBadge.gray,
           title: l10n.settingsDiagnosticsRunLog,
           trailingValue: l10n.settingsDiagnosticsView,
           onTap: () => Navigator.of(context).push(

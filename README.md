@@ -101,6 +101,12 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 
+前端预览模式（跳过登录和云同步，使用内存数据库和 `lib/dev/preview_seed.dart` 中的假数据）：
+
+```bash
+flutter run --dart-define=ALLFLOW_PREVIEW=true
+```
+
 指定平台：
 
 ```bash

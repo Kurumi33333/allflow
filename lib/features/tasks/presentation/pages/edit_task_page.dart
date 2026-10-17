@@ -158,12 +158,6 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
             }
           },
         ),
-        if (widget.task != null)
-          AppHeaderRoundIconAction(
-            icon: AppIcons.delete_outline,
-            tooltip: context.l10n.commonDelete,
-            onPressed: _confirmDelete,
-          ),
         AppHeaderRoundIconAction(
           icon: AppIcons.save_outlined,
           tooltip: context.l10n.commonSave,
@@ -199,6 +193,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
                   completedAt: nextCompleted ? DateTime.now() : null,
                 );
               }),
+              onDelete: widget.task != null ? _confirmDelete : null,
               showTaskChecklist: true,
               onChecklistChanged: (items) => _updateEditorState(
                 () => _task = _task.copyWith(checklistItems: items),

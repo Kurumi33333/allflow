@@ -14,7 +14,7 @@ abstract final class AppColors {
   static const Color bannerBorder = Color(0xFFBBD9FF);
 
   // Core light tokens
-  static const Color background = Color(0xFFFAF9F6);
+  static const Color background = Color(0xFFF2F2F7);
   static const Color card = Colors.white;
 
   // Semantic chips

@@ -1,3 +1,4 @@
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
@@ -49,6 +50,7 @@ class SettingsEditProfileSection extends ConsumerWidget {
         SettingsActionRow(
           isDark: isDark,
           icon: AppIcons.person_outline,
+          badgeColor: SettingsIconBadge.gray,
           title: l10n.settingsProfileDetails,
           trailingValue: displayName,
           onTap: () => _openProfileDetail(context),
@@ -62,6 +64,7 @@ class SettingsEditProfileSection extends ConsumerWidget {
         SettingsActionRow(
           isDark: isDark,
           icon: AppIcons.info_outline,
+          badgeColor: SettingsIconBadge.gray,
           title: '应用版本',
           trailingValue: metadata.maybeWhen(
             data: (info) => '${info.version}+${info.buildNumber}',
@@ -77,6 +80,7 @@ class SettingsEditProfileSection extends ConsumerWidget {
         SettingsActionRow(
           isDark: isDark,
           icon: AppIcons.shield_outlined,
+          badgeColor: SettingsIconBadge.indigo,
           title: l10n.settingsAccountData,
           onTap: onManageAccountData,
           trailing: SettingsChevron(isDark: isDark),

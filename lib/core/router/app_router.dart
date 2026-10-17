@@ -1,5 +1,6 @@
 import 'package:allflow/core/auth/auth_state_notifier.dart';
 import 'package:allflow/core/router/app_routes.dart';
+import 'package:allflow/dev/preview_mode.dart';
 import 'package:allflow/features/auth/presentation/pages/login_page.dart';
 import 'package:allflow/features/auth/presentation/pages/onboarding_page.dart';
 import 'package:allflow/features/auth/presentation/pages/product_policy_page.dart';
@@ -18,11 +19,12 @@ GoRouter createAppRouter(
   List<NavigatorObserver> observers = const [],
 }) {
   return GoRouter(
-    initialLocation: AppRoutes.onboarding,
+    initialLocation: kPreviewMode ? AppRoutes.home : AppRoutes.onboarding,
     observers: observers,
     refreshListenable: authNotifier,
     redirect: (context, state) {
-      final signedIn = Supabase.instance.client.auth.currentSession != null;
+      final signedIn = kPreviewMode ||
+          Supabase.instance.client.auth.currentSession != null;
       final location = state.matchedLocation;
 
       if (signedIn && AppRoutes.publicAuthPaths.contains(location)) {

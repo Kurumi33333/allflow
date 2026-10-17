@@ -55,20 +55,14 @@ class SpacesSpaceCard extends StatelessWidget {
     final isClass = space.type == 'class';
     final selectedAccent =
         accentColorValue == null ? null : Color(accentColorValue!);
-    final accent =
-        isClass ? (selectedAccent ?? themeColors.primary) : Colors.white;
-    final background = selectedAccent != null
-        ? selectedAccent.withValues(alpha: isDark ? 0.24 : 0.14)
-        : isClass
-            ? themeColors.primaryLight
-            : (isDark ? AppColors.darkSuccess : AppColors.success);
-    final badgeIconColor = selectedAccent ?? accent;
-    final progressColor = selectedAccent ??
+    final background = selectedAccent ??
         (isClass
             ? themeColors.primary
             : (isDark ? AppColors.darkSuccess : AppColors.success));
+    final progressColor = background;
     final titleColor = themeColors.textPrimary;
     final subtitleColor = themeColors.textTertiary;
+    final secondaryColor = themeColors.textSecondary;
     final surfaceColor = themeColors.surfaceRaised;
     final borderRadius = AppShapes.smoothBorderRadiusOnly(
       topLeft: isFirst ? AppSpacesTokens.cardRadius : 0,
@@ -100,7 +94,7 @@ class SpacesSpaceCard extends StatelessWidget {
                       ? AppIcons.school_outlined
                       : AppIcons.groups_outlined,
                   backgroundColor: background,
-                  iconColor: badgeIconColor,
+                  iconColor: Colors.white,
                   shape: AppIconBadgeShape.circle,
                   size: AppSpacesTokens.cardAvatarSize,
                   iconSize: AppSpacesTokens.cardAvatarIconSize,
@@ -115,6 +109,7 @@ class SpacesSpaceCard extends StatelessWidget {
                     subtitle: subtitle,
                     titleColor: titleColor,
                     subtitleColor: subtitleColor,
+                    secondaryColor: secondaryColor,
                     isPinned: isPinned,
                     showTaskStats: showTaskStats,
                     activeTaskCount: activeTaskCount,
@@ -168,6 +163,7 @@ class _SpaceTitleBlock extends StatelessWidget {
     required this.subtitle,
     required this.titleColor,
     required this.subtitleColor,
+    required this.secondaryColor,
     required this.isPinned,
     required this.showTaskStats,
     required this.activeTaskCount,
@@ -179,6 +175,7 @@ class _SpaceTitleBlock extends StatelessWidget {
   final String subtitle;
   final Color titleColor;
   final Color subtitleColor;
+  final Color secondaryColor;
   final bool isPinned;
   final bool showTaskStats;
   final int activeTaskCount;
@@ -197,7 +194,7 @@ class _SpaceTitleBlock extends StatelessWidget {
               child: Text(
                 title,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.titleLarge.copyWith(color: titleColor),
+                style: AppTypography.titleMedium.copyWith(color: titleColor),
               ),
             ),
             if (isPinned) ...[
@@ -211,7 +208,7 @@ class _SpaceTitleBlock extends StatelessWidget {
           subtitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.meta.copyWith(color: subtitleColor),
+          style: AppTypography.bodySmall.copyWith(color: secondaryColor),
         ),
         if (showTaskStats) ...[
           const SizedBox(height: AppSpacing.xs),
@@ -219,7 +216,7 @@ class _SpaceTitleBlock extends StatelessWidget {
             '我的待办 $activeTaskCount  ·  已完成 $completedTaskCount',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodySmall.copyWith(color: subtitleColor),
+            style: AppTypography.caption.copyWith(color: subtitleColor),
           ),
           if (activeTaskCount > 0) ...[
             const SizedBox(height: AppSpacing.xs),
