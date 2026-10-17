@@ -1736,7 +1736,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byTooltip('新建协同任务'), findsNothing);
+      // The inline capture FAB is the persistent entry; the empty state adds
+      // exactly one labelled shortcut that expands it.
+      expect(find.byKey(const Key('space-detail-capture-fab')), findsOneWidget);
       expect(find.text('新建协同任务'), findsOneWidget);
     });
 
@@ -1794,16 +1796,23 @@ void main() {
       );
       await tester.pump();
 
-      await tester.tap(find.byTooltip('新建协同任务'));
+      final fab = find.byKey(const Key('space-detail-capture-fab'));
+      expect(
+        find.descendant(of: fab, matching: find.byType(TextField)),
+        findsNothing,
+      );
+
+      await tester.tap(fab);
       await tester.pumpAndSettle();
 
+      // Creation expands the inline quick-capture composer in place.
       expect(find.byType(CapturePage), findsNothing);
-      expect(find.byType(AppModalBottomPanel), findsOneWidget);
-      expect(find.byType(CapturePanel), findsOneWidget);
+      expect(find.byType(AppModalBottomPanel), findsNothing);
+      expect(find.byType(CapturePanel), findsNothing);
       expect(
-          find.byKey(const Key('space-detail-capture-panel')), findsOneWidget);
-      expect(
-          find.byKey(const Key('captureQuickAddSubmitButton')), findsOneWidget);
+        find.descendant(of: fab, matching: find.byType(TextField)),
+        findsOneWidget,
+      );
     });
 
     testWidgets('empty shared task state opens the creation panel directly',
@@ -1823,13 +1832,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final fab = find.byKey(const Key('space-detail-capture-fab'));
       await tester.tap(find.text('新建协同任务'));
       await tester.pumpAndSettle();
 
+      // The empty-state action expands the inline composer directly.
       expect(find.byType(CapturePage), findsNothing);
-      expect(find.byType(CapturePanel), findsOneWidget);
+      expect(find.byType(CapturePanel), findsNothing);
       expect(
-        find.byKey(const Key('captureQuickAddSubmitButton')),
+        find.descendant(of: fab, matching: find.byType(TextField)),
         findsOneWidget,
       );
     });
