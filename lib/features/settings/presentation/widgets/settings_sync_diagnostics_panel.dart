@@ -42,7 +42,10 @@ class _SettingsSyncDiagnosticsPanelState
     if (!mounted) return;
     final loader = widget.loadDiagnostics;
     if (loader != null) {
-      setState(() => _injectedDiagnosticsFuture = loader());
+      final future = loader();
+      setState(() {
+        _injectedDiagnosticsFuture = future;
+      });
     } else {
       ref.invalidate(syncDiagnosticsProvider);
     }
