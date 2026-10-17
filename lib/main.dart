@@ -14,11 +14,14 @@ import 'package:allflow/core/auth/auth_state_notifier.dart';
 import 'package:allflow/core/config/supabase_config.dart';
 import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
+import 'package:allflow/core/providers/database_provider.dart';
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/providers/sync_provider.dart';
 import 'package:allflow/core/router/app_router.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_theme.dart';
+import 'package:allflow/data/local/app_database.dart';
+import 'package:allflow/dev/preview_mode.dart';
 import 'package:allflow/features/capture/presentation/providers/shared_capture_queue_provider.dart';
 import 'package:allflow/features/notifications/presentation/providers/notification_task_action_provider.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
@@ -45,6 +48,7 @@ class _BootstrapApp extends StatefulWidget {
 
 class _BootstrapAppState extends State<_BootstrapApp> {
   SharedPreferences? _prefs;
+  AppDatabase? _previewDatabase;
   AuthStateNotifier? _authNotifier;
   GoRouter? _routerConfig;
   Object? _error;
@@ -75,6 +79,7 @@ class _BootstrapAppState extends State<_BootstrapApp> {
         url: SupabaseConfig.url,
         anonKey: SupabaseConfig.anonKey,
       );
+      final previewDatabase = kPreviewMode ? await openPreviewDatabase() : null;
       final authNotifier = AuthStateNotifier();
       final routerConfig = createAppRouter(
         authNotifier,
@@ -87,6 +92,7 @@ class _BootstrapAppState extends State<_BootstrapApp> {
       }
       setState(() {
         _prefs = prefs;
+        _previewDatabase = previewDatabase;
         _authNotifier = authNotifier;
         _routerConfig = routerConfig;
       });
@@ -116,6 +122,8 @@ class _BootstrapAppState extends State<_BootstrapApp> {
     return ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
+        if (_previewDatabase != null)
+          appDatabaseProvider.overrideWithValue(_previewDatabase!),
       ],
       child: MyApp(routerConfig: routerConfig),
     );
@@ -184,7 +192,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         module: 'notification',
         operation: 'initialize and recover local reminders failed',
       );
-      ref.read(syncBootstrapProvider);
+      if (!kPreviewMode) ref.read(syncBootstrapProvider);
     });
   }
 
