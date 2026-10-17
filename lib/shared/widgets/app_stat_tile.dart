@@ -19,6 +19,7 @@ class AppStatTile extends StatelessWidget {
     this.onPressed,
     this.isLoading = false,
     this.hasLoadError = false,
+    this.backgroundColor,
   });
 
   final IconData icon;
@@ -29,6 +30,9 @@ class AppStatTile extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
   final bool hasLoadError;
+
+  /// Overrides the tile fill (defaults to `surfaceRaised`).
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +62,7 @@ class AppStatTile extends StatelessWidget {
     return AppPressableSurface(
       onPressed: onPressed,
       semanticLabel: semanticLabel,
-      backgroundColor: colors.surfaceRaised,
+      backgroundColor: backgroundColor ?? colors.surfaceRaised,
       customBorder: AppShapes.smoothRect(AppStatTileTokens.radius),
       padding: const EdgeInsets.all(AppStatTileTokens.padding),
       alignment: Alignment.topLeft,

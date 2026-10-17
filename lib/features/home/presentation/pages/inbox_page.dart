@@ -786,7 +786,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     return AppSlidableActionScope(
       child: AppLargeTitlePageScaffold(
         title: '收集箱',
-        backgroundColor: AppColors.of(context).surface,
+        backgroundColor: InboxPageTokens.canvas(context),
         actions: [
           if (_selectionMode || pendingTasks.isNotEmpty)
             AppPressableSurface(
@@ -832,7 +832,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
               ),
               sliver: SliverToBoxAdapter(
                 child: Material(
-                  color: AppColors.of(context).surfaceRaised,
+                  color: InboxPageTokens.secondaryFill(context),
                   shape: AppShapes.smoothRect(InboxPageTokens.groupRadius),
                   clipBehavior: Clip.antiAlias,
                   child: AppActionRow(
@@ -918,6 +918,8 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                       child: IgnorePointer(
                         ignoring: _batchBusy,
                         child: TaskCategoryFilterChips(
+                          canvasColor: InboxPageTokens.canvas(context),
+                          chipColor: InboxPageTokens.secondaryFill(context),
                           selectedKey: _selectedCategoryKey,
                           onChanged: (value) {
                             if (value == _selectedCategoryKey) return;
@@ -1068,7 +1070,7 @@ class _InboxOverdueFirstUseHint extends StatelessWidget {
     final l10n = context.l10n;
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: colors.surfaceRaised,
+        color: InboxPageTokens.secondaryFill(context),
         shape: AppShapes.smoothRect(AppRadius.md),
       ),
       child: Padding(

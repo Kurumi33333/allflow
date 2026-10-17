@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/calendar/presentation/models/calendar_schedule_entry.dart';
@@ -125,13 +126,11 @@ class CalendarTaskListSliver extends StatelessWidget {
     for (final entry in orderedEntries) {
       (entry.isCompleted ? completed : pending).add(entry);
     }
-    final colors = AppColors.of(context);
-    final groupShape = AppShapes.smoothRect(AppSpacing.lg);
     final itemCount = pending.length +
         (pending.isNotEmpty && completed.isNotEmpty ? 1 : 0) +
         completed.length;
-    // Rows sit inside one inset-grouped card, so they span the card edge to
-    // edge and the card itself carries the page inset.
+    // Plain list: rows sit directly on the canvas and span the page content
+    // width, separated by hairlines that start at the title.
     const rowInset = AppSpacing.none;
     return SliverPadding(
       padding: EdgeInsets.fromLTRB(
@@ -141,20 +140,11 @@ class CalendarTaskListSliver extends StatelessWidget {
         bottomPadding,
       ),
       sliver: SliverToBoxAdapter(
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: colors.surfaceRaised,
-            shape: groupShape,
-          ),
-          child: ClipPath(
-            clipper: ShapeBorderClipper(shape: groupShape),
-            child: Column(
-              children: [
-                for (var index = 0; index < itemCount; index++)
-                  _buildItem(context, index, pending, completed, rowInset),
-              ],
-            ),
-          ),
+        child: Column(
+          children: [
+            for (var index = 0; index < itemCount; index++)
+              _buildItem(context, index, pending, completed, rowInset),
+          ],
         ),
       ),
     );
@@ -197,6 +187,7 @@ class CalendarTaskListSliver extends StatelessWidget {
         onReschedule:
             onTaskReschedule == null ? null : () => onTaskReschedule!(task),
         surfaceStyle: AppSlidableSurfaceStyle.divider,
+        dividerIndent: InboxPageTokens.rowDividerIndent,
         horizontalSurfaceInset: horizontalInset,
         showBottomDivider: index < pending.length - 1 || completed.isNotEmpty,
         child: InboxTaskRow(
@@ -250,6 +241,7 @@ class CalendarTaskListSliver extends StatelessWidget {
       categoryAnalyzing: categoryAnalyzingTaskIds.contains(task.id),
       searchQuery: searchQuery,
       showBottomDivider: completedIndex < completed.length - 1,
+      dividerIndent: InboxPageTokens.rowDividerIndent,
     );
   }
 }
@@ -345,7 +337,7 @@ class _CalendarSharedTaskRow extends StatelessWidget {
           if (showBottomDivider)
             Padding(
               padding: const EdgeInsets.only(
-                left: AppSpacing.xl,
+                left: InboxPageTokens.rowDividerIndent,
                 top: AppSpacing.xs2,
               ),
               child: Divider(

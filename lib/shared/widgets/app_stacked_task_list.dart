@@ -30,6 +30,7 @@ class AppStackedTaskSliver<T> extends StatefulWidget {
     this.outgoingHoldDurationFor,
     this.onOutgoingChanged,
     this.onOutgoingComplete,
+    this.backSheetColor,
   });
 
   final List<T> items;
@@ -43,6 +44,10 @@ class AppStackedTaskSliver<T> extends StatefulWidget {
   final Duration? Function(T item)? outgoingHoldDurationFor;
   final ValueChanged<bool>? onOutgoingChanged;
   final ValueChanged<T>? onOutgoingComplete;
+
+  /// Fill of the rounded sheets peeking out behind a collapsed stack;
+  /// defaults to the theme surface.
+  final Color? backSheetColor;
 
   static const expandedRevealKey = ValueKey(
     'app-stacked-task-sliver-reveal',
@@ -154,6 +159,7 @@ class _AppStackedTaskSliverState<T> extends State<AppStackedTaskSliver<T>>
               key: child.key,
               index: index,
               progress: _progress,
+              backSheetColor: widget.backSheetColor,
               child: RepaintBoundary(child: child),
             );
           },
@@ -202,11 +208,13 @@ class _AppStackedTaskPose extends StatelessWidget {
     super.key,
     required this.index,
     required this.progress,
+    required this.backSheetColor,
     required this.child,
   });
 
   final int index;
   final Animation<double> progress;
+  final Color? backSheetColor;
   final Widget child;
 
   @override
@@ -220,6 +228,7 @@ class _AppStackedTaskPose extends StatelessWidget {
       ),
     );
     final colors = AppColors.of(context);
+    final sheetColor = backSheetColor ?? colors.surface;
     // 折叠时把后层任务盖成圆角卡片，露出的边缘读作叠放；展开过程中淡出。
     // 通过颜色透明度淡出，避免 Opacity 产生离屏图层。
     final backSheet = Positioned.fill(
@@ -231,8 +240,7 @@ class _AppStackedTaskPose extends StatelessWidget {
                 .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress);
             return DecoratedBox(
               decoration: ShapeDecoration(
-                color:
-                    colors.surface.withValues(alpha: colors.surface.a * fade),
+                color: sheetColor.withValues(alpha: sheetColor.a * fade),
                 shape: AppShapes.smoothRect(
                   AppTaskStackTokens.backCardRadius,
                   side: BorderSide(

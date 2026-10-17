@@ -137,6 +137,9 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
       builder: (context, progress, child) => _LargeTitleScrollEdgeBlur(
         progress: progress,
         tintColor: edgeTint,
+        topTintColor: effectiveBackground.withValues(
+          alpha: AppLargeTitleTokens.topEdgeTintAlpha,
+        ),
         child: scrollView,
       ),
     );
@@ -179,11 +182,13 @@ class _LargeTitleScrollEdgeBlur extends StatelessWidget {
   const _LargeTitleScrollEdgeBlur({
     required this.progress,
     required this.tintColor,
+    required this.topTintColor,
     required this.child,
   });
 
   final double progress;
   final Color tintColor;
+  final Color topTintColor;
   final Widget child;
 
   @override
@@ -204,7 +209,9 @@ class _LargeTitleScrollEdgeBlur extends StatelessWidget {
         AppSoftEdgeBlurEdge(
           direction: AppEdgeFadeDirection.top,
           edgeExtent: topEdgeExtent,
-          tintColor: tintColor,
+          blurSigma: AppLargeTitleTokens.topEdgeBlurSigma *
+              MediaQuery.devicePixelRatioOf(context),
+          tintColor: topTintColor,
           visibleUntil: topVisibleUntil.toDouble(),
         ),
         AppSoftEdgeBlurEdge(

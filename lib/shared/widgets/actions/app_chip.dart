@@ -18,6 +18,7 @@ class AppChip extends StatelessWidget {
     this.leading,
     this.variant = AppChipVariant.neutral,
     this.size = AppActionSize.md,
+    this.idleColor,
   });
 
   final String label;
@@ -26,6 +27,9 @@ class AppChip extends StatelessWidget {
   final Widget? leading;
   final AppChipVariant variant;
   final AppActionSize size;
+
+  /// Overrides the unselected fill (defaults to `surfaceRaised`).
+  final Color? idleColor;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +66,7 @@ class AppChip extends StatelessWidget {
   (Color, Color) _resolveColors(bool isDark, AppColorsExtension colors) {
     if (!selected) {
       return (
-        colors.surfaceRaised,
+        idleColor ?? colors.surfaceRaised,
         colors.textSecondary,
       );
     }
