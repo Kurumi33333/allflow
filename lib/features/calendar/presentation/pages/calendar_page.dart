@@ -110,6 +110,17 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     });
   }
 
+  /// Points the calendar query at the visible month and the active search.
+  void _syncTaskWindow() {
+    final window = calendarTaskWindowFor(_selectedDate, _searchQuery.trim());
+    if (ref.read(calendarTaskWindowProvider) == window) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(calendarTaskWindowProvider.notifier).state =
+          calendarTaskWindowFor(_selectedDate, _searchQuery.trim());
+    });
+  }
+
   void _createTaskAtDate(DateTime date) {
     widget.onCreateTaskAt?.call(
       DateTime(date.year, date.month, date.day, 23, 59),
@@ -403,6 +414,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     final l10n = context.l10n;
     final now = ref.watch(activeNowProvider).value ?? DateTime.now();
     final categoryAnalyzingTaskIds = ref.watch(taskCategoryAnalysisProvider);
+    _syncTaskWindow();
     final calendarDataAsync =
         ref.watch(calendarPageDataProvider(_selectedDate));
     final viewportWidth = AppPageLayoutTokens.contentWidth(
