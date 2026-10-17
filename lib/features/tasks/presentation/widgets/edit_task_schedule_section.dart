@@ -8,6 +8,7 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_task_category_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:allflow/features/tasks/domain/task_category.dart';
 import 'package:allflow/features/tasks/domain/task_recurrence_rule.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
@@ -54,140 +55,88 @@ class EditTaskScheduleSection extends StatelessWidget {
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
     final isOverdue = !isCompleted && dueAt.isBefore(now);
     final deadlineLabel = '截止时间，${formatTaskSubtitle(dueAt)}';
+    final colors = AppColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.cardPadding,
-            AppSpacing.cardPadding,
-            AppSpacing.cardPadding,
-            AppSpacing.xs,
-          ),
-          child: Text(
-            '安排',
-            style: AppTypography.titleLarge.copyWith(
-              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-            ),
-          ),
-        ),
-        AppPressableSurface(
-          onPressed: onPickDeadline,
-          semanticLabel: isOverdue ? '$deadlineLabel，已逾期' : deadlineLabel,
-          customBorder: AppShapes.smoothRect(AppRadius.card),
-          constraints: const BoxConstraints(
-            minHeight: AppActionTokens.editTaskControlMinHeight + 20,
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.cardPadding,
-            vertical: AppSpacing.md,
-          ),
-          child: Row(
+        const EditTaskSectionHeader(title: '安排'),
+        EditTaskSectionCard(
+          isDark: isDark,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(
-                AppIcons.calendar_today_outlined,
-                color: AppColors.of(context).primary,
-                size: 24,
+              EditTaskRow(
+                isDark: isDark,
+                icon: AppIcons.calendar_today_outlined,
+                iconColor: SettingsIconBadge.red,
+                label: l10n.editTaskDeadline,
+                titleAccessory: isOverdue ? AppMetaBadge.overdue() : null,
+                value: formatTaskSubtitle(dueAt),
+                semanticLabel: isOverdue ? '$deadlineLabel，已逾期' : deadlineLabel,
+                onTap: onPickDeadline,
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: AppSpacing.cardPadding +
+                      SettingsIconBadge.size +
+                      AppSpacing.md,
+                  right: AppSpacing.cardPadding,
+                  bottom: AppSpacing.md,
+                ),
+                child: Wrap(
+                  spacing: AppSpacing.sm,
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          l10n.editTaskDeadline,
-                          style: AppTypography.labelBold.copyWith(
-                            color: isDark
-                                ? AppColors.darkTextSecondary
-                                : AppColors.textSecondary,
-                          ),
-                        ),
-                        if (isOverdue) ...[
-                          const SizedBox(width: AppSpacing.xs),
-                          AppMetaBadge.overdue(),
-                        ],
-                      ],
+                    _QuickDeadlineDayButton(
+                      key: const Key('edit-task-quick-date-today'),
+                      isDark: isDark,
+                      label: l10n.commonToday,
+                      selected: _isSameDay(dueAt, today),
+                      onPressed: () => onSetDeadlineDay(today),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      formatTaskSubtitle(dueAt),
-                      style: AppTypography.headlineMedium.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary,
-                      ),
+                    _QuickDeadlineDayButton(
+                      key: const Key('edit-task-quick-date-tomorrow'),
+                      isDark: isDark,
+                      label: l10n.commonTomorrow,
+                      selected: _isSameDay(dueAt, tomorrow),
+                      onPressed: () => onSetDeadlineDay(tomorrow),
                     ),
                   ],
                 ),
               ),
-              Icon(
-                AppIcons.chevron_right,
-                color: isDark
-                    ? AppColors.darkTextTertiary
-                    : AppColors.textTertiary,
-                size: 20,
+              EditTaskDivider(isDark: isDark),
+              if (category case final category?) ...[
+                EditTaskRow(
+                  isDark: isDark,
+                  icon: AppTaskCategoryTokens.icon(category.key),
+                  iconColor: AppTaskCategoryTokens.color(category.key),
+                  label: '任务分类',
+                  value: category.name,
+                  onTap: () => onPickCategory?.call(category),
+                ),
+                EditTaskDivider(isDark: isDark),
+              ],
+              EditTaskRow(
+                isDark: isDark,
+                icon: AppIcons.notifications_outlined,
+                iconColor: SettingsIconBadge.orange,
+                label: l10n.editTaskReminders,
+                value: _reminderSummary(),
+                onTap: onPickReminders,
               ),
+              if (showRecurrencePicker) ...[
+                EditTaskDivider(isDark: isDark),
+                EditTaskRow(
+                  isDark: isDark,
+                  icon: AppIcons.restart_alt_outlined,
+                  iconColor: colors.success,
+                  label: '重复',
+                  value: recurrenceRule?.label ?? '不重复',
+                  onTap: onPickRecurrence,
+                ),
+              ],
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.cardPadding,
-            AppSpacing.xs,
-            AppSpacing.cardPadding,
-            AppSpacing.md,
-          ),
-          child: Wrap(
-            spacing: AppSpacing.sm,
-            children: [
-              _QuickDeadlineDayButton(
-                key: const Key('edit-task-quick-date-today'),
-                isDark: isDark,
-                label: l10n.commonToday,
-                selected: _isSameDay(dueAt, today),
-                onPressed: () => onSetDeadlineDay(today),
-              ),
-              _QuickDeadlineDayButton(
-                key: const Key('edit-task-quick-date-tomorrow'),
-                isDark: isDark,
-                label: l10n.commonTomorrow,
-                selected: _isSameDay(dueAt, tomorrow),
-                onPressed: () => onSetDeadlineDay(tomorrow),
-              ),
-            ],
-          ),
-        ),
-        EditTaskDivider(isDark: isDark),
-        if (category case final category?) ...[
-          EditTaskRow(
-            isDark: isDark,
-            icon: AppTaskCategoryTokens.icon(category.key),
-            label: '任务分类',
-            value: category.name,
-            onTap: () => onPickCategory?.call(category),
-          ),
-          EditTaskDivider(isDark: isDark),
-        ],
-        EditTaskRow(
-          isDark: isDark,
-          icon: AppIcons.notifications_outlined,
-          label: l10n.editTaskReminders,
-          value: _reminderSummary(),
-          onTap: onPickReminders,
-        ),
-        if (showRecurrencePicker) ...[
-          EditTaskDivider(isDark: isDark),
-          EditTaskRow(
-            isDark: isDark,
-            icon: AppIcons.restart_alt_outlined,
-            label: '重复',
-            value: recurrenceRule?.label ?? '不重复',
-            onTap: onPickRecurrence,
-          ),
-        ],
       ],
     );
   }

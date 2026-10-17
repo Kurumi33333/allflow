@@ -288,7 +288,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(EditTaskSectionCard), findsOneWidget);
+    expect(find.byType(EditTaskSectionCard), findsWidgets);
     expect(find.text('安排'), findsOneWidget);
     expect(find.text('备注'), findsOneWidget);
     expect(find.text('带上实验数据'), findsOneWidget);

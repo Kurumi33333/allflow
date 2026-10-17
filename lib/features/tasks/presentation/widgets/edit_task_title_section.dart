@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
@@ -44,19 +45,16 @@ class _EditTaskTitleSectionState extends State<EditTaskTitleSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '任务标题',
-          style: AppTypography.labelBold.copyWith(
-            color:
-                isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
         AppPressableSurface(
           onPressed: _focusNode.requestFocus,
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.cardPadding,
+            vertical: AppSpacing.sm,
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(
-              minHeight: AppActionTokens.editTaskControlMinHeight + 8,
+              minHeight: AppActionTokens.editTaskControlMinHeight,
             ),
             child: Row(
               children: [
@@ -118,18 +116,20 @@ class EditTaskPropertiesSection extends StatelessWidget {
     final l10n = context.l10n;
     return Column(
       children: [
-        _EditTaskSwitchRow(
+        EditTaskSwitchRow(
           isDark: isDark,
           icon: AppIcons.star_outline,
+          color: SettingsIconBadge.orange,
           title: l10n.editTaskImportant,
           value: task.isImportant,
           onTap: onToggleImportant,
         ),
         if (showCompletedToggle) ...[
           EditTaskDivider(isDark: isDark),
-          _EditTaskSwitchRow(
+          EditTaskSwitchRow(
             isDark: isDark,
             icon: AppIcons.check_circle_outline,
+            color: AppColors.of(context).success,
             title: l10n.editTaskCompleted,
             value: task.isCompleted,
             onTap: onToggleCompleted,
@@ -140,10 +140,12 @@ class EditTaskPropertiesSection extends StatelessWidget {
   }
 }
 
-class _EditTaskSwitchRow extends StatelessWidget {
-  const _EditTaskSwitchRow({
+class EditTaskSwitchRow extends StatelessWidget {
+  const EditTaskSwitchRow({
+    super.key,
     required this.isDark,
     required this.icon,
+    required this.color,
     required this.title,
     required this.value,
     required this.onTap,
@@ -151,6 +153,7 @@ class _EditTaskSwitchRow extends StatelessWidget {
 
   final bool isDark;
   final IconData icon;
+  final Color color;
   final String title;
   final bool value;
   final VoidCallback onTap;
@@ -160,16 +163,14 @@ class _EditTaskSwitchRow extends StatelessWidget {
     return AppPressableSurface(
       onPressed: onTap,
       alignment: Alignment.centerLeft,
-      constraints: const BoxConstraints(
-        minHeight: AppActionTokens.editTaskControlMinHeight,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.cardPadding,
+        vertical: AppSpacing.xs,
       ),
+      constraints: const BoxConstraints(minHeight: EditTaskRow.minHeight),
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-            size: 20,
-          ),
+          SettingsIconBadge(icon: icon, color: color),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(

@@ -1,49 +1,73 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 
+/// Inset-grouped white card (iOS Settings/Reminders style), no shadow.
 class EditTaskSectionCard extends StatelessWidget {
   const EditTaskSectionCard({
     super.key,
     required this.isDark,
     required this.child,
-    this.padding = const EdgeInsets.all(AppSpacing.cardPaddingLarge),
+    this.padding = EdgeInsets.zero,
     this.backgroundColor,
-    this.borderColor,
   });
 
   final bool isDark;
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? backgroundColor;
-  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: padding,
+      clipBehavior: Clip.antiAlias,
       decoration: ShapeDecoration(
-        color: backgroundColor ??
-            (isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised),
-        shape: AppShapes.smoothRect(
-          AppRadius.card,
-          side: BorderSide(
-            color: borderColor ??
-                (isDark
-                    ? AppColors.darkBorder
-                    : AppColors.border.withValues(alpha: 0.7)),
-          ),
-        ),
-        shadows: isDark ? null : AppShadows.surfaceCardInline,
+        color: backgroundColor ?? AppColors.of(context).surfaceRaised,
+        shape: AppShapes.smoothRect(AppSpacing.lg),
       ),
       child: child,
+    );
+  }
+}
+
+/// Bold section header shown above a grouped card.
+class EditTaskSectionHeader extends StatelessWidget {
+  const EditTaskSectionHeader({super.key, required this.title, this.trailing});
+
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xs,
+        AppSpacing.none,
+        AppSpacing.xs,
+        AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: AppTypography.titleMedium.copyWith(
+                color: colors.textPrimary,
+              ),
+            ),
+          ),
+          if (trailing case final trailing?) trailing,
+        ],
+      ),
     );
   }
 }
@@ -152,54 +176,62 @@ class EditTaskRow extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onTap,
+    this.iconColor,
+    this.titleAccessory,
+    this.semanticLabel,
   });
+
+  static const double minHeight = 52;
 
   final bool isDark;
   final IconData icon;
   final String label;
   final String value;
   final VoidCallback onTap;
+  final Color? iconColor;
+  final Widget? titleAccessory;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return AppPressableSurface(
       onPressed: onTap,
+      semanticLabel: semanticLabel,
+      alignment: Alignment.centerLeft,
+      constraints: const BoxConstraints(minHeight: minHeight),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.cardPadding,
-        vertical: AppSpacing.md2,
+        vertical: AppSpacing.sm,
       ),
       child: Row(
         children: [
-          EditTaskLeadingIcon(isDark: isDark, icon: icon),
+          SettingsIconBadge(icon: icon, color: iconColor ?? colors.primary),
           const SizedBox(width: AppSpacing.md),
+          Text(
+            label,
+            style: AppTypography.cardTitle.copyWith(color: colors.textPrimary),
+          ),
+          if (titleAccessory case final accessory?) ...[
+            const SizedBox(width: AppSpacing.xs),
+            accessory,
+          ],
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: AppTypography.label.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextTertiary
-                        : AppColors.textTertiary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.micro),
-                Text(
-                  value,
-                  style: AppTypography.titleMedium.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.bodyMedium.copyWith(
+                color: colors.textSecondary,
+              ),
             ),
           ),
+          const SizedBox(width: AppSpacing.xs),
           Icon(
             AppIcons.chevron_right,
-            color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+            color: colors.textTertiary,
             size: AppIconTokens.iconSizeSm,
           ),
         ],
@@ -208,20 +240,23 @@ class EditTaskRow extends StatelessWidget {
   }
 }
 
+/// Hairline divider between rows of a grouped card. [indented] aligns it with
+/// the row text, right of the icon badge.
 class EditTaskDivider extends StatelessWidget {
-  const EditTaskDivider({super.key, required this.isDark});
+  const EditTaskDivider(
+      {super.key, required this.isDark, this.indented = true});
 
   final bool isDark;
+  final bool indented;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.cardPadding),
-      child: Divider(
-        height: 1,
-        thickness: 1,
-        color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
-      ),
+    return Divider(
+      height: 1,
+      indent: AppSpacing.cardPadding +
+          (indented ? SettingsIconBadge.size + AppSpacing.md : 0),
+      endIndent: 0,
+      color: AppColors.of(context).border,
     );
   }
 }

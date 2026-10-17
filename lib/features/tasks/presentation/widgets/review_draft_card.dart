@@ -2,6 +2,10 @@ import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
+import 'package:allflow/core/theme/app_task_category_tokens.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
+import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_widgets.dart';
+import 'package:allflow/features/tasks/presentation/widgets/edit_task_title_section.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -10,7 +14,6 @@ import 'package:allflow/features/tasks/domain/task_category_presets.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
-import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -29,14 +32,12 @@ class ReviewDraftCard extends StatelessWidget {
     required this.onPickDate,
     required this.onPickTime,
     required this.onPickCategory,
-    this.borderColor,
   });
 
   final Task task;
   final bool isDark;
   final String confidence;
   final Color confidenceColor;
-  final Color? borderColor;
   final VoidCallback onDelete;
   final ValueChanged<bool> onToggleImportant;
   final VoidCallback onOpen;
@@ -47,185 +48,134 @@ class ReviewDraftCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = AppColors.of(context);
     final dueDate = DateFormat('yyyy-MM-dd', 'zh_CN').format(task.dueAt);
     final time = formatPeriodTime(task.dueAt);
     final category = TaskCategoryPresets.categoryForTask(task);
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.cardPaddingLarge),
-      decoration: ShapeDecoration(
-        color: isDark ? AppColors.darkSurfaceRaised : AppColors.surfaceRaised,
-        shape: AppShapes.smoothRect(
-          AppRadius.card,
-          side: BorderSide(
-            color: borderColor ??
-                (isDark
-                    ? AppColors.darkBorder
-                    : AppColors.border.withValues(alpha: 0.7)),
-          ),
-        ),
-      ),
+    return EditTaskSectionCard(
+      isDark: isDark,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Icon(AppIcons.auto_awesome, color: confidenceColor, size: 16),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                confidence,
-                style: AppTypography.captionBold.copyWith(
-                  color: confidenceColor,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.cardPadding,
+              AppSpacing.sm,
+              AppSpacing.sm,
+              AppSpacing.none,
+            ),
+            child: Row(
+              children: [
+                DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: confidenceColor.withValues(alpha: 0.12),
+                    shape: AppShapes.smoothRect(AppRadius.chip),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm2,
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          AppIcons.auto_awesome,
+                          color: confidenceColor,
+                          size: 14,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(
+                          confidence,
+                          style: AppTypography.captionBold.copyWith(
+                            color: confidenceColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-              const Spacer(),
-              AppIconButton(
-                icon: AppIcons.delete_outline,
-                tooltip: '删除',
-                variant: AppActionVariant.danger,
-                size: AppActionSize.sm,
-                iconSize: AppIconTokens.iconSizeSm,
-                onPressed: onDelete,
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            l10n.draftsTaskTitle,
-            style: AppTypography.captionBold.copyWith(
-              color:
-                  isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
+                const Spacer(),
+                AppIconButton(
+                  icon: AppIcons.delete_outline,
+                  tooltip: '删除',
+                  variant: AppActionVariant.danger,
+                  size: AppActionSize.sm,
+                  iconSize: AppIconTokens.iconSizeSm,
+                  shadowEnabled: false,
+                  onPressed: onDelete,
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          _InputBox(AppIcons.edit_outlined, task.title, isDark, onTap: onOpen),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.draftsDueDate,
-                      style: AppTypography.captionBold.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextTertiary
-                            : AppColors.textTertiary,
-                      ),
+          AppPressableSurface(
+            onPressed: onOpen,
+            alignment: Alignment.centerLeft,
+            semanticLabel: l10n.draftsTaskTitle,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.cardPadding,
+              AppSpacing.xs,
+              AppSpacing.cardPadding,
+              AppSpacing.md,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    task.title,
+                    style: AppTypography.titleLarge.copyWith(
+                      color: colors.textPrimary,
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _InputBox(
-                      AppIcons.calendar_today_outlined,
-                      dueDate,
-                      isDark,
-                      onTap: onPickDate,
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.draftsTime,
-                      style: AppTypography.captionBold.copyWith(
-                        color: isDark
-                            ? AppColors.darkTextTertiary
-                            : AppColors.textTertiary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _InputBox(
-                      AppIcons.access_time_outlined,
-                      time,
-                      isDark,
-                      onTap: onPickTime,
-                    ),
-                  ],
+                const SizedBox(width: AppSpacing.sm),
+                Icon(
+                  AppIcons.chevron_right,
+                  color: colors.textTertiary,
+                  size: AppIconTokens.iconSizeSm,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Row(
-            children: [
-              AppPressableSurface(
-                onPressed: onPickCategory,
-                semanticLabel: '修改任务分类',
-                child: AppMetaBadge.category(
-                  label: category.name,
-                  categoryKey: category.key,
-                ),
-              ),
-              const Spacer(),
-              Switch(
-                value: task.isImportant,
-                onChanged: onToggleImportant,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                l10n.draftsImportant,
-                style: AppTypography.meta.copyWith(
-                  color: isDark
-                      ? AppColors.darkTextTertiary
-                      : AppColors.textTertiary,
-                ),
-              ),
-            ],
+          EditTaskDivider(isDark: isDark, indented: false),
+          EditTaskRow(
+            isDark: isDark,
+            icon: AppIcons.calendar_today_outlined,
+            iconColor: SettingsIconBadge.red,
+            label: l10n.draftsDueDate,
+            value: dueDate,
+            onTap: onPickDate,
+          ),
+          EditTaskDivider(isDark: isDark),
+          EditTaskRow(
+            isDark: isDark,
+            icon: AppIcons.access_time_outlined,
+            label: l10n.draftsTime,
+            value: time,
+            onTap: onPickTime,
+          ),
+          EditTaskDivider(isDark: isDark),
+          EditTaskRow(
+            isDark: isDark,
+            icon: AppTaskCategoryTokens.icon(category.key),
+            iconColor: AppTaskCategoryTokens.color(category.key),
+            label: '分类',
+            value: category.name,
+            semanticLabel: '修改任务分类',
+            onTap: onPickCategory,
+          ),
+          EditTaskDivider(isDark: isDark),
+          EditTaskSwitchRow(
+            isDark: isDark,
+            icon: AppIcons.star_outline,
+            color: SettingsIconBadge.orange,
+            title: l10n.draftsImportant,
+            value: task.isImportant,
+            onTap: () => onToggleImportant(!task.isImportant),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _InputBox extends StatelessWidget {
-  const _InputBox(this.icon, this.value, this.isDark, {this.onTap});
-
-  final IconData icon;
-  final String value;
-  final bool isDark;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final box = Container(
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md3, vertical: AppSpacing.md3),
-      decoration: ShapeDecoration(
-        color: isDark
-            ? AppColors.darkSurfaceSecondary
-            : AppColors.surfaceSecondary,
-        shape: AppShapes.smoothRect(AppRadius.sm),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            icon,
-            size: AppIconTokens.smPlus,
-            color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-          ),
-          const SizedBox(width: AppSpacing.md3),
-          Expanded(
-            child: Text(
-              value,
-              style: AppTypography.bodyMedium.copyWith(
-                color:
-                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (onTap == null) return box;
-    return AppPressableSurface(
-      onPressed: onTap,
-      child: box,
     );
   }
 }
