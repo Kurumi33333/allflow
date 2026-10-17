@@ -7,6 +7,9 @@ abstract final class AppSlidableTokens {
   static const double rowRadius = AppRadius.taskCard;
   static const double cardBorderAlpha = 0.55;
   static const double hairlineThickness = 0.5;
+
+  /// Layout height reserved for a row separator (same as the 1px border).
+  static const double dividerExtent = 1;
   static const double capsuleHeight = AppSpacing.xxl;
   static const double labeledActionWidth =
       AppSpacing.xxl + AppSpacing.md + AppSpacing.sm;

@@ -159,18 +159,25 @@ class _AppSlidableMovingSurface extends StatelessWidget {
         dividerIndent != null) {
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: horizontalInset),
-        child: Stack(
+        child: Column(
           key: AppSlidableTaskRow.surfaceKey,
-          fit: StackFit.passthrough,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             child,
             if (showBottomDivider)
-              Positioned(
-                left: dividerIndent,
-                right: 0,
-                bottom: 0,
-                height: AppSlidableTokens.hairlineThickness,
-                child: ColoredBox(color: colors.border),
+              Padding(
+                padding: EdgeInsets.only(left: dividerIndent!),
+                child: SizedBox(
+                  height: AppSlidableTokens.dividerExtent,
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: SizedBox(
+                      height: AppSlidableTokens.hairlineThickness,
+                      width: double.infinity,
+                      child: ColoredBox(color: colors.border),
+                    ),
+                  ),
+                ),
               ),
           ],
         ),
