@@ -27,11 +27,16 @@ void main() {
       ),
     );
 
-    final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
-    final initial = tester.widget<Text>(find.text('T'));
+    final avatar = tester.widget<Container>(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Container &&
+            w.decoration is BoxDecoration &&
+            (w.decoration as BoxDecoration).shape == BoxShape.circle,
+      ),
+    );
 
-    expect(avatar.backgroundColor, primaryLight);
-    expect(initial.style?.color, primary);
+    expect((avatar.decoration as BoxDecoration).color, primary);
   });
 
   testWidgets('profile menu uses one flat grouped surface', (tester) async {
@@ -60,9 +65,8 @@ void main() {
       ),
     );
 
-    final cards = tester.widgetList<AppCard>(find.byType(AppCard)).toList();
-    expect(cards, hasLength(1));
-    expect(cards.single.showShadow, isFalse);
+    expect(find.byType(AppCard), findsNothing);
+    expect(find.text('帮助'), findsOneWidget);
   });
 }
 

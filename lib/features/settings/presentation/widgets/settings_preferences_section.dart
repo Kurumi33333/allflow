@@ -1,3 +1,4 @@
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_theme_preset.dart';
@@ -53,6 +54,7 @@ class SettingsPreferencesSection extends StatelessWidget {
         SettingsActionRow(
           isDark: isDark,
           icon: AppIcons.palette_outlined,
+          badgeColor: SettingsIconBadge.purple,
           title: l10n.settingsAppTheme,
           trailingValue: _themeLabel(state.themeMode),
           onTap: () => openSettingsDetail(
@@ -75,6 +77,7 @@ class SettingsPreferencesSection extends StatelessWidget {
         SettingsActionRow(
           isDark: isDark,
           icon: AppIcons.notifications_outlined,
+          badgeColor: SettingsIconBadge.red,
           title: l10n.settingsDefaultReminders,
           trailingValue: _reminderCountLabel(state),
           onTap: () => openSettingsDetail(
@@ -105,6 +108,7 @@ class SettingsPreferencesSection extends StatelessWidget {
         SettingsSwitchRow(
           isDark: isDark,
           icon: AppIcons.motion_photos_off_outlined,
+          badgeColor: SettingsIconBadge.gray,
           title: l10n.settingsReduceMotion,
           value: state.reduceMotion,
           onChanged: onReduceMotionChanged,
@@ -118,6 +122,7 @@ class SettingsPreferencesSection extends StatelessWidget {
         SettingsSwitchRow(
           isDark: isDark,
           icon: AppIcons.bolt_outlined,
+          badgeColor: SettingsIconBadge.green,
           title: l10n.settingsHighRefreshRate,
           value: state.highRefreshRate,
           onChanged: onHighRefreshRateChanged,
@@ -131,6 +136,7 @@ class SettingsPreferencesSection extends StatelessWidget {
         SettingsActionRow(
           isDark: isDark,
           icon: AppIcons.summarize_outlined,
+          badgeColor: SettingsIconBadge.orange,
           title: l10n.settingsDailySummary,
           trailingValue:
               state.dailySummaryEnabled ? state.dailySummaryTimeLabel : '关闭',
