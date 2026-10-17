@@ -66,6 +66,30 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
   DateTime? _captureInitialDueAt;
   DateTime? _calendarFocusDate;
   var _calendarFocusRequest = 0;
+
+  // Page widgets are cached so a setState here (tab switch, quick-capture
+  // typing, panel toggles) does not hand the tab pages new widget instances
+  // and rebuild their whole subtrees. Recreate only when their inputs change.
+  late final Widget _inboxPage = InboxPage(
+    onOpenCalendarDate: _openCalendarForDate,
+    onSelectionModeChanged: _handleInboxSelectionModeChanged,
+  );
+  Widget? _calendarPage;
+  int? _calendarPageRequest;
+
+  Widget get _cachedCalendarPage {
+    if (_calendarPage == null ||
+        _calendarPageRequest != _calendarFocusRequest) {
+      _calendarPageRequest = _calendarFocusRequest;
+      _calendarPage = CalendarPage(
+        focusDate: _calendarFocusDate,
+        focusDateRequest: _calendarFocusRequest,
+        onCreateTaskAt: _openCaptureAt,
+      );
+    }
+    return _calendarPage!;
+  }
+
   CaptureVoiceState _quickCaptureVoiceState = CaptureVoiceState.idle;
   var _isDisposing = false;
   bool _sharedCaptureOpenScheduled = false;
@@ -486,16 +510,9 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
     return MainNavigationShell(
       selectedIndex: _selectedIndex,
       pages: [
-        InboxPage(
-          onOpenCalendarDate: _openCalendarForDate,
-          onSelectionModeChanged: _handleInboxSelectionModeChanged,
-        ),
+        _inboxPage,
         if (_visitedIndexes.contains(_calendarIndex))
-          CalendarPage(
-            focusDate: _calendarFocusDate,
-            focusDateRequest: _calendarFocusRequest,
-            onCreateTaskAt: _openCaptureAt,
-          )
+          _cachedCalendarPage
         else
           const SizedBox.shrink(),
         if (_visitedIndexes.contains(_spacesIndex))
