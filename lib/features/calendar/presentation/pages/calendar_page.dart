@@ -1,4 +1,3 @@
-import 'package:allflow/core/providers/sync_provider.dart';
 import 'dart:async';
 
 import 'package:allflow/core/l10n/context_l10n.dart';
@@ -695,7 +694,6 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
     return AppSlidableActionScope(
       child: AppLargeTitlePageScaffold(
-        onRefresh: () => ref.read(syncSchedulerProvider).syncNow(),
         title: l10n.navCalendar,
         backgroundColor: InboxPageTokens.canvas(context),
         overlays: [
