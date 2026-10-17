@@ -1,8 +1,14 @@
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/shared/widgets/app_edge_fade.dart';
 import 'package:flutter/material.dart';
-import 'package:soft_edge_blur/soft_edge_blur.dart';
 
+/// Fades the top and/or bottom edge of [child] into a tint so content
+/// scrolling under the chrome dissolves toward the screen edge.
+///
+/// This used to blur the edge with soft_edge_blur, which re-rendered the whole
+/// scroll view into an offscreen image every frame. A scroll benchmark ran
+/// about three times as many frames with the tint alone, so the edge is now a
+/// plain gradient over the untouched child.
 class AppSoftEdgeBlur extends StatelessWidget {
   const AppSoftEdgeBlur({
     super.key,
@@ -40,35 +46,45 @@ class AppSoftEdgeBlur extends StatelessWidget {
             visibleUntil: visibleUntil,
           ),
         ];
-    return SoftEdgeBlur(
-      edges: [
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        child,
         for (final edge in resolvedEdges)
-          EdgeBlur(
-            type: switch (edge.direction) {
-              AppEdgeFadeDirection.top => EdgeType.topEdge,
-              AppEdgeFadeDirection.bottom => EdgeType.bottomEdge,
-            },
-            size: edge.edgeExtent,
-            sigma: edge.blurSigma ?? AppPageLayoutTokens.softEdgeBlurSigma,
-            tintColor: edge.tintColor,
-            controlPoints: [
-              ControlPoint(
-                position: AppPageLayoutTokens.softEdgeVisibleStop,
-                type: ControlPointType.visible,
-              ),
-              if (edge.visibleUntil case final visibleUntil?)
-                ControlPoint(
-                  position: visibleUntil,
-                  type: ControlPointType.visible,
-                ),
-              ControlPoint(
-                position: AppPageLayoutTokens.softEdgeTransparentStop,
-                type: ControlPointType.transparent,
-              ),
-            ],
-          ),
+          if (edge.edgeExtent > 0 && edge.tintColor != null)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: edge.direction == AppEdgeFadeDirection.top ? 0 : null,
+              bottom: edge.direction == AppEdgeFadeDirection.bottom ? 0 : null,
+              height: edge.edgeExtent,
+              child: IgnorePointer(child: _EdgeTint(edge: edge)),
+            ),
       ],
-      child: child,
+    );
+  }
+}
+
+class _EdgeTint extends StatelessWidget {
+  const _EdgeTint({required this.edge});
+
+  final AppSoftEdgeBlurEdge edge;
+
+  @override
+  Widget build(BuildContext context) {
+    final atTop = edge.direction == AppEdgeFadeDirection.top;
+    final tint = edge.tintColor!;
+    final solid = (edge.visibleUntil ?? AppPageLayoutTokens.softEdgeVisibleStop)
+        .clamp(0.0, AppPageLayoutTokens.softEdgeTransparentStop);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: atTop ? Alignment.topCenter : Alignment.bottomCenter,
+          end: atTop ? Alignment.bottomCenter : Alignment.topCenter,
+          colors: [tint, tint, tint.withValues(alpha: 0)],
+          stops: [0, solid, AppPageLayoutTokens.softEdgeTransparentStop],
+        ),
+      ),
     );
   }
 }
@@ -79,12 +95,10 @@ class AppSoftEdgeBlurEdge {
     required this.edgeExtent,
     this.tintColor,
     this.visibleUntil,
-    this.blurSigma,
   });
 
   final AppEdgeFadeDirection direction;
   final double edgeExtent;
   final Color? tintColor;
   final double? visibleUntil;
-  final double? blurSigma;
 }

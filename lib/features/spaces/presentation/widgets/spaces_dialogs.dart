@@ -1,3 +1,4 @@
+import 'package:allflow/shared/widgets/app_dialog.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
@@ -9,14 +10,14 @@ import 'package:flutter/material.dart';
 typedef CreateSpaceResult = ({String name, String type});
 
 Future<CreateSpaceResult?> showCreateSpaceDialog(BuildContext context) {
-  return showDialog<CreateSpaceResult>(
+  return showAppDialog<CreateSpaceResult>(
     context: context,
     builder: (_) => const _CreateSpaceDialog(),
   );
 }
 
 Future<String?> showJoinSpaceDialog(BuildContext context) {
-  return showDialog<String>(
+  return showAppDialog<String>(
     context: context,
     builder: (_) => const _JoinSpaceDialog(),
   );

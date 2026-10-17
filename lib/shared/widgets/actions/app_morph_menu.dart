@@ -9,6 +9,7 @@ import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/shared/widgets/actions/app_context_menu.dart';
+import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -238,8 +239,8 @@ class _MorphMenuPageState<T> extends State<_MorphMenuPage<T>> {
                                 maxWidth: geometry.menu.width,
                                 minHeight: geometry.menu.height,
                                 maxHeight: geometry.menu.height,
-                                child: Opacity(
-                                  opacity: rowsOpacity,
+                                child: AppMotionOpacityValue(
+                                  value: rowsOpacity,
                                   child: IgnorePointer(
                                     ignoring: !_open || rowsOpacity < 0.6,
                                     child: child,
@@ -253,8 +254,8 @@ class _MorphMenuPageState<T> extends State<_MorphMenuPage<T>> {
                                   alignment: geometry.cornerAlignment,
                                   child: SizedBox.fromSize(
                                     size: geometry.source.size,
-                                    child: Opacity(
-                                      opacity: iconOpacity,
+                                    child: AppMotionOpacityValue(
+                                      value: iconOpacity,
                                       child: Center(
                                         child: Icon(
                                           route.icon,

@@ -13,7 +13,6 @@ abstract final class AppPageLayoutTokens {
   static const double defaultBottomInsetExtra = 136;
   static const double headerActionContentGap = AppSpacing.md;
   static const double headerSectionContentGap = AppSpacing.sectionGap;
-  static const double softEdgeBlurSigma = 18;
   static const double softEdgeTintAlpha = 0.08;
   static const double softEdgeVisibleStop = 0;
   static const double softEdgeTransparentStop = 1;

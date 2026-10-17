@@ -5,7 +5,9 @@ import 'package:allflow/shared/widgets/app_edge_fade.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/app_page_scaffold.dart';
 import 'package:allflow/shared/widgets/app_soft_edge_blur.dart';
+import 'package:flutter/cupertino.dart' show CupertinoSliverRefreshControl;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class AppLargeTitlePageScaffold extends StatefulWidget {
   const AppLargeTitlePageScaffold({
@@ -20,6 +22,7 @@ class AppLargeTitlePageScaffold extends StatefulWidget {
     this.backgroundColor,
     this.physics = const BouncingScrollPhysics(),
     this.controller,
+    this.onRefresh,
   });
 
   static const overlayChromeKey = Key('app-large-title-overlay-chrome');
@@ -34,6 +37,9 @@ class AppLargeTitlePageScaffold extends StatefulWidget {
   final Color? backgroundColor;
   final ScrollPhysics physics;
   final ScrollController? controller;
+
+  /// Enables iOS-style pull-to-refresh below the title header.
+  final Future<void> Function()? onRefresh;
 
   @override
   State<AppLargeTitlePageScaffold> createState() =>
@@ -125,6 +131,13 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
             collapsedHeight: AppLargeTitleTokens.collapsedHeight,
             showCollapsedChrome: false,
           ),
+          if (widget.onRefresh != null)
+            CupertinoSliverRefreshControl(
+              onRefresh: () {
+                HapticFeedback.lightImpact();
+                return widget.onRefresh!();
+              },
+            ),
           ...widget.slivers,
         ],
       ),
@@ -209,15 +222,12 @@ class _LargeTitleScrollEdgeBlur extends StatelessWidget {
         AppSoftEdgeBlurEdge(
           direction: AppEdgeFadeDirection.top,
           edgeExtent: topEdgeExtent,
-          blurSigma: AppLargeTitleTokens.topEdgeBlurSigma *
-              MediaQuery.devicePixelRatioOf(context),
           tintColor: topTintColor,
           visibleUntil: topVisibleUntil.toDouble(),
         ),
         AppSoftEdgeBlurEdge(
           direction: AppEdgeFadeDirection.bottom,
           edgeExtent: AppLargeTitleTokens.bottomEdgeBlurExtent,
-          blurSigma: AppLargeTitleTokens.bottomEdgeBlurSigma,
           tintColor: tintColor,
         ),
       ],
