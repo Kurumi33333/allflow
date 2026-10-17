@@ -10,6 +10,7 @@ import 'package:allflow/features/profile/presentation/widgets/profile_menu_secti
 import 'package:allflow/features/profile/presentation/widgets/profile_user_card.dart';
 import 'package:allflow/features/profile/presentation/pages/help_feedback_page.dart';
 import 'package:allflow/features/settings/presentation/providers/app_metadata_provider.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
@@ -61,6 +62,7 @@ class ProfilePage extends ConsumerWidget {
                     l10n.settingsTitle,
                     '',
                     ProfileMenuAction.settings,
+                    iconColor: SettingsIconBadge.gray,
                   ),
                   ProfileMenuItemData(
                     AppIcons.help_outline,
@@ -77,7 +79,15 @@ class ProfilePage extends ConsumerWidget {
                           : packageInfo.version + '+' + packageInfo.buildNumber,
                     ),
                     ProfileMenuAction.about,
+                    iconColor: SettingsIconBadge.indigo,
                   ),
+                ],
+                onAction: (context, action) =>
+                    _handleMenuAction(context, action, packageInfo),
+              ),
+              const SizedBox(height: AppSpacing.blockGap),
+              ProfileMenuSection(
+                items: [
                   ProfileMenuItemData(
                     AppIcons.logout,
                     l10n.profileLogout,

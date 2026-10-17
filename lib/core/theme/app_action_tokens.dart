@@ -31,7 +31,7 @@ abstract final class AppActionTokens {
   static const double iconBtnIconSizeLg = 24;
 
   static const double settingsRowHeight = 56;
-  static const double settingsDividerIndent = 56;
+  static const double settingsDividerIndent = 62;
   static const double editTaskControlMinHeight = 52;
 
   static const double captureFabSize = 56;

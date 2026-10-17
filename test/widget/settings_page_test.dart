@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_theme_preset.dart';
 import 'package:allflow/features/settings/presentation/pages/settings_page.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_provider.dart';
@@ -58,7 +59,7 @@ void main() {
 
     expect(appCards, isNotEmpty);
     for (final card in appCards) {
-      expect(card.borderRadius ?? AppRadius.card, AppRadius.pageOptionCard);
+      expect(card.borderRadius ?? AppRadius.card, AppSpacing.lg);
     }
 
     final themeRow = find.ancestor(
@@ -114,8 +115,7 @@ void main() {
           )
           .first,
     );
-    expect(
-        profileCard.borderRadius ?? AppRadius.card, AppRadius.pageOptionCard);
+    expect(profileCard.borderRadius ?? AppRadius.card, AppSpacing.lg);
   });
 
   testWidgets('settings page uses shared large title header', (tester) async {

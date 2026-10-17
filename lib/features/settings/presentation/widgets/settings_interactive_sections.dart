@@ -1,10 +1,10 @@
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_motion.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/l10n/app_localizations.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
@@ -49,10 +49,10 @@ class SettingsSectionCard extends StatelessWidget {
       shapedChildren.add(
         _SettingsRowInkShape(
           borderRadius: AppShapes.smoothBorderRadiusOnly(
-            topLeft: isFirst ? AppRadius.pageOptionCard : 0,
-            topRight: isFirst ? AppRadius.pageOptionCard : 0,
-            bottomLeft: isLast ? AppRadius.pageOptionCard : 0,
-            bottomRight: isLast ? AppRadius.pageOptionCard : 0,
+            topLeft: isFirst ? AppSpacing.lg : 0,
+            topRight: isFirst ? AppSpacing.lg : 0,
+            bottomLeft: isLast ? AppSpacing.lg : 0,
+            bottomRight: isLast ? AppSpacing.lg : 0,
           ),
           child: child,
         ),
@@ -61,12 +61,12 @@ class SettingsSectionCard extends StatelessWidget {
 
     return AppCard(
       padding: EdgeInsets.zero,
-      borderRadius: AppRadius.pageOptionCard,
+      borderRadius: AppSpacing.lg,
       showShadow: false,
       backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.card,
       child: Material(
         color: Colors.transparent,
-        shape: AppShapes.smoothRect(AppRadius.pageOptionCard),
+        shape: AppShapes.smoothRect(AppSpacing.lg),
         clipBehavior: Clip.antiAlias,
         child: Column(children: shapedChildren),
       ),
@@ -86,6 +86,7 @@ class SettingsActionRow extends StatelessWidget {
     required this.trailing,
     this.dense = false,
     this.waitForInkFeedback = true,
+    this.badgeColor,
   });
 
   final bool isDark;
@@ -97,6 +98,7 @@ class SettingsActionRow extends StatelessWidget {
   final Widget trailing;
   final bool dense;
   final bool waitForInkFeedback;
+  final Color? badgeColor;
 
   @override
   Widget build(BuildContext context) {
@@ -104,10 +106,9 @@ class SettingsActionRow extends StatelessWidget {
     final borderRadius = _SettingsRowInkShape.maybeOf(context);
 
     return AppActionRow(
-      leading: Icon(
-        icon,
-        color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-        size: AppIconTokens.iconSizeMd,
+      leading: SettingsIconBadge(
+        icon: icon,
+        color: badgeColor ?? AppColors.of(context).primary,
       ),
       title: title,
       subtitle: subtitle,
@@ -139,6 +140,7 @@ class SettingsSwitchRow extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.dense = false,
+    this.badgeColor,
   });
 
   final bool isDark;
@@ -148,12 +150,14 @@ class SettingsSwitchRow extends StatelessWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
   final bool dense;
+  final Color? badgeColor;
 
   @override
   Widget build(BuildContext context) {
     return SettingsActionRow(
       isDark: isDark,
       icon: icon,
+      badgeColor: badgeColor,
       title: title,
       subtitle: subtitle,
       onTap: onChanged == null ? null : () => onChanged!(!value),
@@ -235,7 +239,7 @@ void openSettingsDetail(
         child: wrapChild
             ? AppCard(
                 padding: const EdgeInsets.all(AppSpacing.cardPadding),
-                borderRadius: AppRadius.pageOptionCard,
+                borderRadius: AppSpacing.lg,
                 showShadow: false,
                 child: child,
               )

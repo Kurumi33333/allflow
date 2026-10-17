@@ -1,12 +1,11 @@
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
-import 'package:allflow/shared/widgets/app_card.dart';
+import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
-import 'package:allflow/core/theme/app_icons.dart';
 
 enum ProfileMenuAction { settings, help, about, logout }
 
@@ -31,72 +30,65 @@ class ProfileMenuItemData {
 class ProfileMenuSection extends StatelessWidget {
   const ProfileMenuSection({
     super.key,
-    required this.title,
+    this.title,
     required this.items,
     required this.onAction,
   });
 
-  final String title;
+  static const double _cardRadius = AppSpacing.lg;
+  static const double _rowMinHeight = 56;
+
+  final String? title;
   final List<ProfileMenuItemData> items;
   final void Function(BuildContext context, ProfileMenuAction action) onAction;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
+    final title = this.title;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(
-            left: AppSpacing.xs,
-            top: AppSpacing.sm,
-            bottom: AppSpacing.xs,
-          ),
-          child: Text(
-            title,
-            style: AppTypography.captionBold.copyWith(
-              color: isDark
-                  ? AppColors.darkTextSecondary
-                  : AppColors.textSecondary,
-              letterSpacing: 0.4,
+        if (title != null)
+          Padding(
+            padding: const EdgeInsets.only(
+              left: AppSpacing.xs,
+              bottom: AppSpacing.sm,
+            ),
+            child: Text(
+              title,
+              style: AppTypography.titleMedium.copyWith(
+                color: colors.textPrimary,
+              ),
             ),
           ),
-        ),
-        AppCard(
-          padding: EdgeInsets.zero,
-          borderRadius: AppRadius.pageOptionCard,
-          showShadow: false,
-          backgroundColor:
-              isDark ? AppColors.darkSurfaceRaised : AppColors.card,
+        Material(
+          color: colors.surfaceRaised,
+          shape: AppShapes.smoothRect(_cardRadius),
+          clipBehavior: Clip.antiAlias,
           child: Column(
-            children: items.asMap().entries.map((entry) {
-              final isFirst = entry.key == 0;
-              final isLast = entry.key == items.length - 1;
-              final borderRadius = AppShapes.smoothBorderRadiusOnly(
-                topLeft: isFirst ? AppRadius.pageOptionCard : 0,
-                topRight: isFirst ? AppRadius.pageOptionCard : 0,
-                bottomLeft: isLast ? AppRadius.pageOptionCard : 0,
-                bottomRight: isLast ? AppRadius.pageOptionCard : 0,
-              );
-              return Column(
-                children: [
-                  _ProfileMenuItem(
-                    item: entry.value,
-                    onTap: () => onAction(context, entry.value.action),
-                    borderRadius: borderRadius,
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                _ProfileMenuItem(
+                  item: items[i],
+                  onTap: () => onAction(context, items[i].action),
+                  borderRadius: AppShapes.smoothBorderRadiusOnly(
+                    topLeft: i == 0 ? _cardRadius : 0,
+                    topRight: i == 0 ? _cardRadius : 0,
+                    bottomLeft: i == items.length - 1 ? _cardRadius : 0,
+                    bottomRight: i == items.length - 1 ? _cardRadius : 0,
                   ),
-                  if (!isLast)
-                    Divider(
-                      height: 1,
-                      indent: AppSpacing.cardPadding,
-                      endIndent: AppSpacing.cardPadding,
-                      color: isDark
-                          ? AppColors.darkBorder
-                          : AppColors.borderSubtle,
-                    ),
-                ],
-              );
-            }).toList(),
+                ),
+                if (i < items.length - 1)
+                  Divider(
+                    height: 1,
+                    indent: AppSpacing.cardPadding +
+                        SettingsIconBadge.size +
+                        AppSpacing.md,
+                    color: colors.border,
+                  ),
+              ],
+            ],
           ),
         ),
       ],
@@ -117,26 +109,37 @@ class _ProfileMenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final destructiveColor =
-        item.destructive ? AppColors.of(context).error : null;
+    final colors = AppColors.of(context);
+    final hasSubtitle = item.subtitle.isNotEmpty;
+
+    if (item.destructive) {
+      return AppPressableSurface(
+        onPressed: onTap,
+        borderRadius: borderRadius,
+        constraints:
+            const BoxConstraints(minHeight: ProfileMenuSection._rowMinHeight),
+        child: Text(
+          item.title,
+          style: AppTypography.titleMedium.copyWith(color: colors.error),
+        ),
+      );
+    }
+
     return AppPressableSurface(
       onPressed: onTap,
       borderRadius: borderRadius,
+      alignment: Alignment.centerLeft,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.cardPadding,
-        vertical: AppSpacing.md,
+        vertical: AppSpacing.sm,
       ),
+      constraints:
+          const BoxConstraints(minHeight: ProfileMenuSection._rowMinHeight),
       child: Row(
         children: [
-          Icon(
-            item.icon,
-            size: 20,
-            color: destructiveColor ??
-                item.iconColor ??
-                (isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.textSecondary),
+          SettingsIconBadge(
+            icon: item.icon,
+            color: item.iconColor ?? colors.primary,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -145,33 +148,22 @@ class _ProfileMenuItem extends StatelessWidget {
               children: [
                 Text(
                   item.title,
-                  style: AppTypography.cardTitle.copyWith(
-                    color: destructiveColor ??
-                        (isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary),
-                  ),
+                  style: AppTypography.cardTitle
+                      .copyWith(color: colors.textPrimary),
                 ),
-                if (item.subtitle.isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                if (hasSubtitle) ...[
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     item.subtitle,
-                    style: AppTypography.meta.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextTertiary
-                          : AppColors.textTertiary,
-                    ),
+                    style:
+                        AppTypography.meta.copyWith(color: colors.textTertiary),
                   ),
                 ],
               ],
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Icon(
-            AppIcons.chevron_right,
-            size: 20,
-            color: isDark ? AppColors.darkTextTertiary : AppColors.textTertiary,
-          ),
+          Icon(AppIcons.chevron_right, size: 20, color: colors.textTertiary),
         ],
       ),
     );
