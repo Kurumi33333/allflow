@@ -146,6 +146,7 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
       key: const Key('captureQuickAddSubmitButton'),
       tooltip: '提交任务',
       icon: AppIcons.send,
+      selected: _canSubmit,
       onPressed: _canSubmit ? widget.onSubmit : null,
     );
     final attachmentButton = AppHeaderRoundMenuAction<_CaptureAttachmentAction>(
