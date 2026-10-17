@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -206,6 +207,7 @@ class _InboxTaskRowState extends State<InboxTaskRow>
     if (widget.checkboxAnimationBuilder != null) {
       _startTransition(unchecking: widget.checkboxChecked);
     }
+    HapticFeedback.lightImpact();
     widget.onCheckboxTap(center);
   }
 

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
@@ -90,7 +91,10 @@ class AppSegmentedControl<T> extends StatelessWidget {
                     item: item,
                     selected: item.value == value,
                     size: size,
-                    onTap: () => onChanged(item.value),
+                    onTap: () {
+                      if (item.value != value) HapticFeedback.selectionClick();
+                      onChanged(item.value);
+                    },
                     activeColor: colorScheme.primary,
                   ),
                 ),
