@@ -9,6 +9,7 @@ import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_theme.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
+import 'package:allflow/features/calendar/presentation/providers/calendar_tasks_provider.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_day_agenda_sheet.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_day_timeline.dart';
 import 'package:allflow/features/calendar/presentation/widgets/calendar_month_grid.dart';
@@ -79,7 +80,7 @@ void main() {
 
     final badge = tester.widget<AppIconBadge>(find.byType(AppIconBadge));
     expect(badge.backgroundColor, AppColors.surfaceMuted);
-    expect(badge.iconColor, AppColors.iconTertiary);
+    expect(badge.iconColor, AppColors.textTertiary);
     expect(find.byKey(AppEmptyState.quietShellKey), findsOneWidget);
     expect(find.byKey(AppEmptyState.standardShellKey), findsNothing);
     expect(find.byType(CalendarDayTimeline), findsOneWidget);
@@ -1207,6 +1208,12 @@ Widget _buildTestApp(
       sharedPreferencesProvider.overrideWithValue(_prefs),
       sharedTasksProvider.overrideWith(
         () => _FakeSharedTasksNotifier(const <SharedTask>[]),
+      ),
+      // The calendar queries the DB for its window; serve the faked tasks.
+      calendarTasksProvider.overrideWith(
+        (ref) async* {
+          yield ref.watch(todayTasksProvider).valueOrNull ?? const <Task>[];
+        },
       ),
       ...overrides,
     ],

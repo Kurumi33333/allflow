@@ -20,6 +20,102 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   Stream<List<LocalTask>> watchAll() =>
       (select(localTasks)..where((t) => t.deletedAt.isNull())).watch();
 
+  static const _completedRank = 'COALESCE(completed_at, updated_at)';
+  static const _searchFields = ['title', 'course_name', 'note', 'source_text'];
+
+  /// All incomplete tasks plus the newest [completedLimit] completed ones
+  /// (all of them when null), ordered by latest completion. A non-empty
+  /// [searchQuery] narrows only the completed tasks to those matching it.
+  Stream<List<LocalTask>> watchInboxTasks({
+    int? completedLimit,
+    String searchQuery = '',
+  }) {
+    final match = _searchClause(searchQuery);
+    return customSelect(
+      'SELECT * FROM (SELECT * FROM local_tasks '
+      'WHERE deleted_at IS NULL AND is_completed = 0) '
+      'UNION ALL SELECT * FROM (SELECT * FROM local_tasks '
+      'WHERE deleted_at IS NULL AND is_completed = 1'
+      '${match == null ? '' : ' AND ${match.sql}'} '
+      'ORDER BY $_completedRank DESC'
+      '${completedLimit == null ? '' : ' LIMIT ?'})',
+      variables: [
+        ...?match?.variables,
+        if (completedLimit != null) Variable.withInt(completedLimit),
+      ],
+      readsFrom: {localTasks},
+    ).watch().map(_rowsToTasks);
+  }
+
+  Stream<int> watchCompletedCount() {
+    return customSelect(
+      'SELECT COUNT(*) AS c FROM local_tasks '
+      'WHERE deleted_at IS NULL AND is_completed = 1',
+      readsFrom: {localTasks},
+    ).watchSingle().map((row) => row.read<int>('c'));
+  }
+
+  /// Tasks completed or created within `[from, to)`.
+  Stream<List<LocalTask>> watchActivityBetween(DateTime from, DateTime to) {
+    return customSelect(
+      'SELECT * FROM local_tasks WHERE deleted_at IS NULL AND '
+      '((is_completed = 1 AND $_completedRank >= ? AND $_completedRank < ?) '
+      'OR (created_at >= ? AND created_at < ?))',
+      variables: [
+        Variable.withDateTime(from),
+        Variable.withDateTime(to),
+        Variable.withDateTime(from),
+        Variable.withDateTime(to),
+      ],
+      readsFrom: {localTasks},
+    ).watch().map(_rowsToTasks);
+  }
+
+  /// All incomplete tasks, plus tasks due within `[from, to)` and, when
+  /// [searchQuery] is non-empty, tasks of any status matching it.
+  Stream<List<LocalTask>> watchCalendarTasks(
+    DateTime from,
+    DateTime to, {
+    String searchQuery = '',
+  }) {
+    final match = _searchClause(searchQuery);
+    return customSelect(
+      'SELECT * FROM local_tasks WHERE deleted_at IS NULL AND '
+      '(is_completed = 0 OR (due_at >= ? AND due_at < ?)'
+      '${match == null ? '' : ' OR ${match.sql}'})',
+      variables: [
+        Variable.withDateTime(from),
+        Variable.withDateTime(to),
+        ...?match?.variables,
+      ],
+      readsFrom: {localTasks},
+    ).watch().map(_rowsToTasks);
+  }
+
+  List<LocalTask> _rowsToTasks(List<QueryRow> rows) =>
+      [for (final row in rows) localTasks.map(row.data)];
+
+  /// Mirrors `matchSearchText`: the query's non-blank characters must appear
+  /// in order (`a%b%c`), case-insensitively. SQLite only folds ASCII case.
+  ({String sql, List<Variable> variables})? _searchClause(String query) {
+    final chars = query
+        .toLowerCase()
+        .runes
+        .map(String.fromCharCode)
+        .where((char) => char.trim().isNotEmpty)
+        .map((char) => char.replaceAllMapped(
+              RegExp(r'[\\%_]'),
+              (m) => '\\${m[0]}',
+            ));
+    if (chars.isEmpty) return null;
+    final pattern = '%${chars.join('%')}%';
+    return (
+      sql:
+          '(${_searchFields.map((f) => "lower($f) LIKE ? ESCAPE '\\'").join(' OR ')})',
+      variables: [for (final _ in _searchFields) Variable.withString(pattern)],
+    );
+  }
+
   Stream<Map<String, SpaceTaskStats>> watchSpaceTaskStats() {
     return customSelect(
       'SELECT space_id, '

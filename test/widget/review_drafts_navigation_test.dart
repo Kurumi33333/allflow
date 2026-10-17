@@ -1,6 +1,8 @@
 // ignore_for_file: avoid_public_notifier_properties
 
+import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/features/capture/presentation/providers/capture_drafts_provider.dart';
+import 'package:allflow/features/tasks/data/personal_category_rule_store.dart';
 import 'package:allflow/features/tasks/presentation/pages/review_drafts_page.dart';
 import 'package:allflow/features/tasks/presentation/providers/task_actions_provider.dart';
 import 'package:allflow/l10n/app_localizations.dart';
@@ -12,6 +14,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUpAll(() async {
@@ -135,6 +138,50 @@ void main() {
     );
     expect(find.text('open-review'), findsOneWidget);
   });
+
+  testWidgets('picking a different draft category records a personal rule',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final draft = Task(
+      id: 'draft-1',
+      userId: 'local_user',
+      title: '整理房间',
+      dueAt: DateTime(2026, 6, 22, 12),
+      courseName: '生活',
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          captureDraftsProvider.overrideWith(
+            () => _FakeCaptureDraftsNotifier([draft]),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const ReviewDraftsPage(),
+        ),
+      ),
+    );
+    await _pumpRoute(tester);
+
+    await tester.ensureVisible(find.text('分类'));
+    await tester.tap(find.text('分类'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('工作').last);
+    await tester.pumpAndSettle();
+
+    expect(PersonalCategoryRuleStore(prefs).match('整理房间'), 'work');
+  });
 }
 
 Future<void> _pumpRoute(WidgetTester tester) async {
@@ -150,6 +197,12 @@ class _FakeCaptureDraftsNotifier extends CaptureDraftsNotifier {
 
   @override
   CaptureDraftState build() => CaptureDraftState(drafts: _drafts);
+
+  @override
+  void updateDraft(int index, Task task) {
+    final updated = List<Task>.from(state.drafts)..[index] = task;
+    state = state.copyWith(drafts: updated);
+  }
 
   @override
   void removeDraftById(String id) {

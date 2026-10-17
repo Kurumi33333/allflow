@@ -114,7 +114,7 @@ void main() {
     final firstDecoration = surfaces.first.decoration! as BoxDecoration;
     final lastDecoration = surfaces.last.decoration! as BoxDecoration;
 
-    expect(firstDecoration.border?.bottom.color, AppColors.divider);
+    expect(firstDecoration.border?.bottom.color, AppColors.borderSubtle);
     expect(lastDecoration.border?.bottom, BorderSide.none);
   });
 }

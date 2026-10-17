@@ -61,7 +61,8 @@ void main() {
     );
 
     expect(find.text('接下来 7 天'), findsOneWidget);
-    expect(find.text('2 项任务'), findsOneWidget);
+    // The window starts tomorrow: today's task and completed tasks are excluded.
+    expect(find.text('1 项任务'), findsOneWidget);
     final targetDayKey = const ValueKey('inbox-week-day-2027-1-1');
     expect(find.byKey(targetDayKey), findsNothing);
     expect(

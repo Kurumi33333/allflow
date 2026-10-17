@@ -7,7 +7,7 @@ enum AppThemePreset {
     seedColor: Color(0xFF007AFF),
     lightPrimary: Color(0xFF007AFF),
     lightPrimaryLight: Color(0xFFE8F2FF),
-    darkPrimary: Color(0xFF64B5F6),
+    darkPrimary: Color(0xFF0A84FF),
     darkPrimaryLight: Color(0xFF1D2D4A),
   ),
   pink(

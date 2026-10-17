@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:allflow/core/logging/app_log.dart';
 
 import 'package:allflow/core/formatters/date_formatters.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
@@ -288,8 +289,10 @@ class _OverdueReviewSheetState extends ConsumerState<OverdueReviewSheet> {
       duration: const Duration(seconds: 5),
       action: SnackBarAction(
         label: context.l10n.taskUndo,
-        onPressed: () => unawaited(
+        onPressed: () => AppLog.fireAndReport(
           _undoRescheduledTasks(container, movedTasks),
+          module: 'inbox',
+          operation: 'undo overdue reschedules',
         ),
       ),
     );

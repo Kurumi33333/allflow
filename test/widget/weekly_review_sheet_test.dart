@@ -68,6 +68,9 @@ void main() {
           todayTasksProvider.overrideWith(
             () => _FakeTodayTasksNotifier(tasks),
           ),
+          activityTasksProvider.overrideWith(
+            (ref, range) => Stream.value(tasks),
+          ),
         ],
         child: MaterialApp(
           theme: AppTheme.light,
@@ -108,6 +111,9 @@ void main() {
           activeNowProvider.overrideWith((ref) => Stream.value(now)),
           todayTasksProvider.overrideWith(
             () => _FakeTodayTasksNotifier(const []),
+          ),
+          activityTasksProvider.overrideWith(
+            (ref, range) => Stream.value(const <Task>[]),
           ),
         ],
         child: MaterialApp(

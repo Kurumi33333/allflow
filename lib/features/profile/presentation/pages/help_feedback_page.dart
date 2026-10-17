@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
+import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/features/profile/data/support_feedback_repository.dart';
@@ -158,13 +159,13 @@ class _HelpFeedbackPageState extends ConsumerState<HelpFeedbackPage> {
                       alignLabelWithHint: true,
                       filled: true,
                       fillColor: colors.surfaceRaised,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.input),
-                        borderSide: BorderSide(color: colors.border),
+                      border: AppShapes.smoothInputBorder(
+                        AppRadius.input,
+                        side: BorderSide(color: colors.border),
                       ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.input),
-                        borderSide: BorderSide(color: colors.border),
+                      enabledBorder: AppShapes.smoothInputBorder(
+                        AppRadius.input,
+                        side: BorderSide(color: colors.border),
                       ),
                     ),
                     validator: (value) => (value?.trim().length ?? 0) < 5

@@ -1,3 +1,4 @@
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/features/tasks/presentation/widgets/review_drafts_source_summary.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +29,9 @@ void main() {
     expect(find.text('查看全文'), findsOneWidget);
     expect(find.byType(AppButton), findsOneWidget);
     final button = tester.widget<AppButton>(find.byType(AppButton));
-    expect(button.backgroundColor, Colors.black.withValues(alpha: 0.18));
+    // The action sits on the primary card: it uses the theme's solid
+    // primaryForeground (white here) in dark mode.
+    expect(button.backgroundColor, AppColorsExtension.light.primaryForeground);
   });
 
   testWidgets('view source action opens the complete source text',

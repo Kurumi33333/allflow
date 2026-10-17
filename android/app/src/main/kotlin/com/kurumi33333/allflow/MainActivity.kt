@@ -1,4 +1,4 @@
-package com.example.allflow
+package com.kurumi33333.allflow
 
 import android.os.Build
 import android.os.Bundle

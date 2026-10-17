@@ -103,6 +103,9 @@ void main() {
       ProviderScope(
         overrides: [
           todayTasksProvider.overrideWith(() => _FakeTasks(tasks)),
+          activityTasksProvider.overrideWith(
+            (ref, range) => Stream.value(tasks),
+          ),
           spacesProvider.overrideWith(() => _FakeSpaces([
                 Space(id: 's1', name: '家', type: 'family'),
                 Space(id: 's2', name: '组', type: 'team'),

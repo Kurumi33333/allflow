@@ -151,7 +151,7 @@ void main() {
 
     expect(speech.initializeCount, 1);
     expect(speech.startCount, 1);
-    expect(find.text('正在聆听，请说话...'), findsOneWidget);
+    expect(find.byTooltip('停止语音输入'), findsOneWidget);
     expect(
       tester
           .widget<TextField>(
@@ -400,7 +400,7 @@ void main() {
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
 
-    expect(find.text('正在启动语音识别...'), findsOneWidget);
+    expect(find.byTooltip('取消启动'), findsOneWidget);
     expect(
       tester
           .widget<CaptureRoundIconAction>(
@@ -418,7 +418,7 @@ void main() {
     startCompleter.complete(true);
     await tester.pump();
 
-    expect(find.text('正在聆听，请说话...'), findsOneWidget);
+    expect(find.byTooltip('停止语音输入'), findsOneWidget);
     final listeningButton = tester.widget<CaptureRoundIconAction>(
       find.byKey(const Key('captureQuickAddVoiceButton')),
     );
@@ -438,7 +438,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
-    expect(find.text('正在启动语音识别...'), findsOneWidget);
+    expect(find.byTooltip('取消启动'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
@@ -452,8 +452,8 @@ void main() {
 
     expect(speech.stopCount, 2);
     expect(speech.cancelCount, 2);
-    expect(find.text('正在启动语音识别...'), findsNothing);
-    expect(find.text('正在聆听，请说话...'), findsNothing);
+    expect(find.byTooltip('取消启动'), findsNothing);
+    expect(find.byTooltip('停止语音输入'), findsNothing);
   });
 
   testWidgets('deactivating capture cancels a pending voice start', (
@@ -507,7 +507,7 @@ void main() {
     expect(speech.isListening, isFalse);
     expect(speech.stopCount, 2);
     expect(speech.cancelCount, 2);
-    expect(find.text('正在聆听，请说话...'), findsNothing);
+    expect(find.byTooltip('停止语音输入'), findsNothing);
     speech.emitPartial('不应写入的内容');
     await tester.pump();
     expect(
@@ -538,7 +538,7 @@ void main() {
     expect(speech.isListening, isFalse);
     expect(speech.stopCount, 1);
     expect(speech.cancelCount, 1);
-    expect(find.text('正在聆听，请说话...'), findsNothing);
+    expect(find.byTooltip('停止语音输入'), findsNothing);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -566,7 +566,7 @@ void main() {
     expect(speech.isListening, isFalse);
     expect(speech.stopCount, 2);
     expect(speech.cancelCount, 2);
-    expect(find.text('正在聆听，请说话...'), findsNothing);
+    expect(find.byTooltip('停止语音输入'), findsNothing);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   });
@@ -597,7 +597,7 @@ void main() {
 
     expect(speech.startCount, 0);
     expect(speech.isListening, isFalse);
-    expect(find.text('正在启动语音识别...'), findsNothing);
+    expect(find.byTooltip('取消启动'), findsNothing);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   });
@@ -611,19 +611,19 @@ void main() {
 
     await tester.tap(find.byKey(const Key('captureQuickAddVoiceButton')));
     await tester.pump();
-    expect(find.text('正在聆听，请说话...'), findsOneWidget);
+    expect(find.byTooltip('停止语音输入'), findsOneWidget);
 
     speech.emitStopped();
     await tester.pump();
-    expect(find.text('正在聆听，请说话...'), findsNothing);
+    expect(find.byTooltip('停止语音输入'), findsNothing);
     expect(
-      find.text('语音识别未能启动，请检查 Allflow 和系统语音引擎的麦克风权限'),
+      find.text('本地语音识别中断，请再试一次。'),
       findsNothing,
     );
     speech.emitError('error_permission');
     await tester.pump();
     expect(
-      find.text('语音识别未能启动，请检查 Allflow 和系统语音引擎的麦克风权限'),
+      find.text('本地语音识别中断，请再试一次。'),
       findsOneWidget,
     );
 
@@ -634,7 +634,7 @@ void main() {
 
     expect(find.text('没有听到语音，请再试一次'), findsOneWidget);
     expect(
-      find.text('语音识别未能启动，请检查 Allflow 和系统语音引擎的麦克风权限'),
+      find.text('本地语音识别中断，请再试一次。'),
       findsNothing,
     );
     expect(
@@ -710,7 +710,7 @@ void main() {
 
     expect(speech.initializeCount, 1);
     expect(speech.startCount, 2);
-    expect(find.text('正在聆听，请说话...'), findsOneWidget);
+    expect(find.byTooltip('停止语音输入'), findsOneWidget);
   });
 
   testWidgets('voice init failure remains retryable', (tester) async {
@@ -724,7 +724,7 @@ void main() {
     expect(speech.initializeCount, 2);
     expect(speech.startCount, 0);
     expect(
-      find.text('语音无法启动，请检查 Allflow 的麦克风权限和系统语音识别服务'),
+      find.text('语音输入无法启动，请允许 Allflow 使用麦克风后重试。'),
       findsOneWidget,
     );
 
@@ -768,7 +768,7 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text('语音无法启动，请检查 Allflow 的麦克风权限和系统语音识别服务'),
+      find.text('语音输入无法启动，请允许 Allflow 使用麦克风后重试。'),
       findsOneWidget,
     );
     expect(speech.startCount, 1);
@@ -870,7 +870,7 @@ void main() {
     expect(speech.startCount, 1);
     expect(speech.stopCount, stopCountAfterStart + 1);
     expect(speech.cancelCount, 1);
-    expect(find.text('正在聆听，请说话...'), findsNothing);
+    expect(find.byTooltip('停止语音输入'), findsNothing);
   });
 
   testWidgets('dispose stops listening', (tester) async {

@@ -222,7 +222,11 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
                   stackTrace,
                 ),
               );
-      unawaited(_loadInitialSharedMedia());
+      AppLog.fireAndReport(
+        _loadInitialSharedMedia(),
+        module: 'capture',
+        operation: 'load initial shared media',
+      );
     } on MissingPluginException {
       // The plugin is only registered on Android and iOS.
     } catch (error, stackTrace) {
