@@ -7,6 +7,7 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_menu_section.dart';
+import 'package:allflow/features/profile/presentation/widgets/profile_stat_tiles.dart';
 import 'package:allflow/features/profile/presentation/widgets/profile_user_card.dart';
 import 'package:allflow/features/profile/presentation/pages/help_feedback_page.dart';
 import 'package:allflow/features/settings/presentation/providers/app_metadata_provider.dart';
@@ -53,6 +54,8 @@ class ProfilePage extends ConsumerWidget {
                 displayName: displayName,
                 email: email,
               ),
+              const SizedBox(height: AppSpacing.blockGap),
+              const ProfileStatTiles(),
               const SizedBox(height: AppSpacing.blockGap),
               ProfileMenuSection(
                 title: l10n.profileSectionOther,
