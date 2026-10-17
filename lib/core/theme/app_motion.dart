@@ -55,6 +55,7 @@ abstract final class AppMotion {
   static const Duration taskEnter = Duration(milliseconds: 240);
   static const Duration taskExit = Duration(milliseconds: 220);
   static const Duration draftExit = Duration(milliseconds: 280);
+  static const Duration morphMenu = Duration(milliseconds: 380);
   static const Duration draftCollapse = Duration(milliseconds: 320);
   static const Duration taskStateFade = Duration(milliseconds: 160);
   static const Duration sectionExpand = Duration(milliseconds: 240);
@@ -138,6 +139,16 @@ abstract final class AppMotion {
     if (reduced(context)) return const Motion.none();
     return const CupertinoMotion.smooth(
       duration: fast,
+      snapToEnd: true,
+    );
+  }
+
+  /// Spring behind the tap menu that grows out of its button; the slight
+  /// overshoot is what makes the surface feel liquid.
+  static Motion morphMenuMotion(BuildContext context) {
+    if (reduced(context)) return const Motion.none();
+    return const CupertinoMotion.snappy(
+      duration: morphMenu,
       snapToEnd: true,
     );
   }

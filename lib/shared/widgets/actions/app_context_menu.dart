@@ -10,6 +10,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
+import 'package:allflow/shared/widgets/actions/app_morph_menu.dart';
 import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
@@ -56,6 +57,8 @@ class AppContextMenuAction<T> extends StatelessWidget {
     this.requestFocus,
     this.placement = AppContextMenuPlacement.below,
     this.triggerBuilder,
+    this.sourceColor,
+    this.sourceInset = 0,
   });
 
   final IconData icon;
@@ -63,6 +66,12 @@ class AppContextMenuAction<T> extends StatelessWidget {
   final String? semanticLabel;
   final bool? requestFocus;
   final AppContextMenuPlacement placement;
+
+  /// Fill of the button's visible surface, where the morph starts.
+  final Color? sourceColor;
+
+  /// How far the visible surface sits inside the trigger's tap target.
+  final double sourceInset;
   final Widget Function(BuildContext context, VoidCallback onPressed)?
       triggerBuilder;
   final List<AppContextMenuItem<T>> items;
@@ -88,63 +97,24 @@ class AppContextMenuAction<T> extends StatelessWidget {
   }
 
   Future<void> _showTapMenu(BuildContext context) async {
-    final anchor = _anchorRect(context);
-    final selected = await showMenu<T>(
+    final selected = await showAppMorphMenu<T>(
       context: context,
+      sourceRect: _anchorRect(context),
+      icon: icon,
+      items: items,
+      placement: placement,
+      sourceColor: sourceColor,
+      sourceInset: sourceInset,
       requestFocus: requestFocus,
-      position: _menuPosition(context, anchor),
-      items: [
-        for (final item in items)
-          if (item.isSeparator)
-            const PopupMenuDivider()
-          else
-            PopupMenuItem<T>(
-              value: item.disabled ? null : item.value,
-              enabled: !item.disabled && item.value != null,
-              child: _AppContextMenuFallbackItem(item: item),
-            ),
-      ],
     );
     if (selected != null) {
       onSelected(selected);
     }
   }
 
-  RelativeRect _menuPosition(BuildContext context, Rect anchor) {
-    final overlay =
-        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
-    final overlaySize = overlay.size;
-    final actionCount = items.where((item) => !item.isSeparator).length;
-    final separatorCount = items.length - actionCount;
-    final menuHeight = AppMenuTokens.panelPadding * 2 +
-        actionCount * AppMenuTokens.rowHeight +
-        separatorCount * kMinInteractiveDimension / 2;
-    final top = placement == AppContextMenuPlacement.above
-        ? (anchor.top - menuHeight).clamp(0.0, overlaySize.height)
-        : anchor.bottom;
-    final bottomAnchor = placement == AppContextMenuPlacement.above
-        ? anchor.top
-        : anchor.bottom + menuHeight;
-    final bottom =
-        (overlaySize.height - bottomAnchor).clamp(0.0, overlaySize.height);
-    return RelativeRect.fromLTRB(
-      anchor.left,
-      top,
-      overlaySize.width - anchor.right,
-      bottom,
-    );
-  }
-
   Rect _anchorRect(BuildContext context) {
     final button = context.findRenderObject()! as RenderBox;
-    final overlay =
-        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
-    final topLeft = button.localToGlobal(Offset.zero, ancestor: overlay);
-    final bottomRight = button.localToGlobal(
-      button.size.bottomRight(Offset.zero),
-      ancestor: overlay,
-    );
-    return Rect.fromPoints(topLeft, bottomRight);
+    return button.localToGlobal(Offset.zero) & button.size;
   }
 }
 
@@ -435,29 +405,45 @@ class _AppMobileContextMenuPanel<T> extends StatelessWidget {
               side: BorderSide(color: colors.borderSubtle),
             ),
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: AppMenuTokens.panelPadding,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final item in items)
-                  if (item.isSeparator)
-                    Divider(
-                      height: kMinInteractiveDimension / 2,
-                      thickness: AppSpacing.micro / 2,
-                      color: colors.borderSubtle,
-                    )
-                  else
-                    _AppMobileContextMenuItem<T>(
-                      item: item,
-                      onSelected: onSelected,
-                    ),
-              ],
-            ),
-          ),
+          child: AppMenuRows<T>(items: items, onSelected: onSelected),
         ),
+      ),
+    );
+  }
+}
+
+/// The padded item column shared by the long-press panel and the tap menu.
+class AppMenuRows<T> extends StatelessWidget {
+  const AppMenuRows({
+    super.key,
+    required this.items,
+    required this.onSelected,
+  });
+
+  final List<AppContextMenuItem<T>> items;
+  final ValueChanged<AppContextMenuItem<T>> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppMenuTokens.panelPadding),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final item in items)
+            if (item.isSeparator)
+              Divider(
+                height: kMinInteractiveDimension / 2,
+                thickness: AppSpacing.micro / 2,
+                color: colors.borderSubtle,
+              )
+            else
+              _AppMobileContextMenuItem<T>(
+                item: item,
+                onSelected: onSelected,
+              ),
+        ],
       ),
     );
   }
@@ -482,7 +468,7 @@ class _AppMobileContextMenuItem<T> extends StatelessWidget {
             : colors.textPrimary;
 
     return AppPressableSurface(
-      onPressed: item.disabled || item.onPressed == null
+      onPressed: item.disabled || (item.onPressed == null && item.value == null)
           ? null
           : () => onSelected(item),
       constraints: const BoxConstraints(minHeight: AppMenuTokens.rowHeight),
@@ -509,43 +495,6 @@ class _AppMobileContextMenuItem<T> extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _AppContextMenuFallbackItem<T> extends StatelessWidget {
-  const _AppContextMenuFallbackItem({required this.item});
-
-  final AppContextMenuItem<T> item;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final textColor = item.disabled
-        ? colors.textTertiary
-        : item.destructive
-            ? AppColors.error
-            : colors.textPrimary;
-
-    return Row(
-      children: [
-        if (item.icon != null) ...[
-          Icon(
-            item.icon,
-            size: AppIconTokens.smPlus,
-            color: textColor,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-        ],
-        Expanded(
-          child: Text(
-            item.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodyMedium.copyWith(color: textColor),
-          ),
-        ),
-      ],
     );
   }
 }
