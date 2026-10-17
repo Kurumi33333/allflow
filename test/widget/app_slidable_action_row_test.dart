@@ -148,7 +148,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.drag(find.byType(Slidable), const Offset(220, 0));
+    await tester.drag(find.byType(Slidable), const Offset(-220, 0));
     await tester.pumpAndSettle();
 
     expect(find.byKey(AppSlideCapsuleAction.laneKey), findsOneWidget);
