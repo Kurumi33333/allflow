@@ -95,7 +95,12 @@ class _AccountDataPageState extends ConsumerState<AccountDataPage> {
                 onChanged: (_) => setDialogState(() {}),
                 decoration: InputDecoration(
                   hintText: l10n.accountDataDeleteConfirmPhrase,
-                  border: const OutlineInputBorder(),
+                  border: AppShapes.smoothInputBorder(
+                    AppRadius.input,
+                    side: BorderSide(
+                      color: AppColors.of(dialogContext).border,
+                    ),
+                  ),
                 ),
               ),
             ],

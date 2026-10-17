@@ -1555,7 +1555,7 @@ void main() {
 
     final badge = tester.widget<AppIconBadge>(find.byType(AppIconBadge));
     expect(badge.backgroundColor, AppColors.surfaceMuted);
-    expect(badge.iconColor, AppColors.iconTertiary);
+    expect(badge.iconColor, AppColors.textTertiary);
     expect(find.byKey(AppEmptyState.quietShellKey), findsOneWidget);
     expect(find.byKey(AppEmptyState.standardShellKey), findsNothing);
     final content = tester.widget<Column>(
