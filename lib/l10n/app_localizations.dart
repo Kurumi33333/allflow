@@ -3518,6 +3518,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{completed} of {total} steps complete'**
   String taskChecklistProgress(int completed, int total);
+
+  /// No description provided for @captureClipboardDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied text found'**
+  String get captureClipboardDetected;
+
+  /// No description provided for @captureClipboardAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as task'**
+  String get captureClipboardAdd;
+
+  /// No description provided for @captureClipboardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No text on the clipboard'**
+  String get captureClipboardEmpty;
+
+  /// No description provided for @shortcutPasteTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste as task'**
+  String get shortcutPasteTask;
+
+  /// No description provided for @shortcutNewTask.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get shortcutNewTask;
+
+  /// No description provided for @shortcutScanTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to task'**
+  String get shortcutScanTask;
 }
 
 class _AppLocalizationsDelegate

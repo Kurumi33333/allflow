@@ -1945,4 +1945,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String taskChecklistProgress(int completed, int total) {
     return '$completed of $total steps complete';
   }
+
+  @override
+  String get captureClipboardDetected => 'Copied text found';
+
+  @override
+  String get captureClipboardAdd => 'Add as task';
+
+  @override
+  String get captureClipboardEmpty => 'No text on the clipboard';
+
+  @override
+  String get shortcutPasteTask => 'Paste as task';
+
+  @override
+  String get shortcutNewTask => 'New task';
+
+  @override
+  String get shortcutScanTask => 'Scan to task';
 }

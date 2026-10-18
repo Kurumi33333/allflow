@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher shortcut icon: Solar Bold "addCircle" glyph on the brand light fill. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FFE8F2FF"
+        android:pathData="M24,0a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z" />
+    <group
+        android:scaleX="0.0234375"
+        android:scaleY="0.0234375"
+        android:translateX="12"
+        android:translateY="12">
+        <path
+            android:fillColor="#FF007AFF"
+            android:pathData="M512 939Q424 939 346 905Q268 872 210 814Q152 756 119 678Q85 600 85 512Q85 424 119 346Q152 268 210 210Q268 152 346 119Q424 85 512 85Q600 85 678 119Q756 152 814 210Q872 268 905 346Q939 424 939 512Q939 600 905 678Q872 756 814 814Q756 872 678 905Q600 939 512 939ZM544 384Q544 371 534.5 361.5Q525 352 512 352Q499 352 489.5 361.5Q480 371 480 384V480H384Q371 480 361.5 489.5Q352 499 352 512Q352 525 361.5 534.5Q371 544 384 544H480V640Q480 653 489.5 662.5Q499 672 512 672Q525 672 534.5 662.5Q544 653 544 640V544H640Q653 544 662.5 534.5Q672 525 672 512Q672 499 662.5 489.5Q653 480 640 480H544Z" />
+    </group>
+</vector>

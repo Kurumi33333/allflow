@@ -719,5 +719,11 @@
   "taskChecklistAddHint": "添加一个步骤",
   "taskChecklistRemove": "移除步骤",
   "taskChecklistProgress": "已完成 {completed}/{total} 项",
-  "@taskChecklistProgress": { "placeholders": { "completed": { "type": "int" }, "total": { "type": "int" } } }
+  "@taskChecklistProgress": { "placeholders": { "completed": { "type": "int" }, "total": { "type": "int" } } },
+  "captureClipboardDetected": "识别到复制的文字",
+  "captureClipboardAdd": "添加为任务",
+  "captureClipboardEmpty": "剪贴板里没有文字",
+  "shortcutPasteTask": "粘贴为任务",
+  "shortcutNewTask": "新建任务",
+  "shortcutScanTask": "拍照识别"
 }

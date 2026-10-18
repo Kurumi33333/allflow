@@ -1855,4 +1855,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String taskChecklistProgress(int completed, int total) {
     return '已完成 $completed/$total 项';
   }
+
+  @override
+  String get captureClipboardDetected => '识别到复制的文字';
+
+  @override
+  String get captureClipboardAdd => '添加为任务';
+
+  @override
+  String get captureClipboardEmpty => '剪贴板里没有文字';
+
+  @override
+  String get shortcutPasteTask => '粘贴为任务';
+
+  @override
+  String get shortcutNewTask => '新建任务';
+
+  @override
+  String get shortcutScanTask => '拍照识别';
 }

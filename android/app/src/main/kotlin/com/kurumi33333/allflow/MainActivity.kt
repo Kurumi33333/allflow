@@ -1,5 +1,7 @@
 package com.kurumi33333.allflow
 
+import android.content.ClipDescription
+import android.content.ClipboardManager
 import android.os.Build
 import android.os.Bundle
 import android.graphics.Color
@@ -67,6 +69,34 @@ class MainActivity : FlutterFragmentActivity() {
                 else -> result.notImplemented()
             }
         }
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            CLIPBOARD_CHANNEL
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "clipInfo" -> result.success(clipInfo())
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    // Reads only the clip description: unlike reading the clip itself, this
+    // never shows Android 12+'s "pasted" toast, so it is safe on every resume.
+    private fun clipInfo(): Map<String, Any>? {
+        val clipboard = getSystemService(ClipboardManager::class.java) ?: return null
+        if (!clipboard.hasPrimaryClip()) return null
+        val description = clipboard.primaryClipDescription ?: return null
+        val hasText = description.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN) ||
+            description.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML)
+        val timestamp =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) description.timestamp else 0L
+        val sensitive = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            description.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true
+        return mapOf(
+            "hasText" to hasText,
+            "timestamp" to timestamp,
+            "sensitive" to sensitive,
+        )
     }
 
     private fun applyHighRefreshRate(enabled: Boolean): Boolean {
@@ -120,6 +150,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     private companion object {
         const val DISPLAY_REFRESH_RATE_CHANNEL = "allflow/display_refresh_rate"
+        const val CLIPBOARD_CHANNEL = "allflow/clipboard"
         const val DEFAULT_REFRESH_RATE = 0f
     }
 }

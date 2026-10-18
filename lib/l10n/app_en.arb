@@ -702,5 +702,11 @@
   "taskChecklistAddHint": "Add a step",
   "taskChecklistRemove": "Remove step",
   "taskChecklistProgress": "{completed} of {total} steps complete",
-  "@taskChecklistProgress": { "placeholders": { "completed": { "type": "int" }, "total": { "type": "int" } } }
+  "@taskChecklistProgress": { "placeholders": { "completed": { "type": "int" }, "total": { "type": "int" } } },
+  "captureClipboardDetected": "Copied text found",
+  "captureClipboardAdd": "Add as task",
+  "captureClipboardEmpty": "No text on the clipboard",
+  "shortcutPasteTask": "Paste as task",
+  "shortcutNewTask": "New task",
+  "shortcutScanTask": "Scan to task"
 }
