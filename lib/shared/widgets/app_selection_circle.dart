@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_icon_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
+import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 
@@ -39,8 +40,8 @@ class AppSelectionCircle extends StatelessWidget {
               ),
               Transform.scale(
                 scale: t,
-                child: Opacity(
-                  opacity: t,
+                child: AppMotionOpacityValue(
+                  value: t,
                   child: Icon(
                     AppIcons.check_circle_outline,
                     size: AppIconTokens.iconSizeMd,

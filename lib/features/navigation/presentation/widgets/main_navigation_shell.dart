@@ -448,8 +448,8 @@ class _SyncStatusPositionedState extends State<_SyncStatusPositioned> {
                   if (clamped <= AppMotion.hiddenProgress && !visible) {
                     return const SizedBox.shrink();
                   }
-                  return Opacity(
-                    opacity: clamped,
+                  return AppMotionOpacityValue(
+                    value: clamped,
                     child: Transform.translate(
                       offset: Offset(0, -AppSpacing.md * (1 - progress)),
                       child: Transform.scale(
