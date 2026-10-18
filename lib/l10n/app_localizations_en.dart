@@ -36,6 +36,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonShow => 'Show';
 
   @override
+  String get commonMore => 'More';
+
+  @override
   String get commonToday => 'Today';
 
   @override
@@ -57,13 +60,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxOverdueReviewTooltip => 'View and reschedule overdue tasks';
 
   @override
-  String get inboxOverdueReviewFirstUseHint => 'Move overdue tasks to a new date or push them to tomorrow.';
+  String get inboxOverdueReviewFirstUseHint =>
+      'Move overdue tasks to a new date or push them to tomorrow.';
 
   @override
   String get inboxQuickCaptureFirstUseHint => 'Tap here to jot down a task';
 
   @override
-  String get inboxSelectTasks => 'Select tasks';
+  String get inboxSelectTasks => 'Select';
 
   @override
   String inboxSelectTask(String title) {
@@ -151,13 +155,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get overdueReviewReminderHint => 'Rescheduling keeps the original reminder times.';
+  String get overdueReviewReminderHint =>
+      'Rescheduling keeps the original reminder times.';
 
   @override
   String get overdueReviewSelectToReschedule => 'Select';
 
   @override
-  String get overdueReviewSelectionHint => 'Move selected tasks to one date while keeping each original time and reminder.';
+  String get overdueReviewSelectionHint =>
+      'Move selected tasks to one date while keeping each original time and reminder.';
 
   @override
   String overdueReviewSelectedCount(int count) {
@@ -191,7 +197,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get overdueReviewMoveFailed => 'Could not reschedule tasks. Try again.';
+  String get overdueReviewMoveFailed =>
+      'Could not reschedule tasks. Try again.';
 
   @override
   String get inboxTasksLoading => 'Loading tasks';
@@ -230,25 +237,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonYesterday => 'Yesterday';
 
   @override
-  String get authUnknownError => 'Something went wrong. Please try again later.';
+  String get authUnknownError =>
+      'Something went wrong. Please try again later.';
 
   @override
   String get authInvalidCredentials => 'Incorrect email or password.';
 
   @override
-  String get authEmailNotConfirmed => 'Your email is not confirmed yet. Please check your inbox.';
+  String get authEmailNotConfirmed =>
+      'Your email is not confirmed yet. Please check your inbox.';
 
   @override
-  String get authUserAlreadyRegistered => 'This email is already registered. Please sign in instead.';
+  String get authUserAlreadyRegistered =>
+      'This email is already registered. Please sign in instead.';
 
   @override
-  String get authWeakPassword => 'Password is too weak. Please use at least 6 characters.';
+  String get authWeakPassword =>
+      'Password is too weak. Please use at least 6 characters.';
 
   @override
   String get authInvalidEmail => 'Please enter a valid email address.';
 
   @override
-  String get authNetworkError => 'Network error. Please check your connection and try again.';
+  String get authNetworkError =>
+      'Network error. Please check your connection and try again.';
 
   @override
   String get loginTagline => 'Use AI to stay on top of every deadline';
@@ -296,7 +308,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginCreateAccount => 'Create Account';
 
   @override
-  String get loginPrivacyNotice => 'By continuing, you agree to our AI Privacy Policy';
+  String get loginPrivacyNotice =>
+      'By continuing, you agree to our AI Privacy Policy';
 
   @override
   String get registerTitle => 'Create Account';
@@ -335,7 +348,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerPasswordRequired => 'Password is required.';
 
   @override
-  String get registerPasswordTooShort => 'Password must be at least 6 characters.';
+  String get registerPasswordTooShort =>
+      'Password must be at least 6 characters.';
 
   @override
   String get registerSubmit => 'Create Account';
@@ -344,13 +358,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerHasAccount => 'Already have an account? Sign In';
 
   @override
-  String get registerSuccessPendingConfirmation => 'Registration succeeded. Please confirm your email before signing in.';
+  String get registerSuccessPendingConfirmation =>
+      'Registration succeeded. Please confirm your email before signing in.';
 
   @override
   String get onboardingTitle => 'Master Your Work and Life Flow';
 
   @override
-  String get onboardingSubtitle => 'The smarter way to capture, organize, and sync every task.';
+  String get onboardingSubtitle =>
+      'The smarter way to capture, organize, and sync every task.';
 
   @override
   String get onboardingGetStarted => 'Get Started';
@@ -359,10 +375,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSignIn => 'Sign In';
 
   @override
-  String get onboardingTermsNotice => 'By continuing, you agree to our Terms of Service';
+  String get onboardingTermsNotice =>
+      'By continuing, you agree to our Terms of Service';
 
   @override
-  String get policyDraftNotice => 'Product information draft (2026-10-15). Prepared from the current code and service configuration; deployment details and legal wording still need review before publication.';
+  String get policyDraftNotice =>
+      'Product information draft (2026-10-15). Prepared from the current code and service configuration; deployment details and legal wording still need review before publication.';
 
   @override
   String get privacyTitle => 'Privacy and data';
@@ -371,37 +389,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyIntroHeading => 'Scope';
 
   @override
-  String get privacyIntro => 'Allflow supports personal task management and group collaboration. When you sign in, your email, profile, tasks, courses, reminders, sources, and collaboration records sync through Supabase. Data is also stored in the local database on this device for offline use.';
+  String get privacyIntro =>
+      'Allflow supports personal task management and group collaboration. When you sign in, your email, profile, tasks, courses, reminders, sources, and collaboration records sync through Supabase. Data is also stored in the local database on this device for offline use.';
 
   @override
   String get privacyAccountHeading => 'Account and product data';
 
   @override
-  String get privacyAccountBody => 'Tasks, courses, reminders, sources, space memberships, and shared tasks are stored as you use these features. Support feedback submits its category, message, app version, and platform. Local notifications are scheduled by the notification service on your device.';
+  String get privacyAccountBody =>
+      'Tasks, courses, reminders, sources, space memberships, and shared tasks are stored as you use these features. Support feedback submits its category, message, app version, and platform. Local notifications are scheduled by the notification service on your device.';
 
   @override
   String get privacyProcessingHeading => 'Text, images, voice, and AI';
 
   @override
-  String get privacyProcessingBody => 'Image capture first uses Google ML Kit on this device to recognize text. Voice input uses the on-device sherpa-onnx model. When you submit content for smart parsing, the parsing input is sent through Allflow\'s ai-parse service to the currently configured DeepSeek provider; parsing flows that accept images may also send the image. AI results are task suggestions for you to review. The source-text setting controls whether task records retain the original text; it does not change parsing requests or the local parse cache.';
+  String get privacyProcessingBody =>
+      'Image capture first uses Google ML Kit on this device to recognize text. Voice input uses the on-device sherpa-onnx model. When you submit content for smart parsing, the parsing input is sent through Allflow\'s ai-parse service to the currently configured DeepSeek provider; parsing flows that accept images may also send the image. AI results are task suggestions for you to review. The source-text setting controls whether task records retain the original text; it does not change parsing requests or the local parse cache.';
 
   @override
   String get privacyLocalHeading => 'On-device caches';
 
   @override
-  String get privacyLocalBody => 'The app caches OCR text and AI parsing input/results on this device to reduce repeated recognition and requests. You can clear the AI parse cache in Settings. Deleting your account also clears local tasks, space data, and recognition caches.';
+  String get privacyLocalBody =>
+      'The app caches OCR text and AI parsing input/results on this device to reduce repeated recognition and requests. You can clear the AI parse cache in Settings. Deleting your account also clears local tasks, space data, and recognition caches.';
 
   @override
   String get privacySharingHeading => 'Space collaboration';
 
   @override
-  String get privacySharingBody => 'Tasks and templates in a shared space are available to members with access to that space. Leaving or deleting an account does not revoke data access other members already have through the space.';
+  String get privacySharingBody =>
+      'Tasks and templates in a shared space are available to members with access to that space. Leaving or deleting an account does not revoke data access other members already have through the space.';
 
   @override
   String get privacyControlsHeading => 'Export and deletion';
 
   @override
-  String get privacyControlsBody => 'The Account Data page in Settings can export JSON or request account deletion. Before exporting, the app tries to sync and stops if changes are still unsynced. Account deletion requests server-side deletion and clears this device; some shared tasks may remain for active space members and be attributed to a deleted account.';
+  String get privacyControlsBody =>
+      'The Account Data page in Settings can export JSON or request account deletion. Before exporting, the app tries to sync and stops if changes are still unsynced. Account deletion requests server-side deletion and clears this device; some shared tasks may remain for active space members and be attributed to a deleted account.';
 
   @override
   String get termsTitle => 'Terms of service';
@@ -410,49 +434,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsUseHeading => 'What the service does';
 
   @override
-  String get termsUseBody => 'Allflow provides task capture, organization, calendar, reminders, and space collaboration. You can share text, links, or images from other apps into capture and review the content before saving it.';
+  String get termsUseBody =>
+      'Allflow provides task capture, organization, calendar, reminders, and space collaboration. You can share text, links, or images from other apps into capture and review the content before saving it.';
 
   @override
   String get termsContentHeading => 'Accounts and shared content';
 
   @override
-  String get termsContentBody => 'Review the task content you submit and publish shared content only in spaces where you are authorized to use it. Space members may view and work with shared tasks and templates in that space. Some shared tasks may remain for active members after account deletion and be attributed to a deleted account.';
+  String get termsContentBody =>
+      'Review the task content you submit and publish shared content only in spaces where you are authorized to use it. Space members may view and work with shared tasks and templates in that space. Some shared tasks may remain for active members after account deletion and be attributed to a deleted account.';
 
   @override
   String get termsAiHeading => 'Smart parsing';
 
   @override
-  String get termsAiBody => 'AI parsing can miss or misread tasks, dates, and reminders. Review and correct suggestions before saving; AI results enter a confirmation flow and do not confirm task details for you.';
+  String get termsAiBody =>
+      'AI parsing can miss or misread tasks, dates, and reminders. Review and correct suggestions before saving; AI results enter a confirmation flow and do not confirm task details for you.';
 
   @override
   String get termsOfflineHeading => 'Sync and reminders';
 
   @override
-  String get termsOfflineBody => 'Changes made offline are saved on this device first and sync when a network is available. Export stops while changes remain unsynced to avoid creating an incomplete file. System permissions and device settings can affect notification delivery.';
+  String get termsOfflineBody =>
+      'Changes made offline are saved on this device first and sync when a network is available. Export stops while changes remain unsynced to avoid creating an incomplete file. System permissions and device settings can affect notification delivery.';
 
   @override
   String get termsAccountHeading => 'Account controls';
 
   @override
-  String get termsAccountBody => 'You can export account data or request account deletion in Settings. Deletion clears personal account data and local data; shared content still used by space members may remain as described in the privacy information.';
+  String get termsAccountBody =>
+      'You can export account data or request account deletion in Settings. Deletion clears personal account data and local data; shared content still used by space members may remain as described in the privacy information.';
 
   @override
   String get onboardingFeatureCaptureTitle => 'AI Task Capture';
 
   @override
-  String get onboardingFeatureCaptureSubtitle => 'Turn messages, screenshots, and notices into todo items instantly.';
+  String get onboardingFeatureCaptureSubtitle =>
+      'Turn messages, screenshots, and notices into todo items instantly.';
 
   @override
   String get onboardingFeatureSpacesTitle => 'Shared Spaces';
 
   @override
-  String get onboardingFeatureSpacesSubtitle => 'Join teams or groups to sync deadlines with members.';
+  String get onboardingFeatureSpacesSubtitle =>
+      'Join teams or groups to sync deadlines with members.';
 
   @override
   String get onboardingFeatureReminderTitle => 'Never Miss a Deadline';
 
   @override
-  String get onboardingFeatureReminderSubtitle => 'Smart reminders and overdue alerts keep every key moment on track.';
+  String get onboardingFeatureReminderSubtitle =>
+      'Smart reminders and overdue alerts keep every key moment on track.';
 
   @override
   String get todayOverdue => 'Overdue';
@@ -512,7 +544,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get capturePasteText => 'Paste Text';
 
   @override
-  String get capturePasteTextSubtitle => 'Extract tasks from QQ, WeChat, or web content';
+  String get capturePasteTextSubtitle =>
+      'Extract tasks from QQ, WeChat, or web content';
 
   @override
   String get captureVoiceInput => 'Voice Input';
@@ -527,7 +560,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureManualEntrySubtitle => 'Fill in the details yourself';
 
   @override
-  String get capturePrivacyNotice => 'Your input is processed by AI to identify titles and deadlines. Nothing is stored without your confirmation.';
+  String get capturePrivacyNotice =>
+      'Your input is processed by AI to identify titles and deadlines. Nothing is stored without your confirmation.';
 
   @override
   String get captureQuickAddHint => 'Quick add a task…';
@@ -565,7 +599,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureTagMeeting => 'Meeting';
 
   @override
-  String get captureSourceTextDisabled => 'Raw source text saving is off. Only structured results will be kept.';
+  String get captureSourceTextDisabled =>
+      'Raw source text saving is off. Only structured results will be kept.';
 
   @override
   String get captureQuickAddSubmit => 'Create Task';
@@ -592,7 +627,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get calendarAgendaHint => 'Tap a task to edit or an open time to add one.';
+  String get calendarAgendaHint =>
+      'Tap a task to edit or an open time to add one.';
 
   @override
   String get calendarAgendaNow => 'Now';
@@ -622,10 +658,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get calendarPlanHint => 'Choose existing tasks to add to this day. Their times will be preserved.';
+  String get calendarPlanHint =>
+      'Choose existing tasks to add to this day. Their times will be preserved.';
 
   @override
-  String get calendarPlanEmptyHint => 'Move existing tasks here, or create a new task.';
+  String get calendarPlanEmptyHint =>
+      'Move existing tasks here, or create a new task.';
 
   @override
   String get calendarPlanNoCandidates => 'No other tasks to schedule';
@@ -663,7 +701,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarPickAnotherDay => 'Pick another day';
 
   @override
-  String get calendarRescheduleHint => 'Long press a task to move it to another date';
+  String get calendarRescheduleHint =>
+      'Long press a task to move it to another date';
 
   @override
   String get taskRescheduleTitle => 'Reschedule task';
@@ -756,7 +795,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editTaskReminders => 'Reminders';
 
   @override
-  String get editTaskReminderPastDueHint => 'The deadline has passed, so an advance reminder can\'t be set. Adjust the deadline to add one.';
+  String get editTaskReminderPastDueHint =>
+      'The deadline has passed, so an advance reminder can\'t be set. Adjust the deadline to add one.';
 
   @override
   String get editTaskReminderValue => '1 day before, 2 hours before';
@@ -780,7 +820,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editTaskUnsavedChangesTitle => 'Discard unsaved changes?';
 
   @override
-  String get editTaskUnsavedChangesMessage => 'Your changes will not be saved if you leave.';
+  String get editTaskUnsavedChangesMessage =>
+      'Your changes will not be saved if you leave.';
 
   @override
   String get editTaskContinueEditing => 'Continue editing';
@@ -818,7 +859,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get coursesIntro => 'Categories help organize tasks, and AI can suggest them from your input.';
+  String get coursesIntro =>
+      'Categories help organize tasks, and AI can suggest them from your input.';
 
   @override
   String get coursesYourCourses => 'Your Categories';
@@ -838,7 +880,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spacesTitle => 'Spaces';
 
   @override
-  String get spacesSubtitle => 'Collaborate with members to stay aligned on deadlines';
+  String get spacesSubtitle =>
+      'Collaborate with members to stay aligned on deadlines';
 
   @override
   String get spacesYourSpaces => 'Your Spaces';
@@ -865,7 +908,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spacesEmptyTitle => 'You have not joined any spaces yet';
 
   @override
-  String get spacesEmptySubtitle => 'Join a team or group to start receiving shared tasks';
+  String get spacesEmptySubtitle =>
+      'Join a team or group to start receiving shared tasks';
 
   @override
   String get spacesSharedPoolEmpty => 'No shared tasks right now';
@@ -874,7 +918,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spacesSharedTasksLoading => 'Loading shared tasks';
 
   @override
-  String get spacesSharedTasksLoadFailedRetry => 'Couldn\'t load shared tasks. Tap to retry.';
+  String get spacesSharedTasksLoadFailedRetry =>
+      'Couldn\'t load shared tasks. Tap to retry.';
 
   @override
   String spacesPendingTasksAccessibilityLabel(int count) {
@@ -910,7 +955,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String spacesSummaryWithSharedTasks(Object spacesCount, Object sharedTaskCount) {
+  String spacesSummaryWithSharedTasks(
+      Object spacesCount, Object sharedTaskCount) {
     return '$spacesCount spaces · $sharedTaskCount shared tasks';
   }
 
@@ -964,7 +1010,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spacesInvitePickerTitle => 'Choose a space to invite to';
 
   @override
-  String get spacesInvitePickerHint => 'Choose a space to open the system share sheet with its invite code.';
+  String get spacesInvitePickerHint =>
+      'Choose a space to open the system share sheet with its invite code.';
 
   @override
   String get spacesShareInvite => 'Share invite';
@@ -975,7 +1022,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get spacesInviteShareFallbackCopied => 'The share sheet could not open, so the invite code was copied for you to send manually.';
+  String get spacesInviteShareFallbackCopied =>
+      'The share sheet could not open, so the invite code was copied for you to send manually.';
 
   @override
   String get spacesCopyInviteCode => 'Copy Invite Code';
@@ -984,13 +1032,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spacesInviteCodeCopied => 'Invite code copied';
 
   @override
-  String get spacesJoinRequestSubmitted => 'Request sent. Waiting for owner or admin approval.';
+  String get spacesJoinRequestSubmitted =>
+      'Request sent. Waiting for owner or admin approval.';
 
   @override
   String get spacesInviteCodeInvalid => 'Invalid invite code';
 
   @override
-  String get spacesJoinNeedLogin => 'Please sign in first before joining a space';
+  String get spacesJoinNeedLogin =>
+      'Please sign in first before joining a space';
 
   @override
   String get spacesManageMembers => 'Manage Members';
@@ -1066,7 +1116,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spacesDeleteTitle => 'Delete Space';
 
   @override
-  String get spacesDeleteConfirm => 'After deletion, this space will be removed from this device and synced to other members.';
+  String get spacesDeleteConfirm =>
+      'After deletion, this space will be removed from this device and synced to other members.';
 
   @override
   String get sharedTaskCreateTitle => 'New Shared Task';
@@ -1087,13 +1138,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharedTaskTitleRequired => 'Please enter a task title.';
 
   @override
-  String get sharedTaskSaveFailed => 'Couldn\'t save the shared task. Please try again.';
+  String get sharedTaskSaveFailed =>
+      'Couldn\'t save the shared task. Please try again.';
 
   @override
   String get sharedTaskDeleteTitle => 'Delete Shared Task';
 
   @override
-  String get sharedTaskDeleteConfirm => 'Delete this shared task? This will sync to all members.';
+  String get sharedTaskDeleteConfirm =>
+      'Delete this shared task? This will sync to all members.';
 
   @override
   String get settingsTitle => 'Settings';
@@ -1123,19 +1176,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDiagnosticsView => 'View';
 
   @override
-  String get settingsDiagnosticsSendTestNotification => 'Send test notification';
+  String get settingsDiagnosticsSendTestNotification =>
+      'Send test notification';
 
   @override
-  String get settingsDiagnosticsTestNotificationSubmitted => 'Test notification requested. Check your notification shade.';
+  String get settingsDiagnosticsTestNotificationSubmitted =>
+      'Test notification requested. Check your notification shade.';
 
   @override
-  String get settingsDiagnosticsNotificationPermissionDenied => 'Notifications are disabled. Allow Allflow to send notifications.';
+  String get settingsDiagnosticsNotificationPermissionDenied =>
+      'Notifications are disabled. Allow Allflow to send notifications.';
 
   @override
-  String get settingsDiagnosticsNotificationServiceUnavailable => 'Notification service is unavailable. Check the runtime log.';
+  String get settingsDiagnosticsNotificationServiceUnavailable =>
+      'Notification service is unavailable. Check the runtime log.';
 
   @override
-  String get settingsDiagnosticsNotificationReadFailed => 'Could not load notification diagnostics';
+  String get settingsDiagnosticsNotificationReadFailed =>
+      'Could not load notification diagnostics';
 
   @override
   String get settingsDiagnosticsSystemCapabilities => 'System capabilities';
@@ -1144,7 +1202,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDiagnosticsReminderQueue => 'Reminder queue';
 
   @override
-  String get settingsDiagnosticsDeviceAndRecentActions => 'Device & recent activity';
+  String get settingsDiagnosticsDeviceAndRecentActions =>
+      'Device & recent activity';
 
   @override
   String get settingsDiagnosticsNotificationPermission => 'Notifications';
@@ -1153,7 +1212,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDiagnosticsScheduleMode => 'Scheduling mode';
 
   @override
-  String get settingsDiagnosticsExactAlarmPermission => 'Exact-alarm permission';
+  String get settingsDiagnosticsExactAlarmPermission =>
+      'Exact-alarm permission';
 
   @override
   String get settingsDiagnosticsDeliveryTiming => 'Delivery timing';
@@ -1197,7 +1257,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsDiagnosticsFutureLocalReminders => 'Future local reminders';
+  String get settingsDiagnosticsFutureLocalReminders =>
+      'Future local reminders';
 
   @override
   String get settingsDiagnosticsNextReminder => 'Next reminder';
@@ -1206,7 +1267,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDiagnosticsNextNotificationId => 'Next notification ID';
 
   @override
-  String get settingsDiagnosticsBackgroundRestrictions => 'Background restrictions';
+  String get settingsDiagnosticsBackgroundRestrictions =>
+      'Background restrictions';
 
   @override
   String get settingsDiagnosticsCheckManually => 'Check manually';
@@ -1230,10 +1292,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDiagnosticsNoValue => 'None';
 
   @override
-  String get settingsDiagnosticsBackgroundGuidanceTitle => 'Background reminders';
+  String get settingsDiagnosticsBackgroundGuidanceTitle =>
+      'Background reminders';
 
   @override
-  String get settingsDiagnosticsBackgroundGuidanceMessage => 'If reminders arrive only while Allflow is open, allow background activity, exclude Allflow from battery optimization, and enable auto-start in system settings.';
+  String get settingsDiagnosticsBackgroundGuidanceMessage =>
+      'If reminders arrive only while Allflow is open, allow background activity, exclude Allflow from battery optimization, and enable auto-start in system settings.';
 
   @override
   String get settingsDiagnosticsRefresh => 'Refresh diagnostics';
@@ -1242,10 +1306,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDiagnosticsReadAgain => 'Try again';
 
   @override
-  String get settingsDiagnosticsExactAlarmEnabled => 'Exact-alarm access is enabled';
+  String get settingsDiagnosticsExactAlarmEnabled =>
+      'Exact-alarm access is enabled';
 
   @override
-  String get settingsDiagnosticsExactAlarmNotGranted => 'Exact-alarm access was not granted. Delivery may be late.';
+  String get settingsDiagnosticsExactAlarmNotGranted =>
+      'Exact-alarm access was not granted. Delivery may be late.';
 
   @override
   String get settingsNotificationActionCompleted => 'Completed successfully';
@@ -1355,7 +1421,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAiPrivacyDataHeading => 'Data used for parsing';
 
   @override
-  String get settingsAiPrivacyDataDescription => 'When parsing a task, its text and images are sent to DeepSeek through Allflow\'s parsing service. The source-text setting only affects task records; it does not change parsing or the on-device cache.';
+  String get settingsAiPrivacyDataDescription =>
+      'When parsing a task, its text and images are sent to DeepSeek through Allflow\'s parsing service. The source-text setting only affects task records; it does not change parsing or the on-device cache.';
 
   @override
   String get settingsAiParseCache => 'On-device parse cache';
@@ -1375,7 +1442,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsClearAiParseCacheConfirmButton => 'Clear';
 
   @override
-  String get settingsClearAiParseCacheConfirmMessage => 'This removes only the parse cache on this device. Saved tasks are unaffected; the same input will be parsed again.';
+  String get settingsClearAiParseCacheConfirmMessage =>
+      'This removes only the parse cache on this device. Saved tasks are unaffected; the same input will be parsed again.';
 
   @override
   String get settingsClearAiParseCacheDone => 'On-device parse cache cleared';
@@ -1461,13 +1529,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileLogout => 'Sign Out';
 
   @override
-  String get profileLogoutMessage => 'Demo logout only. No real auth action is performed.';
+  String get profileLogoutMessage =>
+      'Demo logout only. No real auth action is performed.';
 
   @override
   String get profileHelpTitle => 'Help & Feedback';
 
   @override
-  String get helpFeedbackIntro => 'Browse common questions or send us a problem or suggestion.';
+  String get helpFeedbackIntro =>
+      'Browse common questions or send us a problem or suggestion.';
 
   @override
   String get helpFaqTitle => 'Frequently asked questions';
@@ -1476,25 +1546,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpFaqCaptureTitle => 'How do I create a task quickly?';
 
   @override
-  String get helpFaqCaptureBody => 'Capture text, speech, or an image from Home. Recognized items go to drafts first and become tasks only after you confirm them.';
+  String get helpFaqCaptureBody =>
+      'Capture text, speech, or an image from Home. Recognized items go to drafts first and become tasks only after you confirm them.';
 
   @override
   String get helpFaqReminderTitle => 'Why didn\'t I receive a reminder?';
 
   @override
-  String get helpFaqReminderBody => 'Check that system notifications are enabled. On Android, open Settings to review notification diagnostics and exact-alarm access.';
+  String get helpFaqReminderBody =>
+      'Check that system notifications are enabled. On Android, open Settings to review notification diagnostics and exact-alarm access.';
 
   @override
   String get helpFaqSyncTitle => 'When do tasks sync?';
 
   @override
-  String get helpFaqSyncBody => 'Tasks are saved on this device first and sync when the network returns. You can also retry sync and view diagnostics in Settings.';
+  String get helpFaqSyncBody =>
+      'Tasks are saved on this device first and sync when the network returns. You can also retry sync and view diagnostics in Settings.';
 
   @override
   String get helpFaqDataTitle => 'How can I export or delete my account data?';
 
   @override
-  String get helpFaqDataBody => 'Open Account data in Settings to export a JSON file or permanently delete your account.';
+  String get helpFaqDataBody =>
+      'Open Account data in Settings to export a JSON file or permanently delete your account.';
 
   @override
   String get helpFeedbackTitle => 'Send feedback';
@@ -1509,7 +1583,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpFeedbackOther => 'Other';
 
   @override
-  String get helpFeedbackHint => 'Describe the problem or idea (at least 5 characters)';
+  String get helpFeedbackHint =>
+      'Describe the problem or idea (at least 5 characters)';
 
   @override
   String get helpFeedbackSubmit => 'Send feedback';
@@ -1518,7 +1593,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpFeedbackSent => 'Feedback sent. Thank you.';
 
   @override
-  String get helpFeedbackFailed => 'Couldn\'t send feedback. Check your connection and try again.';
+  String get helpFeedbackFailed =>
+      'Couldn\'t send feedback. Check your connection and try again.';
 
   @override
   String get helpFeedbackTooShort => 'Enter at least 5 characters.';
@@ -1530,7 +1606,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountDataExportTitle => 'Export data';
 
   @override
-  String get accountDataExportBody => 'When online, Allflow syncs first and creates a JSON file with your tasks, categories, reminders, spaces, and collaboration content visible to you.';
+  String get accountDataExportBody =>
+      'When online, Allflow syncs first and creates a JSON file with your tasks, categories, reminders, spaces, and collaboration content visible to you.';
 
   @override
   String get accountDataExportButton => 'Export JSON';
@@ -1539,34 +1616,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountDataExportShareText => 'Allflow account data export';
 
   @override
-  String get accountDataExportSyncRequired => 'Some changes are still waiting to sync. Connect to the internet and finish syncing before exporting.';
+  String get accountDataExportSyncRequired =>
+      'Some changes are still waiting to sync. Connect to the internet and finish syncing before exporting.';
 
   @override
-  String get accountDataExportFailed => 'Export failed. Check your connection and sync status, then try again.';
+  String get accountDataExportFailed =>
+      'Export failed. Check your connection and sync status, then try again.';
 
   @override
   String get accountDataDeleteTitle => 'Delete account';
 
   @override
-  String get accountDataDeleteBody => 'This permanently deletes your account and personal cloud data. Spaces with active members transfer to another member; spaces without active members and their shared tasks are deleted. This can\'t be undone.';
+  String get accountDataDeleteBody =>
+      'This permanently deletes your account and personal cloud data. Spaces with active members transfer to another member; spaces without active members and their shared tasks are deleted. This can\'t be undone.';
 
   @override
   String get accountDataDeleteButton => 'Delete account';
 
   @override
-  String get accountDataDeleteConfirmTitle => 'Permanently delete your account?';
+  String get accountDataDeleteConfirmTitle =>
+      'Permanently delete your account?';
 
   @override
-  String get accountDataDeleteConfirmBody => 'Type the text below to confirm deletion.';
+  String get accountDataDeleteConfirmBody =>
+      'Type the text below to confirm deletion.';
 
   @override
   String get accountDataDeleteConfirmPhrase => 'DELETE';
 
   @override
-  String get accountDataDeleteFailed => 'Couldn\'t delete the account. Check your connection and try again.';
+  String get accountDataDeleteFailed =>
+      'Couldn\'t delete the account. Check your connection and try again.';
 
   @override
-  String get accountDataDeleteLocalCleanupFailed => 'The cloud account was deleted, but some data could not be cleared from this device. Reopen the app to check.';
+  String get accountDataDeleteLocalCleanupFailed =>
+      'The cloud account was deleted, but some data could not be cleared from this device. Reopen the app to check.';
 
   @override
   String get profileAboutTitle => 'About allflow';
@@ -1583,7 +1667,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionGuideTitle => 'Enable Notifications';
 
   @override
-  String get permissionGuideDescription => 'allflow needs notification permission to remind you of upcoming task deadlines. Once enabled, you will receive:';
+  String get permissionGuideDescription =>
+      'allflow needs notification permission to remind you of upcoming task deadlines. Once enabled, you will receive:';
 
   @override
   String get permissionGuideFeature1 => '1 day before deadline';
@@ -1610,13 +1695,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginJoinSuccess => 'Joined space. Check your Spaces tab.';
 
   @override
-  String get loginJoinNeedLogin => 'Please sign in first before joining a space.';
+  String get loginJoinNeedLogin =>
+      'Please sign in first before joining a space.';
 
   @override
   String get loginInviteCodeInvalid => 'Invalid invite code.';
 
   @override
-  String get loginPasswordResetSent => 'Password reset email sent. Check your inbox.';
+  String get loginPasswordResetSent =>
+      'Password reset email sent. Check your inbox.';
 
   @override
   String get captureSmartCreate => 'Smart Create Task';
@@ -1639,19 +1726,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get captureRuleFallback => 'Rule-based creation failed, switching to AI parsing.';
+  String get captureRuleFallback =>
+      'Rule-based creation failed, switching to AI parsing.';
 
   @override
-  String get captureAiNoTaskFallback => 'AI detected no reliable tasks, converted to manual drafts.';
+  String get captureAiNoTaskFallback =>
+      'AI detected no reliable tasks, converted to manual drafts.';
 
   @override
-  String get captureAiParseFallback => 'AI parsing failed, converted to manual drafts.';
+  String get captureAiParseFallback =>
+      'AI parsing failed, converted to manual drafts.';
 
   @override
-  String get capturePendingDraftsReviewFirst => 'Review or discard the existing drafts before parsing another capture.';
+  String get capturePendingDraftsReviewFirst =>
+      'Review or discard the existing drafts before parsing another capture.';
 
   @override
-  String get captureVoiceInitFailed => 'Voice input couldn\'t start. Allow Allflow to use the microphone and try again.';
+  String get captureVoiceInitFailed =>
+      'Voice input couldn\'t start. Allow Allflow to use the microphone and try again.';
 
   @override
   String get captureVoiceStartTooltip => 'Start voice input';
@@ -1666,7 +1758,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureVoiceNoSpeech => 'No speech detected. Try again.';
 
   @override
-  String get captureVoiceRecognitionFailed => 'Local voice recognition stopped unexpectedly. Try again.';
+  String get captureVoiceRecognitionFailed =>
+      'Local voice recognition stopped unexpectedly. Try again.';
 
   @override
   String get captureProcessingTitle => 'Parsing tasks';
@@ -1694,13 +1787,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get captureImagePickFailed => 'Could not read the image. Try again.';
 
   @override
-  String get captureImagePluginMissing => 'Image picker is not ready. Restart the app.';
+  String get captureImagePluginMissing =>
+      'Image picker is not ready. Restart the app.';
 
   @override
-  String get captureCameraUnsupported => 'This device does not support camera capture. Use Gallery instead.';
+  String get captureCameraUnsupported =>
+      'This device does not support camera capture. Use Gallery instead.';
 
   @override
-  String get captureGalleryUnsupported => 'This device does not support gallery selection.';
+  String get captureGalleryUnsupported =>
+      'This device does not support gallery selection.';
 
   @override
   String get captureOcrEmpty => 'No text recognized';
@@ -1727,10 +1823,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get taskRescheduleUndoFailed => 'Couldn\'t restore the original task times.';
+  String get taskRescheduleUndoFailed =>
+      'Couldn\'t restore the original task times.';
 
   @override
-  String get taskReminderSchedulingFailed => 'Task saved, but the reminder could not be scheduled. Check notification and exact alarm permissions.';
+  String get taskReminderSchedulingFailed =>
+      'Task saved, but the reminder could not be scheduled. Check notification and exact alarm permissions.';
 
   @override
   String get notificationScheduleModeUnavailable => 'Unavailable';
@@ -1739,7 +1837,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editTaskDeleteTitle => 'Delete Task';
 
   @override
-  String get editTaskDeleteConfirm => 'Are you sure you want to delete this task? This cannot be undone.';
+  String get editTaskDeleteConfirm =>
+      'Are you sure you want to delete this task? This cannot be undone.';
 
   @override
   String get draftsViewAiResponse => 'AI';
@@ -1757,16 +1856,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get draftsDeleteTitle => 'Delete Task';
 
   @override
-  String get draftsDeleteConfirm => 'Are you sure you want to delete this task? This cannot be undone.';
+  String get draftsDeleteConfirm =>
+      'Are you sure you want to delete this task? This cannot be undone.';
 
   @override
-  String get draftsLocalFallbackHint => 'Local fallback draft — no AI raw response recorded.';
+  String get draftsLocalFallbackHint =>
+      'Local fallback draft — no AI raw response recorded.';
 
   @override
   String get draftsJoinSpaceFirst => 'Please create or join a space first';
 
   @override
-  String get draftsNoPublishPermission => 'No space is available for publishing';
+  String get draftsNoPublishPermission =>
+      'No space is available for publishing';
 
   @override
   String draftsPostedTo(String spaceName) {
@@ -1801,7 +1903,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceTaskTemplatesBuiltInSection => 'Quick start';
 
   @override
-  String get spaceTaskTemplatesNoShared => 'No shared templates yet. Save this task to make it available to space members.';
+  String get spaceTaskTemplatesNoShared =>
+      'No shared templates yet. Save this task to make it available to space members.';
 
   @override
   String get spaceTaskTemplatesDelete => 'Delete template';
@@ -1816,13 +1919,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceTaskTemplatesNameLabel => 'Template name';
 
   @override
-  String get spaceTaskTemplatesTitleRequired => 'Enter a task title before saving a template';
+  String get spaceTaskTemplatesTitleRequired =>
+      'Enter a task title before saving a template';
 
   @override
   String get spaceTaskTemplatesSavedPersonal => 'Personal template saved';
 
   @override
-  String get spaceTaskTemplatesSavedSpace => 'Saved to the space; members will see it when you\'re online';
+  String get spaceTaskTemplatesSavedSpace =>
+      'Saved to the space; members will see it when you\'re online';
 
   @override
   String get spaceTaskTemplatesSaveFailed => 'Couldn\'t save the template';

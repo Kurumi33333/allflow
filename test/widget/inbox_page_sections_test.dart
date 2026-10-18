@@ -1544,7 +1544,13 @@ void main() {
       ),
     );
 
-    expect(find.byType(SingleMotionBuilder), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(InboxTaskCheckbox),
+        matching: find.byType(SingleMotionBuilder),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.descendant(
           of: find.byType(InboxTaskRow), matching: find.byType(InkWell)),

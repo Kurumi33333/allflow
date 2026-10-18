@@ -17,6 +17,9 @@ import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/app_diff_task_list_motion.dart';
 import 'package:allflow/shared/widgets/app_stacked_task_list.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_drag_select.dart';
+import 'package:allflow/shared/widgets/actions/app_vertical_drag_handle.dart';
+import 'package:allflow/shared/widgets/app_selection_circle.dart';
 import 'package:flutter/material.dart';
 
 class InboxPendingGroup extends StatefulWidget {
@@ -341,6 +344,18 @@ class _InboxPendingRow extends StatelessWidget {
   final VoidCallback? onReschedule;
   final Future<void> Function(String itemId)? onChecklistItemToggle;
 
+  Widget _selectionHandle(BuildContext context) {
+    final scope = InboxDragSelectScope.maybeOf(context);
+    final circle = AppSelectionCircle(selected: selected);
+    if (scope == null) return circle;
+    return AppVerticalDragHandle(
+      onStart: (position) => scope.onStart(task.id, position),
+      onUpdate: scope.onUpdate,
+      onEnd: scope.onEnd,
+      child: circle,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -368,16 +383,10 @@ class _InboxPendingRow extends StatelessWidget {
       categoryName: TaskCategoryPresets.categoryForTask(task).name,
       categoryAnalyzing: categoryAnalyzing,
       searchQuery: searchQuery,
-      checkbox: InboxTaskCheckbox(
-        checked: selectionMode ? selected : false,
-        borderColor: selectionMode && selected
-            ? AppColors.of(context).primary
-            : AppColors.borderStrong,
-        checkColor: Colors.white,
-        fillColor:
-            selectionMode && selected ? AppColors.of(context).primary : null,
-      ),
-      checkboxChecked: selectionMode ? selected : false,
+      checkbox: const InboxTaskCheckbox(checked: false),
+      showCheckbox: !selectionMode,
+      trailing: selectionMode ? _selectionHandle(context) : null,
+      checkboxChecked: false,
       checkboxSemanticLabel: selectionMode
           ? selected
               ? l10n.inboxDeselectTask(task.title)
@@ -388,15 +397,18 @@ class _InboxPendingRow extends StatelessWidget {
       checkboxAnimationBuilder: checkboxAnimationBuilder,
     );
     if (selectionMode) {
-      return Semantics(
-        container: true,
-        button: true,
-        selected: selected,
-        label: selected
-            ? l10n.inboxDeselectTask(task.title)
-            : l10n.inboxSelectTask(task.title),
-        onTap: onSelectionToggle,
-        child: ExcludeSemantics(child: row),
+      return InboxSelectionRowMarker(
+        taskId: task.id,
+        child: Semantics(
+          container: true,
+          button: true,
+          selected: selected,
+          label: selected
+              ? l10n.inboxDeselectTask(task.title)
+              : l10n.inboxSelectTask(task.title),
+          onTap: onSelectionToggle,
+          child: ExcludeSemantics(child: row),
+        ),
       );
     }
     return AppSlidableTaskRow(

@@ -22,6 +22,7 @@ void main() {
     test('business widgets do not hand-roll tap surfaces', () {
       final allowed = {
         _path('lib/shared/widgets/actions/app_pressable_surface.dart'),
+        _path('lib/shared/widgets/actions/app_vertical_drag_handle.dart'),
         _path('lib/shared/widgets/app_bottom_sheet_scaffold.dart'),
         _path('lib/shared/widgets/app_modal_bottom_panel.dart'),
       };

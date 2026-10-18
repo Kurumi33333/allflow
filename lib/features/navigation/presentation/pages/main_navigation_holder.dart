@@ -558,6 +558,7 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
       onCaptureTap: _openCapture,
       onBackToHome: _goHome,
       hideCaptureFab: _selectedIndex == _inboxIndex && _inboxSelectionMode,
+      hideBottomNav: _selectedIndex == _inboxIndex && _inboxSelectionMode,
       showCaptureFirstUseHint: !_captureQuickAddHintSeen,
       onCaptureFirstUseHintSeen: _markCaptureQuickAddHintSeen,
       onQuickCapture: _createQuickCapture,
