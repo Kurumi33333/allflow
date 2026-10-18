@@ -33,6 +33,45 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <script>
+    // Debug only: /?allflow_debug=1. Never modifies normal production visits.
+    if (new URLSearchParams(location.search).has('allflow_debug')) {
+      (() => {
+        const entries = ['ALLFLOW Web startup diagnostics active'];
+        function record(msg) {
+          entries.push(String(msg).slice(0, 750));
+          if (entries.length > 16) entries.shift();
+          render();
+        }
+        function render() {
+          if (!document.body) return;
+          let panel = document.getElementById('allflow-debug-overlay');
+          if (!panel) {
+            panel = document.createElement('pre');
+            panel.id = 'allflow-debug-overlay';
+            Object.assign(panel.style, {
+              position: 'fixed', inset: '8px 8px auto 8px', zIndex: '2147483647',
+              maxHeight: '70vh', overflow: 'auto', whiteSpace: 'pre-wrap',
+              background: 'rgba(17,24,39,0.95)', color: '#fff',
+              font: '12px/1.45 monospace', padding: '12px', borderRadius: '8px',
+              pointerEvents: 'none'
+            });
+            document.body.appendChild(panel);
+          }
+          panel.textContent = entries.join('\n\n');
+        }
+        const originalError = console.error.bind(console);
+        console.error = (...args) => {
+          record('console.error: ' + args.map(x => x && x.stack ? x.stack : String(x)).join(' '));
+          originalError(...args);
+        };
+        window.addEventListener('error', e => record('window.error: ' + e.message + ' at ' + e.filename + ':' + e.lineno));
+        window.addEventListener('unhandledrejection', e => record('promise.reject: ' + (e.reason?.stack || String(e.reason))));
+        window.addEventListener('DOMContentLoaded', render);
+        setInterval(render, 2000);
+      })();
+    }
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
