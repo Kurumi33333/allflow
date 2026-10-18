@@ -36,3 +36,7 @@ test "$(wc -c < web/sqlite3.wasm)" -gt 100000 || {
   exit 1
 }
 flutter build web --release --dart-define=ALLFLOW_PREVIEW=true -t lib/main.dart
+# Web preview uses the disabled speech adapter, not the native ONNX runtime.
+# Exclude >25 MiB speech model from Cloudflare Pages static assets.
+rm -rf build/web/assets/assets/speech
+
