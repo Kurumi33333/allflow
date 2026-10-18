@@ -232,9 +232,7 @@ class _EditTaskPageState extends ConsumerState<EditTaskPage> {
     final messenger = ScaffoldMessenger.of(context);
     final reminderFailureMessage = context.l10n.taskReminderSchedulingFailed;
     void onReminderSchedulingFailed() {
-      messenger.showSnackBar(
-        SnackBar(content: Text(reminderFailureMessage)),
-      );
+      showAppFeedbackSnackBarOn(messenger, reminderFailureMessage);
     }
 
     final updated = _task.copyWith(

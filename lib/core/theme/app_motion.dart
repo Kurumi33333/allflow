@@ -15,7 +15,7 @@ abstract final class AppMotion {
   const AppMotion._();
 
   static const double restScale = 1;
-  static const double feedbackSnackBarEnterScale = 0.80;
+  static const double feedbackSnackBarEnterScale = 0.9;
   static const double restOpacity = 1;
   static const double taskCompleteScale = 0.985;
   static const double recurrenceCustomPanelEnterScale = 0.96;

@@ -8,6 +8,7 @@ import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/features/settings/presentation/providers/sync_diagnostics_provider.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_diagnostics_widgets.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -60,9 +61,7 @@ class _SettingsSyncDiagnosticsPanelState
       _refreshDiagnostics();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      showAppFeedbackSnackBar(context, error.toString());
     } finally {
       if (mounted) {
         setState(() => _isRetrying = false);

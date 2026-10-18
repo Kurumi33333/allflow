@@ -60,6 +60,25 @@ void main() {
     }
   });
 
+  test('controls use the iOS switch, spinner, checkbox and feedback capsule',
+      () {
+    final banned = RegExp(
+      r'(?<![\w.])(Switch|Checkbox|CircularProgressIndicator|'
+      r'LinearProgressIndicator)(\.adaptive)?\(|SnackBar\(content:',
+    );
+    final libFiles = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'));
+    for (final file in libFiles) {
+      expect(
+        banned.hasMatch(file.readAsStringSync()),
+        isFalse,
+        reason: file.path,
+      );
+    }
+  });
+
   test('speech initialization failure is retryable and permission guarded', () {
     final service =
         File('lib/services/speech/speech_service.dart').readAsStringSync();
