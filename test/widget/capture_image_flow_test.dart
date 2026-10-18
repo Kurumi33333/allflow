@@ -186,8 +186,10 @@ void main() {
     expect(find.byType(CapturePage), findsOneWidget);
     expect(find.text('OCR 文本预览'), findsNothing);
     expect(find.text('未识别到文字'), findsOneWidget);
-    expect(tester.widget<SnackBar>(find.byType(SnackBar)).duration,
-        AppMotion.feedbackSnackBarDuration);
+    expect(
+      tester.widget<SnackBar>(find.byType(SnackBar)).duration,
+      AppMotion.feedbackSnackBarDuration + AppMotion.noticeExitLead,
+    );
   });
 
   testWidgets('image picker plugin missing shows restart feedback',

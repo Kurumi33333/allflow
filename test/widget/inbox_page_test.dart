@@ -735,11 +735,14 @@ void main() {
       await tester.pump();
 
       await tester.tap(find.bySemanticsLabel('标记为已完成'));
-      await tester.pumpAndSettle();
+      // Advance a fixed time from the tap: the notice's spring would make
+      // pumpAndSettle eat into the 3s window.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.text('「完成报告」已完成'), findsOneWidget);
 
-      await tester.pump(const Duration(milliseconds: 2500));
+      await tester.pump(const Duration(milliseconds: 2000));
       expect(find.text('撤销'), findsOneWidget);
 
       await tester.pump(const Duration(milliseconds: 600));

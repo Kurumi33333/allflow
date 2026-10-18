@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
@@ -49,16 +51,31 @@ void _show(
   required Duration? duration,
   required bool accessibleNavigation,
 }) {
+  final resolvedDuration = duration ?? AppMotion.feedbackSnackBarDuration;
+  final persist = action != null && accessibleNavigation;
   messenger.hideCurrentSnackBar();
+  // The capsule runs its own enter and exit springs, so the stock slide is
+  // switched off.
   messenger.showSnackBar(
     SnackBar(
-      duration: duration ?? AppMotion.feedbackSnackBarDuration,
-      persist: action != null && accessibleNavigation,
+      // Stays fully visible for [resolvedDuration], then gets the exit
+      // spring's time on top.
+      duration: persist
+          ? resolvedDuration
+          : resolvedDuration + AppMotion.noticeExitLead,
+      persist: persist,
       backgroundColor: Colors.transparent,
       elevation: 0,
       padding: EdgeInsets.zero,
-      content: _AppFeedbackCapsule(message: message, action: action),
+      // The capsule's spring overshoot and shadow reach past the bar's box.
+      clipBehavior: Clip.none,
+      content: _AppFeedbackCapsule(
+        message: message,
+        action: action,
+        exitAfter: persist ? null : resolvedDuration,
+      ),
     ),
+    snackBarAnimationStyle: AnimationStyle.noAnimation,
   );
 }
 
@@ -69,16 +86,66 @@ abstract final class _AppFeedbackCapsuleTokens {
   static const double enterOffset = AppSpacing.md;
 }
 
-class _AppFeedbackCapsule extends StatelessWidget {
-  const _AppFeedbackCapsule({required this.message, this.action});
+class _AppFeedbackCapsule extends StatefulWidget {
+  const _AppFeedbackCapsule({
+    required this.message,
+    required this.exitAfter,
+    this.action,
+  });
 
   final String message;
   final SnackBarAction? action;
 
+  /// When to start the exit spring; null keeps the capsule until dismissed.
+  final Duration? exitAfter;
+
+  @override
+  State<_AppFeedbackCapsule> createState() => _AppFeedbackCapsuleState();
+}
+
+class _AppFeedbackCapsuleState extends State<_AppFeedbackCapsule> {
+  bool _visible = true;
+  SnackBarClosedReason _closeReason = SnackBarClosedReason.timeout;
+  Timer? _exitTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    final exitAfter = widget.exitAfter;
+    if (exitAfter != null && exitAfter > Duration.zero) {
+      _exitTimer = Timer(exitAfter, _exit);
+    }
+  }
+
+  @override
+  void dispose() {
+    _exitTimer?.cancel();
+    super.dispose();
+  }
+
+  void _exit([SnackBarClosedReason reason = SnackBarClosedReason.timeout]) {
+    if (!mounted || !_visible) return;
+    _exitTimer?.cancel();
+    _closeReason = reason;
+    if (AppMotion.systemReduced(context)) {
+      _remove();
+      return;
+    }
+    setState(() => _visible = false);
+  }
+
+  void _remove() {
+    if (!mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar(
+      reason: _closeReason,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final message = widget.message;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final action = this.action;
+    final action = widget.action;
     final capsule = Center(
       heightFactor: 1,
       child: DecoratedBox(
@@ -119,9 +186,7 @@ class _AppFeedbackCapsule extends StatelessWidget {
                   AppPressableSurface(
                     onPressed: () {
                       action.onPressed();
-                      ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar(
-                        reason: SnackBarClosedReason.action,
-                      );
+                      _exit(SnackBarClosedReason.action);
                     },
                     semanticLabel: action.label,
                     customBorder: const StadiumBorder(),
@@ -148,15 +213,22 @@ class _AppFeedbackCapsule extends StatelessWidget {
     if (AppMotion.systemReduced(context)) return capsule;
 
     return SingleMotionBuilder(
-      motion: AppMotion.motion(context, AppMotionPreset.effect),
+      motion: _visible
+          ? AppMotion.noticeEnterMotion(context)
+          : AppMotion.noticeExitMotion(context),
       from: AppMotion.hiddenProgress,
-      value: AppMotion.visibleProgress,
+      value: _visible ? AppMotion.visibleProgress : AppMotion.hiddenProgress,
+      onAnimationStatusChanged: (status) {
+        if (!_visible && (status.isCompleted || status.isDismissed)) {
+          _remove();
+        }
+      },
       builder: (context, progress, child) {
         final clamped = progress
             .clamp(AppMotion.hiddenProgress, AppMotion.visibleProgress)
             .toDouble();
         return Opacity(
-          opacity: AppMotion.pageSwitchOpacity(clamped),
+          opacity: clamped,
           child: Transform.translate(
             offset: Offset(
               0,

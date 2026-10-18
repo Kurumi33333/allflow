@@ -1,3 +1,4 @@
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -20,6 +21,7 @@ import 'package:allflow/shared/widgets/actions/app_action_style.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:motor/motor.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class MainNavigationShell extends StatefulWidget {
@@ -391,23 +393,75 @@ class _SyncStatusOverlay extends StatelessWidget {
   }
 }
 
-class _SyncStatusPositioned extends StatelessWidget {
+class _SyncStatusPositioned extends StatefulWidget {
   const _SyncStatusPositioned({required this.status});
 
   final SyncRuntimeStatus status;
 
   @override
+  State<_SyncStatusPositioned> createState() => _SyncStatusPositionedState();
+}
+
+class _SyncStatusPositionedState extends State<_SyncStatusPositioned> {
+  /// Last syncing status, kept so the pill can spring away with its content.
+  SyncRuntimeStatus? _shown;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.status.isSyncing) _shown = widget.status;
+  }
+
+  @override
+  void didUpdateWidget(covariant _SyncStatusPositioned oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.status.isSyncing) _shown = widget.status;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final visible = widget.status.isSyncing;
+    final shown = _shown;
     return Positioned(
       left: 0,
       right: 0,
       top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
       child: Align(
         alignment: Alignment.topCenter,
-        child: AppMotionOpacity(
-          visible: status.isSyncing,
-          child: SyncStatusBanner(status: status),
-        ),
+        child: shown == null
+            ? const SizedBox.shrink()
+            : SingleMotionBuilder(
+                motion: visible
+                    ? AppMotion.noticeEnterMotion(context)
+                    : AppMotion.noticeExitMotion(context),
+                from: AppMotion.hiddenProgress,
+                value: visible
+                    ? AppMotion.visibleProgress
+                    : AppMotion.hiddenProgress,
+                builder: (context, progress, child) {
+                  final clamped = progress
+                      .clamp(
+                          AppMotion.hiddenProgress, AppMotion.visibleProgress)
+                      .toDouble();
+                  if (clamped <= AppMotion.hiddenProgress && !visible) {
+                    return const SizedBox.shrink();
+                  }
+                  return Opacity(
+                    opacity: clamped,
+                    child: Transform.translate(
+                      offset: Offset(0, -AppSpacing.md * (1 - progress)),
+                      child: Transform.scale(
+                        scale: AppMotion.feedbackSnackBarEnterScale +
+                            (AppMotion.restScale -
+                                    AppMotion.feedbackSnackBarEnterScale) *
+                                progress,
+                        child: child,
+                      ),
+                    ),
+                  );
+                },
+                child: SyncStatusBanner(status: shown),
+              ),
       ),
     );
   }
