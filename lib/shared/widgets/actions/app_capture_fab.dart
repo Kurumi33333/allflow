@@ -14,6 +14,7 @@ import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dar
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -500,8 +501,8 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
                       child: _expanded
                           ? IgnorePointer(
                               ignoring: _submitting,
-                              child: Opacity(
-                                opacity: progress,
+                              child: AppMotionOpacityValue(
+                                value: progress,
                                 child: AppHeaderRoundMenuAction<
                                     _CaptureAttachmentAction>(
                                   icon: AppIcons.plus,
@@ -645,8 +646,8 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
                         bottom: AppSpacing.sm,
                         width: 40,
                         height: 40,
-                        child: Opacity(
-                          opacity: progress,
+                        child: AppMotionOpacityValue(
+                          value: progress,
                           child: AppIconButton(
                             icon: AppIcons.maximize,
                             tooltip: widget.quickCaptureExpandTooltip,
@@ -676,8 +677,8 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
                       height: 40,
                       child: IgnorePointer(
                         ignoring: !_expanded || _submitting,
-                        child: Opacity(
-                          opacity: progress,
+                        child: AppMotionOpacityValue(
+                          value: progress,
                           child: AppIconButton(
                             icon: widget.voiceIsListening
                                 ? AppIcons.stop_circle
@@ -728,8 +729,8 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
                         ignoring: !_expanded ||
                             _voiceActive ||
                             _controller.text.trim().isEmpty,
-                        child: Opacity(
-                          opacity: progress,
+                        child: AppMotionOpacityValue(
+                          value: progress,
                           child: AppIconButton(
                             icon: _showSaved ? AppIcons.check : AppIcons.send,
                             tooltip: widget.quickCaptureSubmitTooltip ??
@@ -783,8 +784,8 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
                   child: Align(
                     alignment: Alignment.topLeft,
                     heightFactor: reveal,
-                    child: Opacity(
-                      opacity: AppMotion.revealOpacity(reveal),
+                    child: AppMotionOpacityValue(
+                      value: AppMotion.revealOpacity(reveal),
                       child: Padding(
                         padding: const EdgeInsets.only(
                           left: AppActionTokens.captureFabSize,
