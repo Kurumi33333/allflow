@@ -128,4 +128,35 @@ void main() {
 
     expect(tester.widget<SnackBar>(find.byType(SnackBar)).persist, isTrue);
   });
+
+  testWidgets('action runs inside the capsule and dismisses the feedback',
+      (tester) async {
+    var undone = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showAppFeedbackSnackBar(
+                context,
+                '已完成',
+                action: SnackBarAction(label: '撤销', onPressed: () => undone++),
+              ),
+              child: const Text('show'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('show'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBarAction), findsNothing);
+
+    await tester.tap(find.text('撤销'));
+    await tester.pumpAndSettle();
+
+    expect(undone, 1);
+    expect(find.text('已完成'), findsNothing);
+  });
 }
