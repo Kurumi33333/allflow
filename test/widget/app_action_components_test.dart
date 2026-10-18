@@ -975,7 +975,7 @@ void main() {
     expect(find.text('保存'), findsOneWidget);
     expect(find.byIcon(Icons.save_outlined), findsOneWidget);
     expect(find.text('提交'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
   });
 
   testWidgets('AppButton responds to taps without press scaling',

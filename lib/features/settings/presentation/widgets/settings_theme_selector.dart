@@ -7,6 +7,7 @@ import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/actions/app_color_swatch_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -55,7 +56,7 @@ class SettingsThemeSelector extends ConsumerWidget {
         ),
         AppActionRow(
           title: l10n.settingsFollowSystem,
-          trailing: Switch(
+          trailing: AppSwitch(
             value: auto,
             onChanged: (value) => onModeSelected(
               value ? ThemeMode.system : effectiveMode,

@@ -13,6 +13,7 @@ import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/services/notifications/notification_diagnostics.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class SettingsPageContent extends StatelessWidget {
@@ -170,8 +171,8 @@ class SettingsPageContent extends StatelessWidget {
             child: IgnorePointer(
               child: Container(
                 color: Colors.black.withValues(alpha: 0.03),
-                alignment: Alignment.topCenter,
-                child: const LinearProgressIndicator(minHeight: 2),
+                alignment: Alignment.center,
+                child: const CupertinoActivityIndicator(),
               ),
             ),
           ),

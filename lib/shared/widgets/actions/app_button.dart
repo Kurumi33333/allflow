@@ -4,6 +4,7 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_action_style.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class AppButton extends StatelessWidget {
@@ -48,13 +49,9 @@ class AppButton extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (loading) ...[
-          SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(style.foregroundColor),
-            ),
+          CupertinoActivityIndicator(
+            radius: 9,
+            color: style.foregroundColor,
           ),
           const SizedBox(width: 8),
         ] else if (leading != null) ...[

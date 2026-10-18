@@ -1,8 +1,8 @@
+import 'package:allflow/shared/widgets/app_progress_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_icons.dart';
-import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_motion.dart';
@@ -597,16 +597,11 @@ class _ChecklistProgress extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
-          child: ClipPath(
-            clipper: ShapeBorderClipper(
-              shape: AppShapes.smoothRect(AppRadius.pill),
-            ),
-            child: LinearProgressIndicator(
-              minHeight: AppSpacing.xs2,
-              value: safeCompleted / safeTotal,
-              color: colors.primary,
-              backgroundColor: colors.primary.withValues(alpha: 0.14),
-            ),
+          child: AppProgressBar(
+            height: AppSpacing.xs2,
+            value: safeCompleted / safeTotal,
+            color: colors.primary,
+            trackColor: colors.primary.withValues(alpha: 0.14),
           ),
         ),
         if (onTap != null) ...[

@@ -1,8 +1,10 @@
 import 'package:allflow/core/theme/app_theme.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/features/tasks/presentation/widgets/task_checklist_section.dart';
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/task_checklist_item.dart';
+import 'package:allflow/shared/widgets/app_progress_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,14 +21,14 @@ void main() {
     expect(find.text('整理材料'), findsOneWidget);
     expect(find.text('已完成 0/1 项'), findsOneWidget);
 
-    await tester.tap(find.byType(Checkbox).first);
+    await tester.tap(find.byType(InboxTaskCheckbox).first);
     await tester.pumpAndSettle();
     expect(find.text('已完成 1/1 项'), findsOneWidget);
 
     await tester.tap(find.byTooltip('移除步骤'));
     await tester.pumpAndSettle();
     expect(find.text('整理材料'), findsNothing);
-    expect(find.byType(Checkbox), findsNothing);
+    expect(find.byType(InboxTaskCheckbox), findsNothing);
   });
 
   testWidgets('shows task list progress only when steps exist', (tester) async {
@@ -45,7 +47,7 @@ void main() {
     );
 
     expect(find.text('已完成 1/2 项'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgressBar), findsOneWidget);
 
     await tester.pumpWidget(
       _buildApp(
@@ -59,7 +61,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byType(AppProgressBar), findsNothing);
   });
 
   testWidgets('expands steps and checks them off directly from the task row',

@@ -15,6 +15,7 @@ import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -85,7 +86,7 @@ class SpacesPageSections extends StatelessWidget {
       loading: () => [
         const Padding(
           padding: EdgeInsets.only(top: AppSpacing.xl),
-          child: Center(child: CircularProgressIndicator()),
+          child: Center(child: CupertinoActivityIndicator()),
         ),
       ],
       error: (_, __) => [

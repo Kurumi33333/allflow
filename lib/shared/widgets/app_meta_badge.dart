@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_task_category_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 enum AppMetaBadgeVariant {
@@ -165,12 +166,9 @@ class _AnalyzingBadgeSpinner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: AppSpacing.md3,
-      child: CircularProgressIndicator(
-        strokeWidth: AppSpacing.micro,
-        valueColor: AlwaysStoppedAnimation<Color>(color),
-      ),
+    return CupertinoActivityIndicator(
+      radius: AppSpacing.md3 / 2,
+      color: color,
     );
   }
 }

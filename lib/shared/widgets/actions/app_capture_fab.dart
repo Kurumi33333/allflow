@@ -14,6 +14,7 @@ import 'package:allflow/features/capture/presentation/widgets/capture_tokens.dar
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:motor/motor.dart';
@@ -707,12 +708,9 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
                                 ? colors.primaryForeground
                                 : colors.textSecondary,
                             iconWidget: widget.voiceIsStarting
-                                ? SizedBox.square(
-                                    dimension: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: colors.primaryForeground,
-                                    ),
+                                ? CupertinoActivityIndicator(
+                                    radius: 9,
+                                    color: colors.primaryForeground,
                                   )
                                 : null,
                             shadowEnabled: false,
@@ -750,12 +748,9 @@ class _AppCaptureFabState extends State<AppCaptureFab> {
                             buttonSize: 40,
                             iconSize: 20,
                             iconWidget: _submitting
-                                ? SizedBox.square(
-                                    dimension: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: colors.primaryForeground,
-                                    ),
+                                ? CupertinoActivityIndicator(
+                                    radius: 9,
+                                    color: colors.primaryForeground,
                                   )
                                 : null,
                             shadowEnabled: false,
