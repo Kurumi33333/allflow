@@ -188,12 +188,14 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      AppLog.fireAndReport(
-        ref.read(notificationTaskActionProvider).synchronizeLocalReminders(),
-        module: 'notification',
-        operation: 'initialize and recover local reminders failed',
-      );
-      if (!kPreviewMode) ref.read(syncBootstrapProvider);
+      if (!kPreviewMode) {
+        AppLog.fireAndReport(
+          ref.read(notificationTaskActionProvider).synchronizeLocalReminders(),
+          module: 'notification',
+          operation: 'initialize and recover local reminders failed',
+        );
+        ref.read(syncBootstrapProvider);
+      }
     });
   }
 
@@ -257,11 +259,13 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
     ref.read(taskRefreshCoordinatorProvider).refreshTasks();
-    AppLog.fireAndReport(
-      ref.read(notificationTaskActionProvider).synchronizeLocalReminders(),
-      module: 'notification',
-      operation: 'resume local reminder recovery failed',
-    );
+    if (!kPreviewMode) {
+      AppLog.fireAndReport(
+        ref.read(notificationTaskActionProvider).synchronizeLocalReminders(),
+        module: 'notification',
+        operation: 'resume local reminder recovery failed',
+      );
+    }
   }
 
   void _scheduleReduceMotion(bool value) {
