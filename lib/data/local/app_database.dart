@@ -1,8 +1,6 @@
-import 'dart:io';
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as p;
+import 'package:allflow/data/local/database_connection_native.dart'
+    if (dart.library.js_interop) 'package:allflow/data/local/database_connection_web.dart';
 
 import 'package:allflow/data/local/tables/local_tasks.dart';
 import 'package:allflow/data/local/tables/local_courses.dart';
@@ -57,7 +55,7 @@ part 'app_database.g.dart';
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  AppDatabase() : super(openAppDatabaseConnection());
   AppDatabase.forTesting(super.executor);
 
   @override
@@ -174,10 +172,4 @@ class AppDatabase extends _$AppDatabase {
       );
 }
 
-LazyDatabase _openConnection() {
-  return LazyDatabase(() async {
-    final dbFolder = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dbFolder.path, 'allflow.sqlite'));
-    return NativeDatabase.createInBackground(file);
-  });
-}
+
