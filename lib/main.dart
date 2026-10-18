@@ -115,7 +115,7 @@ class _BootstrapAppState extends State<_BootstrapApp> {
     final prefs = _prefs;
     final routerConfig = _routerConfig;
     if (_error != null) {
-      return const _StartupFailureApp();
+      return _StartupFailureApp(error: _error);
     }
     if (prefs == null || routerConfig == null) {
       return const _StartupSplashApp();
@@ -144,15 +144,27 @@ class _StartupSplashApp extends StatelessWidget {
 }
 
 class _StartupFailureApp extends StatelessWidget {
-  const _StartupFailureApp();
+  const _StartupFailureApp({this.error});
+
+  final Object? error;
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         backgroundColor: Colors.white,
-        body: SizedBox.expand(),
+        body: kPreviewMode
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: SelectableText(
+                    'ALLFLOW Web preview initialization failed:\n$error',
+                    style: const TextStyle(color: Colors.redAccent, fontSize: 14),
+                  ),
+                ),
+              )
+            : const SizedBox.expand(),
       ),
     );
   }
