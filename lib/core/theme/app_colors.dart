@@ -141,6 +141,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     required this.warning,
     required this.warningSoft,
     required this.taskCardSurface,
+    required this.canvas,
+    required this.secondaryFill,
   });
 
   final Color primary;
@@ -164,6 +166,13 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   final Color warningSoft;
   final Color taskCardSurface;
 
+  /// iOS systemBackground: the plain-list canvas of the main pages.
+  final Color canvas;
+
+  /// iOS secondarySystemBackground: quiet fill for tiles, chips and hints
+  /// sitting on [canvas].
+  final Color secondaryFill;
+
   static const light = AppColorsExtension(
     primary: AppColors.primary,
     primaryLight: AppColors.primaryLight,
@@ -185,6 +194,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     warning: AppColors.warning,
     warningSoft: AppColors.warningSoft,
     taskCardSurface: AppColors.card,
+    canvas: AppColors.surfaceOverlay,
+    secondaryFill: AppColors.background,
   );
 
   static const dark = AppColorsExtension(
@@ -208,6 +219,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     warning: AppColors.darkWarning,
     warningSoft: AppColors.darkWarningSoft,
     taskCardSurface: AppColors.darkTaskCardSurface,
+    canvas: AppColors.darkSurface,
+    secondaryFill: AppColors.darkSurfaceRaised,
   );
 
   static AppColorsExtension lightFor(AppThemePreset preset) {
@@ -276,6 +289,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     Color? warning,
     Color? warningSoft,
     Color? taskCardSurface,
+    Color? canvas,
+    Color? secondaryFill,
   }) {
     return AppColorsExtension(
       primary: primary ?? this.primary,
@@ -298,6 +313,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       warning: warning ?? this.warning,
       warningSoft: warningSoft ?? this.warningSoft,
       taskCardSurface: taskCardSurface ?? this.taskCardSurface,
+      canvas: canvas ?? this.canvas,
+      secondaryFill: secondaryFill ?? this.secondaryFill,
     );
   }
 
@@ -330,6 +347,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       warning: Color.lerp(warning, other.warning, t)!,
       warningSoft: Color.lerp(warningSoft, other.warningSoft, t)!,
       taskCardSurface: Color.lerp(taskCardSurface, other.taskCardSurface, t)!,
+      canvas: Color.lerp(canvas, other.canvas, t)!,
+      secondaryFill: Color.lerp(secondaryFill, other.secondaryFill, t)!,
     );
   }
 }

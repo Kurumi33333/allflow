@@ -38,10 +38,12 @@ class SpacesSummaryTiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final tileColor = AppColors.of(context).secondaryFill;
     return Row(
       children: [
         Expanded(
           child: AppStatTile(
+            backgroundColor: tileColor,
             key: pendingKey,
             icon: AppIcons.inbox_outlined,
             tint: pendingCount > 0 ? colors.primary : colors.textTertiary,
@@ -56,6 +58,7 @@ class SpacesSummaryTiles extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm2),
         Expanded(
           child: AppStatTile(
+            backgroundColor: tileColor,
             key: ValueKey('spaces-task-filter-$unclaimedLabel'),
             icon: AppIcons.groups_outlined,
             tint: unclaimedCount > 0 ? AppColors.warning : colors.textTertiary,
@@ -68,6 +71,7 @@ class SpacesSummaryTiles extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm2),
         Expanded(
           child: AppStatTile(
+            backgroundColor: tileColor,
             key: ValueKey('spaces-task-filter-$mineLabel'),
             icon: AppIcons.check_circle_outline,
             tint: mineCount > 0 ? colors.success : colors.textTertiary,

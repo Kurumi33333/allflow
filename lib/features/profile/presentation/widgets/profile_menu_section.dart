@@ -63,7 +63,7 @@ class ProfileMenuSection extends StatelessWidget {
             ),
           ),
         Material(
-          color: colors.surfaceRaised,
+          color: AppColors.of(context).secondaryFill,
           shape: AppShapes.smoothRect(_cardRadius),
           clipBehavior: Clip.antiAlias,
           child: Column(

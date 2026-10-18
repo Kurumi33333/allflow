@@ -20,6 +20,7 @@ class ProfileStatTiles extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = AppColors.of(context);
+    final tileColor = AppColors.of(context).secondaryFill;
     final tasks = ref.watch(todayTasksProvider);
     final buckets = ref.watch(inboxBucketsProvider);
     final spaces = ref.watch(spacesProvider);
@@ -47,6 +48,7 @@ class ProfileStatTiles extends ConsumerWidget {
       children: [
         Expanded(
           child: AppStatTile(
+            backgroundColor: tileColor,
             key: pendingKey,
             icon: AppIcons.inbox_outlined,
             tint: colors.primary,
@@ -58,6 +60,7 @@ class ProfileStatTiles extends ConsumerWidget {
         const SizedBox(width: AppSpacing.sm2),
         Expanded(
           child: AppStatTile(
+            backgroundColor: tileColor,
             key: completedTodayKey,
             icon: AppIcons.check_circle_outline,
             tint: colors.success,
@@ -69,6 +72,7 @@ class ProfileStatTiles extends ConsumerWidget {
         const SizedBox(width: AppSpacing.sm2),
         Expanded(
           child: AppStatTile(
+            backgroundColor: tileColor,
             key: spacesKey,
             icon: AppIcons.groups_outlined,
             tint: AppColors.warning,

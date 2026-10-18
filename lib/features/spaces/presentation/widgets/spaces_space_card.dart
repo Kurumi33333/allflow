@@ -64,7 +64,7 @@ class SpacesSpaceCard extends StatelessWidget {
     final titleColor = themeColors.textPrimary;
     final subtitleColor = themeColors.textTertiary;
     final secondaryColor = themeColors.textSecondary;
-    final surfaceColor = themeColors.surfaceRaised;
+    final surfaceColor = AppColors.of(context).secondaryFill;
     final borderRadius = AppShapes.smoothBorderRadiusOnly(
       topLeft: isFirst ? AppSpacesTokens.cardRadius : 0,
       topRight: isFirst ? AppSpacesTokens.cardRadius : 0,
@@ -253,7 +253,7 @@ class _SpaceMemberAvatarStack extends StatelessWidget {
     final size = AppSpacesTokens.memberAvatarSize;
     final step = size - AppSpacesTokens.memberAvatarOverlap;
     final colors = AppColors.of(context);
-    final surfaceColor = colors.surfaceRaised;
+    final surfaceColor = AppColors.of(context).secondaryFill;
     final initialColor = accentColor ?? colors.primary;
     final stackWidth = size + (avatarCount - 1) * step;
     final memberNames = members.map(_memberName).join('、');

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
@@ -498,7 +497,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
         .toDouble();
 
     return AppLargeTitlePageScaffold(
-      backgroundColor: InboxPageTokens.canvas(context),
+      backgroundColor: AppColors.of(context).canvas,
       title: _space.name,
       expandedHeight: AppLargeTitleTokens.compactExpandedHeight,
       leading: AppHeaderRoundIconAction(
@@ -541,12 +540,12 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
             delegate: SliverChildListDelegate.fixed([
               _SpaceDetailStatTiles(
                 tasks: tasks,
-                tileColor: InboxPageTokens.secondaryFill(context),
+                tileColor: AppColors.of(context).secondaryFill,
               ),
               if (hasInviteCode) ...[
                 const SizedBox(height: AppSpacing.md),
                 SpaceGroupCard(
-                  color: InboxPageTokens.secondaryFill(context),
+                  color: AppColors.of(context).secondaryFill,
                   children: [
                     _SpaceInviteCodeRow(
                       inviteCode: inviteCode,
@@ -651,7 +650,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
               child: SpaceActivityFeed(
                 events: activityEvents,
                 members: members,
-                cardColor: InboxPageTokens.secondaryFill(context),
+                cardColor: AppColors.of(context).secondaryFill,
               ),
             ),
           ),
@@ -667,7 +666,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
           sliver: SliverToBoxAdapter(
             child: canDeleteSpace
                 ? SpaceGroupCard(
-                    color: InboxPageTokens.secondaryFill(context),
+                    color: AppColors.of(context).secondaryFill,
                     padding: EdgeInsets.zero,
                     children: [
                       AppActionRow(

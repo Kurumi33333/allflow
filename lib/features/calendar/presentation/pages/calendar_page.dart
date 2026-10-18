@@ -5,7 +5,6 @@ import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/providers/active_now_provider.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
@@ -557,8 +556,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
                   ),
                   const SizedBox(height: AppSpacing.blockGap),
                   TaskCategoryFilterChips(
-                    canvasColor: InboxPageTokens.canvas(context),
-                    chipColor: InboxPageTokens.secondaryFill(context),
+                    canvasColor: AppColors.of(context).canvas,
+                    chipColor: AppColors.of(context).secondaryFill,
                     selectedKey: _selectedCategoryKey,
                     onChanged: (value) =>
                         setState(() => _selectedCategoryKey = value),
@@ -734,7 +733,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     return AppSlidableActionScope(
       child: AppLargeTitlePageScaffold(
         title: l10n.navCalendar,
-        backgroundColor: InboxPageTokens.canvas(context),
+        backgroundColor: AppColors.of(context).canvas,
         overlays: [
           Positioned(
             top: AppSpacing.none,
@@ -745,7 +744,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
             child: AbsorbPointer(
               child: ColoredBox(
                 key: const Key('calendar-collapsed-header-scrim'),
-                color: InboxPageTokens.canvas(context),
+                color: AppColors.of(context).canvas,
               ),
             ),
           ),

@@ -1,7 +1,6 @@
 // ignore_for_file: unused_element
 
 import 'package:flutter/cupertino.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
@@ -107,7 +106,7 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
     final members =
         ref.watch(activeSpaceMembersProvider).valueOrNull ?? const [];
     return AppLargeTitlePageScaffold(
-      backgroundColor: InboxPageTokens.canvas(context),
+      backgroundColor: AppColors.of(context).canvas,
       title: '待我处理',
       subtitle:
           tasksAsync.hasValue ? '${tasks.length} 项来自你加入的空间' : '来自你加入的所有空间',

@@ -909,7 +909,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
           title: _selectionMode
               ? l10n.inboxSelectedCount(selectedPendingTasks.length)
               : '收集箱',
-          backgroundColor: InboxPageTokens.canvas(context),
+          backgroundColor: AppColors.of(context).canvas,
           actions: [
             if (_selectionMode) ...[
               _headerTextAction(
@@ -1015,7 +1015,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                 ),
                 sliver: SliverToBoxAdapter(
                   child: Material(
-                    color: InboxPageTokens.secondaryFill(context),
+                    color: AppColors.of(context).secondaryFill,
                     shape: AppShapes.smoothRect(InboxPageTokens.groupRadius),
                     clipBehavior: Clip.antiAlias,
                     child: AppActionRow(
@@ -1101,8 +1101,8 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                         child: IgnorePointer(
                           ignoring: _batchBusy,
                           child: TaskCategoryFilterChips(
-                            canvasColor: InboxPageTokens.canvas(context),
-                            chipColor: InboxPageTokens.secondaryFill(context),
+                            canvasColor: AppColors.of(context).canvas,
+                            chipColor: AppColors.of(context).secondaryFill,
                             selectedKey: _selectedCategoryKey,
                             onChanged: (value) {
                               if (value == _selectedCategoryKey) return;
@@ -1223,7 +1223,7 @@ class _InboxOverdueFirstUseHint extends StatelessWidget {
     final l10n = context.l10n;
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: InboxPageTokens.secondaryFill(context),
+        color: AppColors.of(context).secondaryFill,
         shape: AppShapes.smoothRect(AppRadius.md),
       ),
       child: Padding(
