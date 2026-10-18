@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:allflow/core/logging/app_log.dart';
-import 'package:allflow/services/speech/speech_service.dart';
+import 'package:allflow/services/speech/speech_service.dart' if (dart.library.js_interop) 'package:allflow/services/speech/speech_service_web.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
