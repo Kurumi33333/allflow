@@ -1585,6 +1585,89 @@ void main() {
     expect(find.byType(SingleMotionBuilder), findsOneWidget);
   });
 
+  testWidgets('completing the first task of a stacked group removes it',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final tasks = [
+      for (var i = 0; i < 4; i++)
+        Task(
+          id: 'overdue-$i',
+          userId: 'user-1',
+          title: '逾期任务$i',
+          dueAt: now.subtract(Duration(days: 10 - i)),
+        ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: _InboxTasksSectionToggleHarness(
+            initialPending: tasks,
+            initialCompleted: const [],
+            now: now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('逾期任务0'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('标记为已完成').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('逾期任务0'), findsNothing);
+  });
+
+  testWidgets('quick undo while the completed row is leaving restores it',
+      (tester) async {
+    final now = DateTime(2026, 5, 29, 12);
+    final tasks = [
+      for (var i = 0; i < 4; i++)
+        Task(
+          id: 'undo-$i',
+          userId: 'user-1',
+          title: '撤销任务$i',
+          dueAt: now.subtract(Duration(days: 10 - i)),
+        ),
+    ];
+    final harnessKey = GlobalKey<_InboxTasksSectionToggleHarnessState>();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: _InboxTasksSectionToggleHarness(
+            key: harnessKey,
+            initialPending: tasks,
+            initialCompleted: const [],
+            now: now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('标记为已完成').first);
+    await tester.pump(const Duration(milliseconds: 150));
+    // Undo from the toast: the task comes back as pending mid-animation.
+    harnessKey.currentState!._toggleComplete(
+      tasks.first.copyWith(isCompleted: true, status: TaskStatus.completed),
+    );
+    await tester.pumpAndSettle();
+
+    final header = tester
+        .widgetList<RichText>(find.byType(RichText))
+        .map((text) => text.text.toPlainText())
+        .firstWhere((text) => text.startsWith('逾期'));
+    expect(header, '逾期 4');
+    expect(find.text('撤销任务0'), findsOneWidget);
+  });
+
   testWidgets('complete tap animates only moved task, not existing completed',
       (tester) async {
     final now = DateTime(2026, 5, 29, 12);
@@ -1796,6 +1879,7 @@ InboxTasksSection _buildInboxTasksSection({
 
 class _InboxTasksSectionToggleHarness extends StatefulWidget {
   const _InboxTasksSectionToggleHarness({
+    super.key,
     required this.initialPending,
     required this.initialCompleted,
     required this.now,

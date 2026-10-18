@@ -97,6 +97,7 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
   @override
   void didUpdateWidget(covariant InboxTasksSection oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _dropReturnedOutgoing(oldWidget);
     if (oldWidget.pendingCount == 0 && widget.pendingCount > 0) {
       _showCompleted = false;
     } else if (oldWidget.pendingCount > 0 &&
@@ -104,6 +105,46 @@ class _InboxTasksSectionState extends State<InboxTasksSection> {
         widget.completed.isNotEmpty) {
       _showCompleted = true;
     }
+  }
+
+  /// A task undone (or redone) while its exit motion is still running comes
+  /// back into the live list; its outgoing copy must go, or the same id sits
+  /// in both lists and the exit never finishes.
+  void _dropReturnedOutgoing(InboxTasksSection oldWidget) {
+    Set<String> pendingIdsOf(InboxTasksSection section) => {
+          for (final group in section.pendingGroups)
+            for (final task in group.tasks) task.id,
+        };
+    Set<String> completedIdsOf(InboxTasksSection section) =>
+        {for (final task in section.completed) task.id};
+
+    // Only ids that were gone and are now back; a task whose data update
+    // has not landed yet is still in both and keeps its exit motion.
+    final oldPendingIds = pendingIdsOf(oldWidget);
+    final returnedPending = pendingIdsOf(widget).difference(oldPendingIds);
+    final oldCompletedIds = completedIdsOf(oldWidget);
+    final returnedCompleted =
+        completedIdsOf(widget).difference(oldCompletedIds);
+
+    final hadPendingOutgoing = _pendingOutgoingTasks.length;
+    _pendingOutgoingTasks.removeWhere((task) {
+      final returned = returnedPending.contains(task.id);
+      if (returned) _completingTaskIds.remove(task.id);
+      return returned;
+    });
+    if (_pendingOutgoingTasks.length != hadPendingOutgoing) {
+      for (final bucket in _pendingOutgoingByBucket.keys.toList()) {
+        _pendingOutgoingByBucket[bucket] = _pendingOutgoingTasks
+            .any((task) => bucketForPendingTask(task, widget.now) == bucket);
+      }
+      _pendingHasOutgoing =
+          _pendingOutgoingByBucket.values.any((value) => value);
+    }
+    _completedOutgoingTasks.removeWhere((task) {
+      final returned = returnedCompleted.contains(task.id);
+      if (returned) _uncompletingTaskIds.remove(task.id);
+      return returned;
+    });
   }
 
   void _toggleCompleted() {
