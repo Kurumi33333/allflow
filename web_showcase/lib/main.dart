@@ -205,7 +205,7 @@ class _HomeState extends State<Home> {
       const SizedBox(height: 22),
       Container(decoration: panel(), padding: const EdgeInsets.all(18),
         child: Column(children: [
-          const Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+          Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
             for(final n in ['一','二','三','四','五','六','日'])
               Text(n, style: TextStyle(color: muted, fontSize: 12)),
           ]),
