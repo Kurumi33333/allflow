@@ -95,6 +95,16 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
     return false;
   }
 
+  // Content resizes and position corrections move the offset without a
+  // ScrollNotification; resync so the nav title never sticks half-faded.
+  bool _handleMetricsNotification(ScrollMetricsNotification notification) {
+    if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+    _updateProgress(notification.metrics.pixels);
+    return false;
+  }
+
   void _updateProgress(double offset) {
     final nextProgress = _progressForOffset(offset);
     if ((nextProgress - _collapseProgress.value).abs() < 0.001) return;
@@ -118,28 +128,31 @@ class _AppLargeTitlePageScaffoldState extends State<AppLargeTitlePageScaffold> {
     final colors = AppColors.of(context);
     final effectiveBackground = widget.backgroundColor ?? colors.surface;
     final titleColor = colors.textPrimary;
-    final scrollView = NotificationListener<ScrollNotification>(
-      onNotification: _handleScrollNotification,
-      child: CustomScrollView(
-        controller: widget.controller,
-        physics: widget.physics,
-        slivers: [
-          AppLargeTitleSliverHeader(
-            title: widget.title,
-            subtitle: widget.subtitle,
-            expandedHeight: widget.expandedHeight,
-            collapsedHeight: AppLargeTitleTokens.collapsedHeight,
-            showCollapsedChrome: false,
-          ),
-          if (widget.onRefresh != null)
-            CupertinoSliverRefreshControl(
-              onRefresh: () {
-                HapticFeedback.lightImpact();
-                return widget.onRefresh!();
-              },
+    final scrollView = NotificationListener<ScrollMetricsNotification>(
+      onNotification: _handleMetricsNotification,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: _handleScrollNotification,
+        child: CustomScrollView(
+          controller: widget.controller,
+          physics: widget.physics,
+          slivers: [
+            AppLargeTitleSliverHeader(
+              title: widget.title,
+              subtitle: widget.subtitle,
+              expandedHeight: widget.expandedHeight,
+              collapsedHeight: AppLargeTitleTokens.collapsedHeight,
+              showCollapsedChrome: false,
             ),
-          ...widget.slivers,
-        ],
+            if (widget.onRefresh != null)
+              CupertinoSliverRefreshControl(
+                onRefresh: () {
+                  HapticFeedback.lightImpact();
+                  return widget.onRefresh!();
+                },
+              ),
+            ...widget.slivers,
+          ],
+        ),
       ),
     );
     final edgeTint = effectiveBackground.withValues(
