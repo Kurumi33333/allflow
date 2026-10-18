@@ -10,5 +10,6 @@ export PATH="$SDK/bin:$PATH"
 export CI=true
 cd "$ROOT"
 flutter config --enable-web
+echo "Building original ALLFLOW Flutter app with preview data"
 flutter pub get
 flutter build web --release --dart-define=ALLFLOW_PREVIEW=true -t lib/main.dart
