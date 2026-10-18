@@ -11,7 +11,7 @@ export CI=true
 cd "$ROOT"
 flutter config --enable-web
 echo "Building original ALLFLOW Flutter app with preview data"
-flutter pub get
+flutter pub get --enforce-lockfile
 # Match the WASM artifact to the resolved sqlite3 package, not the latest release.
 SQLITE_VERSION=$(awk '/^  sqlite3:$/ {in_package=1; next} in_package && /version:/ {gsub(/"/, "", $2); print $2; exit}' pubspec.lock)
 if [ -z "$SQLITE_VERSION" ]; then
