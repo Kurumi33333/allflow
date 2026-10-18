@@ -29,7 +29,10 @@ void main() {
     await tester.pump();
 
     final snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
-    expect(snackBar.duration, AppMotion.feedbackSnackBarDuration);
+    expect(
+      snackBar.duration,
+      AppMotion.feedbackSnackBarDuration + AppMotion.noticeExitLead,
+    );
     expect(find.byType(SingleMotionBuilder), findsOneWidget);
     expect(find.text('无法读取图片，请重试'), findsOneWidget);
   });

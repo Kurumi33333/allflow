@@ -74,6 +74,9 @@ abstract final class AppMotion {
   static const Duration taskStateFade = Duration(milliseconds: 160);
   static const Duration sectionExpand = Duration(milliseconds: 240);
   static const Duration feedbackSnackBarDuration = Duration(seconds: 2);
+
+  /// Time a notice gets to spring away after its visible duration.
+  static const Duration noticeExitLead = Duration(milliseconds: 320);
   static const int maxStaggerItems = 12;
 
   static const Curve enter = Curves.easeOutCubic;
@@ -146,6 +149,21 @@ abstract final class AppMotion {
     if (reduced(context)) return const Motion.none();
     return const CupertinoMotion.bouncy(
       duration: segmentedControlIndicator,
+    );
+  }
+
+  /// Springy pop-in for in-app notices (feedback toasts, status pills).
+  static Motion noticeEnterMotion(BuildContext context) {
+    if (reduced(context)) return const Motion.none();
+    return const CupertinoMotion.bouncy(snapToEnd: true);
+  }
+
+  /// Quick, bounce-free spring that tucks a notice away.
+  static Motion noticeExitMotion(BuildContext context) {
+    if (reduced(context)) return const Motion.none();
+    return const CupertinoMotion.snappy(
+      duration: noticeExitLead,
+      snapToEnd: true,
     );
   }
 
