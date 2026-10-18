@@ -14,7 +14,6 @@ dependencies:
   go_router: ^17.1.0 # 路由管理
   flutter_riverpod: ^2.6.1 # 状态管理
   drift: ^2.23.1 # 本地数据库 ORM
-  sqlite3: ^2.9.4 # Web 演示的 SQLite/WASM 内存执行器
   sqlite3_flutter_libs: ^0.5.24 # SQLite 原生库
   path_provider: ^2.1.5 # 常用目录路径
   path: ^1.9.1 # 路径处理工具
