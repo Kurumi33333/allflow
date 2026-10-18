@@ -207,6 +207,7 @@ class CalendarTaskListSliver extends StatelessWidget {
           categoryAnalyzing: categoryAnalyzingTaskIds.contains(task.id),
           searchQuery: searchQuery,
           checkbox: const InboxTaskCheckbox(checked: false),
+          checkboxAnimationBuilder: pendingTaskCompletionCheckbox,
         ),
       );
     }
