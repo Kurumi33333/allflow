@@ -6,6 +6,25 @@ import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 
+/// The animated checkbox a pending task row plays while it is being
+/// completed: the fill sweeps in and a small burst rings out.
+Widget pendingTaskCompletionCheckbox({
+  required double progress,
+  required double pressScale,
+  required bool unchecking,
+}) {
+  return InboxTaskCheckbox(
+    checked: progress >= 1,
+    completionProgress: progress,
+    unchecking: unchecking,
+    pressScale: pressScale,
+    showCompletionBurst: !unchecking && progress > 0,
+    borderColor: AppColors.borderStrong,
+    checkColor: Colors.white,
+    fillColor: AppColors.completedIcon,
+  );
+}
+
 class InboxTaskCheckbox extends StatelessWidget {
   const InboxTaskCheckbox({
     super.key,

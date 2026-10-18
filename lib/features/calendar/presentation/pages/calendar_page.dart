@@ -7,6 +7,7 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/core/theme/app_large_title_tokens.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_page_layout_tokens.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
@@ -66,6 +67,9 @@ class CalendarPage extends ConsumerStatefulWidget {
 }
 
 class _CalendarPageState extends ConsumerState<CalendarPage> {
+  static const _completionSnackBarDuration = Duration(seconds: 3);
+
+  final _completingTaskIds = <String>{};
   late DateTime _selectedDate;
   late DateTime _visibleMonth;
   var _isCalendarExpanded = true;
@@ -197,11 +201,47 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   }
 
   void _toggleTaskComplete(Task task, Offset _) {
-    final newState = !task.isCompleted;
+    if (task.isCompleted) {
+      AppLog.fireAndReport(
+        ref.read(taskActionsProvider.notifier).setComplete(task, false),
+        module: 'calendar',
+        operation: 'toggle task complete failed',
+      );
+      return;
+    }
+    if (!_completingTaskIds.add(task.id)) return;
     AppLog.fireAndReport(
-      ref.read(taskActionsProvider.notifier).setComplete(task, newState),
+      _completeAfterCheckAnimation(task),
       module: 'calendar',
       operation: 'toggle task complete failed',
+    );
+  }
+
+  /// Lets the row play its check animation before the task leaves the
+  /// pending list, then offers an undo.
+  Future<void> _completeAfterCheckAnimation(Task task) async {
+    final actions = ref.read(taskActionsProvider.notifier);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    try {
+      await Future<void>.delayed(AppMotion.checkComplete);
+      await actions.setComplete(task, true);
+    } finally {
+      _completingTaskIds.remove(task.id);
+    }
+    if (!mounted) return;
+    showAppFeedbackSnackBarOn(
+      messenger,
+      l10n.taskCompletedMessage(task.title),
+      duration: _completionSnackBarDuration,
+      action: SnackBarAction(
+        label: l10n.taskUndo,
+        onPressed: () => AppLog.fireAndReport(
+          actions.setComplete(task, false),
+          module: 'calendar',
+          operation: 'undo task complete failed',
+        ),
+      ),
     );
   }
 
