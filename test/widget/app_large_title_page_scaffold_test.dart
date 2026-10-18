@@ -45,6 +45,32 @@ void main() {
 
     expect(_opacity(tester, AppLargeTitleSliverHeader.navTitleKey), 0);
   });
+
+  testWidgets('nav title resyncs when content shrinks back to the top',
+      (tester) async {
+    Widget build(double contentHeight) => MaterialApp(
+          home: AppLargeTitlePageScaffold(
+            title: '收集箱',
+            slivers: [
+              SliverToBoxAdapter(child: SizedBox(height: contentHeight)),
+            ],
+          ),
+        );
+
+    await tester.pumpWidget(build(1200));
+    final controller =
+        tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    controller.jumpTo(AppLargeTitleTokens.expandedHeight);
+    await tester.pump();
+    expect(_opacity(tester, AppLargeTitleSliverHeader.navTitleKey), 1);
+
+    // Shrinking the content clamps the offset to 0 without a ScrollNotification.
+    await tester.pumpWidget(build(0));
+    await tester.pump();
+
+    expect(controller.pixels, 0);
+    expect(_opacity(tester, AppLargeTitleSliverHeader.navTitleKey), 0);
+  });
 }
 
 double _opacity(WidgetTester tester, Key key) {
