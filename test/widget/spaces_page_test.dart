@@ -42,12 +42,14 @@ import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:allflow/shared/widgets/app_modal_bottom_panel.dart';
 import 'package:allflow/shared/widgets/app_notification_dot.dart';
+import 'package:allflow/shared/widgets/app_progress_bar.dart';
 import 'package:allflow/shared/widgets/app_task_card.dart';
 import 'package:allflow/shared/widgets/shared_task_card.dart';
 import 'package:allflow/shared/widgets/app_large_title_sliver_header.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_context_menu.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -800,10 +802,10 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('我的待办 2  ·  已完成 1'), findsOneWidget);
-      final progress = tester.widget<LinearProgressIndicator>(
+      final progress = tester.widget<AppProgressBar>(
         find.descendant(
           of: find.byType(SpacesSpaceCard),
-          matching: find.byType(LinearProgressIndicator),
+          matching: find.byType(AppProgressBar),
         ),
       );
       expect(progress.value, closeTo(1 / 3, 0.001));
@@ -884,7 +886,7 @@ void main() {
       expect(
         find.descendant(
           of: pendingTile,
-          matching: find.byType(CircularProgressIndicator),
+          matching: find.byType(CupertinoActivityIndicator),
         ),
         findsOneWidget,
       );
@@ -1037,7 +1039,7 @@ void main() {
       expect(
         find.descendant(
           of: card,
-          matching: find.byType(LinearProgressIndicator),
+          matching: find.byType(AppProgressBar),
         ),
         findsNothing,
       );

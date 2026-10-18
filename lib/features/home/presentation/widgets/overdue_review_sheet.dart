@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_checkbox.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_task_row_tokens.dart';
 import 'package:allflow/shared/widgets/app_date_time_picker.dart';
 import 'package:allflow/core/logging/app_log.dart';
 
@@ -19,6 +21,7 @@ import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_bottom_sheet_scaffold.dart';
 import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -388,10 +391,7 @@ class _OverdueReviewSheetState extends ConsumerState<OverdueReviewSheet> {
                   ? l10n.overdueReviewProcessing
                   : l10n.overdueReviewAllTomorrow,
               leading: _reschedulingAll
-                  ? const SizedBox.square(
-                      dimension: 15,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const CupertinoActivityIndicator(radius: 7.5)
                   : Icon(AppIcons.calendar_today_outlined, size: 17),
               size: AppActionSize.sm,
               expand: false,
@@ -582,11 +582,22 @@ class _OverdueTaskRow extends StatelessWidget {
       child: Row(
         children: [
           if (selecting)
-            Checkbox(
+            AppPressableSurface(
               key: ValueKey('overdue-selection-${task.id}'),
-              value: selected,
-              onChanged: busy ? null : (_) => onToggleSelected(),
+              onPressed: busy ? null : onToggleSelected,
               semanticLabel: l10n.overdueReviewSelectTask(task.title),
+              selected: selected,
+              customBorder: const CircleBorder(),
+              constraints: const BoxConstraints.tightFor(
+                width: InboxTaskRowTokens.checkboxTapTargetSize,
+                height: InboxTaskRowTokens.checkboxTapTargetSize,
+              ),
+              child: InboxTaskCheckbox(
+                checked: selected,
+                borderColor: selected ? colors.primary : AppColors.borderStrong,
+                checkColor: Colors.white,
+                fillColor: selected ? colors.primary : null,
+              ),
             ),
           Expanded(
             child: AppPressableSurface(

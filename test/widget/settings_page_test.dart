@@ -21,6 +21,7 @@ import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_color_swatch_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/actions/app_segmented_control.dart';
+import 'package:allflow/shared/widgets/actions/app_switch.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_glass_app_bar.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
@@ -355,7 +356,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: themeCard, matching: find.byType(Switch)),
+      find.descendant(of: themeCard, matching: find.byType(AppSwitch)),
       findsOneWidget,
     );
     expect(
@@ -499,13 +500,13 @@ void main() {
     await tester.tap(find.text('前半小时'));
     await tester.pumpAndSettle();
 
-    Switch optionSwitch(String label) {
+    AppSwitch optionSwitch(String label) {
       final row = find.ancestor(
         of: find.text(label),
         matching: find.byType(AppActionRow),
       );
-      return tester.widget<Switch>(
-        find.descendant(of: row, matching: find.byType(Switch)),
+      return tester.widget<AppSwitch>(
+        find.descendant(of: row, matching: find.byType(AppSwitch)),
       );
     }
 
@@ -1013,10 +1014,10 @@ Finder _themeModeButton(IconData icon) {
   );
 }
 
-Switch _themeSwitch(WidgetTester tester) {
+AppSwitch _themeSwitch(WidgetTester tester) {
   final row = find.widgetWithText(AppActionRow, '跟随系统').last;
-  return tester.widget<Switch>(
-    find.descendant(of: row, matching: find.byType(Switch)),
+  return tester.widget<AppSwitch>(
+    find.descendant(of: row, matching: find.byType(AppSwitch)),
   );
 }
 

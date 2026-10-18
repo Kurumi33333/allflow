@@ -5,6 +5,7 @@ import 'package:allflow/features/home/presentation/widgets/inbox_task_buckets.da
 import 'package:allflow/features/home/presentation/widgets/inbox_task_row.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -235,7 +236,7 @@ void main() {
       find.widgetWithText(AppMetaBadge, '分析中...'),
     );
     expect(analyzingBadge.variant, AppMetaBadgeVariant.analyzing);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
     expect(find.widgetWithText(AppMetaBadge, '学习'), findsNothing);
   });
 

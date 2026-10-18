@@ -7,6 +7,7 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -116,7 +117,7 @@ class SettingsDiagnosticsLoading extends StatelessWidget {
   Widget build(BuildContext context) {
     return const SizedBox(
       height: AppActionTokens.settingsRowHeight,
-      child: Center(child: CircularProgressIndicator()),
+      child: Center(child: CupertinoActivityIndicator()),
     );
   }
 }

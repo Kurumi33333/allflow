@@ -7,6 +7,7 @@ import 'package:allflow/features/spaces/presentation/widgets/space_member_row.da
 import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/models/space.dart';
 import 'package:allflow/models/space_member.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,7 +46,7 @@ void main() {
 
     expect(find.text('暂无申请'), findsNothing);
     expect(find.text('暂无成员'), findsNothing);
-    expect(find.byType(CircularProgressIndicator), findsNWidgets(2));
+    expect(find.byType(CupertinoActivityIndicator), findsNWidgets(2));
   });
 
   testWidgets('request stream failure is shown as an error, not an empty list',

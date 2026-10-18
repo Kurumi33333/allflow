@@ -3,6 +3,7 @@ import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:allflow/core/theme/app_icons.dart';
@@ -130,12 +131,9 @@ class _CaptureQuickAddSectionState extends State<CaptureQuickAddSection> {
           ? AppIcons.stop_circle
           : AppIcons.mic_none_outlined,
       iconWidget: isVoiceStarting
-          ? SizedBox.square(
-              dimension: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 1.8,
-                color: Theme.of(context).colorScheme.onPrimary,
-              ),
+          ? CupertinoActivityIndicator(
+              radius: 9,
+              color: Theme.of(context).colorScheme.onPrimary,
             )
           : null,
       semanticLabel: isVoiceActive ? voiceTooltip : null,

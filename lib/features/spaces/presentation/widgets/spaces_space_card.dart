@@ -11,6 +11,7 @@ import 'package:allflow/models/space_member.dart';
 import 'package:allflow/shared/widgets/actions/app_context_menu.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
+import 'package:allflow/shared/widgets/app_progress_bar.dart';
 import 'package:flutter/material.dart';
 
 class SpacesSpaceCard extends StatelessWidget {
@@ -220,17 +221,12 @@ class _SpaceTitleBlock extends StatelessWidget {
           ),
           if (activeTaskCount > 0) ...[
             const SizedBox(height: AppSpacing.xs),
-            ClipPath(
-              clipper: ShapeBorderClipper(
-                shape: AppShapes.smoothRect(AppSpacing.micro),
-              ),
-              child: LinearProgressIndicator(
-                value:
-                    completedTaskCount / (activeTaskCount + completedTaskCount),
-                minHeight: 2,
-                backgroundColor: subtitleColor.withValues(alpha: 0.16),
-                valueColor: AlwaysStoppedAnimation<Color>(progressColor),
-              ),
+            AppProgressBar(
+              value:
+                  completedTaskCount / (activeTaskCount + completedTaskCount),
+              height: 2,
+              trackColor: subtitleColor.withValues(alpha: 0.16),
+              color: progressColor,
             ),
           ],
         ],

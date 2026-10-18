@@ -1,6 +1,6 @@
 // ignore_for_file: unused_element
 
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_colors.dart';
@@ -120,7 +120,7 @@ class _SharedPoolPageState extends ConsumerState<SharedPoolPage> {
         if (tasksAsync.isLoading && !tasksAsync.hasValue)
           const SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: CupertinoActivityIndicator()),
           )
         else if (tasksAsync.hasError && !tasksAsync.hasValue)
           SliverFillRemaining(
