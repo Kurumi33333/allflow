@@ -151,7 +151,9 @@ class _MorphMenuPageState<T> extends State<_MorphMenuPage<T>> {
         if (!didPop) _close();
       },
       child: SingleMotionBuilder(
-        motion: AppMotion.morphMenuMotion(context),
+        motion: _open
+            ? AppMotion.morphMenuMotion(context)
+            : AppMotion.morphMenuCloseMotion(context),
         from: AppMotion.hiddenProgress,
         value: _open ? AppMotion.visibleProgress : AppMotion.hiddenProgress,
         onAnimationStatusChanged: _handleStatus,
@@ -170,6 +172,15 @@ class _MorphMenuPageState<T> extends State<_MorphMenuPage<T>> {
           final rowsOpacity = ((clamped - 0.3) / 0.5).clamp(0.0, 1.0);
           final iconOpacity = (1 - clamped * 3.5).clamp(0.0, 1.0);
           final blurSigma = _maxBlurSigma * clamped;
+          // Fade the surface in and out at the button so the hand-off to the
+          // real button has no visible seam, and free the route as soon as
+          // the menu is back on it instead of waiting for the spring tail.
+          final surfaceOpacity =
+              (clamped / (AppMotion.morphMenuHandoffProgress * 3))
+                  .clamp(0.0, 1.0);
+          if (!_open && progress <= AppMotion.morphMenuHandoffProgress) {
+            WidgetsBinding.instance.addPostFrameCallback((_) => _pop());
+          }
           return Material(
             type: MaterialType.transparency,
             child: Stack(
@@ -196,78 +207,81 @@ class _MorphMenuPageState<T> extends State<_MorphMenuPage<T>> {
                 ),
                 Positioned.fromRect(
                   rect: surfaceRect,
-                  child: DecoratedBox(
-                    decoration: ShapeDecoration(
-                      shape: AppShapes.smoothRect(radius),
-                      shadows: [
-                        for (final shadow in AppShadows.surfaceCard(isDark))
-                          BoxShadow(
-                            color: shadow.color.withValues(
-                              alpha: shadow.color.a * clamped,
-                            ),
-                            blurRadius: shadow.blurRadius,
-                            spreadRadius: shadow.spreadRadius,
-                            offset: shadow.offset,
-                          ),
-                      ],
-                    ),
-                    child: ClipSmoothRect(
-                      radius: AppShapes.smoothBorderRadius(radius),
-                      child: DecoratedBox(
-                        decoration: ShapeDecoration(
-                          color: Color.lerp(
-                            route.sourceColor,
-                            colors.surfaceRaised,
-                            clamped,
-                          ),
-                          shape: AppShapes.smoothRect(
-                            radius,
-                            side: BorderSide(
-                              color: colors.borderSubtle.withValues(
-                                alpha: colors.borderSubtle.a * clamped,
+                  child: AppMotionOpacityValue(
+                    value: surfaceOpacity,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        shape: AppShapes.smoothRect(radius),
+                        shadows: [
+                          for (final shadow in AppShadows.surfaceCard(isDark))
+                            BoxShadow(
+                              color: shadow.color.withValues(
+                                alpha: shadow.color.a * clamped,
                               ),
+                              blurRadius: shadow.blurRadius,
+                              spreadRadius: shadow.spreadRadius,
+                              offset: shadow.offset,
                             ),
-                          ),
-                        ),
-                        child: Stack(
-                          clipBehavior: Clip.hardEdge,
-                          children: [
-                            Positioned.fill(
-                              child: OverflowBox(
-                                alignment: geometry.cornerAlignment,
-                                minWidth: geometry.menu.width,
-                                maxWidth: geometry.menu.width,
-                                minHeight: geometry.menu.height,
-                                maxHeight: geometry.menu.height,
-                                child: AppMotionOpacityValue(
-                                  value: rowsOpacity,
-                                  child: IgnorePointer(
-                                    ignoring: !_open || rowsOpacity < 0.6,
-                                    child: child,
-                                  ),
+                        ],
+                      ),
+                      child: ClipSmoothRect(
+                        radius: AppShapes.smoothBorderRadius(radius),
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            color: Color.lerp(
+                              route.sourceColor,
+                              colors.surfaceRaised,
+                              clamped,
+                            ),
+                            shape: AppShapes.smoothRect(
+                              radius,
+                              side: BorderSide(
+                                color: colors.borderSubtle.withValues(
+                                  alpha: colors.borderSubtle.a * clamped,
                                 ),
                               ),
                             ),
-                            if (iconOpacity > 0)
+                          ),
+                          child: Stack(
+                            clipBehavior: Clip.hardEdge,
+                            children: [
                               Positioned.fill(
-                                child: Align(
+                                child: OverflowBox(
                                   alignment: geometry.cornerAlignment,
-                                  child: SizedBox.fromSize(
-                                    size: geometry.source.size,
-                                    child: AppMotionOpacityValue(
-                                      value: iconOpacity,
-                                      child: Center(
-                                        child: Icon(
-                                          route.icon,
-                                          size: AppIconTokens.smPlus,
-                                          color: colors.textSecondary,
+                                  minWidth: geometry.menu.width,
+                                  maxWidth: geometry.menu.width,
+                                  minHeight: geometry.menu.height,
+                                  maxHeight: geometry.menu.height,
+                                  child: AppMotionOpacityValue(
+                                    value: rowsOpacity,
+                                    child: IgnorePointer(
+                                      ignoring: !_open || rowsOpacity < 0.6,
+                                      child: child,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (iconOpacity > 0)
+                                Positioned.fill(
+                                  child: Align(
+                                    alignment: geometry.cornerAlignment,
+                                    child: SizedBox.fromSize(
+                                      size: geometry.source.size,
+                                      child: AppMotionOpacityValue(
+                                        value: iconOpacity,
+                                        child: Center(
+                                          child: Icon(
+                                            route.icon,
+                                            size: AppIconTokens.smPlus,
+                                            color: colors.textSecondary,
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

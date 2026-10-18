@@ -56,6 +56,11 @@ abstract final class AppMotion {
   static const Duration taskExit = Duration(milliseconds: 220);
   static const Duration draftExit = Duration(milliseconds: 280);
   static const Duration morphMenu = Duration(milliseconds: 380);
+  static const Duration morphMenuClose = Duration(milliseconds: 200);
+
+  /// Progress at which a closing morph menu is visually back on its button,
+  /// so the route can be released and the real button taps again.
+  static const double morphMenuHandoffProgress = 0.04;
 
   /// Push and pop of secondary pages (iOS uses ~0.5s with a long ease-out).
   static const Duration dialog = Duration(milliseconds: 260);
@@ -158,6 +163,15 @@ abstract final class AppMotion {
     if (reduced(context)) return const Motion.none();
     return const CupertinoMotion.snappy(
       duration: morphMenu,
+      snapToEnd: true,
+    );
+  }
+
+  /// Quick, bounce-free return so the button is tappable again right away.
+  static Motion morphMenuCloseMotion(BuildContext context) {
+    if (reduced(context)) return const Motion.none();
+    return const CupertinoMotion.snappy(
+      duration: morphMenuClose,
       snapToEnd: true,
     );
   }
