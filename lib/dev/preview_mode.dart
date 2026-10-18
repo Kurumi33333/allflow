@@ -1,7 +1,7 @@
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/data/local/app_database.dart';
 import 'package:allflow/dev/preview_seed.dart';
-import 'package:drift/native.dart';
+import 'package:allflow/dev/preview_database_native.dart' if (dart.library.js_interop) 'package:allflow/dev/preview_database_web.dart';
 import 'package:flutter/material.dart';
 
 /// 前端预览模式：跳过登录与云同步，使用内存数据库和假数据。
@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 const bool kPreviewMode = bool.fromEnvironment('ALLFLOW_PREVIEW');
 
 Future<AppDatabase> openPreviewDatabase() async {
-  final db = AppDatabase.forTesting(NativeDatabase.memory());
+  final db = await createPreviewDatabase();
   await seedPreviewData(db, DateTime.now());
   return db;
 }
