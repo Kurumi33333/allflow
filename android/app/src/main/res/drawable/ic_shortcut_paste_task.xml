@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher shortcut icon: Solar Bold "clipboardAdd" glyph on the brand light fill. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FFE8F2FF"
+        android:pathData="M24,0a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z" />
+    <group
+        android:scaleX="0.0234375"
+        android:scaleY="0.0234375"
+        android:translateX="12"
+        android:translateY="12">
+        <path
+            android:fillColor="#FF007AFF"
+            android:pathData="M405 85Q379 85 360 104Q341 123 341 149V192Q341 219 360 237.5Q379 256 405 256H619Q645 256 664 237.5Q683 219 683 192V149Q683 123 664 104Q645 85 619 85H405ZM165 208Q184 190 210.5 182Q237 174 277 172V192Q277 245 314.5 282.5Q352 320 405 320H619Q672 320 709.5 282.5Q747 245 747 192V172Q787 174 813.5 182Q840 190 859 208Q887 236 891.5 286Q896 336 896 427V683Q896 773 891.5 823Q887 873 859 901Q830 929 780.5 934Q731 939 640 939H384Q293 939 243.5 934Q194 929 165 901Q137 873 132.5 823Q128 773 128 683V427Q128 336 132.5 286Q137 236 165 208ZM544 469Q544 456 534.5 446.5Q525 437 512 437Q499 437 489.5 446.5Q480 456 480 469V565H384Q371 565 361.5 574.5Q352 584 352 597Q352 611 361.5 620Q371 629 384 629H480V725Q480 739 489.5 748Q499 757 512 757Q525 757 534.5 748Q544 739 544 725V629H640Q653 629 662.5 620Q672 611 672 597Q672 584 662.5 574.5Q653 565 640 565H544V469Z" />
+    </group>
+</vector>

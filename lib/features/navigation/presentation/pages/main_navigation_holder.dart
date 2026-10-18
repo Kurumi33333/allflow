@@ -15,6 +15,7 @@ import 'package:allflow/features/capture/presentation/services/capture_due_at_pi
 import 'package:allflow/features/capture/presentation/services/capture_input_sanitizer.dart';
 import 'package:allflow/features/capture/presentation/services/capture_image_recognition_service.dart';
 import 'package:allflow/features/capture/presentation/services/capture_speech_controller.dart';
+import 'package:allflow/features/capture/presentation/services/clipboard_capture_service.dart';
 import 'package:allflow/features/capture/presentation/services/capture_submission_service.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_panel.dart';
 import 'package:allflow/features/capture/presentation/widgets/capture_panel_action.dart';
@@ -31,6 +32,7 @@ import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/features/calendar/presentation/pages/calendar_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:quick_actions/quick_actions.dart';
 import 'package:allflow/models/task.dart';
 import 'package:uuid/uuid.dart';
 
@@ -50,6 +52,9 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
   static const _profileIndex = 3;
   static const _captureQuickAddHintSeenKey =
       'inbox_capture_quick_add_first_use_hint_seen';
+  static const _shortcutPasteTask = 'paste_task';
+  static const _shortcutNewTask = 'new_task';
+  static const _shortcutScanTask = 'scan_task';
 
   int _selectedIndex = _inboxIndex;
   final Set<int> _visitedIndexes = {_inboxIndex};
@@ -58,6 +63,9 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
   late final CaptureSpeechController _quickCaptureSpeechController;
   final CaptureSubmissionService _quickCaptureSubmission =
       const CaptureSubmissionService();
+  final QuickActions _quickActions = const QuickActions();
+  late final ClipboardCaptureService _clipboardCapture =
+      ClipboardCaptureService(ref.read(sharedPreferencesProvider));
   late CaptureSubmissionDecision _quickCaptureDecision;
   DateTime? _quickCaptureDueAtOverride;
   String? _quickCaptureDueAtSourceText;
@@ -121,6 +129,104 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
       onError: _showQuickCaptureSpeechError,
     );
     _tabWarmUpTimer = Timer(AppMotion.tabWarmUpDelay, _warmUpNextTab);
+    AppLog.fireAndReport(
+      _quickActions.initialize(_handleShortcut),
+      module: 'navigation',
+      operation: 'init launcher shortcuts',
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _registerShortcuts();
+      _offerClipboardText();
+    });
+  }
+
+  /// Launcher long-press menu on the app icon.
+  void _registerShortcuts() {
+    final l10n = context.l10n;
+    AppLog.fireAndReport(
+      _quickActions.setShortcutItems([
+        ShortcutItem(
+          type: _shortcutPasteTask,
+          localizedTitle: l10n.shortcutPasteTask,
+          icon: 'ic_shortcut_paste_task',
+        ),
+        ShortcutItem(
+          type: _shortcutNewTask,
+          localizedTitle: l10n.shortcutNewTask,
+          icon: 'ic_shortcut_new_task',
+        ),
+        ShortcutItem(
+          type: _shortcutScanTask,
+          localizedTitle: l10n.shortcutScanTask,
+          icon: 'ic_shortcut_scan_task',
+        ),
+      ]),
+      module: 'navigation',
+      operation: 'register launcher shortcuts',
+    );
+  }
+
+  void _handleShortcut(String type) {
+    if (!mounted) return;
+    switch (type) {
+      case _shortcutPasteTask:
+        AppLog.fireAndReport(
+          _pasteClipboardAsTask(),
+          module: 'capture',
+          operation: 'paste clipboard shortcut',
+        );
+      case _shortcutNewTask:
+        setState(() {
+          _selectedIndex = _inboxIndex;
+          _visitedIndexes.add(_inboxIndex);
+          _quickCaptureExpandRequest++;
+        });
+      case _shortcutScanTask:
+        _openCaptureWithAction('', CapturePanelAction.camera);
+    }
+  }
+
+  Future<void> _pasteClipboardAsTask() async {
+    final text = await _clipboardCapture.readText();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    if (text == null) {
+      showAppFeedbackSnackBar(context, context.l10n.captureClipboardEmpty);
+      return;
+    }
+    _enqueueClipboardText(text);
+  }
+
+  /// Offers text copied in another app since the last check.
+  void _offerClipboardText() {
+    AppLog.fireAndReport(
+      () async {
+        final text = await _clipboardCapture.takeNewText();
+        if (text == null || !mounted) return;
+        final l10n = context.l10n;
+        showAppFeedbackSnackBar(
+          context,
+          l10n.captureClipboardDetected,
+          action: SnackBarAction(
+            label: l10n.captureClipboardAdd,
+            onPressed: () => _enqueueClipboardText(text),
+          ),
+        );
+      }(),
+      module: 'capture',
+      operation: 'offer clipboard text',
+    );
+  }
+
+  void _enqueueClipboardText(String text) {
+    ref.read(sharedCaptureQueueProvider.notifier).enqueue(
+          SharedCapturePayload(
+            id: const Uuid().v4(),
+            text: text,
+            imagePaths: const [],
+          ),
+        );
   }
 
   /// Builds unvisited tabs offstage while the app is idle, one at a time, so
@@ -161,6 +267,7 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _quickCaptureSpeechController.handleAppLifecycleState(state);
+    if (state == AppLifecycleState.resumed) _offerClipboardText();
   }
 
   void _goToTab(int index) {
