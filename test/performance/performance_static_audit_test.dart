@@ -128,7 +128,8 @@ void main() {
     });
 
     test('main runtime diagnostics keeps per-frame logging opt-in', () {
-      final main = File('lib/main.dart').readAsStringSync();
+      final main =
+          File('lib/main.dart').readAsStringSync().replaceAll('\r\n', '\n');
 
       expect(main, contains('addTimingsCallback'));
       expect(main, contains("'ALLFLOW_LOG_FRAME_TIMINGS'"));
@@ -179,8 +180,14 @@ void main() {
         if (allowedFiles.contains(file.path)) {
           continue;
         }
+        // The data layer builds no widgets; its millisecond durations are
+        // retry/debounce/timestamp values, not motion.
+        final isDataLayer = _normalizedPath(file).split('/').contains('data');
         final source = file.readAsStringSync();
         for (final pattern in bannedPatterns) {
+          if (isDataLayer && pattern == 'Duration(milliseconds') {
+            continue;
+          }
           if (source.contains(pattern)) {
             hits.add('${file.path}: $pattern');
           }

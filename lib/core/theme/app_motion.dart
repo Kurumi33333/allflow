@@ -83,6 +83,10 @@ abstract final class AppMotion {
   static const Curve emphasized = Curves.easeOutBack;
   static const Curve standard = Curves.easeInOut;
 
+  /// Drives the checkbox completion timeline; per-phase easing is applied on top.
+  static const Curve checkTimeline = Curves.linear;
+  static const Curve checkTextFade = Curves.ease;
+
   static Motion motion(BuildContext context, AppMotionPreset preset) {
     if (reduced(context) || preset == AppMotionPreset.none) {
       return const Motion.none();

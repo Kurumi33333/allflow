@@ -117,7 +117,7 @@ class _InboxTaskRowState extends State<InboxTaskRow>
   void initState() {
     super.initState();
     _completionMotion = MotionController<double>(
-      motion: Motion.curved(AppMotion.checkComplete, Curves.linear),
+      motion: Motion.curved(AppMotion.checkComplete, AppMotion.checkTimeline),
       vsync: this,
       converter: const SingleMotionConverter(),
       initialValue: widget.checkboxChecked ? 1 : 0,
@@ -182,7 +182,7 @@ class _InboxTaskRowState extends State<InboxTaskRow>
     final duration =
         unchecking ? AppMotion.checkboxUncheck : AppMotion.checkComplete;
     _completionMotion
-      ..motion = Motion.curved(duration, Curves.linear)
+      ..motion = Motion.curved(duration, AppMotion.checkTimeline)
       ..value =
           unchecking ? AppMotion.visibleProgress : AppMotion.hiddenProgress;
     _completionMotion.animateTo(
@@ -245,11 +245,11 @@ class _InboxTaskRowState extends State<InboxTaskRow>
         : AppMotion.checkComplete.inMilliseconds * _completionMotion.value;
     if (_activeUnchecking) {
       return 1 -
-          Curves.ease.transform(
+          AppMotion.checkTextFade.transform(
             (elapsed / 340).clamp(0.0, 1.0).toDouble(),
           );
     }
-    return Curves.ease.transform(
+    return AppMotion.checkTextFade.transform(
       ((elapsed - 160) / 340).clamp(0.0, 1.0).toDouble(),
     );
   }
@@ -418,8 +418,8 @@ class _InboxTaskRowState extends State<InboxTaskRow>
                   ),
                 ),
                 const SizedBox(height: InboxTaskRowTokens.contentVerticalGap),
-                Opacity(
-                  opacity: 1 - 0.4 * metadataProgress,
+                AppMotionOpacityValue(
+                  value: 1 - 0.4 * metadataProgress,
                   child: Transform.translate(
                     offset: const Offset(0, -InboxTaskRowTokens.metaTextLift),
                     child: Row(
