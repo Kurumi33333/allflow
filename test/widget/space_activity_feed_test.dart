@@ -5,8 +5,13 @@ import 'package:allflow/models/shared_task_update_event.dart';
 import 'package:allflow/models/space_member.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('zh_CN');
+  });
+
   testWidgets('activity feed shows member names instead of user IDs',
       (tester) async {
     final now = DateTime(2026, 10, 10, 12);
