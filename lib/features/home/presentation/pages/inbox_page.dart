@@ -34,6 +34,8 @@ import 'package:allflow/features/tasks/presentation/widgets/task_category_filter
 import 'package:allflow/features/tasks/utils/task_search.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
+import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
+import 'package:allflow/shared/widgets/app_batch_action_bar.dart';
 import 'package:allflow/shared/widgets/actions/app_slidable_action_row.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
@@ -46,9 +48,10 @@ import 'package:allflow/shared/widgets/app_skeleton.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_radius.dart';
-import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/features/home/presentation/widgets/inbox_drag_select.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 把 partition + completed 排序结果缓存到 provider 层。
@@ -88,6 +91,8 @@ class InboxPage extends ConsumerStatefulWidget {
   @override
   ConsumerState<InboxPage> createState() => _InboxPageState();
 }
+
+enum _InboxMenuAction { selectTasks }
 
 class _InboxPageState extends ConsumerState<InboxPage> {
   static const _overdueFirstUseHintKey =
@@ -255,6 +260,96 @@ class _InboxPageState extends ConsumerState<InboxPage> {
         _selectedTaskIds.remove(taskId);
       }
     });
+  }
+
+  bool? _dragSelectTarget;
+  Offset? _dragSelectLast;
+  double _dragSelectStartY = 0;
+
+  /// +1 / -1 once the finger has committed to sliding down / up, else 0.
+  int _dragSelectDirection = 0;
+
+  /// Rows the finger has passed, in order, with their state before the drag.
+  /// Sliding back over a row pops it and restores that state.
+  final _dragSelectPath = <(String, bool)>[];
+
+  void _setTaskSelected(String taskId, bool selected) {
+    if (_selectedTaskIds.contains(taskId) == selected) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (selected) {
+        _selectedTaskIds.add(taskId);
+      } else {
+        _selectedTaskIds.remove(taskId);
+      }
+    });
+  }
+
+  void _visitDragSelectRow(String taskId) {
+    final target = _dragSelectTarget;
+    if (target == null) return;
+    final visitedAt = _dragSelectPath.indexWhere((row) => row.$1 == taskId);
+    if (visitedAt == -1) {
+      _dragSelectPath.add((taskId, _selectedTaskIds.contains(taskId)));
+      _setTaskSelected(taskId, target);
+      return;
+    }
+    while (_dragSelectPath.length > visitedAt + 1) {
+      final (id, wasSelected) = _dragSelectPath.removeLast();
+      _setTaskSelected(id, wasSelected);
+    }
+  }
+
+  void _startDragSelect(String taskId, Offset position) {
+    if (_batchBusy) return;
+    _dragSelectTarget = !_selectedTaskIds.contains(taskId);
+    _dragSelectLast = position;
+    _dragSelectStartY = position.dy;
+    _dragSelectDirection = 0;
+    _dragSelectPath.clear();
+    _visitDragSelectRow(taskId);
+  }
+
+  /// The starting row stays applied while the finger is on its travelled side
+  /// of the start point; sliding back past that point clears it as well.
+  void _syncDragSelectAnchor(Offset position) {
+    final target = _dragSelectTarget;
+    if (target == null || _dragSelectPath.isEmpty) return;
+    final offset = position.dy - _dragSelectStartY;
+    if (_dragSelectDirection == 0) {
+      if (offset.abs() <= AppSpacing.sm) return;
+      _dragSelectDirection = offset.sign.toInt();
+    }
+    final (anchorId, wasSelected) = _dragSelectPath.first;
+    final pastStart = offset * _dragSelectDirection < -AppSpacing.sm;
+    _setTaskSelected(anchorId, pastStart ? wasSelected : target);
+  }
+
+  void _updateDragSelect(Offset position) {
+    final last = _dragSelectLast;
+    if (_dragSelectTarget == null || last == null || _batchBusy) return;
+    _syncDragSelectAnchor(position);
+    // Sample along the path so a fast slide does not skip rows.
+    final distance = (position.dy - last.dy).abs();
+    final steps = (distance / AppSpacing.md).ceil().clamp(1, 64);
+    for (var step = 1; step <= steps; step++) {
+      final point = Offset.lerp(last, position, step / steps)!;
+      final behindStart = _dragSelectDirection != 0 &&
+          (point.dy - _dragSelectStartY) * _dragSelectDirection <
+              -AppSpacing.sm;
+      if (behindStart) continue;
+      final id = inboxTaskIdAt(context, point);
+      if (id != null) _visitDragSelectRow(id);
+    }
+    _dragSelectLast = position;
+    _syncDragSelectAnchor(position);
+  }
+
+  void _endDragSelect() {
+    _dragSelectTarget = null;
+    _dragSelectLast = null;
+    _dragSelectDirection = 0;
+    _dragSelectPath.clear();
   }
 
   void _toggleAllTasks(List<Task> pendingTasks) {
@@ -735,6 +830,29 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     super.dispose();
   }
 
+  Widget _headerTextAction(
+    BuildContext context, {
+    required String label,
+    required VoidCallback? onPressed,
+  }) {
+    return AppPressableSurface(
+      onPressed: onPressed,
+      tooltip: label,
+      semanticLabel: label,
+      constraints: const BoxConstraints(minHeight: AppSpacing.xxl),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      child: Text(
+        label,
+        style: AppTypography.bodyMedium.copyWith(
+          color: onPressed == null
+              ? AppColors.of(context).textTertiary
+              : AppColors.of(context).primary,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final now = ref.watch(activeNowProvider).value ?? DateTime.now();
@@ -781,245 +899,281 @@ class _InboxPageState extends ConsumerState<InboxPage> {
         normalizedQuery.isEmpty && buckets.overduePendingCount > 0;
     _setOverdueHintEligibility(showOverdueReview);
 
-    return AppSlidableActionScope(
-      child: AppLargeTitlePageScaffold(
-        onRefresh: () => ref.read(syncSchedulerProvider).syncNow(),
-        title: '收集箱',
-        backgroundColor: InboxPageTokens.canvas(context),
-        actions: [
-          if (_selectionMode || pendingTasks.isNotEmpty)
-            AppPressableSurface(
-              onPressed: _batchBusy
-                  ? null
-                  : _selectionMode
-                      ? _exitSelectionMode
-                      : _enterSelectionMode,
-              tooltip:
-                  _selectionMode ? l10n.commonCancel : l10n.inboxSelectTasks,
-              semanticLabel:
-                  _selectionMode ? l10n.commonCancel : l10n.inboxSelectTasks,
-              constraints: const BoxConstraints(minHeight: AppSpacing.xxl),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              child: Text(
-                _selectionMode ? l10n.commonCancel : l10n.inboxSelectTasks,
-                style: AppTypography.bodyMedium.copyWith(
-                  color: _batchBusy
-                      ? AppColors.of(context).textTertiary
-                      : AppColors.of(context).primary,
-                  fontWeight: FontWeight.w600,
+    return InboxDragSelectScope(
+      onStart: _startDragSelect,
+      onUpdate: _updateDragSelect,
+      onEnd: _endDragSelect,
+      child: AppSlidableActionScope(
+        child: AppLargeTitlePageScaffold(
+          onRefresh: () => ref.read(syncSchedulerProvider).syncNow(),
+          title: _selectionMode
+              ? l10n.inboxSelectedCount(selectedPendingTasks.length)
+              : '收集箱',
+          backgroundColor: InboxPageTokens.canvas(context),
+          actions: [
+            if (_selectionMode) ...[
+              _headerTextAction(
+                context,
+                label: allPendingTasksSelected
+                    ? l10n.inboxClearTaskSelection
+                    : l10n.inboxSelectAllTasks,
+                onPressed:
+                    _batchBusy ? null : () => _toggleAllTasks(pendingTasks),
+              ),
+              _headerTextAction(
+                context,
+                label: l10n.commonCancel,
+                onPressed: _batchBusy ? null : _exitSelectionMode,
+              ),
+            ] else ...[
+              AppInlineHeaderSearch(
+                query: _searchQuery,
+                hintText: context.l10n.commonSearch,
+                tooltip: context.l10n.commonSearch,
+                onQueryChanged: (value) {
+                  if (_batchBusy || value == _searchQuery) return;
+                  _changeFilters(() => _searchQuery = value);
+                },
+              ),
+              if (pendingTasks.isNotEmpty)
+                AppHeaderRoundMenuAction<_InboxMenuAction>(
+                  icon: AppIcons.menu,
+                  tooltip: l10n.commonMore,
+                  items: [
+                    AppHeaderRoundMenuActionItem(
+                      value: _InboxMenuAction.selectTasks,
+                      label: l10n.inboxSelectTasks,
+                      icon: AppIcons.check_circle_outline,
+                    ),
+                  ],
+                  onSelected: (value) {
+                    switch (value) {
+                      case _InboxMenuAction.selectTasks:
+                        if (!_batchBusy) _enterSelectionMode();
+                    }
+                  },
+                ),
+            ],
+          ],
+          overlays: [
+            if (_selectionMode)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: AppBatchActionBar(
+                  items: [
+                    AppBatchActionBarItem(
+                      icon: AppIcons.check_circle_outline,
+                      label: l10n.inboxBatchComplete,
+                      onPressed: _batchBusy || selectedPendingTasks.isEmpty
+                          ? null
+                          : () => AppLog.fireAndReport(
+                                _completeSelectedTasks(selectedPendingTasks),
+                                module: 'inbox',
+                                operation: 'complete selected tasks',
+                              ),
+                    ),
+                    AppBatchActionBarItem(
+                      icon: AppIcons.calendar_month,
+                      label: l10n.inboxBatchReschedule,
+                      onPressed: _batchBusy || selectedPendingTasks.isEmpty
+                          ? null
+                          : () => AppLog.fireAndReport(
+                                _rescheduleSelectedTasks(
+                                  selectedPendingTasks,
+                                  now,
+                                ),
+                                module: 'inbox',
+                                operation: 'reschedule selected tasks',
+                              ),
+                    ),
+                    AppBatchActionBarItem(
+                      icon: AppIcons.delete_outline,
+                      label: l10n.inboxBatchDelete,
+                      destructive: true,
+                      onPressed: _batchBusy || selectedPendingTasks.isEmpty
+                          ? null
+                          : () => AppLog.fireAndReport(
+                                _deleteSelectedTasks(selectedPendingTasks),
+                                module: 'inbox',
+                                operation: 'delete selected tasks',
+                              ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          AppInlineHeaderSearch(
-            query: _searchQuery,
-            hintText: context.l10n.commonSearch,
-            tooltip: context.l10n.commonSearch,
-            onQueryChanged: (value) {
-              if (_batchBusy || value == _searchQuery) return;
-              _changeFilters(() => _searchQuery = value);
-            },
-          ),
-        ],
-        slivers: [
-          if (pendingDraftCount > 0)
+          ],
+          slivers: [
+            if (pendingDraftCount > 0)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.pageHorizontal,
+                  AppSpacing.sm,
+                  AppSpacing.pageHorizontal,
+                  AppSpacing.xs,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: Material(
+                    color: InboxPageTokens.secondaryFill(context),
+                    shape: AppShapes.smoothRect(InboxPageTokens.groupRadius),
+                    clipBehavior: Clip.antiAlias,
+                    child: AppActionRow(
+                      key: const ValueKey('inbox-pending-capture-drafts'),
+                      leading: SettingsIconBadge(
+                        icon: AppIcons.description_outlined,
+                        color: AppColors.of(context).primary,
+                      ),
+                      title: l10n.draftsTitle,
+                      trailingValue: '$pendingDraftCount',
+                      trailing: Icon(
+                        AppIcons.chevron_right,
+                        color: AppColors.of(context).textTertiary,
+                      ),
+                      onTap: _openPendingDrafts,
+                    ),
+                  ),
+                ),
+              ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.pageHorizontal,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.none,
                 AppSpacing.sm,
-                AppSpacing.pageHorizontal,
-                AppSpacing.xs,
+                AppSpacing.none,
+                bottomPadding,
               ),
-              sliver: SliverToBoxAdapter(
-                child: Material(
-                  color: InboxPageTokens.secondaryFill(context),
-                  shape: AppShapes.smoothRect(InboxPageTokens.groupRadius),
-                  clipBehavior: Clip.antiAlias,
-                  child: AppActionRow(
-                    key: const ValueKey('inbox-pending-capture-drafts'),
-                    leading: SettingsIconBadge(
-                      icon: AppIcons.description_outlined,
-                      color: AppColors.of(context).primary,
-                    ),
-                    title: l10n.draftsTitle,
-                    trailingValue: '$pendingDraftCount',
-                    trailing: Icon(
-                      AppIcons.chevron_right,
-                      color: AppColors.of(context).textTertiary,
-                    ),
-                    onTap: _openPendingDrafts,
-                  ),
-                ),
-              ),
-            ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.none,
-              AppSpacing.sm,
-              AppSpacing.none,
-              bottomPadding,
-            ),
-            sliver: SliverMainAxisGroup(
-              slivers: [
-                if (!hasTaskData)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.pageHorizontal,
-                        AppSpacing.md,
-                        AppSpacing.pageHorizontal,
-                        AppSpacing.sm,
-                      ),
-                      child: taskState.hasError
-                          ? AppEmptyState(
-                              icon: AppIcons.error_outline,
-                              message: l10n.inboxTasksLoadError,
-                              actionLabel: l10n.inboxTasksRetry,
-                              onAction: () =>
-                                  ref.invalidate(todayTasksProvider),
-                              variant: AppEmptyStateVariant.quiet,
-                            )
-                          : Semantics(
-                              container: true,
-                              liveRegion: true,
-                              label: l10n.inboxTasksLoading,
-                              child: const AppSkeletonTaskList(),
-                            ),
-                    ),
-                  ),
-                if (hasTaskData) ...[
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.pageHorizontal,
-                        AppSpacing.xs,
-                        AppSpacing.pageHorizontal,
-                        AppSpacing.md,
-                      ),
-                      child: InboxSummaryTiles(
-                        overdueCount: baseBuckets.overduePendingCount,
-                        todayCount: baseBuckets.todayPendingCount,
-                        pendingCount: baseBuckets.pendingCount,
-                        onOverdueReview: () {
-                          _markOverdueHintSeen();
-                          _openOverdueReview(now);
-                        },
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  if (!hasTaskData)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.pageHorizontal,
+                          AppSpacing.md,
+                          AppSpacing.pageHorizontal,
+                          AppSpacing.sm,
+                        ),
+                        child: taskState.hasError
+                            ? AppEmptyState(
+                                icon: AppIcons.error_outline,
+                                message: l10n.inboxTasksLoadError,
+                                actionLabel: l10n.inboxTasksRetry,
+                                onAction: () =>
+                                    ref.invalidate(todayTasksProvider),
+                                variant: AppEmptyStateVariant.quiet,
+                              )
+                            : Semantics(
+                                container: true,
+                                liveRegion: true,
+                                label: l10n.inboxTasksLoading,
+                                child: const AppSkeletonTaskList(),
+                              ),
                       ),
                     ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.pageHorizontal,
-                        AppSpacing.none,
-                        AppSpacing.pageHorizontal,
-                        AppSpacing.sm,
-                      ),
-                      child: IgnorePointer(
-                        ignoring: _batchBusy,
-                        child: TaskCategoryFilterChips(
-                          canvasColor: InboxPageTokens.canvas(context),
-                          chipColor: InboxPageTokens.secondaryFill(context),
-                          selectedKey: _selectedCategoryKey,
-                          onChanged: (value) {
-                            if (value == _selectedCategoryKey) return;
-                            _changeFilters(
-                              () => _selectedCategoryKey = value,
-                            );
+                  if (hasTaskData) ...[
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.pageHorizontal,
+                          AppSpacing.xs,
+                          AppSpacing.pageHorizontal,
+                          AppSpacing.md,
+                        ),
+                        child: InboxSummaryTiles(
+                          overdueCount: baseBuckets.overduePendingCount,
+                          todayCount: baseBuckets.todayPendingCount,
+                          pendingCount: baseBuckets.pendingCount,
+                          onOverdueReview: () {
+                            _markOverdueHintSeen();
+                            _openOverdueReview(now);
                           },
                         ),
                       ),
                     ),
-                  ),
-                  if (_selectionMode)
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.pageHorizontal,
-                          AppSpacing.xs,
+                          AppSpacing.none,
                           AppSpacing.pageHorizontal,
-                          AppSpacing.xs,
+                          AppSpacing.sm,
                         ),
-                        child: _InboxBatchToolbar(
-                          selectedCount: selectedPendingTasks.length,
-                          allSelected: allPendingTasksSelected,
-                          busy: _batchBusy,
-                          onToggleAll: () => _toggleAllTasks(pendingTasks),
-                          onComplete: () => AppLog.fireAndReport(
-                            _completeSelectedTasks(selectedPendingTasks),
-                            module: 'inbox',
-                            operation: 'complete selected tasks',
-                          ),
-                          onReschedule: () => AppLog.fireAndReport(
-                            _rescheduleSelectedTasks(selectedPendingTasks, now),
-                            module: 'inbox',
-                            operation: 'reschedule selected tasks',
-                          ),
-                          onDelete: () => AppLog.fireAndReport(
-                            _deleteSelectedTasks(selectedPendingTasks),
-                            module: 'inbox',
-                            operation: 'delete selected tasks',
+                        child: IgnorePointer(
+                          ignoring: _batchBusy,
+                          child: TaskCategoryFilterChips(
+                            canvasColor: InboxPageTokens.canvas(context),
+                            chipColor: InboxPageTokens.secondaryFill(context),
+                            selectedKey: _selectedCategoryKey,
+                            onChanged: (value) {
+                              if (value == _selectedCategoryKey) return;
+                              _changeFilters(
+                                () => _selectedCategoryKey = value,
+                              );
+                            },
                           ),
                         ),
                       ),
                     ),
-                  if (showOverdueReview && _showOverdueFirstUseHint)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.pageHorizontal,
-                          AppSpacing.xs,
-                          AppSpacing.pageHorizontal,
-                          AppSpacing.xs,
-                        ),
-                        child: _InboxOverdueFirstUseHint(
-                          onDismiss: _markOverdueHintSeen,
+                    if (showOverdueReview && _showOverdueFirstUseHint)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.pageHorizontal,
+                            AppSpacing.xs,
+                            AppSpacing.pageHorizontal,
+                            AppSpacing.xs,
+                          ),
+                          child: _InboxOverdueFirstUseHint(
+                            onDismiss: _markOverdueHintSeen,
+                          ),
                         ),
                       ),
-                    ),
-                  InboxTasksSection(
-                    pendingGroups: buckets.pendingGroups,
-                    pendingCount: buckets.pendingCount,
-                    todayPendingCount: buckets.todayPendingCount,
-                    overduePendingCount: buckets.overduePendingCount,
-                    completed: completed,
-                    now: now,
-                    emptyMessage: emptyMessage,
-                    onTaskOpen: _openTask,
-                    onTaskComplete: _handleCompleteTap,
-                    onChecklistItemToggle: _handleChecklistItemToggle,
-                    onTaskDelete: _handleDeleteTap,
-                    onTaskSendToSpace: _handleSendToSpace,
-                    onTaskReschedule: (task) => rescheduleTaskWithPicker(
-                      context: context,
-                      ref: ref,
-                      task: task,
+                    InboxTasksSection(
+                      pendingGroups: buckets.pendingGroups,
+                      pendingCount: buckets.pendingCount,
+                      todayPendingCount: buckets.todayPendingCount,
+                      overduePendingCount: buckets.overduePendingCount,
+                      completed: completed,
                       now: now,
+                      emptyMessage: emptyMessage,
+                      onTaskOpen: _openTask,
+                      onTaskComplete: _handleCompleteTap,
+                      onChecklistItemToggle: _handleChecklistItemToggle,
+                      onTaskDelete: _handleDeleteTap,
+                      onTaskSendToSpace: _handleSendToSpace,
+                      onTaskReschedule: (task) => rescheduleTaskWithPicker(
+                        context: context,
+                        ref: ref,
+                        task: task,
+                        now: now,
+                      ),
+                      categoryAnalyzingTaskIds: categoryAnalyzingTaskIds,
+                      horizontalInset: AppSpacing.pageHorizontal,
+                      searchQuery: normalizedQuery,
+                      selectionMode: _selectionMode,
+                      selectedTaskIds: selectedTaskIds,
+                      onTaskSelect: _toggleTaskSelection,
+                      completedTotal: normalizedQuery.isEmpty &&
+                              !hasCategoryFilter
+                          ? ref.watch(completedTaskCountProvider).valueOrNull
+                          : null,
+                      onCompletedVisibleCountChanged: _setCompletedVisibleCount,
+                      pendingFooter:
+                          normalizedQuery.isEmpty && !hasCategoryFilter
+                              ? InboxWeekOverview(
+                                  tasks: allTasks,
+                                  now: now,
+                                  onDateTap: widget.onOpenCalendarDate,
+                                  onWeeklyReview: () => _openWeeklyReview(now),
+                                )
+                              : null,
                     ),
-                    categoryAnalyzingTaskIds: categoryAnalyzingTaskIds,
-                    horizontalInset: AppSpacing.pageHorizontal,
-                    searchQuery: normalizedQuery,
-                    selectionMode: _selectionMode,
-                    selectedTaskIds: selectedTaskIds,
-                    onTaskSelect: _toggleTaskSelection,
-                    completedTotal:
-                        normalizedQuery.isEmpty && !hasCategoryFilter
-                            ? ref.watch(completedTaskCountProvider).valueOrNull
-                            : null,
-                    onCompletedVisibleCountChanged: _setCompletedVisibleCount,
-                    pendingFooter: normalizedQuery.isEmpty && !hasCategoryFilter
-                        ? InboxWeekOverview(
-                            tasks: allTasks,
-                            now: now,
-                            onDateTap: widget.onOpenCalendarDate,
-                            onWeeklyReview: () => _openWeeklyReview(now),
-                          )
-                        : null,
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1107,98 +1261,6 @@ class _InboxOverdueFirstUseHint extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _InboxBatchToolbar extends StatelessWidget {
-  const _InboxBatchToolbar({
-    required this.selectedCount,
-    required this.allSelected,
-    required this.busy,
-    required this.onToggleAll,
-    required this.onComplete,
-    required this.onReschedule,
-    required this.onDelete,
-  });
-
-  final int selectedCount;
-  final bool allSelected;
-  final bool busy;
-  final VoidCallback onToggleAll;
-  final VoidCallback onComplete;
-  final VoidCallback onReschedule;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.inboxSelectedCount(selectedCount),
-                style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.of(context).textSecondary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            AppPressableSurface(
-              onPressed: busy ? null : onToggleAll,
-              tooltip: allSelected
-                  ? l10n.inboxClearTaskSelection
-                  : l10n.inboxSelectAllTasks,
-              semanticLabel: allSelected
-                  ? l10n.inboxClearTaskSelection
-                  : l10n.inboxSelectAllTasks,
-              constraints: const BoxConstraints(minHeight: AppSpacing.xxl),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              child: Text(
-                allSelected
-                    ? l10n.inboxClearTaskSelection
-                    : l10n.inboxSelectAllTasks,
-                style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.of(context).primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Row(
-          children: [
-            Expanded(
-              child: AppButton(
-                label: l10n.inboxBatchComplete,
-                onPressed: busy || selectedCount == 0 ? null : onComplete,
-                size: AppActionSize.sm,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: AppButton(
-                label: l10n.inboxBatchReschedule,
-                onPressed: busy || selectedCount == 0 ? null : onReschedule,
-                variant: AppActionVariant.secondary,
-                size: AppActionSize.sm,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: AppButton(
-                label: l10n.inboxBatchDelete,
-                onPressed: busy || selectedCount == 0 ? null : onDelete,
-                variant: AppActionVariant.danger,
-                size: AppActionSize.sm,
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

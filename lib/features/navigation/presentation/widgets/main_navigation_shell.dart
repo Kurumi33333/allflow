@@ -31,6 +31,7 @@ class MainNavigationShell extends StatefulWidget {
     required this.onCaptureTap,
     required this.onBackToHome,
     this.hideCaptureFab = false,
+    this.hideBottomNav = false,
     this.showCaptureFirstUseHint = false,
     this.onCaptureFirstUseHintSeen,
     this.onQuickCapture,
@@ -57,6 +58,9 @@ class MainNavigationShell extends StatefulWidget {
   final VoidCallback onCaptureTap;
   final VoidCallback onBackToHome;
   final bool hideCaptureFab;
+
+  /// Lets a page show its own bottom bar (e.g. batch actions) in the nav's place.
+  final bool hideBottomNav;
   final bool showCaptureFirstUseHint;
   final VoidCallback? onCaptureFirstUseHintSeen;
   final Future<bool> Function(String text)? onQuickCapture;
@@ -282,10 +286,16 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                   ),
               ],
             ),
-            bottomNavigationBar: _NavigationBottomBar(
-              currentIndex: widget.selectedIndex,
-              hasPendingOverride: widget.hasPendingSharedTasks,
-              onTap: widget.onTabSelected,
+            bottomNavigationBar: IgnorePointer(
+              ignoring: widget.hideBottomNav,
+              child: AppMotionOpacity(
+                visible: !widget.hideBottomNav,
+                child: _NavigationBottomBar(
+                  currentIndex: widget.selectedIndex,
+                  hasPendingOverride: widget.hasPendingSharedTasks,
+                  onTap: widget.onTabSelected,
+                ),
+              ),
             ),
           ),
           if (widget.capturePanel case final panel?)

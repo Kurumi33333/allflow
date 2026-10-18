@@ -15,6 +15,7 @@ import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:allflow/shared/widgets/app_meta_badge.dart';
 import 'package:allflow/shared/widgets/app_motion_reveal.dart';
 import 'package:allflow/shared/widgets/app_search_highlighted_text.dart';
+import 'package:allflow/shared/widgets/app_motion_opacity.dart';
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 
@@ -36,6 +37,8 @@ class InboxTaskRow extends StatefulWidget {
     required this.onTap,
     required this.onCheckboxTap,
     required this.checkbox,
+    this.showCheckbox = true,
+    this.trailing,
     this.checkboxChecked = false,
     this.completionMotion = InboxTaskCompletionMotion.none,
     this.checkboxAnimationBuilder,
@@ -67,6 +70,12 @@ class InboxTaskRow extends StatefulWidget {
 
   /// The checkbox widget (circle, checked circle, etc).
   final Widget checkbox;
+
+  /// Hides the leading completion checkbox, e.g. while multi-selecting.
+  final bool showCheckbox;
+
+  /// Optional widget after the text column, e.g. a multi-select indicator.
+  final Widget? trailing;
   final bool checkboxChecked;
   final InboxTaskCompletionMotion completionMotion;
   final InboxTaskCheckboxAnimationBuilder? checkboxAnimationBuilder;
@@ -309,27 +318,30 @@ class _InboxTaskRowState extends State<InboxTaskRow>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          KeyedSubtree(
-            key: _checkboxKey,
-            child: Listener(
-              onPointerDown: (_) => _setCheckboxPressed(true),
-              onPointerUp: (_) => _setCheckboxPressed(false),
-              onPointerCancel: (_) => _setCheckboxPressed(false),
-              child: AppPressableSurface(
-                onPressed: _handleCheckboxTap,
-                semanticLabel: widget.checkboxSemanticLabel,
-                overlayColor: Colors.transparent,
-                constraints: const BoxConstraints(
-                  minWidth: InboxTaskRowTokens.checkboxTapTargetSize,
-                  minHeight: InboxTaskRowTokens.checkboxTapTargetSize,
-                  maxHeight: InboxTaskRowTokens.checkboxTapTargetSize,
+          _CheckboxReveal(
+            visible: widget.showCheckbox,
+            child: KeyedSubtree(
+              key: _checkboxKey,
+              child: Listener(
+                onPointerDown: (_) => _setCheckboxPressed(true),
+                onPointerUp: (_) => _setCheckboxPressed(false),
+                onPointerCancel: (_) => _setCheckboxPressed(false),
+                child: AppPressableSurface(
+                  onPressed: _handleCheckboxTap,
+                  semanticLabel: widget.checkboxSemanticLabel,
+                  overlayColor: Colors.transparent,
+                  constraints: const BoxConstraints(
+                    minWidth: InboxTaskRowTokens.checkboxTapTargetSize,
+                    minHeight: InboxTaskRowTokens.checkboxTapTargetSize,
+                    maxHeight: InboxTaskRowTokens.checkboxTapTargetSize,
+                  ),
+                  child: checkboxBuilder?.call(
+                        progress: completionProgress,
+                        pressScale: _pressMotion.value,
+                        unchecking: _activeUnchecking,
+                      ) ??
+                      widget.checkbox,
                 ),
-                child: checkboxBuilder?.call(
-                      progress: completionProgress,
-                      pressScale: _pressMotion.value,
-                      unchecking: _activeUnchecking,
-                    ) ??
-                    widget.checkbox,
               ),
             ),
           ),
@@ -529,6 +541,13 @@ class _InboxTaskRowState extends State<InboxTaskRow>
               ],
             ),
           ),
+          if (widget.trailing case final trailing?) ...[
+            const SizedBox(width: AppSpacing.sm),
+            SizedBox(
+              height: InboxTaskRowTokens.checkboxTapTargetSize,
+              child: Center(child: trailing),
+            ),
+          ],
         ],
       ),
     );
@@ -687,6 +706,26 @@ class _ChecklistStepRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Fades the leading checkbox out in place, keeping its layout slot so the
+/// row never shifts.
+class _CheckboxReveal extends StatelessWidget {
+  const _CheckboxReveal({required this.visible, required this.child});
+
+  final bool visible;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      ignoring: !visible,
+      child: ExcludeSemantics(
+        excluding: !visible,
+        child: AppMotionOpacity(visible: visible, child: child),
       ),
     );
   }
