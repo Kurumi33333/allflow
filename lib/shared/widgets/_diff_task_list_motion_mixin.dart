@@ -32,7 +32,14 @@ mixin AppDiffMotionTracking<T, W extends StatefulWidget> on State<W> {
           index: outgoing.index,
           holdDuration: outgoing.holdDuration,
         ),
-    ]..sort((a, b) => a.index.compareTo(b.index));
+    ]..sort((a, b) {
+        final byIndex = a.index.compareTo(b.index);
+        if (byIndex != 0) return byIndex;
+        // The row below shifts up into a removed row's index; keep the
+        // outgoing row above it so it collapses in place.
+        if (a.isOutgoing == b.isOutgoing) return 0;
+        return a.isOutgoing ? -1 : 1;
+      });
   }
 
   Widget _buildMotionItem(
