@@ -188,6 +188,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
+    await _expandCalendar(tester);
 
     expect(
       tester
@@ -563,6 +564,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
+    await _expandCalendar(tester);
 
     await _scrollUntilVisible(tester, find.byType(CalendarMonthGrid));
     final grid = find.byType(CalendarMonthGrid);
@@ -715,6 +717,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
+    await _expandCalendar(tester);
 
     final grid = find.byType(CalendarMonthGrid);
     final nextMonthButton = find.descendant(
@@ -858,6 +861,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
+    await _expandCalendar(tester);
 
     final grid = find.byType(CalendarMonthGrid);
     final titleSurface =
@@ -911,6 +915,14 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
+
+    expect(
+      tester
+          .widget<CalendarMonthGrid>(find.byType(CalendarMonthGrid))
+          .isExpanded,
+      isFalse,
+    );
+    await _expandCalendar(tester);
 
     final motion = tester.widget<SingleMotionBuilder>(
       find.byKey(CalendarMonthGrid.dropdownMotionKey),
@@ -1234,6 +1246,12 @@ Widget _buildTestApp(
       },
     ),
   );
+}
+
+Future<void> _expandCalendar(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('展开'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
 }
 
 Future<void> _scrollUntilVisible(WidgetTester tester, Finder target) async {

@@ -72,7 +72,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
   final _completingTaskIds = <String>{};
   late DateTime _selectedDate;
   late DateTime _visibleMonth;
-  var _isCalendarExpanded = true;
+  var _isCalendarExpanded = false;
   var _searchQuery = '';
   var _selectedCategoryKey = TaskCategoryPresets.allKey;
 
@@ -82,7 +82,6 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
     final today = _normalizeDate(widget.focusDate ?? DateTime.now());
     _selectedDate = today;
     _visibleMonth = DateTime(today.year, today.month);
-    _isCalendarExpanded = widget.focusDate == null;
   }
 
   @override
