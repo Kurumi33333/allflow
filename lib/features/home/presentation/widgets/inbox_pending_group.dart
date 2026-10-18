@@ -188,7 +188,7 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
                           : null,
                   onOutgoingChanged: widget.onOutgoingChanged,
                   onOutgoingComplete: widget.onOutgoingComplete,
-                  backSheetColor: InboxPageTokens.secondaryFill(context),
+                  backSheetColor: AppColors.of(context).secondaryFill,
                   builder: _buildStackedRow,
                 ),
                 if (!_stackExpanded &&
@@ -238,7 +238,7 @@ class _InboxPendingGroupState extends State<InboxPendingGroup> {
   Widget _buildStackedRow(BuildContext context, Task task) {
     // 层叠行需要不透明底色（页面画布色）遮住后层。
     return ColoredBox(
-      color: InboxPageTokens.canvas(context),
+      color: AppColors.of(context).canvas,
       child: _buildRow(context, task),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/shared/widgets/app_dialog.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/features/tasks/data/personal_category_rule_store.dart';
@@ -41,6 +42,7 @@ class ProfilePage extends ConsumerWidget {
 
     return AppLargeTitlePageScaffold(
       title: l10n.navProfile,
+      backgroundColor: AppColors.of(context).canvas,
       expandedHeight: AppLargeTitleTokens.compactExpandedHeight,
       slivers: [
         SliverPadding(

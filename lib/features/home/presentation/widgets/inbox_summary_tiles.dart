@@ -2,7 +2,6 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/shared/widgets/app_stat_tile.dart';
 import 'package:flutter/material.dart';
 
@@ -30,7 +29,7 @@ class InboxSummaryTiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final tileColor = InboxPageTokens.secondaryFill(context);
+    final tileColor = AppColors.of(context).secondaryFill;
     return Row(
       children: [
         Expanded(

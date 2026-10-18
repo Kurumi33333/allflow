@@ -2,7 +2,6 @@ import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_icons.dart';
 import 'package:allflow/core/theme/app_colors.dart';
-import 'package:allflow/features/home/presentation/widgets/inbox_page_tokens.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
@@ -43,7 +42,7 @@ class CalendarDayTimeline extends StatelessWidget {
 
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: InboxPageTokens.secondaryFill(context),
+        color: AppColors.of(context).secondaryFill,
         shape: AppShapes.smoothRect(AppSpacing.lg),
       ),
       child: Padding(

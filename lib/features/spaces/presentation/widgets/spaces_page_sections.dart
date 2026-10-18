@@ -140,7 +140,7 @@ class SpacesRecentActivitySection extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         DecoratedBox(
           decoration: ShapeDecoration(
-            color: colors.surfaceRaised,
+            color: AppColors.of(context).secondaryFill,
             shape: AppShapes.smoothRect(AppSpacing.lg),
           ),
           child: Padding(

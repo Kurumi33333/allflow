@@ -177,6 +177,7 @@ class _SpacesPageState extends ConsumerState<SpacesPage> {
       child: AppLargeTitlePageScaffold(
         onRefresh: () => ref.read(syncSchedulerProvider).syncNow(),
         title: l10n.navSpaces,
+        backgroundColor: AppColors.of(context).canvas,
         expandedHeight: AppLargeTitleTokens.compactExpandedHeight,
         actions: [
           AppHeaderRoundMenuAction<_SpacesPageMenuAction>(
