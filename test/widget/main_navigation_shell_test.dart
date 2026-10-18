@@ -14,6 +14,7 @@ import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
 import 'package:allflow/features/navigation/presentation/widgets/main_navigation_shell.dart';
 import 'package:figma_squircle/figma_squircle.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motor/motor.dart';
@@ -405,7 +406,7 @@ void main() {
 
     expect(find.text('上传中'), findsOneWidget);
     expect(find.text('1/4'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
     final bannerPosition = tester.widget<Positioned>(
       find
           .ancestor(

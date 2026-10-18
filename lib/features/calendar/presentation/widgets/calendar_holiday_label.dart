@@ -8,7 +8,23 @@ class CalendarHolidayLabel {
   final String text;
   final CalendarHolidayLabelKind kind;
 
+  // The lunar package recomputes solar terms on every lookup (~10ms for a
+  // 42-day month grid even when warm), and the answer depends only on the
+  // date, so labels are memoized for the grid's repeated rebuilds.
+  static final _cache = <(int, String), CalendarHolidayLabel?>{};
+  static const _cacheLimit = 512;
+
   static CalendarHolidayLabel? resolve({
+    required DateTime date,
+    required String localeTag,
+  }) {
+    final key = (date.year * 10000 + date.month * 100 + date.day, localeTag);
+    if (_cache.containsKey(key)) return _cache[key];
+    if (_cache.length >= _cacheLimit) _cache.clear();
+    return _cache[key] = _resolve(date: date, localeTag: localeTag);
+  }
+
+  static CalendarHolidayLabel? _resolve({
     required DateTime date,
     required String localeTag,
   }) {

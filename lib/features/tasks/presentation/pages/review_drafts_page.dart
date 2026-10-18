@@ -1,3 +1,4 @@
+import 'package:allflow/shared/widgets/app_date_time_picker.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
 import 'package:allflow/core/logging/app_log.dart';
 import 'package:allflow/core/theme/app_colors.dart';
@@ -25,6 +26,7 @@ import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart
 import 'package:allflow/shared/widgets/actions/app_header_round_menu_action.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/app_confirm_dialog.dart';
+import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:allflow/shared/widgets/app_motion_scale_fade_out.dart';
 import 'package:allflow/shared/widgets/app_source_text_dialog.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
@@ -236,11 +238,8 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
                     await ref.read(taskActionsProvider.notifier).createTask(
                       task,
                       onReminderSchedulingFailed: () {
-                        messenger.showSnackBar(
-                          SnackBar(
-                            content: Text(reminderFailureMessage),
-                          ),
-                        );
+                        showAppFeedbackSnackBarOn(
+                            messenger, reminderFailureMessage);
                       },
                     );
                     if (mounted) _completeSavedDraft(task.id);
@@ -336,9 +335,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     if (widget.targetSpace != null) return widget.targetSpace;
     final spaces = ref.read(spacesProvider).value ?? [];
     if (spaces.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.draftsJoinSpaceFirst)),
-      );
+      showAppFeedbackSnackBar(context, context.l10n.draftsJoinSpaceFirst);
       return null;
     }
     final userId = currentUserIdOrLocal();
@@ -351,9 +348,7 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     }
     if (!mounted) return null;
     if (publishableSpaces.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.draftsNoPublishPermission)),
-      );
+      showAppFeedbackSnackBar(context, context.l10n.draftsNoPublishPermission);
       return null;
     }
     return showAppBottomSheet<Space>(
@@ -388,24 +383,18 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
         await ref.read(taskActionsProvider.notifier).createTask(
           task,
           onReminderSchedulingFailed: () {
-            messenger.showSnackBar(
-              SnackBar(content: Text(reminderFailureMessage)),
-            );
+            showAppFeedbackSnackBarOn(messenger, reminderFailureMessage);
           },
         );
         ref.read(captureDraftsProvider.notifier).removeDraftById(task.id);
       }
     } catch (_) {
       // Saved drafts are already removed; the rest stay for another try.
-      messenger.showSnackBar(
-        SnackBar(content: Text(failureMessage)),
-      );
+      showAppFeedbackSnackBarOn(messenger, failureMessage);
       return;
     }
     if (!mounted) return;
-    messenger.showSnackBar(
-      SnackBar(content: Text('已加入 ${drafts.length} 项待办')),
-    );
+    showAppFeedbackSnackBarOn(messenger, '已加入 ${drafts.length} 项待办');
     Navigator.of(context).pop(true);
   }
 
@@ -433,15 +422,12 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
       }
     } catch (_) {
       // Posted drafts are already removed; the rest stay for another try.
-      messenger.showSnackBar(
-        SnackBar(content: Text(failureMessage)),
-      );
+      showAppFeedbackSnackBarOn(messenger, failureMessage);
       return;
     }
     if (!mounted) return;
-    messenger.showSnackBar(
-      SnackBar(content: Text('已向${selected.name}发布 ${drafts.length} 项任务')),
-    );
+    showAppFeedbackSnackBarOn(
+        messenger, '已向${selected.name}发布 ${drafts.length} 项任务');
     Navigator.of(context).pop(true);
   }
 
@@ -458,19 +444,18 @@ class _ReviewDraftsPageState extends ConsumerState<ReviewDraftsPage> {
     );
     await ref.read(sharedTasksProvider.notifier).addSharedTask(sharedTask);
     if (mounted) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.draftsPostedTo(selected.name))),
-      );
+      showAppFeedbackSnackBarOn(messenger, l10n.draftsPostedTo(selected.name));
       _completeSavedDraft(draft.id, closeRoute: widget.targetSpace != null);
     }
   }
 
   Future<void> _pickDraftDate(int index, Task task) async {
-    final pickedDate = await showDatePicker(
+    final pickedDate = await showAppDateTimePicker(
       context: context,
-      initialDate: task.dueAt,
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 3)),
+      mode: AppDateTimePickerMode.date,
+      initial: task.dueAt,
+      minimum: DateTime.now().subtract(const Duration(days: 365)),
+      maximum: DateTime.now().add(const Duration(days: 365 * 3)),
     );
     if (pickedDate == null || !mounted) return;
 

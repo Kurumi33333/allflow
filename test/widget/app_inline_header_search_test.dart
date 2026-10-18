@@ -269,6 +269,46 @@ void main() {
       isA<NoMotion>(),
     );
   });
+
+  testWidgets('clear button empties the query without waiting for debounce',
+      (tester) async {
+    final queries = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: _hostMediaQueryData,
+          child: Scaffold(
+            body: Align(
+              alignment: Alignment.topRight,
+              child: AppInlineHeaderSearch(
+                query: '',
+                hintText: '搜索',
+                tooltip: '搜索',
+                onQueryChanged: queries.add,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('搜索'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(AppInlineHeaderSearch.clearKey), findsNothing);
+
+    await tester.enterText(find.byType(TextField), '论文');
+    await tester.pump();
+    expect(find.byKey(AppInlineHeaderSearch.clearKey), findsOneWidget);
+
+    await tester.tap(find.byKey(AppInlineHeaderSearch.clearKey));
+    await tester.pump();
+
+    expect(queries, ['']);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty);
+    expect(find.byKey(AppInlineHeaderSearch.clearKey), findsNothing);
+    await tester.pumpAndSettle(AppMotion.inlineSearchDebounce);
+  });
 }
 
 Widget _buildHost({MediaQueryData? mediaQueryData}) {

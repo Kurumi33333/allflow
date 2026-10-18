@@ -4,6 +4,7 @@ import 'package:allflow/core/router/app_routes.dart';
 import 'package:allflow/features/auth/presentation/auth_error_mapper.dart';
 import 'package:allflow/features/auth/presentation/widgets/auth_page_shell.dart';
 import 'package:allflow/features/auth/presentation/widgets/login_form.dart';
+import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -65,9 +66,7 @@ class _LoginPageState extends State<LoginPage> {
     try {
       await Supabase.instance.client.auth.resetPasswordForEmail(email);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.loginPasswordResetSent)),
-      );
+      showAppFeedbackSnackBar(context, context.l10n.loginPasswordResetSent);
     } catch (error) {
       if (!mounted) return;
       setState(() => _errorText = mapAuthError(error, context.l10n));

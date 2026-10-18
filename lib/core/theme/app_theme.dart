@@ -290,20 +290,6 @@ abstract final class AppTheme {
         behavior: SnackBarBehavior.floating,
         shape: AppShapes.smoothRect(AppRadius.md),
       ),
-      switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return colors.primaryForeground;
-          }
-          return null;
-        }),
-        trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return primary;
-          }
-          return null;
-        }),
-      ),
       chipTheme: ChipThemeData(
         backgroundColor: surfaceSecondary,
         selectedColor: primaryLight,

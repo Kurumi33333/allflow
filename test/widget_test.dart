@@ -15,6 +15,7 @@ import 'package:allflow/features/tasks/presentation/widgets/edit_task_common_wid
 import 'package:allflow/features/tasks/presentation/widgets/review_draft_card.dart';
 import 'package:allflow/features/tasks/presentation/widgets/review_drafts_actions.dart';
 import 'package:allflow/models/task.dart';
+import 'package:allflow/shared/widgets/actions/app_switch.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_embedded_grid_view.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
@@ -394,20 +395,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(tester.widget<Switch>(find.byType(Switch).at(0)).value, false);
-    expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, false);
+    expect(tester.widget<AppSwitch>(find.byType(AppSwitch).at(0)).value, false);
+    expect(tester.widget<AppSwitch>(find.byType(AppSwitch).at(1)).value, false);
 
-    await tester.ensureVisible(find.byType(Switch).at(0));
-    await tester.tap(find.byType(Switch).at(0));
+    await tester.ensureVisible(find.byType(AppSwitch).at(0));
+    await tester.tap(find.byType(AppSwitch).at(0));
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(tester.widget<Switch>(find.byType(Switch).at(0)).value, true);
+    expect(tester.widget<AppSwitch>(find.byType(AppSwitch).at(0)).value, true);
 
-    await tester.ensureVisible(find.byType(Switch).at(1));
-    await tester.tap(find.byType(Switch).at(1));
+    await tester.ensureVisible(find.byType(AppSwitch).at(1));
+    await tester.tap(find.byType(AppSwitch).at(1));
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, true);
+    expect(tester.widget<AppSwitch>(find.byType(AppSwitch).at(1)).value, true);
   });
 
   testWidgets('EditTaskRow taps work across left center and right',

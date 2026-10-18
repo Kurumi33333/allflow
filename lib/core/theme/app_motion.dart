@@ -15,7 +15,7 @@ abstract final class AppMotion {
   const AppMotion._();
 
   static const double restScale = 1;
-  static const double feedbackSnackBarEnterScale = 0.80;
+  static const double feedbackSnackBarEnterScale = 0.9;
   static const double restOpacity = 1;
   static const double taskCompleteScale = 0.985;
   static const double recurrenceCustomPanelEnterScale = 0.96;
@@ -59,6 +59,11 @@ abstract final class AppMotion {
 
   /// Push and pop of secondary pages (iOS uses ~0.5s with a long ease-out).
   static const Duration dialog = Duration(milliseconds: 260);
+
+  /// Idle wait after launch before unvisited tabs are built offstage, and the
+  /// gap between them.
+  static const Duration tabWarmUpDelay = Duration(milliseconds: 1500);
+  static const Duration tabWarmUpGap = Duration(milliseconds: 600);
   static const Duration pageTransition = Duration(milliseconds: 420);
   static const Duration draftCollapse = Duration(milliseconds: 320);
   static const Duration taskStateFade = Duration(milliseconds: 160);

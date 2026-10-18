@@ -8,6 +8,7 @@ import 'package:allflow/models/space.dart';
 import 'package:allflow/shared/widgets/app_bottom_sheet_scaffold.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -58,7 +59,7 @@ class _SpacePickerSheet extends ConsumerWidget {
           },
           loading: () => const Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-            child: Center(child: CircularProgressIndicator.adaptive()),
+            child: Center(child: CupertinoActivityIndicator()),
           ),
           error: (_, __) => _EmptyState(isDark: isDark),
         ),

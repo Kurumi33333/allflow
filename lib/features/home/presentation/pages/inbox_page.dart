@@ -356,24 +356,21 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     final accessibleNavigation = MediaQuery.accessibleNavigationOf(context);
     _snackBarDismissTimer?.cancel();
     _snackBarDismissTimer = null;
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(context.l10n.taskCompletedMessage(task.title)),
-        duration: _completionSnackBarDuration,
-        persist: accessibleNavigation,
-        action: SnackBarAction(
-          label: context.l10n.taskUndo,
-          onPressed: () {
-            _snackBarDismissTimer?.cancel();
-            _snackBarDismissTimer = null;
-            AppLog.fireAndReport(
-              _setComplete(task, false),
-              module: 'inbox',
-              operation: 'undo task complete failed',
-            );
-          },
-        ),
+    showAppFeedbackSnackBarOn(
+      messenger,
+      context.l10n.taskCompletedMessage(task.title),
+      duration: _completionSnackBarDuration,
+      action: SnackBarAction(
+        label: context.l10n.taskUndo,
+        onPressed: () {
+          _snackBarDismissTimer?.cancel();
+          _snackBarDismissTimer = null;
+          AppLog.fireAndReport(
+            _setComplete(task, false),
+            module: 'inbox',
+            operation: 'undo task complete failed',
+          );
+        },
       ),
     );
     if (accessibleNavigation) {

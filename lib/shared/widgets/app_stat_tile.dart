@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_stat_tile_tokens.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 /// iOS 提醒事项风格的统计方块：着色圆形图标、大号数值和标签。
@@ -42,11 +43,10 @@ class AppStatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final Widget trailing = isLoading
-        ? SizedBox.square(
-            dimension: AppSpacing.md2,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              semanticsLabel: semanticLabel,
+        ? Semantics(
+            label: semanticLabel,
+            child: const CupertinoActivityIndicator(
+              radius: AppSpacing.md2 / 2,
             ),
           )
         : hasLoadError

@@ -39,22 +39,43 @@ void main() {
     );
   });
 
-  test('time pickers use shared 24-hour app wrapper', () {
-    final helper = File('lib/shared/widgets/app_time_picker.dart');
-    expect(helper.existsSync(), isTrue);
-    expect(helper.readAsStringSync(), contains('alwaysUse24HourFormat: true'));
+  test('date and time pickers use the shared 24-hour iOS-style sheet', () {
+    final helper =
+        File('lib/shared/widgets/app_date_time_picker.dart').readAsStringSync();
+    expect(helper, contains('CupertinoDatePicker('));
+    expect(helper, contains('use24hFormat: true'));
+    expect(
+      File('lib/shared/widgets/app_time_picker.dart').readAsStringSync(),
+      contains('showAppDateTimePicker('),
+    );
 
-    final pageFiles = [
-      'lib/features/tasks/presentation/pages/edit_task_page.dart',
-      'lib/features/tasks/presentation/pages/review_drafts_page.dart',
-      'lib/features/spaces/presentation/pages/shared_task_edit_page.dart',
-      'lib/features/settings/presentation/pages/settings_page.dart',
-    ];
+    final libFiles = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'));
+    for (final file in libFiles) {
+      final source = file.readAsStringSync();
+      expect(source, isNot(contains('showTimePicker(')), reason: file.path);
+      expect(source, isNot(contains('showDatePicker(')), reason: file.path);
+    }
+  });
 
-    for (final path in pageFiles) {
-      final source = File(path).readAsStringSync();
-      expect(source, contains('showAppTimePicker'));
-      expect(source, isNot(contains('showTimePicker(')));
+  test('controls use the iOS switch, spinner, checkbox and feedback capsule',
+      () {
+    final banned = RegExp(
+      r'(?<![\w.])(Switch|Checkbox|CircularProgressIndicator|'
+      r'LinearProgressIndicator)(\.adaptive)?\(|SnackBar\(content:',
+    );
+    final libFiles = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'));
+    for (final file in libFiles) {
+      expect(
+        banned.hasMatch(file.readAsStringSync()),
+        isFalse,
+        reason: file.path,
+      );
     }
   });
 
