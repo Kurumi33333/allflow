@@ -34,7 +34,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 late final SharedPreferences sharedPrefs;
 
 void main() {
-  if (kPreviewMode) debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+  if (kPreviewMode && kDebugMode) debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
   final binding = WidgetsFlutterBinding.ensureInitialized();
   _RuntimeDiagnostics.install(binding);
   runApp(const _BootstrapApp());
