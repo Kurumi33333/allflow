@@ -286,7 +286,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-    expect(scaffold.backgroundColor, AppColors.background);
+    expect(scaffold.backgroundColor, AppColorsExtension.light.canvas);
     expect(find.byType(AppBar), findsNothing);
     expect(find.byType(BackdropFilter), findsNothing);
     expect(

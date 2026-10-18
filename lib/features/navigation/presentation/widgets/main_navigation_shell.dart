@@ -203,7 +203,9 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         fit: StackFit.expand,
         children: [
           Scaffold(
-            backgroundColor: AppColors.of(context).surface,
+            // Matches the tab pages' canvas so the page-switch fade-in never
+            // flashes a different backdrop through the incoming page.
+            backgroundColor: AppColors.of(context).canvas,
             extendBody: true,
             resizeToAvoidBottomInset: false,
             body: Stack(
