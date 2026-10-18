@@ -76,19 +76,10 @@ Widget appRouteTransition(
 ) {
   if (AppMotion.reduced(context)) return child;
 
-  final duration = animation.status == AnimationStatus.reverse
-      ? AppMotion.fast
-      : AppMotion.normal;
-  final routeCurve = AppMotion.routeTransitionCurve(
-    context,
-    duration: duration,
-  );
-
   return CupertinoPageTransition(
-    primaryRouteAnimation: animation.drive(CurveTween(curve: routeCurve)),
-    secondaryRouteAnimation:
-        secondaryAnimation.drive(CurveTween(curve: routeCurve)),
-    linearTransition: true,
+    primaryRouteAnimation: animation,
+    secondaryRouteAnimation: secondaryAnimation,
+    linearTransition: false,
     child: child,
   );
 }
