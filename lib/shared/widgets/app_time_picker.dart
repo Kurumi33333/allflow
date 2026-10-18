@@ -1,18 +1,22 @@
+import 'package:allflow/shared/widgets/app_date_time_picker.dart';
 import 'package:flutter/material.dart';
 
+/// 24-hour time wheel in the shared iOS-style picker sheet.
 Future<TimeOfDay?> showAppTimePicker({
   required BuildContext context,
   required TimeOfDay initialTime,
-}) {
-  return showTimePicker(
+}) async {
+  final now = DateTime.now();
+  final picked = await showAppDateTimePicker(
     context: context,
-    initialTime: initialTime,
-    builder: (context, child) {
-      final mediaQuery = MediaQuery.of(context);
-      return MediaQuery(
-        data: mediaQuery.copyWith(alwaysUse24HourFormat: true),
-        child: child ?? const SizedBox.shrink(),
-      );
-    },
+    mode: AppDateTimePickerMode.time,
+    initial: DateTime(
+      now.year,
+      now.month,
+      now.day,
+      initialTime.hour,
+      initialTime.minute,
+    ),
   );
+  return picked == null ? null : TimeOfDay.fromDateTime(picked);
 }

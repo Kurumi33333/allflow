@@ -9,6 +9,7 @@ import 'package:allflow/models/task.dart';
 import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_icons.dart';
+import 'package:allflow/shared/widgets/actions/app_switch.dart';
 
 class EditTaskTitleSection extends StatefulWidget {
   const EditTaskTitleSection({
@@ -182,7 +183,7 @@ class EditTaskSwitchRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Switch(value: value, onChanged: (_) => onTap()),
+          AppSwitch(value: value, onChanged: (_) => onTap()),
         ],
       ),
     );

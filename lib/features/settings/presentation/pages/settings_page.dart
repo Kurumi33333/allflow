@@ -5,6 +5,7 @@ import 'package:allflow/features/settings/presentation/widgets/settings_page_con
 import 'package:allflow/data/sync/sync_diagnostics.dart';
 import 'package:allflow/services/notifications/notification_diagnostics.dart';
 import 'package:allflow/services/notifications/notification_service.dart';
+import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:allflow/shared/widgets/app_time_picker.dart';
 import 'package:allflow/features/settings/presentation/pages/account_data_page.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
@@ -52,9 +53,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       await action();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      showAppFeedbackSnackBar(context, error.toString());
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -67,9 +66,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       await action();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      showAppFeedbackSnackBar(context, error.toString());
     }
   }
 

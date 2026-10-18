@@ -327,6 +327,23 @@ void main() {
       );
     });
 
+    test('main navigation reuses tab page widgets across its rebuilds', () {
+      // A fresh InboxPage/CalendarPage instance on every holder setState made
+      // each tab switch (and each quick-capture keystroke) rebuild ~7000
+      // elements of the visited pages.
+      final holder = File(
+        'lib/features/navigation/presentation/pages/main_navigation_holder.dart',
+      ).readAsStringSync();
+      final pagesStart = holder.indexOf('pages: [');
+      final pagesEnd = holder.indexOf('],', pagesStart);
+      final pages = holder.substring(pagesStart, pagesEnd);
+
+      expect(pages, contains('_inboxPage'));
+      expect(pages, contains('_cachedCalendarPage'));
+      expect(pages, isNot(contains('InboxPage(')));
+      expect(pages, isNot(contains('CalendarPage(')));
+    });
+
     test('keeps page navigation on shared motion routes', () {
       final dartFiles = Directory('lib')
           .listSync(recursive: true)

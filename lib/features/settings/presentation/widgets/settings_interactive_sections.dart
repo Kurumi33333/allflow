@@ -8,6 +8,7 @@ import 'package:allflow/l10n/app_localizations.dart';
 import 'package:allflow/features/settings/presentation/widgets/settings_icon_badge.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/actions/app_action_row.dart';
+import 'package:allflow/shared/widgets/actions/app_switch.dart';
 import 'package:allflow/shared/widgets/app_card.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
@@ -167,7 +168,7 @@ class SettingsSwitchRow extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       onTap: onChanged == null ? null : () => _toggle(!value),
-      trailing: Switch(
+      trailing: AppSwitch(
         value: value,
         onChanged: onChanged == null ? null : _toggle,
       ),

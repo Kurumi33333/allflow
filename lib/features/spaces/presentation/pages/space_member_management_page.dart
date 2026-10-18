@@ -15,6 +15,7 @@ import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
 import 'package:allflow/shared/widgets/app_empty_state.dart';
 import 'package:allflow/shared/widgets/app_large_title_page_scaffold.dart';
 import 'package:allflow/core/auth/current_user.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -239,7 +240,7 @@ Widget _asyncStateSliver({
     child: SizedBox(
       height: AppSpacing.sectionGap * 2,
       child: Center(
-        child: CircularProgressIndicator(strokeWidth: 2),
+        child: CupertinoActivityIndicator(),
       ),
     ),
   );

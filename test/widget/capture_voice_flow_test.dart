@@ -1,3 +1,5 @@
+import 'package:flutter/cupertino.dart'
+    show CupertinoDatePicker, CupertinoDatePickerMode;
 import 'dart:async';
 
 import 'package:allflow/core/theme/app_icons.dart';
@@ -182,8 +184,13 @@ void main() {
     await tester.tap(timeButton);
     await tester.pumpAndSettle();
 
-    expect(find.byType(DatePickerDialog), findsOneWidget);
-    Navigator.of(tester.element(find.byType(DatePickerDialog))).pop();
+    // One sheet picks both the date and the time.
+    expect(find.byType(CupertinoDatePicker), findsOneWidget);
+    expect(
+      tester.widget<CupertinoDatePicker>(find.byType(CupertinoDatePicker)).mode,
+      CupertinoDatePickerMode.dateAndTime,
+    );
+    Navigator.of(tester.element(find.byType(CupertinoDatePicker))).pop();
     await tester.pumpAndSettle();
   });
 

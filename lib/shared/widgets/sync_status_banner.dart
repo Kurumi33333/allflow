@@ -5,6 +5,7 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/data/sync/sync_runtime_status.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class SyncStatusBanner extends StatelessWidget {
@@ -44,15 +45,14 @@ class SyncStatusBanner extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox.square(
-              dimension: AppSpacing.md + AppSpacing.xs,
-              child: CircularProgressIndicator(
-                value: status.progress,
-                strokeWidth: 2,
-                color: colors.primary,
-                backgroundColor: colors.surfaceMuted,
-              ),
-            ),
+            status.progress == null
+                ? const CupertinoActivityIndicator(
+                    radius: (AppSpacing.md + AppSpacing.xs) / 2,
+                  )
+                : CupertinoActivityIndicator.partiallyRevealed(
+                    radius: (AppSpacing.md + AppSpacing.xs) / 2,
+                    progress: status.progress!,
+                  ),
             const SizedBox(width: AppSpacing.sm),
             Text(
               title,

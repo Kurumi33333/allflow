@@ -350,23 +350,7 @@ class _InboxPendingRow extends StatelessWidget {
       primary: AppColors.of(context).primary,
     );
     final InboxTaskCheckboxAnimationBuilder? checkboxAnimationBuilder =
-        selectionMode
-            ? null
-            : ({
-                required double progress,
-                required double pressScale,
-                required bool unchecking,
-              }) =>
-                InboxTaskCheckbox(
-                  checked: progress >= 1,
-                  completionProgress: progress,
-                  unchecking: unchecking,
-                  pressScale: pressScale,
-                  showCompletionBurst: !unchecking && progress > 0,
-                  borderColor: AppColors.borderStrong,
-                  checkColor: Colors.white,
-                  fillColor: AppColors.completedIcon,
-                );
+        selectionMode ? null : pendingTaskCompletionCheckbox;
 
     final row = InboxTaskRow(
       title: task.title,

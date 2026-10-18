@@ -8,6 +8,7 @@ import 'package:allflow/core/theme/app_shapes.dart';
 import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_icon_button.dart';
+import 'package:allflow/shared/widgets/actions/app_pressable_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:motor/motor.dart';
 
@@ -25,6 +26,7 @@ class AppInlineHeaderSearch extends StatefulWidget {
   static const motionKey = Key('app-inline-header-search-motion');
   static const fieldShellKey = Key('app-inline-header-search-field-shell');
   static const hintKey = Key('app-inline-header-search-hint');
+  static const clearKey = Key('app-inline-header-search-clear');
 
   final String query;
   final String hintText;
@@ -126,6 +128,12 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
     }
   }
 
+  void _handleCleared() {
+    _debounceTimer?.cancel();
+    _controller.clear();
+    widget.onQueryChanged('');
+  }
+
   void _handleChanged(String value) {
     _debounceTimer?.cancel();
     _debounceTimer = Timer(AppActionTokens.inlineSearchDebounce, () {
@@ -171,7 +179,9 @@ class _AppInlineHeaderSearchState extends State<AppInlineHeaderSearch> {
               focusNode: _focusNode,
               hintText: widget.hintText,
               textColor: textColor,
+              clearColor: hintColor,
               onChanged: _handleChanged,
+              onCleared: _handleCleared,
             )
           : const SizedBox.shrink(),
       builder: (context, animatedWidth, child) {
@@ -334,7 +344,9 @@ class _InlineSearchEditable extends StatelessWidget {
     required this.focusNode,
     required this.hintText,
     required this.textColor,
+    required this.clearColor,
     required this.onChanged,
+    required this.onCleared,
   });
 
   final double width;
@@ -342,7 +354,9 @@ class _InlineSearchEditable extends StatelessWidget {
   final FocusNode focusNode;
   final String hintText;
   final Color textColor;
+  final Color clearColor;
   final ValueChanged<String> onChanged;
+  final VoidCallback onCleared;
 
   @override
   Widget build(BuildContext context) {
@@ -370,6 +384,28 @@ class _InlineSearchEditable extends StatelessWidget {
           contentPadding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.sm,
             vertical: AppSpacing.md3,
+          ),
+          suffixIconConstraints: const BoxConstraints.tightFor(
+            width: AppActionTokens.inlineSearchHeight,
+            height: AppActionTokens.inlineSearchHeight,
+          ),
+          suffixIcon: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (context, value, _) {
+              if (value.text.isEmpty) return const SizedBox.shrink();
+              return AppPressableSurface(
+                key: AppInlineHeaderSearch.clearKey,
+                onPressed: onCleared,
+                semanticLabel:
+                    MaterialLocalizations.of(context).deleteButtonTooltip,
+                customBorder: const CircleBorder(),
+                child: Icon(
+                  AppIcons.close,
+                  size: AppSpacing.md2,
+                  color: clearColor,
+                ),
+              );
+            },
           ),
         ),
       ),

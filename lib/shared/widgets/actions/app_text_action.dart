@@ -11,6 +11,7 @@ class AppTextAction extends StatelessWidget {
     this.onPressed,
     this.semanticLabel,
     this.alignment = Alignment.center,
+    this.emphasized = false,
   });
 
   final String label;
@@ -18,11 +19,18 @@ class AppTextAction extends StatelessWidget {
   final String? semanticLabel;
   final AlignmentGeometry alignment;
 
+  /// The confirming action of a sheet (iOS "Done"): tinted and semibold.
+  final bool emphasized;
+
   @override
   Widget build(BuildContext context) {
     final isEnabled = onPressed != null;
-    final color =
-        isEnabled ? AppColors.of(context).textPrimary : AppColors.disabledText;
+    final colors = AppColors.of(context);
+    final color = !isEnabled
+        ? AppColors.disabledText
+        : emphasized
+            ? colors.primary
+            : colors.textPrimary;
 
     return AppPressableSurface(
       onPressed: onPressed,
@@ -34,7 +42,10 @@ class AppTextAction extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: AppTypography.button.copyWith(color: color),
+        style: AppTypography.button.copyWith(
+          color: color,
+          fontWeight: emphasized ? FontWeight.w600 : null,
+        ),
       ),
     );
   }

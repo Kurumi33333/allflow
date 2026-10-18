@@ -7,6 +7,7 @@ import 'package:allflow/features/settings/presentation/providers/notification_di
 import 'package:allflow/features/settings/presentation/widgets/settings_diagnostics_widgets.dart';
 import 'package:allflow/services/notifications/notification_diagnostics.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
+import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -82,14 +83,10 @@ class _SettingsNotificationDebugPanelState
         NotificationTestResult.serviceUnavailable =>
           l10n.settingsDiagnosticsNotificationServiceUnavailable,
       };
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      showAppFeedbackSnackBar(context, message);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      showAppFeedbackSnackBar(context, error.toString());
     } finally {
       if (mounted) {
         setState(() => _isSending = false);
@@ -104,21 +101,15 @@ class _SettingsNotificationDebugPanelState
       final granted = await widget.onRequestExactAlarmPermission();
       if (!mounted) return;
       final l10n = context.l10n;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            granted
-                ? l10n.settingsDiagnosticsExactAlarmEnabled
-                : l10n.settingsDiagnosticsExactAlarmNotGranted,
-          ),
-        ),
-      );
+      showAppFeedbackSnackBar(
+          context,
+          granted
+              ? l10n.settingsDiagnosticsExactAlarmEnabled
+              : l10n.settingsDiagnosticsExactAlarmNotGranted);
       _refreshDiagnostics();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      showAppFeedbackSnackBar(context, error.toString());
     } finally {
       if (mounted) {
         setState(() => _isRequestingExactAlarm = false);
