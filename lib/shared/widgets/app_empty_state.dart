@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:allflow/core/theme/app_action_tokens.dart';
 import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_icon_tokens.dart';
+import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/theme/app_radius.dart';
 import 'package:allflow/core/theme/app_shadows.dart';
 import 'package:allflow/core/theme/app_shapes.dart';
@@ -9,6 +10,8 @@ import 'package:allflow/core/theme/app_spacing.dart';
 import 'package:allflow/core/theme/app_typography.dart';
 import 'package:allflow/shared/widgets/actions/app_button.dart';
 import 'package:allflow/shared/widgets/app_icon_badge.dart';
+import 'package:allflow/shared/widgets/app_motion_opacity.dart';
+import 'package:motor/motor.dart';
 
 enum AppEmptyStateVariant { standard, quiet, inline }
 
@@ -110,43 +113,9 @@ class AppEmptyState extends StatelessWidget {
       );
     }
 
-    final content = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        iconBadge,
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: AppTypography.bodyMedium.copyWith(
-            color:
-                isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-            fontWeight: FontWeight.w400,
-          ),
-        ),
-        if (supportingText != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            supportingText!,
-            textAlign: TextAlign.center,
-            style: AppTypography.bodySmall.copyWith(
-              color: isDark
-                  ? AppColors.darkTextSecondary
-                  : AppColors.textSecondary,
-            ),
-          ),
-        ],
-        if (actionLabel != null && onAction != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          AppButton(
-            onPressed: onAction,
-            label: actionLabel!,
-            variant: AppActionVariant.tertiary,
-            size: AppActionSize.sm,
-            expand: false,
-          ),
-        ],
-      ],
+    final content = _AppEmptyStateEntrance(
+      badge: iconBadge,
+      body: _buildBody(isDark),
     );
 
     if (isQuiet) {
@@ -181,6 +150,82 @@ class AppEmptyState extends StatelessWidget {
         shadows: isDark ? null : AppShadows.surfaceCardInline,
       ),
       child: content,
+    );
+  }
+
+  Widget _buildBody(bool isDark) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: AppTypography.bodyMedium.copyWith(
+            color:
+                isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+        if (supportingText != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            supportingText!,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.textSecondary,
+            ),
+          ),
+        ],
+        if (actionLabel != null && onAction != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            onPressed: onAction,
+            label: actionLabel!,
+            variant: AppActionVariant.tertiary,
+            size: AppActionSize.sm,
+            expand: false,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Fades the empty state in with a small rise while its badge springs up.
+class _AppEmptyStateEntrance extends StatelessWidget {
+  const _AppEmptyStateEntrance({required this.badge, required this.body});
+
+  static const double _riseOffset = AppSpacing.sm;
+  static const double _badgeEnterScale = 0.7;
+
+  final Widget badge;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleMotionBuilder(
+      motion: AppMotion.motion(context, AppMotionPreset.effect),
+      from: AppMotion.hiddenProgress,
+      value: AppMotion.visibleProgress,
+      builder: (context, progress, _) => AppMotionOpacityValue(
+        value: progress,
+        child: Transform.translate(
+          offset: Offset(0, _riseOffset * (1 - progress)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Transform.scale(
+                scale: _badgeEnterScale + (1 - _badgeEnterScale) * progress,
+                child: badge,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              body,
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

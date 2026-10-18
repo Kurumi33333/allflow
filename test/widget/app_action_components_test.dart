@@ -1627,13 +1627,10 @@ void main() {
     expect(badge.iconColor, AppColors.textTertiary);
     expect(find.byKey(AppEmptyState.quietShellKey), findsOneWidget);
     expect(find.byKey(AppEmptyState.standardShellKey), findsNothing);
-    final content = tester.widget<Column>(
-      find.descendant(
-        of: find.byType(AppEmptyState),
-        matching: find.byType(Column),
-      ),
+    expect(
+      tester.getBottomLeft(find.byType(AppIconBadge)).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.text('当前没有任务')).dy),
     );
-    expect(content.children.first, isA<AppIconBadge>());
   });
 
   testWidgets('AppActionRow uses whole row tap target', (tester) async {
