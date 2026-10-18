@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'dart:async';
@@ -129,16 +130,18 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
       onError: _showQuickCaptureSpeechError,
     );
     _tabWarmUpTimer = Timer(AppMotion.tabWarmUpDelay, _warmUpNextTab);
-    AppLog.fireAndReport(
-      _quickActions.initialize(_handleShortcut),
-      module: 'navigation',
-      operation: 'init launcher shortcuts',
-    );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _registerShortcuts();
-      _offerClipboardText();
-    });
+    if (!kIsWeb) {
+      AppLog.fireAndReport(
+        _quickActions.initialize(_handleShortcut),
+        module: 'navigation',
+        operation: 'init launcher shortcuts',
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _registerShortcuts();
+        _offerClipboardText();
+      });
+    }
   }
 
   /// Launcher long-press menu on the app icon.
