@@ -33,7 +33,7 @@ import 'package:allflow/models/space.dart';
 import 'package:allflow/models/task.dart';
 import 'package:allflow/services/ai/ai_parsing_service.dart';
 import 'package:allflow/services/ai/ai_parse_cache_repository.dart';
-import 'package:allflow/services/speech/speech_service.dart';
+import 'package:allflow/services/speech/speech_service.dart' if (dart.library.js_interop) 'package:allflow/services/speech/speech_service_web.dart';
 import 'package:allflow/shared/navigation/app_page_route.dart';
 import 'package:allflow/shared/widgets/actions/app_header_round_icon_action.dart';
 import 'package:allflow/shared/widgets/app_feedback_snack_bar.dart';
