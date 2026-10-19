@@ -155,7 +155,9 @@
         const roomy = innerWidth >= 720 && innerHeight >= 560;
         if (params.has('framed') || (!params.has('fullscreen') && !handheld && roomy)) frame();
         const script = document.createElement('script');
-        script.src = 'flutter_bootstrap.js';
+        // Always fetch the current loader: a cached one from before the frame existed would
+        // ignore #allflow-screen and draw the app over the whole page.
+        script.src = 'flutter_bootstrap.js?v=' + Date.now();
         script.async = true;
         document.body.appendChild(script);
       }
