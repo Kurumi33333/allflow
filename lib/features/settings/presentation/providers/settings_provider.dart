@@ -1,5 +1,6 @@
 import 'package:allflow/core/providers/shared_preferences_provider.dart';
 import 'package:allflow/core/theme/app_theme_preset.dart';
+import 'package:allflow/dev/preview_mode.dart';
 import 'package:allflow/features/settings/presentation/providers/settings_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -138,7 +139,9 @@ final class SettingsNotifier extends Notifier<SettingsState> {
     return switch (raw) {
       'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      // The web preview opens in light mode, whatever the visitor's OS uses, until
+      // they pick a theme themselves. The phone app keeps following the system.
+      _ => kPreviewMode ? ThemeMode.light : ThemeMode.system,
     };
   }
 
