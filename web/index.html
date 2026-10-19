@@ -124,24 +124,55 @@
     }
   </script>
   <script>
-    // Frame the app only where it is being looked at, not used: a wide window with a mouse.
+    // Frame the app on desktop browsers: any device that is not a phone or tablet, in a window
+    // large enough to hold the whole bezel. Input type is deliberately not consulted: touchscreen
+    // laptops can report a coarse pointer and still deserve the framed view.
+    // ?framed and ?fullscreen force either layout.
     (() => {
-      const desktop = matchMedia('(min-width: 720px) and (min-height: 560px) and (hover: hover) and (pointer: fine)');
-      if (!desktop.matches || new URLSearchParams(location.search).has('fullscreen')) return;
-      document.body.classList.add('framed');
-      document.body.insertAdjacentHTML('afterbegin', `
-        <aside class="device-note">
-          <h1>ALLFLOW</h1>
-          <p>正式的 Flutter 任务管理应用，直接编译到 Web。收集箱、日历和任务编辑都是手机上的原界面，可以直接点。</p>
-          <p>示例任务只保存在这个页面的内存里，刷新即恢复；语音与文字识别在 Web 上不可用。</p>
-          <small>iPhone 是 Apple Inc. 在美国和其他国家/地区注册的商标。</small>
-        </aside>
-        <div class="device">
-          <div class="device-screen" id="allflow-screen"></div>
-          <img class="device-bezel" src="device/iphone-18-pro-black-portrait.png" alt="" draggable="false">
-        </div>`);
+      const params = new URLSearchParams(location.search);
+      const ua = navigator.userAgent;
+      const handheld = navigator.userAgentData?.mobile === true
+        || /Android|iPhone|iPad|iPod|Mobile/i.test(ua)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS asks for desktop pages
+
+      function frame() {
+        document.body.classList.add('framed');
+        document.body.insertAdjacentHTML('afterbegin', `
+          <aside class="device-note">
+            <h1>ALLFLOW</h1>
+            <p>正式的 Flutter 任务管理应用，直接编译到 Web。收集箱、日历和任务编辑都是手机上的原界面，可以直接点。</p>
+            <p>示例任务只保存在这个页面的内存里，刷新即恢复；语音与文字识别在 Web 上不可用。</p>
+            <small>iPhone 是 Apple Inc. 在美国和其他国家/地区注册的商标。</small>
+          </aside>
+          <div class="device">
+            <div class="device-screen" id="allflow-screen"></div>
+            <img class="device-bezel" src="device/iphone-18-pro-black-portrait.png" alt="" draggable="false">
+          </div>`);
+      }
+
+      // Flutter picks its host element once, at start, so the layout is decided before it loads.
+      function start() {
+        const roomy = innerWidth >= 720 && innerHeight >= 560;
+        if (params.has('framed') || (!params.has('fullscreen') && !handheld && roomy)) frame();
+        const script = document.createElement('script');
+        script.src = 'flutter_bootstrap.js';
+        script.async = true;
+        document.body.appendChild(script);
+      }
+
+      // A page opened in a background tab or a hidden pane can report a 0 x 0 window at first;
+      // wait for a real size (or fall back to the screen after 3 s) instead of guessing "phone".
+      if (innerWidth > 0 && innerHeight > 0) {
+        start();
+      } else {
+        const begun = Date.now();
+        const wait = () => {
+          if ((innerWidth > 0 && innerHeight > 0) || Date.now() - begun > 3000) start();
+          else setTimeout(wait, 50);
+        };
+        wait();
+      }
     })();
   </script>
-  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
