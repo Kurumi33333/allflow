@@ -18,7 +18,7 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="ALLFLOW 任务管理应用的 Web 预览：正式 Flutter 源码编译，示例数据。">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -31,6 +31,57 @@
 
   <title>allflow</title>
   <link rel="manifest" href="manifest.json">
+
+  <!--
+    Desktop preview: the app runs inside Apple's official iPhone 18 Pro product bezel
+    (Apple Design Resources, used as provided). Per Apple's marketing guidelines the
+    bezel is shown whole and unmodified: no added shadow, reflection, tilt, crop or
+    animation, and no copy laid over it. Phones and narrow windows skip the frame.
+  -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; }
+    body.framed {
+      background: #0e0f11;
+      color: #f2f2f2;
+      font: 15px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(32px, 6vw, 96px);
+      overflow: hidden;
+    }
+    /* The bezel image is 1350 x 2760; its transparent screen is 1206 x 2622 at (72, 69),
+       with a 188 px corner radius. Everything below is expressed in those proportions. */
+    .device {
+      position: relative;
+      flex: none;
+      height: min(calc(100vh - 48px), 940px);
+      aspect-ratio: 1350 / 2760;
+    }
+    .device-screen {
+      position: absolute;
+      left: 5.3333%;
+      top: 2.5%;
+      width: 89.3333%;
+      height: 95%;
+      border-radius: 15.589% / 7.17%;
+      overflow: hidden;
+      background: #000;
+    }
+    .device-bezel {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      user-select: none;
+    }
+    .device-note { max-width: 300px; }
+    .device-note h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; }
+    .device-note p { margin: 0 0 12px; color: #b9bcc2; }
+    .device-note small { display: block; margin-top: 28px; color: #7d8189; font-size: 12px; line-height: 1.5; }
+    @media (max-width: 1000px) { .device-note { display: none; } }
+  </style>
 </head>
 <body>
   <script>
@@ -71,6 +122,25 @@
         setInterval(render, 2000);
       })();
     }
+  </script>
+  <script>
+    // Frame the app only where it is being looked at, not used: a wide window with a mouse.
+    (() => {
+      const desktop = matchMedia('(min-width: 720px) and (min-height: 560px) and (hover: hover) and (pointer: fine)');
+      if (!desktop.matches || new URLSearchParams(location.search).has('fullscreen')) return;
+      document.body.classList.add('framed');
+      document.body.insertAdjacentHTML('afterbegin', `
+        <aside class="device-note">
+          <h1>ALLFLOW</h1>
+          <p>正式的 Flutter 任务管理应用，直接编译到 Web。收集箱、日历和任务编辑都是手机上的原界面，可以直接点。</p>
+          <p>示例任务只保存在这个页面的内存里，刷新即恢复；语音与文字识别在 Web 上不可用。</p>
+          <small>iPhone 是 Apple Inc. 在美国和其他国家/地区注册的商标。</small>
+        </aside>
+        <div class="device">
+          <div class="device-screen" id="allflow-screen"></div>
+          <img class="device-bezel" src="device/iphone-18-pro-black-portrait.png" alt="" draggable="false">
+        </div>`);
+    })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
