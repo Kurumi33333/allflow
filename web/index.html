@@ -88,10 +88,108 @@
       pointer-events: none;
       user-select: none;
     }
-    .device-note { max-width: 300px; }
-    .device-note h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; }
-    .device-note p { margin: 0 0 12px; color: #b9bcc2; }
-    .device-note small { display: block; margin-top: 28px; color: #7d8189; font-size: 12px; line-height: 1.5; }
+    /* Side note: an editorial caption beside the phone, never on top of it. */
+    .device-note {
+      --accent: #3d8bff;
+      --ink: #f4f5f7;
+      --muted: #9a9ea8;
+      --faint: #5f636c;
+      --rule: rgba(255, 255, 255, 0.09);
+      width: 340px;
+      animation: note-in 700ms cubic-bezier(.2, .7, .2, 1) both;
+    }
+    @keyframes note-in { from { opacity: 0; transform: translateY(12px); } }
+    @media (prefers-reduced-motion: reduce) { .device-note { animation: none; } }
+    .note-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 22px;
+      font: 500 11px/1 ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .note-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px 5px 8px;
+      border: 1px solid rgba(61, 139, 255, 0.35);
+      border-radius: 999px;
+      color: #9cc2ff;
+      background: rgba(61, 139, 255, 0.08);
+    }
+    .note-live::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(61, 139, 255, 0.2);
+    }
+    .device-note h1 {
+      margin: 0;
+      font-size: 56px;
+      line-height: 0.95;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      background: linear-gradient(180deg, #ffffff 30%, #8d929c 120%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .note-lede {
+      margin: 18px 0 0;
+      font-size: 20px;
+      line-height: 1.45;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+    .note-lede em { font-style: normal; color: var(--accent); }
+    .note-features {
+      margin: 30px 0 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--rule);
+    }
+    .note-features li {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      align-items: baseline;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .note-features b {
+      font: 500 11px/1 ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+      color: var(--faint);
+      letter-spacing: 0.06em;
+    }
+    .note-features strong { display: block; font-size: 15px; font-weight: 600; color: var(--ink); }
+    .note-features span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+    .note-hint {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 26px 0 0;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .note-hint::after {
+      content: "";
+      flex: 1;
+      max-width: 72px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+    .note-fine {
+      margin: 40px 0 0;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--faint);
+    }
+    .note-fine p { margin: 0 0 6px; }
     @media (max-width: 1000px) { .device-note { display: none; } }
   </style>
 </head>
@@ -151,10 +249,19 @@
         document.body.classList.add('framed');
         document.body.insertAdjacentHTML('afterbegin', `
           <aside class="device-note">
+            <p class="note-eyebrow"><span class="note-live">Live</span>Flutter · Web</p>
             <h1>ALLFLOW</h1>
-            <p>正式的 Flutter 任务管理应用，直接编译到 Web。收集箱、日历和任务编辑都是手机上的原界面，可以直接点。</p>
-            <p>示例任务只保存在这个页面的内存里，刷新即恢复；语音与文字识别在 Web 上不可用。</p>
-            <small>iPhone 是 Apple Inc. 在美国和其他国家/地区注册的商标。</small>
+            <p class="note-lede">一个收集箱，装下所有待办。<br><em>右边就是真机界面</em>，可以直接点。</p>
+            <ol class="note-features">
+              <li><b>01</b><div><strong>收集箱</strong><span>随手记下，按逾期、今天、分类归好</span></div></li>
+              <li><b>02</b><div><strong>日历</strong><span>按天看任务和时间分布</span></div></li>
+              <li><b>03</b><div><strong>任务编辑</strong><span>子任务、标签、优先级</span></div></li>
+            </ol>
+            <p class="note-hint">与手机端同一份 Flutter 源码</p>
+            <div class="note-fine">
+              <p>示例数据只存在这个页面的内存里，刷新即恢复。语音与文字识别在 Web 上不可用。</p>
+              <p>iPhone 是 Apple Inc. 在美国和其他国家/地区注册的商标。</p>
+            </div>
           </aside>
           <div class="device">
             <div class="device-body">
