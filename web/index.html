@@ -51,20 +51,32 @@
       overflow: hidden;
     }
     /* The bezel image is 1350 x 2760; its transparent screen is 1206 x 2622 at (72, 69),
-       with a 188 px corner radius. Everything below is expressed in those proportions. */
+       with a 188 px corner radius. At one third of that size the screen is 402 x 874, the
+       logical resolution of a real iPhone 18 Pro, so the app lays out exactly as on the phone.
+       The whole device (bezel and screen together) is then scaled uniformly to fit the window. */
     .device {
+      --scale: 1;
       position: relative;
       flex: none;
-      height: min(calc(100vh - 48px), 940px);
-      aspect-ratio: 1350 / 2760;
+      width: calc(450px * var(--scale));
+      height: calc(920px * var(--scale));
+    }
+    .device-body {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 450px;
+      height: 920px;
+      transform: scale(var(--scale));
+      transform-origin: 0 0;
     }
     .device-screen {
       position: absolute;
-      left: 5.3333%;
-      top: 2.5%;
-      width: 89.3333%;
-      height: 95%;
-      border-radius: 15.589% / 7.17%;
+      left: 24px;
+      top: 23px;
+      width: 402px;
+      height: 874px;
+      border-radius: 62.667px;
       overflow: hidden;
       background: #000;
     }
@@ -145,9 +157,17 @@
             <small>iPhone 是 Apple Inc. 在美国和其他国家/地区注册的商标。</small>
           </aside>
           <div class="device">
-            <div class="device-screen" id="allflow-screen"></div>
-            <img class="device-bezel" src="device/iphone-18-pro-black-portrait.png" alt="" draggable="false">
+            <div class="device-body">
+              <div class="device-screen" id="allflow-screen"></div>
+              <img class="device-bezel" src="device/iphone-18-pro-black-portrait.png" alt="" draggable="false">
+            </div>
           </div>`);
+        const device = document.querySelector('.device');
+        // Shrink to fit the window, never enlarge past the phone's real proportions.
+        const fit = () => device.style.setProperty('--scale',
+          Math.min(1, (innerHeight - 48) / 920, (innerWidth - 32) / 450).toFixed(4));
+        fit();
+        addEventListener('resize', fit);
       }
 
       // Flutter picks its host element once, at start, so the layout is decided before it loads.
