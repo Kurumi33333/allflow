@@ -506,6 +506,13 @@ feat
 feat.to({}, { duration: 0.01 }, total); // pin the timeline's length
 
 /* ---------- 4. more: bento ---------- */
+{
+  const ti = $('.more-title');
+  ti.setAttribute('aria-label', ti.textContent);
+  ti.innerHTML = [...ti.textContent].map((ch) => `<span class="ln">${ch}</span>`).join('');
+  gsap.from('.more-title .ln', { yPercent: 110, opacity: 0, rotate: 6, duration: 0.9, stagger: 0.045, ease: 'power4.out', scrollTrigger: { trigger: '.more-head', start: 'top 85%', once: true } });
+  gsap.from('.more-head .eyebrow', { x: -20, opacity: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.more-head', start: 'top 88%', once: true } });
+}
 $('#bento').innerHTML = MORE.map(moreCard).join('');
 const cards = $$('.bcard');
 const flash = (c) => gsap.fromTo(c, { '--flare': 1 }, { '--flare': 0, duration: 1.1, ease: 'power3.out' }); // the card's own colour flares as it lands
