@@ -129,13 +129,29 @@ const appCtl = {
     },
     c1: async (frame, ctl) => { ctl.tap(frame, 117, 318); }, // 学习 chip filters the list
     c2: async (frame, ctl) => { ctl.tap(frame, 348, 263); }, // unfold the month: busy days tint
-    c3: async (frame, ctl) => { ctl.tap(frame, 70, 270); }, // 待我处理 -> shared tasks to claim
+    c3: async (frame, ctl) => { // + menu -> 加入空间: the invite-code dialog, code typed in
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      ctl.tap(frame, 366, 112); await wait(500);
+      if (ctl.want.get(frame) !== 'c3') return;
+      ctl.tap(frame, 300, 105); await wait(700);
+      if (ctl.want.get(frame) !== 'c3') return;
+      ctl.tap(frame, 200, 430); await wait(900); // the field must hold focus before it takes text
+      const code = 'ALL-7K3Q';
+      for (let k = 1; k <= code.length; k++) {
+        if (ctl.want.get(frame) !== 'c3') return;
+        frame.contentWindow?.postMessage({ type: 'allflow:type', text: code.slice(0, k) }, APP_ORIGIN);
+        await wait(110);
+      }
+    },
   },
   leave: {
     c0: (frame, ctl) => frame.contentWindow?.postMessage({ type: 'allflow:type', text: '' }, APP_ORIGIN),
     c1: (frame, ctl) => ctl.tap(frame, 50, 318), // 全部
     c2: (frame, ctl) => ctl.tap(frame, 348, 263), // fold it back to the week
-    c3: (frame, ctl) => ctl.tap(frame, 44, 90), // back
+    c3: (frame, ctl) => { // close the dialog (tap the scrim); a half-open menu is closed by the same tap
+      frame.contentWindow?.postMessage({ type: 'allflow:type', text: '' }, APP_ORIGIN);
+      ctl.tap(frame, 200, 40);
+    },
   },
   want: new WeakMap(),
   busy: new WeakSet(),
@@ -429,7 +445,7 @@ const CAM = [
   { fx: 200, fy: 712, z: 2.0, ring: [12, 660, 378, 106] }, // quick-add capsule (it grows to wrap the recognised-date chip once there is text)
   { fx: 200, fy: 330, z: 1.9, ring: [14, 222, 374, 122] }, // counters + category chips
   { fx: 200, fy: 430, z: 1.5, ring: [14, 282, 374, 296] }, // week strip
-  { fx: 200, fy: 400, z: 2.0, ring: [166, 426, 220, 46] }, // claim button of the shared task
+  { fx: 200, fy: 440, z: 1.7, ring: [52, 340, 298, 210] }, // claim button of the shared task
 ];
 const cam = !reduce && innerWidth > 960; // narrow screens stack the text under the phone: no room to push in
 const ring = $('#focusRing');
