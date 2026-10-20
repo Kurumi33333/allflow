@@ -344,10 +344,15 @@ class CaptureRecognizedDueAtChip extends StatelessWidget {
     super.key,
     required this.label,
     this.onPressed,
+    this.backgroundColor,
   });
 
   final String label;
   final VoidCallback? onPressed;
+
+  /// Give the chip its own surface where it floats over page content
+  /// (nothing pads the list away from it without a soft keyboard).
+  final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -357,6 +362,7 @@ class CaptureRecognizedDueAtChip extends StatelessWidget {
       semanticLabel: '提醒时间 $label',
       constraints: const BoxConstraints(minHeight: 40),
       widthFactor: 1,
+      backgroundColor: backgroundColor ?? Colors.transparent,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.xs,
         vertical: AppSpacing.xs2,
