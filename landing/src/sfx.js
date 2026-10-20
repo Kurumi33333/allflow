@@ -107,6 +107,13 @@ export const sfx = {
   }),
 };
 
+// Entry gate: the click that answers it is the user gesture the browser requires.
+export function setEnabled(on) {
+  enabled = on;
+  try { localStorage.setItem('allflow:sfx', on ? 'on' : 'off'); } catch {}
+  if (on) unlock();
+}
+
 // Header switch. Turning it on is itself a gesture, so the confirmation can play straight away.
 export function bindToggle(btn) {
   const paint = () => {
@@ -116,9 +123,9 @@ export function bindToggle(btn) {
   };
   paint();
   btn.addEventListener('click', () => {
-    enabled = !enabled;
-    try { localStorage.setItem('allflow:sfx', enabled ? 'on' : 'off'); } catch {}
+    setEnabled(!enabled);
     paint();
-    if (enabled) { unlock(); setTimeout(() => sfx.toggle(true), 30); }
+    if (enabled) setTimeout(() => sfx.toggle(true), 30);
   });
+  return paint;
 }
