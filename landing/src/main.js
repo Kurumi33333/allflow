@@ -417,7 +417,7 @@ const setGhost = (i) => {
 // Camera: push the phone in on the part of the screen each step is about, then pull back.
 // fx / fy: centre of the subject in the app's own 402 x 874 screen; z: zoom; ring: box to highlight (x, y, w, h).
 const CAM = [
-  { fx: 200, fy: 735, z: 2.1, ring: [16, 708, 370, 56] }, // quick-add bar
+  { fx: 200, fy: 695, z: 2.1, ring: [14, 656, 374, 66] }, // quick-add bar (the app lifts it ~45px once there is text)
   { fx: 200, fy: 330, z: 1.9, ring: [14, 222, 374, 122] }, // counters + category chips
   { fx: 200, fy: 400, z: 1.9, ring: [14, 296, 374, 62] }, // week strip
   { fx: 200, fy: 400, z: 2.0, ring: [166, 426, 220, 46] }, // claim button of the shared task
