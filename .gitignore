@@ -77,3 +77,6 @@ supabase/.temp/
 supabase/functions/.env
 /artifacts
 /node_modules/
+
+# downloaded by tool/build_flutter_web.sh
+/web/sqlite3.wasm
