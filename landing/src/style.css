@@ -28,6 +28,13 @@ em { font-style: normal; }
 .brand-word { font: 700 15px/1 var(--serif); letter-spacing: .16em; }
 .nav-links { display: flex; gap: 34px; font-size: 12px; font-weight: 500; color: var(--ink2); letter-spacing: .02em; }
 .nav-links a:hover { color: #fff; }
+.nav-r { display: flex; align-items: center; gap: 12px; }
+.sfx-btn { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 99px; color: var(--ink2); transition: color .2s; }
+.sfx-btn:hover { color: #fff; }
+.sfx-btn svg { width: 18px; height: 18px; }
+.sfx-btn .x { display: none; }
+.sfx-btn.off .w { display: none; }
+.sfx-btn.off .x { display: block; }
 .nav-cta { height: 26px; padding: 0 13px; display: grid; place-items: center; border-radius: 99px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 600; }
 .btn { display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 32px; border-radius: 999px; background: #fff; color: #000; font-weight: 700; font-size: 17px; transition: transform .35s var(--ease), background .2s; will-change: transform; }
 .btn:hover { background: #e8e8ed; }

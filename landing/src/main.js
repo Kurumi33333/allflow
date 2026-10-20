@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { SRC_ICON } from './icons.js';
 import { MORE, moreCard } from './more.js';
+import { sfx, bindToggle } from './sfx.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -54,6 +55,13 @@ gsap.to('.progress i', {
   scaleX: 1,
   ease: 'none',
   scrollTrigger: { start: 0, end: 'max', scrub: 0.2 },
+});
+
+/* ---------- sound ---------- */
+bindToggle($('#sfxBtn'));
+$$('.btn, .nav-cta, .nav-links a').forEach((b) => {
+  b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && sfx.hover());
+  b.addEventListener('click', () => sfx.click());
 });
 
 /* ---------- helpers ---------- */
@@ -255,6 +263,25 @@ concept
   .to('.tidy', { opacity: 1, duration: 1.2, stagger: 0.2 }, 6.5)
   .to({}, { duration: 1.2 });
 
+// Sounds follow the scrubbed timeline: a tick as each card lands, the swap whoosh, a chime per task checked.
+{
+  const cues = [
+    ...FRAGS.map((_, i) => [2.4 + i * 0.45, () => sfx.tick(i)]),
+    [4.6, () => sfx.swap()],
+    ...FRAGS.map((_, i) => [7.1 + i * 0.2, () => sfx.check(i)]),
+  ];
+  let last = 0;
+  ScrollTrigger.create({
+    animation: concept,
+    start: 'top top', end: '+=320%',
+    onUpdate: () => {
+      const now = concept.time();
+      if (Math.abs(now - last) < 1.5) cues.forEach(([t, fn]) => { if (last < t && now >= t) fn(); });
+      last = now;
+    },
+  });
+}
+
 /* ---------- 3. features: pinned device, four steps ---------- */
 const STEP = 3;
 const steps = $$('.step');
@@ -266,6 +293,7 @@ gsap.set(steps[0], { opacity: 1, y: 0 });
 let shown = -1;
 const showStep = (i) => {
   if (i === shown) return;
+  if (shown !== -1) sfx.step(i);
   shown = i;
   appCtl.go(frame, i);
 };
@@ -353,13 +381,25 @@ const MN = cards.length;
 gsap.set(cards, { opacity: 0, scale: 1.5, transformOrigin: '50% 50%' });
 gsap.set(cards[0], { opacity: 1, scale: 1 }); // first card is on stage as soon as the pin starts: nothing pops in late
 let cur = -1;
+// Each cue runs only while its own card is still on stage.
+const cardSfx = {
+  remind: (at) => [0, 350, 700].forEach((d, k) => at(300 + d, () => sfx.ping(79 + k * 3))),
+  digest: () => sfx.sweep(),
+  local: (at) => [0, 400].forEach((d) => at(200 + d, () => sfx.tick(2))),
+  dark: (at) => [900, 3700, 6500].forEach((d) => at(d, () => sfx.toggle(d !== 3700))),
+  export: (at) => {
+    for (let k = 0; k < 4; k++) at(300 + k * 180, () => sfx.tick(k));
+    at(1600, () => sfx.ping(88));
+  },
+};
 const activate = (i) => {
   if (i === cur) return;
   live[cur]?.off();
   cur = i;
   $('#moreNo').textContent = `0${i + 1} / 0${MN}`;
   live[i].on();
-  if (i > 0) flash(cards[i]);
+  if (i > 0) { flash(cards[i]); sfx.impact(); }
+  cardSfx[cards[i].dataset.id]?.((ms, fn) => setTimeout(() => cur === i && fn(), ms));
 };
 const tl = gsap.timeline({
   defaults: { ease: 'none' },
@@ -432,5 +472,6 @@ const bootIv = setInterval(() => {
     boot.classList.add('done');
     lenis?.start();
     intro.play();
+    sfx.intro();
   }
 }, 100);
