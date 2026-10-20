@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ALLFLOW · 一个收集箱，装下所有待办</title>
+  <meta name="description" content="ALLFLOW 把散落在文字、截图、语音、群聊里的截止事项，整理成可执行的任务。收集箱、日历、空间协作，一份 Flutter 源码。" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="preload" href="/app/main.dart.js" as="script" />
+  <link rel="preload" href="/app/canvaskit/chromium/canvaskit.wasm" as="fetch" type="application/wasm" crossorigin />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+</head>
+<body>
+  <!-- One Flutter instance for the whole page: this device is moved onto whichever slot is on screen. -->
+  <div class="shared-device" id="sharedDevice" aria-hidden="true">
+    <div class="device" id="theDevice">
+      <div class="device-body">
+        <div class="device-screen"><iframe class="app-frame" title="ALLFLOW 应用预览" tabindex="-1"></iframe></div>
+        <img class="device-bezel" src="/device/iphone-18-pro-black-portrait.png" alt="" draggable="false">
+      </div>
+    </div>
+  </div>
+
+  <div class="boot" id="boot" role="status">
+    <div class="boot-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></div>
+    <p class="boot-word">ALLFLOW</p>
+    <div class="boot-bar"><i></i></div>
+    <p class="boot-pct">0%</p>
+  </div>
+
+  <div class="progress" aria-hidden="true"><i></i></div>
+
+  <header class="nav" id="nav">
+    <a class="brand" href="#top" aria-label="ALLFLOW"><span class="brand-word">ALLFLOW</span></a>
+    <nav class="nav-links">
+      <a href="#concept">理念</a>
+      <a href="#features">功能</a>
+      <a href="#more">更多</a>
+    </nav>
+    <a class="nav-cta" data-app href="#">在线体验</a>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO: the device rises out of the dark and fills the screen -->
+    <section class="hero" id="hero">
+      <div class="hero-glow"></div>
+      <div class="hero-text">
+        <p class="eyebrow">全新的任务管理 App</p>
+        <h1 class="hero-word" aria-label="ALLFLOW">ALLFLOW</h1>
+        <p class="hero-tag">一个收集箱，<br />装下<em>所有</em>待办。</p>
+      </div>
+      <div class="device-slot" id="heroSlot"></div>
+      <ul class="callouts" aria-hidden="true">
+        <li class="co co-l"><b>收集箱</b><span>逾期、今天、待完成，<br />一眼分清。</span></li>
+        <li class="co co-r"><b>日历</b><span>时间的密度，<br />不用数就知道。</span></li>
+        <li class="co co-l2"><b>空间</b><span>一个邀请码，<br />小组协作。</span></li>
+        <li class="co co-r2"><b>智能捕获</b><span>说一句，<br />就是一条任务。</span></li>
+      </ul>
+      <div class="scroll-hint"><span></span>向下滚动</div>
+    </section>
+
+    <!-- 2. STATEMENT: words light up with the scroll -->
+    <section class="statement" id="statement">
+      <p class="stmt" data-lit>ALLFLOW 把散落在<mark>文字、截图、语音、群聊</mark>里的截止事项，几秒钟整理成<mark>真正能去做的任务</mark>。</p>
+    </section>
+
+    <!-- 3. CONCEPT : scatter -> order -->
+    <section class="concept" id="concept">
+      <div class="concept-pin">
+        <div class="concept-head wrap">
+          <p class="eyebrow mono">01 · 概念</p>
+          <h2 class="concept-title">
+            <span class="swap swap-a">截止事项，散落一地。</span>
+            <span class="swap swap-b">现在，全部归位。</span>
+          </h2>
+        </div>
+        <div class="concept-stage" id="conceptStage">
+          <div class="inbox-frame"><span>收集箱</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FEATURES : pinned device, 4 steps -->
+    <section class="features" id="features">
+      <div class="feat-pin">
+        <div class="feat-grid wrap">
+          <div class="feat-text">
+            <p class="eyebrow mono">02 · 功能 <span id="stepNo">01 / 04</span></p>
+            <div class="steps">
+              <article class="step" data-i="0">
+                <h2>说一句，<br />就是一条任务</h2>
+                <p>文字、语音、图片 OCR、手动录入都能进收集箱。AI 解析出标题、时间和分类，生成待确认草稿——你检查，再提交。</p>
+                <ul class="kv"><li>文字 / 语音 / 图片</li><li>AI 草稿待确认</li><li>系统分享直达</li></ul>
+              </article>
+              <article class="step" data-i="1">
+                <h2>按轻重缓急，<br />自动归好</h2>
+                <p>逾期、今天、接下来七天，一眼分清。分类胶囊随手筛选，完成的任务沉到底部，收集箱始终只放该做的事。</p>
+                <ul class="kv"><li>逾期 / 今天 / 待完成</li><li>分类与优先级</li><li>子任务、标签</li></ul>
+              </article>
+              <article class="step" data-i="2">
+                <h2>日历上，<br />看见时间的密度</h2>
+                <p>按月浏览任务热度，点开某一天只看当天。哪一周被压满、哪一天是空的，不用数就知道。</p>
+                <ul class="kv"><li>月视图热力</li><li>按天任务列表</li><li>默认提醒兜底</li></ul>
+              </article>
+              <article class="step" data-i="3">
+                <h2>小组协作，<br />一个邀请码</h2>
+                <p>创建团队空间，邀请码加入，发布共享任务。成员管理、申请审核齐全，谁该做什么清清楚楚。</p>
+                <ul class="kv"><li>邀请码加入</li><li>共享任务</li><li>成员与审核</li></ul>
+              </article>
+            </div>
+            <div class="step-bar"><i></i></div>
+          </div>
+          <div class="feat-phone">
+            <div class="halo-b"></div>
+            <div class="device-slot" id="featSlot"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MORE -->
+    <section class="more" id="more">
+      <div class="more-pin">
+        <div class="wrap more-head">
+          <p class="eyebrow mono">03 · 还有这些 <span id="moreNo">01 / 05</span></p>
+          <h2 class="more-title">细节，都替你想过了。</h2>
+        </div>
+        <div class="bento wrap" id="bento"></div>
+      </div>
+    </section>
+
+    <!-- 6. CTA -->
+    <section class="cta" id="cta">
+      <div class="marquee" aria-hidden="true"><div class="marquee-in"><span>COLLECT · ORGANIZE · FINISH · </span><span>COLLECT · ORGANIZE · FINISH · </span><span>COLLECT · ORGANIZE · FINISH · </span><span>COLLECT · ORGANIZE · FINISH · </span></div></div>
+      <div class="cta-in wrap">
+        <h2 class="cta-title">现在，<br /><em>摸一摸</em>它。</h2>
+        <p>浏览器里就是真机界面，示例数据在内存里，刷新即恢复。</p>
+        <a class="btn" data-app href="#">打开在线预览 <svg viewBox="0 0 24 24" class="ico"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <footer class="foot wrap">
+        <span>© ALLFLOW</span>
+        <span>与手机端同一份 Flutter 源码 · iPhone 是 Apple Inc. 的商标</span>
+        <a href="https://github.com/Kurumi33333/allflow" target="_blank" rel="noopener">GitHub</a>
+      </footer>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

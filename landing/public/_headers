@@ -1,0 +1,21 @@
+# Cloudflare Pages caching for the landing page and the embedded Flutter app.
+# CanvasKit is versioned by engine revision and never changes in place: cache it hard.
+/app/canvaskit/*
+  Cache-Control: public, max-age=31536000, immutable
+# Fonts, icons and other build assets: a week, then revalidate.
+/app/assets/*
+  Cache-Control: public, max-age=604800
+/app/icons/*
+  Cache-Control: public, max-age=604800
+/device/*
+  Cache-Control: public, max-age=604800
+# Entry files are not content-hashed: always revalidate (cheap 304), so a new deploy is picked up at once.
+/app/index.html
+  Cache-Control: no-cache
+/app/flutter_bootstrap.js
+  Cache-Control: no-cache
+/app/main.dart.js
+  Cache-Control: no-cache
+# Vite's hashed bundle.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
