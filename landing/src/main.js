@@ -115,8 +115,31 @@ const appCtl = {
     ['spaces'], // 3 spaces
   ],
   home: ['calendar', 'inbox'],
+  // Close-up states ('c0'..'c3'): the wide step plus something done to the app so the camera has a subject.
+  // Each one is undone by `leave` before the app goes anywhere else.
+  CLOSE_TEXT: '明早 9 点带电脑去开组会',
+  extra: {
+    c0: async (frame, ctl) => { // type into the quick-add bar; Flutter highlights the date it parsed
+      const t = ctl.CLOSE_TEXT;
+      for (let k = 1; k <= t.length; k++) {
+        if (ctl.want.get(frame) !== 'c0') return;
+        frame.contentWindow?.postMessage({ type: 'allflow:type', text: t.slice(0, k) }, APP_ORIGIN);
+        await new Promise((r) => setTimeout(r, 110));
+      }
+    },
+    c1: async (frame, ctl) => { ctl.tap(frame, 117, 318); }, // 学习 chip filters the list
+    c2: async (frame, ctl) => { ctl.tap(frame, 250, 325); }, // pick another day
+    c3: async (frame, ctl) => { ctl.tap(frame, 70, 270); }, // 待我处理 -> shared tasks to claim
+  },
+  leave: {
+    c0: (frame, ctl) => frame.contentWindow?.postMessage({ type: 'allflow:type', text: '' }, APP_ORIGIN),
+    c1: (frame, ctl) => ctl.tap(frame, 50, 318), // 全部
+    c2: (frame, ctl) => ctl.tap(frame, 102, 325), // back to the 20th
+    c3: (frame, ctl) => ctl.tap(frame, 44, 90), // back
+  },
   want: new WeakMap(),
   busy: new WeakSet(),
+  at: new WeakMap(), // what the app is showing now: 'home', a step number or 'c<step>'
   go(frame, i) {
     this.want.set(frame, i);
     this.pump(frame);
@@ -127,16 +150,33 @@ const appCtl = {
   async pump(frame) {
     if (this.busy.has(frame)) return;
     this.busy.add(frame);
-    let done = null;
-    while (this.want.get(frame) !== done) {
-      const i = this.want.get(frame);
-      if (!this.ready(frame)) { await new Promise((r) => setTimeout(r, 400)); continue; }
-      for (const act of (i === 'home' ? this.home : this.script[i])) {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const run = async (acts) => {
+      for (const act of acts) {
         const [x, y] = act === 'fab' ? this.FAB : this.TAB[act];
         this.tap(frame, x, y);
-        await new Promise((r) => setTimeout(r, 450));
+        await wait(450);
       }
-      done = i;
+    };
+    while (this.want.get(frame) !== this.at.get(frame)) {
+      const want = this.want.get(frame);
+      if (!this.ready(frame)) { await wait(400); continue; }
+      const cur = this.at.get(frame);
+      if (typeof cur === 'string' && cur[0] === 'c') {
+        this.leave[cur](frame, this);
+        await wait(450);
+        this.at.set(frame, +cur.slice(1));
+        continue;
+      }
+      if (want === 'home') await run(this.home);
+      else if (typeof want === 'string') {
+        const i = +want.slice(1);
+        if (cur !== i) await run(this.script[i]);
+        this.at.set(frame, want);
+        await this.extra[want](frame, this);
+        continue;
+      } else await run(this.script[want]);
+      this.at.set(frame, want);
     }
     this.busy.delete(frame);
   },
@@ -197,10 +237,17 @@ gsap.ticker.add(() => {
       shownOn = key;
       if (key === 'hero' && shown !== -1) { shown = -1; appCtl.go(frame, 'home'); } // back at the top: show the inbox again
     }
+    const k = r.width / 450;
+    const [rx, ry, rw, rh] = CAM[ringI].ring;
+    ring.style.width = rw * k + 'px';
+    ring.style.height = rh * k + 'px';
+    ring.style.left = (r.left + r.width / 2 + (24 + rx + rw / 2 - 225) * k - (rw * k) / 2).toFixed(1) + 'px';
+    ring.style.top = (r.top + r.height / 2 + (23 + ry + rh / 2 - 460) * k - (rh * k) / 2).toFixed(1) + 'px';
     chipsEl.style.transform = `translate3d(${(r.left + r.width / 2).toFixed(1)}px, ${(r.top + r.height / 2).toFixed(1)}px, 0)`;
     shared.style.transform = `translate3d(${r.left.toFixed(1)}px, ${r.top.toFixed(1)}px, 0) scale(${(r.width / 450).toFixed(4)})`;
   }
   chipsEl.style.visibility = visible && useFeat ? 'visible' : 'hidden';
+  ring.style.visibility = visible && useFeat ? 'visible' : 'hidden';
   if (visible !== (shared.style.visibility === 'visible')) {
     shared.style.visibility = visible ? 'visible' : 'hidden';
     frame.style.display = visible && !appCtl.missing ? 'block' : 'none'; // a hidden iframe stops requestAnimationFrame, so Flutter idles
@@ -305,7 +352,7 @@ concept
 }
 
 /* ---------- 3. features: pinned device, four steps ---------- */
-const STEP = 3;
+const STEP = 4; // timeline units per feature step: wide shot, push in, hold on the close-up, pull back
 const steps = $$('.step');
 const N = steps.length;
 gsap.set(steps, { opacity: 0, y: 44 });
@@ -344,12 +391,17 @@ gsap.set('.chip', { opacity: 0, y: 36, scale: 0.8 });
 
 // Step -> what the real app should show. Taps are dispatched into the same-origin iframe.
 let shown = -1;
-const showStep = (i) => {
-  if (i === shown) return;
-  if (shown !== -1) chipsOf(i).forEach((_, k) => setTimeout(() => sfx.tick(k), 500 + k * 130));
-  if (shown !== -1) sfx.step(i);
-  shown = i;
-  appCtl.go(frame, i);
+let stepSeen = -1;
+const showStep = (i, close = false) => {
+  const key = close ? 'c' + i : i;
+  if (key === shown) return;
+  if (i !== stepSeen) {
+    if (stepSeen !== -1) { sfx.step(i); chipsOf(i).forEach((_, k) => setTimeout(() => sfx.tick(k), 500 + k * 130)); }
+    stepSeen = i;
+  }
+  if (close) sfx.swap();
+  shown = key;
+  appCtl.go(frame, key);
 };
 
 ScrollTrigger.create({ trigger: '.feat-pin', start: 'top 60%', onEnter: () => showStep(0) });
@@ -362,26 +414,47 @@ const setGhost = (i) => {
   ghost.textContent = `0${i + 1}`;
   gsap.fromTo(ghost, { y: 40, opacity: 0.2, scale: 1.06 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: 'power3.out' });
 };
+// Camera: push the phone in on the part of the screen each step is about, then pull back.
+// fx / fy: centre of the subject in the app's own 402 x 874 screen; z: zoom; ring: box to highlight (x, y, w, h).
+const CAM = [
+  { fx: 200, fy: 735, z: 2.1, ring: [16, 708, 370, 56] }, // quick-add bar
+  { fx: 200, fy: 330, z: 1.9, ring: [14, 222, 374, 122] }, // counters + category chips
+  { fx: 200, fy: 400, z: 1.9, ring: [14, 296, 374, 62] }, // week strip
+  { fx: 200, fy: 400, z: 2.0, ring: [166, 426, 220, 46] }, // claim button of the shared task
+];
+const cam = !reduce && innerWidth > 960; // narrow screens stack the text under the phone: no room to push in
+const ring = $('#focusRing');
+let ringI = 0;
+const camTo = (c) => ({
+  scale: c.z,
+  x: () => -40 - c.z * (c.fx + 24 - 225) * scales.feat,
+  y: () => -10 - c.z * (c.fy + 23 - 460) * scales.feat,
+});
 const feat = gsap.timeline({
   defaults: { ease: 'power2.inOut' },
   scrollTrigger: {
     trigger: '.feat-pin',
     start: 'top top',
-    end: () => '+=' + innerHeight * (reduce ? 3 : 4.2),
+    end: () => '+=' + innerHeight * (reduce ? 3 : cam ? 6.7 : 4.2),
     scrub: 0.8,
     pin: true,
     invalidateOnRefresh: true,
     snap: reduce ? false : { snapTo: 'labels', duration: { min: 0.3, max: 0.9 }, delay: 0.08, ease: 'power2.inOut' },
     onUpdate: (self) => {
-      const i = Math.min(N - 1, Math.round((self.progress * (N * STEP - 1)) / STEP));
+      const t = self.progress * feat.duration();
+      const i = Math.max(0, Math.min(N - 1, Math.floor((t + 1) / STEP)));
+      const local = t - i * STEP; // -1 .. 3 inside step i
       $('#stepNo').textContent = `0${i + 1} / 0${N}`;
-      showStep(i);
+      showStep(i, cam && local >= 1.7 && local < 3);
       setGhost(i);
+      ringI = i;
     },
   },
 });
-for (let i = 0; i < N; i++) feat.addLabel('s' + i, i * STEP);
-feat.addLabel('end', (N - 1) * STEP + 1);
+for (let i = 0; i < N; i++) {
+  feat.addLabel('w' + i, i * STEP);
+  if (cam) feat.addLabel('c' + i, i * STEP + 2.2);
+}
 for (let i = 1; i < N; i++) {
   const t = i * STEP - 1;
   feat
@@ -389,20 +462,39 @@ for (let i = 1; i < N; i++) {
     .to(steps[i], { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, t + 0.3);
 }
 // Chips pop in with each step, the phone sways and tilts, the ghost numeral changes.
-const SWAY = [[0, 0], [-26, -8], [18, 8], [-10, -4]];
+const SWAY = [[0, 0], [-26, -8], [18, 8], [-10, -4], [0, 0]];
+const total = (N - 1) * STEP + 4;
 for (let i = 0; i < N; i++) {
-  const tin = i === 0 ? 0.15 : i * STEP - 0.5;
-  feat.to(chipsOf(i), { opacity: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.14, ease: 'back.out(1.6)' }, tin);
-  if (i < N - 1) feat.to(chipsOf(i), { opacity: 0, y: -24, scale: 0.9, duration: 0.5, stagger: 0.05 }, (i + 1) * STEP - 1);
-  if (i > 0) {
-    feat.to(featSlot, { x: SWAY[i][0], duration: 1.4, ease: 'power2.inOut' }, i * STEP - 1.2);
-    feat.to(theDevice, { rotationY: SWAY[i][1], duration: 1.4, ease: 'power2.inOut' }, i * STEP - 1.2);
+  const b = i * STEP;
+  feat.to(chipsOf(i), { opacity: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.14, ease: 'back.out(1.6)' }, i === 0 ? 0.15 : b - 0.5);
+  if (cam) {
+    feat
+      .to(chipsOf(i), { opacity: 0, y: -24, scale: 0.9, duration: 0.4, stagger: 0.05 }, b + 0.8)
+      .to(featSlot, { ...camTo(CAM[i]), duration: 1.2, ease: 'power3.inOut' }, b + 1)
+      .to(theDevice, { rotationY: 0, duration: 1.2, ease: 'power3.inOut' }, b + 1)
+      .fromTo(ring, { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power3.out' }, b + 2)
+      .to(ring, { opacity: 0, duration: 0.35 }, b + 2.7)
+      .to(featSlot, { scale: 1, x: SWAY[i + 1][0], y: 0, duration: 1, ease: 'power3.inOut' }, b + 3)
+      .to(theDevice, { rotationY: SWAY[i + 1][1], duration: 1, ease: 'power3.inOut' }, b + 3);
+  } else {
+    if (i < N - 1) feat.to(chipsOf(i), { opacity: 0, y: -24, scale: 0.9, duration: 0.5, stagger: 0.05 }, b + STEP - 1);
+    if (i > 0) {
+      feat.to(featSlot, { x: SWAY[i][0], duration: 1.4, ease: 'power2.inOut' }, b - 1.2);
+      feat.to(theDevice, { rotationY: SWAY[i][1], duration: 1.4, ease: 'power2.inOut' }, b - 1.2);
+    }
   }
 }
+if (cam) {
+  // the chips of the last step are gone by the time it zooms in, so the wide shot ends the timeline
+  feat.addLabel('end', total);
+} else {
+  feat.addLabel('end', (N - 1) * STEP + 1);
+}
 feat
-  .fromTo('.step-bar i', { scaleX: 0 }, { scaleX: 1, duration: (N - 1) * STEP + 1, ease: 'none' }, 0)
-  .to('.halo-b', { scale: 1.3, duration: (N - 1) * STEP + 1, ease: 'none' }, 0);
+  .fromTo('.step-bar i', { scaleX: 0 }, { scaleX: 1, duration: total, ease: 'none' }, 0)
+  .to('.halo-b', { scale: 1.3, duration: total, ease: 'none' }, 0);
 ['#30B0C7', '#FF9F0A', '#BF5AF2'].forEach((c, i) => feat.to('.feat-phone', { '--glow': c, duration: 1, ease: 'none' }, (i + 1) * STEP - 1));
+feat.to({}, { duration: 0.01 }, total); // pin the timeline's length
 
 /* ---------- 4. more: bento ---------- */
 $('#bento').innerHTML = MORE.map(moreCard).join('');
