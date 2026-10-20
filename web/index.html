@@ -303,7 +303,11 @@
         const d = e.data;
         if (d && d.type === 'allflow:type') {
           // Fill Flutter's focused text field the way the browser would (value + input event).
-          const el = document.querySelector('flt-text-editing-host textarea, flt-text-editing-host input, textarea.flt-text-editing, input.flt-text-editing');
+          // Flutter can keep stale editing elements around; the focused one is the live field.
+          const ae = document.activeElement;
+          const el = ae && ae.matches && ae.matches('textarea.flt-text-editing, input.flt-text-editing')
+            ? ae
+            : document.querySelector('flt-text-editing-host textarea, flt-text-editing-host input, textarea.flt-text-editing, input.flt-text-editing');
           if (!el) return;
           el.value = String(d.text ?? '');
           el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: String(d.text ?? '') }));

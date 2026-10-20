@@ -169,21 +169,27 @@ class AppSmoothInputBorder extends InputBorder {
       gapWidth,
       borderSide.width * 2,
     );
-    final outerPath = _shape.getOuterPath(rect, textDirection: textDirection);
-    final borderPath = Path.combine(
-      PathOperation.difference,
-      outerPath,
-      _shape.getInnerPath(rect, textDirection: textDirection),
+    // Stroke the ring and clip the label's gap out, rather than subtracting paths: with the label floating
+    // (focused or filled) the subtraction left the whole field painted in the border colour.
+    final w = borderSide.width;
+    final ring = AppShapes.smoothRect(
+      (radius - w / 2).clamp(0.0, radius).toDouble(),
+    ).getOuterPath(rect.deflate(w / 2), textDirection: textDirection);
+    canvas.save();
+    canvas.clipPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(rect.inflate(w * 2))
+        ..addRect(gapRect),
     );
-    final visiblePath = Path.combine(
-      PathOperation.difference,
-      borderPath,
-      Path()..addRect(gapRect),
+    canvas.drawPath(
+      ring,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w
+        ..color = borderSide.color,
     );
-    final paint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = borderSide.color;
-    canvas.drawPath(visiblePath, paint);
+    canvas.restore();
   }
 
   double _lerpDouble(double a, double b, double t) {
