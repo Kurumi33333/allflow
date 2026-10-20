@@ -22,6 +22,9 @@
     </div>
   </div>
 
+  <!-- Chips float around the phone in the features section: a fixed layer above it, centred on #featSlot by main.js. -->
+  <div class="chips" id="chips" aria-hidden="true"></div>
+
   <div class="boot" id="boot" role="status">
     <div class="boot-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></div>
     <p class="boot-word">ALLFLOW</p>
@@ -98,6 +101,7 @@
       <div class="feat-pin">
         <div class="feat-grid wrap">
           <div class="feat-text">
+            <div class="ghost-no" id="ghostNo" aria-hidden="true">01</div>
             <p class="eyebrow mono">02 · 功能 <span id="stepNo">01 / 04</span></p>
             <div class="steps">
               <article class="step" data-i="0">

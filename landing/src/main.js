@@ -185,6 +185,7 @@ addEventListener('resize', () => { fitDevices(); ScrollTrigger.refresh(); });
 let booted = false;
 let shownOn = '';
 const conceptEl = $('#concept');
+const chipsEl = $('#chips');
 gsap.ticker.add(() => {
   const useFeat = scrollY >= conceptEl.offsetTop - 1;
   const slot = useFeat ? featSlot : heroSlot;
@@ -196,8 +197,10 @@ gsap.ticker.add(() => {
       shownOn = key;
       if (key === 'hero' && shown !== -1) { shown = -1; appCtl.go(frame, 'home'); } // back at the top: show the inbox again
     }
+    chipsEl.style.transform = `translate3d(${(r.left + r.width / 2).toFixed(1)}px, ${(r.top + r.height / 2).toFixed(1)}px, 0)`;
     shared.style.transform = `translate3d(${r.left.toFixed(1)}px, ${r.top.toFixed(1)}px, 0) scale(${(r.width / 450).toFixed(4)})`;
   }
+  chipsEl.style.visibility = visible && useFeat ? 'visible' : 'hidden';
   if (visible !== (shared.style.visibility === 'visible')) {
     shared.style.visibility = visible ? 'visible' : 'hidden';
     frame.style.display = visible && !appCtl.missing ? 'block' : 'none'; // a hidden iframe stops requestAnimationFrame, so Flutter idles
@@ -308,10 +311,42 @@ const N = steps.length;
 gsap.set(steps, { opacity: 0, y: 44 });
 gsap.set(steps[0], { opacity: 1, y: 0 });
 
+// Floating chips around the phone: what the app is doing in each step. x / y are px from the phone's centre.
+const CHIPS = [
+  [
+    { l: '语音', v: '“明早记得带电脑开组会”', x: -215, y: -175, c: '#FF9F0A' },
+    { l: 'AI 识别', v: '带电脑开组会', x: -185, y: 15, c: '#0A84FF' },
+    { l: '时间', v: '明早 09:00', x: 150, y: -70, c: '#30D158' },
+    { l: '分类', v: '学习 · 重要', x: 140, y: 150, c: '#BF5AF2' },
+  ],
+  [
+    { l: '逾期', v: '3 项', x: -185, y: -150, c: '#FF453A' },
+    { l: '今天', v: '2 项', x: 150, y: -95, c: '#0A84FF' },
+    { l: '待完成', v: '13 项', x: -170, y: 55, c: '#8E8E93' },
+    { l: '已完成', v: '1 / 2 子任务', x: 140, y: 170, c: '#30D158' },
+  ],
+  [
+    { l: '本周最满', v: '周五 · 4 项', x: -195, y: -135, c: '#FF9F0A' },
+    { l: '空闲', v: '周日', x: 150, y: -15, c: '#30D158' },
+    { l: '提醒', v: '提前 1 天', x: -170, y: 125, c: '#BF5AF2' },
+  ],
+  [
+    { l: '邀请码', v: 'ALL-7K3Q', mono: 1, x: -205, y: -125, c: '#BF5AF2' },
+    { l: '成员', v: '3 人已加入', x: 150, y: -45, c: '#30D158' },
+    { l: '共享任务', v: '交实验报告', x: -180, y: 105, c: '#0A84FF' },
+    { l: '待审核', v: '1 条申请', x: 140, y: 160, c: '#FF9F0A' },
+  ],
+];
+$('#chips').innerHTML = CHIPS.map((g, i) => g.map((c, k) =>
+  `<div class="chip${c.mono ? ' mono' : ''}" data-step="${i}" style="left:${c.x}px;top:${c.y}px;--c:${c.c};--d:${-k * 1.1}s"><div class="chip-in"><small>${c.l}</small><b>${c.v}</b></div></div>`).join('')).join('');
+const chipsOf = (i) => $$(`.chip[data-step="${i}"]`);
+gsap.set('.chip', { opacity: 0, y: 36, scale: 0.8 });
+
 // Step -> what the real app should show. Taps are dispatched into the same-origin iframe.
 let shown = -1;
 const showStep = (i) => {
   if (i === shown) return;
+  if (shown !== -1) chipsOf(i).forEach((_, k) => setTimeout(() => sfx.tick(k), 500 + k * 130));
   if (shown !== -1) sfx.step(i);
   shown = i;
   appCtl.go(frame, i);
@@ -319,6 +354,14 @@ const showStep = (i) => {
 
 ScrollTrigger.create({ trigger: '.feat-pin', start: 'top 60%', onEnter: () => showStep(0) });
 
+const ghost = $('#ghostNo');
+let ghostI = 0;
+const setGhost = (i) => {
+  if (i === ghostI) return;
+  ghostI = i;
+  ghost.textContent = `0${i + 1}`;
+  gsap.fromTo(ghost, { y: 40, opacity: 0.2, scale: 1.06 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: 'power3.out' });
+};
 const feat = gsap.timeline({
   defaults: { ease: 'power2.inOut' },
   scrollTrigger: {
@@ -333,6 +376,7 @@ const feat = gsap.timeline({
       const i = Math.min(N - 1, Math.round((self.progress * (N * STEP - 1)) / STEP));
       $('#stepNo').textContent = `0${i + 1} / 0${N}`;
       showStep(i);
+      setGhost(i);
     },
   },
 });
@@ -343,6 +387,17 @@ for (let i = 1; i < N; i++) {
   feat
     .to(steps[i - 1], { opacity: 0, y: -40, duration: 0.7 }, t)
     .to(steps[i], { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, t + 0.3);
+}
+// Chips pop in with each step, the phone sways and tilts, the ghost numeral changes.
+const SWAY = [[0, 0], [-26, -8], [18, 8], [-10, -4]];
+for (let i = 0; i < N; i++) {
+  const tin = i === 0 ? 0.15 : i * STEP - 0.5;
+  feat.to(chipsOf(i), { opacity: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.14, ease: 'back.out(1.6)' }, tin);
+  if (i < N - 1) feat.to(chipsOf(i), { opacity: 0, y: -24, scale: 0.9, duration: 0.5, stagger: 0.05 }, (i + 1) * STEP - 1);
+  if (i > 0) {
+    feat.to(featSlot, { x: SWAY[i][0], duration: 1.4, ease: 'power2.inOut' }, i * STEP - 1.2);
+    feat.to(theDevice, { rotationY: SWAY[i][1], duration: 1.4, ease: 'power2.inOut' }, i * STEP - 1.2);
+  }
 }
 feat
   .fromTo('.step-bar i', { scaleX: 0 }, { scaleX: 1, duration: (N - 1) * STEP + 1, ease: 'none' }, 0)
