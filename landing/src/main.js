@@ -226,6 +226,7 @@ let booted = false;
 let shownOn = '';
 const conceptEl = $('#concept');
 const chipsEl = $('#chips');
+const dim = $('#focusDim');
 gsap.ticker.add(() => {
   const useFeat = scrollY >= conceptEl.offsetTop - 1;
   const slot = useFeat ? featSlot : heroSlot;
@@ -239,15 +240,21 @@ gsap.ticker.add(() => {
     }
     const k = r.width / 450;
     const [rx, ry, rw, rh] = CAM[ringI].ring;
+    // the dim layer is clipped to the phone's screen (402 x 874 at 24, 23 in the 450 x 920 device)
+    dim.style.left = (r.left + 24 * k).toFixed(1) + 'px';
+    dim.style.top = (r.top + 23 * k).toFixed(1) + 'px';
+    dim.style.width = 402 * k + 'px';
+    dim.style.height = 874 * k + 'px';
+    dim.style.borderRadius = 62.667 * k + 'px';
     ring.style.width = rw * k + 'px';
     ring.style.height = rh * k + 'px';
-    ring.style.left = (r.left + r.width / 2 + (24 + rx + rw / 2 - 225) * k - (rw * k) / 2).toFixed(1) + 'px';
-    ring.style.top = (r.top + r.height / 2 + (23 + ry + rh / 2 - 460) * k - (rh * k) / 2).toFixed(1) + 'px';
+    ring.style.left = rx * k + 'px';
+    ring.style.top = ry * k + 'px';
     chipsEl.style.transform = `translate3d(${(r.left + r.width / 2).toFixed(1)}px, ${(r.top + r.height / 2).toFixed(1)}px, 0)`;
     shared.style.transform = `translate3d(${r.left.toFixed(1)}px, ${r.top.toFixed(1)}px, 0) scale(${(r.width / 450).toFixed(4)})`;
   }
   chipsEl.style.visibility = visible && useFeat ? 'visible' : 'hidden';
-  ring.style.visibility = visible && useFeat ? 'visible' : 'hidden';
+  dim.style.visibility = visible && useFeat ? 'visible' : 'hidden';
   if (visible !== (shared.style.visibility === 'visible')) {
     shared.style.visibility = visible ? 'visible' : 'hidden';
     frame.style.display = visible && !appCtl.missing ? 'block' : 'none'; // a hidden iframe stops requestAnimationFrame, so Flutter idles

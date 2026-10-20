@@ -279,7 +279,8 @@ em { font-style: normal; }
 .app-missing code { font: 500 13px/1 var(--mono); padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,.1); color: #fff; }
 
 .shared-device { perspective: 1400px; }
-.focus-ring { position: fixed; left: 0; top: 0; z-index: 31; pointer-events: none; opacity: 0; visibility: hidden; border-radius: 16px; border: 2px solid rgba(255,255,255,.95); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring, #0A84FF) 55%, transparent), 0 0 40px 6px color-mix(in srgb, var(--ring, #0A84FF) 70%, transparent); animation: ringPulse 1.6s ease-in-out infinite; }
-@keyframes ringPulse { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--ring, #0A84FF) 25%, transparent), 0 0 56px 10px color-mix(in srgb, var(--ring, #0A84FF) 40%, transparent); } }
-@media (max-width: 960px) { .focus-ring { display: none; } }
+.focus-dim { position: fixed; left: 0; top: 0; z-index: 31; overflow: hidden; pointer-events: none; visibility: hidden; }
+.focus-ring { position: absolute; opacity: 0; border-radius: 16px; border: 2px solid rgba(255,255,255,.95); box-shadow: 0 0 0 100vmax rgba(0,0,0,.74), 0 0 0 4px color-mix(in srgb, var(--ring, #0A84FF) 55%, transparent), 0 0 40px 6px color-mix(in srgb, var(--ring, #0A84FF) 70%, transparent); animation: ringPulse 1.6s ease-in-out infinite; }
+@keyframes ringPulse { 50% { box-shadow: 0 0 0 100vmax rgba(0,0,0,.74), 0 0 0 9px color-mix(in srgb, var(--ring, #0A84FF) 25%, transparent), 0 0 56px 10px color-mix(in srgb, var(--ring, #0A84FF) 40%, transparent); } }
+@media (max-width: 960px) { .focus-dim { display: none; } }
 @media (prefers-reduced-motion: reduce) { .focus-ring { animation: none; } }
