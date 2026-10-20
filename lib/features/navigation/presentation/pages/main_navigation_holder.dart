@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'dart:async';
 import 'dart:io';
 
-import 'package:allflow/core/theme/app_colors.dart';
 import 'package:allflow/core/theme/app_motion.dart';
 import 'package:allflow/core/auth/current_user.dart';
 import 'package:allflow/core/l10n/context_l10n.dart';
@@ -510,7 +509,6 @@ class _MainNavigationHolderState extends ConsumerState<MainNavigationHolder>
       alignment: Alignment.centerLeft,
       child: CaptureRecognizedDueAtChip(
         label: _formatDueAtHint(dueAt),
-        backgroundColor: AppColors.of(context).surfaceRaised,
         onPressed: _pickQuickCaptureDueAt,
       ),
     );
