@@ -448,7 +448,6 @@ const feat = gsap.timeline({
     scrub: 0.8,
     pin: true,
     invalidateOnRefresh: true,
-    snap: reduce ? false : { snapTo: 'labels', duration: { min: 0.3, max: 0.9 }, delay: 0.08, ease: 'power2.inOut' },
     onUpdate: (self) => {
       const t = self.progress * feat.duration();
       const i = Math.max(0, Math.min(N - 1, Math.floor((t + 1) / STEP)));
@@ -504,6 +503,29 @@ feat
   .to('.halo-b', { scale: 1.3, duration: total, ease: 'none' }, 0);
 ['#30B0C7', '#FF9F0A', '#BF5AF2'].forEach((c, i) => feat.to('.feat-phone', { '--glow': c, duration: 1, ease: 'none' }, (i + 1) * STEP - 1));
 feat.to({}, { duration: 0.01 }, total); // pin the timeline's length
+
+// Soft settle instead of GSAP's snap (which fought Lenis for the scroll position and stopped the page dead):
+// once the wheel has been quiet for a moment, glide to a shot only if one is close. The next wheel tick
+// interrupts the glide, and a reader who keeps scrolling is never grabbed.
+if (lenis && !reduce) {
+  const st = feat.scrollTrigger;
+  const stops = Object.entries(feat.labels).map(([k, t]) => [k, t]);
+  let timer;
+  lenis.on('scroll', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!st.isActive) return;
+      const span = st.end - st.start;
+      let best = null;
+      stops.forEach(([, t]) => {
+        const y = st.start + (t / feat.duration()) * span;
+        if (best === null || Math.abs(y - scrollY) < Math.abs(best - scrollY)) best = y;
+      });
+      const d = Math.abs(best - scrollY);
+      if (d > 3 && d < innerHeight * 0.28) lenis.scrollTo(best, { duration: 1.1, easing: (x) => 1 - Math.pow(1 - x, 3), lock: false });
+    }, 240);
+  });
+}
 
 /* ---------- 4. more: bento ---------- */
 {
