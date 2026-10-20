@@ -292,6 +292,27 @@
     }
   </script>
   <script>
+    // Embedding bridge for the landing page (only when this page is inside an iframe and opened
+    // with ?fullscreen). The parent may live on another origin, so it talks by postMessage:
+    //   parent -> here: { type: 'allflow:tap', x, y }   tap at (x, y) of this 402 x 874 screen
+    //   here -> parent: { type: 'allflow:status', pct, ready }   preloader progress, ready after first frame
+    (() => {
+      if (window.parent === window || !new URLSearchParams(location.search).has('fullscreen')) return;
+      addEventListener('message', (e) => {
+        const d = e.data;
+        if (!d || d.type !== 'allflow:tap') return;
+        const x = Number(d.x), y = Number(d.y);
+        if (!(x >= 0 && x <= innerWidth && y >= 0 && y <= innerHeight)) return;
+        const pane = document.querySelector('flt-glass-pane');
+        if (!pane) return;
+        const base = { clientX: x, clientY: y, pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, composed: true };
+        pane.dispatchEvent(new PointerEvent('pointerdown', { ...base, buttons: 1 }));
+        pane.dispatchEvent(new PointerEvent('pointerup', { ...base, buttons: 0 }));
+      });
+      window.__alReport = (pct, ready) => parent.postMessage({ type: 'allflow:status', pct, ready }, '*');
+    })();
+  </script>
+  <script>
     // Frame the app on desktop browsers: any device that is not a phone or tablet, in a window
     // large enough to hold the whole bezel. Input type is deliberately not consulted: touchscreen
     // laptops can report a coarse pointer and still deserve the framed view.
@@ -363,6 +384,7 @@
           pct.textContent = Math.round(shown) + '%';
         };
         const tick = setInterval(() => {
+          window.__alReport?.(shown, false);
           const s = (performance.now() - t0) / 1000;
           sec.textContent = s.toFixed(1) + ' s';
           if (!finished) set(shown + (ceil - shown) * 0.05); // creep toward the current stage's ceiling
@@ -377,7 +399,7 @@
           sec.textContent = ((performance.now() - t0) / 1000).toFixed(1) + ' s';
           set(100);
           status.textContent = '准备好了';
-          setTimeout(() => { el.classList.add('al-done'); setTimeout(() => el.remove(), 600); }, 180);
+          setTimeout(() => { el.classList.add('al-done'); window.__alReport?.(100, true); setTimeout(() => el.remove(), 600); }, 180);
         };
         window.__alStage = stage;
         window.__alDone = finish;
