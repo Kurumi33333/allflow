@@ -148,7 +148,26 @@ const shared = $('#sharedDevice');
 const theDevice = $('#theDevice');
 const heroSlot = $('#heroSlot');
 const featSlot = $('#featSlot');
-frame.src = APP_SRC; // start downloading and compiling right away; the boot overlay waits for it
+// Without a synced Flutter build the dev server answers /app/ with this very page (SPA fallback), and the
+// frame would load the landing inside itself. Same-origin only: a cross-origin frame can't be probed.
+const appMissing = async () => {
+  if (APP_ORIGIN !== location.origin) return false;
+  try {
+    const r = await fetch(APP_SRC, { cache: 'no-store' });
+    return !r.ok || (await r.text()).includes('id="sharedDevice"');
+  } catch { return true; }
+};
+appMissing().then((missing) => {
+  if (!missing) {
+    frame.src = APP_SRC; // start downloading and compiling right away; the boot overlay waits for it
+    return;
+  }
+  appCtl.missing = true;
+  frame.style.display = 'none';
+  $('#appMissing').hidden = false;
+  appStatus.ready = true; // nothing to wait for
+  appCtl.tap = () => false;
+});
 
 const scales = { hero: 0.8, feat: 0.8 };
 function fitDevices() {
@@ -181,7 +200,7 @@ gsap.ticker.add(() => {
   }
   if (visible !== (shared.style.visibility === 'visible')) {
     shared.style.visibility = visible ? 'visible' : 'hidden';
-    frame.style.display = visible ? 'block' : 'none'; // a hidden iframe stops requestAnimationFrame, so Flutter idles
+    frame.style.display = visible && !appCtl.missing ? 'block' : 'none'; // a hidden iframe stops requestAnimationFrame, so Flutter idles
     if (!visible) shownOn = '';
   }
 });
