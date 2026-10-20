@@ -261,3 +261,9 @@ em { font-style: normal; }
 @media (prefers-reduced-motion: reduce) {
   .marquee-in, .scroll-hint span, .boot-mark { animation: none; }
 }
+
+.app-missing { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 40px; text-align: center; background: #0b0b0d; color: #fff; }
+.app-missing[hidden] { display: none; }
+.app-missing b { font-size: 22px; letter-spacing: -.02em; }
+.app-missing p { font-size: 15px; line-height: 1.9; color: var(--ink2); }
+.app-missing code { font: 500 13px/1 var(--mono); padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,.1); color: #fff; }
