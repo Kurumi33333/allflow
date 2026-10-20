@@ -128,13 +128,13 @@ const appCtl = {
       }
     },
     c1: async (frame, ctl) => { ctl.tap(frame, 117, 318); }, // 学习 chip filters the list
-    c2: async (frame, ctl) => { ctl.tap(frame, 250, 325); }, // pick another day
+    c2: async (frame, ctl) => { ctl.tap(frame, 348, 263); }, // unfold the month: busy days tint
     c3: async (frame, ctl) => { ctl.tap(frame, 70, 270); }, // 待我处理 -> shared tasks to claim
   },
   leave: {
     c0: (frame, ctl) => frame.contentWindow?.postMessage({ type: 'allflow:type', text: '' }, APP_ORIGIN),
     c1: (frame, ctl) => ctl.tap(frame, 50, 318), // 全部
-    c2: (frame, ctl) => ctl.tap(frame, 102, 325), // back to the 20th
+    c2: (frame, ctl) => ctl.tap(frame, 348, 263), // fold it back to the week
     c3: (frame, ctl) => ctl.tap(frame, 44, 90), // back
   },
   want: new WeakMap(),
@@ -370,10 +370,10 @@ gsap.set(steps[0], { opacity: 1, y: 0 });
 // Floating chips around the phone: what the app is doing in each step. x / y are px from the phone's centre.
 const CHIPS = [
   [
-    { l: '语音', v: '“明早记得带电脑开组会”', x: -215, y: -175, c: '#FF9F0A' },
-    { l: 'AI 识别', v: '带电脑开组会', x: -185, y: 15, c: '#0A84FF' },
-    { l: '时间', v: '明早 09:00', x: 150, y: -70, c: '#30D158' },
-    { l: '分类', v: '学习 · 重要', x: 140, y: 150, c: '#BF5AF2' },
+    { l: '一句话', v: '“明早 9 点带电脑去开组会”', x: -215, y: -175, c: '#FF9F0A' },
+    { l: 'AI 识别标题', v: '带电脑去开组会', x: -185, y: 15, c: '#0A84FF' },
+    { l: '识别时间', v: '10-21 09:00', x: 150, y: -70, c: '#30D158' },
+    { l: '待确认草稿', v: '你检查，再提交', x: 140, y: 150, c: '#BF5AF2' },
   ],
   [
     { l: '逾期', v: '3 项', x: -185, y: -150, c: '#FF453A' },
@@ -382,15 +382,15 @@ const CHIPS = [
     { l: '已完成', v: '1 / 2 子任务', x: 140, y: 170, c: '#30D158' },
   ],
   [
-    { l: '本周最满', v: '周五 · 4 项', x: -195, y: -135, c: '#FF9F0A' },
-    { l: '空闲', v: '周日', x: 150, y: -15, c: '#30D158' },
-    { l: '提醒', v: '提前 1 天', x: -170, y: 125, c: '#BF5AF2' },
+    { l: '10月20日', v: '4 项任务', x: -195, y: -135, c: '#FF9F0A' },
+    { l: '有任务的日子', v: '会被着色', x: 150, y: -15, c: '#0A84FF' },
+    { l: '时间分布', v: '晚间最集中', x: -170, y: 125, c: '#BF5AF2' },
   ],
   [
-    { l: '邀请码', v: 'ALL-7K3Q', mono: 1, x: -205, y: -125, c: '#BF5AF2' },
-    { l: '成员', v: '3 人已加入', x: 150, y: -45, c: '#30D158' },
-    { l: '共享任务', v: '交实验报告', x: -180, y: 105, c: '#0A84FF' },
-    { l: '待审核', v: '1 条申请', x: 140, y: 160, c: '#FF9F0A' },
+    { l: '加入方式', v: '邀请码', x: -205, y: -125, c: '#BF5AF2' },
+    { l: '软件工程 2 班', v: '42 位成员', x: 150, y: -45, c: '#30D158' },
+    { l: '共享任务', v: '待我处理 5 项', x: -180, y: 105, c: '#0A84FF' },
+    { l: '毕设小组', v: '4 位成员', x: 140, y: 160, c: '#FF9F0A' },
   ],
 ];
 $('#chips').innerHTML = CHIPS.map((g, i) => g.map((c, k) =>
@@ -428,7 +428,7 @@ const setGhost = (i) => {
 const CAM = [
   { fx: 200, fy: 712, z: 2.0, ring: [12, 660, 378, 106] }, // quick-add capsule (it grows to wrap the recognised-date chip once there is text)
   { fx: 200, fy: 330, z: 1.9, ring: [14, 222, 374, 122] }, // counters + category chips
-  { fx: 200, fy: 400, z: 1.9, ring: [14, 296, 374, 62] }, // week strip
+  { fx: 200, fy: 430, z: 1.5, ring: [14, 282, 374, 296] }, // week strip
   { fx: 200, fy: 400, z: 2.0, ring: [166, 426, 220, 46] }, // claim button of the shared task
 ];
 const cam = !reduce && innerWidth > 960; // narrow screens stack the text under the phone: no room to push in
