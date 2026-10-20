@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { SRC_ICON } from './icons.js';
 import { MORE, moreCard } from './more.js';
-import { sfx, bindToggle } from './sfx.js';
+import { sfx, bindToggle, setEnabled } from './sfx.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -58,7 +58,7 @@ gsap.to('.progress i', {
 });
 
 /* ---------- sound ---------- */
-bindToggle($('#sfxBtn'));
+const paintSfx = bindToggle($('#sfxBtn'));
 $$('.btn, .nav-cta, .nav-links a').forEach((b) => {
   b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && sfx.hover());
   b.addEventListener('click', () => sfx.click());
@@ -468,10 +468,18 @@ const bootIv = setInterval(() => {
   const waited = performance.now() - bootStart;
   if ((ready && waited > 500) || waited > 12000) {
     clearInterval(bootIv);
-    booted = true;
-    boot.classList.add('done');
-    lenis?.start();
-    intro.play();
-    sfx.intro();
+    // Ask about sound first: the click is the gesture that lets the browser play audio.
+    $('#bootGate').hidden = false;
+    $$('[data-sound]').forEach((b) =>
+      b.addEventListener('click', () => {
+        setEnabled(b.dataset.sound === 'on');
+        paintSfx();
+        booted = true;
+        boot.classList.add('done');
+        lenis?.start();
+        intro.play();
+        setTimeout(() => sfx.intro(), 60);
+      }, { once: true })
+    );
   }
 }, 100);

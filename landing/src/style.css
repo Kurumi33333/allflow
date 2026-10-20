@@ -221,6 +221,12 @@ em { font-style: normal; }
 .boot-word { margin-top: 22px; font: 700 26px/1 var(--serif); letter-spacing: .14em; text-indent: .14em; }
 .boot-bar { width: 220px; height: 2px; margin-top: 30px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
 .boot-bar i { display: block; height: 100%; width: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; transition: transform .25s ease-out; }
+.boot-gate { margin-top: 28px; text-align: center; }
+.boot-gate[hidden] { display: none; }
+.boot-gate p { font-size: 13px; color: var(--ink2); margin-bottom: 16px; }
+.boot-gate div { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn-ghost { height: 44px; padding: 0 22px; border-radius: 99px; border: 1px solid rgba(255,255,255,.25); color: #fff; font-size: 14px; font-weight: 600; transition: background .2s; }
+.btn-ghost:hover { background: rgba(255,255,255,.1); }
 .boot-pct { margin-top: 10px; font: 500 11px/1 var(--mono); letter-spacing: .06em; color: var(--ink3); font-variant-numeric: tabular-nums; }
 @keyframes pulse2 { 50% { transform: scale(1.06); } }
 
