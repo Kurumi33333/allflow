@@ -8,11 +8,19 @@ import { MORE, moreCard } from './more.js';
 gsap.registerPlugin(ScrollTrigger);
 
 // Where the "在线体验" buttons go. Set VITE_APP_URL at build time to the deployed preview.
-const APP_URL = import.meta.env.VITE_APP_URL || 'https://github.com/Kurumi33333/allflow';
+const APP_URL = import.meta.env.VITE_APP_URL || '/app/';
 document.querySelectorAll('[data-app]').forEach((a) => {
   a.href = APP_URL;
-  a.target = '_blank';
-  a.rel = 'noopener';
+  // Keep the portfolio flow in one tab for the built-in Flutter demo.
+  // External destinations can still open in a separate tab.
+  const external = new URL(APP_URL, location.href).origin !== location.origin;
+  if (external) {
+    a.target = '_blank';
+    a.rel = 'noopener';
+  } else {
+    a.removeAttribute('target');
+    a.removeAttribute('rel');
+  }
 });
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
