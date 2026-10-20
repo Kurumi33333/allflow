@@ -190,6 +190,7 @@ class _SpaceDetailPageState extends ConsumerState<SpaceDetailPage>
       alignment: Alignment.centerLeft,
       child: CaptureRecognizedDueAtChip(
         label: formatCaptureDueAtHint(dueAt),
+        backgroundColor: AppColors.of(context).surfaceRaised,
         onPressed: _pickQuickCaptureDueAt,
       ),
     );
