@@ -333,11 +333,7 @@ feat
 /* ---------- 4. more: bento ---------- */
 $('#bento').innerHTML = MORE.map(moreCard).join('');
 const cards = $$('.bcard');
-const flash = (c) => {
-  // impact: the card's own colour flares behind it and the stage kicks
-  gsap.fromTo(c, { '--flare': 1 }, { '--flare': 0, duration: 0.9, ease: 'power3.out' });
-  gsap.fromTo('.bento', { y: -16 }, { y: 0, duration: 0.9, ease: 'elastic.out(1.2,.35)', overwrite: 'auto' });
-};
+const flash = (c) => gsap.fromTo(c, { '--flare': 1 }, { '--flare': 0, duration: 1.1, ease: 'power3.out' }); // the card's own colour flares as it lands
 // Each demo is built paused (its first frame is the hidden state) and replays every time its card is on stage.
 const demos = {
   remind: (c) => {
@@ -375,50 +371,37 @@ const demos = {
 };
 const live = cards.map((c) => demos[c.dataset.id](c));
 
-// One card on stage at a time: each slams in from oversized, holds, then gives way to the next.
-const MS = 3;
+// Cards sit in a grid. Each one reveals as it scrolls in, and its demo plays while it is on screen.
 const MN = cards.length;
-gsap.set(cards, { opacity: 0, scale: 1.5, transformOrigin: '50% 50%' });
-gsap.set(cards[0], { opacity: 1, scale: 1 }); // first card is on stage as soon as the pin starts: nothing pops in late
-let cur = -1;
-// Each cue runs only while its own card is still on stage.
 const cardSfx = {
-  remind: (at) => [0, 350, 700].forEach((d, k) => at(300 + d, () => sfx.ping(79 + k * 3))),
+  remind: (at) => [0, 350, 700].forEach((d, k) => at(500 + d, () => sfx.ping(79 + k * 3))),
   digest: () => sfx.sweep(),
-  local: (at) => [0, 400].forEach((d) => at(200 + d, () => sfx.tick(2))),
+  local: (at) => [0, 400].forEach((d) => at(400 + d, () => sfx.tick(2))),
   dark: (at) => [900, 3700, 6500].forEach((d) => at(d, () => sfx.toggle(d !== 3700))),
   export: (at) => {
-    for (let k = 0; k < 4; k++) at(300 + k * 180, () => sfx.tick(k));
-    at(1600, () => sfx.ping(88));
+    for (let k = 0; k < 4; k++) at(500 + k * 180, () => sfx.tick(k));
+    at(1800, () => sfx.ping(88));
   },
 };
-const activate = (i) => {
-  if (i === cur) return;
-  live[cur]?.off();
-  cur = i;
-  $('#moreNo').textContent = `0${i + 1} / 0${MN}`;
-  live[i].on();
-  if (i > 0) { flash(cards[i]); sfx.impact(); }
-  cardSfx[cards[i].dataset.id]?.((ms, fn) => setTimeout(() => cur === i && fn(), ms));
-};
-const tl = gsap.timeline({
-  defaults: { ease: 'none' },
-  scrollTrigger: {
-    trigger: '.more-pin', start: 'top top', end: () => '+=' + innerHeight * (reduce ? 3 : MN * 0.9), pin: true, scrub: 0.5, invalidateOnRefresh: true,
-    snap: reduce ? false : { snapTo: 'labels', duration: { min: 0.3, max: 0.8 }, delay: 0.05, ease: 'power2.inOut' },
-    onUpdate: (self) => activate(Math.max(0, Math.min(MN - 1, Math.round((self.progress * ((MN - 1) * MS + 2.2) - 1.1) / MS)))),
-  },
-});
-tl.addLabel('m0', 0);
+gsap.set(cards, { opacity: 0, y: 70, scale: 0.94 });
 cards.forEach((c, i) => {
-  if (i > 0) {
-    tl.to(cards[i - 1], { opacity: 0, scale: 0.86, y: -90, duration: 0.8 }, i * MS - 0.3)
-      .fromTo(c, { opacity: 0, scale: 1.5, y: 0 }, { opacity: 1, scale: 1, duration: 0.9, ease: 'power4.out' }, i * MS)
-      .addLabel('m' + i, i * MS + 1);
-  }
+  let on = false;
+  let seen = false;
+  const play = () => {
+    if (on) return;
+    on = true;
+    gsap.to(c, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: 'power3.out', overwrite: 'auto' });
+    live[i].on();
+    if (!seen) { seen = true; flash(c); sfx.impact(); }
+    cardSfx[c.dataset.id]?.((ms, fn) => setTimeout(() => on && fn(), ms));
+  };
+  const stop = () => {
+    if (!on) return;
+    on = false;
+    live[i].off();
+  };
+  ScrollTrigger.create({ trigger: c, start: 'top 82%', end: 'bottom 12%', onEnter: play, onEnterBack: play, onLeave: stop, onLeaveBack: stop });
 });
-tl.to({}, { duration: 1.2 });
-activate(0);
 
 // cursor spotlight
 cards.forEach((c) =>
