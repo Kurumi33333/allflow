@@ -88,6 +88,10 @@
       pointer-events: none;
       user-select: none;
     }
+    /* Flutter appends zero-size helper elements to <body> (announcement host, image-picker inputs,
+       semantics placeholder), some only after the app has loaded. In this flex row each one would
+       count as an item and add another gap, nudging the phone sideways. Take them out of the flow. */
+    body.framed > :not(.device-note):not(.device):not(script):not(style) { position: absolute; }
     /* Side note: an editorial caption beside the phone, never on top of it. */
     .device-note {
       --accent: #3d8bff;
