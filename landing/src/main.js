@@ -297,19 +297,19 @@ gsap.to(lit, {
 
 /* ---------- 3. concept: scatter -> order ---------- */
 const FRAGS = [
-  { icon: 'wechat', src: '微信群', c: '#34C759', raw: '@所有人 周五前交数据库实验报告!!', t: '交数据库实验报告', d: '周五 18:00', sx: -0.34, sy: -0.36, r: -9 },
-  { icon: 'shot', src: '截图', c: '#007AFF', raw: '教务处通知：选课 10/28 截止', t: '完成选课', d: '10月28日', sx: 0.36, sy: -0.28, r: 7 },
-  { icon: 'voice', src: '语音', c: '#FF9500', raw: '0:07 “明早记得带电脑去开组会”', t: '带电脑开组会', d: '明早 09:00', sx: -0.4, sy: 0.04, r: 6 },
-  { icon: 'note', src: '备忘录', c: '#AF52DE', raw: '买猫粮、洗衣液，周日前', t: '买猫粮、洗衣液', d: '周日', sx: 0.3, sy: 0.12, r: -6 },
-  { icon: 'group', src: '群聊', c: '#34C759', raw: '下周二篮球赛，场地谁订？', t: '预订篮球场地', d: '下周二', sx: -0.22, sy: 0.38, r: -4 },
-  { icon: 'mail', src: '邮件', c: '#FF3B30', raw: '签证材料下周一截止，请尽快', t: '提交签证材料', d: '下周一', sx: 0.38, sy: 0.4, r: 8 },
+  { icon: 'wechat', src: '微信群', c: '#34C759', raw: '@所有人 周五前交数据库实验报告!!', t: '交数据库实验报告', d: '周五 18:00', sx: -0.34, sy: -0.36, r: -9, cat: '学习', cc: '#0A84FF' },
+  { icon: 'shot', src: '截图', c: '#007AFF', raw: '教务处通知：选课 10/28 截止', t: '完成选课', d: '10月28日', sx: 0.36, sy: -0.28, r: 7, cat: '学习', cc: '#0A84FF' },
+  { icon: 'voice', src: '语音', c: '#FF9500', raw: '0:07 “明早记得带电脑去开组会”', t: '带电脑开组会', d: '明早 09:00', sx: -0.4, sy: 0.04, r: 6, cat: '工作', cc: '#FF9F0A' },
+  { icon: 'note', src: '备忘录', c: '#AF52DE', raw: '买猫粮、洗衣液，周日前', t: '买猫粮、洗衣液', d: '周日', sx: 0.3, sy: 0.12, r: -6, cat: '生活', cc: '#BF5AF2' },
+  { icon: 'group', src: '群聊', c: '#34C759', raw: '下周二篮球赛，场地谁订？', t: '预订篮球场地', d: '下周二', sx: -0.22, sy: 0.38, r: -4, cat: '运动', cc: '#30D158' },
+  { icon: 'mail', src: '邮件', c: '#FF3B30', raw: '签证材料下周一截止，请尽快', t: '提交签证材料', d: '下周一', sx: 0.38, sy: 0.4, r: 8, cat: '出行', cc: '#FF453A' },
 ];
 const stage = $('#conceptStage');
 FRAGS.forEach((f) => {
   const el = document.createElement('div');
   el.className = 'frag';
   el.innerHTML = `<div class="raw" style="--c:${f.c}"><span class="src" role="img" aria-label="${f.src}"><svg viewBox="0 0 24 24" fill="currentColor">${SRC_ICON[f.icon]}</svg></span><p>${f.raw}</p></div>
-    <div class="tidy"><i class="cb"></i><b>${f.t}</b><small>${f.d}</small></div>`;
+    <div class="tidy" style="--c:${f.cc};--k:0"><i class="cb"></i><b>${f.t}</b><em class="tag">${f.cat}</em><small>${f.d}</small></div>`;
   stage.appendChild(el);
 });
 const frags = $$('.frag');
@@ -337,7 +337,9 @@ concept
   .fromTo('.swap-b', { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.4 }, 4.9)
   .to('.raw', { opacity: 0, scale: 0.94, duration: 1.2, stagger: 0.2 }, 6.2)
   .to('.tidy', { opacity: 1, duration: 1.2, stagger: 0.2 }, 6.5)
-  .to({}, { duration: 1.2 });
+  .to('.tidy', { '--k': 1, duration: 0.5, stagger: 0.2, ease: 'power2.out' }, 7.1)
+  .fromTo('.inbox-sum', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8 }, 8.6)
+  .to({}, { duration: 1.6 });
 
 // Sounds follow the scrubbed timeline: a tick as each card lands, the swap whoosh, a chime per task checked.
 {
