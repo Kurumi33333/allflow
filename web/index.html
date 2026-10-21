@@ -295,11 +295,24 @@
     // Embedding bridge for the landing page (only when this page is inside an iframe and opened
     // with ?fullscreen). The parent may live on another origin, so it talks by postMessage:
     //   parent -> here: { type: 'allflow:tap', x, y }   tap at (x, y) of this 402 x 874 screen
+    //   parent -> here: { type: 'allflow:type', text }   set the focused text field's content
     //   here -> parent: { type: 'allflow:status', pct, ready }   preloader progress, ready after first frame
     (() => {
       if (window.parent === window || !new URLSearchParams(location.search).has('fullscreen')) return;
       addEventListener('message', (e) => {
         const d = e.data;
+        if (d && d.type === 'allflow:type') {
+          // Fill Flutter's focused text field the way the browser would (value + input event).
+          // Flutter can keep stale editing elements around; the focused one is the live field.
+          const ae = document.activeElement;
+          const el = ae && ae.matches && ae.matches('textarea.flt-text-editing, input.flt-text-editing')
+            ? ae
+            : document.querySelector('flt-text-editing-host textarea, flt-text-editing-host input, textarea.flt-text-editing, input.flt-text-editing');
+          if (!el) return;
+          el.value = String(d.text ?? '');
+          el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: String(d.text ?? '') }));
+          return;
+        }
         if (!d || d.type !== 'allflow:tap') return;
         const x = Number(d.x), y = Number(d.y);
         if (!(x >= 0 && x <= innerWidth && y >= 0 && y <= innerHeight)) return;

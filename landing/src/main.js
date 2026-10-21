@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { SRC_ICON } from './icons.js';
 import { MORE, moreCard } from './more.js';
+import { sfx, bindToggle, setEnabled } from './sfx.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -54,6 +55,13 @@ gsap.to('.progress i', {
   scaleX: 1,
   ease: 'none',
   scrollTrigger: { start: 0, end: 'max', scrub: 0.2 },
+});
+
+/* ---------- sound ---------- */
+const paintSfx = bindToggle($('#sfxBtn'));
+$$('.btn, .nav-cta, .nav-links a').forEach((b) => {
+  b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && sfx.hover());
+  b.addEventListener('click', () => sfx.click());
 });
 
 /* ---------- helpers ---------- */
@@ -107,8 +115,47 @@ const appCtl = {
     ['spaces'], // 3 spaces
   ],
   home: ['calendar', 'inbox'],
+  // Close-up states ('c0'..'c3'): the wide step plus something done to the app so the camera has a subject.
+  // Each one is undone by `leave` before the app goes anywhere else.
+  CLOSE_TEXT: '明早 9 点带电脑去开组会',
+  extra: {
+    c0: async (frame, ctl) => { // type into the quick-add bar; Flutter highlights the date it parsed
+      const t = ctl.CLOSE_TEXT;
+      for (let k = 1; k <= t.length; k++) {
+        if (ctl.want.get(frame) !== 'c0') return;
+        frame.contentWindow?.postMessage({ type: 'allflow:type', text: t.slice(0, k) }, APP_ORIGIN);
+        await new Promise((r) => setTimeout(r, 110));
+      }
+    },
+    c1: async (frame, ctl) => { ctl.tap(frame, 117, 318); }, // 学习 chip filters the list
+    c2: async (frame, ctl) => { ctl.tap(frame, 348, 263); }, // unfold the month: busy days tint
+    c3: async (frame, ctl) => { // + menu -> 加入空间: the invite-code dialog, code typed in
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      ctl.tap(frame, 366, 112); await wait(500);
+      if (ctl.want.get(frame) !== 'c3') return;
+      ctl.tap(frame, 300, 105); await wait(700);
+      if (ctl.want.get(frame) !== 'c3') return;
+      ctl.tap(frame, 200, 430); await wait(900); // the field must hold focus before it takes text
+      const code = 'ALL-7K3Q';
+      for (let k = 1; k <= code.length; k++) {
+        if (ctl.want.get(frame) !== 'c3') return;
+        frame.contentWindow?.postMessage({ type: 'allflow:type', text: code.slice(0, k) }, APP_ORIGIN);
+        await wait(110);
+      }
+    },
+  },
+  leave: {
+    c0: (frame, ctl) => frame.contentWindow?.postMessage({ type: 'allflow:type', text: '' }, APP_ORIGIN),
+    c1: (frame, ctl) => ctl.tap(frame, 50, 318), // 全部
+    c2: (frame, ctl) => ctl.tap(frame, 348, 263), // fold it back to the week
+    c3: (frame, ctl) => { // close the dialog (tap the scrim); a half-open menu is closed by the same tap
+      frame.contentWindow?.postMessage({ type: 'allflow:type', text: '' }, APP_ORIGIN);
+      ctl.tap(frame, 200, 40);
+    },
+  },
   want: new WeakMap(),
   busy: new WeakSet(),
+  at: new WeakMap(), // what the app is showing now: 'home', a step number or 'c<step>'
   go(frame, i) {
     this.want.set(frame, i);
     this.pump(frame);
@@ -119,16 +166,33 @@ const appCtl = {
   async pump(frame) {
     if (this.busy.has(frame)) return;
     this.busy.add(frame);
-    let done = null;
-    while (this.want.get(frame) !== done) {
-      const i = this.want.get(frame);
-      if (!this.ready(frame)) { await new Promise((r) => setTimeout(r, 400)); continue; }
-      for (const act of (i === 'home' ? this.home : this.script[i])) {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const run = async (acts) => {
+      for (const act of acts) {
         const [x, y] = act === 'fab' ? this.FAB : this.TAB[act];
         this.tap(frame, x, y);
-        await new Promise((r) => setTimeout(r, 450));
+        await wait(450);
       }
-      done = i;
+    };
+    while (this.want.get(frame) !== this.at.get(frame)) {
+      const want = this.want.get(frame);
+      if (!this.ready(frame)) { await wait(400); continue; }
+      const cur = this.at.get(frame);
+      if (typeof cur === 'string' && cur[0] === 'c') {
+        this.leave[cur](frame, this);
+        await wait(450);
+        this.at.set(frame, +cur.slice(1));
+        continue;
+      }
+      if (want === 'home') await run(this.home);
+      else if (typeof want === 'string') {
+        const i = +want.slice(1);
+        if (cur !== i) await run(this.script[i]);
+        this.at.set(frame, want);
+        await this.extra[want](frame, this);
+        continue;
+      } else await run(this.script[want]);
+      this.at.set(frame, want);
     }
     this.busy.delete(frame);
   },
@@ -140,7 +204,26 @@ const shared = $('#sharedDevice');
 const theDevice = $('#theDevice');
 const heroSlot = $('#heroSlot');
 const featSlot = $('#featSlot');
-frame.src = APP_SRC; // start downloading and compiling right away; the boot overlay waits for it
+// Without a synced Flutter build the dev server answers /app/ with this very page (SPA fallback), and the
+// frame would load the landing inside itself. Same-origin only: a cross-origin frame can't be probed.
+const appMissing = async () => {
+  if (APP_ORIGIN !== location.origin) return false;
+  try {
+    const r = await fetch(APP_SRC, { cache: 'no-store' });
+    return !r.ok || (await r.text()).includes('id="sharedDevice"');
+  } catch { return true; }
+};
+appMissing().then((missing) => {
+  if (!missing) {
+    frame.src = APP_SRC; // start downloading and compiling right away; the boot overlay waits for it
+    return;
+  }
+  appCtl.missing = true;
+  frame.style.display = 'none';
+  $('#appMissing').hidden = false;
+  appStatus.ready = true; // nothing to wait for
+  appCtl.tap = () => false;
+});
 
 const scales = { hero: 0.8, feat: 0.8 };
 function fitDevices() {
@@ -158,6 +241,8 @@ addEventListener('resize', () => { fitDevices(); ScrollTrigger.refresh(); });
 let booted = false;
 let shownOn = '';
 const conceptEl = $('#concept');
+const chipsEl = $('#chips');
+const dim = $('#focusDim');
 gsap.ticker.add(() => {
   const useFeat = scrollY >= conceptEl.offsetTop - 1;
   const slot = useFeat ? featSlot : heroSlot;
@@ -169,11 +254,26 @@ gsap.ticker.add(() => {
       shownOn = key;
       if (key === 'hero' && shown !== -1) { shown = -1; appCtl.go(frame, 'home'); } // back at the top: show the inbox again
     }
+    const k = r.width / 450;
+    const [rx, ry, rw, rh] = CAM[ringI].ring;
+    // the dim layer is clipped to the phone's screen (402 x 874 at 24, 23 in the 450 x 920 device)
+    dim.style.left = (r.left + 24 * k).toFixed(1) + 'px';
+    dim.style.top = (r.top + 23 * k).toFixed(1) + 'px';
+    dim.style.width = 402 * k + 'px';
+    dim.style.height = 874 * k + 'px';
+    dim.style.borderRadius = 62.667 * k + 'px';
+    ring.style.width = rw * k + 'px';
+    ring.style.height = rh * k + 'px';
+    ring.style.left = rx * k + 'px';
+    ring.style.top = ry * k + 'px';
+    chipsEl.style.transform = `translate3d(${(r.left + r.width / 2).toFixed(1)}px, ${(r.top + r.height / 2).toFixed(1)}px, 0)`;
     shared.style.transform = `translate3d(${r.left.toFixed(1)}px, ${r.top.toFixed(1)}px, 0) scale(${(r.width / 450).toFixed(4)})`;
   }
+  chipsEl.style.visibility = visible && useFeat ? 'visible' : 'hidden';
+  dim.style.visibility = visible && useFeat ? 'visible' : 'hidden';
   if (visible !== (shared.style.visibility === 'visible')) {
     shared.style.visibility = visible ? 'visible' : 'hidden';
-    frame.style.display = visible ? 'block' : 'none'; // a hidden iframe stops requestAnimationFrame, so Flutter idles
+    frame.style.display = visible && !appCtl.missing ? 'block' : 'none'; // a hidden iframe stops requestAnimationFrame, so Flutter idles
     if (!visible) shownOn = '';
   }
 });
@@ -213,19 +313,19 @@ gsap.to(lit, {
 
 /* ---------- 3. concept: scatter -> order ---------- */
 const FRAGS = [
-  { icon: 'wechat', src: '微信群', c: '#34C759', raw: '@所有人 周五前交数据库实验报告!!', t: '交数据库实验报告', d: '周五 18:00', sx: -0.34, sy: -0.36, r: -9 },
-  { icon: 'shot', src: '截图', c: '#007AFF', raw: '教务处通知：选课 10/28 截止', t: '完成选课', d: '10月28日', sx: 0.36, sy: -0.28, r: 7 },
-  { icon: 'voice', src: '语音', c: '#FF9500', raw: '0:07 “明早记得带电脑去开组会”', t: '带电脑开组会', d: '明早 09:00', sx: -0.4, sy: 0.04, r: 6 },
-  { icon: 'note', src: '备忘录', c: '#AF52DE', raw: '买猫粮、洗衣液，周日前', t: '买猫粮、洗衣液', d: '周日', sx: 0.3, sy: 0.12, r: -6 },
-  { icon: 'group', src: '群聊', c: '#34C759', raw: '下周二篮球赛，场地谁订？', t: '预订篮球场地', d: '下周二', sx: -0.22, sy: 0.38, r: -4 },
-  { icon: 'mail', src: '邮件', c: '#FF3B30', raw: '签证材料下周一截止，请尽快', t: '提交签证材料', d: '下周一', sx: 0.38, sy: 0.4, r: 8 },
+  { icon: 'wechat', src: '微信群', c: '#34C759', raw: '@所有人 周五前交数据库实验报告!!', t: '交数据库实验报告', d: '周五 18:00', sx: -0.34, sy: -0.36, r: -9, cat: '学习', cc: '#0A84FF' },
+  { icon: 'shot', src: '截图', c: '#007AFF', raw: '教务处通知：选课 10/28 截止', t: '完成选课', d: '10月28日', sx: 0.36, sy: -0.28, r: 7, cat: '学习', cc: '#0A84FF' },
+  { icon: 'voice', src: '语音', c: '#FF9500', raw: '0:07 “明早记得带电脑去开组会”', t: '带电脑开组会', d: '明早 09:00', sx: -0.4, sy: 0.04, r: 6, cat: '工作', cc: '#FF9F0A' },
+  { icon: 'note', src: '备忘录', c: '#AF52DE', raw: '买猫粮、洗衣液，周日前', t: '买猫粮、洗衣液', d: '周日', sx: 0.3, sy: 0.12, r: -6, cat: '生活', cc: '#BF5AF2' },
+  { icon: 'group', src: '群聊', c: '#34C759', raw: '下周二篮球赛，场地谁订？', t: '预订篮球场地', d: '下周二', sx: -0.22, sy: 0.38, r: -4, cat: '运动', cc: '#30D158' },
+  { icon: 'mail', src: '邮件', c: '#FF3B30', raw: '签证材料下周一截止，请尽快', t: '提交签证材料', d: '下周一', sx: 0.38, sy: 0.4, r: 8, cat: '出行', cc: '#FF453A' },
 ];
 const stage = $('#conceptStage');
 FRAGS.forEach((f) => {
   const el = document.createElement('div');
   el.className = 'frag';
   el.innerHTML = `<div class="raw" style="--c:${f.c}"><span class="src" role="img" aria-label="${f.src}"><svg viewBox="0 0 24 24" fill="currentColor">${SRC_ICON[f.icon]}</svg></span><p>${f.raw}</p></div>
-    <div class="tidy"><i class="cb"></i><b>${f.t}</b><small>${f.d}</small></div>`;
+    <div class="tidy" style="--c:${f.cc};--k:0"><i class="cb"></i><b>${f.t}</b><em class="tag">${f.cat}</em><small>${f.d}</small></div>`;
   stage.appendChild(el);
 });
 const frags = $$('.frag');
@@ -253,63 +353,207 @@ concept
   .fromTo('.swap-b', { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.4 }, 4.9)
   .to('.raw', { opacity: 0, scale: 0.94, duration: 1.2, stagger: 0.2 }, 6.2)
   .to('.tidy', { opacity: 1, duration: 1.2, stagger: 0.2 }, 6.5)
-  .to({}, { duration: 1.2 });
+  .to('.tidy', { '--k': 1, duration: 0.5, stagger: 0.2, ease: 'power2.out' }, 7.1)
+  .fromTo('.inbox-sum', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8 }, 8.6)
+  .to({}, { duration: 1.6 });
+
+// Sounds follow the scrubbed timeline: a tick as each card lands, the swap whoosh, a chime per task checked.
+{
+  const cues = [
+    ...FRAGS.map((_, i) => [2.4 + i * 0.45, () => sfx.tick(i)]),
+    [4.6, () => sfx.swap()],
+    ...FRAGS.map((_, i) => [7.1 + i * 0.2, () => sfx.check(i)]),
+  ];
+  let last = 0;
+  ScrollTrigger.create({
+    animation: concept,
+    start: 'top top', end: '+=320%',
+    onUpdate: () => {
+      const now = concept.time();
+      if (Math.abs(now - last) < 1.5) cues.forEach(([t, fn]) => { if (last < t && now >= t) fn(); });
+      last = now;
+    },
+  });
+}
 
 /* ---------- 3. features: pinned device, four steps ---------- */
-const STEP = 3;
+const STEP = 4; // timeline units per feature step: wide shot, push in, hold on the close-up, pull back
 const steps = $$('.step');
 const N = steps.length;
 gsap.set(steps, { opacity: 0, y: 44 });
 gsap.set(steps[0], { opacity: 1, y: 0 });
 
+// Floating chips around the phone: what the app is doing in each step. x / y are px from the phone's centre.
+const CHIPS = [
+  [
+    { l: '一句话', v: '“明早 9 点带电脑去开组会”', x: -215, y: -175, c: '#FF9F0A' },
+    { l: 'AI 识别标题', v: '带电脑去开组会', x: -185, y: 15, c: '#0A84FF' },
+    { l: '识别时间', v: '10-21 09:00', x: 150, y: -70, c: '#30D158' },
+    { l: '待确认草稿', v: '你检查，再提交', x: 140, y: 150, c: '#BF5AF2' },
+  ],
+  [
+    { l: '逾期', v: '3 项', x: -185, y: -150, c: '#FF453A' },
+    { l: '今天', v: '2 项', x: 150, y: -95, c: '#0A84FF' },
+    { l: '待完成', v: '13 项', x: -170, y: 55, c: '#8E8E93' },
+    { l: '已完成', v: '1 / 2 子任务', x: 140, y: 170, c: '#30D158' },
+  ],
+  [
+    { l: '10月20日', v: '4 项任务', x: -195, y: -135, c: '#FF9F0A' },
+    { l: '有任务的日子', v: '会被着色', x: 150, y: -15, c: '#0A84FF' },
+    { l: '时间分布', v: '晚间最集中', x: -170, y: 125, c: '#BF5AF2' },
+  ],
+  [
+    { l: '加入方式', v: '邀请码', x: -205, y: -125, c: '#BF5AF2' },
+    { l: '软件工程 2 班', v: '42 位成员', x: 150, y: -45, c: '#30D158' },
+    { l: '共享任务', v: '待我处理 5 项', x: -180, y: 105, c: '#0A84FF' },
+    { l: '毕设小组', v: '4 位成员', x: 140, y: 160, c: '#FF9F0A' },
+  ],
+];
+$('#chips').innerHTML = CHIPS.map((g, i) => g.map((c, k) =>
+  `<div class="chip${c.mono ? ' mono' : ''}" data-step="${i}" style="left:${c.x}px;top:${c.y}px;--c:${c.c};--d:${-k * 1.1}s"><div class="chip-in"><small>${c.l}</small><b>${c.v}</b></div></div>`).join('')).join('');
+const chipsOf = (i) => $$(`.chip[data-step="${i}"]`);
+gsap.set('.chip', { opacity: 0, y: 36, scale: 0.8 });
+
 // Step -> what the real app should show. Taps are dispatched into the same-origin iframe.
 let shown = -1;
-const showStep = (i) => {
-  if (i === shown) return;
-  shown = i;
-  appCtl.go(frame, i);
+let stepSeen = -1;
+const showStep = (i, close = false) => {
+  const key = close ? 'c' + i : i;
+  if (key === shown) return;
+  if (i !== stepSeen) {
+    if (stepSeen !== -1) { sfx.step(i); chipsOf(i).forEach((_, k) => setTimeout(() => sfx.tick(k), 500 + k * 130)); }
+    stepSeen = i;
+  }
+  if (close) sfx.swap();
+  shown = key;
+  appCtl.go(frame, key);
 };
 
 ScrollTrigger.create({ trigger: '.feat-pin', start: 'top 60%', onEnter: () => showStep(0) });
 
+const ghost = $('#ghostNo');
+let ghostI = 0;
+const setGhost = (i) => {
+  if (i === ghostI) return;
+  ghostI = i;
+  ghost.textContent = `0${i + 1}`;
+  gsap.fromTo(ghost, { y: 40, opacity: 0.2, scale: 1.06 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: 'power3.out' });
+};
+// Camera: push the phone in on the part of the screen each step is about, then pull back.
+// fx / fy: centre of the subject in the app's own 402 x 874 screen; z: zoom; ring: box to highlight (x, y, w, h).
+const CAM = [
+  { fx: 200, fy: 712, z: 2.0, ring: [12, 660, 378, 106] }, // quick-add capsule (it grows to wrap the recognised-date chip once there is text)
+  { fx: 200, fy: 330, z: 1.9, ring: [14, 222, 374, 122] }, // counters + category chips
+  { fx: 200, fy: 430, z: 1.5, ring: [14, 282, 374, 296] }, // week strip
+  { fx: 200, fy: 440, z: 1.7, ring: [52, 340, 298, 210] }, // claim button of the shared task
+];
+const cam = !reduce && innerWidth > 960; // narrow screens stack the text under the phone: no room to push in
+const ring = $('#focusRing');
+let ringI = 0;
+const camTo = (c) => ({
+  scale: c.z,
+  x: () => -40 - c.z * (c.fx + 24 - 225) * scales.feat,
+  y: () => -10 - c.z * (c.fy + 23 - 460) * scales.feat,
+});
 const feat = gsap.timeline({
   defaults: { ease: 'power2.inOut' },
   scrollTrigger: {
     trigger: '.feat-pin',
     start: 'top top',
-    end: () => '+=' + innerHeight * (reduce ? 3 : 4.2),
+    end: () => '+=' + innerHeight * (reduce ? 3 : cam ? 6.7 : 4.2),
     scrub: 0.8,
     pin: true,
     invalidateOnRefresh: true,
-    snap: reduce ? false : { snapTo: 'labels', duration: { min: 0.3, max: 0.9 }, delay: 0.08, ease: 'power2.inOut' },
     onUpdate: (self) => {
-      const i = Math.min(N - 1, Math.round((self.progress * (N * STEP - 1)) / STEP));
+      const t = self.progress * feat.duration();
+      const i = Math.max(0, Math.min(N - 1, Math.floor((t + 1) / STEP)));
+      const local = t - i * STEP; // -1 .. 3 inside step i
       $('#stepNo').textContent = `0${i + 1} / 0${N}`;
-      showStep(i);
+      showStep(i, cam && local >= 1.7 && local < 3);
+      setGhost(i);
+      ringI = i;
     },
   },
 });
-for (let i = 0; i < N; i++) feat.addLabel('s' + i, i * STEP);
-feat.addLabel('end', (N - 1) * STEP + 1);
+for (let i = 0; i < N; i++) {
+  feat.addLabel('w' + i, i * STEP);
+  if (cam) feat.addLabel('c' + i, i * STEP + 2.2);
+}
 for (let i = 1; i < N; i++) {
   const t = i * STEP - 1;
   feat
     .to(steps[i - 1], { opacity: 0, y: -40, duration: 0.7 }, t)
     .to(steps[i], { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, t + 0.3);
 }
+// Chips pop in with each step, the phone sways and tilts, the ghost numeral changes.
+const SWAY = [[0, 0], [-26, -8], [18, 8], [-10, -4], [0, 0]];
+const total = (N - 1) * STEP + 4;
+for (let i = 0; i < N; i++) {
+  const b = i * STEP;
+  feat.to(chipsOf(i), { opacity: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.14, ease: 'back.out(1.6)' }, i === 0 ? 0.15 : b - 0.5);
+  if (cam) {
+    feat
+      .to(chipsOf(i), { opacity: 0, y: -24, scale: 0.9, duration: 0.4, stagger: 0.05 }, b + 0.8)
+      .to(featSlot, { ...camTo(CAM[i]), duration: 1.2, ease: 'power3.inOut' }, b + 1)
+      .to(theDevice, { rotationY: 0, duration: 1.2, ease: 'power3.inOut' }, b + 1)
+      .fromTo(ring, { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power3.out' }, b + 2)
+      .to(ring, { opacity: 0, duration: 0.35 }, b + 2.7)
+      .to(featSlot, { scale: 1, x: SWAY[i + 1][0], y: 0, duration: 1, ease: 'power3.inOut' }, b + 3)
+      .to(theDevice, { rotationY: SWAY[i + 1][1], duration: 1, ease: 'power3.inOut' }, b + 3);
+  } else {
+    if (i < N - 1) feat.to(chipsOf(i), { opacity: 0, y: -24, scale: 0.9, duration: 0.5, stagger: 0.05 }, b + STEP - 1);
+    if (i > 0) {
+      feat.to(featSlot, { x: SWAY[i][0], duration: 1.4, ease: 'power2.inOut' }, b - 1.2);
+      feat.to(theDevice, { rotationY: SWAY[i][1], duration: 1.4, ease: 'power2.inOut' }, b - 1.2);
+    }
+  }
+}
+if (cam) {
+  // the chips of the last step are gone by the time it zooms in, so the wide shot ends the timeline
+  feat.addLabel('end', total);
+} else {
+  feat.addLabel('end', (N - 1) * STEP + 1);
+}
 feat
-  .fromTo('.step-bar i', { scaleX: 0 }, { scaleX: 1, duration: (N - 1) * STEP + 1, ease: 'none' }, 0)
-  .to('.halo-b', { scale: 1.3, duration: (N - 1) * STEP + 1, ease: 'none' }, 0);
+  .fromTo('.step-bar i', { scaleX: 0 }, { scaleX: 1, duration: total, ease: 'none' }, 0)
+  .to('.halo-b', { scale: 1.3, duration: total, ease: 'none' }, 0);
 ['#30B0C7', '#FF9F0A', '#BF5AF2'].forEach((c, i) => feat.to('.feat-phone', { '--glow': c, duration: 1, ease: 'none' }, (i + 1) * STEP - 1));
+feat.to({}, { duration: 0.01 }, total); // pin the timeline's length
+
+// Soft settle instead of GSAP's snap (which fought Lenis for the scroll position and stopped the page dead):
+// once the wheel has been quiet for a moment, glide to a shot only if one is close. The next wheel tick
+// interrupts the glide, and a reader who keeps scrolling is never grabbed.
+if (lenis && !reduce) {
+  const st = feat.scrollTrigger;
+  const stops = Object.entries(feat.labels).map(([k, t]) => [k, t]);
+  let timer;
+  lenis.on('scroll', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!st.isActive) return;
+      const span = st.end - st.start;
+      let best = null;
+      stops.forEach(([, t]) => {
+        const y = st.start + (t / feat.duration()) * span;
+        if (best === null || Math.abs(y - scrollY) < Math.abs(best - scrollY)) best = y;
+      });
+      const d = Math.abs(best - scrollY);
+      if (d > 3 && d < innerHeight * 0.28) lenis.scrollTo(best, { duration: 1.1, easing: (x) => 1 - Math.pow(1 - x, 3), lock: false });
+    }, 240);
+  });
+}
 
 /* ---------- 4. more: bento ---------- */
+{
+  const ti = $('.more-title');
+  ti.setAttribute('aria-label', ti.textContent);
+  ti.innerHTML = [...ti.textContent].map((ch) => `<span class="ln">${ch}</span>`).join('');
+  gsap.from('.more-title .ln', { yPercent: 110, opacity: 0, rotate: 6, duration: 0.9, stagger: 0.045, ease: 'power4.out', scrollTrigger: { trigger: '.more-head', start: 'top 85%', once: true } });
+  gsap.from('.more-head .eyebrow', { x: -20, opacity: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.more-head', start: 'top 88%', once: true } });
+}
 $('#bento').innerHTML = MORE.map(moreCard).join('');
 const cards = $$('.bcard');
-const flash = (c) => {
-  // impact: the card's own colour flares behind it and the stage kicks
-  gsap.fromTo(c, { '--flare': 1 }, { '--flare': 0, duration: 0.9, ease: 'power3.out' });
-  gsap.fromTo('.bento', { y: -16 }, { y: 0, duration: 0.9, ease: 'elastic.out(1.2,.35)', overwrite: 'auto' });
-};
+const flash = (c) => gsap.fromTo(c, { '--flare': 1 }, { '--flare': 0, duration: 1.1, ease: 'power3.out' }); // the card's own colour flares as it lands
 // Each demo is built paused (its first frame is the hidden state) and replays every time its card is on stage.
 const demos = {
   remind: (c) => {
@@ -347,38 +591,37 @@ const demos = {
 };
 const live = cards.map((c) => demos[c.dataset.id](c));
 
-// One card on stage at a time: each slams in from oversized, holds, then gives way to the next.
-const MS = 3;
+// Cards sit in a grid. Each one reveals as it scrolls in, and its demo plays while it is on screen.
 const MN = cards.length;
-gsap.set(cards, { opacity: 0, scale: 1.5, transformOrigin: '50% 50%' });
-gsap.set(cards[0], { opacity: 1, scale: 1 }); // first card is on stage as soon as the pin starts: nothing pops in late
-let cur = -1;
-const activate = (i) => {
-  if (i === cur) return;
-  live[cur]?.off();
-  cur = i;
-  $('#moreNo').textContent = `0${i + 1} / 0${MN}`;
-  live[i].on();
-  if (i > 0) flash(cards[i]);
-};
-const tl = gsap.timeline({
-  defaults: { ease: 'none' },
-  scrollTrigger: {
-    trigger: '.more-pin', start: 'top top', end: () => '+=' + innerHeight * (reduce ? 3 : MN * 0.9), pin: true, scrub: 0.5, invalidateOnRefresh: true,
-    snap: reduce ? false : { snapTo: 'labels', duration: { min: 0.3, max: 0.8 }, delay: 0.05, ease: 'power2.inOut' },
-    onUpdate: (self) => activate(Math.max(0, Math.min(MN - 1, Math.round((self.progress * ((MN - 1) * MS + 2.2) - 1.1) / MS)))),
+const cardSfx = {
+  remind: (at) => [0, 350, 700].forEach((d, k) => at(500 + d, () => sfx.ping(79 + k * 3))),
+  digest: () => sfx.sweep(),
+  local: (at) => [0, 400].forEach((d) => at(400 + d, () => sfx.tick(2))),
+  dark: (at) => [900, 3700, 6500].forEach((d) => at(d, () => sfx.toggle(d !== 3700))),
+  export: (at) => {
+    for (let k = 0; k < 4; k++) at(500 + k * 180, () => sfx.tick(k));
+    at(1800, () => sfx.ping(88));
   },
-});
-tl.addLabel('m0', 0);
+};
+gsap.set(cards, { opacity: 0, y: 70, scale: 0.94 });
 cards.forEach((c, i) => {
-  if (i > 0) {
-    tl.to(cards[i - 1], { opacity: 0, scale: 0.86, y: -90, duration: 0.8 }, i * MS - 0.3)
-      .fromTo(c, { opacity: 0, scale: 1.5, y: 0 }, { opacity: 1, scale: 1, duration: 0.9, ease: 'power4.out' }, i * MS)
-      .addLabel('m' + i, i * MS + 1);
-  }
+  let on = false;
+  let seen = false;
+  const play = () => {
+    if (on) return;
+    on = true;
+    gsap.to(c, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: 'power3.out', overwrite: 'auto' });
+    live[i].on();
+    if (!seen) { seen = true; flash(c); sfx.impact(); }
+    cardSfx[c.dataset.id]?.((ms, fn) => setTimeout(() => on && fn(), ms));
+  };
+  const stop = () => {
+    if (!on) return;
+    on = false;
+    live[i].off();
+  };
+  ScrollTrigger.create({ trigger: c, start: 'top 82%', end: 'bottom 12%', onEnter: play, onEnterBack: play, onLeave: stop, onLeaveBack: stop });
 });
-tl.to({}, { duration: 1.2 });
-activate(0);
 
 // cursor spotlight
 cards.forEach((c) =>
@@ -428,9 +671,18 @@ const bootIv = setInterval(() => {
   const waited = performance.now() - bootStart;
   if ((ready && waited > 500) || waited > 12000) {
     clearInterval(bootIv);
-    booted = true;
-    boot.classList.add('done');
-    lenis?.start();
-    intro.play();
+    // Ask about sound first: the click is the gesture that lets the browser play audio.
+    $('#bootGate').hidden = false;
+    $$('[data-sound]').forEach((b) =>
+      b.addEventListener('click', () => {
+        setEnabled(b.dataset.sound === 'on');
+        paintSfx();
+        booted = true;
+        boot.classList.add('done');
+        lenis?.start();
+        intro.play();
+        setTimeout(() => sfx.intro(), 60);
+      }, { once: true })
+    );
   }
 }, 100);

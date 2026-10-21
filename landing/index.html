@@ -15,17 +15,31 @@
   <div class="shared-device" id="sharedDevice" aria-hidden="true">
     <div class="device" id="theDevice">
       <div class="device-body">
-        <div class="device-screen"><iframe class="app-frame" title="ALLFLOW 应用预览" tabindex="-1"></iframe></div>
+        <div class="device-screen"><iframe class="app-frame" title="ALLFLOW 应用预览" tabindex="-1"></iframe>
+          <div class="app-missing" id="appMissing" hidden><b>应用预览未构建</b><p>先运行<br><code>flutter build web</code><br>再运行 <code>npm run sync-app</code></p></div></div>
         <img class="device-bezel" src="/device/iphone-18-pro-black-portrait.png" alt="" draggable="false">
       </div>
     </div>
   </div>
+
+  <!-- Chips float around the phone in the features section: a fixed layer above it, centred on #featSlot by main.js. -->
+  <div class="chips" id="chips" aria-hidden="true"></div>
+
+  <!-- Spotlight for the close-up shots: dims the phone's screen except the highlight box. Laid over the phone by main.js. -->
+  <div class="focus-dim" id="focusDim" aria-hidden="true"><div class="focus-ring" id="focusRing"></div></div>
 
   <div class="boot" id="boot" role="status">
     <div class="boot-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></div>
     <p class="boot-word">ALLFLOW</p>
     <div class="boot-bar"><i></i></div>
     <p class="boot-pct">0%</p>
+    <div class="boot-gate" id="bootGate" hidden>
+      <p>本页配有音效，是否开启？</p>
+      <div>
+        <button class="btn" type="button" data-sound="on">开启音效进入</button>
+        <button class="btn-ghost" type="button" data-sound="off">静音进入</button>
+      </div>
+    </div>
   </div>
 
   <div class="progress" aria-hidden="true"><i></i></div>
@@ -37,7 +51,12 @@
       <a href="#features">功能</a>
       <a href="#more">更多</a>
     </nav>
-    <a class="nav-cta" data-app href="#">在线体验</a>
+    <div class="nav-r">
+      <button class="sfx-btn" id="sfxBtn" type="button" aria-pressed="true" aria-label="关闭音效">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button>
+      <a class="nav-cta" data-app href="#">在线体验</a>
+    </div>
   </header>
 
   <main id="top">
@@ -51,10 +70,10 @@
       </div>
       <div class="device-slot" id="heroSlot"></div>
       <ul class="callouts" aria-hidden="true">
-        <li class="co co-l"><b>收集箱</b><span>逾期、今天、待完成，<br />一眼分清。</span></li>
-        <li class="co co-r"><b>日历</b><span>时间的密度，<br />不用数就知道。</span></li>
-        <li class="co co-l2"><b>空间</b><span>一个邀请码，<br />小组协作。</span></li>
-        <li class="co co-r2"><b>智能捕获</b><span>说一句，<br />就是一条任务。</span></li>
+        <li class="co co-l"><b><i style="--c:#0A84FF"></i>收集箱</b><span>逾期、今天、待完成，<br />一眼分清。</span></li>
+        <li class="co co-r"><b><i style="--c:#FF9F0A"></i>日历</b><span>时间的密度，<br />不用数就知道。</span></li>
+        <li class="co co-l2"><b><i style="--c:#BF5AF2"></i>空间</b><span>一个邀请码，<br />小组协作。</span></li>
+        <li class="co co-r2"><b><i style="--c:#30D158"></i>智能捕获</b><span>说一句，<br />就是一条任务。</span></li>
       </ul>
       <div class="scroll-hint"><span></span>向下滚动</div>
     </section>
@@ -73,9 +92,10 @@
             <span class="swap swap-a">截止事项，散落一地。</span>
             <span class="swap swap-b">现在，全部归位。</span>
           </h2>
+          <p class="concept-sub">微信群、截图、语音、备忘录、邮件——<br />来源再杂，都汇进同一个收集箱，<br />由 AI 识别出时间、分类与优先级。</p>
         </div>
         <div class="concept-stage" id="conceptStage">
-          <div class="inbox-frame"><span>收集箱</span></div>
+          <div class="inbox-frame"><span>收集箱</span><p class="inbox-sum"><b>6</b> 条已归类 · <b>3</b> 条本周到期</p></div>
         </div>
       </div>
     </section>
@@ -85,6 +105,7 @@
       <div class="feat-pin">
         <div class="feat-grid wrap">
           <div class="feat-text">
+            <div class="ghost-no" id="ghostNo" aria-hidden="true">01</div>
             <p class="eyebrow mono">02 · 功能 <span id="stepNo">01 / 04</span></p>
             <div class="steps">
               <article class="step" data-i="0">
@@ -122,7 +143,7 @@
     <section class="more" id="more">
       <div class="more-pin">
         <div class="wrap more-head">
-          <p class="eyebrow mono">03 · 还有这些 <span id="moreNo">01 / 05</span></p>
+          <p class="eyebrow mono">03 · 还有这些</p>
           <h2 class="more-title">细节，都替你想过了。</h2>
         </div>
         <div class="bento wrap" id="bento"></div>
@@ -131,7 +152,7 @@
 
     <!-- 6. CTA -->
     <section class="cta" id="cta">
-      <div class="marquee" aria-hidden="true"><div class="marquee-in"><span>COLLECT · ORGANIZE · FINISH · </span><span>COLLECT · ORGANIZE · FINISH · </span><span>COLLECT · ORGANIZE · FINISH · </span><span>COLLECT · ORGANIZE · FINISH · </span></div></div>
+      <div class="marquee" aria-hidden="true"><div class="marquee-in"><span>COLLECT · ORGANIZE · FINISH · </span><span>COLLECT · ORGANIZE · FINISH · </span><span>COLLECT · ORGANIZE · FINISH · </span><span>COLLECT · ORGANIZE · FINISH · </span></div><div class="marquee-in rev"><span>COLLECT · ORGANIZE · FINISH · </span><span>COLLECT · ORGANIZE · FINISH · </span><span>COLLECT · ORGANIZE · FINISH · </span><span>COLLECT · ORGANIZE · FINISH · </span></div></div>
       <div class="cta-in wrap">
         <h2 class="cta-title">现在，<br /><em>摸一摸</em>它。</h2>
         <p>浏览器里就是真机界面，示例数据在内存里，刷新即恢复。</p>
