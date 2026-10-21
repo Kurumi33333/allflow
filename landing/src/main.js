@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { SRC_ICON } from './icons.js';
 import { MORE, moreCard } from './more.js';
+import { syncMarkup, syncTimeline } from './sync.js';
 import { sfx, bindToggle, setEnabled } from './sfx.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -350,6 +351,7 @@ concept
   .to('.inbox-frame', { opacity: 1, duration: 2 }, 0)
   .to(frags, { x: 0, y: (i) => (i - 2.5) * ROW, rotation: 0, duration: 4, stagger: 0.45, ease: 'power3.inOut' }, 0.4)
   .to('.swap-a', { yPercent: -60, opacity: 0, duration: 1.4 }, 4.6)
+  .fromTo('.concept-sub', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2 }, 5.4)
   .fromTo('.swap-b', { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.4 }, 4.9)
   .to('.raw', { opacity: 0, scale: 0.94, duration: 1.2, stagger: 0.2 }, 6.2)
   .to('.tidy', { opacity: 1, duration: 1.2, stagger: 0.2 }, 6.5)
@@ -455,28 +457,23 @@ const camTo = (c) => ({
   x: () => -40 - c.z * (c.fx + 24 - 225) * scales.feat,
   y: () => -10 - c.z * (c.fy + 23 - 460) * scales.feat,
 });
+// Not scrubbed: scroll only picks the shot, and the timeline plays to it at its own pace, so the camera moves keep
+// their eases instead of speeding up and stalling with the wheel.
 const feat = gsap.timeline({
+  paused: true,
   defaults: { ease: 'power2.inOut' },
-  scrollTrigger: {
-    trigger: '.feat-pin',
-    start: 'top top',
-    end: () => '+=' + innerHeight * (reduce ? 3 : cam ? 6.7 : 4.2),
-    scrub: 0.8,
-    pin: true,
-    invalidateOnRefresh: true,
-    onUpdate: (self) => {
-      const t = self.progress * feat.duration();
-      const i = Math.max(0, Math.min(N - 1, Math.floor((t + 1) / STEP)));
-      const local = t - i * STEP; // -1 .. 3 inside step i
-      $('#stepNo').textContent = `0${i + 1} / 0${N}`;
-      showStep(i, cam && local >= 1.7 && local < 3);
-      setGhost(i);
-      ringI = i;
-    },
+  onUpdate: () => {
+    const t = feat.time();
+    const i = Math.max(0, Math.min(N - 1, Math.floor((t + 1) / STEP)));
+    const local = t - i * STEP; // -1 .. 3 inside step i
+    $('#stepNo').textContent = `0${i + 1} / 0${N}`;
+    showStep(i, cam && local >= 1.7 && local < 3);
+    setGhost(i);
+    ringI = i;
   },
 });
 for (let i = 0; i < N; i++) {
-  feat.addLabel('w' + i, i * STEP);
+  feat.addLabel('w' + i, i * STEP + 0.7); // the step's chips are in
   if (cam) feat.addLabel('c' + i, i * STEP + 2.2);
 }
 for (let i = 1; i < N; i++) {
@@ -520,30 +517,30 @@ feat
 ['#30B0C7', '#FF9F0A', '#BF5AF2'].forEach((c, i) => feat.to('.feat-phone', { '--glow': c, duration: 1, ease: 'none' }, (i + 1) * STEP - 1));
 feat.to({}, { duration: 0.01 }, total); // pin the timeline's length
 
-// Soft settle instead of GSAP's snap (which fought Lenis for the scroll position and stopped the page dead):
-// once the wheel has been quiet for a moment, glide to a shot only if one is close. The next wheel tick
-// interrupts the glide, and a reader who keeps scrolling is never grabbed.
-if (lenis && !reduce) {
-  const st = feat.scrollTrigger;
-  const stops = Object.entries(feat.labels).map(([k, t]) => [k, t]);
-  let timer;
-  lenis.on('scroll', () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      if (!st.isActive) return;
-      const span = st.end - st.start;
-      let best = null;
-      stops.forEach(([, t]) => {
-        const y = st.start + (t / feat.duration()) * span;
-        if (best === null || Math.abs(y - scrollY) < Math.abs(best - scrollY)) best = y;
-      });
-      const d = Math.abs(best - scrollY);
-      if (d > 3 && d < innerHeight * 0.28) lenis.scrollTo(best, { duration: 1.1, easing: (x) => 1 - Math.pow(1 - x, 3), lock: false });
-    }, 240);
+// Scroll through a pinned section in equal slices, one per shot (the timeline's labels); entering a slice plays
+// the timeline to its shot at its own pace. A fast scroll across several slices plays further, and quicker.
+const PLAY_RATE = 1.6; // timeline seconds per second while travelling between neighbouring shots
+const stepPlayer = (tl, trigger, end) => {
+  const shots = Object.values(tl.labels).sort((a, b) => a - b);
+  let at = -1;
+  ScrollTrigger.create({
+    trigger, start: 'top top', end, pin: true, invalidateOnRefresh: true,
+    onUpdate: (self) => {
+      const i = Math.min(shots.length - 1, Math.floor(self.progress * shots.length));
+      if (i === at) return;
+      const hops = Math.abs(i - at); // from outside (at = -1) a deep landing counts every shot it passes
+      at = i;
+      tl.tweenTo(shots[i], { duration: Math.abs(shots[i] - tl.time()) / (PLAY_RATE * Math.sqrt(hops)), ease: 'none', overwrite: true });
+    },
   });
-}
+};
+stepPlayer(feat, '.feat-pin', () => '+=' + innerHeight * (reduce ? 3 : cam ? 6.7 : 4.2));
 
-/* ---------- 4. more: bento ---------- */
+/* ---------- 4. sync: one task, three devices ---------- */
+$('#syncStage').innerHTML = syncMarkup();
+stepPlayer(syncTimeline($('.sync-sec')), '.sync-pin', () => '+=' + innerHeight * 3);
+
+/* ---------- 5. more: bento ---------- */
 {
   const ti = $('.more-title');
   ti.setAttribute('aria-label', ti.textContent);
@@ -632,7 +629,7 @@ cards.forEach((c) =>
   })
 );
 
-/* ---------- 5. cta ---------- */
+/* ---------- 6. cta ---------- */
 gsap.fromTo('.cta-title', { opacity: 0.1, y: 90, scale: 0.86 }, { opacity: 1, y: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.cta-in', start: 'top 95%', end: 'top 40%', scrub: 0.5 } });
 gsap.set('.cta-in p, .cta-in .btn', { y: 30, opacity: 0 });
 ScrollTrigger.create({
