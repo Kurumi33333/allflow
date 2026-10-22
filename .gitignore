@@ -81,3 +81,12 @@ supabase/functions/.env
 
 # downloaded by tool/build_flutter_web.sh
 /web/sqlite3.wasm
+
+# AI tool config and local state (kept on disk, not published)
+/.agents/
+/.impeccable/
+/AGENTS.md
+/CLAUDE.md
+/skills-lock.json
+/.codebuffignore
+/.freebuffignore
