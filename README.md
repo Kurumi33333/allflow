@@ -1,40 +1,41 @@
-# ALLFLOW · 把群聊里的截止日期收进日历
+# ALLFLOW
 
-「明晚八点交实验报告」可能是一句话、一张群聊截图，也可能是一段语音。ALLFLOW 把这些输入整理成可编辑的任务草稿：先检查标题和截止时间，再决定放入个人收集箱还是共享空间。
+面向个人和小组的任务管理应用，以收集箱、日历和共享空间组织截止事项。
 
-[打开浏览器演示](https://allflow.theoryu.me/app/) · 无需登录，使用示例任务
+## 功能
 
-<img src="docs/readme/inbox-demo.jpg" alt="ALLFLOW Flutter 网页演示：有分类和期限的任务收集箱" width="340">
+- **任务捕获：** 支持手动录入、文字、图片 OCR 与语音转录；Android 可接收其他应用分享的文字、链接和图片。
+- **草稿确认：** 解析结果先保存为可编辑草稿，用户核对标题和期限后再创建任务。
+- **计划与提醒：** 通过收集箱和日历安排任务，支持额外提醒和每日摘要。
+- **小组协作：** 通过邀请码加入空间，管理成员及共享任务；同步层将本地变更推送至 Supabase 并拉取远端更新。
 
-*收集箱运行截图：演示数据覆盖逾期、今日、待完成与多个任务分类。*
+## 界面预览
 
-## 跟着一条任务看产品
+[在线演示](https://allflow.theoryu.me/app/) · 无需登录
 
-1. **从别处收进来。** Android 可以从系统分享菜单接收文字、链接或图片。图片经 OCR 还原成文字；语音由本地识别组件转录，也可以直接手动填写。
-2. **把草稿变成待办。** 核对解析结果再保存，收集箱和日历读取同一份任务数据；提前提醒与每日摘要可独立设置。
-3. **和小组一起做。** 通过邀请码加入空间，发布共享任务，处理成员申请。UI 优先读取本地 Drift/SQLite；[同步层](lib/data/sync)负责把待同步操作推到 Supabase，再拉取远端更改。
+<img src="docs/readme/inbox-demo.jpg" alt="ALLFLOW 网页演示的任务收集箱" width="340">
 
-## 本地预览
+Flutter 网页演示实际截图，使用示例任务，不连接线上账户。
 
-安装 Flutter，准备好 Android 设备或模拟器后，在仓库根目录运行：
+## 技术栈
+
+Flutter、Dart、Riverpod、Drift／SQLite；Supabase Auth、Postgres 和 Edge Functions；Android OCR 使用 ML Kit，设备语音转录使用 sherpa_onnx。
+
+## 快速开始
+
+从仓库根目录运行。Android 已验证；本地需 Flutter 3.41+（Dart 3.10.3 以上且低于 4.0）、Android SDK 和设备或模拟器。
 
 ```bash
+flutter doctor
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 flutter run --dart-define=ALLFLOW_PREVIEW=true
 ```
 
-预览会跳过登录和云同步，加载[演示数据](lib/dev/preview_seed.dart)中的逾期、今日、已完成与共享任务。它使用内存数据库，不需要连接线上 Supabase。
+预览模式使用[示例数据](lib/dev/preview_seed.dart)和内存数据库，跳过登录和云同步，不调用模型。要使用完整功能，请在[客户端配置](lib/core/config/supabase_config.dart)指向自己的 Supabase，应用[数据库迁移](supabase/migrations)并部署所需的 [Edge Functions](supabase/functions)；AI 解析密钥只配置在函数端。
 
-## 代码怎么读
+## 项目结构与检查
 
-| 关注点 | 对应实现 |
-| --- | --- |
-| 从 OCR、语音、文字进入草稿 | [捕获入口](lib/features/capture) · [任务编辑与确认](lib/features/tasks) |
-| 本地优先与协作 | [本地数据库](lib/data/local) · [协作空间](lib/features/spaces) · [数据库迁移](supabase/migrations) |
-| 登录与 AI 解析 | [云端配置](lib/core/config/supabase_config.dart) · [Edge Functions](supabase/functions) |
-| App 的页面状态与样式 | Flutter + Riverpod · [主题与动效](lib/core/theme) |
-
-Android 是项目已验证的平台。要接入自己的云端环境，再配置 Supabase、应用对应迁移及所需 Edge Functions；模型密钥放在函数环境，不放进 App。预览模式不演示真实云同步或模型调用。
-
-**开发检查：** `flutter analyze`、`flutter test`；设备端流程使用 `flutter test integration_test`。任务交付与共享责任的验收场景见 [integration_test](integration_test)。
+- [任务捕获](lib/features/capture) · [共享空间](lib/features/spaces) · [本地数据库](lib/data/local) · [同步引擎](lib/data/sync)
+- 静态检查和测试：`flutter analyze`、`flutter test`。
+- 设备端集成用例：[integration_test/](integration_test)，执行 `flutter test integration_test`。
