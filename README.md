@@ -26,7 +26,7 @@ flutter devices
 flutter run --dart-define=ALLFLOW_PREVIEW=true
 ```
 
-若连接多个设备，在最后一条命令加 `-d <设备ID>`。本地预览用内存数据库和[示例任务](lib/dev/preview_seed.dart)，不接入真实账户、远端同步或模型服务。网页演示不使用设备端语音识别组件。
+若连接多个设备，在最后一条命令加 `-d <设备ID>`。本地预览用内存数据库和[示例任务](lib/dev/preview_seed.dart)。应用启动仍初始化 Supabase SDK，但预览流程不使用真实账户、远端同步或模型服务。网页演示不使用设备端语音识别组件。
 
 ## 数据与云端配置
 
